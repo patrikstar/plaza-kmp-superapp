@@ -1,0 +1,47 @@
+# Single source of truth for all versions.
+# Checked: 2026-12-10. Rules:
+#  - Kotlin is pinned to what SKIE and the Koin Compiler Plugin support (ADR-006, ADR-007).
+#  - Compose Multiplatform: latest STABLE only (1.13.x is still in beta).
+
+[versions]
+# --- Build toolchain ---
+agp = "9.5.3"                         # Android Studio Rabbit 2 (stable); requires Gradle >= 9.6.0
+kotlin = "2.4.20"                     # SKIE 0.10.15 supports 2.4.20; 2.4.21 support not confirmed yet
+
+# --- Android SDK levels ---
+android-compileSdk = "37"
+android-targetSdk = "37"
+android-minSdk = "26"
+
+# --- AndroidX ---
+androidx-activity = "1.12.4"
+
+# --- Compose Multiplatform ---
+compose-multiplatform = "1.12.2"      # latest stable (2026-10-15)
+compose-material3 = "1.12.0-alpha03"  # Material 3 for CMP 1.12 is published as alpha (based on Jetpack M3 1.5.0-alpha22)
+
+[libraries]
+# --- AndroidX ---
+androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+
+# --- Compose Multiplatform (direct coordinates; plugin aliases like compose.ui are deprecated since CMP 1.10) ---
+compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
+compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
+compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
+compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }
+
+# --- Gradle plugins used by build-logic (compileOnly) ---
+android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
+kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+
+[plugins]
+# --- Third-party plugins ---
+android-application = { id = "com.android.application", version.ref = "agp" }
+android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
+kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
+
+# --- Plaza convention plugins (build-logic) ---
+plaza-android-application = { id = "plaza.android.application" }
+plaza-android-compose = { id = "plaza.android.compose" }
