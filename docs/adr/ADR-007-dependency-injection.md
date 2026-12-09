@@ -1,0 +1,22 @@
+# ADR-007: Dependency injection
+
+- **Status:** Accepted
+- **Date:** 2026-12-09
+
+## Context
+DI must work in shared KMP code (Android, iOS), be callable from Swift, scale to a super app, and ideally be reusable on the Ktor server. Candidates (Dec 2026): **Koin 4.2.x** (LTS line for Kotlin 2.x, company-backed by Kotzilla, now with a K2 compiler plugin for compile-time validation) and **Metro 1.x** (compile-time, Dagger/Anvil-style, aggregation via `@ContributesIntoSet`).
+
+## Decision
+**Koin 4.2.x + Koin Compiler Plugin** (compile-time validation, no KSP).
+- Each feature exposes Koin modules from its implementation modules (e.g. `splitDataModule`, `splitPresentationModule`); `api` modules contain no DI code.
+- **Assemblers** (`app/android`, `umbrella/*`, `server/app`) list the modules explicitly — consistent with ADR-004 (only assemblers know implementations).
+- **Mini-app registry:** each mini-app binds its entry as `MiniApp` (`single { SplitMiniApp() } bind MiniApp::class`); the shell resolves `getAll<MiniApp>()`. Adding a mini-app = add its module to the assembler list (one line).
+- **Swift access:** `umbrella/shared` (iosMain) exposes a small Kotlin entry point (`initKoin()` + typed factory functions for ViewModels). Swift never touches Koin APIs directly.
+- **Server:** Koin for Ktor as well — one DI approach across the repo.
+
+## Alternatives
+- **Metro** — rejected for now: steeper learning curve, mostly single-maintainer, another compiler plugin. Its strongest advantage (automatic aggregation) is replaced by an explicit one-line module list.
+
+## Consequences
+- Kotlin upgrades are gated by both SKIE and the Koin Compiler Plugin supporting the new version (both compiler plugins).
+- Explicit module lists in assemblers — slightly more manual, but very readable.

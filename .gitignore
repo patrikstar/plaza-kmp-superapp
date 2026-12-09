@@ -1,0 +1,50 @@
+# --- Secrets & local config (never commit) ---
+local.properties
+*.env
+.env*
+secrets.properties
+*.keystore
+*.jks
+*.p12
+*.mobileprovision
+GoogleService-Info.plist
+google-services.json
+
+# --- Gradle / Kotlin ---
+.gradle/
+build/
+!**/src/**/build/
+.kotlin/
+captures/
+*.hprof
+
+# --- IntelliJ / Android Studio ---
+.idea/
+*.iml
+.externalNativeBuild/
+.cxx/
+
+# --- Xcode ---
+xcuserdata/
+*.xcuserstate
+*.xcscmblueprint
+DerivedData/
+*.ipa
+*.dSYM.zip
+*.dSYM
+iosApp/Pods/
+.swiftpm/
+.build/
+
+# --- Kotlin/Native & KMP ---
+*.klib.lock
+
+# --- macOS ---
+.DS_Store
+.AppleDouble
+.LSOverride
+._*
+
+# --- Misc ---
+*.log
+*.tmp

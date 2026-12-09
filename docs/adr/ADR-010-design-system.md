@@ -1,0 +1,65 @@
+# ADR-010: Design system
+
+- **Status:** Accepted (token values are a draft — tuned in the component catalog)
+- **Date:** 2026-12-09
+
+## Context
+Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, while each keeps native platform behaviour. Tokens must be defined once.
+
+## Decision
+### Principle
+**Shared brand, native behaviour.** Colors, type, spacing, radii, motion are identical everywhere; components follow platform conventions (HIG on SwiftUI, Material on Compose).
+
+### Token tiers
+`primitive` (raw palette) → `semantic` (meaning: surface, text, amount.positive…) → `component` (only where needed). Screens use **semantic tokens only**.
+
+### Source of truth & generation
+- Tokens are JSON in **W3C Design Tokens format (DTCG 2025.10, stable)** under `design/tokens/` (`palette.json`, `semantic.dark.json`, `semantic.light.json`, `typography.json`, `dimension.json`, `motion.json`).
+- An in-house Gradle task in `build-logic` (`generateDesignTokens`, Kotlin, no Node/Style Dictionary) resolves aliases and generates:
+  - **Kotlin/Compose** → `core/designsystem/compose` (build dir, runs before compilation);
+  - **Swift + Asset Catalog** (light/dark colorsets) → `iosApp/Packages/PlazaDesignSystem` — **committed to git** so Xcode/SwiftUI Previews work without Gradle; CI verifies generated files are up to date.
+- The generator also runs a **WCAG contrast lint** on declared text/background pairs (AA 4.5:1 for body text, 3:1 for large text/UI) — build fails on violations.
+- No separate `tokens` module: only Compose consumes Kotlin tokens; presentation must not know colors.
+
+### Platform mapping
+- **Compose:** tokens mapped into `MaterialTheme` (ColorScheme, Typography, Shapes); extras (amount colors, spacing, motion) via `PlazaTheme` CompositionLocals. Plaza components are thin wrappers over Material 3. Material 3 Expressive evaluated later.
+- **SwiftUI:** local Swift package `PlazaDesignSystem` — native components styled via `ButtonStyle`, `ViewModifier`, etc.; text styles use `Font.custom(_:size:relativeTo:)` for Dynamic Type.
+- iOS-Compose target will look Material-like — an accepted, documented trade-off of shared UI (compared side by side with SwiftUI in README).
+- Component catalog app on all three UIs (showcase for README + screenshot tests).
+
+### Brand
+- Direction **A · Electric indigo**, **dark-first** (dark theme is the primary design target; light theme fully supported).
+- Font: **Geist** (Vercel), SIL OFL 1.1, variable weight; Cyrillic incl. Ukrainian and the hryvnia sign supported; tabular figures via `tnum`. Bundled on both platforms.
+
+### Fintech rules
+- Amounts always use tabular figures (`tnum`).
+- Sign is never conveyed by color alone: explicit `+`/`−` and an accessibility label ("you are owed" / "you owe").
+- Amounts must survive 200% font scale / largest Dynamic Type without truncation.
+
+## Draft token values
+### Semantic colors (dark / light)
+| Token | Dark | Light |
+|---|---|---|
+| `bg.canvas` | #0E0E14 | #F6F6FA |
+| `surface.default` | #17171F | #FFFFFF |
+| `surface.raised` | #1F1F2A | #FFFFFF |
+| `text.primary` | #F5F5FA | #14141C |
+| `text.secondary` | #9A9AB0 | #5F5F73 |
+| `border.subtle` | #2A2A36 | #E4E4EC |
+| `brand.primary` / `on.brand` | #5B5BF0 / #FFFFFF | #4B4BE0 / #FFFFFF |
+| `accent.mint` | #2EE6A6 | #0E9F6E |
+| `amount.positive` | #2EE6A6 | #0B8457 |
+| `amount.negative` | #FF5C7A | #D12A4A |
+| `status.warning` | #FFB547 | #B26B00 |
+| `focus.ring` | #8C8CFF | #4B4BE0 |
+
+### Typography (Geist; size/line height)
+`display` 40/48 · `headline` 28/34 · `title` 20/26 · `body` 16/24 · `label` 14/20 · `caption` 12/16 · `amount.hero` 40/48 tnum · `amount.row` 16/24 tnum. Weights: 400, 500, 600.
+
+### Dimensions
+- Spacing (4pt grid): 0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
+- Radius: `sm` 8, `md` 12, `lg` 16, `xl` 24, `full`.
+- Min touch target: 48dp (Android) / 44pt (iOS).
+
+### Motion
+Durations: `fast` 120ms, `base` 220ms, `slow` 360ms. Easing: `standard` cubic-bezier(0.2, 0, 0, 1), `emphasized` cubic-bezier(0.3, 0, 0, 1). Respect reduced-motion settings on both platforms.

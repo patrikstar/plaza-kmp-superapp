@@ -1,0 +1,85 @@
+# ADR-009: Error handling & error codes
+
+- **Status:** Accepted (catalog is living — extended per feature)
+- **Date:** 2026-12-09
+
+## Context
+Errors travel server → contract → data → presentation → UI on three UIs. The app will support **runtime language switching**, so server-provided human-readable messages cannot be shown to users. Errors must be identified by stable, machine-readable **codes**; text is resolved on the client from the current locale.
+
+## Decision
+### Error code
+- A code is a **stable, namespaced, lowercase string**: `<feature>.<area>.<reason>`, e.g. `split.expense.shares_mismatch`.
+  - Self-describing in logs/analytics, no numeric registry needed, no collisions between modules.
+  - A code, once released, is **never renamed or reused** (it is part of the public API, old app versions depend on it).
+- Codes are owned **per feature**: common codes in `shared/contract`, feature codes in the feature's contract module (ADR-004).
+- Client-only codes (network conditions) are defined in `core:common` and are never sent by the server.
+
+### Wire format (server → client)
+RFC 9457 Problem Details with extensions:
+```json
+{
+  "type": "https://plaza.local/errors/split.expense.shares_mismatch",
+  "title": "Shares do not add up to the total",
+  "status": 422,
+  "code": "split.expense.shares_mismatch",
+  "params": { "expectedMinor": 10000, "actualMinor": 9900 },
+  "fieldErrors": [ { "field": "amount", "code": "validation.out_of_range", "params": { "min": 1 } } ],
+  "traceId": "…"
+}
+```
+- `title`/`detail` are for developers and logs only — never shown to users.
+- `params` allow localized messages with arguments.
+- `traceId` links client reports to server logs.
+
+### Client handling
+- Data layer maps exceptions and Problem Details to typed `DataError` carrying the `code` (+ params / field errors).
+- Unknown codes (newer server, older app) parse into `Unknown(rawCode)` and fall back by HTTP status → generic message. **No exhaustive matching on wire codes without a fallback.**
+- Repositories return an in-house `Outcome<T, E>` (not `kotlin.Result`: untyped error, value class exports poorly to Obj-C/Swift, `runCatching` swallows `CancellationException`). The helper always rethrows `CancellationException`. Arrow rejected as too heavy for the need.
+- Presentation maps codes to `UiMessage` (string resource key + args + optional action such as Retry). Errors live in `UiState` (ADR-006). Text is resolved at render time → follows runtime language changes automatically.
+- Global handling: 401 → token refresh; refresh failure / `auth.session.*` → `SessionManager` → `navigator.replaceAll(Login)`. `common.client.unsupported_version` → force-update screen.
+
+## Initial catalog
+### Common (`shared/contract`)
+| Code | HTTP | Meaning |
+|---|---|---|
+| `common.unknown` | 500 | Unexpected error |
+| `common.server.unavailable` | 503 | Maintenance / overload |
+| `common.request.validation_failed` | 422 | See `fieldErrors` |
+| `common.request.rate_limited` | 429 | Too many requests |
+| `common.resource.not_found` | 404 | Generic not found |
+| `common.resource.version_conflict` | 409 | Optimistic lock: data changed elsewhere |
+| `common.idempotency.key_reused` | 422 | Same idempotency key, different payload |
+| `common.client.unsupported_version` | 426 | App version too old → force update |
+
+### Field validation (inside `fieldErrors`)
+`validation.required`, `validation.too_short`, `validation.too_long`, `validation.out_of_range`, `validation.invalid_format`
+
+### Client-only (`core:common`)
+`client.network.no_connection`, `client.network.timeout`, `client.network.tls_failure`, `client.response.malformed`
+
+### Auth (`feature/auth`)
+| Code | HTTP | Meaning |
+|---|---|---|
+| `auth.otp.invalid` | 400 | Wrong code |
+| `auth.otp.expired` | 400 | Code expired |
+| `auth.otp.too_many_attempts` | 429 | Locked for a period |
+| `auth.otp.resend_too_soon` | 429 | Resend cooldown |
+| `auth.session.expired` | 401 | Refresh token expired |
+| `auth.session.revoked` | 401 | Logged out from another device |
+| `auth.token.invalid` | 401 | Malformed/invalid access token |
+
+### Split (`feature/split`)
+| Code | HTTP | Meaning |
+|---|---|---|
+| `split.group.not_found` | 404 | Group does not exist / deleted |
+| `split.group.not_member` | 403 | User is not a member |
+| `split.expense.amount_invalid` | 422 | Amount ≤ 0 or exceeds limit |
+| `split.expense.currency_unsupported` | 422 | Unknown ISO 4217 code |
+| `split.expense.shares_mismatch` | 422 | Shares don't sum to total |
+| `split.expense.payer_not_member` | 422 | Payer not in group |
+| `split.settlement.exceeds_debt` | 422 | Settle-up larger than debt |
+
+## Consequences
+- Language switching works without server round-trips.
+- Catalog grows with features; each feature owns and documents its codes.
+- Server and client share code constants via contract modules → typos are compile errors.
