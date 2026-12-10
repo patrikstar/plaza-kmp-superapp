@@ -33,6 +33,8 @@ compose-components-resources = { module = "org.jetbrains.compose.components:comp
 # Multiplatform @Preview (androidx.compose.ui.tooling.preview.Preview). Alias is camelCase on purpose:
 # "compose-ui-tooling-preview" would turn `libs.compose.ui` into a group instead of a library.
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
+# Preview renderer used by Android Studio; needed only at Android runtime, never in production code.
+compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "compose-multiplatform" }
 
 # --- Gradle plugins used by build-logic (compileOnly) ---
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }

@@ -39,6 +39,15 @@ class KmpComposeConventionPlugin : Plugin<Project> {
                     }
                 }
             }
+
+            // Android Studio renders @Preview (also in commonMain) with the Android target's runtime classpath.
+            // The AGP KMP library plugin has a single variant — no `debugImplementation` — so the tooling goes
+            // straight to the Android runtime classpath: available to the IDE renderer, not part of the API.
+            // Lazy: the configuration is created together with the Android target.
+            val uiTooling = libs.findLibrary("compose-uiTooling").get()
+            configurations.matching { it.name == "androidRuntimeClasspath" }.configureEach {
+                dependencies.addLater(uiTooling)
+            }
         }
     }
 }
