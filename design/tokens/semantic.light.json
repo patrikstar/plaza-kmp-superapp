@@ -1,0 +1,39 @@
+{
+  "$description": "Semantic colors - LIGHT theme. Must contain exactly the same keys as semantic.dark.json.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": { "$value": "{palette.neutral.50}" }
+    },
+    "surface": {
+      "default": { "$value": "{palette.neutral.0}" },
+      "raised": { "$value": "{palette.neutral.0}" }
+    },
+    "text": {
+      "primary": { "$value": "{palette.neutral.900}" },
+      "secondary": { "$value": "{palette.neutral.600}" }
+    },
+    "border": {
+      "subtle": { "$value": "{palette.neutral.100}" }
+    },
+    "brand": {
+      "primary": { "$value": "{palette.indigo.600}" }
+    },
+    "on": {
+      "brand": { "$value": "{palette.neutral.0}" }
+    },
+    "accent": {
+      "mint": { "$value": "{palette.mint.600}" }
+    },
+    "amount": {
+      "positive": { "$value": "{palette.mint.700}" },
+      "negative": { "$value": "{palette.red.600}" }
+    },
+    "status": {
+      "warning": { "$value": "{palette.amber.700}" }
+    },
+    "focus": {
+      "ring": { "$value": "{palette.indigo.600}" }
+    }
+  }
+}

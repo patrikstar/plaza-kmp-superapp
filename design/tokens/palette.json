@@ -1,0 +1,184 @@
+{
+  "$description": "Primitive palette. Never referenced from UI code directly - only through semantic tokens.",
+  "palette": {
+    "$type": "color",
+    "neutral": {
+      "0": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 1.0, 1.0],
+          "alpha": 1,
+          "hex": "#FFFFFF"
+        }
+      },
+      "25": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9608, 0.9608, 0.9804],
+          "alpha": 1,
+          "hex": "#F5F5FA"
+        }
+      },
+      "50": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.9647, 0.9647, 0.9804],
+          "alpha": 1,
+          "hex": "#F6F6FA"
+        }
+      },
+      "100": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8941, 0.8941, 0.9255],
+          "alpha": 1,
+          "hex": "#E4E4EC"
+        }
+      },
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6039, 0.6039, 0.6902],
+          "alpha": 1,
+          "hex": "#9A9AB0"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3725, 0.3725, 0.451],
+          "alpha": 1,
+          "hex": "#5F5F73"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1647, 0.1647, 0.2118],
+          "alpha": 1,
+          "hex": "#2A2A36"
+        }
+      },
+      "800": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1216, 0.1216, 0.1647],
+          "alpha": 1,
+          "hex": "#1F1F2A"
+        }
+      },
+      "850": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0902, 0.0902, 0.1216],
+          "alpha": 1,
+          "hex": "#17171F"
+        }
+      },
+      "900": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0784, 0.0784, 0.1098],
+          "alpha": 1,
+          "hex": "#14141C"
+        }
+      },
+      "950": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0549, 0.0549, 0.0784],
+          "alpha": 1,
+          "hex": "#0E0E14"
+        }
+      }
+    },
+    "indigo": {
+      "300": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.549, 0.549, 1.0],
+          "alpha": 1,
+          "hex": "#8C8CFF"
+        }
+      },
+      "500": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.3569, 0.3569, 0.9412],
+          "alpha": 1,
+          "hex": "#5B5BF0"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.2941, 0.2941, 0.8784],
+          "alpha": 1,
+          "hex": "#4B4BE0"
+        }
+      }
+    },
+    "mint": {
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.1804, 0.902, 0.651],
+          "alpha": 1,
+          "hex": "#2EE6A6"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0549, 0.6235, 0.4314],
+          "alpha": 1,
+          "hex": "#0E9F6E"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.0431, 0.5176, 0.3412],
+          "alpha": 1,
+          "hex": "#0B8457"
+        }
+      }
+    },
+    "red": {
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 0.3608, 0.4784],
+          "alpha": 1,
+          "hex": "#FF5C7A"
+        }
+      },
+      "600": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.8196, 0.1647, 0.2902],
+          "alpha": 1,
+          "hex": "#D12A4A"
+        }
+      }
+    },
+    "amber": {
+      "400": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [1.0, 0.7098, 0.2784],
+          "alpha": 1,
+          "hex": "#FFB547"
+        }
+      },
+      "700": {
+        "$value": {
+          "colorSpace": "srgb",
+          "components": [0.6588, 0.3961, 0.0],
+          "alpha": 1,
+          "hex": "#A86500"
+        }
+      }
+    }
+  }
+}

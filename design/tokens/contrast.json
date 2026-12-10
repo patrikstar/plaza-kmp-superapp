@@ -1,0 +1,18 @@
+{
+  "$description": "WCAG 2.x contrast requirements, checked for EVERY theme at build time. 4.5 = normal text (AA), 3.0 = large text and UI components/graphics (AA).",
+  "$extensions": {
+    "io.github.patrikstar.plaza.contrast": [
+      { "foreground": "color.text.primary", "background": "color.bg.canvas", "minRatio": 4.5 },
+      { "foreground": "color.text.primary", "background": "color.surface.default", "minRatio": 4.5 },
+      { "foreground": "color.text.primary", "background": "color.surface.raised", "minRatio": 4.5 },
+      { "foreground": "color.text.secondary", "background": "color.surface.default", "minRatio": 4.5 },
+      { "foreground": "color.text.secondary", "background": "color.bg.canvas", "minRatio": 4.5 },
+      { "foreground": "color.on.brand", "background": "color.brand.primary", "minRatio": 4.5 },
+      { "foreground": "color.amount.positive", "background": "color.surface.default", "minRatio": 4.5 },
+      { "foreground": "color.amount.negative", "background": "color.surface.default", "minRatio": 4.5 },
+      { "foreground": "color.status.warning", "background": "color.surface.default", "minRatio": 4.5 },
+      { "foreground": "color.accent.mint", "background": "color.surface.default", "minRatio": 3.0 },
+      { "foreground": "color.focus.ring", "background": "color.surface.default", "minRatio": 3.0 }
+    ]
+  }
+}

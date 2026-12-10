@@ -1,0 +1,39 @@
+{
+  "$description": "Semantic colors - DARK theme (primary design target). Must contain exactly the same keys as semantic.light.json.",
+  "color": {
+    "$type": "color",
+    "bg": {
+      "canvas": { "$value": "{palette.neutral.950}", "$description": "App background behind all surfaces" }
+    },
+    "surface": {
+      "default": { "$value": "{palette.neutral.850}", "$description": "Cards, lists, sheets" },
+      "raised": { "$value": "{palette.neutral.800}", "$description": "Elevated surfaces: dialogs, menus" }
+    },
+    "text": {
+      "primary": { "$value": "{palette.neutral.25}" },
+      "secondary": { "$value": "{palette.neutral.400}" }
+    },
+    "border": {
+      "subtle": { "$value": "{palette.neutral.700}", "$description": "Decorative dividers; no contrast requirement" }
+    },
+    "brand": {
+      "primary": { "$value": "{palette.indigo.500}", "$description": "Primary actions" }
+    },
+    "on": {
+      "brand": { "$value": "{palette.neutral.0}", "$description": "Content on brand.primary" }
+    },
+    "accent": {
+      "mint": { "$value": "{palette.mint.400}" }
+    },
+    "amount": {
+      "positive": { "$value": "{palette.mint.400}", "$description": "You are owed / income. Never the only signal: always with +/- sign" },
+      "negative": { "$value": "{palette.red.400}", "$description": "You owe / expense. Never the only signal: always with +/- sign" }
+    },
+    "status": {
+      "warning": { "$value": "{palette.amber.400}" }
+    },
+    "focus": {
+      "ring": { "$value": "{palette.indigo.300}" }
+    }
+  }
+}
