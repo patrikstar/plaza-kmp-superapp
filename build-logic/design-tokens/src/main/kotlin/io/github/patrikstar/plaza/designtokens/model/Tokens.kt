@@ -18,6 +18,8 @@ data class RawToken(
     val value: JsonValue,
     val description: String?,
     val source: String,
+    /** DTCG `$extensions` of the token: vendor-specific metadata (e.g. iOS text style). */
+    val extensions: JsonValue.Obj? = null,
 )
 
 /**
@@ -54,6 +56,7 @@ object TokenTree {
                 value = value,
                 description = (node.members["\$description"] as? JsonValue.Str)?.value,
                 source = source,
+                extensions = node.members["\$extensions"] as? JsonValue.Obj,
             )
             return
         }

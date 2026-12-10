@@ -2,6 +2,8 @@ package io.github.patrikstar.plaza.designtokens
 
 import io.github.patrikstar.plaza.designtokens.color.SrgbColor
 import io.github.patrikstar.plaza.designtokens.emit.ComposeColorsEmitter
+import io.github.patrikstar.plaza.designtokens.emit.ComposeFoundationEmitter
+import io.github.patrikstar.plaza.designtokens.emit.SwiftFoundationEmitter
 import io.github.patrikstar.plaza.designtokens.emit.SwiftColorsEmitter
 import io.github.patrikstar.plaza.designtokens.json.Json
 import io.github.patrikstar.plaza.designtokens.json.JsonParseException
@@ -9,6 +11,7 @@ import io.github.patrikstar.plaza.designtokens.model.DesignTokenException
 import io.github.patrikstar.plaza.designtokens.model.RawToken
 import io.github.patrikstar.plaza.designtokens.model.TokenPath
 import io.github.patrikstar.plaza.designtokens.model.TokenTree
+import io.github.patrikstar.plaza.designtokens.parse.FoundationParser
 import io.github.patrikstar.plaza.designtokens.resolve.ColorResolver
 import io.github.patrikstar.plaza.designtokens.validate.ContrastCheck
 import io.github.patrikstar.plaza.designtokens.validate.ContrastResult
@@ -26,12 +29,14 @@ data class GeneratedTokens(
  * Pipeline: read JSON -> flatten -> resolve aliases per theme -> validate -> emit Kotlin and Swift.
  * Pure function of the input files: no Gradle APIs, fully unit-testable.
  *
- * Expected files in [tokensDir]: `palette.json`, `semantic.light.json`, `semantic.dark.json`, `contrast.json`.
+ * Expected files in [tokensDir]: `palette.json`, `semantic.light.json`, `semantic.dark.json`, `contrast.json`,
+ * `typography.json`, `dimension.json`, `motion.json`.
  */
 object DesignTokensGenerator {
 
     const val KOTLIN_PACKAGE = "io.github.patrikstar.plaza.core.designsystem.tokens"
     private val THEMES = listOf("light", "dark")
+    private val FOUNDATION_FILES = listOf("typography.json", "dimension.json", "motion.json")
 
     fun generate(tokensDir: File): GeneratedTokens {
         fun read(name: String): Pair<String, String> {
@@ -43,6 +48,7 @@ object DesignTokensGenerator {
             palette = read("palette.json"),
             themes = THEMES.associateWith { read("semantic.$it.json") },
             contrast = read("contrast.json"),
+            foundation = FOUNDATION_FILES.map(::read),
         )
     }
 
@@ -51,6 +57,7 @@ object DesignTokensGenerator {
         palette: Pair<String, String>,
         themes: Map<String, Pair<String, String>>,
         contrast: Pair<String, String>,
+        foundation: List<Pair<String, String>> = emptyList(),
     ): GeneratedTokens {
         val errors = mutableListOf<String>()
         fun parse(file: Pair<String, String>) = try {
@@ -80,6 +87,10 @@ object DesignTokensGenerator {
                 "%.2f:1, required %.1f:1".format(java.util.Locale.ROOT, it.ratio, it.rule.minRatio)
         }
 
+        val foundationParser = FoundationParser(foundation.flatMap { TokenTree.flatten(parse(it), it.first) })
+        val foundationTokens = foundationParser.parse()
+        errors += foundationParser.errors
+
         if (errors.isNotEmpty()) {
             throw DesignTokenException(
                 "Design tokens are invalid (${errors.size} problem(s)):\n" + errors.distinct().joinToString("\n") { "  - $it" },
@@ -93,12 +104,12 @@ object DesignTokensGenerator {
         val kotlin = mapOf(
             KOTLIN_PACKAGE.replace('.', '/') + "/PlazaColors.kt" to
                 ComposeColorsEmitter.emit(KOTLIN_PACKAGE, resolved, descriptions),
-        )
+        ) + ComposeFoundationEmitter.emit(KOTLIN_PACKAGE, foundationTokens)
         val swift = SwiftColorsEmitter.emit(
             light = resolved.getValue("light"),
             dark = resolved.getValue("dark"),
             descriptions = descriptions,
-        )
+        ) + SwiftFoundationEmitter.emit(foundationTokens)
         return GeneratedTokens(kotlin, swift, report)
     }
 }

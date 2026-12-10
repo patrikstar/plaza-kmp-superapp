@@ -1,0 +1,27 @@
+{
+  "$description": "Animation durations and easing curves. Respect reduced-motion settings on both platforms.",
+  "duration": {
+    "$type": "duration",
+    "fast": {
+      "$value": { "value": 120, "unit": "ms" },
+      "$description": "Small state changes: toggles, ripples"
+    },
+    "base": {
+      "$value": { "value": 220, "unit": "ms" },
+      "$description": "Most transitions"
+    },
+    "slow": {
+      "$value": { "value": 360, "unit": "ms" },
+      "$description": "Large surfaces: sheets, screen transitions"
+    }
+  },
+  "easing": {
+    "$type": "cubicBezier",
+    "standard": {
+      "$value": [0.2, 0, 0, 1]
+    },
+    "emphasized": {
+      "$value": [0.3, 0, 0, 1]
+    }
+  }
+}

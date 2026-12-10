@@ -1,0 +1,121 @@
+{
+  "$description": "Typography. Sizes are px = dp/sp on Android, pt on iOS. lineHeight is a multiplier of fontSize (DTCG). iosTextStyle = the Dynamic Type style a text scales with on iOS; Android scales via sp.",
+  "font": {
+    "family": {
+      "base": {
+        "$type": "fontFamily",
+        "$value": "Geist",
+        "$extensions": {
+          "io.github.patrikstar.plaza.fontFaces": [
+            { "weight": 400, "postScriptName": "Geist-Regular", "file": "Geist-Regular.ttf" },
+            { "weight": 500, "postScriptName": "Geist-Medium", "file": "Geist-Medium.ttf" },
+            { "weight": 600, "postScriptName": "Geist-SemiBold", "file": "Geist-SemiBold.ttf" }
+          ]
+        }
+      }
+    }
+  },
+  "typography": {
+    "$type": "typography",
+    "display": {
+      "$value": {
+        "fontFamily": "{font.family.base}",
+        "fontSize": { "value": 40, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.2,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$extensions": {
+        "io.github.patrikstar.plaza.typography": { "iosTextStyle": "largeTitle", "tabularNumbers": false }
+      }
+    },
+    "headline": {
+      "$value": {
+        "fontFamily": "{font.family.base}",
+        "fontSize": { "value": 28, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.2143,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$extensions": {
+        "io.github.patrikstar.plaza.typography": { "iosTextStyle": "title", "tabularNumbers": false }
+      }
+    },
+    "title": {
+      "$value": {
+        "fontFamily": "{font.family.base}",
+        "fontSize": { "value": 20, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.3,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$extensions": {
+        "io.github.patrikstar.plaza.typography": { "iosTextStyle": "title3", "tabularNumbers": false }
+      }
+    },
+    "body": {
+      "$value": {
+        "fontFamily": "{font.family.base}",
+        "fontSize": { "value": 16, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.5,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$extensions": {
+        "io.github.patrikstar.plaza.typography": { "iosTextStyle": "body", "tabularNumbers": false }
+      }
+    },
+    "label": {
+      "$value": {
+        "fontFamily": "{font.family.base}",
+        "fontSize": { "value": 14, "unit": "px" },
+        "fontWeight": 500,
+        "lineHeight": 1.4286,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$extensions": {
+        "io.github.patrikstar.plaza.typography": { "iosTextStyle": "subheadline", "tabularNumbers": false }
+      }
+    },
+    "caption": {
+      "$value": {
+        "fontFamily": "{font.family.base}",
+        "fontSize": { "value": 12, "unit": "px" },
+        "fontWeight": 400,
+        "lineHeight": 1.3333,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$extensions": {
+        "io.github.patrikstar.plaza.typography": { "iosTextStyle": "caption", "tabularNumbers": false }
+      }
+    },
+    "amount": {
+      "hero": {
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": { "value": 40, "unit": "px" },
+          "fontWeight": 600,
+          "lineHeight": 1.2,
+          "letterSpacing": { "value": 0, "unit": "px" }
+        },
+        "$extensions": {
+          "io.github.patrikstar.plaza.typography": { "iosTextStyle": "largeTitle", "tabularNumbers": true }
+        },
+        "$description": "Big balance figures. Tabular digits keep columns aligned"
+      },
+      "row": {
+        "$value": {
+          "fontFamily": "{font.family.base}",
+          "fontSize": { "value": 16, "unit": "px" },
+          "fontWeight": 500,
+          "lineHeight": 1.5,
+          "letterSpacing": { "value": 0, "unit": "px" }
+        },
+        "$extensions": {
+          "io.github.patrikstar.plaza.typography": { "iosTextStyle": "body", "tabularNumbers": true }
+        },
+        "$description": "Amounts in lists"
+      }
+    }
+  }
+}
