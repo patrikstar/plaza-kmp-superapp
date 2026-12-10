@@ -54,7 +54,7 @@ class DesignTokensGeneratorTest {
 
     @Test
     fun `resolves aliases and emits Kotlin with both themes`() {
-        val kotlin = generate().kotlinFiles.values.single()
+        val kotlin = generate().kotlinFiles.entries.single { it.key.endsWith("/PlazaColors.kt") }.value
 
         assertContains(kotlin, "public val textPrimary: Color,")
         assertContains(kotlin, "internal val LightPlazaColors: PlazaColors = PlazaColors(")

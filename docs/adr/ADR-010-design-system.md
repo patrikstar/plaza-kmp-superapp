@@ -26,6 +26,7 @@ Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, whil
 - `build-logic/convention`: thin `plaza.design.tokens` plugin with a cacheable `generateDesignTokens` task.
 - No KotlinPoet and no JSON library: generated code is a flat list of properties, and every build-logic dependency lands on the classpath of all build scripts. A ~150-line strict JSON reader is cheaper.
 - Contrast rules live in `design/tokens/contrast.json` under `$extensions."io.github.patrikstar.plaza.contrast"` (DTCG vendor extension).
+- Step 6.2b adds `typography.json` (DTCG `typography` composite; `$extensions` carry `iosTextStyle` for Dynamic Type and `tabularNumbers`, `fontFamily` token lists bundled faces), `dimension.json` (spacing, radius; `px` only — `rem` is rejected) and `motion.json` (`duration`, `cubicBezier`). Typography is emitted as data (`PlazaTextStyleToken`); the hand-written theme combines it with the bundled font. Swift output avoids storing `Font`/`Animation` in statics (Swift 6 `Sendable` rules).
 - First run caught a real violation: light `status.warning` #B26B00 on white was 4.20:1 → changed to #A86500 (4.64:1).
 
 ### Platform mapping
@@ -36,7 +37,7 @@ Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, whil
 
 ### Brand
 - Direction **A · Electric indigo**, **dark-first** (dark theme is the primary design target; light theme fully supported).
-- Font: **Geist** (Vercel), SIL OFL 1.1, variable weight; Cyrillic incl. Ukrainian and the hryvnia sign supported; tabular figures via `tnum`. Bundled on both platforms.
+- Font: **Geist** 1.900 (Vercel), SIL OFL 1.1; **static faces** Regular 400 / Medium 500 / SemiBold 600 (`design/fonts/`, same files on both platforms — more predictable than a variable font across Compose Android/iOS and SwiftUI). Cyrillic incl. Ukrainian, the hryvnia sign and the true minus sign (U+2212) verified; tabular figures via `tnum`. iOS refers to faces by PostScript name (`Geist-Medium`), because family names differ per static face.
 
 ### Fintech rules
 - Amounts always use tabular figures (`tnum`).
@@ -64,7 +65,7 @@ Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, whil
 `display` 40/48 · `headline` 28/34 · `title` 20/26 · `body` 16/24 · `label` 14/20 · `caption` 12/16 · `amount.hero` 40/48 tnum · `amount.row` 16/24 tnum. Weights: 400, 500, 600.
 
 ### Dimensions
-- Spacing (4pt grid): 0, 4, 8, 12, 16, 20, 24, 32, 40, 48, 64.
+- Spacing (4pt grid, t-shirt names): `xxs` 4, `xs` 8, `sm` 12, `md` 16, `lg` 24, `xl` 32, `xxl` 48, `xxxl` 64.
 - Radius: `sm` 8, `md` 12, `lg` 16, `xl` 24, `full`.
 - Min touch target: 48dp (Android) / 44pt (iOS).
 
