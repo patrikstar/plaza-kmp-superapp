@@ -96,7 +96,48 @@ Xcode creates `PlazaCompose/Info.plist` for custom keys, merges it with the gene
 `Plaza.xcodeproj/xcshareddata/xcschemes/PlazaCompose.xcscheme` (committed). Auto-created schemes live in
 `xcuserdata` (git-ignored) and would not exist on CI.
 
+Xcode 27 quirk: ticking **Shared** is not enough — the `.xcscheme` file is written to disk only after the scheme
+is opened once via **Edit Scheme…** and closed. Also disable **Autocreate schemes** in Manage Schemes
+(stored in `project.xcworkspace/xcshareddata/WorkspaceSettings.xcsettings`, committed), so new targets don't
+spawn private duplicates.
+
 ## 8. Run
 
 Scheme **PlazaCompose**, an iPhone simulator → **⌘R**. The first build compiles Kotlin/Native for the simulator
 (minutes); later builds are incremental. Gradle output: Report navigator (⌘9) → phase "Compile Kotlin Framework".
+
+## 9. Target PlazaSwiftUI (native SwiftUI)
+
+1. **File → New → Target… → iOS → App**, Interface **SwiftUI**, Product Name `PlazaSwiftUI`, no tests.
+   Xcode adds a synchronized folder `PlazaSwiftUI/` and a scheme (make it **Shared**, then **Edit Scheme…** once — see §7).
+2. **General**: Minimum Deployments **iOS 17.0**, App Category **Finance**.
+3. **Build Settings** (the bundle id is read-only in General on Xcode 27):
+   - `PRODUCT_BUNDLE_IDENTIFIER` = `io.github.patrikstar.plaza.swiftui`
+   - `INFOPLIST_KEY_CFBundleDisplayName` (**Bundle Display Name**) = `Plaza SwiftUI`
+4. **PROJECT** level → `IPHONEOS_DEPLOYMENT_TARGET` = **17.0** (Xcode creates it with the newest point release;
+   new targets inherit the project value).
+
+No Kotlin yet: the SwiftUI target does not link a Kotlin framework until the shared presentation layer exists
+(`umbrella/shared` + SKIE, ADR-006).
+
+## 10. Local Swift package PlazaDesignSystem
+
+`iosApp/Packages/PlazaDesignSystem` — generated tokens (`Generated/`, written by `./gradlew generateDesignTokens`,
+committed so Xcode builds without Gradle) + hand-written SwiftUI components (`Theme/`, `Components/`).
+
+**File → Add Package Dependencies… → Add Local…** → select the package folder → **Add Package**.
+In "Choose Package Products", click **None** in the *Add to Target* column and pick **PlazaSwiftUI**
+(not PlazaCompose — the Compose app uses the Kotlin design system).
+Result in `project.xcproj`: a `packages` entry with a relative path and `package-product-members` on the target.
+
+Fonts: Info.plist (`UIAppFonts`) can't reference a package's resource bundle, so the app calls
+`PlazaFonts.register()` in `App.init()` (CoreText, process scope). Previews call it too.
+
+## 11. Swift code (PlazaSwiftUI)
+
+- `PlazaSwiftUIApp.swift` — `@main`, registers fonts, shows `CatalogView`.
+- `CatalogView.swift` — SwiftUI twin of Compose `CatalogScreen`: `ScrollView` + `PlazaCard`, `AmountText`,
+  `Button(...).buttonStyle(PlazaButtonStyle(...))`; background `Color.plazaBgCanvas.ignoresSafeArea()`
+  (edge-to-edge background, content inside the safe area). Expense rows are single VoiceOver elements.
+
+Run: scheme **PlazaSwiftUI** → **⌘R**. Dark mode in the simulator: **⌘⇧A**.
