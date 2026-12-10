@@ -48,5 +48,13 @@ gradlePlugin {
             id = libs.plugins.plaza.design.tokens.get().pluginId
             implementationClass = "DesignTokensConventionPlugin"
         }
+        register("kmpLibrary") {
+            id = libs.plugins.plaza.kmp.library.get().pluginId
+            implementationClass = "KmpLibraryConventionPlugin"
+        }
+        register("kmpCompose") {
+            id = libs.plugins.plaza.kmp.compose.get().pluginId
+            implementationClass = "KmpComposeConventionPlugin"
+        }
     }
 }

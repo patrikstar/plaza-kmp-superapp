@@ -29,6 +29,10 @@ compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.re
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
 compose-material3 = { module = "org.jetbrains.compose.material3:material3", version.ref = "compose-material3" }
+compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
+# Multiplatform @Preview (androidx.compose.ui.tooling.preview.Preview). Alias is camelCase on purpose:
+# "compose-ui-tooling-preview" would turn `libs.compose.ui` into a group instead of a library.
+compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
 
 # --- Gradle plugins used by build-logic (compileOnly) ---
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
@@ -46,3 +50,5 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-m
 plaza-android-application = { id = "plaza.android.application" }
 plaza-android-compose = { id = "plaza.android.compose" }
 plaza-design-tokens = { id = "plaza.design.tokens" }
+plaza-kmp-library = { id = "plaza.kmp.library" }
+plaza-kmp-compose = { id = "plaza.kmp.compose" }

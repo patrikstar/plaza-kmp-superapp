@@ -9,13 +9,34 @@ import io.github.patrikstar.plaza.designtokens.model.FoundationTokens
  */
 object ComposeFoundationEmitter {
 
-    fun emit(packageName: String, tokens: FoundationTokens): Map<String, String> {
+    fun emit(packageName: String, resourcesPackage: String, tokens: FoundationTokens): Map<String, String> {
         val dir = packageName.replace('.', '/')
         return mapOf(
             "$dir/PlazaTypographyTokens.kt" to typography(packageName, tokens),
             "$dir/PlazaDimens.kt" to dimens(packageName, tokens),
             "$dir/PlazaMotion.kt" to motion(packageName, tokens),
+            "$dir/PlazaFonts.kt" to fonts(packageName, resourcesPackage, tokens),
         )
+    }
+
+    private fun fonts(packageName: String, resourcesPackage: String, tokens: FoundationTokens) = buildString {
+        val names = tokens.fontFaces.map { composeResourceName(it.file) }
+        header(
+            packageName,
+            "androidx.compose.runtime.Composable",
+            "androidx.compose.ui.text.font.FontFamily",
+            "androidx.compose.ui.text.font.FontWeight",
+            "org.jetbrains.compose.resources.Font",
+            "$resourcesPackage.Res",
+            *names.map { "$resourcesPackage.$it" }.toTypedArray(),
+        )
+        appendLine("/** The brand font family with all bundled static faces. Composable: fonts load from Compose resources. */")
+        appendLine("@Composable")
+        appendLine("internal fun plazaFontFamily(): FontFamily = FontFamily(")
+        tokens.fontFaces.forEach { face ->
+            appendLine("    Font(Res.font.${composeResourceName(face.file)}, FontWeight(${face.weight})),")
+        }
+        appendLine(")")
     }
 
     private fun StringBuilder.header(packageName: String, vararg imports: String) {

@@ -77,11 +77,13 @@ class FoundationTokensTest {
         val tokens = parser.parse()
         assertTrue(parser.errors.isEmpty(), parser.errors.joinToString())
 
-        val kotlin = io.github.patrikstar.plaza.designtokens.emit.ComposeFoundationEmitter.emit("p", tokens)
+        val kotlin = io.github.patrikstar.plaza.designtokens.emit.ComposeFoundationEmitter.emit("p", "p.res", tokens)
         assertContains(kotlin.getValue("p/PlazaTypographyTokens.kt"), "val amountHero: PlazaTextStyleToken = PlazaTextStyleToken(FontWeight(600), 40.sp, 48.sp, 0.sp, true)")
         assertContains(kotlin.getValue("p/PlazaDimens.kt"), "public val md: Dp = 16.dp")
         assertContains(kotlin.getValue("p/PlazaMotion.kt"), "public val baseMillis: Int = 220")
         assertContains(kotlin.getValue("p/PlazaMotion.kt"), "CubicBezierEasing(0.2f, 0f, 0f, 1f)")
+        assertContains(kotlin.getValue("p/PlazaFonts.kt"), "import p.res.geist_semibold")
+        assertContains(kotlin.getValue("p/PlazaFonts.kt"), "Font(Res.font.geist_semibold, FontWeight(600)),")
 
         val swift = io.github.patrikstar.plaza.designtokens.emit.SwiftFoundationEmitter.emit(tokens)
         assertContains(swift.getValue("PlazaTypography.swift"), "fontName: \"Geist-SemiBold\", size: 40, lineHeight: 48")
