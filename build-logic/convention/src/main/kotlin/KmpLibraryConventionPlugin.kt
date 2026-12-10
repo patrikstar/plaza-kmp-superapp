@@ -18,6 +18,8 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
  * - iOS: device (arm64) + Apple Silicon simulator only — no `iosX64` (Intel Macs), fewer targets = faster builds.
  * - Explicit API mode: every public declaration states its visibility and type (library hygiene, smaller Swift surface).
  * - Namespace derived from the project path: `:core:designsystem` -> `io.github.patrikstar.plaza.core.designsystem`.
+ * - `commonTest` runs on the JVM (Android host tests, no emulator) and on the iOS simulator; `kotlin.test` is added
+ *   to every module, test-only libraries (coroutines-test, Turbine) are added where needed.
  */
 class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
@@ -36,6 +38,15 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                     namespace = "io.github.patrikstar.plaza" + path.replace(':', '.').replace("-", "")
                     compileSdk = libs.intVersion("android-compileSdk")
                     minSdk = libs.intVersion("android-minSdk")
+                    // Without this the AGP KMP plugin creates no Android test compilation and commonTest
+                    // only runs on iOS. Host tests = plain JVM unit tests (`:module:testAndroidHostTest`).
+                    withHostTest {}
+                }
+
+                sourceSets.named("commonTest") {
+                    dependencies {
+                        implementation(kotlin("test"))
+                    }
                 }
             }
 

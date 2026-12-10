@@ -15,6 +15,15 @@ android-minSdk = "26"
 
 # --- AndroidX ---
 androidx-activity = "1.12.4"
+# Multiplatform ViewModel (JetBrains republishes AndroidX Lifecycle for iOS etc.; on Android it resolves to Google's binary).
+# Version paired with Compose Multiplatform 1.12.x (see "What's new in CMP 1.12" -> Dependencies).
+androidx-lifecycle = "2.11.0"
+
+# --- KotlinX ---
+kotlinx-coroutines = "1.11.0"
+
+# --- Testing ---
+turbine = "1.2.1"
 
 # --- Compose Multiplatform ---
 compose-multiplatform = "1.12.2"      # latest stable (2026-10-15)
@@ -23,6 +32,14 @@ compose-material3 = "1.12.0-alpha03"  # Material 3 for CMP 1.12 is published as 
 [libraries]
 # --- AndroidX ---
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+androidx-lifecycle-viewmodel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
+
+# --- KotlinX ---
+kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
+kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+
+# --- Testing ---
+turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 # --- Compose Multiplatform (direct coordinates; plugin aliases like compose.ui are deprecated since CMP 1.10) ---
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
