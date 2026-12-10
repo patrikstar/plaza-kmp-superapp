@@ -9,6 +9,8 @@ kotlin {
             // `api`: subclasses expose ViewModel, StateFlow and Flow in their own public API.
             api(libs.androidx.lifecycle.viewmodel)
             api(libs.kotlinx.coroutines.core)
+            // `api`: MoneyFormatter takes kernel Money (ADR-003: presentation may depend on kernel).
+            api(projects.shared.kernel)
         }
         commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
