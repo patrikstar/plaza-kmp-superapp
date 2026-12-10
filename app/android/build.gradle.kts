@@ -14,6 +14,7 @@ android {
 }
 
 dependencies {
+    implementation(projects.app.catalog)
     implementation(projects.core.designsystem)
 
     implementation(libs.androidx.activity.compose)

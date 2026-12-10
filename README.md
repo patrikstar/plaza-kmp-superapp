@@ -32,6 +32,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | [009](docs/adr/ADR-009-error-handling.md) | Error handling & error codes |
 | [010](docs/adr/ADR-010-design-system.md) | Design system |
 | [011](docs/adr/ADR-011-repository-and-tooling.md) | Repository & tooling |
+| [012](docs/adr/ADR-012-ios-project-and-kotlin-integration.md) | iOS project & Kotlin framework integration |
 
 ## Getting started
 
