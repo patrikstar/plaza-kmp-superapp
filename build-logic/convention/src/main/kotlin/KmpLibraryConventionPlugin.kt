@@ -20,10 +20,15 @@ import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
  * - Namespace derived from the project path: `:core:designsystem` -> `io.github.patrikstar.plaza.core.designsystem`.
  * - `commonTest` runs on the JVM (Android host tests, no emulator) and on the iOS simulator; `kotlin.test` is added
  *   to every module, test-only libraries (coroutines-test, Turbine) are added where needed.
+ * - Maven group derived from the parent path (`:feature:split:domain` -> `io.github.patrikstar.plaza.feature.split`).
+ *   Kotlin/Native names each klib `group:name`; without a group, `:feature:split:domain` and a future
+ *   `:feature:auth:domain` would both be "domain" and clash when linked into one iOS framework.
  */
 class KmpLibraryConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
+            group = "io.github.patrikstar.plaza" + (parent?.path?.takeIf { it != ":" }?.replace(':', '.') ?: "")
+
             pluginManager.apply(libs.pluginId("kotlin-multiplatform"))
             pluginManager.apply(libs.pluginId("android-kmp-library"))
 
