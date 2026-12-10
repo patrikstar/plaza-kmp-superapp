@@ -35,3 +35,4 @@ rootProject.name = "plaza"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app:android")
+include(":core:designsystem")

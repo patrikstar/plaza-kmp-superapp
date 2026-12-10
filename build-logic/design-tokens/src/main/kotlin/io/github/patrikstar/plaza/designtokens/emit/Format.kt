@@ -14,6 +14,13 @@ internal fun Double.compact(): String {
 /** Kotlin Float literal: `0.2` -> `0.2f`, `0` -> `0f`. */
 internal fun Double.floatLiteral(): String = compact() + "f"
 
+/**
+ * Compose resources turn file names into Kotlin identifiers (`Res.font.<name>`), so bundled files are copied
+ * as lowercase snake_case: `Geist-SemiBold.ttf` -> `geist_semibold.ttf` -> `Res.font.geist_semibold`.
+ */
+fun composeResourceName(file: String): String =
+    file.substringBeforeLast('.').lowercase().replace('-', '_').replace(' ', '_')
+
 /** `spacing.xs` -> `PlazaSpacing`. */
 internal fun groupTypeName(group: String): String =
     "Plaza" + group.split('-', '_').joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }

@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.designtokens.emit.SwiftColorsEmitter
 import io.github.patrikstar.plaza.designtokens.json.Json
 import io.github.patrikstar.plaza.designtokens.json.JsonParseException
 import io.github.patrikstar.plaza.designtokens.model.DesignTokenException
+import io.github.patrikstar.plaza.designtokens.model.FontFace
 import io.github.patrikstar.plaza.designtokens.model.RawToken
 import io.github.patrikstar.plaza.designtokens.model.TokenPath
 import io.github.patrikstar.plaza.designtokens.model.TokenTree
@@ -23,6 +24,8 @@ data class GeneratedTokens(
     val kotlinFiles: Map<String, String>,
     val swiftFiles: Map<String, String>,
     val contrastReport: List<ContrastResult>,
+    /** Font files to bundle (copied by the Gradle task: binary files are not generated). */
+    val fontFaces: List<FontFace> = emptyList(),
 )
 
 /**
@@ -35,6 +38,9 @@ data class GeneratedTokens(
 object DesignTokensGenerator {
 
     const val KOTLIN_PACKAGE = "io.github.patrikstar.plaza.core.designsystem.tokens"
+
+    /** Must match `compose.resources.packageOfResClass` in core/designsystem/build.gradle.kts. */
+    const val RESOURCES_PACKAGE = "io.github.patrikstar.plaza.core.designsystem.resources"
     private val THEMES = listOf("light", "dark")
     private val FOUNDATION_FILES = listOf("typography.json", "dimension.json", "motion.json")
 
@@ -104,12 +110,12 @@ object DesignTokensGenerator {
         val kotlin = mapOf(
             KOTLIN_PACKAGE.replace('.', '/') + "/PlazaColors.kt" to
                 ComposeColorsEmitter.emit(KOTLIN_PACKAGE, resolved, descriptions),
-        ) + ComposeFoundationEmitter.emit(KOTLIN_PACKAGE, foundationTokens)
+        ) + ComposeFoundationEmitter.emit(KOTLIN_PACKAGE, RESOURCES_PACKAGE, foundationTokens)
         val swift = SwiftColorsEmitter.emit(
             light = resolved.getValue("light"),
             dark = resolved.getValue("dark"),
             descriptions = descriptions,
         ) + SwiftFoundationEmitter.emit(foundationTokens)
-        return GeneratedTokens(kotlin, swift, report)
+        return GeneratedTokens(kotlin, swift, report, foundationTokens.fontFaces)
     }
 }
