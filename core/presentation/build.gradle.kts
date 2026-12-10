@@ -1,0 +1,18 @@
+// Base MVI contract for all presentation modules (ADR-005). Pure Kotlin: no Compose, no SwiftUI.
+plugins {
+    alias(libs.plugins.plaza.kmp.library)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            // `api`: subclasses expose ViewModel, StateFlow and Flow in their own public API.
+            api(libs.androidx.lifecycle.viewmodel)
+            api(libs.kotlinx.coroutines.core)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+        }
+    }
+}
