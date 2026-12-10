@@ -9,4 +9,7 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform) apply false
     alias(libs.plugins.compose.compiler) apply false
     alias(libs.plugins.compose.multiplatform) apply false
+
+    // Design tokens: `./gradlew generateDesignTokens` (moves to core/designsystem in step 6.3).
+    alias(libs.plugins.plaza.design.tokens)
 }

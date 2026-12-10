@@ -22,6 +22,9 @@ dependencies {
     // (declared once in the root build.gradle.kts), not from here.
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
+
+    // Token parsing/generation logic (pure Kotlin, unit-tested separately).
+    implementation(project(":design-tokens"))
 }
 
 tasks {
@@ -40,6 +43,10 @@ gradlePlugin {
         register("androidCompose") {
             id = libs.plugins.plaza.android.compose.get().pluginId
             implementationClass = "AndroidApplicationComposeConventionPlugin"
+        }
+        register("designTokens") {
+            id = libs.plugins.plaza.design.tokens.get().pluginId
+            implementationClass = "DesignTokensConventionPlugin"
         }
     }
 }

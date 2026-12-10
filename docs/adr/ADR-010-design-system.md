@@ -21,6 +21,13 @@ Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, whil
 - The generator also runs a **WCAG contrast lint** on declared text/background pairs (AA 4.5:1 for body text, 3:1 for large text/UI) — build fails on violations.
 - No separate `tokens` module: only Compose consumes Kotlin tokens; presentation must not know colors.
 
+### Generator implementation (step 6.2a)
+- `build-logic/design-tokens`: pure Kotlin library (no Gradle API) — JSON reader, DTCG tree flattening (`$type` inheritance), alias resolver with cycle detection, validators (theme parity, WCAG contrast), Kotlin and Swift emitters; unit-tested.
+- `build-logic/convention`: thin `plaza.design.tokens` plugin with a cacheable `generateDesignTokens` task.
+- No KotlinPoet and no JSON library: generated code is a flat list of properties, and every build-logic dependency lands on the classpath of all build scripts. A ~150-line strict JSON reader is cheaper.
+- Contrast rules live in `design/tokens/contrast.json` under `$extensions."io.github.patrikstar.plaza.contrast"` (DTCG vendor extension).
+- First run caught a real violation: light `status.warning` #B26B00 on white was 4.20:1 → changed to #A86500 (4.64:1).
+
 ### Platform mapping
 - **Compose:** tokens mapped into `MaterialTheme` (ColorScheme, Typography, Shapes); extras (amount colors, spacing, motion) via `PlazaTheme` CompositionLocals. Plaza components are thin wrappers over Material 3. Material 3 Expressive evaluated later.
 - **SwiftUI:** local Swift package `PlazaDesignSystem` — native components styled via `ButtonStyle`, `ViewModifier`, etc.; text styles use `Font.custom(_:size:relativeTo:)` for Dynamic Type.
@@ -50,7 +57,7 @@ Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, whil
 | `accent.mint` | #2EE6A6 | #0E9F6E |
 | `amount.positive` | #2EE6A6 | #0B8457 |
 | `amount.negative` | #FF5C7A | #D12A4A |
-| `status.warning` | #FFB547 | #B26B00 |
+| `status.warning` | #FFB547 | #A86500 |
 | `focus.ring` | #8C8CFF | #4B4BE0 |
 
 ### Typography (Geist; size/line height)

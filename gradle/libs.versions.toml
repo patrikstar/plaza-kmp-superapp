@@ -45,3 +45,4 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-m
 # --- Plaza convention plugins (build-logic) ---
 plaza-android-application = { id = "plaza.android.application" }
 plaza-android-compose = { id = "plaza.android.compose" }
+plaza-design-tokens = { id = "plaza.design.tokens" }
