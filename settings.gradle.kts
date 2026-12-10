@@ -35,4 +35,6 @@ rootProject.name = "plaza"
 enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app:android")
+include(":app:catalog")
 include(":core:designsystem")
+include(":umbrella:sharedCompose")
