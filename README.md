@@ -1,5 +1,7 @@
 # Plaza
 
+[![Checks](https://github.com/patrikstar/plaza-kmp-superapp/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/patrikstar/plaza-kmp-superapp/actions/workflows/checks.yml)
+
 **Plaza — a Kotlin Multiplatform super app sample: Android + iOS (Compose & SwiftUI) + Ktor backend.**
 
 > 🚧 Work in progress. The project is built incrementally; every architectural decision is documented in [`docs/adr`](docs/adr).
@@ -34,6 +36,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | [011](docs/adr/ADR-011-repository-and-tooling.md) | Repository & tooling |
 | [012](docs/adr/ADR-012-ios-project-and-kotlin-integration.md) | iOS project & Kotlin framework integration |
 | [013](docs/adr/ADR-013-app-icon-and-launch-screen.md) | App icon & launch screen |
+| [014](docs/adr/ADR-014-continuous-integration.md) | Continuous integration |
 
 ## Getting started
 
