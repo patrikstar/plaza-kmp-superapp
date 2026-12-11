@@ -13,6 +13,7 @@
 ### Workflow
 - **Trunk-based**: `main` always builds; each step is a short-lived branch merged via PR (CI on PRs once added).
 - **Conventional Commits**: `feat(scope): …`, `fix: …`, `build: …`, `docs(adr): …`, `chore: …`.
+- **Feature parity per commit** (added 2026-12-11): every feature commit/PR ships on all three clients — Android (Compose), iOS-Compose and iOS-SwiftUI — so no client lags behind and the Compose-vs-SwiftUI comparison is reviewed together.
 
 ### Development environment (macOS, Apple Silicon)
 - Kotlin/Gradle: **Android Studio** (latest stable) + Kotlin Multiplatform IDE plugin; Gradle JDK = bundled JBR 21.

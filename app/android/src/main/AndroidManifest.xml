@@ -8,6 +8,7 @@
         theme: starts with the splash theme; MainActivity switches to Theme.Plaza (installSplashScreen).
     -->
     <application
+        android:name=".PlazaApplication"
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
         android:icon="@mipmap/ic_launcher"

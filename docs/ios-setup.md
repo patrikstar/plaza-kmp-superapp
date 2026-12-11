@@ -160,3 +160,14 @@ Run: scheme **PlazaSwiftUI** → **⌘R**. Dark mode in the simulator: **⌘⇧A
 - `INFOPLIST_KEY_UILaunchScreen_Generation` removed: it generates an empty (white) launch screen.
 - PlazaSwiftUI got its own `Info.plist` (`INFOPLIST_FILE`), excluded from resources via `membership-exceptions`.
 - Testing: delete the app first; if the old screen persists, **Device → Restart**.
+
+## 14. PlazaSwiftUI ↔ Kotlin (`umbrella/shared` + SKIE)
+
+Same wiring as PlazaCompose (§3–4), different framework:
+- Run Script "Compile Kotlin Framework" → `./gradlew :umbrella:shared:embedAndSignAppleFrameworkForXcode`.
+- `FRAMEWORK_SEARCH_PATHS` = `$(SRCROOT)/../../umbrella/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)`,
+  `OTHER_LDFLAGS` = `-framework Shared`, `ENABLE_USER_SCRIPT_SANDBOXING` = NO.
+- App start: `KoinInitKt.doInitKoin()` in `PlazaSwiftUIApp.init()`.
+- Screens: `@Observable` model owns a `ScreenViewModelStore`, gets the ViewModel from `ViewModels.shared.…`,
+  collects flows with `for await` in `.task {}`, clears the store in `deinit` (ADR-005).
+- Strings: `PlazaSwiftUI/Localizable.xcstrings` (String Catalog); keys are extracted from `Text("…")` on build.

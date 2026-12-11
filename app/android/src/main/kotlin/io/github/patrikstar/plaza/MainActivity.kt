@@ -5,12 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import io.github.patrikstar.plaza.app.catalog.CatalogScreen
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.feature.split.ui.groups.GroupsRoute
 
 /**
- * Temporary entry point: shows the shared component catalog (same screen as the iOS-Compose app).
- * Replaced by the app shell (app/shell) once navigation exists.
+ * Single activity. Until navigation and the app shell exist, the start screen is the Split groups list
+ * (the component catalog stays a module for previews and screenshot tests).
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -21,7 +21,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             PlazaTheme {
-                CatalogScreen()
+                GroupsRoute()
             }
         }
     }

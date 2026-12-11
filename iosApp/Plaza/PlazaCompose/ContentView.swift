@@ -18,7 +18,7 @@ struct ComposeView: UIViewControllerRepresentable {
 
 struct ContentView: View {
     var body: some View {
-        // Compose draws edge-to-edge and handles insets itself (safeDrawingPadding in CatalogScreen),
+        // Compose draws edge-to-edge and handles insets itself (Scaffold insets in GroupsScreen),
         // so SwiftUI must not add safe-area padding around it.
         ComposeView()
             .ignoresSafeArea()

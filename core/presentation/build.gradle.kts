@@ -1,6 +1,7 @@
 // Base MVI contract for all presentation modules (ADR-005). Pure Kotlin: no Compose, no SwiftUI.
 plugins {
     alias(libs.plugins.plaza.kmp.library)
+    alias(libs.plugins.koin.compiler)
 }
 
 kotlin {
@@ -11,6 +12,7 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
             // `api`: MoneyFormatter takes kernel Money (ADR-003: presentation may depend on kernel).
             api(projects.shared.kernel)
+            implementation(libs.koin.core)
         }
         commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)

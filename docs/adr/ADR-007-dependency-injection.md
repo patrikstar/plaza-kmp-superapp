@@ -20,3 +20,15 @@ DI must work in shared KMP code (Android, iOS), be callable from Swift, scale to
 ## Consequences
 - Kotlin upgrades are gated by both SKIE and the Koin Compiler Plugin supporting the new version (both compiler plugins).
 - Explicit module lists in assemblers — slightly more manual, but very readable.
+
+## Amendment 1 (2026-12-11): findings from the first wiring (Koin 4.2.2, Compiler Plugin 1.2.3)
+- **Entry points must declare a definition of their own.** With plugin 1.2.x the full-graph check for `startKoin`
+  runs only in a module that declares at least one DSL definition itself; otherwise it is silently skipped
+  (warning `KOIN-W013`). Each assembler therefore owns a real module: `AppInfo` (version, debug flag, platform),
+  which only the assembler can know. Verified by a negative test: removing `splitDataModule` from `startKoin`
+  fails `:app:android:compileKotlin`. Revisit when a plugin release checks from any entry point.
+- **Internal constructors work**: definitions live in the same Gradle module as the class
+  (`viewModel<GroupsViewModel>()` in `feature:split:presentation`), so implementations stay `internal`.
+- **Function-built objects** use `create(::function)` (e.g. `MoneyFormatter`); classic `single { … }` lambdas are
+  invisible to compile-time validation. Imports must come from `org.koin.plugin.module.dsl`.
+- **Swift naming:** Kotlin `initKoin()` is exported as `doInitKoin()` (Objective-C reserves the `init` prefix).

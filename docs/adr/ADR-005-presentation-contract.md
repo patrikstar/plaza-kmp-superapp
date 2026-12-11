@@ -28,8 +28,8 @@ Rationale: navigation logic written once; deep links, push and server-driven hom
 
 ### Swift-facing rules
 - Sealed intents/effects with simple payloads → exhaustive Swift enums via SKIE `onEnum(of:)`.
-- Generic type parameters of the base class may degrade to `Any` in the Obj-C/Swift header — each concrete ViewModel re-declares `state`/`effects` with concrete types if needed. **To verify on the first prototype.**
-- iOS lifecycle: the SwiftUI wrapper owns a per-screen `ViewModelStore` and clears it on `deinit` (triggers `onCleared`, cancels `viewModelScope`).
+- Generic type parameters of the base class: **verified 2026-12-11** (Kotlin 2.4.20 + SKIE 0.10.15) — Swift sees `GroupsViewModel.state` as a typed `GroupsUiState` flow, `effects` works with `onEnum(of:)`, `onIntent(intent:)` takes `GroupsIntent`. No per-ViewModel re-declarations needed.
+- iOS lifecycle: the SwiftUI wrapper (`@Observable` model) owns a per-screen `ScreenViewModelStore` (umbrella/shared) and clears it on `deinit` (triggers `onCleared`, cancels `viewModelScope`). Needed because `ViewModel.clear()` is internal to AndroidX. Typed factories (`ViewModels.shared.groups(store:)`) hide Koin from Swift. State/effects are collected with `for await` inside `.task {}`.
 
 ## Consequences
 - Two streams per screen (state + effects) — acceptable, hidden behind helpers.
