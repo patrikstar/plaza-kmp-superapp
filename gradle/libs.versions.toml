@@ -15,6 +15,7 @@ android-minSdk = "26"
 
 # --- AndroidX ---
 androidx-activity = "1.12.4"
+androidx-core-splashscreen = "1.2.0"
 # Multiplatform ViewModel (JetBrains republishes AndroidX Lifecycle for iOS etc.; on Android it resolves to Google's binary).
 # Version paired with Compose Multiplatform 1.12.x (see "What's new in CMP 1.12" -> Dependencies).
 androidx-lifecycle = "2.11.0"
@@ -32,6 +33,8 @@ compose-material3 = "1.12.0-alpha03"  # Material 3 for CMP 1.12 is published as 
 [libraries]
 # --- AndroidX ---
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
+# SplashScreen API backport: same splash on Android 8-11 as on 12+.
+androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", version.ref = "androidx-core-splashscreen" }
 androidx-lifecycle-viewmodel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
 
 # --- KotlinX ---

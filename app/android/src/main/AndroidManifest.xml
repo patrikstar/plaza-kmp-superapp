@@ -5,13 +5,16 @@
         allowBackup=false: a fintech app must not leak tokens/financial data into device backups.
         A precise dataExtractionRules config replaces this when local storage is added.
         enableOnBackInvokedCallback: opt in to predictive back animations.
+        theme: starts with the splash theme; MainActivity switches to Theme.Plaza (installSplashScreen).
     -->
     <application
         android:allowBackup="false"
         android:enableOnBackInvokedCallback="true"
+        android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
+        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
-        android:theme="@android:style/Theme.Material.NoActionBar">
+        android:theme="@style/Theme.Plaza.Splash">
 
         <activity
             android:name=".MainActivity"

@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Themed icon (Android 13+, "Themed icons" in wallpaper settings): one color only, the launcher tints it
+    from the wallpaper palette. Same shapes as the foreground; the mint center becomes part of the glyph.
+-->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M48,37.2a6,6 0 1,0 12,0a6,6 0 1,0 -12,0zM64.8,54a6,6 0 1,0 12,0a6,6 0 1,0 -12,0zM48,70.8a6,6 0 1,0 12,0a6,6 0 1,0 -12,0zM31.2,54a6,6 0 1,0 12,0a6,6 0 1,0 -12,0zM46.8,54a7.2,7.2 0 1,0 14.4,0a7.2,7.2 0 1,0 -14.4,0z" />
+</vector>
