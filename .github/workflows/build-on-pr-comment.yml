@@ -1,0 +1,142 @@
+# Comment on a pull request:  /build [all|android|ios|ios-compose|ios-swiftui] [debug|release]
+# Defaults: /build = /build all debug. The bot reacts 👀, builds, and replies with the result and artifacts.
+#
+# SECURITY (public repo). issue_comment runs the workflow file from main, with main's permissions — but it builds
+# the PR's code, which anyone could have written. Protections:
+#   - only the repo owner/members/collaborators can trigger it (author_association);
+#   - the exact PR head SHA is resolved once, when the comment is read (a push after the comment isn't built);
+#   - build jobs get read-only permissions, no secrets, and never write the Gradle cache (cache poisoning);
+#   - the comment text reaches the shell only through env vars (no ${{ }} in scripts -> no script injection).
+name: Build on PR comment
+run-name: Build on PR comment (PR #${{ github.event.issue.number }})
+
+on:
+  issue_comment:
+    types: [created]
+
+# One command per PR at a time; a newer /build cancels the older one.
+concurrency:
+  group: build-on-pr-comment-${{ github.event.issue.number }}
+  cancel-in-progress: true
+
+permissions: {}
+
+jobs:
+  parse:
+    name: Read command
+    if: >
+      github.event.issue.pull_request &&
+      startsWith(github.event.comment.body, '/build') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      issues: write          # reaction on the comment
+      pull-requests: read    # read the PR head SHA
+    outputs:
+      sha: ${{ steps.pr.outputs.sha }}
+      android: ${{ steps.command.outputs.android }}
+      ios-app: ${{ steps.command.outputs.ios-app }}
+      build-type: ${{ steps.command.outputs.build-type }}
+    steps:
+      - name: React 👀
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          COMMENT_ID: ${{ github.event.comment.id }}
+        run: gh api -X POST "repos/$REPO/issues/comments/$COMMENT_ID/reactions" -f content=eyes > /dev/null
+
+      - name: Parse command
+        id: command
+        env:
+          BODY: ${{ github.event.comment.body }}
+        run: |
+          read -r cmd platform build_type _ <<< "$(printf '%s\n' "$BODY" | head -n 1)"
+          platform="${platform:-all}"
+          build_type="${build_type:-debug}"
+          [ "$cmd" = "/build" ] || { echo "::error::Not a /build command"; exit 1; }
+          case "$platform" in
+            all)         android=true;  ios_app=both ;;
+            android)     android=true;  ios_app=none ;;
+            ios)         android=false; ios_app=both ;;
+            ios-compose) android=false; ios_app=PlazaCompose ;;
+            ios-swiftui) android=false; ios_app=PlazaSwiftUI ;;
+            *) echo "::error::Unknown platform '$platform'"; exit 1 ;;
+          esac
+          case "$build_type" in
+            debug|release) ;;
+            *) echo "::error::Unknown build type '$build_type'"; exit 1 ;;
+          esac
+          {
+            echo "android=$android"
+            echo "ios-app=$ios_app"
+            echo "build-type=$build_type"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Resolve PR head commit
+        id: pr
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+        run: echo "sha=$(gh pr view "$PR" --repo "$REPO" --json headRefOid --jq .headRefOid)" >> "$GITHUB_OUTPUT"
+
+  android:
+    name: Android
+    needs: parse
+    if: needs.parse.outputs.android == 'true'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/reusable-build-android.yml
+    with:
+      ref: ${{ needs.parse.outputs.sha }}
+      build-type: ${{ needs.parse.outputs.build-type }}
+      artifact-name: plaza-android-${{ needs.parse.outputs.build-type }}-pr${{ github.event.issue.number }}
+      write-cache: false
+
+  ios:
+    name: iOS
+    needs: parse
+    if: needs.parse.outputs.ios-app != 'none'
+    permissions:
+      contents: read
+    uses: ./.github/workflows/reusable-build-ios.yml
+    with:
+      ref: ${{ needs.parse.outputs.sha }}
+      app: ${{ needs.parse.outputs.ios-app }}
+      configuration: ${{ needs.parse.outputs.build-type == 'release' && 'Release' || 'Debug' }}
+      artifact-prefix: plaza-ios-${{ needs.parse.outputs.build-type }}-pr${{ github.event.issue.number }}
+      write-cache: false
+
+  report:
+    name: Reply in PR
+    needs: [parse, android, ios]
+    # Runs even if a build failed or was skipped — but not if the command itself was rejected.
+    if: always() && needs.parse.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Comment with result
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.issue.number }}
+          SHA: ${{ needs.parse.outputs.sha }}
+          ANDROID: ${{ needs.android.result }}
+          IOS: ${{ needs.ios.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          icon() { case "$1" in success) echo "✅";; skipped) echo "➖";; cancelled) echo "⏹️";; *) echo "❌";; esac; }
+          gh pr comment "$PR" --repo "$REPO" --body "$(cat <<MSG
+          **Build for \`${SHA:0:7}\`**
+
+          | Platform | Result |
+          |---|---|
+          | Android | $(icon "$ANDROID") $ANDROID |
+          | iOS | $(icon "$IOS") $IOS |
+
+          Artifacts (APK, simulator \`.app\`): [workflow run]($RUN_URL#artifacts)
+          MSG
+          )"

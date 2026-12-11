@@ -1,0 +1,24 @@
+# After a PR with the label "distribute" is merged into main, build a release APK of the merged code.
+# Next step (Firebase, ADR-014): upload it to Firebase App Distribution for testers.
+# iOS is not distributed: without an Apple Developer account only unsigned simulator builds are possible.
+name: Distribute after merge
+run-name: Distribute PR #${{ github.event.pull_request.number }}
+
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android
+    if: github.event.pull_request.merged && contains(github.event.pull_request.labels.*.name, 'distribute')
+    uses: ./.github/workflows/reusable-build-android.yml
+    with:
+      # The squash commit that landed on main — exactly what testers get.
+      ref: ${{ github.event.pull_request.merge_commit_sha }}
+      build-type: release
+      artifact-name: plaza-android-release-pr${{ github.event.pull_request.number }}

@@ -35,6 +35,9 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                     release {
                         // Shrinking/obfuscation is enabled together with signing and baseline profiles later.
                         isMinifyEnabled = false
+                        // Until a real upload key exists (Play / secrets in CI), release builds are signed with the
+                        // debug key, so CI release APKs install on any device (Firebase App Distribution testers).
+                        signingConfig = signingConfigs.getByName("debug")
                     }
                 }
             }

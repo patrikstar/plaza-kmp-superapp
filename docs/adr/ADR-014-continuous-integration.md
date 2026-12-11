@@ -25,9 +25,25 @@ so GitHub-hosted runners (including macOS) are free. There is no paid Apple Deve
 - **Dependabot** updates GitHub Actions weekly. Gradle dependencies are updated manually because Kotlin is pinned
   to SKIE / Koin Compiler Plugin support.
 
+### On-demand and post-merge builds (added 2026-12-11)
+Build logic lives once; entry-point workflows only parse their trigger. Usage: [`docs/ci.md`](../ci.md).
+- `.github/actions/setup-kmp` (composite action): JDK, Gradle (cache written only when explicitly allowed),
+  Kotlin/Native cache. `scripts/ci/build-ios-app.sh`: the one `xcodebuild` invocation.
+- `reusable-build-android.yml` / `reusable-build-ios.yml` (`workflow_call`): build and upload artifacts
+  (APK; zipped simulator `.app`, installable with `xcrun simctl install`).
+- **Build on PR comment** — `issue_comment` `/build [platform] [type]`. Security (public repo, "pwn request"):
+  only OWNER/MEMBER/COLLABORATOR; PR head SHA resolved once; builds get read-only token, no secrets, never write
+  the Gradle cache (cache poisoning); comment text reaches the shell only via env (script injection);
+  `persist-credentials: false` on checkout.
+- **Build manually** — `workflow_dispatch` with `choice` inputs (platform, build type); branch via the built-in selector.
+- **Distribute after merge** — `pull_request: closed` + merged + label `distribute` → release APK of the merge commit.
+- Release APKs are signed with the debug key until a real upload key exists (installable for testers).
+- **Flavors** (`mock` / `dev` / `prod`) come together with the backend; until then the choice is debug/release.
+
 ### Next (separate PRs)
 - Quality gates: Detekt, ktlint (Spotless), SwiftLint, gitleaks (secret scanning — needed before Firebase).
-- Firebase App Distribution of Android builds from `main` (ADR on Firebase).
+- Firebase App Distribution upload in "Distribute after merge" (ADR on Firebase). Merged fork PRs get no secrets
+  in `pull_request` workflows — switch to `pull_request_target` there (safe: it only builds code already on `main`).
 
 ## Alternatives
 - **Bitrise / Codemagic** — better mobile UX (signing, device farms), but another service and account;
