@@ -74,7 +74,7 @@ jobs:
 
       # Kotlin/Native compiler + platform libraries (~1 GB). Without this cache every run downloads them again.
       - name: Restore Kotlin/Native toolchain cache
-        uses: actions/cache@v5
+        uses: actions/cache@v6
         with:
           path: ~/.konan
           key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
