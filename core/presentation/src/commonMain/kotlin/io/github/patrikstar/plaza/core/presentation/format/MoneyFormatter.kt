@@ -36,3 +36,9 @@ public fun MoneyFormatter.formatSigned(money: Money): String {
  * switch (ADR-009): changing the language will create a new formatter instead of reading global state.
  */
 public expect fun platformMoneyFormatter(languageTag: String? = null): MoneyFormatter
+
+/**
+ * Formatter for the device locale. A separate no-argument function so DI can reference it
+ * (`create(::deviceMoneyFormatter)`) without relying on default arguments.
+ */
+public fun deviceMoneyFormatter(): MoneyFormatter = platformMoneyFormatter(languageTag = null)

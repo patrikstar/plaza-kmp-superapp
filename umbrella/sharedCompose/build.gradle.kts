@@ -5,6 +5,8 @@ plugins {
     alias(libs.plugins.kotlin.multiplatform)
     alias(libs.plugins.compose.multiplatform)
     alias(libs.plugins.compose.compiler)
+    // initKoin() is a Koin entry point: the full graph is validated when this framework compiles.
+    alias(libs.plugins.koin.compiler)
 }
 
 kotlin {
@@ -19,8 +21,13 @@ kotlin {
 
     sourceSets {
         iosMain.dependencies {
-            implementation(projects.app.catalog)
+            implementation(projects.core.common)
             implementation(projects.core.designsystem)
+            implementation(projects.core.presentation)
+            implementation(projects.feature.split.data)
+            implementation(projects.feature.split.presentation)
+            implementation(projects.feature.split.ui)
+            implementation(libs.koin.core)
             implementation(libs.compose.runtime)
             implementation(libs.compose.ui)
         }

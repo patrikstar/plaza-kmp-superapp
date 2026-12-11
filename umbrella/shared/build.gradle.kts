@@ -1,0 +1,32 @@
+// Umbrella framework for the native SwiftUI app (ADR-004, ADR-006, ADR-007): presentation + data + DI, NO Compose.
+// Swift sees only what is exported below, enhanced by SKIE.
+plugins {
+    alias(libs.plugins.kotlin.multiplatform)
+    // initKoin() is a Koin entry point: the full graph is validated when this framework compiles.
+    alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.skie)
+}
+
+kotlin {
+    listOf(iosArm64(), iosSimulatorArm64()).forEach { target ->
+        target.binaries.framework {
+            baseName = "Shared"
+            isStatic = true
+            // export = these modules' public API goes into the Swift header. Everything else (data, kernel internals,
+            // Koin) is linked but invisible to Swift: smaller header, faster Swift compile, clean surface.
+            export(projects.core.presentation)
+            export(projects.feature.split.presentation)
+        }
+    }
+
+    sourceSets {
+        iosMain.dependencies {
+            // `api` is required for export().
+            api(projects.core.presentation)
+            api(projects.feature.split.presentation)
+            implementation(projects.core.common)
+            implementation(projects.feature.split.data)
+            implementation(libs.koin.core)
+        }
+    }
+}

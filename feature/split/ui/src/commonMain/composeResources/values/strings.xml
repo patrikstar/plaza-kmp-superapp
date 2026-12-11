@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Split groups screen. English only for now; locales come with the runtime language switch (ADR-009). -->
+<resources>
+    <string name="groups_title">Groups</string>
+    <string name="groups_you_are_owed">You are owed</string>
+    <string name="groups_you_owe">You owe</string>
+    <string name="groups_settled">Settled up</string>
+    <plurals name="groups_members">
+        <item quantity="one">%1$d member</item>
+        <item quantity="other">%1$d members</item>
+    </plurals>
+    <string name="groups_empty_title">No groups yet</string>
+    <string name="groups_empty_body">Create a group to start splitting expenses with friends.</string>
+    <string name="groups_loading">Loading groups</string>
+    <string name="groups_open_action">Open group</string>
+    <string name="groups_coming_soon">Details for “%1$s” are coming soon</string>
+</resources>
