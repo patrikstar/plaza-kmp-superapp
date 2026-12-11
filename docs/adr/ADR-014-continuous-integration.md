@@ -19,7 +19,14 @@ so GitHub-hosted runners (including macOS) are free. There is no paid Apple Deve
 - Caches: Gradle User Home via `gradle/actions/setup-gradle@v6` (written only from `main`, read-only on PRs),
   `~/.konan` via `actions/cache`.
 - iOS builds are **unsigned simulator builds** (`CODE_SIGNING_ALLOWED=NO`, `ARCHS=arm64`) — no Apple account needed.
-- **Branch protection** on `main`: both jobs are required checks; merge only via PR.
+- **Branch protection** on `main` (ruleset): the only required check is the gate job **`Checks passed`**
+  (needs all jobs; green if each succeeded or was skipped). Jobs can change without touching the ruleset.
+- **Fewer runs** (added 2026-12-11, after measuring: warm runs take ~1 min Android / ~4 min iOS; waiting for a macOS
+  runner and cold caches dominated):
+  - draft PRs run nothing; checks start on `ready_for_review`;
+  - job `Detect changes` (`scripts/ci/detect-changes.sh`) skips platforms a PR doesn't touch: docs → none,
+    `app/android/` → Android, `iosApp/` → iOS, anything else → both; `main` always checks everything;
+  - workflow-level `paths:` filters are NOT used: a required check that never starts blocks the PR forever.
 - **Naming:** workflow and job names say what happens in plain words — they are what a PR shows as check names
   (`Checks / Android — build & test`). Files are named after their trigger/purpose.
 - **Dependency updates: manual Renovate** (decided 2026-12-11, replaces Dependabot): workflow "Update dependencies"

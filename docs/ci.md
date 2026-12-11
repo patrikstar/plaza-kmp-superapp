@@ -4,7 +4,7 @@ Decisions: [ADR-014](adr/ADR-014-continuous-integration.md). All iOS builds are 
 
 | Workflow | Trigger | What it does |
 |---|---|---|
-| **Checks** (`checks.yml`) | every PR, push to `main` | tests + builds of all three clients; required for merging |
+| **Checks** (`checks.yml`) | every non-draft PR, push to `main` | tests + builds of the platforms the PR touches; gate `Checks passed` is required for merging |
 | **Build on PR comment** (`build-on-pr-comment.yml`) | comment `/build …` on a PR | builds the PR head, replies with results and artifacts |
 | **Build manually** (`build-manually.yml`) | Actions tab → Run workflow | builds any branch, chosen platform and build type |
 | **Distribute after merge** (`distribute-after-merge.yml`) | PR with label `distribute` merged into `main` | release APK of the merged commit (→ Firebase App Distribution later) |
@@ -55,3 +55,11 @@ One-time setup — secret `RENOVATE_TOKEN`:
 
 Why not `GITHUB_TOKEN`: PRs it creates don't trigger workflows (no Checks → can't merge), and it can't change
 workflow files.
+
+## Working with PRs efficiently
+
+- Open PRs as **draft** (`gh pr create --draft --fill`) and push freely — no CI runs.
+  `gh pr ready` (or "Ready for review") starts Checks.
+- Checks skip platforms a PR doesn't touch (see `scripts/ci/detect-changes.sh`); try it locally:
+  `git diff --name-only origin/main | scripts/ci/detect-changes.sh`.
+- Need a build of a draft? Comment `/build …` — it works on drafts too.
