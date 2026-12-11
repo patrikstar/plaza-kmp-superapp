@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Window-level colors only (launcher icon, splash, window background). They are needed BEFORE Compose draws
+    anything, so they can't come from PlazaTheme; values mirror design tokens (design/brand/README.md).
+-->
+<resources>
+    <color name="ic_launcher_background">#4B4BE0</color>
+    <color name="splash_icon_background">#4B4BE0</color>
+    <!-- bg.canvas (light) -->
+    <color name="window_background">#F6F6FA</color>
+</resources>

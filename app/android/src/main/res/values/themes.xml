@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!--
+        Splash (core-splashscreen): the same look on Android 12+ (system SplashScreen) and on 8-11 (library emulation).
+        IconBackground variant: the white/mint glyph sits in an indigo circle, readable on light AND dark canvas.
+        The library swaps to postSplashScreenTheme when MainActivity calls installSplashScreen().
+    -->
+    <style name="Theme.Plaza.Splash" parent="Theme.SplashScreen.IconBackground">
+        <item name="windowSplashScreenBackground">@color/window_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground</item>
+        <item name="windowSplashScreenIconBackgroundColor">@color/splash_icon_background</item>
+        <item name="postSplashScreenTheme">@style/Theme.Plaza</item>
+    </style>
+
+    <!--
+        App theme after the splash. Compose draws everything; the window background only matters for the frames
+        between the splash exit and the first Compose frame — canvas color avoids a white/black flash there.
+    -->
+    <style name="Theme.Plaza" parent="android:Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/window_background</item>
+    </style>
+</resources>

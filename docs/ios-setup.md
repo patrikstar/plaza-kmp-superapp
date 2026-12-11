@@ -141,3 +141,22 @@ Fonts: Info.plist (`UIAppFonts`) can't reference a package's resource bundle, so
   (edge-to-edge background, content inside the safe area). Expense rows are single VoiceOver elements.
 
 Run: scheme **PlazaSwiftUI** → **⌘R**. Dark mode in the simulator: **⌘⇧A**.
+
+## 12. App icon (Icon Composer)
+
+1. **Xcode → Open Developer Tool → Icon Composer → File → New.**
+2. Drag `design/brand/icon-composer/dots.svg` and `center.svg` into the sidebar; keep them in **separate groups**
+   (`center` on top) — Liquid Glass properties are set per group.
+3. Select the document root → **Fill → Solid** `#4B4BE0`. Check Default / Dark / Mono at the bottom.
+4. Save as `AppIcon`, then drag `AppIcon.icon` onto the project root in Xcode.
+   Xcode copies it to `iosApp/Plaza/AppIcon.icon`; in the File inspector (⌥⌘1) → **Target Membership** add both targets.
+5. Delete the template `AppIcon` from `PlazaSwiftUI/Assets.xcassets` (name clash).
+6. Both targets: `ASSETCATALOG_COMPILER_APPICON_NAME` = `AppIcon` (General → App Icons and Launch Screen).
+
+## 13. Launch screen
+
+- `iosApp/Plaza/Launch.xcassets` (both targets): `LaunchBackground` (light/dark canvas) + `LaunchLogo` (vector SVG).
+- Each target's `Info.plist` has `UILaunchScreen` → `UIColorName`, `UIImageName`, `UIImageRespectsSafeAreaInsets = NO`.
+- `INFOPLIST_KEY_UILaunchScreen_Generation` removed: it generates an empty (white) launch screen.
+- PlazaSwiftUI got its own `Info.plist` (`INFOPLIST_FILE`), excluded from resources via `membership-exceptions`.
+- Testing: delete the app first; if the old screen persists, **Device → Restart**.

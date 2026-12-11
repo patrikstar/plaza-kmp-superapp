@@ -32,13 +32,39 @@
         },
       ],
     },
-    { "kind": "folder", "path": "PlazaSwiftUI", "target-membership": [ "PlazaSwiftUI" ] },
+    {
+      "kind": "folder",
+      "path": "PlazaSwiftUI",
+      "target-membership": [
+        "PlazaSwiftUI",
+      ],
+      "membership-exceptions": [
+        {
+          "target": "PlazaSwiftUI",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
     {
       "kind": "group",
       "name": "Products",
       "children": [
         { "path": "<PRODUCTS>/PlazaCompose.app", "id": "000000000000000000000120", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/PlazaSwiftUI.app", "id": "668F690030CB3C9100D4DFD3", "type": "wrapper.application", "index": false },
+      ],
+    }, {
+      "path": "AppIcon.icon",
+      "target-membership": [
+        "PlazaCompose/resources",
+        "PlazaSwiftUI/resources",
+      ],
+    }, {
+      "path": "Launch.xcassets",
+      "target-membership": [
+        "PlazaCompose/resources",
+        "PlazaSwiftUI/resources",
       ],
     },
   ],
@@ -70,6 +96,7 @@
         "resources",
       ],
       "build-settings": {
+        "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "CODE_SIGN_STYLE": "Automatic",
         "CURRENT_PROJECT_VERSION": "1",
         "ENABLE_APP_SANDBOX": "YES",
@@ -85,8 +112,6 @@
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation[sdk=iphonesimulator*]": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphoneos*]": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents[sdk=iphonesimulator*]": "YES",
-        "INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphoneos*]": "YES",
-        "INFOPLIST_KEY_UILaunchScreen_Generation[sdk=iphonesimulator*]": "YES",
         "INFOPLIST_KEY_UIStatusBarStyle[sdk=iphoneos*]": "UIStatusBarStyleDefault",
         "INFOPLIST_KEY_UIStatusBarStyle[sdk=iphonesimulator*]": "UIStatusBarStyleDefault",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
@@ -136,11 +161,11 @@
         "CURRENT_PROJECT_VERSION": "1",
         "ENABLE_PREVIEWS": "YES",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "PlazaSwiftUI/Info.plist",
         "INFOPLIST_KEY_CFBundleDisplayName": "Plaza SwiftUI",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.finance",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
         "INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents": "YES",
-        "INFOPLIST_KEY_UILaunchScreen_Generation": "YES",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad": "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
         "INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone": "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight",
         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",

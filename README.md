@@ -33,6 +33,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | [010](docs/adr/ADR-010-design-system.md) | Design system |
 | [011](docs/adr/ADR-011-repository-and-tooling.md) | Repository & tooling |
 | [012](docs/adr/ADR-012-ios-project-and-kotlin-integration.md) | iOS project & Kotlin framework integration |
+| [013](docs/adr/ADR-013-app-icon-and-launch-screen.md) | App icon & launch screen |
 
 ## Getting started
 
