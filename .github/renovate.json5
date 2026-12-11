@@ -1,0 +1,45 @@
+// Renovate repository config. Renovate runs ONLY when the "Update dependencies" workflow is started by hand
+// (.github/workflows/update-dependencies.yml) — there is no schedule and no Renovate app installed.
+// Docs: https://docs.renovatebot.com/configuration-options/
+{
+  $schema: "https://docs.renovatebot.com/renovate-schema.json",
+  extends: ["config:recommended"],
+
+  // What to look at: workflow/composite-action versions, the Gradle version catalog and the Gradle wrapper.
+  enabledManagers: ["github-actions", "gradle", "gradle-wrapper"],
+
+  // No "Dependency Dashboard" issue: the workflow run log is the report.
+  dependencyDashboard: false,
+  // Open every PR in one run (we start runs by hand, so no throttling is needed).
+  prHourlyLimit: 0,
+  prConcurrentLimit: 0,
+  labels: ["dependencies"],
+
+  semanticCommits: "enabled",
+  semanticCommitType: "build",
+
+  packageRules: [
+    {
+      description: "One PR for all minor/patch updates; majors get their own PR (read the release notes).",
+      matchUpdateTypes: ["minor", "patch"],
+      groupName: "minor and patch updates",
+      groupSlug: "minor-patch",
+    },
+    {
+      description: "GitHub Actions updates are CI changes.",
+      matchManagers: ["github-actions"],
+      semanticCommitType: "ci",
+    },
+    {
+      // ADR-006 / ADR-007: Kotlin is pinned to what SKIE and the Koin Compiler Plugin support. These three are
+      // upgraded together, by hand, after checking compatibility — never by a bot.
+      description: "Kotlin and Kotlin compiler plugins: manual upgrades only.",
+      matchPackageNames: [
+        "/^org\\.jetbrains\\.kotlin[.:]/",
+        "/^co\\.touchlab\\.skie/",
+        "/^io\\.insert-koin\\.compiler\\.plugin/",
+      ],
+      enabled: false,
+    },
+  ],
+}

@@ -19,15 +19,41 @@ so GitHub-hosted runners (including macOS) are free. There is no paid Apple Deve
 - Caches: Gradle User Home via `gradle/actions/setup-gradle@v6` (written only from `main`, read-only on PRs),
   `~/.konan` via `actions/cache`.
 - iOS builds are **unsigned simulator builds** (`CODE_SIGNING_ALLOWED=NO`, `ARCHS=arm64`) — no Apple account needed.
-- **Branch protection** on `main`: both jobs are required checks; merge only via PR.
+- **Branch protection** on `main` (ruleset): the only required check is the gate job **`Checks passed`**
+  (needs all jobs; green if each succeeded or was skipped). Jobs can change without touching the ruleset.
+- **Fewer runs** (added 2026-12-11, after measuring: warm runs take ~1 min Android / ~4 min iOS; waiting for a macOS
+  runner and cold caches dominated):
+  - draft PRs run nothing; checks start on `ready_for_review`;
+  - job `Detect changes` (`scripts/ci/detect-changes.sh`) skips platforms a PR doesn't touch: docs → none,
+    `app/android/` → Android, `iosApp/` → iOS, anything else → both; `main` always checks everything;
+  - workflow-level `paths:` filters are NOT used: a required check that never starts blocks the PR forever.
 - **Naming:** workflow and job names say what happens in plain words — they are what a PR shows as check names
   (`Checks / Android — build & test`). Files are named after their trigger/purpose.
-- **Dependabot** updates GitHub Actions weekly. Gradle dependencies are updated manually because Kotlin is pinned
-  to SKIE / Koin Compiler Plugin support.
+- **Dependency updates: manual Renovate** (decided 2026-12-11, replaces Dependabot): workflow "Update dependencies"
+  (`workflow_dispatch` only) runs self-hosted Renovate for GitHub Actions, the version catalog and the Gradle
+  wrapper; grouped minor/patch PR, separate major PRs; Kotlin / SKIE / Koin Compiler Plugin excluded (upgraded
+  together by hand). Needs secret `RENOVATE_TOKEN` (classic PAT `public_repo` + `workflow`): PRs created with
+  `GITHUB_TOKEN` don't trigger workflows, so required checks would never run. Dependabot *alerts* stay on.
+
+### On-demand and post-merge builds (added 2026-12-11)
+Build logic lives once; entry-point workflows only parse their trigger. Usage: [`docs/ci.md`](../ci.md).
+- `.github/actions/setup-kmp` (composite action): JDK, Gradle (cache written only when explicitly allowed),
+  Kotlin/Native cache. `scripts/ci/build-ios-app.sh`: the one `xcodebuild` invocation.
+- `reusable-build-android.yml` / `reusable-build-ios.yml` (`workflow_call`): build and upload artifacts
+  (APK; zipped simulator `.app`, installable with `xcrun simctl install`).
+- **Build on PR comment** — `issue_comment` `/build [platform] [type]`. Security (public repo, "pwn request"):
+  only OWNER/MEMBER/COLLABORATOR; PR head SHA resolved once; builds get read-only token, no secrets, never write
+  the Gradle cache (cache poisoning); comment text reaches the shell only via env (script injection);
+  `persist-credentials: false` on checkout.
+- **Build manually** — `workflow_dispatch` with `choice` inputs (platform, build type); branch via the built-in selector.
+- **Distribute after merge** — `pull_request: closed` + merged + label `distribute` → release APK of the merge commit.
+- Release APKs are signed with the debug key until a real upload key exists (installable for testers).
+- **Flavors** (`mock` / `dev` / `prod`) come together with the backend; until then the choice is debug/release.
 
 ### Next (separate PRs)
 - Quality gates: Detekt, ktlint (Spotless), SwiftLint, gitleaks (secret scanning — needed before Firebase).
-- Firebase App Distribution of Android builds from `main` (ADR on Firebase).
+- Firebase App Distribution upload in "Distribute after merge" (ADR on Firebase). Merged fork PRs get no secrets
+  in `pull_request` workflows — switch to `pull_request_target` there (safe: it only builds code already on `main`).
 
 ## Alternatives
 - **Bitrise / Codemagic** — better mobile UX (signing, device farms), but another service and account;

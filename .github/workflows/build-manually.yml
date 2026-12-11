@@ -1,0 +1,42 @@
+# Run from the Actions tab: "Build manually" -> "Run workflow". The branch is chosen in the built-in
+# "Use workflow from" dropdown; platform and build type are dropdowns below it.
+# Same from the terminal: gh workflow run build-manually.yml -r <branch> -f platform=android -f build-type=release
+name: Build manually
+run-name: Build ${{ inputs.platform }} (${{ inputs.build-type }}) from ${{ github.ref_name }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: What to build
+        type: choice
+        options: [all, android, ios, ios-compose, ios-swiftui]
+        default: all
+      build-type:
+        description: Build type
+        type: choice
+        options: [debug, release]
+        default: debug
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Android
+    if: inputs.platform == 'all' || inputs.platform == 'android'
+    uses: ./.github/workflows/reusable-build-android.yml
+    with:
+      ref: ${{ github.sha }}
+      build-type: ${{ inputs.build-type }}
+      artifact-name: plaza-android-${{ inputs.build-type }}-${{ github.run_number }}
+
+  ios:
+    name: iOS
+    if: inputs.platform == 'all' || startsWith(inputs.platform, 'ios')
+    uses: ./.github/workflows/reusable-build-ios.yml
+    with:
+      ref: ${{ github.sha }}
+      app: ${{ inputs.platform == 'ios-compose' && 'PlazaCompose' || inputs.platform == 'ios-swiftui' && 'PlazaSwiftUI' || 'both' }}
+      configuration: ${{ inputs.build-type == 'release' && 'Release' || 'Debug' }}
+      artifact-prefix: plaza-ios-${{ inputs.build-type }}-${{ github.run_number }}

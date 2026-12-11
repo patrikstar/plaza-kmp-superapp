@@ -1,0 +1,76 @@
+# Builds one or both iOS apps for the simulator and uploads each .app (zipped) as an artifact.
+# Install on a simulator: unzip, then `xcrun simctl install booted PlazaSwiftUI.app`.
+name: "Reusable: build iOS"
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit SHA or branch to build
+        required: true
+        type: string
+      app:
+        description: PlazaCompose | PlazaSwiftUI | both
+        default: both
+        type: string
+      configuration:
+        description: Debug | Release
+        default: Debug
+        type: string
+      artifact-prefix:
+        description: Artifact name prefix; the scheme name is appended
+        required: true
+        type: string
+      write-cache:
+        description: Save the Gradle cache (trusted code on main only)
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: iOS ${{ matrix.scheme }} ${{ inputs.configuration }}
+    runs-on: xcode-27
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # "both" -> two parallel jobs; otherwise one.
+        scheme: ${{ fromJSON(inputs.app == 'both' && '["PlazaCompose","PlazaSwiftUI"]' || format('["{0}"]', inputs.app)) }}
+    steps:
+      - name: Check out ${{ inputs.ref }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Set up KMP build
+        uses: ./.github/actions/setup-kmp
+        with:
+          write-cache: ${{ inputs.write-cache }}
+          kotlin-native: "true"
+
+      - name: Build ${{ matrix.scheme }} (simulator)
+        env:
+          SCHEME: ${{ matrix.scheme }}
+          CONFIGURATION: ${{ inputs.configuration }}
+        run: scripts/ci/build-ios-app.sh "$SCHEME" "$CONFIGURATION" build/DerivedData
+
+      # A .app is a folder: ditto zips it keeping the bundle structure (symlinks, permissions) intact.
+      - name: Zip ${{ matrix.scheme }}.app
+        env:
+          SCHEME: ${{ matrix.scheme }}
+          CONFIGURATION: ${{ inputs.configuration }}
+        run: |
+          app_dir="build/DerivedData/Build/Products/${CONFIGURATION}-iphonesimulator/${SCHEME}.app"
+          ditto -c -k --keepParent "$app_dir" "build/${SCHEME}.app.zip"
+
+      - name: Upload ${{ matrix.scheme }}.app
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-prefix }}-${{ matrix.scheme }}
+          path: build/${{ matrix.scheme }}.app.zip
+          if-no-files-found: error
+          retention-days: 14

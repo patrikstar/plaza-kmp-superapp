@@ -1,0 +1,69 @@
+# Builds the Android app and uploads the APK as an artifact. Called by other workflows, never triggered directly.
+name: "Reusable: build Android"
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit SHA or branch to build
+        required: true
+        type: string
+      build-type:
+        description: debug | release
+        default: debug
+        type: string
+      artifact-name:
+        description: Name of the uploaded artifact
+        required: true
+        type: string
+      write-cache:
+        description: Save the Gradle cache (trusted code on main only)
+        default: false
+        type: boolean
+    outputs:
+      artifact-name:
+        description: Name of the uploaded artifact
+        value: ${{ inputs.artifact-name }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Android ${{ inputs.build-type }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out ${{ inputs.ref }}
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ inputs.ref }}
+          # Don't leave the token in .git/config: the build runs code from the PR.
+          persist-credentials: false
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+
+      - name: Set up KMP build
+        uses: ./.github/actions/setup-kmp
+        with:
+          write-cache: ${{ inputs.write-cache }}
+
+      # Inputs reach the shell through env, never through ${{ }} inside the script (script injection).
+      - name: Build APK
+        env:
+          BUILD_TYPE: ${{ inputs.build-type }}
+        run: |
+          case "$BUILD_TYPE" in
+            debug)   ./gradlew :app:android:assembleDebug ;;
+            release) ./gradlew :app:android:assembleRelease ;;
+            *) echo "::error::Unknown build type: $BUILD_TYPE"; exit 1 ;;
+          esac
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: ${{ inputs.artifact-name }}
+          path: app/android/build/outputs/apk/${{ inputs.build-type }}/*.apk
+          if-no-files-found: error
+          retention-days: 14
