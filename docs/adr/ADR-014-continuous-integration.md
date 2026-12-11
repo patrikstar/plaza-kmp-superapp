@@ -22,8 +22,11 @@ so GitHub-hosted runners (including macOS) are free. There is no paid Apple Deve
 - **Branch protection** on `main`: both jobs are required checks; merge only via PR.
 - **Naming:** workflow and job names say what happens in plain words — they are what a PR shows as check names
   (`Checks / Android — build & test`). Files are named after their trigger/purpose.
-- **Dependabot** updates GitHub Actions weekly. Gradle dependencies are updated manually because Kotlin is pinned
-  to SKIE / Koin Compiler Plugin support.
+- **Dependency updates: manual Renovate** (decided 2026-12-11, replaces Dependabot): workflow "Update dependencies"
+  (`workflow_dispatch` only) runs self-hosted Renovate for GitHub Actions, the version catalog and the Gradle
+  wrapper; grouped minor/patch PR, separate major PRs; Kotlin / SKIE / Koin Compiler Plugin excluded (upgraded
+  together by hand). Needs secret `RENOVATE_TOKEN` (classic PAT `public_repo` + `workflow`): PRs created with
+  `GITHUB_TOKEN` don't trigger workflows, so required checks would never run. Dependabot *alerts* stay on.
 
 ### On-demand and post-merge builds (added 2026-12-11)
 Build logic lives once; entry-point workflows only parse their trigger. Usage: [`docs/ci.md`](../ci.md).
