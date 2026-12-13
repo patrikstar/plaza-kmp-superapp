@@ -19,13 +19,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHost
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -48,12 +45,10 @@ import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupItem
-import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsEffect
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsIntent
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsUiState
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
-import io.github.patrikstar.plaza.feature.split.ui.resources.groups_coming_soon
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_empty_body
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_empty_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_loading
@@ -63,14 +58,14 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.groups_settled
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_are_owed
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_owe
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
 /**
- * Stateful entry: gets the ViewModel from Koin (scoped to the current ViewModelStoreOwner — the Activity on Android,
- * the hosting view controller on iOS), collects state and effects, and delegates rendering to [GroupsScreen].
+ * Stateful entry: gets the ViewModel from Koin (scoped to this screen's back stack entry — see `PlazaApp`),
+ * collects state and delegates rendering to [GroupsScreen].
+ * No effects to observe: opening a group is navigation (Navigator), not an effect (ADR-005).
  */
 @Composable
 public fun GroupsRoute(
@@ -79,22 +74,8 @@ public fun GroupsRoute(
 ) {
     // collectAsStateWithLifecycle stops collecting below STARTED (app in background) — no wasted work.
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val snackbarHostState = remember { SnackbarHostState() }
 
-    ObserveEffects(viewModel.effects) { effect ->
-        when (effect) {
-            is GroupsEffect.ShowGroupDetailsComingSoon ->
-                // getString (suspend), not stringResource: we are inside a coroutine, not in composition.
-                snackbarHostState.showSnackbar(getString(Res.string.groups_coming_soon, effect.groupName))
-        }
-    }
-
-    GroupsScreen(
-        state = state,
-        onIntent = viewModel::onIntent,
-        snackbarHostState = snackbarHostState,
-        modifier = modifier,
-    )
+    GroupsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
 }
 
 /** Stateless rendering: state in, intents out. Previews and UI tests use this directly. */
@@ -103,7 +84,6 @@ public fun GroupsRoute(
 internal fun GroupsScreen(
     state: GroupsUiState,
     onIntent: (GroupsIntent) -> Unit,
-    snackbarHostState: SnackbarHostState,
     modifier: Modifier = Modifier,
 ) {
     // Material pattern: a large title that collapses into a small app bar on scroll
@@ -121,7 +101,6 @@ internal fun GroupsScreen(
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = canvas, scrolledContainerColor = canvas),
             )
         },
-        snackbarHost = { SnackbarHost(snackbarHostState) },
     ) { innerPadding ->
         // Scaffold's innerPadding already includes the system bars (edge-to-edge): content scrolls behind
         // the navigation bar but the last item can still be scrolled above it.
@@ -186,7 +165,7 @@ private fun GroupRow(group: GroupItem, onClick: () -> Unit) {
 }
 
 @Composable
-private fun BalanceColumn(balance: BalanceUi) {
+internal fun BalanceColumn(balance: BalanceUi) {
     Column(horizontalAlignment = Alignment.End) {
         when (balance) {
             is BalanceUi.YouAreOwed -> LabeledAmount(
@@ -226,7 +205,7 @@ private fun LabeledAmount(label: String, amount: String, direction: AmountDirect
 }
 
 /** "+₴ 230,00" / "−₴ 1 450,00" -> "₴ 230,00" for screen readers. */
-private fun String.withoutSign(): String = removePrefix("+").removePrefix("−")
+internal fun String.withoutSign(): String = removePrefix("+").removePrefix("−")
 
 /** Skeleton instead of a spinner: shows the layout that is coming, so content doesn't "jump" when it arrives. */
 @Composable
@@ -250,7 +229,7 @@ private fun GroupsSkeleton(contentPadding: PaddingValues) {
 }
 
 @Composable
-private fun SkeletonBar(width: Dp, height: Dp) {
+internal fun SkeletonBar(width: Dp, height: Dp) {
     Box(
         Modifier
             .width(width)
@@ -298,7 +277,7 @@ private val previewGroups = listOf(
 @Composable
 private fun PreviewScreen(state: GroupsUiState, dark: Boolean) {
     PlazaTheme(darkTheme = dark) {
-        GroupsScreen(state = state, onIntent = {}, snackbarHostState = remember { SnackbarHostState() })
+        GroupsScreen(state = state, onIntent = {})
     }
 }
 

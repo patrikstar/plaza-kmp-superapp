@@ -35,8 +35,8 @@ public sealed interface GroupsIntent {
     public data class GroupClicked(val groupId: String) : GroupsIntent
 }
 
-/** One-off effects. Carry data, not text: the UI localizes the message. */
-public sealed interface GroupsEffect {
-    /** Temporary until the group details screen exists (navigation goes through Navigator, not effects). */
-    public data class ShowGroupDetailsComingSoon(val groupName: String) : GroupsEffect
-}
+/**
+ * One-off effects. Carry data, not text: the UI localizes the message.
+ * Empty since group details exist — opening a group is navigation, and navigation goes through Navigator (ADR-005).
+ */
+public sealed interface GroupsEffect

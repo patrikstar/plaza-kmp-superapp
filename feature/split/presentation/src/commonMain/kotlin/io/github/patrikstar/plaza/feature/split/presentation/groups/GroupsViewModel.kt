@@ -1,11 +1,14 @@
 package io.github.patrikstar.plaza.feature.split.presentation.groups
 
 import androidx.lifecycle.viewModelScope
+import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.core.presentation.format.formatSigned
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
+import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 
@@ -16,6 +19,7 @@ import kotlinx.coroutines.flow.onEach
 public class GroupsViewModel internal constructor(
     repository: GroupRepository,
     private val moneyFormatter: MoneyFormatter,
+    private val navigator: Navigator,
 ) : MviViewModel<GroupsUiState, GroupsIntent, GroupsEffect>(GroupsUiState()) {
 
     init {
@@ -29,8 +33,9 @@ public class GroupsViewModel internal constructor(
     override fun onIntent(intent: GroupsIntent) {
         when (intent) {
             is GroupsIntent.GroupClicked -> {
-                val group = currentState.groups.firstOrNull { it.id == intent.groupId } ?: return
-                emit(GroupsEffect.ShowGroupDetailsComingSoon(group.name))
+                // Only ids that are on screen: a stale tap (row removed meanwhile) does nothing.
+                if (currentState.groups.none { it.id == intent.groupId }) return
+                navigator.navigate(SplitRoute.GroupDetails(intent.groupId))
             }
         }
     }
@@ -39,10 +44,13 @@ public class GroupsViewModel internal constructor(
         id = group.id.value,
         name = group.name,
         memberCount = group.memberCount,
-        balance = when {
-            group.myBalance.isPositive -> BalanceUi.YouAreOwed(moneyFormatter.formatSigned(group.myBalance))
-            group.myBalance.isNegative -> BalanceUi.YouOwe(moneyFormatter.formatSigned(group.myBalance))
-            else -> BalanceUi.Settled
-        },
+        balance = group.myBalance.toBalanceUi(moneyFormatter),
     )
+}
+
+/** My balance -> UI case + signed text. Shared by the list and the details screen. */
+internal fun Money.toBalanceUi(formatter: MoneyFormatter): BalanceUi = when {
+    isPositive -> BalanceUi.YouAreOwed(formatter.formatSigned(this))
+    isNegative -> BalanceUi.YouOwe(formatter.formatSigned(this))
+    else -> BalanceUi.Settled
 }

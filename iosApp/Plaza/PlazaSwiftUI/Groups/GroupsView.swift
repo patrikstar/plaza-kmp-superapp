@@ -4,40 +4,39 @@ import SwiftUI
 
 /// Stateful entry — the twin of Compose `GroupsRoute`: owns the model, starts observation, renders `GroupsScreen`.
 struct GroupsView: View {
-    // `@State` keeps ONE model for the view's identity. Pitfall: the initializer expression is evaluated every time
-    // the parent re-creates this struct (extra models are created and thrown away immediately). Fine for a root
-    // screen; for screens created often, create the model lazily in `.task` instead.
-    @State private var model = GroupsModel()
+    // Created lazily in `.task`, not as `@State private var model = GroupsModel()`: that initializer expression runs
+    // every time the parent re-creates this struct — and inside NavigationStack that happens on every push/pop —
+    // creating a Kotlin ViewModel that is thrown away immediately. `@State` keeps the first model for the view's life.
+    @State private var model: GroupsModel?
 
     var body: some View {
-        GroupsScreen(state: model.state, toast: model.toast, onGroupTap: model.groupTapped(id:))
-            // Two independent tasks: both start when the view appears and are cancelled when it disappears.
-            .task { await model.observeState() }
-            .task { await model.observeEffects() }
+        GroupsScreen(state: model?.state ?? .loading, onGroupTap: { model?.groupTapped(id: $0) })
+            // Starts when the view appears, cancelled when it disappears (also while a pushed screen covers it);
+            // the model survives and observation resumes when the view is back on top.
+            .task {
+                let model = model ?? GroupsModel()
+                self.model = model
+                await model.observeState()
+            }
     }
+}
+
+private extension GroupsUiState {
+    /// Kotlin default arguments aren't visible from Swift, so the initial state is spelled out once here.
+    static let loading = GroupsUiState(isLoading: true, groups: [])
 }
 
 /// Stateless rendering — the twin of Compose `GroupsScreen`: state in, events out. Previews use it directly.
 struct GroupsScreen: View {
     let state: GroupsUiState
-    let toast: String?
     let onGroupTap: (String) -> Void
 
     var body: some View {
-        // NavigationStack gives the iOS large title that collapses into the bar on scroll
+        // The NavigationStack is RootView's: it gives the iOS large title that collapses into the bar on scroll
         // (Compose: LargeTopAppBar + exitUntilCollapsedScrollBehavior).
-        NavigationStack {
-            content
-                .navigationTitle("Groups")
-                .background(Color.plazaBgCanvas.ignoresSafeArea())
-        }
-        .overlay(alignment: .bottom) {
-            if let toast {
-                ToastView(text: toast)
-                    .transition(.move(edge: .bottom).combined(with: .opacity))
-            }
-        }
-        .animation(.plaza(PlazaMotion.easingStandard, duration: PlazaMotion.base), value: toast)
+        content
+            .navigationTitle("Groups")
+            .background(Color.plazaBgCanvas.ignoresSafeArea())
     }
 
     @ViewBuilder
@@ -131,14 +130,6 @@ private struct BalanceView: View {
     }
 }
 
-private extension String {
-    /// "+₴ 230,00" / "−₴ 1 450,00" -> "₴ 230,00": VoiceOver reads "+"/"−" literally; the words carry the direction.
-    var withoutSign: String {
-        guard let first, first == "+" || first == "\u{2212}" else { return self }
-        return String(dropFirst())
-    }
-}
-
 private enum GroupsPlaceholder {
     static let items: [GroupItem] = (1...3).map {
         GroupItem(id: "placeholder-\($0)", name: "Placeholder group", memberCount: 3, balance: BalanceUiSettled.shared)
@@ -156,15 +147,15 @@ private let previewGroups: [GroupItem] = [
 
 #Preview("Content") {
     let _ = PlazaFonts.register()
-    GroupsScreen(state: GroupsUiState(isLoading: false, groups: previewGroups), toast: nil, onGroupTap: { _ in })
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: previewGroups), onGroupTap: { _ in }) }
 }
 
 #Preview("Loading") {
     let _ = PlazaFonts.register()
-    GroupsScreen(state: GroupsUiState(isLoading: true, groups: []), toast: nil, onGroupTap: { _ in })
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: true, groups: []), onGroupTap: { _ in }) }
 }
 
 #Preview("Empty") {
     let _ = PlazaFonts.register()
-    GroupsScreen(state: GroupsUiState(isLoading: false, groups: []), toast: nil, onGroupTap: { _ in })
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: []), onGroupTap: { _ in }) }
 }

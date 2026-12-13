@@ -10,4 +10,10 @@ import kotlinx.coroutines.flow.Flow
  */
 public interface GroupRepository {
     public fun observeGroups(): Flow<List<Group>>
+
+    /**
+     * One group with members and expenses. Emits `null` when there is no such group (deleted on another device,
+     * or a stale deep link) — the screen shows "not found" instead of failing.
+     */
+    public fun observeGroupDetails(id: GroupId): Flow<GroupDetails?>
 }

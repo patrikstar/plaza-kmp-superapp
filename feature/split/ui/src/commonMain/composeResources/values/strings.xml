@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Split groups screen. English only for now; locales come with the runtime language switch (ADR-009). -->
+<!-- Split screens. English only for now; locales come with the runtime language switch (ADR-009). -->
 <resources>
     <string name="groups_title">Groups</string>
     <string name="groups_you_are_owed">You are owed</string>
@@ -13,5 +13,15 @@
     <string name="groups_empty_body">Create a group to start splitting expenses with friends.</string>
     <string name="groups_loading">Loading groups</string>
     <string name="groups_open_action">Open group</string>
-    <string name="groups_coming_soon">Details for “%1$s” are coming soon</string>
+
+    <string name="group_details_back">Back</string>
+    <string name="group_details_loading">Loading group</string>
+    <string name="group_details_members">Members</string>
+    <string name="group_details_expenses">Expenses</string>
+    <string name="group_details_you">You</string>
+    <string name="group_details_paid_by_you">Paid by you</string>
+    <string name="group_details_paid_by">Paid by %1$s</string>
+    <string name="group_details_no_expenses">No expenses yet</string>
+    <string name="group_details_not_found_title">Group not found</string>
+    <string name="group_details_not_found_body">It may have been deleted on another device.</string>
 </resources>
