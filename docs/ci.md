@@ -63,3 +63,8 @@ workflow files.
 - Checks skip platforms a PR doesn't touch (see `scripts/ci/detect-changes.sh`); try it locally:
   `git diff --name-only origin/main | scripts/ci/detect-changes.sh`.
 - Need a build of a draft? Comment `/build …` — it works on drafts too.
+
+## Caches
+
+`setup-kmp` restores the Gradle cache and, for iOS jobs, `~/.konan`. Both are **saved only when `write-cache` is
+true** (pushes to `main`); PR and PR-comment builds restore read-only, so untrusted code cannot poison the cache.

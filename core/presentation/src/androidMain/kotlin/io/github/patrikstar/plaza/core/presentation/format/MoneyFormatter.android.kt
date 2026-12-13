@@ -7,20 +7,30 @@ import java.util.Locale
 import java.util.Currency as JavaCurrency
 
 public actual fun platformMoneyFormatter(languageTag: String?): MoneyFormatter =
-    JavaMoneyFormatter(if (languageTag == null) Locale.getDefault() else Locale.forLanguageTag(languageTag))
+    JavaMoneyFormatter(fixedLocale = languageTag?.let(Locale::forLanguageTag))
 
-private class JavaMoneyFormatter(private val locale: Locale) : MoneyFormatter {
+/** [fixedLocale] `null` follows the device locale, read on every call so a locale change applies immediately. */
+private class JavaMoneyFormatter(private val fixedLocale: Locale?) : MoneyFormatter {
 
     override fun formatAbsolute(money: Money): String {
+        val locale = fixedLocale ?: Locale.getDefault()
         val digits = money.currency.fractionDigits
-        // NumberFormat is mutable and not thread-safe: a new instance per call instead of a shared one.
+        // Exact decimal from minor units, never a Double: 123456 with scale 2 is 1234.56.
+        val amount = BigDecimal.valueOf(money.amountMinor, digits).abs()
+        val javaCurrency = runCatching { JavaCurrency.getInstance(money.currency.code) }.getOrNull()
+            ?: return "${money.currency.code} ${numberFormat(locale, digits).format(amount)}"
+        // NumberFormat is mutable and not thread-safe: a new instance per call.
         val format = NumberFormat.getCurrencyInstance(locale).apply {
-            currency = JavaCurrency.getInstance(money.currency.code)
+            currency = javaCurrency
             minimumFractionDigits = digits
             maximumFractionDigits = digits
         }
-        // BigDecimal(unscaled = minor units, scale = fraction digits): 123456 with scale 2 is exactly 1234.56.
-        // No Double anywhere, so nothing is rounded on the way to the screen.
-        return format.format(BigDecimal.valueOf(money.amountMinor, digits).abs())
+        return format.format(amount)
     }
+
+    private fun numberFormat(locale: Locale, digits: Int): NumberFormat =
+        NumberFormat.getNumberInstance(locale).apply {
+            minimumFractionDigits = digits
+            maximumFractionDigits = digits
+        }
 }

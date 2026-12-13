@@ -12,6 +12,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -140,4 +143,18 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
     protected fun dismissAll() {
         mutableOverlays.update { it.copy(dialogs = emptyList()) }
     }
+
+    /**
+     * Collects this flow for the ViewModel's lifetime. A failure goes to [onError] instead of crashing the app
+     * (an uncaught exception in [viewModelScope] would); cancellation is never swallowed.
+     */
+    protected fun <T> Flow<T>.collectInViewModelScope(
+        onError: (Throwable) -> Unit,
+        onValue: (T) -> Unit,
+    ): Job = onEach { value -> onValue(value) }
+        .catch { error ->
+            if (error is CancellationException) throw error
+            onError(error)
+        }
+        .launchIn(viewModelScope)
 }

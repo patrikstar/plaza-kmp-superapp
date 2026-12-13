@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.core.presentation
 import app.cash.turbine.test
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -11,6 +13,7 @@ import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertIs
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class MviViewModelTest {
@@ -75,6 +78,19 @@ class MviViewModelTest {
             expectNoEvents()
         }
     }
+
+    @Test
+    fun failingFlowReportsErrorInsteadOfCrashing() = runTest {
+        val viewModel = CounterViewModel(
+            source = flow {
+                emit(5)
+                throw IllegalStateException("source failed")
+            },
+        )
+
+        assertEquals(5, viewModel.state.value.count)
+        assertIs<IllegalStateException>(viewModel.lastError)
+    }
 }
 
 private data class CounterState(val count: Int)
@@ -88,7 +104,19 @@ private sealed interface CounterEffect {
     data class ShowMessage(val text: String) : CounterEffect
 }
 
-private class CounterViewModel : MviViewModel<CounterState, CounterIntent, CounterEffect>(CounterState(count = 0)) {
+private class CounterViewModel(
+    source: Flow<Int>? = null,
+) : MviViewModel<CounterState, CounterIntent, CounterEffect>(CounterState(count = 0)) {
+
+    var lastError: Throwable? = null
+
+    init {
+        source?.collectInViewModelScope(
+            onError = { lastError = it },
+            onValue = { value -> reduce { copy(count = value) } },
+        )
+    }
+
     override fun onIntent(intent: CounterIntent) {
         when (intent) {
             CounterIntent.Increment -> reduce { copy(count = count + 1) }

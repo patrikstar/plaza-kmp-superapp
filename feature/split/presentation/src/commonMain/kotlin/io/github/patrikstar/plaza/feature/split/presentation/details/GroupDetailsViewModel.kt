@@ -1,6 +1,5 @@
 package io.github.patrikstar.plaza.feature.split.presentation.details
 
-import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
@@ -10,8 +9,6 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.presentation.groups.toBalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 import org.koin.core.annotation.InjectedParam
 
 /**
@@ -30,11 +27,15 @@ public class GroupDetailsViewModel internal constructor(
 ) : MviViewModel<GroupDetailsUiState, GroupDetailsIntent, GroupDetailsEffect>(GroupDetailsUiState()) {
 
     init {
-        repository.observeGroupDetails(GroupId(groupId))
-            .onEach { details ->
+        repository.observeGroupDetails(GroupId(groupId)).collectInViewModelScope(
+            onError = { error ->
+                reduce { copy(isLoading = false) }
+                showError(error)
+            },
+            onValue = { details ->
                 reduce { details?.let(::toState) ?: GroupDetailsUiState(isLoading = false, isNotFound = true) }
-            }
-            .launchIn(viewModelScope)
+            },
+        )
     }
 
     override fun onIntent(intent: GroupDetailsIntent) {

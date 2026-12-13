@@ -42,6 +42,27 @@ class NavigatorTest {
     }
 
     @Test
+    fun navigatingToRouteDeeperInStackPopsBackToIt() {
+        val navigator = Navigator(Home)
+        navigator.navigate(Details("a"))
+        navigator.navigate(Details("b"))
+
+        navigator.navigate(Details("a"))
+
+        assertEquals(listOf(Home, Details("a")), navigator.backStack.value)
+    }
+
+    @Test
+    fun navigatingToStartRoutePopsToRoot() {
+        val navigator = Navigator(Home)
+        navigator.navigate(Details("a"))
+
+        navigator.navigate(Home)
+
+        assertEquals(listOf(Home), navigator.backStack.value)
+    }
+
+    @Test
     fun navigateToSameScreenWithOtherPayloadPushes() {
         val navigator = Navigator(Home)
 
