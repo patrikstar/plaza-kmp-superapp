@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.core.designsystem.overlay
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.AlertDialog
@@ -13,6 +14,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -81,7 +84,12 @@ private fun LoadingDialog() {
     }
 }
 
-/** A title, a message and OK. Also used by features for simple feature dialogs. */
+/**
+ * A title, a message and OK. Also used by features for simple feature dialogs.
+ *
+ * Title, text and the action are centered, so the dialog reads the same as its iOS-SwiftUI twin (a system `.alert`,
+ * which iOS always centers) and matches Material 3's centered variant.
+ */
 @Composable
 public fun MessageDialog(
     title: String,
@@ -91,9 +99,20 @@ public fun MessageDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(confirmText) } },
-        title = { Text(title) },
-        text = { Text(body) },
+        confirmButton = {
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+                TextButton(onClick = onDismiss) {
+                    Text(confirmText, style = PlazaTheme.typography.label.copy(fontWeight = FontWeight.SemiBold))
+                }
+            }
+        },
+        title = {
+            Text(title, style = PlazaTheme.typography.title, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        },
+        text = {
+            Text(body, style = PlazaTheme.typography.body, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+        },
+        shape = RoundedCornerShape(PlazaRadius.xl),
         containerColor = PlazaTheme.colors.surfaceRaised,
         titleContentColor = PlazaTheme.colors.textPrimary,
         textContentColor = PlazaTheme.colors.textSecondary,
@@ -102,9 +121,33 @@ public fun MessageDialog(
 
 @Preview
 @Composable
-private fun NoInternetPreview() {
+private fun NoInternetLightPreview() {
+    PlazaTheme(darkTheme = false) {
+        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.NoInternet)), onDismiss = {})
+    }
+}
+
+@Preview
+@Composable
+private fun GeneralErrorDarkPreview() {
+    PlazaTheme(darkTheme = true) {
+        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.GeneralError)), onDismiss = {})
+    }
+}
+
+@Preview
+@Composable
+private fun NoInternetDarkPreview() {
     PlazaTheme(darkTheme = true) {
         ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.NoInternet)), onDismiss = {})
+    }
+}
+
+@Preview
+@Composable
+private fun GeneralErrorLightPreview() {
+    PlazaTheme(darkTheme = false) {
+        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.GeneralError)), onDismiss = {})
     }
 }
 

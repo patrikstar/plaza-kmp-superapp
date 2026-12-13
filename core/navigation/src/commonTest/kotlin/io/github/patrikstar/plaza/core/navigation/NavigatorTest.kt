@@ -12,6 +12,7 @@ class NavigatorTest {
 
     private data object Home : Route
     private data class Details(val id: String) : Route
+    private data class Sheet(val id: String) : ModalRoute
 
     @Test
     fun startsWithStartRoute() {
@@ -113,5 +114,19 @@ class NavigatorTest {
             navigator.sync(listOf(Home, Details("a")))
             expectNoEvents()
         }
+    }
+
+    @Test
+    fun modalRoutesAreOrdinaryStackEntries() {
+        val navigator = Navigator(Home)
+        navigator.navigate(Details("a"))
+
+        navigator.navigate(Sheet("a"))
+        navigator.navigate(Sheet("b"))
+        assertEquals(listOf(Home, Details("a"), Sheet("a"), Sheet("b")), navigator.backStack.value)
+
+        assertTrue(navigator.back())
+        assertTrue(navigator.back())
+        assertEquals(listOf(Home, Details("a")), navigator.backStack.value)
     }
 }

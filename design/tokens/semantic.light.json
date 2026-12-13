@@ -7,7 +7,8 @@
     },
     "surface": {
       "default": { "$value": "{palette.neutral.0}" },
-      "raised": { "$value": "{palette.neutral.0}" }
+      "raised": { "$value": "{palette.neutral.0}" },
+      "muted": { "$value": "{palette.neutral.100}" }
     },
     "text": {
       "primary": { "$value": "{palette.neutral.900}" },

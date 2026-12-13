@@ -4,6 +4,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -18,6 +20,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
@@ -26,6 +29,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
@@ -44,6 +48,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.details.MemberItem
 import io.github.patrikstar.plaza.feature.split.presentation.details.PayerUi
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_expense
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_expenses
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_loading
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_members
@@ -88,6 +93,15 @@ internal fun GroupDetailsScreen(
         title = state.name,
         modifier = modifier,
         onBack = { onIntent(GroupDetailsIntent.BackClicked) },
+        floatingActionButton = {
+            // Only for a group that exists and is shown.
+            if (!state.isLoading && !state.isNotFound) {
+                PlazaButton(
+                    text = stringResource(Res.string.group_details_add_expense),
+                    onClick = { onIntent(GroupDetailsIntent.AddExpenseClicked) },
+                )
+            }
+        },
     ) { contentPadding ->
         when {
             state.isLoading -> LoadingPlaceholder(stringResource(Res.string.group_details_loading), contentPadding) {
@@ -108,7 +122,13 @@ internal fun GroupDetailsScreen(
 private fun DetailsContent(state: GroupDetailsUiState, contentPadding: PaddingValues) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        contentPadding = contentPadding,
+        // Extra bottom space so the last expense can scroll above the floating "Add expense" button.
+        contentPadding = PaddingValues(
+            start = contentPadding.calculateStartPadding(LayoutDirection.Ltr),
+            top = contentPadding.calculateTopPadding(),
+            end = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
+            bottom = contentPadding.calculateBottomPadding() + FabSpace,
+        ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
         item(key = "balance") { BalanceCard(state.balance) }
@@ -131,6 +151,9 @@ private fun DetailsContent(state: GroupDetailsUiState, contentPadding: PaddingVa
         }
     }
 }
+
+/** Height of the floating button plus its margin. */
+private val FabSpace = 80.dp
 
 /** The answer to "where do I stand in this group?" — the biggest thing on screen. */
 @Composable

@@ -124,10 +124,25 @@ class GroupDetailsViewModelTest {
         assertEquals(listOf(SplitRoute.Groups), navigator.backStack.value)
     }
 
+    @Test
+    fun addExpenseClickOpensSheetForThisGroup() {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+
+        viewModel.onIntent(GroupDetailsIntent.AddExpenseClicked)
+
+        assertEquals(
+            listOf(SplitRoute.Groups, SplitRoute.GroupDetails("lviv"), SplitRoute.AddExpense("lviv")),
+            navigator.backStack.value,
+        )
+    }
+
+    private val everyone = listOf(MemberId("me"), MemberId("olena"), MemberId("andrii"))
+
     private fun lviv(
         expenses: List<Expense> = listOf(
-            Expense(ExpenseId("e2"), "Dinner", Money(2_680_00, Currency.UAH), MemberId("olena")),
-            Expense(ExpenseId("e1"), "Hotel", Money(1_600_00, Currency.UAH), MemberId("me")),
+            Expense(ExpenseId("e2"), "Dinner", Money(2_680_00, Currency.UAH), MemberId("olena"), everyone),
+            Expense(ExpenseId("e1"), "Hotel", Money(1_600_00, Currency.UAH), MemberId("me"), everyone),
         ),
     ) = GroupDetails(
         group = Group(GroupId("lviv"), "Weekend in Lviv", Currency.UAH, Money(230_00, Currency.UAH), memberCount = 3),

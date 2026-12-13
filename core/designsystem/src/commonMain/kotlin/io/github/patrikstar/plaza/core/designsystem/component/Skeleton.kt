@@ -68,7 +68,7 @@ public fun SkeletonBar(
             .width(width)
             .height(height)
             .clip(RoundedCornerShape(PlazaRadius.sm))
-            .background(PlazaTheme.colors.surfaceRaised),
+            .background(PlazaTheme.colors.surfaceMuted),
     )
 }
 
