@@ -53,6 +53,7 @@ Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, whil
 | `bg.canvas` | #0E0E14 | #F6F6FA |
 | `surface.default` | #17171F | #FFFFFF |
 | `surface.raised` | #1F1F2A | #FFFFFF |
+| `surface.muted` | #2A2A36 | #E4E4EC |
 | `text.primary` | #F5F5FA | #14141C |
 | `text.secondary` | #9A9AB0 | #5F5F73 |
 | `border.subtle` | #2A2A36 | #E4E4EC |
