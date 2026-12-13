@@ -1,9 +1,13 @@
 import PlazaDesignSystem
+import Shared
 import SwiftUI
 
 /// Design system showcase — SwiftUI twin of Compose `CatalogScreen` (app/catalog).
 /// Hard-coded strings on purpose: this is a developer screen, not product UI.
 struct CatalogView: View {
+    @State private var showsLoading = false
+    @State private var dialog: (any ScreenDialog)?
+
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: PlazaSpacing.md) {
@@ -38,8 +42,46 @@ struct CatalogView: View {
                     .buttonStyle(PlazaButtonStyle(.primary, fullWidth: true))
                 Button("Settle up") {}
                     .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
+
+                PlazaCard {
+                    PlazaListRow(title: Text("Weekend in Lviv"), subtitle: Text("4 members"), showsDisclosure: true) {
+                        LabeledAmount(label: "You are owed", formattedAmount: "+₴ 230,00", direction: .positive)
+                    }
+                    PlazaListRow(title: Text("Flat on Khreshchatyk"), subtitle: Text("3 members")) {
+                        LabeledAmount(label: "You owe", formattedAmount: "\u{2212}₴ 1 450,00", direction: .negative)
+                    }
+                    HStack(spacing: PlazaSpacing.sm) {
+                        InitialAvatar(name: "Olena")
+                        Text("Olena")
+                            .plazaTextStyle(.body)
+                            .foregroundStyle(Color.plazaTextPrimary)
+                    }
+                }
+
+                PlazaCard {
+                    PlazaListRow(title: Text("Placeholder group"), subtitle: Text("3 members"))
+                }
+                .plazaLoading(accessibilityLabel: Text("Loading"))
+
+                Button("Show loading") { showsLoading = true }
+                    .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
+                Button("Show error") { dialog = ScreenDialogGeneralError.shared }
+                    .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
+                Button("Show no internet") { dialog = ScreenDialogNoInternet.shared }
+                    .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
+
+                ToastView(text: "Expense added")
             }
             .padding(PlazaSpacing.md)
+        }
+        .plazaOverlays(
+            ScreenOverlays(loadingCount: showsLoading ? 1 : 0, dialogs: dialog.map { [$0] } ?? []),
+            onDismiss: { _ in dialog = nil }
+        )
+        .task(id: showsLoading) {
+            guard showsLoading else { return }
+            try? await Task.sleep(for: .seconds(1.5))
+            showsLoading = false
         }
         // Content respects the safe area (like Compose `safeDrawingPadding()`),
         // while the background is drawn edge-to-edge behind the status bar and home indicator.

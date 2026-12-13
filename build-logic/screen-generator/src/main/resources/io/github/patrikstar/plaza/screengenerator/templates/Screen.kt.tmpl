@@ -1,0 +1,92 @@
+package {{package}}.ui.{{screenPackage}}
+
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
+import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.effect.ObserveEffects
+import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import {{package}}.presentation.{{screenPackage}}.{{name}}Intent
+import {{package}}.presentation.{{screenPackage}}.{{name}}UiState
+import {{package}}.presentation.{{screenPackage}}.{{name}}ViewModel
+import {{package}}.ui.resources.Res
+import {{package}}.ui.resources.{{snakeName}}_loading
+import {{package}}.ui.resources.{{snakeName}}_placeholder
+import {{package}}.ui.resources.{{snakeName}}_title
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+{{koinParametersImport}}
+/** Stateful entry: ViewModel from Koin (scoped to this back stack entry), state, effects and overlays. */
+@Composable
+public fun {{name}}Route(
+{{routeArgs}}    modifier: Modifier = Modifier,
+    viewModel: {{name}}ViewModel = koinViewModel{{koinParameters}},
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val overlays by viewModel.overlays.collectAsStateWithLifecycle()
+
+    // Handle {{name}}Effect cases here (snackbar, haptics) with an exhaustive `when (effect)`.
+    ObserveEffects(viewModel.effects) { _ -> }
+
+    {{name}}Screen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed)
+}
+
+/** Stateless rendering: state in, intents out. Previews and UI tests use this directly. */
+@Composable
+internal fun {{name}}Screen(
+    state: {{name}}UiState,
+    onIntent: ({{name}}Intent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PlazaScreenScaffold(
+        title = stringResource(Res.string.{{snakeName}}_title),
+        modifier = modifier,
+        onBack = { onIntent({{name}}Intent.BackClicked) },
+    ) { contentPadding ->
+        when {
+            state.isLoading -> LoadingPlaceholder(stringResource(Res.string.{{snakeName}}_loading), contentPadding) {
+                repeat(3) { SkeletonCard(SkeletonRowLines) }
+            }
+            else -> StateMessage(
+                title = stringResource(Res.string.{{snakeName}}_title),
+                body = stringResource(Res.string.{{snakeName}}_placeholder),
+                contentPadding = contentPadding,
+            )
+        }
+    }
+}
+
+// --- Previews (stateless screen with hand-made state; no Koin, no ViewModel) ---
+
+@Composable
+private fun PreviewScreen(state: {{name}}UiState, dark: Boolean) {
+    PlazaTheme(darkTheme = dark) {
+        {{name}}Screen(state = state, onIntent = {})
+    }
+}
+
+@Preview
+@Composable
+private fun {{name}}DarkPreview() {
+    PreviewScreen({{name}}UiState(), dark = true)
+}
+
+@Preview
+@Composable
+private fun {{name}}LightPreview() {
+    PreviewScreen({{name}}UiState(), dark = false)
+}
+
+@Preview
+@Composable
+private fun {{name}}LoadingPreview() {
+    PreviewScreen({{name}}UiState(isLoading = true), dark = true)
+}

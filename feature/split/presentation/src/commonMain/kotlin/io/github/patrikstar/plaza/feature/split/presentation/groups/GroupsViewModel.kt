@@ -21,7 +21,10 @@ public class GroupsViewModel internal constructor(
 
     init {
         repository.observeGroups().collectInViewModelScope(
-            onError = { reduce { copy(isLoading = false) } },
+            onError = { error ->
+                reduce { copy(isLoading = false) }
+                showError(error)
+            },
             onValue = { groups -> reduce { copy(isLoading = false, groups = groups.map(::toItem)) } },
         )
     }

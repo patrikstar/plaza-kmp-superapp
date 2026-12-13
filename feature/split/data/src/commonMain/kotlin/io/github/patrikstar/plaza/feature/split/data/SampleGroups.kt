@@ -12,7 +12,7 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 
 /**
  * Demo data covering every balance case: owed to me, I owe, settled, another currency.
- * Balances match an equal split of the expenses (checked by `SampleGroupsTest`).
+ * Every expense is shared by all members; balances match `myBalance` (checked by `SampleGroupsTest`).
  */
 internal object SampleGroups {
 
@@ -81,6 +81,7 @@ internal object SampleGroups {
                     title = title,
                     amount = Money(amountMinor, currency),
                     paidBy = MemberId(payer),
+                    participants = members.map { it.id },
                 )
             },
         )

@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.split.presentation.navigation
 
+import io.github.patrikstar.plaza.core.navigation.ModalRoute
 import io.github.patrikstar.plaza.core.navigation.Route
 
 /**
@@ -15,4 +16,7 @@ public sealed interface SplitRoute : Route {
 
     /** [groupId] is a String (not `GroupId`) for the same reason as in `GroupItem`: one less type for Swift. */
     public data class GroupDetails(val groupId: String) : SplitRoute
+
+    /** A sheet over the group (ADR-018): the form to add an expense to [groupId]. */
+    public data class AddExpense(val groupId: String) : SplitRoute, ModalRoute
 }

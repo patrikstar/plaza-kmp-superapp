@@ -1,0 +1,19 @@
+package {{package}}.presentation.{{screenPackage}}
+
+/**
+ * {{title}} screen contract (ADR-005). Plain types only — Strings, numbers, Booleans, Lists, sealed interfaces —
+ * so it maps cleanly to Swift (ADR-006). No UI copy: the UI localizes by case.
+ * Blocking loading and error dialogs are not fields here: they are the ViewModel's `overlays` (ADR-017).
+ */
+public data class {{name}}UiState(
+    /** First load in progress: the UI shows a skeleton. */
+    val isLoading: Boolean = false,
+)
+
+public sealed interface {{name}}Intent {
+    /** The toolbar's back arrow (Compose). System back / swipe-back are handled by the platform + Navigator. */
+    public data object BackClicked : {{name}}Intent
+}
+
+/** One-off UI effects (snackbar, haptics). Navigation is not an effect: call the Navigator (ADR-005). */
+public sealed interface {{name}}Effect

@@ -18,6 +18,7 @@ public data class GroupDetails(
         require(members.count { it.isMe } == 1) { "Exactly one member must be me" }
         val memberIds = members.mapTo(HashSet()) { it.id }
         require(expenses.all { it.paidBy in memberIds }) { "Every expense must be paid by a group member" }
+        require(expenses.all { memberIds.containsAll(it.participants) }) { "Every participant must be a group member" }
         require(expenses.all { it.amount.currency == group.currency }) { "Expenses must be in the group currency" }
     }
 

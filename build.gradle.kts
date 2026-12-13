@@ -11,4 +11,6 @@ plugins {
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.koin.compiler) apply false
     alias(libs.plugins.skie) apply false
+    // `./gradlew newScreen …` (ADR-017).
+    alias(libs.plugins.plaza.screen.generator)
 }

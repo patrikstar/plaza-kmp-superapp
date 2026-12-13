@@ -14,7 +14,6 @@
     <string name="groups_loading">Loading groups</string>
     <string name="groups_open_action">Open group</string>
 
-    <string name="group_details_back">Back</string>
     <string name="group_details_loading">Loading group</string>
     <string name="group_details_members">Members</string>
     <string name="group_details_expenses">Expenses</string>
@@ -24,4 +23,23 @@
     <string name="group_details_no_expenses">No expenses yet</string>
     <string name="group_details_not_found_title">Group not found</string>
     <string name="group_details_not_found_body">It may have been deleted on another device.</string>
+    <string name="group_details_add_expense">Add expense</string>
+
+    <string name="add_expense_title">Add expense</string>
+    <string name="add_expense_loading">Loading group</string>
+    <string name="add_expense_cancel">Cancel</string>
+    <string name="add_expense_save">Save</string>
+    <string name="add_expense_title_label">Title</string>
+    <string name="add_expense_amount_label">Amount</string>
+    <string name="add_expense_paid_by">Paid by</string>
+    <string name="add_expense_split_between">Split equally between</string>
+    <string name="add_expense_you">You</string>
+    <string name="add_expense_error_title_required">Enter a title</string>
+    <string name="add_expense_error_title_too_long">Use at most %1$d characters</string>
+    <string name="add_expense_error_amount_required">Enter an amount</string>
+    <string name="add_expense_error_amount_invalid">Enter a number, e.g. 12,50</string>
+    <string name="add_expense_error_amount_fraction">Too many digits after the decimal separator</string>
+    <string name="add_expense_error_amount_not_positive">The amount must be greater than zero</string>
+    <string name="add_expense_error_amount_too_large">The amount is too large</string>
+    <string name="add_expense_error_no_participants">Choose at least one person</string>
 </resources>

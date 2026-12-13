@@ -5,18 +5,43 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 public data class ExpenseId(val value: String)
 
 /**
- * Something one member paid for the group. How it is split (equally, by shares) arrives with "Add expense";
- * until then the server-computed balances in [Group.myBalance] are the only numbers derived from expenses (ADR-002).
+ * Something one member paid for the group, split equally among [participants] (ADR-018; shares come later).
  *
  * @property amount the full amount paid, always positive, in the group's currency.
+ * @property participants who shares the cost, in a stable order (the order decides who gets the remainder when
+ * there is no payer among them, see [EqualSplit]). Not empty, no duplicates. The payer may or may not be one of them.
  */
 public data class Expense(
     val id: ExpenseId,
     val title: String,
     val amount: Money,
     val paidBy: MemberId,
+    val participants: List<MemberId>,
 ) {
     init {
         require(amount.isPositive) { "Expense amount must be positive, was $amount" }
+        require(participants.isNotEmpty()) { "An expense needs at least one participant" }
+        require(participants.toSet().size == participants.size) { "Duplicate participants: $participants" }
+    }
+
+    /** What each participant owes for this expense. Sums to [amount] exactly. */
+    public fun shares(): Map<MemberId, Money> = EqualSplit.shares(amount, participants, paidBy)
+}
+
+/**
+ * An expense the user is about to add: no id yet (the repository assigns it, later the server).
+ * Same rules as [Expense].
+ */
+public data class NewExpense(
+    val title: String,
+    val amount: Money,
+    val paidBy: MemberId,
+    val participants: List<MemberId>,
+) {
+    init {
+        require(title.isNotBlank()) { "An expense needs a title" }
+        require(amount.isPositive) { "Expense amount must be positive, was $amount" }
+        require(participants.isNotEmpty()) { "An expense needs at least one participant" }
+        require(participants.toSet().size == participants.size) { "Duplicate participants: $participants" }
     }
 }

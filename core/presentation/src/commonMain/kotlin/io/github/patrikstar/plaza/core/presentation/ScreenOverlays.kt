@@ -1,0 +1,43 @@
+package io.github.patrikstar.plaza.core.presentation
+
+/**
+ * What covers a screen besides its own content (ADR-017): a blocking loading indicator and dialogs.
+ * Lives next to `UiState` in every [MviViewModel], so screens don't each re-declare "isLoading / error" fields
+ * for the common cases. Screen-specific loading (skeletons) stays in the screen's own `UiState`.
+ *
+ * @property loadingCount how many [MviViewModel.launchWithLoading] jobs (or [MviViewModel.showLoading] calls) are
+ *   running; the indicator stays while any of them is.
+ * @property dialogs open dialogs, oldest first; the UI shows the last one.
+ */
+public data class ScreenOverlays(
+    val loadingCount: Int = 0,
+    val dialogs: List<ScreenDialog> = emptyList(),
+) {
+    public val isLoading: Boolean get() = loadingCount > 0
+
+    /** The dialog to show now, or null. */
+    public val dialog: ScreenDialog? get() = dialogs.lastOrNull()
+
+    public companion object {
+        public val None: ScreenOverlays = ScreenOverlays()
+    }
+}
+
+/**
+ * A dialog over a screen. The common ones are defined here and rendered by the shared UI helpers
+ * (Compose `ScreenOverlays`, SwiftUI `.plazaOverlays`); a feature adds its own by implementing [FeatureDialog]
+ * and renders them in the slot those helpers provide.
+ */
+public sealed interface ScreenDialog {
+    /** Anything unexpected: "Something went wrong". */
+    public data object GeneralError : ScreenDialog
+
+    /** `client.network.no_connection` (ADR-009). */
+    public data object NoInternet : ScreenDialog
+
+    /**
+     * A feature-specific dialog, e.g. `data class ConfirmDelete(val groupName: String) : ScreenDialog.FeatureDialog`.
+     * Carries data, not text (the UI localizes). At most one dialog of each class is open at a time.
+     */
+    public interface FeatureDialog : ScreenDialog
+}
