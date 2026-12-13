@@ -21,3 +21,4 @@ dependencyResolutionManagement {
 rootProject.name = "build-logic"
 include(":convention")
 include(":design-tokens")
+include(":screen-generator")

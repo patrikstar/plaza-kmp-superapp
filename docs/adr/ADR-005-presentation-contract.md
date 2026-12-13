@@ -13,10 +13,11 @@ Shared ViewModels serve Compose (Android, iOS) and SwiftUI (iOS). The contract m
 - `onIntent(intent: Intent)` — `sealed interface` of user actions;
 - `effects: Flow<Effect>` — one-off UI effects;
 - helpers: `reduce { copy(...) }`, `emit(effect)`.
+- `overlays: StateFlow<ScreenOverlays>` — blocking loading and dialogs, see ADR-017.
 No third-party MVI library (Orbit/FlowMVI/MVIKotlin rejected: learning value of owning every line, full control of the Swift surface).
 
 ### Effects — for transient UI only
-Snackbars/toasts, haptics, share sheet, etc. Implemented with `Channel(BUFFERED).receiveAsFlow()` (not `SharedFlow`: a Channel keeps events while no collector is active).
+Snackbars/toasts, haptics, share sheet, etc. Implemented with `Channel(UNLIMITED).receiveAsFlow()` and `trySend` (not `SharedFlow`: a Channel keeps events while no collector is active; ADR-017).
 Collection rules (encapsulated in helpers, not repeated per screen):
 - Compose: `ObserveEffects` helper — `repeatOnLifecycle(STARTED)` + `Dispatchers.Main.immediate`.
 - SwiftUI: collected in `.task {}` of the screen (lives while the view is on screen).

@@ -2,22 +2,31 @@ import PlazaDesignSystem
 import Shared
 import SwiftUI
 
+/// Swift owner of the Kotlin `GroupsViewModel` (see `KotlinScreenModel`).
+typealias GroupsModel = KotlinScreenModel<GroupsUiState, any GroupsIntent, any GroupsEffect>
+
 /// Stateful entry — the twin of Compose `GroupsRoute`: owns the model, starts observation, renders `GroupsScreen`.
+/// No effects to observe: tapping a group is navigation — the Kotlin ViewModel calls the shared Navigator, and
+/// `AppRouter` pushes the details screen.
 struct GroupsView: View {
-    // Created lazily in `.task`, not as `@State private var model = GroupsModel()`: that initializer expression runs
+    // Created lazily in `.task`, not as `@State private var model = GroupsModel(...)`: that initializer expression runs
     // every time the parent re-creates this struct — and inside NavigationStack that happens on every push/pop —
     // creating a Kotlin ViewModel that is thrown away immediately. `@State` keeps the first model for the view's life.
     @State private var model: GroupsModel?
 
     var body: some View {
-        GroupsScreen(state: model?.state ?? .loading, onGroupTap: { model?.groupTapped(id: $0) })
-            // Starts when the view appears, cancelled when it disappears (also while a pushed screen covers it);
-            // the model survives and observation resumes when the view is back on top.
-            .task {
-                let model = model ?? GroupsModel()
-                self.model = model
-                await model.observeState()
-            }
+        GroupsScreen(
+            state: model?.state ?? .loading,
+            onGroupTap: { model?.send(GroupsIntentGroupClicked(groupId: $0)) }
+        )
+        .plazaOverlays(model?.overlays ?? .empty, onDismiss: { model?.dismiss($0) })
+        // Starts when the view appears, cancelled when it disappears (also while a pushed screen covers it);
+        // the model survives and observation resumes when the view is back on top.
+        .task {
+            let model = model ?? GroupsModel { ViewModels.shared.groups(store: $0) }
+            self.model = model
+            await model.observe()
+        }
     }
 }
 
@@ -32,11 +41,9 @@ struct GroupsScreen: View {
     let onGroupTap: (String) -> Void
 
     var body: some View {
-        // The NavigationStack is RootView's: it gives the iOS large title that collapses into the bar on scroll
-        // (Compose: LargeTopAppBar + exitUntilCollapsedScrollBehavior).
+        // The NavigationStack is RootView's: it gives the iOS large title that collapses into the bar on scroll.
         content
-            .navigationTitle("Groups")
-            .background(Color.plazaBgCanvas.ignoresSafeArea())
+            .plazaScreen(title: Text("Groups"))
     }
 
     @ViewBuilder
@@ -44,10 +51,7 @@ struct GroupsScreen: View {
         if state.isLoading {
             // Built-in skeleton: real rows with sample data, drawn as placeholders. Compose needs hand-made bars.
             groupList(GroupsPlaceholder.items)
-                .redacted(reason: .placeholder)
-                .allowsHitTesting(false)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Loading groups"))
+                .plazaLoading(accessibilityLabel: Text("Loading groups"))
         } else if state.isEmpty {
             // System empty state (iOS 17): standard layout, Dynamic Type and VoiceOver out of the box.
             ContentUnavailableView(
@@ -61,44 +65,23 @@ struct GroupsScreen: View {
     }
 
     private func groupList(_ groups: [GroupItem]) -> some View {
-        // iOS convention: a grouped List with disclosure chevrons (HIG), instead of Material cards.
         List(groups, id: \.id) { group in
             Button {
                 onGroupTap(group.id)
             } label: {
-                GroupRow(group: group)
+                PlazaListRow(
+                    title: Text(verbatim: group.name),
+                    // Interpolating an Int makes the key "%lld members"; its plural forms live in Localizable.xcstrings.
+                    subtitle: Text("\(Int(group.memberCount)) members"),
+                    showsDisclosure: true
+                ) {
+                    BalanceView(balance: group.balance)
+                }
             }
-            .listRowBackground(Color.plazaSurfaceDefault)
+            .plazaRowBackground()
             .accessibilityHint(Text("Opens the group"))
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
-    }
-}
-
-private struct GroupRow: View {
-    let group: GroupItem
-
-    var body: some View {
-        HStack(spacing: PlazaSpacing.sm) {
-            VStack(alignment: .leading, spacing: PlazaSpacing.xxs) {
-                Text(group.name)
-                    .plazaTextStyle(.title)
-                    .foregroundStyle(Color.plazaTextPrimary)
-                    .lineLimit(2)
-                // Interpolating an Int makes the key "%lld members"; its plural forms live in Localizable.xcstrings.
-                Text("\(Int(group.memberCount)) members")
-                    .plazaTextStyle(.caption)
-                    .foregroundStyle(Color.plazaTextSecondary)
-            }
-            Spacer(minLength: PlazaSpacing.xs)
-            BalanceView(balance: group.balance)
-            Image(systemName: "chevron.right")
-                .font(.footnote.weight(.semibold))
-                .foregroundStyle(.tertiary)
-                .accessibilityHidden(true)
-        }
-        .padding(.vertical, PlazaSpacing.xxs)
+        .plazaListStyle()
     }
 }
 
@@ -108,24 +91,13 @@ private struct BalanceView: View {
     var body: some View {
         switch onEnum(of: balance) {
         case .youAreOwed(let owed):
-            labeledAmount(String(localized: "You are owed"), owed.amount, .positive)
+            LabeledAmount(label: String(localized: "You are owed"), formattedAmount: owed.amount, direction: .positive)
         case .youOwe(let owe):
-            labeledAmount(String(localized: "You owe"), owe.amount, .negative)
+            LabeledAmount(label: String(localized: "You owe"), formattedAmount: owe.amount, direction: .negative)
         case .settled:
             Text("Settled up")
                 .plazaTextStyle(.label)
                 .foregroundStyle(Color.plazaTextSecondary)
-        }
-    }
-
-    private func labeledAmount(_ label: String, _ amount: String, _ direction: AmountDirection) -> some View {
-        VStack(alignment: .trailing, spacing: PlazaSpacing.xxs) {
-            // Visible label hidden from VoiceOver: the amount's label already says it in words.
-            Text(verbatim: label)
-                .plazaTextStyle(.caption)
-                .foregroundStyle(Color.plazaTextSecondary)
-                .accessibilityHidden(true)
-            AmountText(amount, direction: direction, accessibilityLabel: "\(label) \(amount.withoutSign)")
         }
     }
 }

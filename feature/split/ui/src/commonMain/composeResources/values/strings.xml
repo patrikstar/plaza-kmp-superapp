@@ -14,7 +14,6 @@
     <string name="groups_loading">Loading groups</string>
     <string name="groups_open_action">Open group</string>
 
-    <string name="group_details_back">Back</string>
     <string name="group_details_loading">Loading group</string>
     <string name="group_details_members">Members</string>
     <string name="group_details_expenses">Expenses</string>

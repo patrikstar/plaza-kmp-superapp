@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Design system copy shared by every screen (back button, overlays). English only for now (ADR-009). -->
+<resources>
+    <string name="plaza_back">Back</string>
+    <string name="plaza_loading">Loading</string>
+    <string name="plaza_ok">OK</string>
+    <string name="plaza_error_general_title">Something went wrong</string>
+    <string name="plaza_error_general_body">Please try again.</string>
+    <string name="plaza_error_no_internet_title">No internet connection</string>
+    <string name="plaza_error_no_internet_body">Check your connection and try again.</string>
+</resources>

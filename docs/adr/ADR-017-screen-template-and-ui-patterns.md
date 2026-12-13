@@ -1,0 +1,98 @@
+# ADR-017: Screen template and shared UI patterns
+
+- **Status:** Accepted
+- **Date:** 2026-12-13
+- **Refines:** [ADR-005](ADR-005-presentation-contract.md), [ADR-010](ADR-010-design-system.md)
+
+## Context
+Split has two screens on three clients. Building them showed what every next screen repeats: the scaffold with a
+collapsing large title and back arrow, skeleton loading, empty / not-found messages, list rows with labeled amounts,
+the "wrap a Kotlin ViewModel in Swift" model, and (soon) blocking loading plus error dialogs. Copying that per screen
+means drift between screens and between the three clients. A screen should start from a template, built from shared
+pieces, so the work per screen is its own content.
+
+## Decision
+### 1. Shared components live in `core:designsystem` (option A)
+Compose components in `core/designsystem` (package `component`), SwiftUI twins in the `PlazaDesignSystem` package:
+
+| Compose | SwiftUI |
+|---|---|
+| `PlazaScreenScaffold(title, onBack?)` | `.plazaScreen(title:)` (NavigationStack provides back) |
+| `LoadingPlaceholder`, `SkeletonCard`, `SkeletonBar` | `.plazaLoading(accessibilityLabel:)` (redacted real rows) |
+| `StateMessage(title, body)` | system `ContentUnavailableView` |
+| `SectionHeader`, `LazyListScope.sectionHeader` | `Section("…")` |
+| `PlazaListRow(title, subtitle, onClick?, trailing)` | `PlazaListRow(title:subtitle:showsDisclosure:trailing:)` + `.plazaListStyle()`, `.plazaRowBackground()` |
+| `LabeledAmount`, `amountAccessibilityLabel`, `String.withoutSign()` | same names |
+| `InitialAvatar` | `InitialAvatar` |
+| — | `ToastView` |
+
+The back arrow and design-system copy ("Back", overlay texts) are `core:designsystem` Compose resources, merged at
+build time with the generated fonts (Compose resources take one directory per source set).
+
+Alternatives: a separate `core:ui` module now (rejected: one more module with two consumers; revisit when
+`core:designsystem` needs things a pure design system shouldn't know, which has started — see 2), or keeping
+components per feature (rejected: drift).
+
+### 2. Screen overlays: one layer for blocking loading and dialogs
+`MviViewModel` exposes `overlays: StateFlow<ScreenOverlays>` next to `state`:
+- `ScreenOverlays(loadingCount, dialogs)`; `isLoading` is `loadingCount > 0`, so two parallel jobs don't hide each
+  other's indicator. `dialog` is the last open one.
+- `ScreenDialog` is sealed: `GeneralError`, `NoInternet`, and `FeatureDialog` — an open interface features implement
+  (`data class ConfirmDelete(…) : ScreenDialog.FeatureDialog`). Dialogs carry data, never text. Plain sealed types,
+  no Parcelable / `java.lang.Class`: commonMain only, and SKIE gives Swift `onEnum(of:)`.
+- Protected API: `launchWithLoading { }`, `showLoading/hideLoading`, `showDialog`, `showGeneralError`,
+  `showNoInternet`, `showError(throwable)`, `dismiss<T>()` (by `KClass`), `dismissAll()`. The UI calls
+  `onDialogDismissed(dialog)`.
+- `launchWithLoading` hides the indicator in `finally` (never sticks), rethrows `CancellationException`, and maps
+  failures to dialogs by ADR-009 code: `client.network.no_connection` → `NoInternet`, anything else →
+  `GeneralError`. Codes come from `CodedError` / `ClientErrorCodes` in `core:common`.
+- Skeleton loading of a screen's own content stays in its `UiState` (`isLoading`): the overlay layer is for work that
+  blocks the whole screen (submit, delete).
+- Rendering: Compose `ScreenOverlays(overlays, onDismiss, featureDialog)` in `core:designsystem` (package `overlay`;
+  loading = non-dismissable dialog, errors = `AlertDialog`), SwiftUI `.plazaOverlays(_:onDismiss:)` in the app
+  (`PlazaSwiftUI/Common`, it needs the Kotlin types), mapped to `.alert` and a modal loading overlay.
+- This makes `core:designsystem` depend on `core:presentation` (for `ScreenOverlays`). Accepted for now; it is the
+  first candidate to move when `core:ui` is split out.
+
+### 3. Effects
+- `emit` uses `trySend` on a `Channel.UNLIMITED`: ordered, never drops, never suspends, no coroutine per effect
+  (previously `launch { send() }` — order was not guaranteed and a coroutine was created per effect).
+- Compose collects effects only through `ObserveEffects` (moved to `core:designsystem`, package `effect`):
+  `repeatOnLifecycle(STARTED)` + `Dispatchers.Main.immediate`. SwiftUI collects `model.effects` in `.task {}`.
+
+### 4. One generic Swift model
+`KotlinScreenModel<State, Intent, Effect>` (`PlazaSwiftUI/Common`) replaces the per-screen `GroupsModel` /
+`GroupDetailsModel`: it owns the `ScreenViewModelStore` (cleared in `deinit`), mirrors `state` and `overlays`, exposes
+`effects`, `send(_:)`, `dismiss(_:)`. Verified with Kotlin 2.4.20 + SKIE 0.10.15: Swift sees the base class as
+`MviViewModel<State, Intent, Effect>` and SKIE converts its `StateFlow`s with the generic type intact. Screens declare
+`typealias GroupsModel = KotlinScreenModel<GroupsUiState, any GroupsIntent, any GroupsEffect>` and create it with a
+typed factory: `GroupsModel { ViewModels.shared.groups(store: $0) }`.
+
+### 5. SavedStateHandle only for forms
+Screens whose state comes from a repository don't need it (the repository survives, ADR-016 routes are not persisted).
+Form screens (unsaved user input) will use it. `lifecycle-viewmodel-savedstate` is multiplatform at 2.11.0 (checked
+on Maven Central 2026-12-13, iOS artifacts published), but no helper is added yet: there is no form screen to shape
+it, and the SwiftUI `ScreenViewModelStore` has no `SavedStateRegistryOwner`, so a `SavedStateHandle` would need its
+own design on iOS. Decide with the first form (Add expense).
+
+### 6. Use case interfaces
+`core:common` defines `fun interface SuspendUseCase<in P, out R>` and `fun interface FlowUseCase<in P, out R>` (`Unit`
+for no params, `useCase()` shortcut). Only for logic (ADR-003): no pass-through use cases, existing repository reads
+stay as they are. Errors are part of `R` (the `Outcome` type of ADR-009 once the data layer can fail), no callbacks.
+
+### 7. Screen generator creates files only (option B)
+`./gradlew newScreen -Pfeature=split -Pname=AddExpense [-Pargs=groupId:String]` (`plaza.screen.generator` on the root
+project; logic and templates in `build-logic/screen-generator`, unit-tested) creates the contract, ViewModel,
+ViewModel test, Compose Route + Screen + previews and SwiftUI View + Screen + previews, then prints the lines to paste
+into existing files (route, Koin module, `splitEntries()`, strings, umbrella `ViewModels`, `SplitDestination`).
+It fails if any target file exists and never edits existing files. Guide: `docs/guides/new-screen.md`.
+
+Alternatives: (A) copy an existing screen by hand — drift; (C) generator that also patches registrations —
+rejected for now: patching Kotlin/Swift sources reliably needs parsing, and a wrong patch in a shared file is worse
+than six printed lines. The SwiftUI `switch` and Koin compile-time checks catch a forgotten paste anyway.
+
+## Consequences
+- A new screen is ~5 generated files plus six pasted lines, identical in structure on all three clients.
+- Visual changes to scaffold, rows, skeletons or dialogs happen once per platform.
+- `MviViewModel` grows (overlays API); every screen pays for one more `StateFlow` even when it never shows overlays.
+- `core:designsystem` now knows `core:presentation` — a reason to split `core:ui` later.

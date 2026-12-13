@@ -104,3 +104,4 @@ plaza-android-compose = { id = "plaza.android.compose" }
 plaza-design-tokens = { id = "plaza.design.tokens" }
 plaza-kmp-library = { id = "plaza.kmp.library" }
 plaza-kmp-compose = { id = "plaza.kmp.compose" }
+plaza-screen-generator = { id = "plaza.screen.generator" }
