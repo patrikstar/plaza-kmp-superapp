@@ -1,6 +1,5 @@
 package io.github.patrikstar.plaza.feature.split.presentation.groups
 
-import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
@@ -9,8 +8,6 @@ import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.shared.kernel.Money
-import kotlinx.coroutines.flow.launchIn
-import kotlinx.coroutines.flow.onEach
 
 /**
  * Groups list. `internal constructor`: only DI (step 7.4) creates it, so [GroupRepository] — a domain type —
@@ -23,11 +20,10 @@ public class GroupsViewModel internal constructor(
 ) : MviViewModel<GroupsUiState, GroupsIntent, GroupsEffect>(GroupsUiState()) {
 
     init {
-        // Collected for the ViewModel's whole life; cancelled automatically when it is cleared.
-        // The repository is the source of truth — the state just mirrors it.
-        repository.observeGroups()
-            .onEach { groups -> reduce { copy(isLoading = false, groups = groups.map(::toItem)) } }
-            .launchIn(viewModelScope)
+        repository.observeGroups().collectInViewModelScope(
+            onError = { reduce { copy(isLoading = false) } },
+            onValue = { groups -> reduce { copy(isLoading = false, groups = groups.map(::toItem)) } },
+        )
     }
 
     override fun onIntent(intent: GroupsIntent) {

@@ -2,14 +2,19 @@ package io.github.patrikstar.plaza.core.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.catch
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlin.coroutines.cancellation.CancellationException
 
 /**
  * Base class for every screen's state holder (ADR-005): one immutable [State], user actions as [Intent],
@@ -61,4 +66,18 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
     protected fun emit(effect: Effect) {
         viewModelScope.launch { effectChannel.send(effect) }
     }
+
+    /**
+     * Collects this flow for the ViewModel's lifetime. A failure goes to [onError] instead of crashing the app
+     * (an uncaught exception in [viewModelScope] would); cancellation is never swallowed.
+     */
+    protected fun <T> Flow<T>.collectInViewModelScope(
+        onError: (Throwable) -> Unit,
+        onValue: (T) -> Unit,
+    ): Job = onEach { value -> onValue(value) }
+        .catch { error ->
+            if (error is CancellationException) throw error
+            onError(error)
+        }
+        .launchIn(viewModelScope)
 }

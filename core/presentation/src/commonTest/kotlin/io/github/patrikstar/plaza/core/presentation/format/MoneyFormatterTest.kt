@@ -48,4 +48,11 @@ class MoneyFormatterTest {
         val text = usFormatter.formatAbsolute(Money(Long.MIN_VALUE, Currency.USD))
         assertEquals("$92,233,720,368,547,758.08", text)
     }
+
+    @Test
+    fun formatsUnknownCurrencyCode() {
+        val text = usFormatter.formatAbsolute(Money(123_456, Currency("XYZ", 2)))
+        assertTrue("XYZ" in text, "Expected the currency code in '$text'")
+        assertTrue("1,234.56" in text, "Expected the amount in '$text'")
+    }
 }

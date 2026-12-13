@@ -29,11 +29,14 @@ public class Navigator(startRoute: Route) {
     public val current: Route get() = backStack.value.last()
 
     /**
-     * Pushes [route]. A route equal to the current top is ignored: a double tap must not open the same screen
-     * twice (and Navigation 3 needs unique entries on the stack).
+     * Pushes [route], or, if it is already on the stack, pops back to it: every route stays unique
+     * (Navigation 3 and SwiftUI need unique entries), so a double tap never opens the same screen twice.
      */
     public fun navigate(route: Route) {
-        mutableBackStack.update { stack -> if (stack.last() == route) stack else stack + route }
+        mutableBackStack.update { stack ->
+            val existingIndex = stack.indexOf(route)
+            if (existingIndex == -1) stack + route else stack.subList(0, existingIndex + 1).toList()
+        }
     }
 
     /** Pops the top screen. Returns `false` at the root — the caller decides what "back" means there (exit app). */
