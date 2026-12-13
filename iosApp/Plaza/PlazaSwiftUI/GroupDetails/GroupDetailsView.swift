@@ -2,7 +2,12 @@ import PlazaDesignSystem
 import Shared
 import SwiftUI
 
-/// Stateful entry — the twin of Compose `GroupDetailsRoute`.
+/// Swift owner of the Kotlin `GroupDetailsViewModel` (see `KotlinScreenModel`).
+typealias GroupDetailsModel = KotlinScreenModel<GroupDetailsUiState, any GroupDetailsIntent, any GroupDetailsEffect>
+
+/// Stateful entry — the twin of Compose `GroupDetailsRoute`. `groupId` goes to Kotlin as a runtime parameter
+/// (`@InjectedParam` in the ViewModel). No intents from SwiftUI: back is the system back button / swipe,
+/// synced through AppRouter.
 struct GroupDetailsView: View {
     let groupId: String
     // Lazy for the same reason as in `GroupsView`: NavigationStack re-creates destination structs often.
@@ -10,10 +15,11 @@ struct GroupDetailsView: View {
 
     var body: some View {
         GroupDetailsScreen(state: model?.state ?? .loading)
+            .plazaOverlays(model?.overlays ?? .empty, onDismiss: { model?.dismiss($0) })
             .task {
-                let model = model ?? GroupDetailsModel(groupId: groupId)
+                let model = model ?? GroupDetailsModel { ViewModels.shared.groupDetails(store: $0, groupId: groupId) }
                 self.model = model
-                await model.observeState()
+                await model.observe()
             }
     }
 }
@@ -30,19 +36,14 @@ struct GroupDetailsScreen: View {
 
     var body: some View {
         content
-            .navigationTitle(state.name)
-            .navigationBarTitleDisplayMode(.large)
-            .background(Color.plazaBgCanvas.ignoresSafeArea())
+            .plazaScreen(title: Text(verbatim: state.name))
     }
 
     @ViewBuilder
     private var content: some View {
         if state.isLoading {
             details(GroupDetailsPlaceholder.state)
-                .redacted(reason: .placeholder)
-                .allowsHitTesting(false)
-                .accessibilityElement(children: .ignore)
-                .accessibilityLabel(Text("Loading group"))
+                .plazaLoading(accessibilityLabel: Text("Loading group"))
         } else if state.isNotFound {
             ContentUnavailableView(
                 "Group not found",
@@ -59,14 +60,14 @@ struct GroupDetailsScreen: View {
             Section {
                 BalanceHeader(balance: state.balance)
             }
-            .listRowBackground(Color.plazaSurfaceDefault)
+            .plazaRowBackground()
 
             Section("Members") {
                 ForEach(state.members, id: \.id) { member in
                     MemberRow(member: member)
                 }
             }
-            .listRowBackground(Color.plazaSurfaceDefault)
+            .plazaRowBackground()
 
             Section("Expenses") {
                 if state.hasNoExpenses {
@@ -79,10 +80,9 @@ struct GroupDetailsScreen: View {
                     }
                 }
             }
-            .listRowBackground(Color.plazaSurfaceDefault)
+            .plazaRowBackground()
         }
-        .listStyle(.insetGrouped)
-        .scrollContentBackground(.hidden)
+        .plazaListStyle()
     }
 }
 
@@ -106,13 +106,8 @@ private struct BalanceHeader: View {
         .padding(.vertical, PlazaSpacing.xs)
     }
 
-    @ViewBuilder
     private func hero(_ label: String, _ amount: String, _ direction: AmountDirection) -> some View {
-        Text(verbatim: label)
-            .plazaTextStyle(.caption)
-            .foregroundStyle(Color.plazaTextSecondary)
-            .accessibilityHidden(true)
-        AmountText(amount, direction: direction, accessibilityLabel: "\(label) \(amount.withoutSign)", size: .hero)
+        LabeledAmount(label: label, formattedAmount: amount, direction: direction, size: .hero, alignment: .leading)
     }
 }
 
@@ -122,12 +117,7 @@ private struct MemberRow: View {
     var body: some View {
         let name = member.isMe ? String(localized: "You") : member.name
         HStack(spacing: PlazaSpacing.sm) {
-            // Initial in a circle; decorative — VoiceOver reads the name next to it.
-            Text(verbatim: String(name.prefix(1)).uppercased())
-                .plazaTextStyle(.label)
-                .frame(width: 32, height: 32)
-                .background(Color.plazaSurfaceRaised, in: Circle())
-                .accessibilityHidden(true)
+            InitialAvatar(name: name)
             Text(verbatim: name)
                 .plazaTextStyle(.body)
                 .foregroundStyle(Color.plazaTextPrimary)
@@ -143,20 +133,9 @@ private struct ExpenseRow: View {
         case .you: String(localized: "Paid by you")
         case .member(let member): String(localized: "Paid by \(member.name)")
         }
-        HStack(spacing: PlazaSpacing.sm) {
-            VStack(alignment: .leading, spacing: PlazaSpacing.xxs) {
-                Text(verbatim: expense.title)
-                    .plazaTextStyle(.title)
-                    .foregroundStyle(Color.plazaTextPrimary)
-                    .lineLimit(2)
-                Text(verbatim: paidBy)
-                    .plazaTextStyle(.caption)
-                    .foregroundStyle(Color.plazaTextSecondary)
-            }
-            Spacer(minLength: PlazaSpacing.xs)
+        PlazaListRow(title: Text(verbatim: expense.title), subtitle: Text(verbatim: paidBy)) {
             AmountText(expense.amount, direction: .neutral, accessibilityLabel: expense.amount)
         }
-        .padding(.vertical, PlazaSpacing.xxs)
         // One VoiceOver element: "Hotel, 2 nights, Paid by you, ₴ 1 600,00".
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(verbatim: "\(expense.title), \(paidBy), \(expense.amount)"))

@@ -10,8 +10,30 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.unit.DpSize
+import androidx.compose.ui.unit.dp
+import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
+import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
+import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
+import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
+import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
+import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
@@ -60,7 +82,67 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
 
         PlazaButton(text = "Add expense", onClick = {}, modifier = Modifier.fillMaxWidth())
         PlazaButton(text = "Settle up", onClick = {}, style = PlazaButtonStyle.Secondary, modifier = Modifier.fillMaxWidth())
+
+        SectionHeader("List rows")
+        PlazaListRow(title = "Weekend in Lviv", subtitle = "4 members", onClick = {}, onClickLabel = "Open group") {
+            LabeledAmount(label = "You are owed", formattedAmount = "+₴ 230,00", direction = AmountDirection.Positive)
+        }
+        PlazaListRow(title = "Flat on Khreshchatyk", subtitle = "3 members") {
+            LabeledAmount(label = "You owe", formattedAmount = "−₴ 1 450,00", direction = AmountDirection.Negative)
+        }
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            InitialAvatar("Olena")
+            Spacer(Modifier.width(PlazaSpacing.sm))
+            Text("Olena", style = PlazaTheme.typography.body, color = PlazaTheme.colors.textPrimary)
+        }
+
+        SectionHeader("Loading skeleton")
+        SkeletonCard(listOf(DpSize(80.dp, 12.dp), DpSize(180.dp, 36.dp)))
+        SkeletonCard(SkeletonRowLines)
+
+        SectionHeader("State message")
+        PlazaCard(modifier = Modifier.fillMaxWidth().height(160.dp)) {
+            StateMessage(
+                title = "No groups yet",
+                body = "Create a group to start splitting expenses with friends.",
+                contentPadding = PaddingValues(0.dp),
+            )
+        }
+
+        SectionHeader("Overlays")
+        OverlaysDemo()
     }
+}
+
+/** Buttons that open the shared overlay layer the way a ViewModel would. */
+@Composable
+private fun OverlaysDemo() {
+    var overlays by remember { mutableStateOf(ScreenOverlays.None) }
+    LaunchedEffect(overlays.isLoading) {
+        if (overlays.isLoading) {
+            delay(1_500)
+            overlays = overlays.copy(loadingCount = 0)
+        }
+    }
+    PlazaButton(
+        text = "Show loading",
+        onClick = { overlays = overlays.copy(loadingCount = 1) },
+        style = PlazaButtonStyle.Secondary,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    PlazaButton(
+        text = "Show error",
+        onClick = { overlays = overlays.copy(dialogs = listOf(ScreenDialog.GeneralError)) },
+        style = PlazaButtonStyle.Secondary,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    PlazaButton(
+        text = "Show no internet",
+        onClick = { overlays = overlays.copy(dialogs = listOf(ScreenDialog.NoInternet)) },
+        style = PlazaButtonStyle.Secondary,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    ScreenOverlays(overlays, onDismiss = { dialog -> overlays = overlays.copy(dialogs = overlays.dialogs - dialog) })
 }
 
 @Composable

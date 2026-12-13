@@ -8,6 +8,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.designsystem)
+            // ScreenOverlays demo uses the presentation overlay model.
+            implementation(projects.core.presentation)
         }
     }
 }

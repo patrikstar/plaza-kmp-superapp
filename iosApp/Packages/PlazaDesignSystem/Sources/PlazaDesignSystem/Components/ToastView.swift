@@ -1,13 +1,16 @@
-import PlazaDesignSystem
 import SwiftUI
 
 /// Transient message (the iOS stand-in for Material's Snackbar, which has no system equivalent on iOS).
-/// Hidden from VoiceOver: the model announces the text itself (AccessibilityNotification.Announcement).
-struct ToastView: View {
-    let text: String
+/// Hidden from VoiceOver: the caller announces the text itself (`AccessibilityNotification.Announcement`).
+public struct ToastView: View {
+    private let text: String
 
-    var body: some View {
-        Text(text)
+    public init(text: String) {
+        self.text = text
+    }
+
+    public var body: some View {
+        Text(verbatim: text)
             .plazaTextStyle(.label)
             .foregroundStyle(Color.plazaTextPrimary)
             .multilineTextAlignment(.center)
@@ -17,5 +20,13 @@ struct ToastView: View {
             .padding(.horizontal, PlazaSpacing.lg)
             .padding(.bottom, PlazaSpacing.md)
             .accessibilityHidden(true)
+    }
+}
+
+#Preview {
+    let _ = PlazaFonts.register()
+    ZStack(alignment: .bottom) {
+        Color.plazaBgCanvas.ignoresSafeArea()
+        ToastView(text: "Expense added")
     }
 }
