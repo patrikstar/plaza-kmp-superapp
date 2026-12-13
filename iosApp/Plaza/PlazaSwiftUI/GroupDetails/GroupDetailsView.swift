@@ -6,15 +6,17 @@ import SwiftUI
 typealias GroupDetailsModel = KotlinScreenModel<GroupDetailsUiState, any GroupDetailsIntent, any GroupDetailsEffect>
 
 /// Stateful entry — the twin of Compose `GroupDetailsRoute`. `groupId` goes to Kotlin as a runtime parameter
-/// (`@InjectedParam` in the ViewModel). No intents from SwiftUI: back is the system back button / swipe,
-/// synced through AppRouter.
+/// (`@InjectedParam` in the ViewModel). Back is the system back button / swipe, synced through AppRouter;
+/// the toolbar's "Add expense" sends an intent (the ViewModel opens the sheet through the Navigator).
 struct GroupDetailsView: View {
     let groupId: String
     // Lazy for the same reason as in `GroupsView`: NavigationStack re-creates destination structs often.
     @State private var model: GroupDetailsModel?
 
     var body: some View {
-        GroupDetailsScreen(state: model?.state ?? .loading)
+        GroupDetailsScreen(state: model?.state ?? .loading, onAddExpense: {
+            model?.send(GroupDetailsIntentAddExpenseClicked.shared)
+        })
             .plazaOverlays(model?.overlays ?? .empty, onDismiss: { model?.dismiss($0) })
             .task {
                 let model = model ?? GroupDetailsModel { ViewModels.shared.groupDetails(store: $0, groupId: groupId) }
@@ -33,10 +35,19 @@ private extension GroupDetailsUiState {
 /// Stateless rendering — the twin of Compose `GroupDetailsScreen`. Previews use it directly.
 struct GroupDetailsScreen: View {
     let state: GroupDetailsUiState
+    var onAddExpense: () -> Void = {}
 
     var body: some View {
         content
             .plazaScreen(title: Text(verbatim: state.name))
+            .toolbar {
+                // Only for a group that exists and is shown.
+                if !state.isLoading && !state.isNotFound {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("Add expense", systemImage: "plus", action: onAddExpense)
+                    }
+                }
+            }
     }
 
     @ViewBuilder

@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.presentation.groups.toBalanceUi
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import org.koin.core.annotation.InjectedParam
@@ -22,7 +23,7 @@ import org.koin.core.annotation.InjectedParam
  * no SavedStateHandle needed while routes are not persisted (ADR-016).
  */
 public class GroupDetailsViewModel internal constructor(
-    @InjectedParam groupId: String,
+    @InjectedParam private val groupId: String,
     repository: GroupRepository,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
@@ -39,6 +40,7 @@ public class GroupDetailsViewModel internal constructor(
     override fun onIntent(intent: GroupDetailsIntent) {
         when (intent) {
             GroupDetailsIntent.BackClicked -> navigator.back()
+            GroupDetailsIntent.AddExpenseClicked -> navigator.navigate(SplitRoute.AddExpense(groupId))
         }
     }
 

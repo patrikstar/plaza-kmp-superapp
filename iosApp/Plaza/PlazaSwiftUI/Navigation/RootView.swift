@@ -4,6 +4,7 @@ import SwiftUI
 
 /// The app's single `NavigationStack`, driven by the shared Navigator through `AppRouter`.
 /// Twin of Compose `PlazaApp`. Tabs (one NavigationStack per tab inside a TabView) come with the shell.
+/// A modal route on top of the stack is shown as a sheet over it (ADR-018).
 struct RootView: View {
     @State private var router = AppRouter()
 
@@ -13,6 +14,10 @@ struct RootView: View {
                 .navigationDestination(for: RouteKey.self) { key in
                     RouteView(route: key.route)
                 }
+        }
+        // Swipe-down writes `nil` back → AppRouter reports the shorter stack to Kotlin.
+        .sheet(item: $router.sheet) { key in
+            RouteView(route: key.route)
         }
         // Lives as long as the root view (= the app): keeps Swift in sync with every Kotlin back stack change.
         .task { await router.observe() }

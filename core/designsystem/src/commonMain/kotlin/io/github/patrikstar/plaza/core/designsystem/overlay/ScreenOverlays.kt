@@ -13,6 +13,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -81,7 +82,12 @@ private fun LoadingDialog() {
     }
 }
 
-/** A title, a message and OK. Also used by features for simple feature dialogs. */
+/**
+ * A title, a message and OK. Also used by features for simple feature dialogs.
+ *
+ * Laid out as a Material 3 alert dialog: title and text start-aligned (M3 centers them only under a hero icon), the
+ * action at the bottom end. The iOS-SwiftUI twin is a system `.alert`, centered as iOS does it.
+ */
 @Composable
 public fun MessageDialog(
     title: String,
@@ -91,9 +97,14 @@ public fun MessageDialog(
 ) {
     AlertDialog(
         onDismissRequest = onDismiss,
-        confirmButton = { TextButton(onClick = onDismiss) { Text(confirmText) } },
-        title = { Text(title) },
-        text = { Text(body) },
+        confirmButton = {
+            TextButton(onClick = onDismiss) {
+                Text(confirmText, style = PlazaTheme.typography.label.copy(fontWeight = FontWeight.SemiBold))
+            }
+        },
+        title = { Text(title, style = PlazaTheme.typography.title) },
+        text = { Text(body, style = PlazaTheme.typography.body) },
+        shape = RoundedCornerShape(PlazaRadius.xl),
         containerColor = PlazaTheme.colors.surfaceRaised,
         titleContentColor = PlazaTheme.colors.textPrimary,
         textContentColor = PlazaTheme.colors.textSecondary,
@@ -105,6 +116,14 @@ public fun MessageDialog(
 private fun NoInternetPreview() {
     PlazaTheme(darkTheme = true) {
         ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.NoInternet)), onDismiss = {})
+    }
+}
+
+@Preview
+@Composable
+private fun GeneralErrorLightPreview() {
+    PlazaTheme(darkTheme = false) {
+        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.GeneralError)), onDismiss = {})
     }
 }
 

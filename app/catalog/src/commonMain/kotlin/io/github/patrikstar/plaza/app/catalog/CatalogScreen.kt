@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
@@ -43,6 +44,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 
@@ -83,6 +85,10 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
         PlazaButton(text = "Add expense", onClick = {}, modifier = Modifier.fillMaxWidth())
         PlazaButton(text = "Settle up", onClick = {}, style = PlazaButtonStyle.Secondary, modifier = Modifier.fillMaxWidth())
 
+        SectionHeader("Text fields")
+        PlazaTextField(value = "Taxi", onValueChange = {}, label = "Title")
+        PlazaTextField(value = "-5", onValueChange = {}, label = "Amount", suffix = "UAH", errorText = "Must be greater than zero")
+
         SectionHeader("List rows")
         PlazaListRow(title = "Weekend in Lviv", subtitle = "4 members", onClick = {}, onClickLabel = "Open group") {
             LabeledAmount(label = "You are owed", formattedAmount = "+₴ 230,00", direction = AmountDirection.Positive)
@@ -106,6 +112,19 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
                 title = "No groups yet",
                 body = "Create a group to start splitting expenses with friends.",
                 contentPadding = PaddingValues(0.dp),
+            )
+        }
+
+        SectionHeader("Sheet header")
+        PlazaCard(modifier = Modifier.fillMaxWidth()) {
+            PlazaSheetHeader(title = "Add expense", cancelText = "Cancel", onCancel = {}, confirmText = "Save", onConfirm = {})
+            PlazaSheetHeader(
+                title = "Add expense",
+                cancelText = "Cancel",
+                onCancel = {},
+                confirmText = "Save",
+                onConfirm = {},
+                confirmEnabled = false,
             )
         }
 

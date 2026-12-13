@@ -14,6 +14,9 @@ struct SplitDestination: View {
             GroupsView()
         case .groupDetails(let details):
             GroupDetailsView(groupId: details.groupId)
+        case .addExpense(let addExpense):
+            // A ModalRoute: AppRouter presents it as a sheet, the view brings its own NavigationStack for the bar.
+            AddExpenseView(groupId: addExpense.groupId)
         }
     }
 }

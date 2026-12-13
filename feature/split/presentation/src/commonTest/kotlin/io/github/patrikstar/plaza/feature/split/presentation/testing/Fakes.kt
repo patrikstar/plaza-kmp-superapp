@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
+import io.github.patrikstar.plaza.feature.split.domain.NewExpense
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -19,6 +20,17 @@ internal class FakeGroupRepository : GroupRepository {
 
     override fun observeGroupDetails(id: GroupId): Flow<GroupDetails?> =
         details.map { all -> all.firstOrNull { it.group.id == id } }
+
+    /** Every `addExpense` call, in order. */
+    val addedExpenses = mutableListOf<Pair<GroupId, NewExpense>>()
+
+    /** Set to make the next `addExpense` calls fail. */
+    var addExpenseError: Exception? = null
+
+    override suspend fun addExpense(groupId: GroupId, expense: NewExpense) {
+        addExpenseError?.let { throw it }
+        addedExpenses += groupId to expense
+    }
 
     suspend fun emit(vararg items: Group) = groups.emit(items.toList())
 

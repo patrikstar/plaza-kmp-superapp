@@ -27,6 +27,9 @@ import org.jetbrains.compose.resources.stringResource
  *
  * [content] receives padding that already includes the app bar and the system bars (edge-to-edge) plus the screen
  * margins, so lists can scroll behind the navigation bar while their last item still scrolls above it.
+ *
+ * [floatingActionButton]: the screen's main action, floating at the bottom end (e.g. "Add expense"). The content
+ * padding does not include it: give lists extra bottom padding so the last item can scroll above it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -35,6 +38,7 @@ public fun PlazaScreenScaffold(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     backContentDescription: String = stringResource(Res.string.plaza_back),
+    floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (contentPadding: PaddingValues) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
@@ -43,6 +47,7 @@ public fun PlazaScreenScaffold(
     Scaffold(
         modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         containerColor = canvas,
+        floatingActionButton = floatingActionButton,
         topBar = {
             LargeTopAppBar(
                 title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },

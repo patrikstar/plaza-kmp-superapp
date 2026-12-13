@@ -43,7 +43,10 @@ public sealed interface PayerUi {
 public sealed interface GroupDetailsIntent {
     /** The toolbar's back arrow (Compose). System back / swipe-back are handled by the platform + Navigator. */
     public data object BackClicked : GroupDetailsIntent
+
+    /** Opens the "Add expense" sheet for this group. */
+    public data object AddExpenseClicked : GroupDetailsIntent
 }
 
-/** No one-off effects yet ("Add expense" will bring the first ones). Kept so the screen follows the MVI contract. */
+/** No one-off effects yet. Kept so the screen follows the MVI contract. */
 public sealed interface GroupDetailsEffect
