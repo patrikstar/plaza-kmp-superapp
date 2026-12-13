@@ -1,5 +1,4 @@
 import Foundation
-import Accessibility
 import Observation
 import Shared
 
@@ -11,15 +10,15 @@ import Shared
 ///   → Kotlin `onCleared()` runs and `viewModelScope` is cancelled.
 /// - Flows are consumed with `for await` (SKIE turns `StateFlow`/`Flow` into Swift `AsyncSequence`s) inside
 ///   `.task {}`: SwiftUI cancels the task when the view disappears, and SKIE cancels the Kotlin collection with it.
+/// - No effects to observe: tapping a group is navigation — the Kotlin ViewModel calls the shared Navigator, and
+///   `AppRouter` pushes the details screen.
 @MainActor
 @Observable
 final class GroupsModel {
     private(set) var state: GroupsUiState
-    private(set) var toast: String?
 
     @ObservationIgnored private let store = ScreenViewModelStore()
     @ObservationIgnored private let viewModel: GroupsViewModel
-    @ObservationIgnored private var toastTask: Task<Void, Never>?
 
     init() {
         viewModel = ViewModels.shared.groups(store: store)
@@ -39,31 +38,7 @@ final class GroupsModel {
         }
     }
 
-    /// One-off effects (ADR-005). Exactly one collector per screen — the Kotlin side is a Channel.
-    func observeEffects() async {
-        for await effect in viewModel.effects {
-            // SKIE: `onEnum(of:)` turns a Kotlin sealed interface into an exhaustive Swift enum —
-            // adding a new effect in Kotlin makes this `switch` fail to compile until it is handled.
-            switch onEnum(of: effect) {
-            case .showGroupDetailsComingSoon(let effect):
-                showToast(String(localized: "Details for “\(effect.groupName)” are coming soon"))
-            }
-        }
-    }
-
     func groupTapped(id: String) {
         viewModel.onIntent(intent: GroupsIntentGroupClicked(groupId: id))
-    }
-
-    /// iOS has no system snackbar: a short non-blocking toast, also announced to VoiceOver.
-    private func showToast(_ message: String) {
-        toastTask?.cancel()
-        toast = message
-        AccessibilityNotification.Announcement(message).post()
-        toastTask = Task {
-            try? await Task.sleep(for: .seconds(2.5))
-            guard !Task.isCancelled else { return }
-            toast = nil
-        }
     }
 }

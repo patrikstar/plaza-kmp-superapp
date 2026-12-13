@@ -10,6 +10,8 @@ kotlin {
             implementation(projects.feature.split.presentation)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.koin.composeViewmodel)
+            // `api`: splitEntries() extends Navigation 3's EntryProviderScope.
+            api(libs.androidx.navigation3.ui)
         }
     }
 }

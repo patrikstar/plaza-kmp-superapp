@@ -5,12 +5,12 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
-import io.github.patrikstar.plaza.feature.split.ui.groups.GroupsRoute
+import io.github.patrikstar.plaza.app.shell.PlazaApp
+import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 
 /**
- * Single activity. Until navigation and the app shell exist, the start screen is the Split groups list
- * (the component catalog stays a module for previews and screenshot tests).
+ * Single activity. Hosts the Compose shell; the start screen comes from the Navigator (Koin, `androidAppModule`).
+ * This assembler decides which features' screens exist: `splitEntries()`.
  */
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -20,9 +20,7 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            PlazaTheme {
-                GroupsRoute()
-            }
+            PlazaApp(entries = { splitEntries() })
         }
     }
 }

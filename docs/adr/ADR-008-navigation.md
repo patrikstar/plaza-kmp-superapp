@@ -1,6 +1,6 @@
 # ADR-008: Navigation
 
-- **Status:** Accepted (to be revisited after the first runnable prototype)
+- **Status:** Accepted (to be revisited after the first runnable prototype). First implementation step: [ADR-016](ADR-016-navigation-first-step.md)
 - **Date:** 2026-12-09
 
 ## Context
