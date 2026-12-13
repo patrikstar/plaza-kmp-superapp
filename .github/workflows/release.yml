@@ -1,0 +1,59 @@
+# Releases with release-please (ADR-015). On every push to main it reads the Conventional Commit titles
+# (squash merges = PR titles) since the last release and keeps ONE open release PR up to date:
+#   - next version from the commit types; before 1.0: feat -> 0.x+1.0, fix -> 0.x.y+1,
+#     breaking change (`!`) -> 0.x+1.0 too (never jumps to 1.0 by itself)
+#   - CHANGELOG.md, .release-please-manifest.json, plaza.version in gradle.properties
+# Merging that PR creates the tag v<version> and a GitHub Release with the changelog.
+#
+# Config: release-please-config.json, .release-please-manifest.json.
+# Token: secret PLAZA_BOT_TOKEN. With GITHUB_TOKEN the release PR wouldn't trigger Checks -> the ruleset blocks it.
+name: Release
+
+on:
+  push:
+    branches: [main]
+
+# Runs on main queue up and never cancel each other: each one must see the previous one's release PR.
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+# release-please uses its own token; GITHUB_TOKEN isn't needed.
+permissions: {}
+
+jobs:
+  release-please:
+    name: Release PR / release
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check PLAZA_BOT_TOKEN
+        env:
+          PLAZA_BOT_TOKEN: ${{ secrets.PLAZA_BOT_TOKEN }}
+        run: |
+          if [ -z "$PLAZA_BOT_TOKEN" ]; then
+            echo "::error::Secret PLAZA_BOT_TOKEN is not set. See docs/ci.md -> 'Bot token' for the one-time setup."
+            exit 1
+          fi
+
+      - name: Run release-please
+        id: release
+        uses: googleapis/release-please-action@v5
+        with:
+          token: ${{ secrets.PLAZA_BOT_TOKEN }}
+          config-file: release-please-config.json
+          manifest-file: .release-please-manifest.json
+
+      - name: Summary
+        env:
+          RELEASE_CREATED: ${{ steps.release.outputs.release_created }}
+          TAG: ${{ steps.release.outputs.tag_name }}
+          PR: ${{ steps.release.outputs.pr && fromJSON(steps.release.outputs.pr).number || '' }}
+        run: |
+          if [ "$RELEASE_CREATED" = "true" ]; then
+            echo "### Released $TAG" >> "$GITHUB_STEP_SUMMARY"
+          elif [ -n "$PR" ]; then
+            echo "### Release PR #$PR created/updated" >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "### Release PR not changed by this run" >> "$GITHUB_STEP_SUMMARY"
+          fi

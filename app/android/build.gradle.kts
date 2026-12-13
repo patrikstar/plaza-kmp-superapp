@@ -10,8 +10,12 @@ android {
 
     defaultConfig {
         applicationId = "io.github.patrikstar.plaza"
-        versionCode = 1
-        versionName = "0.1.0"
+        // ADR-015. Version: `plaza.version` in gradle.properties (bumped by release-please).
+        // Build number: passed by CI as -Pplaza.buildNumber=<n>; local builds are always 1.
+        versionName = providers.gradleProperty("plaza.version").get()
+        versionCode = providers.gradleProperty("plaza.buildNumber").orElse("1").get().let { raw ->
+            requireNotNull(raw.toIntOrNull()?.takeIf { it > 0 }) { "plaza.buildNumber must be a positive integer, was '$raw'" }
+        }
     }
 
     buildFeatures {

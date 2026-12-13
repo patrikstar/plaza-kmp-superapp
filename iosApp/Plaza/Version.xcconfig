@@ -1,0 +1,10 @@
+// App version for both iOS apps (ADR-015). Base configuration of the Plaza project (Debug and Release);
+// the targets inherit these values — don't set them on a target.
+//
+// MARKETING_VERSION (CFBundleShortVersionString) is bumped by release-please together with plaza.version in
+// gradle.properties — don't edit by hand.
+// CURRENT_PROJECT_VERSION (CFBundleVersion) stays 1 locally; CI passes the build number on the xcodebuild
+// command line, which overrides this file.
+
+MARKETING_VERSION = 0.1.0 // x-release-please-version
+CURRENT_PROJECT_VERSION = 1

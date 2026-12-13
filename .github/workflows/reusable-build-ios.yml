@@ -21,6 +21,10 @@ on:
         description: Artifact name prefix; the scheme name is appended
         required: true
         type: string
+      build-number:
+        description: CURRENT_PROJECT_VERSION / CFBundleVersion (ADR-015); empty = 1, like a local build
+        default: ""
+        type: string
       write-cache:
         description: Save the Gradle cache (trusted code on main only)
         default: false
@@ -56,6 +60,7 @@ jobs:
         env:
           SCHEME: ${{ matrix.scheme }}
           CONFIGURATION: ${{ inputs.configuration }}
+          PLAZA_BUILD_NUMBER: ${{ inputs.build-number }}
         run: scripts/ci/build-ios-app.sh "$SCHEME" "$CONFIGURATION" build/DerivedData
 
       # A .app is a folder: ditto zips it keeping the bundle structure (symlinks, permissions) intact.

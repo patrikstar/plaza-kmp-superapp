@@ -22,21 +22,35 @@ permissions:
   contents: read
 
 jobs:
+  # A manual build is distributable (anyone may install it), so it takes a new build number and a build/<n> tag
+  # (ADR-015). Android and iOS of one run share the number.
+  build-number:
+    name: Build number
+    uses: ./.github/workflows/reusable-next-build-number.yml
+    with:
+      ref: ${{ github.sha }}
+    secrets:
+      PLAZA_BOT_TOKEN: ${{ secrets.PLAZA_BOT_TOKEN }}
+
   android:
     name: Android
+    needs: build-number
     if: inputs.platform == 'all' || inputs.platform == 'android'
     uses: ./.github/workflows/reusable-build-android.yml
     with:
       ref: ${{ github.sha }}
       build-type: ${{ inputs.build-type }}
-      artifact-name: plaza-android-${{ inputs.build-type }}-${{ github.run_number }}
+      build-number: ${{ needs.build-number.outputs.build-number }}
+      artifact-name: plaza-android-${{ inputs.build-type }}-b${{ needs.build-number.outputs.build-number }}
 
   ios:
     name: iOS
+    needs: build-number
     if: inputs.platform == 'all' || startsWith(inputs.platform, 'ios')
     uses: ./.github/workflows/reusable-build-ios.yml
     with:
       ref: ${{ github.sha }}
       app: ${{ inputs.platform == 'ios-compose' && 'PlazaCompose' || inputs.platform == 'ios-swiftui' && 'PlazaSwiftUI' || 'both' }}
       configuration: ${{ inputs.build-type == 'release' && 'Release' || 'Debug' }}
-      artifact-prefix: plaza-ios-${{ inputs.build-type }}-${{ github.run_number }}
+      build-number: ${{ needs.build-number.outputs.build-number }}
+      artifact-prefix: plaza-ios-${{ inputs.build-type }}-b${{ needs.build-number.outputs.build-number }}

@@ -1,0 +1,83 @@
+# Takes the next build number (Android versionCode, iOS CFBundleVersion) for a distributable build (ADR-015).
+# Called by "Distribute after merge" and "Build manually", never triggered directly.
+#
+#   repo variable BUILD_NUMBER = the last number handed out
+#   1. read it through the API (the `vars` context is a snapshot from the start of the run — useless for counting)
+#   2. create the tag build/<n+1> on the commit being built — fails if the tag already exists, so a number is
+#      never handed out twice, even if the variable was edited by hand
+#   3. write n+1 back to the variable
+#
+# Checks and /build don't call this: they don't publish anything (see docs/ci.md -> Versioning).
+#
+# Token: secret PLAZA_BOT_TOKEN (fine-grained PAT, this repo only). GITHUB_TOKEN can't write repository variables.
+name: "Reusable: next build number"
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Commit SHA that gets the build/<n> tag
+        required: true
+        type: string
+    outputs:
+      build-number:
+        description: The build number taken for this build
+        value: ${{ jobs.next.outputs.build-number }}
+    secrets:
+      PLAZA_BOT_TOKEN:
+        # Not `required: true`: a missing secret should fail with our message, not a generic workflow error.
+        required: false
+
+permissions: {}
+
+jobs:
+  next:
+    name: Next build number
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    # One taker at a time across the whole repository: read -> +1 -> write must not interleave.
+    # queue: max — up to 100 waiting runs keep their turn (the default would cancel all but the newest pending one).
+    concurrency:
+      group: build-number
+      queue: max
+    outputs:
+      build-number: ${{ steps.take.outputs.build-number }}
+    steps:
+      - name: Check PLAZA_BOT_TOKEN
+        env:
+          PLAZA_BOT_TOKEN: ${{ secrets.PLAZA_BOT_TOKEN }}
+        run: |
+          if [ -z "$PLAZA_BOT_TOKEN" ]; then
+            echo "::error::Secret PLAZA_BOT_TOKEN is not set (or not passed to this workflow). See docs/ci.md -> 'Bot token' for the one-time setup."
+            exit 1
+          fi
+
+      - name: Take next build number
+        id: take
+        env:
+          GH_TOKEN: ${{ secrets.PLAZA_BOT_TOKEN }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ inputs.ref }}
+        run: |
+          # No variable yet (404) -> start from 0, so the first CI build is 1. Any other error (token) stops here.
+          if current="$(gh api "repos/$REPO/actions/variables/BUILD_NUMBER" --jq .value 2> err.txt)"; then
+            :
+          elif grep -q "HTTP 404" err.txt; then
+            current=0
+          else
+            cat err.txt; echo "::error::Could not read variable BUILD_NUMBER (token permissions?)"; exit 1
+          fi
+          case "$current" in
+            '' | *[!0-9]*) echo "::error::Variable BUILD_NUMBER is not a number: '$current'"; exit 1 ;;
+          esac
+          next=$((current + 1))
+
+          # The tag doubles as a lock on the number: creating an existing ref fails with 422.
+          gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/build/$next" -f sha="$SHA" > /dev/null \
+            || { echo "::error::Could not create tag build/$next (already exists?). Fix BUILD_NUMBER and re-run."; exit 1; }
+
+          gh variable set BUILD_NUMBER --repo "$REPO" --body "$next"
+
+          echo "build-number=$next" >> "$GITHUB_OUTPUT"
+          echo "### Build number $next" >> "$GITHUB_STEP_SUMMARY"
+          echo "Tagged \`${SHA:0:7}\` as \`build/$next\`." >> "$GITHUB_STEP_SUMMARY"

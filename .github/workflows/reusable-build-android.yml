@@ -16,6 +16,10 @@ on:
         description: Name of the uploaded artifact
         required: true
         type: string
+      build-number:
+        description: versionCode (ADR-015); empty = 1, like a local build
+        default: ""
+        type: string
       write-cache:
         description: Save the Gradle cache (trusted code on main only)
         default: false
@@ -53,12 +57,16 @@ jobs:
       - name: Build APK
         env:
           BUILD_TYPE: ${{ inputs.build-type }}
+          BUILD_NUMBER: ${{ inputs.build-number }}
         run: |
           case "$BUILD_TYPE" in
-            debug)   ./gradlew :app:android:assembleDebug ;;
-            release) ./gradlew :app:android:assembleRelease ;;
+            debug)   task=:app:android:assembleDebug ;;
+            release) task=:app:android:assembleRelease ;;
             *) echo "::error::Unknown build type: $BUILD_TYPE"; exit 1 ;;
           esac
+          ./gradlew "$task" ${BUILD_NUMBER:+"-Pplaza.buildNumber=$BUILD_NUMBER"}
+          version="$(sed -n 's/^plaza.version=//p' gradle.properties)"
+          echo "Android $BUILD_TYPE: version $version, build ${BUILD_NUMBER:-1}" >> "$GITHUB_STEP_SUMMARY"
 
       - name: Upload APK
         uses: actions/upload-artifact@v7

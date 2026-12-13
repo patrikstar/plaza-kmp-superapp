@@ -91,6 +91,8 @@ jobs:
     with:
       ref: ${{ needs.parse.outputs.sha }}
       build-type: ${{ needs.parse.outputs.build-type }}
+      # The current build number, not a new one: PR builds aren't distributed (ADR-015).
+      build-number: ${{ vars.BUILD_NUMBER }}
       artifact-name: plaza-android-${{ needs.parse.outputs.build-type }}-pr${{ github.event.issue.number }}
       write-cache: false
 
@@ -105,6 +107,7 @@ jobs:
       ref: ${{ needs.parse.outputs.sha }}
       app: ${{ needs.parse.outputs.ios-app }}
       configuration: ${{ needs.parse.outputs.build-type == 'release' && 'Release' || 'Debug' }}
+      build-number: ${{ vars.BUILD_NUMBER }}
       artifact-prefix: plaza-ios-${{ needs.parse.outputs.build-type }}-pr${{ github.event.issue.number }}
       write-cache: false
 
