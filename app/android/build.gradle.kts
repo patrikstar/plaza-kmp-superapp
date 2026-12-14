@@ -24,23 +24,23 @@ android {
 
 // ADR-015. versionCode = the build number CI reserves (-Pplaza.buildNumber=<n>). Locally it's 1; a CI build without
 // it fails by design, so no build can leave CI with a number that wasn't handed out.
-// - `CI` is read eagerly: that makes it a configuration-cache input (a cache entry from a local run must not be
-//   reused with CI=true).
-// - The number itself is lazy: only tasks that need the manifest evaluate it, so Gradle runs under Xcode
-//   (iOS framework, also CI=true on CI) aren't affected.
+// - Inputs (`plaza.buildNumber`, `CI`) are read eagerly: both become configuration-cache inputs, so a cache entry
+//   from a local run is never reused with CI=true (and vice versa).
+// - The check runs lazily inside `provider {}`: only tasks that need the version code evaluate it, so Gradle runs
+//   under Xcode (iOS framework, CI=true on CI) aren't affected.
+//   Don't rewrite it as gradleProperty(...).map(...).orElse(provider { error }) — the configuration cache
+//   evaluates the orElse fallback even when the property is set.
+val buildNumberArg: String? = providers.gradleProperty("plaza.buildNumber").orNull
 val isCi: Boolean = providers.environmentVariable("CI").isPresent
-val buildNumber: Provider<Int> = providers.gradleProperty("plaza.buildNumber")
-    .map { raw ->
-        requireNotNull(raw.toIntOrNull()?.takeIf { it in 1..2_100_000_000 }) {
-            "plaza.buildNumber must be an integer in 1..2100000000 (Google Play limit), was '$raw'"
+val buildNumber: Provider<Int> = provider {
+    when {
+        buildNumberArg != null -> requireNotNull(buildNumberArg.toIntOrNull()?.takeIf { it in 1..2_100_000_000 }) {
+            "plaza.buildNumber must be an integer in 1..2100000000 (Google Play limit), was '$buildNumberArg'"
         }
+        isCi -> error("CI builds must pass -Pplaza.buildNumber=<n> (docs/ci.md -> Versioning)")
+        else -> 1
     }
-    .orElse(
-        provider {
-            check(!isCi) { "CI builds must pass -Pplaza.buildNumber=<n> (docs/ci.md -> Versioning)" }
-            1
-        },
-    )
+}
 
 androidComponents {
     onVariants { variant ->
