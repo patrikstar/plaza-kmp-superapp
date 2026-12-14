@@ -11,7 +11,7 @@ All iOS builds are unsigned simulator builds.
 | **Distribute after merge** (`distribute-after-merge.yml`) | PR with label `distribute` merged into `main` | release APK of the merged commit with a new build number (→ Firebase App Distribution later) |
 | **Update dependencies** (`update-dependencies.yml`) | Actions tab → Run workflow | Renovate opens update PRs (grouped minor/patch, separate majors) |
 | Reusable: build Android / iOS | called by the above | the only place where apps are built and uploaded |
-| Reusable: next build number | Build manually, Distribute after merge | `BUILD_NUMBER` + 1, tag `build/<n>` |
+| Reusable: next build number | Build manually, Distribute after merge | `BUILD_NUMBER_DEV` + 1, tag `build/dev/<n>` |
 
 ## Build on PR comment
 
@@ -40,7 +40,7 @@ Add the label `distribute` to a PR before merging (`gh pr edit <n> --add-label d
 | | Android | iOS | Source |
 |---|---|---|---|
 | Version | `versionName` | `MARKETING_VERSION` (`CFBundleShortVersionString`) | by hand: `plaza.version` in `gradle.properties` **and** `MARKETING_VERSION` in `iosApp/Plaza/Version.xcconfig` |
-| Build number | `versionCode` | `CURRENT_PROJECT_VERSION` (`CFBundleVersion`) | repo variable `BUILD_NUMBER`, reserved by CI |
+| Build number | `versionCode` | `CURRENT_PROJECT_VERSION` (`CFBundleVersion`) | repo variables `BUILD_NUMBER_DEV` / `BUILD_NUMBER_PROD`, reserved by CI |
 
 Which build gets which build number:
 
@@ -48,17 +48,21 @@ Which build gets which build number:
 |---|---|
 | Local (Android Studio, Xcode) | `1` |
 | Checks | `1` (passed explicitly) |
-| `/build` on a PR | current `BUILD_NUMBER`, not incremented |
-| Build manually, Distribute after merge | reserved: `BUILD_NUMBER + 1`, commit tagged `build/<n>` |
+| `/build` on a PR | current `BUILD_NUMBER_DEV`, not incremented |
+| Build manually, Distribute after merge | reserved: `BUILD_NUMBER_DEV + 1`, commit tagged `build/dev/<n>` |
+| Store builds (later, prod flavor) | reserved from `BUILD_NUMBER_PROD`, tagged `build/prod/<n>` |
+
+Separate dev and prod counters keep prod numbers consecutive (12, 13, 14 — not 12, 57, 90).
 
 - A CI build without a number fails on purpose (Gradle and `build-ios-app.sh` check `CI`).
 - **Bump the version:** change both `plaza.version` and `MARKETING_VERSION` in one PR — the iOS build fails if they
   differ.
-- Which commit is build 42? `git fetch --tags && git show build/42`.
+- Which commit is dev build 42? `git fetch --tags && git show build/dev/42`.
 - Local build with a specific number: `./gradlew :app:android:assembleDebug -Pplaza.buildNumber=42`,
   `PLAZA_BUILD_NUMBER=42 scripts/ci/build-ios-app.sh PlazaSwiftUI Debug`.
-- Never lower `BUILD_NUMBER` (Settings → Secrets and variables → Actions → Variables): the next reservation refuses
-  to go below the highest `build/<n>` tag. The variable doesn't need to be created — the first reservation does it.
+- Never lower `BUILD_NUMBER_DEV` / `BUILD_NUMBER_PROD` (Settings → Secrets and variables → Actions → Variables):
+  the next reservation refuses to go below the highest `build/<counter>/<n>` tag. The variables don't need to be
+  created — the first reservation does it.
 
 ## Build number token (`BUILD_NUMBER_TOKEN`)
 

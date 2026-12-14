@@ -22,15 +22,18 @@ permissions:
   contents: read
 
 jobs:
-  # A manual build is distributable (anyone may install it), so it takes a new build number and a build/<n> tag
+  # A manual build is distributable (anyone may install it), so it takes a new build number and a build/dev/<n> tag
   # (ADR-015). Android and iOS of one run share the number.
   build-number:
     name: Build number
     uses: ./.github/workflows/reusable-next-build-number.yml
     with:
+      # All current builds are dev builds (debug-signed, for testers). The prod counter is for store builds,
+      # once dev/prod flavors exist (ADR-015).
+      counter: dev
       ref: ${{ github.sha }}
     permissions:
-      contents: write   # the build/<n> tag
+      contents: write   # the build/dev/<n> tag
     secrets:
       BUILD_NUMBER_TOKEN: ${{ secrets.BUILD_NUMBER_TOKEN }}
 

@@ -15,18 +15,23 @@ iOS-SwiftUI must show the same version (ADR-011). Flavors (`dev`/`prod`) and bui
 come later and must fit in without a redesign.
 
 ## Decision
-### Build number = repository variable `BUILD_NUMBER`, reserved by CI
-- **One counter** for both platforms, all flavors and build types. Every distributed binary gets a number no other
-  binary ever had; numbers stay increasing per applicationId / bundle id, and gaps don't matter to stores.
+### Build number = repository variables `BUILD_NUMBER_DEV` / `BUILD_NUMBER_PROD`, reserved by CI
+- **One counter per environment** (decided 2026-12-14): `dev` and `prod` are separate apps (different
+  applicationId / bundle id suffix once flavors exist), so each has its own sequence. With a shared counter, prod
+  numbers would jump by every dev build in between (prod 12 → 57), which looks odd to store users and testers.
+  Within one environment, both platforms and both build types share the counter.
+- Until flavors exist every CI build is a **dev** build (debug-signed, for testers); `prod` is used by store
+  builds later.
 - Only builds that **leave CI as something installable** reserve a number: "Distribute after merge" and
   "Build manually". Both call `reusable-next-build-number.yml`, which:
-  1. reads `BUILD_NUMBER` through the REST API (the `vars` context is a snapshot from the start of the run);
-  2. guards: numeric, **not below the highest `build/<n>` tag** (catches a deleted or hand-edited variable),
+  1. reads `BUILD_NUMBER_<COUNTER>` through the REST API (the `vars` context is a snapshot from the start of the run);
+  2. guards: numeric, **not below the highest `build/<counter>/<n>` tag** (catches a deleted or hand-edited variable),
      not above Google Play's limit 2 100 000 000;
-  3. creates the lightweight tag **`build/<n+1>`** on the built commit — traceability ("which commit is build 42?")
+  3. creates the lightweight tag **`build/<counter>/<n+1>`** on the built commit — traceability ("which commit is
+     dev build 42?")
      and an **atomic lock**: GitHub refuses to create an existing ref, so a number can't be handed out twice;
   4. writes `n+1` back.
-  The job runs under `concurrency: { group: build-number, queue: max }` (one at a time across the repo, up to 100
+  The job runs under `concurrency: { group: build-number-<counter>, queue: max }` (one at a time per counter, up to 100
   waiting runs keep their turn) and is never cancelled mid-way.
 - `/build` on a PR and Checks don't reserve: `/build` uses the current value (artifacts only), Checks pass `1`.
   When `/build` starts uploading to Firebase, it reserves like the others.
@@ -37,6 +42,8 @@ come later and must fit in without a redesign.
   iOS: `CURRENT_PROJECT_VERSION=<n>` on the `xcodebuild` command line (`scripts/ci/build-ios-app.sh`,
   env `PLAZA_BUILD_NUMBER`). Android and iOS of one "Build manually" run share the number.
 - Artifacts of numbered builds are named after it: `plaza-android-release-b42`.
+- **Precondition for prod builds:** dev and prod must have different application / bundle ids, otherwise a dev
+  build could be installed over prod with an unrelated number.
 
 ### Version = edited by hand, in two files
 - `gradle.properties`: `plaza.version=0.1.0` → Android `versionName`.
@@ -64,7 +71,8 @@ calling job only). The reserving workflows check for the secret first and fail w
 - **Build number from commit count** — needs full clones, isn't unique across branches (manual builds of feature
   branches), can go down after history rewrites.
 - **Timestamp** — `yyMMddHHmm` (2612131224) already exceeds Play's limit; shorter formats can collide.
-- **A counter per flavor** — needed only when flavors start from different legacy numbers; one counter is simpler.
+- **One counter for everything** — simplest and still valid for stores (numbers only must increase per app), but
+  prod numbers would jump by all dev builds in between.
 - **Claim check instead of a tag lock** (write `n|run`, wait, read back) — not atomic: a run that read `n` before
   another run's write can still read its own claim back; only `concurrency` prevents duplicates. The tag is atomic.
 
@@ -72,4 +80,4 @@ calling job only). The reserving workflows check for the secret first and fail w
 - "Build manually" and "Distribute after merge" don't work until `BUILD_NUMBER_TOKEN` exists (clear error).
 - PRs from forks get no secrets in `pull_request` runs → "Distribute after merge" can't number them (ADR-014, Next).
 - The PAT expires: rotate it (calendar reminder).
-- Tags `build/*` accumulate — cheap; they are the history of distributed builds.
+- Tags `build/dev/*`, `build/prod/*` accumulate — cheap; they are the history of distributed builds.
