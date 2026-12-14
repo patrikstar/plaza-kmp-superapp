@@ -5,6 +5,7 @@
       { "foreground": "color.text.primary", "background": "color.bg.canvas", "minRatio": 4.5 },
       { "foreground": "color.text.primary", "background": "color.surface.default", "minRatio": 4.5 },
       { "foreground": "color.text.primary", "background": "color.surface.raised", "minRatio": 4.5 },
+      { "foreground": "color.text.primary", "background": "color.surface.muted", "minRatio": 4.5 },
       { "foreground": "color.text.secondary", "background": "color.surface.default", "minRatio": 4.5 },
       { "foreground": "color.text.secondary", "background": "color.bg.canvas", "minRatio": 4.5 },
       { "foreground": "color.on.brand", "background": "color.brand.primary", "minRatio": 4.5 },

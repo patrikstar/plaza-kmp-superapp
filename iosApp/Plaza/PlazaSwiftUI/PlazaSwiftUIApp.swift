@@ -13,7 +13,8 @@ struct PlazaSwiftUIApp: App {
 
     var body: some Scene {
         WindowGroup {
-            GroupsView()
+            // Navigation root: renders the shared Kotlin back stack (AppRouter).
+            RootView()
         }
     }
 }

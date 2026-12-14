@@ -34,6 +34,8 @@ Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, whil
 - **SwiftUI:** local Swift package `PlazaDesignSystem` — native components styled via `ButtonStyle`, `ViewModifier`, etc.; text styles use `Font.custom(_:size:relativeTo:)` for Dynamic Type.
 - iOS-Compose target will look Material-like — an accepted, documented trade-off of shared UI (compared side by side with SwiftUI in README).
 - Component catalog app on all three UIs (showcase for README + screenshot tests).
+- Shared screen components (scaffold, skeletons, state message, list row, labeled amount, avatar, section header,
+  overlay dialogs) and their SwiftUI twins: see [ADR-017](ADR-017-screen-template-and-ui-patterns.md).
 
 ### Brand
 - Direction **A · Electric indigo**, **dark-first** (dark theme is the primary design target; light theme fully supported).
@@ -51,6 +53,7 @@ Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, whil
 | `bg.canvas` | #0E0E14 | #F6F6FA |
 | `surface.default` | #17171F | #FFFFFF |
 | `surface.raised` | #1F1F2A | #FFFFFF |
+| `surface.muted` | #2A2A36 | #E4E4EC |
 | `text.primary` | #F5F5FA | #14141C |
 | `text.secondary` | #9A9AB0 | #5F5F73 |
 | `border.subtle` | #2A2A36 | #E4E4EC |

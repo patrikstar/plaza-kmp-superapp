@@ -25,6 +25,8 @@ dependencies {
 
     // Token parsing/generation logic (pure Kotlin, unit-tested separately).
     implementation(project(":design-tokens"))
+    // `newScreen` templates and rendering (pure Kotlin, unit-tested separately).
+    implementation(project(":screen-generator"))
 }
 
 tasks {
@@ -51,6 +53,10 @@ gradlePlugin {
         register("kmpLibrary") {
             id = libs.plugins.plaza.kmp.library.get().pluginId
             implementationClass = "KmpLibraryConventionPlugin"
+        }
+        register("screenGenerator") {
+            id = libs.plugins.plaza.screen.generator.get().pluginId
+            implementationClass = "ScreenGeneratorConventionPlugin"
         }
         register("kmpCompose") {
             id = libs.plugins.plaza.kmp.compose.get().pluginId

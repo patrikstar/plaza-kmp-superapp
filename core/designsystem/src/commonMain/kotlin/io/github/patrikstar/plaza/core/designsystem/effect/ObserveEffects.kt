@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.feature.split.ui.groups
+package io.github.patrikstar.plaza.core.designsystem.effect
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -20,10 +20,10 @@ import kotlinx.coroutines.withContext
  *   instead of being dispatched after the collector is already cancelled.
  * - `rememberUpdatedState`: the latest `onEffect` lambda is used without restarting collection on recomposition.
  *
- * Lives here while Split is the only feature; moves to a shared Compose helper module with the second feature.
+ * Every Compose screen with effects uses this instead of collecting `viewModel.effects` by hand (ADR-017).
  */
 @Composable
-internal fun <T> ObserveEffects(effects: Flow<T>, onEffect: suspend (T) -> Unit) {
+public fun <T> ObserveEffects(effects: Flow<T>, onEffect: suspend (T) -> Unit) {
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentOnEffect by rememberUpdatedState(onEffect)
     LaunchedEffect(effects, lifecycleOwner) {

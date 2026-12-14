@@ -19,6 +19,9 @@ androidx-core-splashscreen = "1.2.0"
 # Multiplatform ViewModel (JetBrains republishes AndroidX Lifecycle for iOS etc.; on Android it resolves to Google's binary).
 # Version paired with Compose Multiplatform 1.12.x (see "What's new in CMP 1.12" -> Dependencies).
 androidx-lifecycle = "2.11.0"
+# Navigation 3 for Compose Multiplatform (JetBrains republish; Android resolves to Google's androidx.navigation3).
+# 1.2.0 stable (checked 2026-12-13); built against Compose 1.10, works with CMP 1.12.x.
+androidx-navigation3 = "1.2.0"
 
 # --- KotlinX ---
 kotlinx-coroutines = "1.11.0"
@@ -43,6 +46,10 @@ androidx-core-splashscreen = { module = "androidx.core:core-splashscreen", versi
 androidx-lifecycle-viewmodel = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel", version.ref = "androidx-lifecycle" }
 # collectAsStateWithLifecycle, repeatOnLifecycle, LocalLifecycleOwner for Compose Multiplatform.
 androidx-lifecycle-runtimeCompose = { module = "org.jetbrains.androidx.lifecycle:lifecycle-runtime-compose", version.ref = "androidx-lifecycle" }
+# One ViewModelStore per Navigation 3 back stack entry (rememberViewModelStoreNavEntryDecorator). Versioned with lifecycle.
+androidx-lifecycle-viewmodelNavigation3 = { module = "org.jetbrains.androidx.lifecycle:lifecycle-viewmodel-navigation3", version.ref = "androidx-lifecycle" }
+# NavDisplay, entryProvider DSL (brings navigation3-runtime).
+androidx-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigation3-ui", version.ref = "androidx-navigation3" }
 
 # --- KotlinX ---
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
@@ -52,8 +59,12 @@ kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-t
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 # viewModel<T>() definitions (multiplatform androidx ViewModel). camelCase: "koin-core-viewmodel" would clash with koin-core.
 koin-coreViewmodel = { module = "io.insert-koin:koin-core-viewmodel", version.ref = "koin" }
+# @InjectedParam and friends: annotations read by the Koin Compiler Plugin (also in DSL style).
+koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
 # koinViewModel() for Compose Multiplatform (Android + iOS-Compose).
+# koinInject() in composables.
+koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
 koin-composeViewmodel = { module = "io.insert-koin:koin-compose-viewmodel", version.ref = "koin" }
 
 # --- Testing ---
@@ -93,3 +104,4 @@ plaza-android-compose = { id = "plaza.android.compose" }
 plaza-design-tokens = { id = "plaza.design.tokens" }
 plaza-kmp-library = { id = "plaza.kmp.library" }
 plaza-kmp-compose = { id = "plaza.kmp.compose" }
+plaza-screen-generator = { id = "plaza.screen.generator" }

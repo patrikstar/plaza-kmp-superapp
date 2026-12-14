@@ -1,8 +1,8 @@
 package io.github.patrikstar.plaza.umbrella
 
 import androidx.compose.ui.window.ComposeUIViewController
-import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
-import io.github.patrikstar.plaza.feature.split.ui.groups.GroupsRoute
+import io.github.patrikstar.plaza.app.shell.PlazaApp
+import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 import platform.UIKit.UIViewController
 
 /**
@@ -11,12 +11,10 @@ import platform.UIKit.UIViewController
  *
  * ComposeUIViewController hosts the whole Compose UI inside one UIKit view controller;
  * SwiftUI embeds it via UIViewControllerRepresentable. It is also the ViewModelStoreOwner for `koinViewModel()`:
- * ViewModels live as long as this view controller.
+ * Each screen's ViewModel lives in its back stack entry's store (child of this one), see `PlazaApp`.
  * Requires `initKoin()` to have been called (app start).
  */
 @Suppress("FunctionName", "unused") // Called from Swift.
 fun MainViewController(): UIViewController = ComposeUIViewController {
-    PlazaTheme {
-        GroupsRoute()
-    }
+    PlazaApp(entries = { splitEntries() })
 }

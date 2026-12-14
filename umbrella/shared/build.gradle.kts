@@ -14,6 +14,7 @@ kotlin {
             isStatic = true
             // export = these modules' public API goes into the Swift header. Everything else (data, kernel internals,
             // Koin) is linked but invisible to Swift: smaller header, faster Swift compile, clean surface.
+            export(projects.core.navigation)
             export(projects.core.presentation)
             export(projects.feature.split.presentation)
         }
@@ -22,6 +23,7 @@ kotlin {
     sourceSets {
         iosMain.dependencies {
             // `api` is required for export().
+            api(projects.core.navigation)
             api(projects.core.presentation)
             api(projects.feature.split.presentation)
             implementation(projects.core.common)

@@ -5,11 +5,11 @@ description: JDK 21, Gradle with cache, optional Kotlin/Native toolchain cache
 inputs:
   write-cache:
     description: >
-      Save the Gradle cache at the end of the job. Only builds of trusted code on main should write it —
+      Save the Gradle and Kotlin/Native caches at the end of the job. Only builds of trusted code on main should write it —
       a PR (or a PR-comment build) that writes the cache could poison it for every later build.
     default: "false"
   kotlin-native:
-    description: Restore/save ~/.konan (Kotlin/Native compiler and platform libraries, ~1 GB). Needed for iOS.
+    description: Restore ~/.konan (Kotlin/Native compiler and platform libraries, ~1 GB; saved only with write-cache). Needed for iOS.
     default: "false"
 
 runs:
@@ -26,9 +26,19 @@ runs:
       with:
         cache-read-only: ${{ inputs.write-cache != 'true' }}
 
-    - name: Restore Kotlin/Native toolchain cache
-      if: inputs.kotlin-native == 'true'
+    # actions/cache saves in its post step (nested post steps run at job end, like setup-gradle's);
+    # builds that must not write the cache only restore it.
+    - name: Restore and save Kotlin/Native toolchain cache
+      if: inputs.kotlin-native == 'true' && inputs.write-cache == 'true'
       uses: actions/cache@v5
+      with:
+        path: ~/.konan
+        key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+        restore-keys: konan-${{ runner.os }}-
+
+    - name: Restore Kotlin/Native toolchain cache (read-only)
+      if: inputs.kotlin-native == 'true' && inputs.write-cache != 'true'
+      uses: actions/cache/restore@v5
       with:
         path: ~/.konan
         key: konan-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}

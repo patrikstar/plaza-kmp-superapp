@@ -34,6 +34,9 @@ public extension Color {
     /// `color.surface.default` — Cards, lists, sheets
     static let plazaSurfaceDefault = Color("surfaceDefault", bundle: .module)
 
+    /// `color.surface.muted` — Small low-emphasis fills that must stand out on any surface or the canvas: avatars, skeletons
+    static let plazaSurfaceMuted = Color("surfaceMuted", bundle: .module)
+
     /// `color.surface.raised` — Elevated surfaces: dialogs, menus
     static let plazaSurfaceRaised = Color("surfaceRaised", bundle: .module)
 

@@ -1,8 +1,12 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
+import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.feature.split.presentation.addexpense.AddExpenseViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
+import org.koin.core.parameter.parametersOf
 
 /**
  * Typed ViewModel factories for Swift (ADR-007): `ViewModels.shared.groups(store: store)`.
@@ -10,4 +14,20 @@ import org.koin.core.component.get
  */
 object ViewModels : KoinComponent {
     fun groups(store: ScreenViewModelStore): GroupsViewModel = store.getOrCreate { get<GroupsViewModel>() }
+
+    /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
+    fun groupDetails(store: ScreenViewModelStore, groupId: String): GroupDetailsViewModel =
+        store.getOrCreate { get<GroupDetailsViewModel> { parametersOf(groupId) } }
+
+    /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
+    fun addExpense(store: ScreenViewModelStore, groupId: String): AddExpenseViewModel =
+        store.getOrCreate { get<AddExpenseViewModel> { parametersOf(groupId) } }
+}
+
+/**
+ * The app-wide [Navigator] for the SwiftUI router (`Navigation.shared.navigator()`).
+ * A single instance (Koin `single`): the router and every ViewModel see the same back stack.
+ */
+object Navigation : KoinComponent {
+    fun navigator(): Navigator = get()
 }

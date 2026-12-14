@@ -113,6 +113,15 @@ workflow files.
 
 - Open PRs as **draft** (`gh pr create --draft --fill`) and push freely — no CI runs.
   `gh pr ready` (or "Ready for review") starts Checks.
+- **iOS checks on PRs are opt-in**: add the label `ios-checks` (`gh pr edit <n> --add-label ios-checks`) to run
+  `iOS — build & test` on a PR; with the label it blocks merging like any other check. Without it only Android runs;
+  `main` always runs iOS too, so an iOS break shows up right after merge at the latest. A quick look without
+  blocking: `/build ios`.
 - Checks skip platforms a PR doesn't touch (see `scripts/ci/detect-changes.sh`); try it locally:
   `git diff --name-only origin/main | scripts/ci/detect-changes.sh`.
 - Need a build of a draft? Comment `/build …` — it works on drafts too.
+
+## Caches
+
+`setup-kmp` restores the Gradle cache and, for iOS jobs, `~/.konan`. Both are **saved only when `write-cache` is
+true** (pushes to `main`); PR and PR-comment builds restore read-only, so untrusted code cannot poison the cache.

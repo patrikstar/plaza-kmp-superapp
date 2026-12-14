@@ -1,16 +1,16 @@
 package io.github.patrikstar.plaza.feature.split.presentation.groups
 
 import app.cash.turbine.test
-import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
-import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
+import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
+import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
@@ -26,6 +26,7 @@ import kotlin.test.assertTrue
 class GroupsViewModelTest {
 
     private val repository = FakeGroupRepository()
+    private val navigator = Navigator(SplitRoute.Groups)
 
     @BeforeTest
     fun setUp() {
@@ -37,7 +38,7 @@ class GroupsViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel() = GroupsViewModel(repository, FakeMoneyFormatter)
+    private fun createViewModel() = GroupsViewModel(repository, FakeMoneyFormatter, navigator)
 
     @Test
     fun isLoadingUntilRepositoryEmits() {
@@ -88,14 +89,13 @@ class GroupsViewModelTest {
     }
 
     @Test
-    fun clickOnGroupEmitsComingSoonEffect() = runTest {
+    fun clickOnGroupOpensDetails() = runTest {
         val viewModel = createViewModel()
-        repository.emit(group("lviv", 0, name = "Weekend in Lviv"))
+        repository.emit(group("lviv", 0))
 
-        viewModel.effects.test {
-            viewModel.onIntent(GroupsIntent.GroupClicked("lviv"))
-            assertEquals(GroupsEffect.ShowGroupDetailsComingSoon("Weekend in Lviv"), awaitItem())
-        }
+        viewModel.onIntent(GroupsIntent.GroupClicked("lviv"))
+
+        assertEquals(listOf(SplitRoute.Groups, SplitRoute.GroupDetails("lviv")), navigator.backStack.value)
     }
 
     @Test
@@ -103,10 +103,9 @@ class GroupsViewModelTest {
         val viewModel = createViewModel()
         repository.emit(group("lviv", 0))
 
-        viewModel.effects.test {
-            viewModel.onIntent(GroupsIntent.GroupClicked("missing"))
-            expectNoEvents()
-        }
+        viewModel.onIntent(GroupsIntent.GroupClicked("missing"))
+
+        assertEquals(listOf(SplitRoute.Groups), navigator.backStack.value)
     }
 
     private fun group(id: String, balanceMinor: Long, name: String = "Group $id") = Group(
@@ -116,21 +115,4 @@ class GroupsViewModelTest {
         myBalance = Money(balanceMinor, Currency.UAH),
         memberCount = 2,
     )
-}
-
-/** A fake, not a mock: real behavior (a stream of lists), controlled by the test. */
-private class FakeGroupRepository : GroupRepository {
-    private val groups = MutableSharedFlow<List<Group>>(replay = 1)
-
-    override fun observeGroups(): Flow<List<Group>> = groups
-
-    suspend fun emit(vararg items: Group) = groups.emit(items.toList())
-}
-
-/** Stable, locale-independent output so assertions don't depend on the machine's locale data. */
-private object FakeMoneyFormatter : MoneyFormatter {
-    override fun formatAbsolute(money: Money): String {
-        val minor = money.amountMinor
-        return "${money.currency.code} ${if (minor < 0) -minor else minor}"
-    }
 }

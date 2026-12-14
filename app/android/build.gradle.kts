@@ -25,8 +25,10 @@ android {
 }
 
 dependencies {
+    implementation(projects.app.shell)
     implementation(projects.core.common)
     implementation(projects.core.designsystem)
+    implementation(projects.core.navigation)
     implementation(projects.core.presentation)
     implementation(projects.feature.split.data)
     implementation(projects.feature.split.presentation)

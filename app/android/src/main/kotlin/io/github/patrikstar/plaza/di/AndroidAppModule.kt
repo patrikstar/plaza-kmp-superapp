@@ -2,6 +2,8 @@ package io.github.patrikstar.plaza.di
 
 import io.github.patrikstar.plaza.BuildConfig
 import io.github.patrikstar.plaza.core.common.AppInfo
+import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
@@ -15,7 +17,11 @@ import org.koin.plugin.module.dsl.create
  */
 internal val androidAppModule: Module = module {
     single<AppInfo> { create(::androidAppInfo) }
+    single<Navigator> { create(::appNavigator) }
 }
+
+/** One app-wide back stack; Split's group list is the start screen until the shell (tabs) exists (ADR-016). */
+private fun appNavigator(): Navigator = Navigator(startRoute = SplitRoute.Groups)
 
 private fun androidAppInfo(): AppInfo = AppInfo(
     platform = AppInfo.Platform.Android,

@@ -1,0 +1,70 @@
+import PlazaDesignSystem
+import Shared
+import SwiftUI
+
+/// Swift owner of the Kotlin `{{name}}ViewModel` (see `KotlinScreenModel`).
+typealias {{name}}Model = KotlinScreenModel<{{name}}UiState, any {{name}}Intent, any {{name}}Effect>
+
+/// Stateful entry — the twin of Compose `{{name}}Route`. Back is NavigationStack's own button / swipe,
+/// synced to the Kotlin Navigator by AppRouter.
+struct {{name}}View: View {
+{{swiftProperties}}    // Created lazily in `.task`: NavigationStack re-creates destination structs often (see `GroupsView`).
+    @State private var model: {{name}}Model?
+
+    var body: some View {
+        {{name}}Screen(state: model?.state ?? .initial)
+            .plazaOverlays(model?.overlays ?? .empty, onDismiss: { model?.dismiss($0) })
+            .task {
+                let model = model ?? {{name}}Model { ViewModels.shared.{{camelName}}(store: $0{{swiftFactoryArgs}}) }
+                self.model = model
+                await model.observe()
+            }
+    }
+}
+
+private extension {{name}}UiState {
+    /// Kotlin default arguments aren't visible from Swift, so the initial state is spelled out once here.
+    static let initial = {{name}}UiState(isLoading: false)
+}
+
+/// Stateless rendering — the twin of Compose `{{name}}Screen`. Previews use it directly.
+struct {{name}}Screen: View {
+    let state: {{name}}UiState
+
+    var body: some View {
+        content
+            .plazaScreen(title: Text("{{title}}"))
+    }
+
+    @ViewBuilder
+    private var content: some View {
+        if state.isLoading {
+            List {
+                ForEach(0..<3, id: \.self) { _ in
+                    PlazaListRow(title: Text(verbatim: "Placeholder title"), subtitle: Text(verbatim: "Placeholder"))
+                        .plazaRowBackground()
+                }
+            }
+            .plazaListStyle()
+            .plazaLoading(accessibilityLabel: Text("Loading"))
+        } else {
+            ContentUnavailableView(
+                "{{title}}",
+                systemImage: "square.dashed",
+                description: Text("Content goes here.")
+            )
+        }
+    }
+}
+
+// MARK: - Previews (stateless screen with hand-made Kotlin state; no Koin, no ViewModel)
+
+#Preview("Content") {
+    let _ = PlazaFonts.register()
+    NavigationStack { {{name}}Screen(state: {{name}}UiState(isLoading: false)) }
+}
+
+#Preview("Loading") {
+    let _ = PlazaFonts.register()
+    NavigationStack { {{name}}Screen(state: {{name}}UiState(isLoading: true)) }
+}
