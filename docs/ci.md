@@ -1,15 +1,17 @@
 # CI workflows
 
-Decisions: [ADR-014](adr/ADR-014-continuous-integration.md). All iOS builds are unsigned simulator builds.
+Decisions: [ADR-014](adr/ADR-014-continuous-integration.md), versioning: [ADR-015](adr/ADR-015-versioning.md).
+All iOS builds are unsigned simulator builds.
 
 | Workflow | Trigger | What it does |
 |---|---|---|
 | **Checks** (`checks.yml`) | every non-draft PR, push to `main` | tests + builds of the platforms the PR touches; gate `Checks passed` is required for merging |
 | **Build on PR comment** (`build-on-pr-comment.yml`) | comment `/build …` on a PR | builds the PR head, replies with results and artifacts |
-| **Build manually** (`build-manually.yml`) | Actions tab → Run workflow | builds any branch, chosen platform and build type |
-| **Distribute after merge** (`distribute-after-merge.yml`) | PR with label `distribute` merged into `main` | release APK of the merged commit (→ Firebase App Distribution later) |
+| **Build manually** (`build-manually.yml`) | Actions tab → Run workflow | builds any branch, chosen platform and build type; takes a new build number |
+| **Distribute after merge** (`distribute-after-merge.yml`) | PR with label `distribute` merged into `main` | release APK of the merged commit with a new build number (→ Firebase App Distribution later) |
 | **Update dependencies** (`update-dependencies.yml`) | Actions tab → Run workflow | Renovate opens update PRs (grouped minor/patch, separate majors) |
 | Reusable: build Android / iOS | called by the above | the only place where apps are built and uploaded |
+| Reusable: next build number | Build manually, Distribute after merge | `BUILD_NUMBER_DEV` + 1, tag `build/dev/<n>` |
 
 ## Build on PR comment
 
@@ -33,8 +35,50 @@ Terminal: `gh workflow run build-manually.yml -r <branch> -f platform=android -f
 
 Add the label `distribute` to a PR before merging (`gh pr edit <n> --add-label distribute`).
 
+## Versioning
+
+| | Android | iOS | Source |
+|---|---|---|---|
+| Version | `versionName` | `MARKETING_VERSION` (`CFBundleShortVersionString`) | by hand: `plaza.version` in `gradle.properties` **and** `MARKETING_VERSION` in `iosApp/Plaza/Version.xcconfig` |
+| Build number | `versionCode` | `CURRENT_PROJECT_VERSION` (`CFBundleVersion`) | repo variables `BUILD_NUMBER_DEV` / `BUILD_NUMBER_PROD`, reserved by CI |
+
+Which build gets which build number:
+
+| Build | Build number |
+|---|---|
+| Local (Android Studio, Xcode) | `1` |
+| Checks | `1` (passed explicitly) |
+| `/build` on a PR | current `BUILD_NUMBER_DEV`, not incremented |
+| Build manually, Distribute after merge | reserved: `BUILD_NUMBER_DEV + 1`, commit tagged `build/dev/<n>` |
+| Store builds (later, prod flavor) | reserved from `BUILD_NUMBER_PROD`, tagged `build/prod/<n>` |
+
+Separate dev and prod counters keep prod numbers consecutive (12, 13, 14 — not 12, 57, 90).
+
+- A CI build without a number fails on purpose (Gradle and `build-ios-app.sh` check `CI`).
+- **Bump the version:** change both `plaza.version` and `MARKETING_VERSION` in one PR — the iOS build fails if they
+  differ.
+- Which commit is dev build 42? `git fetch --tags && git show build/dev/42`.
+- Local build with a specific number: `./gradlew :app:android:assembleDebug -Pplaza.buildNumber=42`,
+  `PLAZA_BUILD_NUMBER=42 scripts/ci/build-ios-app.sh PlazaSwiftUI Debug`.
+- Never lower `BUILD_NUMBER_DEV` / `BUILD_NUMBER_PROD` (Settings → Secrets and variables → Actions → Variables):
+  the next reservation refuses to go below the highest `build/<counter>/<n>` tag. The variables don't need to be
+  created — the first reservation does it.
+
+## Build number token (`BUILD_NUMBER_TOKEN`)
+
+Needed by Build manually and Distribute after merge (they fail early with a message if it's missing).
+`GITHUB_TOKEN` can't write repository variables.
+
+1. GitHub → your Settings → Developer settings → Personal access tokens → **Fine-grained tokens** → Generate new token.
+2. Repository access: **Only select repositories** → `plaza-kmp-superapp`.
+3. Repository permissions: **Variables → Read and write**. Nothing else (Metadata: read is added automatically).
+   Expiration: e.g. 90 days — set a reminder to rotate it.
+4. Repo → Settings → Secrets and variables → Actions → **Secrets** → New repository secret → `BUILD_NUMBER_TOKEN`.
+   (Repository secret, not an Environment secret — our jobs don't use environments.)
+
 ## Artifacts
 
+- Distributable builds are named after the build number (`…-b42`), PR builds after the PR (`…-pr17`).
 - Android: `plaza-android-<type>-…` → `app-<type>.apk` (`adb install app-debug.apk`). Release APKs are signed with
   the debug key until a real upload key exists.
 - iOS: `plaza-ios-<type>-…-<Scheme>` → `<Scheme>.app.zip` → unzip → `xcrun simctl install booted <Scheme>.app`

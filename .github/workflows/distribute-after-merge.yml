@@ -13,12 +13,29 @@ permissions:
   contents: read
 
 jobs:
+  # Every distributed build gets a new build number (versionCode) and a build/dev/<n> tag (ADR-015).
+  # Secrets don't reach pull_request runs of PRs from forks: there this job fails with a clear message.
+  build-number:
+    name: Build number
+    if: github.event.pull_request.merged && contains(github.event.pull_request.labels.*.name, 'distribute')
+    uses: ./.github/workflows/reusable-next-build-number.yml
+    with:
+      # All current builds are dev builds (debug-signed, for testers). The prod counter is for store builds,
+      # once dev/prod flavors exist (ADR-015).
+      counter: dev
+      ref: ${{ github.event.pull_request.merge_commit_sha }}
+    permissions:
+      contents: write   # the build/dev/<n> tag
+    secrets:
+      BUILD_NUMBER_TOKEN: ${{ secrets.BUILD_NUMBER_TOKEN }}
+
   android:
     name: Android
-    if: github.event.pull_request.merged && contains(github.event.pull_request.labels.*.name, 'distribute')
+    needs: build-number
     uses: ./.github/workflows/reusable-build-android.yml
     with:
       # The squash commit that landed on main — exactly what testers get.
       ref: ${{ github.event.pull_request.merge_commit_sha }}
       build-type: release
-      artifact-name: plaza-android-release-pr${{ github.event.pull_request.number }}
+      build-number: ${{ needs.build-number.outputs.build-number }}
+      artifact-name: plaza-android-release-b${{ needs.build-number.outputs.build-number }}

@@ -1,0 +1,125 @@
+# Reserves the next build number (Android versionCode, iOS CFBundleVersion) for a distributable build (ADR-015).
+# Called by "Distribute after merge" and "Build manually", never triggered directly.
+#
+#   One counter per environment (input `counter`): dev and prod builds are separate apps (different application /
+#   bundle ids), so each gets its own gap-free-looking sequence; both platforms and build types share it.
+#   repo variable BUILD_NUMBER_<COUNTER> = the last number handed out (BUILD_NUMBER_DEV, BUILD_NUMBER_PROD)
+#   1. read it through the REST API (the `vars` context is a snapshot from the start of the run — useless for counting)
+#   2. guards: a number, never below the highest build/<counter>/<n> tag (variable deleted or edited by hand),
+#      never above Google Play's versionCode limit
+#   3. create the tag build/<counter>/<n+1> on the commit being built — creating an existing ref fails, so this is
+#      an atomic lock: a number is never handed out twice, whatever happens to the variable
+#   4. write n+1 back
+#
+# Checks and /build don't call this: nothing they produce is distributed (docs/ci.md -> Versioning).
+#
+# Tokens:
+#   - BUILD_NUMBER_TOKEN (secret): fine-grained PAT, this repo only, Variables: read & write — nothing else.
+#     GITHUB_TOKEN can't write repository variables.
+#   - GITHUB_TOKEN with contents: write — reads and creates the build/<counter>/<n> tags. The calling job must grant it.
+name: "Reusable: next build number"
+
+on:
+  workflow_call:
+    inputs:
+      counter:
+        description: "Which counter: dev | prod (prod is for store builds, once flavors exist)"
+        required: true
+        type: string
+      ref:
+        description: Commit SHA that gets the build/<counter>/<n> tag
+        required: true
+        type: string
+    outputs:
+      build-number:
+        description: The build number reserved for this build
+        value: ${{ jobs.next.outputs.build-number }}
+    secrets:
+      BUILD_NUMBER_TOKEN:
+        # Not `required: true`: a missing secret should fail with our message, not a generic workflow error.
+        required: false
+
+permissions:
+  contents: write   # build/<counter>/<n> tags
+
+jobs:
+  next:
+    name: Next ${{ inputs.counter }} build number
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    # One taker per counter at a time across the whole repository: read -> +1 -> write must not interleave.
+    # queue: max — up to 100 waiting runs keep their turn (the default would cancel all but the newest pending one).
+    # Never cancel-in-progress: a cancelled run could leave a tag without the variable update (the next run then
+    # fails on the floor guard instead of reusing the number).
+    concurrency:
+      group: build-number-${{ inputs.counter }}
+      queue: max
+    outputs:
+      build-number: ${{ steps.take.outputs.build-number }}
+    steps:
+      - name: Check BUILD_NUMBER_TOKEN
+        env:
+          BUILD_NUMBER_TOKEN: ${{ secrets.BUILD_NUMBER_TOKEN }}
+        run: |
+          if [ -z "$BUILD_NUMBER_TOKEN" ]; then
+            echo "::error::Secret BUILD_NUMBER_TOKEN is not set (or not passed to this workflow). See docs/ci.md -> 'Build number token'."
+            exit 1
+          fi
+
+      - name: Reserve next build number
+        id: take
+        env:
+          VARIABLES_TOKEN: ${{ secrets.BUILD_NUMBER_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          SHA: ${{ inputs.ref }}
+          COUNTER: ${{ inputs.counter }}
+        run: |
+          set -euo pipefail
+          CEIL=2100000000   # Google Play's maximum versionCode
+          case "$COUNTER" in
+            dev)  VARIABLE=BUILD_NUMBER_DEV ;;
+            prod) VARIABLE=BUILD_NUMBER_PROD ;;
+            *) echo "::error::Unknown counter '$COUNTER' (expected dev or prod)"; exit 1 ;;
+          esac
+          TAG_PREFIX="build/$COUNTER"
+
+          # 1. Current value. No variable yet (404) -> 0, so the first CI build is 1. Other errors (token) stop here.
+          if current="$(GH_TOKEN="$VARIABLES_TOKEN" gh api "repos/$REPO/actions/variables/$VARIABLE" --jq .value 2> err.txt)"; then
+            :
+          elif grep -q "HTTP 404" err.txt; then
+            current=0
+          else
+            cat err.txt; echo "::error::Could not read variable $VARIABLE (BUILD_NUMBER_TOKEN expired or missing Variables permission?)"; exit 1
+          fi
+
+          # 2. Guards.
+          case "$current" in
+            '' | *[!0-9]*) echo "::error::Variable $VARIABLE is not a number: '$current'"; exit 1 ;;
+          esac
+          floor="$(gh api "repos/$REPO/git/matching-refs/tags/$TAG_PREFIX/" --paginate --jq ".[].ref | ltrimstr(\"refs/tags/$TAG_PREFIX/\")" \
+                   | grep -E '^[0-9]+$' | sort -n | tail -1 || true)"
+          floor="${floor:-0}"
+          if [ "$current" -lt "$floor" ]; then
+            echo "::error::$VARIABLE is $current, but $TAG_PREFIX/$floor already exists — numbers must never go down. Set the variable to $floor or higher."
+            exit 1
+          fi
+          next=$((current + 1))
+          if [ "$next" -gt "$CEIL" ]; then
+            echo "::error::Build number $next exceeds Google Play's limit ($CEIL)"; exit 1
+          fi
+
+          # 3. Lock: the tag can be created only once.
+          gh api -X POST "repos/$REPO/git/refs" -f ref="refs/tags/$TAG_PREFIX/$next" -f sha="$SHA" > /dev/null \
+            || { echo "::error::Could not create tag $TAG_PREFIX/$next (already exists?). Check $VARIABLE and re-run."; exit 1; }
+
+          # 4. Store.
+          GH_TOKEN="$VARIABLES_TOKEN" gh variable set "$VARIABLE" --repo "$REPO" --body "$next"
+
+          echo "build-number=$next" >> "$GITHUB_OUTPUT"
+          {
+            echo "### $COUNTER build number $next"
+            echo "Tagged \`${SHA:0:7}\` as \`$TAG_PREFIX/$next\`."
+          } >> "$GITHUB_STEP_SUMMARY"
