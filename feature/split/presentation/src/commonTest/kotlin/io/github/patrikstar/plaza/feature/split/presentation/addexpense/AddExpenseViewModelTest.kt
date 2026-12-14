@@ -84,6 +84,28 @@ class AddExpenseViewModelTest {
     }
 
     @Test
+    fun failedLoadShowsErrorAndKeepsFormDisabled() = runTest {
+        repository.observeDetailsError = IllegalStateException("boom")
+
+        val viewModel = AddExpenseViewModel("lviv", repository, navigator)
+
+        assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
+        assertTrue(viewModel.state.value.isLoading)
+        assertFalse(viewModel.state.value.canSave)
+        assertEquals(SplitRoute.AddExpense("lviv"), navigator.current)
+    }
+
+    @Test
+    fun formIsASnapshotOfTheGroup() = runTest {
+        val viewModel = loadedViewModel()
+
+        val renamed = lviv().members.map { if (it.id == MemberId("olena")) it.copy(name = "Olha") else it }
+        repository.emitDetails(lviv().copy(members = renamed))
+
+        assertEquals("Olena", viewModel.state.value.members.single { it.id == "olena" }.name)
+    }
+
+    @Test
     fun emptyFormCannotBeSavedButShowsNoErrors() = runTest {
         val state = loadedViewModel().state.value
 
