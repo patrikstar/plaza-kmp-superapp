@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.split.domain.NewExpense
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 
 /** A fake, not a mock: real behavior (streams), controlled by the test. */
@@ -18,8 +19,12 @@ internal class FakeGroupRepository : GroupRepository {
 
     override fun observeGroups(): Flow<List<Group>> = groups
 
+    /** Set to make the next `observeGroupDetails` flows fail. */
+    var observeDetailsError: Exception? = null
+
     override fun observeGroupDetails(id: GroupId): Flow<GroupDetails?> =
-        details.map { all -> all.firstOrNull { it.group.id == id } }
+        observeDetailsError?.let { error -> flow { throw error } }
+            ?: details.map { all -> all.firstOrNull { it.group.id == id } }
 
     /** Every `addExpense` call, in order. */
     val addedExpenses = mutableListOf<Pair<GroupId, NewExpense>>()

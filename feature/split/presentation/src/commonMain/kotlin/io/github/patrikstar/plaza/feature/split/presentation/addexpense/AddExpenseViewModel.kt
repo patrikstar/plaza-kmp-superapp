@@ -1,6 +1,5 @@
 package io.github.patrikstar.plaza.feature.split.presentation.addexpense
 
-import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
@@ -14,8 +13,7 @@ import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.NewExpense
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
-import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.take
 import org.koin.core.annotation.InjectedParam
 
 /**
@@ -25,6 +23,9 @@ import org.koin.core.annotation.InjectedParam
  * changes of the group. Validation lives here (shared by all three clients); saving calls the repository directly
  * (no use case: there is no logic between the form and the repository, ADR-003) and closes the sheet with
  * `navigator.back()`, so the group screen below shows the new expense and balance through its own observation.
+ *
+ * If the group can't be loaded, the form keeps its skeleton (Save stays disabled) and the shared error dialog opens;
+ * the user closes the sheet. The failure never crashes the app (`collectInViewModelScope`).
  *
  * Form input lives only in memory: it survives configuration changes (ViewModel), not process death. ADR-017 §5
  * left SavedStateHandle to the first form; ADR-018 defers it together with route restoration (ADR-016).
@@ -41,15 +42,18 @@ public class AddExpenseViewModel internal constructor(
     private var isSaving = false
 
     init {
-        viewModelScope.launch {
-            val details = repository.observeGroupDetails(GroupId(groupId)).first()
-            if (details == null) {
-                reduce { copy(isLoading = false, isNotFound = true) }
-            } else {
-                currency = details.group.currency
-                updateForm { details.toInitialState() }
-            }
-        }
+        // take(1): the form is a snapshot of the group, not an observation (see the class doc).
+        repository.observeGroupDetails(GroupId(groupId)).take(1).collectInViewModelScope(
+            onError = ::showError,
+            onValue = { details ->
+                if (details == null) {
+                    reduce { copy(isLoading = false, isNotFound = true) }
+                } else {
+                    currency = details.group.currency
+                    updateForm { details.toInitialState() }
+                }
+            },
+        )
     }
 
     override fun onIntent(intent: AddExpenseIntent) {
