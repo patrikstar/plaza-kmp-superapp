@@ -26,6 +26,11 @@ so GitHub-hosted runners (including macOS) are free. There is no paid Apple Deve
   - draft PRs run nothing; checks start on `ready_for_review`;
   - job `Detect changes` (`scripts/ci/detect-changes.sh`) skips platforms a PR doesn't touch: docs → none,
     `app/android/` → Android, `iosApp/` → iOS, anything else → both; `main` always checks everything;
+  - **iOS on PRs only with the label `ios-checks`** (added 2026-12-14): waiting for a macOS runner made every PR
+    slow. Without the label `Detect changes` turns the iOS job off (skipped = passed for the gate); with it, iOS
+    blocks merging as before. Pushes to `main` always run iOS. Trade-off: an iOS break can land on `main` and is
+    seen only after the merge — acceptable for a solo project, and the label is there for risky iOS changes.
+    The trigger also listens to `labeled`/`unlabeled`; adding any label re-runs Checks (cheap with warm caches).
   - workflow-level `paths:` filters are NOT used: a required check that never starts blocks the PR forever.
 - **Naming:** workflow and job names say what happens in plain words — they are what a PR shows as check names
   (`Checks / Android — build & test`). Files are named after their trigger/purpose.

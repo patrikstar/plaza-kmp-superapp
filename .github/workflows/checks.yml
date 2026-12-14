@@ -2,7 +2,8 @@
 #
 #   Detect changes  — which platforms a PR touches (scripts/ci/detect-changes.sh); main always checks everything
 #   Android — build & test   (Linux)  — Android app + JVM/Android host tests of all KMP modules
-#   iOS — build & test       (macOS)  — Kotlin tests on the iOS simulator + both Xcode apps
+#   iOS — build & test       (macOS)  — Kotlin tests on the iOS simulator + both Xcode apps;
+#                                       on PRs only with the label `ios-checks` (slow macOS runner), always on main
 #   Checks passed  — the ONLY required check in the main ruleset: green when every job above succeeded or was
 #                    skipped. Jobs can be added, split or renamed without touching the ruleset.
 #
@@ -11,8 +12,9 @@ name: Checks
 
 on:
   pull_request:
-    # Default types + ready_for_review (a draft turned into a real PR must be checked).
-    types: [opened, synchronize, reopened, ready_for_review]
+    # Default types + ready_for_review (a draft turned into a real PR must be checked)
+    # + labeled/unlabeled (adding or removing `ios-checks` turns the iOS job on/off; other labels just re-run).
+    types: [opened, synchronize, reopened, ready_for_review, labeled, unlabeled]
   push:
     branches: [main]
 
@@ -51,12 +53,19 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           EVENT: ${{ github.event_name }}
           PR: ${{ github.event.pull_request.number }}
+          IOS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ios-checks') }}
         run: |
           if [ "$EVENT" = "push" ]; then
             # main: always check everything — it's the state everyone builds on.
             printf 'android=true\nios=true\n' >> "$GITHUB_OUTPUT"
           else
-            gh pr diff "$PR" --name-only | scripts/ci/detect-changes.sh
+            gh pr diff "$PR" --name-only | GITHUB_OUTPUT=changes.txt scripts/ci/detect-changes.sh
+            # The iOS job takes a macOS runner (slow to get, minutes to run): on PRs it's opt-in.
+            if [ "$IOS_LABEL" != "true" ] && grep -q '^ios=true' changes.txt; then
+              sed -i 's/^ios=true$/ios=false/' changes.txt
+              echo "::notice::iOS checks skipped. Add the label 'ios-checks' to run them on this PR (main always runs them)."
+            fi
+            cat changes.txt >> "$GITHUB_OUTPUT"
           fi
 
   android:
