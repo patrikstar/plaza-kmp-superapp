@@ -4,16 +4,10 @@ Plaza — Kotlin Multiplatform fintech super-app sample (mini-app Split first, m
 one Kotlin core: Android (Compose), iOS-Compose, iOS-SwiftUI. Decisions: `docs/adr/` — read the ADRs of the area
 you touch; if a change contradicts one, propose an ADR amendment first. Directories have their own `AGENTS.md`.
 
-## Working with the owner
-- Chat in Russian; code, comments, commits, docs in English. Don't assume the owner is Russian or lives in Russia.
-- Design choices: options with trade-offs first, owner decides, then implement.
-- Owner is strong in Kotlin, newer to Swift/Xcode: explain iOS in detail, Xcode work one step at a time.
-- Check the latest stable version before adding or upgrading a dependency.
-
 ## Git & PRs
-- Owner runs all write git commands; agents use read-only git with `--no-optional-locks` and hand over commands.
+- Agents run no write git commands: read-only git only (`--no-optional-locks`); hand over write commands to run.
 - Close Xcode before `git switch` / `merge` / `pull`.
-- Commits authored by the owner only; no tool or assistant attribution anywhere (trailers, PR bodies, code, docs).
+- No tool or assistant attribution anywhere (trailers, PR bodies, code, docs).
 - Conventional Commits; short-lived branch per step. `gh pr create --draft --fill`, then `gh pr ready`.
   iOS checks run on PRs only with label `ios-checks`.
 - Feature parity (ADR-011): every feature ships on all three clients in one PR.

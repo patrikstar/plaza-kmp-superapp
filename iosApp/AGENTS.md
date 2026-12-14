@@ -2,7 +2,7 @@
 
 Xcode 27 project (`Plaza/Plaza.xcodeproj/project.xcproj`, text format, synchronized folders: new Swift files need
 no project edits). Targets PlazaCompose and PlazaSwiftUI, iOS 17. Setup reference: `docs/ios-setup.md`.
-- Explain Xcode steps in detail and one at a time; the owner does them in the UI.
+- Explain Xcode steps in detail and one at a time, waiting for confirmation after each.
 - Close Xcode before git branch operations.
 - SwiftUI screens: `KotlinScreenModel<State, Intent, Effect>` (`PlazaSwiftUI/Common`), created lazily in `.task`,
   effects via `for await` in `.task {}`, overlays via `.plazaOverlays`. Routes → views in `XxxDestination`
