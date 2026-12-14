@@ -1,8 +1,8 @@
 {
   "default-configuration": "Release",
   "configurations": [
-    "Debug",
-    "Release",
+    { "name": "Debug", "file": "Version.xcconfig" },
+    { "name": "Release", "file": "Version.xcconfig" },
   ],
   "localizations": {
     "development": "en",
@@ -17,6 +17,7 @@
     },
   ],
   "files": [
+    { "path": "Version.xcconfig" },
     {
       "kind": "folder",
       "path": "PlazaCompose",
@@ -31,8 +32,7 @@
           ],
         },
       ],
-    },
-    {
+    }, {
       "kind": "folder",
       "path": "PlazaSwiftUI",
       "target-membership": [
@@ -46,8 +46,7 @@
           ],
         },
       ],
-    },
-    {
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [
@@ -98,7 +97,6 @@
       "build-settings": {
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "1",
         "ENABLE_APP_SANDBOX": "YES",
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
@@ -119,7 +117,6 @@
         "IPHONEOS_DEPLOYMENT_TARGET": "17.0",
         "LD_RUNPATH_SEARCH_PATHS": "@executable_path/Frameworks",
         "LD_RUNPATH_SEARCH_PATHS[sdk=macosx*]": "@executable_path/../Frameworks",
-        "MARKETING_VERSION": "1.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "SharedCompose",
@@ -174,7 +171,6 @@
         "ASSETCATALOG_COMPILER_APPICON_NAME": "AppIcon",
         "ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME": "AccentColor",
         "CODE_SIGN_STYLE": "Automatic",
-        "CURRENT_PROJECT_VERSION": "1",
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
         "FRAMEWORK_SEARCH_PATHS": "$(SRCROOT)/../../umbrella/shared/build/xcode-frameworks/$(CONFIGURATION)/$(SDK_NAME)",
@@ -191,7 +187,6 @@
           "$(inherited)",
           "@executable_path/Frameworks",
         ],
-        "MARKETING_VERSION": "1.0",
         "OTHER_LDFLAGS": [
           "-framework",
           "Shared",
