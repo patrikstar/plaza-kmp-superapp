@@ -10,17 +10,41 @@ android {
 
     defaultConfig {
         applicationId = "io.github.patrikstar.plaza"
-        // ADR-015. Version: `plaza.version` in gradle.properties (bumped by release-please).
-        // Build number: passed by CI as -Pplaza.buildNumber=<n>; local builds are always 1.
+        // ADR-015. versionName: `plaza.version` in gradle.properties, changed by hand (same value as
+        // iosApp/Plaza/Version.xcconfig). versionCode: set per variant below.
         versionName = providers.gradleProperty("plaza.version").get()
-        versionCode = providers.gradleProperty("plaza.buildNumber").orElse("1").get().let { raw ->
-            requireNotNull(raw.toIntOrNull()?.takeIf { it > 0 }) { "plaza.buildNumber must be a positive integer, was '$raw'" }
-        }
+        versionCode = 1
     }
 
     buildFeatures {
         // Off by default since AGP 8; needed for AppInfo (version, debug flag).
         buildConfig = true
+    }
+}
+
+// ADR-015. versionCode = the build number CI reserves (-Pplaza.buildNumber=<n>). Locally it's 1; a CI build without
+// it fails by design, so no build can leave CI with a number that wasn't handed out.
+// - `CI` is read eagerly: that makes it a configuration-cache input (a cache entry from a local run must not be
+//   reused with CI=true).
+// - The number itself is lazy: only tasks that need the manifest evaluate it, so Gradle runs under Xcode
+//   (iOS framework, also CI=true on CI) aren't affected.
+val isCi: Boolean = providers.environmentVariable("CI").isPresent
+val buildNumber: Provider<Int> = providers.gradleProperty("plaza.buildNumber")
+    .map { raw ->
+        requireNotNull(raw.toIntOrNull()?.takeIf { it in 1..2_100_000_000 }) {
+            "plaza.buildNumber must be an integer in 1..2100000000 (Google Play limit), was '$raw'"
+        }
+    }
+    .orElse(
+        provider {
+            check(!isCi) { "CI builds must pass -Pplaza.buildNumber=<n> (docs/ci.md -> Versioning)" }
+            1
+        },
+    )
+
+androidComponents {
+    onVariants { variant ->
+        variant.outputs.forEach { output -> output.versionCode.set(buildNumber) }
     }
 }
 

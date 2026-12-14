@@ -22,8 +22,8 @@ on:
         required: true
         type: string
       build-number:
-        description: CURRENT_PROJECT_VERSION / CFBundleVersion (ADR-015); empty = 1, like a local build
-        default: ""
+        description: CURRENT_PROJECT_VERSION / CFBundleVersion (ADR-015) — reserved number, or 1 for builds that aren't distributed
+        required: true
         type: string
       write-cache:
         description: Save the Gradle cache (trusted code on main only)

@@ -21,8 +21,10 @@ jobs:
     uses: ./.github/workflows/reusable-next-build-number.yml
     with:
       ref: ${{ github.event.pull_request.merge_commit_sha }}
+    permissions:
+      contents: write   # the build/<n> tag
     secrets:
-      PLAZA_BOT_TOKEN: ${{ secrets.PLAZA_BOT_TOKEN }}
+      BUILD_NUMBER_TOKEN: ${{ secrets.BUILD_NUMBER_TOKEN }}
 
   android:
     name: Android

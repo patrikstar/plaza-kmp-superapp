@@ -96,7 +96,8 @@ jobs:
       #   jvmTest             — shared:kernel's server-side target
       # iOS targets can't be built on Linux; Gradle skips them.
       - name: Build Android app, run JVM tests
-        run: ./gradlew assembleDebug testAndroidHostTest jvmTest --continue
+        # -Pplaza.buildNumber=1: nothing leaves this workflow, so no number is reserved; CI builds must pass one (ADR-015).
+        run: ./gradlew assembleDebug testAndroidHostTest jvmTest --continue -Pplaza.buildNumber=1
 
   ios:
     name: iOS — build & test
@@ -121,9 +122,13 @@ jobs:
         run: ./gradlew iosSimulatorArm64Test --continue
 
       - name: Build PlazaCompose app (simulator)
+        env:
+          PLAZA_BUILD_NUMBER: "1"
         run: scripts/ci/build-ios-app.sh PlazaCompose Debug
 
       - name: Build PlazaSwiftUI app (simulator)
+        env:
+          PLAZA_BUILD_NUMBER: "1"
         run: scripts/ci/build-ios-app.sh PlazaSwiftUI Debug
 
   result:

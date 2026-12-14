@@ -37,7 +37,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | [012](docs/adr/ADR-012-ios-project-and-kotlin-integration.md) | iOS project & Kotlin framework integration |
 | [013](docs/adr/ADR-013-app-icon-and-launch-screen.md) | App icon & launch screen |
 | [014](docs/adr/ADR-014-continuous-integration.md) | Continuous integration |
-| [015](docs/adr/ADR-015-versioning-and-releases.md) | Versioning & releases |
+| [015](docs/adr/ADR-015-versioning.md) | Versioning (version & build numbers) |
 | [016](docs/adr/ADR-016-navigation-first-step.md) | Navigation, first step (single back stack) |
 | [017](docs/adr/ADR-017-screen-template-and-ui-patterns.md) | Screen template & shared UI patterns |
 | [018](docs/adr/ADR-018-modal-routes-and-add-expense.md) | Modal routes (sheets) & Add expense |
