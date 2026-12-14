@@ -4,10 +4,11 @@ package {{package}}.presentation.{{screenPackage}}
  * {{title}} screen contract (ADR-005). Plain types only — Strings, numbers, Booleans, Lists, sealed interfaces —
  * so it maps cleanly to Swift (ADR-006). No UI copy: the UI localizes by case.
  * Blocking loading and error dialogs are not fields here: they are the ViewModel's `overlays` (ADR-017).
+ * So are a failed load and a missing subject: blocking dialogs over the skeleton (`observeScreenContent`).
  */
 public data class {{name}}UiState(
-    /** First load in progress: the UI shows a skeleton. */
-    val isLoading: Boolean = false,
+    /** No content yet: the UI shows a skeleton. */
+    val isLoading: Boolean = true,
 )
 
 public sealed interface {{name}}Intent {

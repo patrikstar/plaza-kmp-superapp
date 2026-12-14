@@ -69,6 +69,12 @@ struct CatalogView: View {
                     .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
                 Button("Show no internet") { dialog = ScreenDialogNoInternet.shared }
                     .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
+                Button("Show load failed") {
+                    dialog = ScreenDialogLoadFailed(code: "client.network.no_connection", canGoBack: true, attempt: 1)
+                }
+                .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
+                Button("Show not found") { dialog = ScreenDialogNotFound.shared }
+                    .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
 
                 ToastView(text: "Expense added")
             }
@@ -76,7 +82,9 @@ struct CatalogView: View {
         }
         .plazaOverlays(
             ScreenOverlays(loadingCount: showsLoading ? 1 : 0, dialogs: dialog.map { [$0] } ?? []),
-            onDismiss: { _ in dialog = nil }
+            onDismiss: { _ in dialog = nil },
+            // Blocking dialogs: any action just closes them here (a ViewModel would retry or leave the screen).
+            onAction: { _, _ in dialog = nil }
         )
         .task(id: showsLoading) {
             guard showsLoading else { return }

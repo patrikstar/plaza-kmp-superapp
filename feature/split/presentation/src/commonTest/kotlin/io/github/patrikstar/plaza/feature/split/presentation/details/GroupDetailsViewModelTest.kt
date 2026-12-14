@@ -1,6 +1,10 @@
 package io.github.patrikstar.plaza.feature.split.presentation.details
 
+import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
+import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import io.github.patrikstar.plaza.feature.split.domain.Expense
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
 import io.github.patrikstar.plaza.feature.split.domain.Group
@@ -51,7 +55,6 @@ class GroupDetailsViewModelTest {
         val state = createViewModel().state.value
 
         assertTrue(state.isLoading)
-        assertFalse(state.isNotFound)
         assertFalse(state.hasNoExpenses)
     }
 
@@ -85,14 +88,49 @@ class GroupDetailsViewModelTest {
     }
 
     @Test
-    fun unknownGroupIsNotFound() = runTest {
+    fun unknownGroupShowsNotFoundOverSkeleton() = runTest {
         val viewModel = createViewModel(groupId = "missing")
 
         repository.emitDetails(lviv())
 
-        val state = viewModel.state.value
-        assertFalse(state.isLoading)
-        assertTrue(state.isNotFound)
+        assertTrue(viewModel.state.value.isLoading)
+        assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialog)
+    }
+
+    @Test
+    fun backFromNotFoundPopsScreen() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("missing"))
+        val viewModel = createViewModel(groupId = "missing")
+        repository.emitDetails(lviv())
+
+        viewModel.onDialogAction(ScreenDialog.NotFound, ScreenDialogAction.Back)
+
+        assertEquals(listOf(SplitRoute.Groups), navigator.backStack.value)
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun failedLoadShowsBlockingDialogWithBack() {
+        repository.observeDetailsError = IllegalStateException("boom")
+
+        val viewModel = createViewModel()
+
+        assertTrue(viewModel.state.value.isLoading)
+        val expected = ScreenDialog.LoadFailed(CommonErrorCodes.UNKNOWN, canGoBack = true)
+        assertEquals(expected, viewModel.overlays.value.dialog)
+    }
+
+    @Test
+    fun retryAfterFailedLoadShowsGroup() = runTest {
+        repository.observeDetailsError = IllegalStateException("boom")
+        repository.emitDetails(lviv())
+        val viewModel = createViewModel()
+
+        repository.observeDetailsError = null
+        viewModel.onDialogAction(viewModel.overlays.value.dialog!!, ScreenDialogAction.Retry)
+
+        assertEquals("Weekend in Lviv", viewModel.state.value.name)
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
     }
 
     @Test
@@ -105,13 +143,13 @@ class GroupDetailsViewModelTest {
     }
 
     @Test
-    fun groupDeletedWhileOpenBecomesNotFound() = runTest {
+    fun groupDeletedWhileOpenShowsNotFound() = runTest {
         val viewModel = createViewModel()
         repository.emitDetails(lviv())
 
         repository.emitDetails()
 
-        assertTrue(viewModel.state.value.isNotFound)
+        assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialog)
     }
 
     @Test

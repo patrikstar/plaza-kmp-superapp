@@ -6,8 +6,9 @@ import kotlinx.coroutines.flow.Flow
  * A one-shot operation with business logic (ADR-003: no pass-through use cases — call the repository directly when
  * there is nothing to add). `Unit` as [P] when there are no parameters.
  *
- * Errors are part of [R] (the in-house `Outcome` once the data layer has failures, ADR-009), not callbacks.
- * Implementations must let `CancellationException` through.
+ * An operation that can fail returns `Outcome<T>` as [R] (ADR-009), built with `outcomeOf { }`: errors are values
+ * with a code, not exceptions or callbacks. Implementations must let `CancellationException` through
+ * (`outcomeOf` does).
  */
 public fun interface SuspendUseCase<in P, out R> {
     public suspend operator fun invoke(params: P): R

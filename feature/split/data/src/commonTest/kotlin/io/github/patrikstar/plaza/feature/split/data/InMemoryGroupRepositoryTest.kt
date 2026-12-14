@@ -1,6 +1,8 @@
 package io.github.patrikstar.plaza.feature.split.data
 
 import app.cash.turbine.test
+import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.NewExpense
@@ -9,7 +11,7 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertFailsWith
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 
 class InMemoryGroupRepositoryTest {
@@ -114,12 +116,16 @@ class InMemoryGroupRepositoryTest {
         val repository = InMemoryGroupRepository()
         val taxi = NewExpense("Taxi", Money(300_00, Currency.UAH), MemberId("me"), listOf(MemberId("me")))
 
-        assertFailsWith<IllegalArgumentException> { repository.addExpense(GroupId("missing"), taxi) }
-        assertFailsWith<IllegalArgumentException> {
-            repository.addExpense(GroupId("lviv"), taxi.copy(participants = listOf(MemberId("stranger"))))
-        }
-        assertFailsWith<IllegalArgumentException> {
-            repository.addExpense(GroupId("berlin"), taxi)
+        val failures = listOf(
+            repository.addExpense(GroupId("missing"), taxi),
+            repository.addExpense(GroupId("lviv"), taxi.copy(participants = listOf(MemberId("stranger")))),
+            repository.addExpense(GroupId("berlin"), taxi),
+        )
+
+        failures.forEach { outcome ->
+            val failure = assertIs<Outcome.Failure>(outcome)
+            assertEquals(CommonErrorCodes.UNKNOWN, failure.error.code)
+            assertIs<IllegalArgumentException>(failure.error.cause)
         }
     }
 }

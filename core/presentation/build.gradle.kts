@@ -12,8 +12,9 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
             // `api`: MoneyFormatter takes kernel Money (ADR-003: presentation may depend on kernel).
             api(projects.shared.kernel)
-            // Error codes (ADR-009) for mapping failures to overlay dialogs.
-            implementation(projects.core.common)
+            // `api`: AppError (ADR-009) is part of the protected API (`showError(AppError)`); its codes map
+            // failures to overlay dialogs.
+            api(projects.core.common)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {

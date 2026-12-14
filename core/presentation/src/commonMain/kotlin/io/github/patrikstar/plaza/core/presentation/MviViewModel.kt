@@ -2,8 +2,8 @@ package io.github.patrikstar.plaza.core.presentation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
-import io.github.patrikstar.plaza.core.common.error.CodedError
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -24,6 +24,8 @@ import kotlin.reflect.KClass
  * Base class for every screen's state holder (ADR-005): one immutable [State], user actions as [Intent],
  * one-off UI [Effect]s (snackbar, haptics, share sheet). Navigation is NOT an effect — it goes through `Navigator`.
  * Besides its own state, every screen has an [overlays] layer: blocking loading and dialogs (ADR-017).
+ * A screen that loads its content uses [observeScreenContent]: a failed load or a missing subject is a blocking
+ * dialog over the skeleton, not a state of the screen.
  *
  * Built on the multiplatform `androidx.lifecycle.ViewModel`:
  * - Android / iOS-Compose: owned by a `ViewModelStoreOwner` (Activity, navigation entry), survives config changes;
@@ -61,6 +63,21 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
     /** The user closed [dialog] (OK button, tap outside, back). Called by the UI, not by subclasses. */
     public fun onDialogDismissed(dialog: ScreenDialog) {
         mutableOverlays.update { overlays -> overlays.copy(dialogs = overlays.dialogs - dialog) }
+    }
+
+    /**
+     * The user pressed [action] in a blocking dialog ([ScreenDialog.LoadFailed], [ScreenDialog.NotFound]).
+     * Called by the UI, not by subclasses. Retry reloads the content of [observeScreenContent]; Back closes the
+     * dialog and runs that call's `onBack`. Ignored if [dialog] isn't open any more (a double tap).
+     */
+    public fun onDialogAction(dialog: ScreenDialog, action: ScreenDialogAction) {
+        if (dialog !in overlays.value.dialogs) return
+        onDialogDismissed(dialog)
+        val load = contentLoad ?: return
+        when (action) {
+            ScreenDialogAction.Retry -> start(load)
+            ScreenDialogAction.Back -> load.onBack?.invoke()
+        }
     }
 
     /** Current state, for reading inside [onIntent] handlers. */
@@ -125,8 +142,21 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
 
     /** Maps an error to a dialog by its ADR-009 code; anything without a known code is a general error. */
     protected fun showError(error: Throwable) {
-        val code = (error as? CodedError)?.code
-        showDialog(if (code == ClientErrorCodes.NO_CONNECTION) ScreenDialog.NoInternet else ScreenDialog.GeneralError)
+        showError(AppError.from(error))
+    }
+
+    /** A failed [io.github.patrikstar.plaza.core.common.outcome.Outcome]: `outcome.onError(::showError)`. */
+    protected fun showError(error: AppError) {
+        val isNoConnection = error.code == ClientErrorCodes.NO_CONNECTION
+        showDialog(if (isNoConnection) ScreenDialog.NoInternet else ScreenDialog.GeneralError)
+    }
+
+    /**
+     * The subject of the screen doesn't exist: opens the blocking [ScreenDialog.NotFound]. Its Back runs the
+     * `onBack` of [observeScreenContent], so call this from that call's `onValue`.
+     */
+    protected fun showNotFound() {
+        showDialog(ScreenDialog.NotFound)
     }
 
     /** Closes every open dialog of [type] (and its subtypes). */
@@ -148,6 +178,54 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
      * Collects this flow for the ViewModel's lifetime. A failure goes to [onError] instead of crashing the app
      * (an uncaught exception in [viewModelScope] would); cancellation is never swallowed.
      */
+    /**
+     * Loads the screen's own content (ADR-017): collects this flow for the ViewModel's lifetime and passes each
+     * value to [onValue]. One per screen; a second call replaces the first.
+     * - If the flow fails, the blocking [ScreenDialog.LoadFailed] opens and the state stays as it is (the skeleton
+     *   on first load). Retry closes the dialog and collects the flow again; Back closes it and calls [onBack].
+     * - [onBack] leaves the screen — usually `{ navigator.back() }`. It is passed here, not overridden, so the base
+     *   class stays free of navigation and a screen can't forget it. `null` on a root screen (nothing to go back
+     *   to): the dialog then offers Retry only.
+     * - A missing subject (the flow emits null) is reported from [onValue] with [showNotFound].
+     */
+    protected fun <T> Flow<T>.observeScreenContent(
+        onBack: (() -> Unit)?,
+        onValue: (T) -> Unit,
+    ) {
+        contentLoad?.job?.cancel()
+        val load = ContentLoad(flow = this, onBack = onBack, onValue = onValue)
+        contentLoad = load
+        start(load)
+    }
+
+    private var contentLoad: ContentLoad<*>? = null
+
+    private class ContentLoad<T>(
+        val flow: Flow<T>,
+        val onBack: (() -> Unit)?,
+        val onValue: (T) -> Unit,
+    ) {
+        var job: Job? = null
+
+        /** Failures in a row; reset by a value. */
+        var failures = 0
+    }
+
+    private fun <T> start(load: ContentLoad<T>) {
+        load.job?.cancel()
+        load.job = load.flow.collectInViewModelScope(
+            onError = { error ->
+                load.failures++
+                val code = AppError.from(error).code
+                showDialog(ScreenDialog.LoadFailed(code, canGoBack = load.onBack != null, attempt = load.failures))
+            },
+            onValue = { value ->
+                load.failures = 0
+                load.onValue(value)
+            },
+        )
+    }
+
     protected fun <T> Flow<T>.collectInViewModelScope(
         onError: (Throwable) -> Unit,
         onValue: (T) -> Unit,

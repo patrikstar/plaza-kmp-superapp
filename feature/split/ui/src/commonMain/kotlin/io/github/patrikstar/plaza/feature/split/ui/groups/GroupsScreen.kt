@@ -56,7 +56,7 @@ public fun GroupsRoute(
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
     GroupsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed)
+    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
 /** Stateless rendering: state in, intents out. Previews and UI tests use this directly. */

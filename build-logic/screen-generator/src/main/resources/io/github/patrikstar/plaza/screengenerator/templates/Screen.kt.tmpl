@@ -36,7 +36,7 @@ public fun {{name}}Route(
     ObserveEffects(viewModel.effects) { _ -> }
 
     {{name}}Screen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed)
+    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
 /** Stateless rendering: state in, intents out. Previews and UI tests use this directly. */
@@ -76,13 +76,13 @@ private fun PreviewScreen(state: {{name}}UiState, dark: Boolean) {
 @Preview
 @Composable
 private fun {{name}}DarkPreview() {
-    PreviewScreen({{name}}UiState(), dark = true)
+    PreviewScreen({{name}}UiState(isLoading = false), dark = true)
 }
 
 @Preview
 @Composable
 private fun {{name}}LightPreview() {
-    PreviewScreen({{name}}UiState(), dark = false)
+    PreviewScreen({{name}}UiState(isLoading = false), dark = false)
 }
 
 @Preview

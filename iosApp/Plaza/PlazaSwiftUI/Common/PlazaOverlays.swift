@@ -7,52 +7,105 @@ extension View {
     /// a blocking loading indicator and system alerts for the common dialogs.
     /// Lives in the app, not in PlazaDesignSystem: it needs the Kotlin `Shared` types.
     ///
+    /// - `onDismiss`: the user closed a message dialog (OK) — pass `model.dismiss`.
+    /// - `onAction`: the user pressed a button of a blocking load dialog (`LoadFailed`, `NotFound`) — pass
+    ///   `model.onDialogAction`. Those dialogs close only through their buttons.
+    ///
     /// A screen's own `ScreenDialogFeatureDialog`s are not handled here: add an `.alert`/`.sheet` for them that
     /// reads `overlays.dialog`.
-    func plazaOverlays(_ overlays: ScreenOverlays, onDismiss: @escaping (any ScreenDialog) -> Void) -> some View {
-        modifier(PlazaOverlaysModifier(overlays: overlays, onDismiss: onDismiss))
+    func plazaOverlays(
+        _ overlays: ScreenOverlays,
+        onDismiss: @escaping (any ScreenDialog) -> Void,
+        onAction: @escaping (any ScreenDialog, ScreenDialogAction) -> Void = { _, _ in }
+    ) -> some View {
+        modifier(PlazaOverlaysModifier(overlays: overlays, onDismiss: onDismiss, onAction: onAction))
     }
 }
 
 private struct PlazaOverlaysModifier: ViewModifier {
     let overlays: ScreenOverlays
     let onDismiss: (any ScreenDialog) -> Void
+    let onAction: (any ScreenDialog, ScreenDialogAction) -> Void
 
     func body(content: Content) -> some View {
-        let message = overlays.dialog.flatMap(CommonDialogMessage.init)
+        let alert = overlays.dialog.flatMap(CommonAlert.init)
         content
             .overlay {
                 if overlays.isLoading {
                     LoadingOverlay()
                 }
             }
-            // `isPresented` turns false when the user taps OK; that is where the ViewModel is told.
+            // `isPresented` turns false when the user taps a button. A message dialog is closed there; a blocking
+            // one is closed by its action (the ViewModel removes it), so it is not reported twice.
             .alert(
-                message?.title ?? Text(verbatim: ""),
+                alert?.title ?? Text(verbatim: ""),
                 isPresented: Binding(
-                    get: { message != nil },
+                    get: { alert != nil },
                     set: { isPresented in
-                        if !isPresented, let dialog = overlays.dialog { onDismiss(dialog) }
+                        if !isPresented, alert?.isBlocking == false, let dialog = overlays.dialog { onDismiss(dialog) }
                     }
                 ),
-                actions: { Button("OK", role: .cancel) {} },
-                message: { message?.body }
+                actions: { actions(for: alert) },
+                message: { alert?.body }
             )
+    }
+
+    @ViewBuilder
+    private func actions(for alert: CommonAlert?) -> some View {
+        if let alert, let dialog = overlays.dialog {
+            switch alert.buttons {
+            case .ok:
+                Button("OK", role: .cancel) {}
+            case .load(let canRetry, let canGoBack):
+                if canGoBack {
+                    Button("Go back", role: .cancel) { onAction(dialog, .back) }
+                }
+                if canRetry {
+                    Button("Try again") { onAction(dialog, .retry) }
+                }
+            }
+        }
     }
 }
 
-private struct CommonDialogMessage {
+/// Copy and buttons of a common dialog. The Kotlin dialog carries data only; the text lives here (ADR-009).
+private struct CommonAlert {
+    enum Buttons {
+        case ok
+        case load(canRetry: Bool, canGoBack: Bool)
+    }
+
     let title: Text
     let body: Text
+    let buttons: Buttons
+
+    var isBlocking: Bool {
+        if case .load = buttons { true } else { false }
+    }
 
     nonisolated init?(_ dialog: any ScreenDialog) {
         switch onEnum(of: dialog) {
         case .generalError:
             title = Text("Something went wrong")
             body = Text("Please try again.")
+            buttons = .ok
         case .noInternet:
             title = Text("No internet connection")
             body = Text("Check your connection and try again.")
+            buttons = .ok
+        case .loadFailed(let loadFailed):
+            if loadFailed.isNoConnection {
+                title = Text("No internet connection")
+                body = Text("Check your connection and try again.")
+            } else {
+                title = Text("Something went wrong")
+                body = Text("Please try again.")
+            }
+            buttons = .load(canRetry: true, canGoBack: loadFailed.canGoBack)
+        case .notFound:
+            title = Text("Not found")
+            body = Text("It may have been deleted on another device.")
+            buttons = .load(canRetry: false, canGoBack: true)
         case .featureDialog:
             return nil
         }

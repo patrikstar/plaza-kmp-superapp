@@ -18,7 +18,11 @@ struct AddExpenseView: View {
         NavigationStack {
             AddExpenseScreen(state: model?.state ?? .loading, send: { model?.send($0) })
         }
-        .plazaOverlays(model?.overlays ?? .empty, onDismiss: { model?.dismiss($0) })
+        .plazaOverlays(
+            model?.overlays ?? .empty,
+            onDismiss: { model?.dismiss($0) },
+            onAction: { model?.onDialogAction($0, $1) }
+        )
         .task {
             let model = model ?? AddExpenseModel { ViewModels.shared.addExpense(store: $0, groupId: groupId) }
             self.model = model
@@ -30,7 +34,7 @@ struct AddExpenseView: View {
 private extension AddExpenseUiState {
     /// Kotlin default arguments aren't visible from Swift, so the initial state is spelled out once here.
     static let loading = AddExpenseUiState(
-        isLoading: true, isNotFound: false, title: "", titleError: nil, titleMaxLength: 60, amount: "", amountError: nil,
+        isLoading: true, title: "", titleError: nil, titleMaxLength: 60, amount: "", amountError: nil,
         currencyCode: "", members: [], payerId: "", participantsError: nil, canSave: false
     )
 }
@@ -72,12 +76,6 @@ struct AddExpenseScreen: View {
         if state.isLoading {
             form(AddExpensePlaceholder.state)
                 .plazaLoading(accessibilityLabel: Text("Loading group"))
-        } else if state.isNotFound {
-            ContentUnavailableView(
-                "Group not found",
-                systemImage: "person.3.sequence",
-                description: Text("It may have been deleted on another device.")
-            )
         } else {
             form(state)
                 .onAppear { focusedField = .title }
@@ -210,7 +208,7 @@ private extension AmountInputError {
 
 private enum AddExpensePlaceholder {
     static let state = AddExpenseUiState(
-        isLoading: false, isNotFound: false, title: "", titleError: nil, titleMaxLength: 60, amount: "",
+        isLoading: false, title: "", titleError: nil, titleMaxLength: 60, amount: "",
         amountError: nil, currencyCode: "UAH",
         members: (1...4).map { ParticipantItem(id: "m\($0)", name: "Member", isMe: false, isParticipant: true) },
         payerId: "m1", participantsError: nil, canSave: false
@@ -220,7 +218,7 @@ private enum AddExpensePlaceholder {
 // MARK: - Previews (stateless screen with hand-made Kotlin state; no Koin, no ViewModel)
 
 private let previewState = AddExpenseUiState(
-    isLoading: false, isNotFound: false, title: "", titleError: nil, titleMaxLength: 60, amount: "",
+    isLoading: false, title: "", titleError: nil, titleMaxLength: 60, amount: "",
     amountError: nil, currencyCode: "UAH",
     members: [
         ParticipantItem(id: "me", name: "Dmytro", isMe: true, isParticipant: true),
@@ -241,7 +239,7 @@ private let previewState = AddExpenseUiState(
     NavigationStack {
         AddExpenseScreen(
             state: AddExpenseUiState(
-                isLoading: false, isNotFound: false, title: "", titleError: .required, titleMaxLength: 60,
+                isLoading: false, title: "", titleError: .required, titleMaxLength: 60,
                 amount: "12,345", amountError: .tooManyFractionDigits, currencyCode: "UAH",
                 members: previewState.members.map {
                     ParticipantItem(id: $0.id, name: $0.name, isMe: $0.isMe, isParticipant: false)

@@ -55,6 +55,11 @@ final class KotlinScreenModel<State: AnyObject, Intent: AnyObject, Effect: AnyOb
         viewModel.onDialogDismissed(dialog: dialog)
     }
 
+    /// A button of a blocking load dialog: Retry reloads the content, Back leaves the screen (ADR-017).
+    func onDialogAction(_ dialog: any ScreenDialog, _ action: ScreenDialogAction) {
+        viewModel.onDialogAction(dialog: dialog, action: action)
+    }
+
     private func observeState() async {
         for await newState in viewModel.state {
             state = newState

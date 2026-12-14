@@ -1,5 +1,7 @@
 package io.github.patrikstar.plaza.feature.split.presentation.addexpense
 
+import io.github.patrikstar.plaza.core.common.outcome.onError
+import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
@@ -24,8 +26,9 @@ import org.koin.core.annotation.InjectedParam
  * (no use case: there is no logic between the form and the repository, ADR-003) and closes the sheet with
  * `navigator.back()`, so the group screen below shows the new expense and balance through its own observation.
  *
- * If the group can't be loaded, the form keeps its skeleton (Save stays disabled) and the shared error dialog opens;
- * the user closes the sheet. The failure never crashes the app (`collectInViewModelScope`).
+ * If the group can't be loaded, the form keeps its skeleton (Save stays disabled) under the blocking load dialog
+ * (Retry / Back); a missing group gets the blocking "not found" dialog (Back). Saving returns an `Outcome`: success
+ * closes the sheet, a failure is an error dialog and the sheet stays open.
  *
  * Form input lives only in memory: it survives configuration changes (ViewModel), not process death. ADR-017 §5
  * left SavedStateHandle to the first form; ADR-018 defers it together with route restoration (ADR-016).
@@ -43,11 +46,11 @@ public class AddExpenseViewModel internal constructor(
 
     init {
         // take(1): the form is a snapshot of the group, not an observation (see the class doc).
-        repository.observeGroupDetails(GroupId(groupId)).take(1).collectInViewModelScope(
-            onError = ::showError,
+        repository.observeGroupDetails(GroupId(groupId)).take(1).observeScreenContent(
+            onBack = { navigator.back() },
             onValue = { details ->
                 if (details == null) {
-                    reduce { copy(isLoading = false, isNotFound = true) }
+                    showNotFound()
                 } else {
                     currency = details.group.currency
                     updateForm { details.toInitialState() }
@@ -94,7 +97,8 @@ public class AddExpenseViewModel internal constructor(
         launchWithLoading {
             try {
                 repository.addExpense(GroupId(groupId), expense)
-                navigator.back()
+                    .onSuccess { navigator.back() }
+                    .onError(::showError)
             } finally {
                 isSaving = false
                 updateForm { this }
@@ -111,14 +115,14 @@ public class AddExpenseViewModel internal constructor(
                 titleError = validation.titleError.takeIf { titleTouched },
                 amountError = validation.amountError.takeIf { amountTouched },
                 participantsError = validation.participantsError,
-                canSave = !form.isLoading && !form.isNotFound && validation.isValid && !isSaving,
+                canSave = !form.isLoading && validation.isValid && !isSaving,
             )
         }
     }
 
     private fun validExpenseOrNull(): NewExpense? {
         val form = currentState
-        if (form.isLoading || form.isNotFound) return null
+        if (form.isLoading) return null
         val validation = form.validate()
         val amount = validation.amount ?: return null
         if (!validation.isValid) return null

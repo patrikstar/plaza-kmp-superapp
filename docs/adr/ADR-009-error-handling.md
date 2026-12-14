@@ -1,6 +1,7 @@
 # ADR-009: Error handling & error codes
 
-- **Status:** Accepted (catalog is living — extended per feature)
+- **Status:** Accepted (catalog is living — extended per feature; amended: `Outcome<T>` + `AppError`, errors shown
+  as overlays, see "Amendment 1")
 - **Date:** 2026-12-09
 
 ## Context
@@ -78,6 +79,24 @@ RFC 9457 Problem Details with extensions:
 | `split.expense.shares_mismatch` | 422 | Shares don't sum to total |
 | `split.expense.payer_not_member` | 422 | Payer not in group |
 | `split.settlement.exceeds_debt` | 422 | Settle-up larger than debt |
+
+## Amendment 1 (2026-12-14): `Outcome<T>` with `AppError`, errors shown as overlays
+"Client handling" planned `Outcome<T, E>` with a typed error per repository and errors in `UiState`. Changed with
+the first operation that can fail (saving an expense) and the overlay layer of ADR-017:
+- **One error type.** `Outcome<out T>` is `Success(value)` or `Failure(error: AppError)`;
+  `AppError(code, cause)` implements `CodedError` (`core:common`). A per-repository `E` would make every caller
+  write the same mapping to a dialog; the code already says what happened, and `cause` keeps the original for logs.
+  Field errors and params will extend `AppError` when the server sends them (`DataError` of "Client handling").
+- **`outcomeOf { }`** builds one: an `Exception` becomes `Failure(AppError.from(it))` — a `CodedError` keeps its
+  code, anything else is `common.unknown` — and `CancellationException` is rethrown. Helpers: `map`, `flatMap`,
+  `onSuccess`, `onError`, `getOrNull`. Not `kotlin.Result` (reasons above).
+- **Repositories and use cases return `Outcome` for operations that can fail** (`GroupRepository.addExpense`).
+  Observed streams (`Flow`) keep failing as flows; the ViewModel turns that into a dialog (ADR-017 Amendment 1).
+- **Errors are shown through the ViewModel's `overlays`, not `UiState`** (supersedes "Errors live in `UiState`"):
+  `outcome.onError(::showError)` maps the code to a dialog (`client.network.no_connection` → no internet, anything
+  else → general). Field validation errors stay in `UiState` (they belong to a field, e.g. `TitleError`).
+- Until `shared/contract` exists, `CommonErrorCodes` (`common.unknown`, `common.resource.not_found`) live in
+  `core:common` next to `ClientErrorCodes`; they move to the contract with the same values.
 
 ## Consequences
 - Language switching works without server round-trips.

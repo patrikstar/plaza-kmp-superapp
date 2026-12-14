@@ -5,11 +5,11 @@ import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 /**
  * Group details screen contract (ADR-005). Same rules as the groups list: plain types, formatted amounts,
  * no UI copy (the UI localizes "You", "Paid by …", "Settled up").
+ * A failed load and a missing group are blocking dialogs over the skeleton, not fields here (ADR-017).
  */
 public data class GroupDetailsUiState(
+    /** No content yet: the UI shows a skeleton. */
     val isLoading: Boolean = true,
-    /** The group doesn't exist (deleted elsewhere, stale link). Loaded, but nothing to show. */
-    val isNotFound: Boolean = false,
     val name: String = "",
     val balance: BalanceUi = BalanceUi.Settled,
     val members: List<MemberItem> = emptyList(),
@@ -17,7 +17,7 @@ public data class GroupDetailsUiState(
     val expenses: List<ExpenseItem> = emptyList(),
 ) {
     /** The group exists but has no expenses yet. */
-    val hasNoExpenses: Boolean get() = !isLoading && !isNotFound && expenses.isEmpty()
+    val hasNoExpenses: Boolean get() = !isLoading && expenses.isEmpty()
 }
 
 /** [isMe]: the UI shows a localized "You" instead of [name]. Members are ordered: me first, then by name. */

@@ -14,6 +14,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
@@ -24,12 +25,17 @@ import io.github.patrikstar.plaza.core.designsystem.resources.plaza_error_genera
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_error_general_title
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_error_no_internet_body
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_error_no_internet_title
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_go_back
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_loading
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_not_found_body
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_not_found_title
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_ok
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_retry
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import org.jetbrains.compose.resources.stringResource
 
@@ -38,12 +44,15 @@ import org.jetbrains.compose.resources.stringResource
  * top dialog. Place it once in the screen's Route, next to the screen content.
  *
  * @param onDismiss the user closed a dialog: pass `viewModel::onDialogDismissed`.
+ * @param onAction the user pressed a button of a blocking load dialog ([ScreenDialog.LoadFailed],
+ *   [ScreenDialog.NotFound]): pass `viewModel::onDialogAction`.
  * @param featureDialog renders the screen's own [ScreenDialog.FeatureDialog]s; the common ones are handled here.
  */
 @Composable
 public fun ScreenOverlays(
     overlays: ScreenOverlays,
     onDismiss: (ScreenDialog) -> Unit,
+    onAction: (ScreenDialog, ScreenDialogAction) -> Unit = { _, _ -> },
     featureDialog: @Composable (dialog: ScreenDialog.FeatureDialog, onDismiss: () -> Unit) -> Unit = { _, _ -> },
 ) {
     if (overlays.isLoading) LoadingDialog()
@@ -60,8 +69,71 @@ public fun ScreenOverlays(
             body = stringResource(Res.string.plaza_error_no_internet_body),
             onDismiss = { onDismiss(dialog) },
         )
+        is ScreenDialog.LoadFailed -> BlockingDialog(
+            title = stringResource(
+                if (dialog.isNoConnection) Res.string.plaza_error_no_internet_title
+                else Res.string.plaza_error_general_title,
+            ),
+            body = stringResource(
+                if (dialog.isNoConnection) Res.string.plaza_error_no_internet_body
+                else Res.string.plaza_error_general_body,
+            ),
+            onRetry = { onAction(dialog, ScreenDialogAction.Retry) },
+            onBack = if (dialog.canGoBack) ({ onAction(dialog, ScreenDialogAction.Back) }) else null,
+        )
+        ScreenDialog.NotFound -> BlockingDialog(
+            title = stringResource(Res.string.plaza_not_found_title),
+            body = stringResource(Res.string.plaza_not_found_body),
+            onRetry = null,
+            onBack = { onAction(dialog, ScreenDialogAction.Back) },
+        )
         is ScreenDialog.FeatureDialog -> featureDialog(dialog) { onDismiss(dialog) }
     }
+}
+
+/**
+ * The screen has nothing to show without the user's decision: no tap outside, no system back — only the buttons.
+ * Retry is the main action, Back sits next to it. Centered like [MessageDialog], to read like the iOS alert.
+ */
+@Composable
+private fun BlockingDialog(
+    title: String,
+    body: String,
+    onRetry: (() -> Unit)?,
+    onBack: (() -> Unit)?,
+) {
+    val buttonStyle = PlazaTheme.typography.label.copy(fontWeight = FontWeight.SemiBold)
+    AlertDialog(
+        onDismissRequest = {},
+        properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
+        confirmButton = {
+            val main = onRetry ?: onBack
+            if (main != null) {
+                val label = if (onRetry != null) Res.string.plaza_retry else Res.string.plaza_go_back
+                TextButton(onClick = main) { Text(stringResource(label), style = buttonStyle) }
+            }
+        },
+        dismissButton = if (onRetry != null && onBack != null) {
+            {
+                TextButton(onClick = onBack) {
+                    Text(stringResource(Res.string.plaza_go_back), style = buttonStyle)
+                }
+            }
+        } else {
+            null
+        },
+        title = { CenteredText(title, PlazaTheme.typography.title) },
+        text = { CenteredText(body, PlazaTheme.typography.body) },
+        shape = RoundedCornerShape(PlazaRadius.xl),
+        containerColor = PlazaTheme.colors.surfaceRaised,
+        titleContentColor = PlazaTheme.colors.textPrimary,
+        textContentColor = PlazaTheme.colors.textSecondary,
+    )
+}
+
+@Composable
+private fun CenteredText(text: String, style: TextStyle) {
+    Text(text, style = style, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
 }
 
 /** Not dismissable: it goes away when the work finishes (`launchWithLoading` guarantees that). */
@@ -148,6 +220,25 @@ private fun NoInternetDarkPreview() {
 private fun GeneralErrorLightPreview() {
     PlazaTheme(darkTheme = false) {
         ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.GeneralError)), onDismiss = {})
+    }
+}
+
+@Preview
+@Composable
+private fun LoadFailedPreview() {
+    PlazaTheme(darkTheme = true) {
+        ScreenOverlays(
+            ScreenOverlays(dialogs = listOf(ScreenDialog.LoadFailed("client.network.no_connection", canGoBack = true))),
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun NotFoundPreview() {
+    PlazaTheme(darkTheme = false) {
+        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.NotFound)), onDismiss = {})
     }
 }
 

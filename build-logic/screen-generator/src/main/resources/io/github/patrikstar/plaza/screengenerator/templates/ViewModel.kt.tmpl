@@ -2,6 +2,7 @@ package {{package}}.presentation.{{screenPackage}}
 
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import kotlinx.coroutines.flow.flowOf
 {{viewModelArgsImport}}
 /**
  * {{title}} screen. `internal constructor`: only Koin creates it, so domain types never reach the public API
@@ -10,6 +11,16 @@ import io.github.patrikstar.plaza.core.presentation.MviViewModel
 public class {{name}}ViewModel internal constructor(
 {{viewModelArgs}}    private val navigator: Navigator,
 ) : MviViewModel<{{name}}UiState, {{name}}Intent, {{name}}Effect>({{name}}UiState()) {
+
+    init {
+        // The screen's content (ADR-017): a failed load is a blocking dialog over the skeleton (Retry / Back);
+        // a missing subject is `showNotFound()` from onValue. Back pops the screen; pass `onBack = null` on a root.
+        // TODO: replace flowOf(Unit) with the real source, e.g. repository.observeSomething(id).
+        flowOf(Unit).observeScreenContent(
+            onBack = { navigator.back() },
+            onValue = { reduce { copy(isLoading = false) } },
+        )
+    }
 
     override fun onIntent(intent: {{name}}Intent) {
         when (intent) {

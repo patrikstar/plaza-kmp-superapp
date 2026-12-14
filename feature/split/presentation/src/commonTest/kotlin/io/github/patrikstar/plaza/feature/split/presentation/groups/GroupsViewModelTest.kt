@@ -1,7 +1,11 @@
 package io.github.patrikstar.plaza.feature.split.presentation.groups
 
 import app.cash.turbine.test
+import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
+import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
@@ -86,6 +90,30 @@ class GroupsViewModelTest {
         repository.emit(group("a", 0), group("b", 0))
 
         assertEquals(listOf("a", "b"), viewModel.state.value.groups.map { it.id })
+    }
+
+    @Test
+    fun failedLoadOffersRetryOnlyOnTheRootScreen() {
+        repository.observeGroupsError = IllegalStateException("boom")
+
+        val viewModel = createViewModel()
+
+        assertTrue(viewModel.state.value.isLoading)
+        val expected = ScreenDialog.LoadFailed(CommonErrorCodes.UNKNOWN, canGoBack = false)
+        assertEquals(expected, viewModel.overlays.value.dialog)
+    }
+
+    @Test
+    fun retryAfterFailedLoadShowsGroups() = runTest {
+        repository.observeGroupsError = IllegalStateException("boom")
+        repository.emit(group("a", 0))
+        val viewModel = createViewModel()
+
+        repository.observeGroupsError = null
+        viewModel.onDialogAction(viewModel.overlays.value.dialog!!, ScreenDialogAction.Retry)
+
+        assertEquals(listOf("a"), viewModel.state.value.groups.map { it.id })
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
     }
 
     @Test

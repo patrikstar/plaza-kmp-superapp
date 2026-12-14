@@ -35,7 +35,6 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
-import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
 import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -53,8 +52,6 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_expen
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_loading
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_members
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_no_expenses
-import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_not_found_body
-import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_not_found_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by_you
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_you
@@ -79,7 +76,7 @@ public fun GroupDetailsRoute(
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
     GroupDetailsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed)
+    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
 /** Stateless rendering: state in, intents out. Previews and UI tests use this directly. */
@@ -95,7 +92,7 @@ internal fun GroupDetailsScreen(
         onBack = { onIntent(GroupDetailsIntent.BackClicked) },
         floatingActionButton = {
             // Only for a group that exists and is shown.
-            if (!state.isLoading && !state.isNotFound) {
+            if (!state.isLoading) {
                 PlazaButton(
                     text = stringResource(Res.string.group_details_add_expense),
                     onClick = { onIntent(GroupDetailsIntent.AddExpenseClicked) },
@@ -108,11 +105,6 @@ internal fun GroupDetailsScreen(
                 SkeletonCard(listOf(DpSize(80.dp, 12.dp), DpSize(180.dp, 36.dp)))
                 repeat(3) { SkeletonCard(SkeletonRowLines) }
             }
-            state.isNotFound -> StateMessage(
-                title = stringResource(Res.string.group_details_not_found_title),
-                body = stringResource(Res.string.group_details_not_found_body),
-                contentPadding = contentPadding,
-            )
             else -> DetailsContent(state, contentPadding)
         }
     }
@@ -267,8 +259,3 @@ private fun GroupDetailsLoadingPreview() {
     PreviewScreen(GroupDetailsUiState(isLoading = true), dark = false)
 }
 
-@Preview
-@Composable
-private fun GroupDetailsNotFoundPreview() {
-    PreviewScreen(GroupDetailsUiState(isLoading = false, isNotFound = true), dark = true)
-}

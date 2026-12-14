@@ -31,6 +31,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
@@ -161,7 +162,24 @@ private fun OverlaysDemo() {
         style = PlazaButtonStyle.Secondary,
         modifier = Modifier.fillMaxWidth(),
     )
-    ScreenOverlays(overlays, onDismiss = { dialog -> overlays = overlays.copy(dialogs = overlays.dialogs - dialog) })
+    PlazaButton(
+        text = "Show load failed",
+        onClick = {
+            val dialog = ScreenDialog.LoadFailed(ClientErrorCodes.NO_CONNECTION, canGoBack = true)
+            overlays = overlays.copy(dialogs = listOf(dialog))
+        },
+        style = PlazaButtonStyle.Secondary,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    PlazaButton(
+        text = "Show not found",
+        onClick = { overlays = overlays.copy(dialogs = listOf(ScreenDialog.NotFound)) },
+        style = PlazaButtonStyle.Secondary,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    val close = { dialog: ScreenDialog -> overlays = overlays.copy(dialogs = overlays.dialogs - dialog) }
+    // Blocking dialogs: any action just closes them here (a ViewModel would retry or leave the screen).
+    ScreenOverlays(overlays, onDismiss = close, onAction = { dialog, _ -> close(dialog) })
 }
 
 @Composable

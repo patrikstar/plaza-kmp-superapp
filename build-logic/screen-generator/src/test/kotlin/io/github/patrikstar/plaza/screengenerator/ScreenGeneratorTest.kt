@@ -79,6 +79,17 @@ class ScreenGeneratorTest {
     }
 
     @Test
+    fun screenStartsLoadingAndLoadsThroughTheBlockingDialogHelper() {
+        val files = ScreenGenerator.files(noArgs).associate { it.path.substringAfterLast('/') to it.content }
+
+        assertTrue("val isLoading: Boolean = true," in files.getValue("SettingsContract.kt"))
+        assertTrue(".observeScreenContent(" in files.getValue("SettingsViewModel.kt"))
+        assertTrue("onAction = viewModel::onDialogAction" in files.getValue("SettingsScreen.kt"))
+        assertTrue("SettingsUiState(isLoading: true)" in files.getValue("SettingsView.swift"))
+        assertTrue("onAction: { model?.onDialogAction(\$0, \$1) }" in files.getValue("SettingsView.swift"))
+    }
+
+    @Test
     fun pasteInstructionsCoverEveryRegistration() {
         val text = ScreenGenerator.pasteInstructions(withArgs)
 
