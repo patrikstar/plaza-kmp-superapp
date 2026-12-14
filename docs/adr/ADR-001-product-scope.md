@@ -31,6 +31,8 @@ Options considered: reading tracker (Open Library), vinyl collection (MusicBrain
 Incremental: system design first (one ADR per step), then the UI design system, then the first code (skeleton with design system + component catalog on all three UIs). Features come after.
 
 ## Roadmap (high level)
+Long-term vision. The working plan and its order live in [`docs/ROADMAP.md`](../ROADMAP.md).
+
 0. Foundation: modules, build-logic, design system, Ktor server + shared contract, CI.
 1. Split MVP: passwordless login, groups, expenses, balances, debt simplification, simulated settle-up, offline-first.
 2. Security & receipts: session control, biometric lock, secure storage, receipt OCR, on-device AI categorization.

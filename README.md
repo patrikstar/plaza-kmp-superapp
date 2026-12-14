@@ -19,6 +19,10 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 - **Super-app architecture** — feature modules with `api`/`impl` boundaries, mini-app registry, feature-owned navigation.
 - **Design tokens as code** — W3C Design Tokens (DTCG) JSON → generated Compose theme + SwiftUI asset catalog, with automated contrast checks.
 
+## Roadmap
+
+What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
+
 ## Architecture decisions
 
 | ADR | Topic |

@@ -1,0 +1,104 @@
+# Plaza roadmap
+
+> Updated 2026-12-14. Ordering: "portfolio slice first" (a complete, demoable app before the backend).
+> Long-term vision and product scope: [ADR-001](adr/ADR-001-product-scope.md). This file is the
+> working plan: what is done, what is next, in which order.
+
+## How to use this file
+
+- Milestones run top to bottom; inside a milestone the order is a suggestion.
+- One item ≈ one PR (or a small series). Every feature item ships on Android, iOS-Compose and
+  iOS-SwiftUI in one PR (ADR-011).
+- Status: `[ ]` todo, `[~]` in progress, `[x]` done (link the PR). Decisions that need an ADR are
+  marked **ADR**.
+- When an item is done, tick it here in the same PR. When the plan changes, edit this file in a
+  `docs:` PR and say why in the commit.
+
+## Done so far
+
+- Foundation: module map, convention plugins, Koin + SKIE, MVI base (`MviViewModel`, overlays,
+  `launchWithLoading`, `collectInViewModelScope`), use case base classes.
+- Design system: tokens as code, shared components, screen template, `./gradlew newScreen`.
+- Navigation: type-safe routes, single back stack, `ModalRoute` sheets (ADR-016, ADR-018).
+- Split (in-memory): groups, group details, add expense (equal split).
+- CI: Checks (iOS with `ios-checks` label), on-demand and post-merge builds, build numbers per
+  environment (ADR-014, ADR-015).
+- Review 2026-12-13: H1, H2, M1, M2, M3, M5, L1, L3, L7 fixed; M6 dropped.
+
+---
+
+## M0. Hygiene (short)
+
+- [x] AGENTS.md per module (#26).
+- [ ] README tells the truth: "Status" section (done vs planned), "Getting started", screenshots
+      later. Highlights currently mention the Ktor server, api/impl split and mini-app registry,
+      which do not exist yet.
+- [ ] Review M4: one `navigationModule(startRoute)` and shared iOS `AppInfo`, so the three
+      assemblers stop copying each other (do before a second feature).
+- [ ] Review L6: sealed `Loading / Content / NotFound` UiState as part of the screen template.
+      **ADR** (amend ADR-017).
+- [ ] Review L4: `ScreenViewModelStore` keyed by class + key.
+- [ ] Review L5: grapheme-safe initial in `InitialAvatar`.
+- [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`). Can wait until
+      a Swift 6 migration item.
+- [ ] Ops: rotate the build-number PAT, note the expiry date in `docs/ci.md`.
+
+## M1. Split complete (still in-memory)
+
+- [ ] Create group, add/remove members.
+- [ ] Edit and delete expense.
+- [ ] Unequal splits: exact amounts, shares, percent, with deterministic remainder allocation in
+      `kernel`. **ADR**
+- [ ] Balances and debt simplification ("who pays whom", minimum number of transfers).
+- [ ] Settle up (simulated transfer), settlement history.
+- [ ] Domain and ViewModel tests for every rule above.
+
+## M2. Persistence and offline-first
+
+- [ ] Local database: Room KMP vs SQLDelight. **ADR**
+- [ ] `core:database`, migrations with tests, Split repositories on the DB.
+- [ ] Preferences (DataStore KMP): default currency, theme, language.
+- [ ] Process death / app restart keeps state on all three clients.
+
+## M3. Super-app shell and a second mini-app
+
+- [ ] `app:shell`: tab host / home, `MiniApp` registry through feature `api` modules (ADR-004).
+- [ ] Second mini-app, small and different from Split (candidates: Budget, Savings goals,
+      Exchange rates). Exchange rates would bring the first network client. **ADR**
+- [ ] Deep links into mini-apps.
+- [ ] Settings feature (platform feature, not a mini-app).
+
+## M4. Build variants and distribution
+
+- [ ] `dev` / `prod` flavors + `debug` / `release` build types on Android; matching iOS
+      configurations and schemes; side-by-side install. **ADR** (extends ADR-015)
+- [ ] Release signing (secrets in CI), R8, `prod` build counter in use.
+- [ ] Firebase App Distribution from "Distribute after merge".
+- [ ] Changelog / release notes (release-please or manual).
+
+## M5. Quality showcase
+
+- [ ] Screenshot tests: Compose (Roborazzi or Paparazzi) and SwiftUI (swift-snapshot-testing).
+      **ADR**
+- [ ] UI tests: Compose UI test on the main flow, XCUITest on SwiftUI.
+- [ ] Architecture tests (Konsist) for layer rules; coverage report (Kover).
+- [ ] Debug panel with component catalog (postponed earlier).
+- [ ] README: screenshots / short video of the three clients side by side.
+
+## M6. Backend and networking
+
+- [ ] `server/` Ktor modular monolith, PostgreSQL via Docker, seeded data. **ADR**
+- [ ] Feature `contract` modules shared by client and server (ADR-004).
+- [ ] `core:network` (Ktor client), Problem Details errors mapped per ADR-009.
+- [ ] Passwordless auth, JWT + refresh rotation (ADR-001).
+- [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
+
+## Later (from ADR-001, not ordered)
+
+Security (biometric lock, secure storage, screenshot protection, sessions), receipts OCR,
+wallet/budget with charts and CSV import, widgets, server-driven home, feature flags, more
+mini-apps, binary size and build time tracking.
+
+## Parking lot
+
+Ideas that are not planned yet. Move into a milestone when picked.
