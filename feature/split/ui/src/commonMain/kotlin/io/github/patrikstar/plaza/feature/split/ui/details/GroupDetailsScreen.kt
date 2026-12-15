@@ -258,4 +258,3 @@ private fun GroupDetailsNoExpensesPreview() {
 private fun GroupDetailsLoadingPreview() {
     PreviewScreen(GroupDetailsUiState(isLoading = true), dark = false)
 }
-

@@ -45,14 +45,15 @@ import org.jetbrains.compose.resources.stringResource
  *
  * @param onDismiss the user closed a dialog: pass `viewModel::onDialogDismissed`.
  * @param onAction the user pressed a button of a blocking load dialog ([ScreenDialog.LoadFailed],
- *   [ScreenDialog.NotFound]): pass `viewModel::onDialogAction`.
+ *   [ScreenDialog.NotFound]): pass `viewModel::onDialogAction`. No default: those dialogs close only through their
+ *   buttons, so a screen that forgot it would be stuck.
  * @param featureDialog renders the screen's own [ScreenDialog.FeatureDialog]s; the common ones are handled here.
  */
 @Composable
 public fun ScreenOverlays(
     overlays: ScreenOverlays,
     onDismiss: (ScreenDialog) -> Unit,
-    onAction: (ScreenDialog, ScreenDialogAction) -> Unit = { _, _ -> },
+    onAction: (ScreenDialog, ScreenDialogAction) -> Unit,
     featureDialog: @Composable (dialog: ScreenDialog.FeatureDialog, onDismiss: () -> Unit) -> Unit = { _, _ -> },
 ) {
     if (overlays.isLoading) LoadingDialog()
@@ -195,7 +196,11 @@ public fun MessageDialog(
 @Composable
 private fun NoInternetLightPreview() {
     PlazaTheme(darkTheme = false) {
-        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.NoInternet)), onDismiss = {})
+        ScreenOverlays(
+            ScreenOverlays(dialogs = listOf(ScreenDialog.NoInternet)),
+            onDismiss = {},
+            onAction = { _, _ -> },
+        )
     }
 }
 
@@ -203,7 +208,11 @@ private fun NoInternetLightPreview() {
 @Composable
 private fun GeneralErrorDarkPreview() {
     PlazaTheme(darkTheme = true) {
-        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.GeneralError)), onDismiss = {})
+        ScreenOverlays(
+            ScreenOverlays(dialogs = listOf(ScreenDialog.GeneralError)),
+            onDismiss = {},
+            onAction = { _, _ -> },
+        )
     }
 }
 
@@ -211,7 +220,11 @@ private fun GeneralErrorDarkPreview() {
 @Composable
 private fun NoInternetDarkPreview() {
     PlazaTheme(darkTheme = true) {
-        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.NoInternet)), onDismiss = {})
+        ScreenOverlays(
+            ScreenOverlays(dialogs = listOf(ScreenDialog.NoInternet)),
+            onDismiss = {},
+            onAction = { _, _ -> },
+        )
     }
 }
 
@@ -219,7 +232,11 @@ private fun NoInternetDarkPreview() {
 @Composable
 private fun GeneralErrorLightPreview() {
     PlazaTheme(darkTheme = false) {
-        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.GeneralError)), onDismiss = {})
+        ScreenOverlays(
+            ScreenOverlays(dialogs = listOf(ScreenDialog.GeneralError)),
+            onDismiss = {},
+            onAction = { _, _ -> },
+        )
     }
 }
 
@@ -230,6 +247,7 @@ private fun LoadFailedPreview() {
         ScreenOverlays(
             ScreenOverlays(dialogs = listOf(ScreenDialog.LoadFailed("client.network.no_connection", canGoBack = true))),
             onDismiss = {},
+            onAction = { _, _ -> },
         )
     }
 }
@@ -238,7 +256,7 @@ private fun LoadFailedPreview() {
 @Composable
 private fun NotFoundPreview() {
     PlazaTheme(darkTheme = false) {
-        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.NotFound)), onDismiss = {})
+        ScreenOverlays(ScreenOverlays(dialogs = listOf(ScreenDialog.NotFound)), onDismiss = {}, onAction = { _, _ -> })
     }
 }
 
@@ -246,6 +264,6 @@ private fun NotFoundPreview() {
 @Composable
 private fun LoadingPreview() {
     PlazaTheme(darkTheme = false) {
-        ScreenOverlays(ScreenOverlays(loadingCount = 1), onDismiss = {})
+        ScreenOverlays(ScreenOverlays(loadingCount = 1), onDismiss = {}, onAction = { _, _ -> })
     }
 }

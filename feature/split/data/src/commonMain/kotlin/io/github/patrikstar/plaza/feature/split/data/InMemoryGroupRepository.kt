@@ -1,5 +1,7 @@
 package io.github.patrikstar.plaza.feature.split.data
 
+import io.github.patrikstar.plaza.core.common.error.CodedError
+import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.feature.split.domain.Expense
@@ -39,12 +41,13 @@ internal class InMemoryGroupRepository(
      * Atomic (`update` retries on a concurrent change). The balance is recomputed from ALL expenses — what the server
      * will do — instead of adjusted by a delta, so it can't drift. Validation is `GroupDetails`' own `init`:
      * a payer or participant from another group, or another currency, throws — `outcomeOf` turns that into a
-     * failure (`common.unknown` until the server defines codes for these cases).
+     * failure (`common.unknown` until the server defines codes for these cases). A missing group (deleted while the
+     * form was open) is `common.resource.not_found`.
      */
     override suspend fun addExpense(groupId: GroupId, expense: NewExpense): Outcome<Unit> = outcomeOf {
         details.update { all ->
             val index = all.indexOfFirst { it.group.id == groupId }
-            require(index >= 0) { "No group $groupId" }
+            if (index < 0) throw GroupNotFound(groupId)
             all.toMutableList().apply { set(index, all[index].withExpense(expense)) }
         }
     }
@@ -64,5 +67,10 @@ internal class InMemoryGroupRepository(
             group = group.copy(myBalance = myBalance(members, newExpenses, group.currency)),
             expenses = newExpenses,
         )
+    }
+
+    /** Thrown inside `outcomeOf`, so callers get its [code], never the exception. */
+    private class GroupNotFound(id: GroupId) : Exception("No group ${id.value}"), CodedError {
+        override val code: String = CommonErrorCodes.NOT_FOUND
     }
 }

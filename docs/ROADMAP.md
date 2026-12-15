@@ -40,6 +40,14 @@
       Per-section `status` later. ADR-017 Amendment 1.
 - [x] `Outcome<T>` + `AppError` (ADR-009 Amendment 1): `outcomeOf { }`, `addExpense` returns `Outcome`,
       errors shown through overlays.
+- [ ] Load-failure follow-ups (PR #28 review):
+  - Root screen (`onBack = null`) on Android: the blocking dialog consumes system Back, so the app can't be
+    left with Back while the first load fails (Home works). Move to an inline error with Retry together with
+    per-section `status`.
+  - A flow that fails after content was shown gets the same blocking dialog over live content. Once real
+    (network / database) flows exist: non-blocking `NoInternet` / `GeneralError` after the first value.
+  - `AppError` is a data class with `cause: Throwable`, compared by identity: two errors with the same code
+    aren't equal. Exclude `cause` from `equals` before an `AppError` goes into state.
 - [ ] Review L4: `ScreenViewModelStore` keyed by class + key.
 - [ ] Review L5: grapheme-safe initial in `InitialAvatar`.
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`). Can wait until

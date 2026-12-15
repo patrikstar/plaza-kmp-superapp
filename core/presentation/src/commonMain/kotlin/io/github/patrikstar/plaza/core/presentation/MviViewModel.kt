@@ -175,10 +175,6 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
     }
 
     /**
-     * Collects this flow for the ViewModel's lifetime. A failure goes to [onError] instead of crashing the app
-     * (an uncaught exception in [viewModelScope] would); cancellation is never swallowed.
-     */
-    /**
      * Loads the screen's own content (ADR-017): collects this flow for the ViewModel's lifetime and passes each
      * value to [onValue]. One per screen; a second call replaces the first.
      * - If the flow fails, the blocking [ScreenDialog.LoadFailed] opens and the state stays as it is (the skeleton
@@ -226,13 +222,20 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
         )
     }
 
+    /**
+     * Collects this flow for the ViewModel's lifetime. A failure of the flow goes to [onError] instead of crashing
+     * the app (an uncaught exception in [viewModelScope] would); cancellation is never swallowed.
+     * Only the flow's own failures are caught: an exception thrown by [onValue] is a bug in the screen and is not
+     * turned into an error dialog (`catch` sits before `onEach`, so it doesn't see it).
+     */
     protected fun <T> Flow<T>.collectInViewModelScope(
         onError: (Throwable) -> Unit,
         onValue: (T) -> Unit,
-    ): Job = onEach { value -> onValue(value) }
+    ): Job = this
         .catch { error ->
             if (error is CancellationException) throw error
             onError(error)
         }
+        .onEach { value -> onValue(value) }
         .launchIn(viewModelScope)
 }
