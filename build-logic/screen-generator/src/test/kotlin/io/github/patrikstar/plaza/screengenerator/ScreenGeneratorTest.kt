@@ -99,6 +99,7 @@ class ScreenGeneratorTest {
             "entry<SplitRoute.AddExpense> { route -> AddExpenseRoute(groupId = route.groupId, amount = route.amount) }",
             "<string name=\"add_expense_title\">Add expense</string>",
             "get<AddExpenseViewModel> { parametersOf(groupId, amount) }",
+            "store.getOrCreate(key = \"\${groupId}/\${amount}\")",
             "case .addExpense(let route):",
         ).forEach { expected -> assertTrue(expected in text, "Missing: $expected") }
         assertTrue("public data object Settings : SplitRoute" in ScreenGenerator.pasteInstructions(noArgs))

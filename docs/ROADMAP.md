@@ -49,7 +49,7 @@
     (network / database) flows exist: non-blocking `NoInternet` / `GeneralError` after the first value.
   - `AppError` is a data class with `cause: Throwable`, compared by identity: two errors with the same code
     aren't equal. Exclude `cause` from `equals` before an `AppError` goes into state.
-- [ ] Review L4: `ScreenViewModelStore` keyed by class + key.
+- [x] Review L4: `ScreenViewModelStore` keyed by class + key (runtime parameters are the key).
 - [ ] Review L5: grapheme-safe initial in `InitialAvatar`.
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`). Can wait until
       a Swift 6 migration item.

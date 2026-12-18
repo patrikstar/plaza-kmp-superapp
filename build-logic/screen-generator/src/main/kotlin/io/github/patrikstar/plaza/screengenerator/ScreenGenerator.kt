@@ -44,7 +44,8 @@ object ScreenGenerator {
                 "    store.getOrCreate { get<${n}ViewModel>() }"
         } else {
             "fun ${spec.camelName}(store: ScreenViewModelStore, ${spec.args.joinToString { "${it.name}: ${it.type}" }}): ${n}ViewModel =\n" +
-                "    store.getOrCreate { get<${n}ViewModel> { parametersOf(${spec.args.joinToString { it.name }}) } }"
+                "    store.getOrCreate(key = \"${spec.args.joinToString("/") { "\${${it.name}}" }}\") " +
+                "{ get<${n}ViewModel> { parametersOf(${spec.args.joinToString { it.name }}) } }"
         }
         val destination = if (spec.args.isEmpty()) {
             "case .${spec.camelName}:\n    ${n}View()"

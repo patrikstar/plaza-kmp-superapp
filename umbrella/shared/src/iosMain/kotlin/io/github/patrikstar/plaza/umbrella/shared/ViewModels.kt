@@ -17,11 +17,11 @@ object ViewModels : KoinComponent {
 
     /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
     fun groupDetails(store: ScreenViewModelStore, groupId: String): GroupDetailsViewModel =
-        store.getOrCreate { get<GroupDetailsViewModel> { parametersOf(groupId) } }
+        store.getOrCreate(key = groupId) { get<GroupDetailsViewModel> { parametersOf(groupId) } }
 
     /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
     fun addExpense(store: ScreenViewModelStore, groupId: String): AddExpenseViewModel =
-        store.getOrCreate { get<AddExpenseViewModel> { parametersOf(groupId) } }
+        store.getOrCreate(key = groupId) { get<AddExpenseViewModel> { parametersOf(groupId) } }
 }
 
 /**
