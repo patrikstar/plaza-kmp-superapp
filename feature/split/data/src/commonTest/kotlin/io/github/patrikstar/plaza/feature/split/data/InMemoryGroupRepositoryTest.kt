@@ -336,4 +336,47 @@ class InMemoryGroupRepositoryTest {
         assertTrue(details.expenses.isEmpty())
         assertEquals(Money.zero(Currency.EUR), details.group.myBalance)
     }
+
+    @Test
+    fun settlingTheSuggestedTransfersSettlesTheGroup() = runTest {
+        val repository = InMemoryGroupRepository()
+        val lviv = GroupId("lviv")
+        val transfers = repository.observeGroupDetails(lviv).first()!!.suggestedTransfers()
+
+        transfers.forEach { assertIs<Outcome.Success<Unit>>(repository.settleUp(lviv, it.from, it.to, it.amount)) }
+
+        val details = repository.observeGroupDetails(lviv).first()!!
+        assertEquals(transfers.size, details.settlements.size)
+        assertEquals(transfers.last().from, details.settlements.first().from, "newest first")
+        assertTrue(details.balances().values.all { it.isZero })
+        assertTrue(details.suggestedTransfers().isEmpty())
+        assertEquals(Money.zero(Currency.UAH), repository.observeGroups().first().first { it.id == lviv }.myBalance)
+    }
+
+    @Test
+    fun removedMemberCanStillSettle() = runTest {
+        val repository = InMemoryGroupRepository()
+        val berlin = GroupId("berlin")
+        repository.removeMember(berlin, MemberId("anna"), MemberRemoval.KeepShares)
+
+        val outcome = repository.settleUp(berlin, MemberId("anna"), MemberId("me"), Money(1_00, Currency.EUR))
+
+        assertIs<Outcome.Success<Unit>>(outcome)
+    }
+
+    @Test
+    fun settlingWithAnUnknownMemberFailsWithNotFound() = runTest {
+        val outcome = InMemoryGroupRepository()
+            .settleUp(GroupId("berlin"), MemberId("ghost"), MemberId("me"), Money(1_00, Currency.EUR))
+
+        assertEquals(CommonErrorCodes.NOT_FOUND, assertIs<Outcome.Failure>(outcome).error.code)
+    }
+
+    @Test
+    fun settlementInAnotherCurrencyFails() = runTest {
+        val outcome = InMemoryGroupRepository()
+            .settleUp(GroupId("berlin"), MemberId("anna"), MemberId("me"), Money(1_00, Currency.UAH))
+
+        assertIs<Outcome.Failure>(outcome)
+    }
 }

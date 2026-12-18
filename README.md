@@ -23,7 +23,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 
 | Area | Done | Planned |
 |---|---|---|
-| Split | Groups, group details, add expense (equal split), in memory | Create group, edit/delete expense, unequal splits, balances, settle up ([M1](docs/ROADMAP.md#m1-split-complete-still-in-memory)) |
+| Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; in memory | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)), super-app shell and mini-app registry ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
 | Backend | — | Ktor server sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |

@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateG
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpViewModel
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.viewModel
@@ -16,4 +17,5 @@ public val splitPresentationModule: Module = module {
     viewModel<ExpenseFormViewModel>()
     viewModel<CreateGroupViewModel>()
     viewModel<AddMemberViewModel>()
+    viewModel<SettleUpViewModel>()
 }

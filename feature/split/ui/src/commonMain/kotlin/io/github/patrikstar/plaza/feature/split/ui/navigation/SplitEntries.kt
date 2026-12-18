@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.feature.split.ui.creategroup.CreateGroupRoute
 import io.github.patrikstar.plaza.feature.split.ui.details.GroupDetailsRoute
 import io.github.patrikstar.plaza.feature.split.ui.expenseform.ExpenseFormRoute
 import io.github.patrikstar.plaza.feature.split.ui.groups.GroupsRoute
+import io.github.patrikstar.plaza.feature.split.ui.settleup.SettleUpRoute
 
 /** Every `SplitRoute` needs an entry here: a missing one crashes at runtime ("Unknown screen"). */
 public fun EntryProviderScope<Route>.splitEntries() {
@@ -17,4 +18,5 @@ public fun EntryProviderScope<Route>.splitEntries() {
     entry<SplitRoute.EditExpense> { route -> ExpenseFormRoute(route) }
     entry<SplitRoute.CreateGroup> { CreateGroupRoute() }
     entry<SplitRoute.AddMember> { route -> AddMemberRoute(groupId = route.groupId) }
+    entry<SplitRoute.SettleUp> { route -> SettleUpRoute(route) }
 }

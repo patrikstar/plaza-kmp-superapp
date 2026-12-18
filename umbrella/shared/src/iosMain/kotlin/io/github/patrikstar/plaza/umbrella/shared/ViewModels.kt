@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateG
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
+import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpViewModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
@@ -31,6 +32,10 @@ object ViewModels : KoinComponent {
     /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
     fun addMember(store: ScreenViewModelStore, groupId: String): AddMemberViewModel =
         store.getOrCreate(key = groupId) { get<AddMemberViewModel> { parametersOf(groupId) } }
+
+    /** The route → `@InjectedParam route` of the ViewModel. */
+    fun settleUp(store: ScreenViewModelStore, route: SplitRoute.SettleUp): SettleUpViewModel =
+        store.getOrCreate(key = route.toString()) { get<SettleUpViewModel> { parametersOf(route) } }
 }
 
 /**

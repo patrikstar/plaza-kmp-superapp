@@ -14,6 +14,8 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
+import io.github.patrikstar.plaza.feature.split.domain.Settlement
+import io.github.patrikstar.plaza.feature.split.domain.SettlementId
 import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
@@ -298,6 +300,47 @@ class GroupDetailsViewModelTest {
         assertTrue(viewModel.state.value.members.all { it.balance == BalanceUi.Settled })
     }
 
+    @Test
+    fun transferClickOpensSettleUp() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.TransferClicked("andrii", "me"))
+        assertEquals(SplitRoute.SettleUp("lviv", "andrii", "me"), navigator.current)
+    }
+
+    @Test
+    fun clickOnTransferNotInThePlanIsIgnored() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.TransferClicked("me", "andrii"))
+        assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+    }
+
+    @Test
+    fun settlementsAreListedAndCountInTheBalances() = runTest {
+        val viewModel = createViewModel()
+
+        repository.emitDetails(
+            lviv(
+                settlements = listOf(
+                    Settlement(SettlementId("s1"), MemberId("andrii"), MemberId("me"), Money(173_32, Currency.UAH)),
+                ),
+            ),
+        )
+
+        val state = viewModel.state.value
+        assertEquals(
+            listOf(SettlementItem("s1", PersonUi.Member("Andrii"), PersonUi.You, "UAH 17332")),
+            state.settlements,
+        )
+        assertEquals(BalanceUi.Settled, state.members.first { it.isMe }.balance)
+        assertEquals(listOf("olena"), state.transfers.map { it.toId })
+    }
+
     private val everyone = listOf(MemberId("me"), MemberId("olena"), MemberId("andrii"))
 
     private fun lviv(
@@ -305,6 +348,7 @@ class GroupDetailsViewModelTest {
             Expense(ExpenseId("e2"), "Dinner", Money(2_680_00, Currency.UAH), MemberId("olena"), Split.Equal(everyone)),
             Expense(ExpenseId("e1"), "Hotel", Money(1_600_00, Currency.UAH), MemberId("me"), Split.Equal(everyone)),
         ),
+        settlements: List<Settlement> = emptyList(),
     ) = GroupDetails(
         group = Group(GroupId("lviv"), "Weekend in Lviv", Currency.UAH, Money(230_00, Currency.UAH), memberCount = 3),
         // Deliberately unsorted: the ViewModel orders them.
@@ -314,5 +358,6 @@ class GroupDetailsViewModelTest {
             Member(MemberId("andrii"), "Andrii", isMe = false),
         ),
         expenses = expenses,
+        settlements = settlements,
     )
 }

@@ -63,6 +63,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitRe
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitValueError
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.TitleError
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
+import io.github.patrikstar.plaza.feature.split.ui.amountErrorText
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_amount_label
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_cancel
@@ -70,11 +71,6 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_body
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_confirm
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_title
-import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_fraction
-import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_invalid
-import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_not_positive
-import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_required
-import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_too_large
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_no_participants
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_title_required
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_title_too_long
@@ -394,15 +390,6 @@ private fun ParticipantItem.displayName(you: String): String = if (isMe) you els
 private fun titleErrorText(error: TitleError, maxLength: Int): String = when (error) {
     TitleError.Required -> stringResource(Res.string.expense_form_error_title_required)
     TitleError.TooLong -> stringResource(Res.string.expense_form_error_title_too_long, maxLength)
-}
-
-@Composable
-private fun amountErrorText(error: AmountInputError): String = when (error) {
-    AmountInputError.Required -> stringResource(Res.string.expense_form_error_amount_required)
-    AmountInputError.InvalidFormat -> stringResource(Res.string.expense_form_error_amount_invalid)
-    AmountInputError.TooManyFractionDigits -> stringResource(Res.string.expense_form_error_amount_fraction)
-    AmountInputError.NotPositive -> stringResource(Res.string.expense_form_error_amount_not_positive)
-    AmountInputError.TooLarge -> stringResource(Res.string.expense_form_error_amount_too_large)
 }
 
 private val previewSharesState = ExpenseFormUiState(

@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.split.domain
 
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -48,4 +49,10 @@ public interface GroupRepository {
      * myself fails with [SplitErrorCodes.MEMBER_IS_ME]; removing a removed member again changes nothing.
      */
     public suspend fun removeMember(groupId: GroupId, memberId: MemberId, removal: MemberRemoval): Outcome<Unit>
+
+    /**
+     * Records that [from] paid [to] [amount] (simulated: no money moves, ADR-020) as the group's newest settlement;
+     * balances are recomputed. Removed members can still settle. Paying more than owed is allowed: the balance flips.
+     */
+    public suspend fun settleUp(groupId: GroupId, from: MemberId, to: MemberId, amount: Money): Outcome<Unit>
 }

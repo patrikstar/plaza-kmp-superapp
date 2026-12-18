@@ -24,4 +24,7 @@ public sealed interface SplitRoute : Route {
     public data object CreateGroup : SplitRoute, ModalRoute
 
     public data class AddMember(val groupId: String) : SplitRoute, ModalRoute
+
+    /** [fromId] pays [toId]; the route is its ViewModel's parameter (three strings can't be told apart by type). */
+    public data class SettleUp(val groupId: String, val fromId: String, val toId: String) : SplitRoute, ModalRoute
 }

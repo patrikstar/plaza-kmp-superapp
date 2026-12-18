@@ -15,6 +15,8 @@ import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
 import io.github.patrikstar.plaza.feature.split.domain.NewGroup
+import io.github.patrikstar.plaza.feature.split.domain.Settlement
+import io.github.patrikstar.plaza.feature.split.domain.SettlementId
 import io.github.patrikstar.plaza.feature.split.domain.SplitErrorCodes
 import io.github.patrikstar.plaza.feature.split.domain.myBalance
 import io.github.patrikstar.plaza.shared.kernel.Money
@@ -99,26 +101,23 @@ internal class InMemoryGroupRepository(
             if (member.isMe) throw MemberIsMe()
             if (member.isRemoved) return@updateGroup group
             // Kept with a flag, not deleted: expenses they paid still need their name (ADR-020).
-            val withoutMember = group.withMembers(
-                group.members.map {
-                    if (it.id ==
-                        memberId
-                    ) {
-                        it.copy(isRemoved = true)
-                    } else {
-                        it
-                    }
-                },
-            )
+            val withoutMember =
+                group.withMembers(group.members.map { if (it.id == memberId) it.copy(isRemoved = true) else it })
             when (removal) {
                 MemberRemoval.KeepShares -> withoutMember
-                MemberRemoval.RedistributeShares ->
-                    withoutMember.withExpenses(
-                        withoutMember.expenses.map {
-                            it.withoutParticipant(memberId, currentUser.id)
-                        },
-                    )
+                MemberRemoval.RedistributeShares -> withoutMember.withExpenses(
+                    withoutMember.expenses.map { it.withoutParticipant(memberId, currentUser.id) },
+                )
             }
+        }
+
+    override suspend fun settleUp(groupId: GroupId, from: MemberId, to: MemberId, amount: Money): Outcome<Unit> =
+        updateGroup(groupId) { group ->
+            listOf(from, to).forEach { id ->
+                if (group.members.none { it.id == id }) throw NotFound("member ${id.value}")
+            }
+            val settlement = Settlement(SettlementId(nextId("settlement")), from, to, amount)
+            group.withSettlements(listOf(settlement) + group.settlements)
         }
 
     private suspend fun updateGroup(groupId: GroupId, change: (GroupDetails) -> GroupDetails): Outcome<Unit> =
@@ -151,10 +150,14 @@ internal class InMemoryGroupRepository(
     /** Unique for the life of the repository, also after deletions; the server assigns real ids later. */
     private fun nextId(prefix: String): String = "$prefix-${++lastIdNumber}"
 
-    private fun GroupDetails.withExpenses(newestFirst: List<Expense>): GroupDetails = copy(
-        group = group.copy(myBalance = myBalance(members, newestFirst, group.currency)),
-        expenses = newestFirst,
-    )
+    private fun GroupDetails.withExpenses(newestFirst: List<Expense>): GroupDetails =
+        copy(expenses = newestFirst).withRecomputedBalance()
+
+    private fun GroupDetails.withSettlements(newestFirst: List<Settlement>): GroupDetails =
+        copy(settlements = newestFirst).withRecomputedBalance()
+
+    private fun GroupDetails.withRecomputedBalance(): GroupDetails =
+        copy(group = group.copy(myBalance = myBalance(members, expenses, group.currency, settlements)))
 
     private fun GroupDetails.withMembers(changed: List<Member>): GroupDetails =
         copy(group = group.copy(memberCount = changed.count { !it.isRemoved }), members = changed)

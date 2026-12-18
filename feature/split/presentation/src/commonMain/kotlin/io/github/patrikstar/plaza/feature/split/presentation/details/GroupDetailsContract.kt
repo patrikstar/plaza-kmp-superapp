@@ -12,6 +12,8 @@ public data class GroupDetailsUiState(
     val transfers: List<TransferItem> = emptyList(),
     /** Newest first. */
     val expenses: List<ExpenseItem> = emptyList(),
+    /** Recorded payments between members, newest first. */
+    val settlements: List<SettlementItem> = emptyList(),
 ) {
     val hasNoExpenses: Boolean get() = !isLoading && expenses.isEmpty()
 }
@@ -33,6 +35,14 @@ public data class TransferItem(
     val fromId: String,
     val from: PersonUi,
     val toId: String,
+    val to: PersonUi,
+    val amount: String,
+)
+
+/** [from] paid [to] [amount] (unsigned, formatted). */
+public data class SettlementItem(
+    val id: String,
+    val from: PersonUi,
     val to: PersonUi,
     val amount: String,
 )
@@ -60,6 +70,9 @@ public sealed interface GroupDetailsIntent {
     public data class ExpenseClicked(val expenseId: String) : GroupDetailsIntent
 
     public data object AddMemberClicked : GroupDetailsIntent
+
+    /** Opens "Settle up" for a suggested transfer. */
+    public data class TransferClicked(val fromId: String, val toId: String) : GroupDetailsIntent
 
     /** Asks first: opens [GroupDetailsDialog.ConfirmRemoveMember]. */
     public data class RemoveMemberClicked(val memberId: String) : GroupDetailsIntent

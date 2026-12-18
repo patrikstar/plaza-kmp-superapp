@@ -8,11 +8,13 @@ import io.github.patrikstar.plaza.shared.kernel.Money
  *
  * @property members everyone who ever was in the group, removed ones included ([Member.isRemoved]).
  * @property expenses newest first.
+ * @property settlements payments recorded between members, newest first.
  */
 public data class GroupDetails(
     val group: Group,
     val members: List<Member>,
     val expenses: List<Expense>,
+    val settlements: List<Settlement> = emptyList(),
 ) {
     init {
         require(activeMembers.size == group.memberCount) {
@@ -25,6 +27,12 @@ public data class GroupDetails(
         require(expenses.all { it.paidBy in memberIds }) { "Every expense must be paid by a group member" }
         require(expenses.all { memberIds.containsAll(it.participants) }) { "Every participant must be a group member" }
         require(expenses.all { it.amount.currency == group.currency }) { "Expenses must be in the group currency" }
+        require(settlements.all { it.from in memberIds && it.to in memberIds }) { "Settlements are between members" }
+        require(
+            settlements.all {
+                it.amount.currency == group.currency
+            },
+        ) { "Settlements must be in the group currency" }
     }
 
     /** Members who are still in the group: those offered for new expenses. */
@@ -34,7 +42,7 @@ public data class GroupDetails(
     public fun member(id: MemberId): Member = members.first { it.id == id }
 
     /** Every member's net balance, removed members included ([balances]). */
-    public fun balances(): Map<MemberId, Money> = balances(members, expenses, group.currency)
+    public fun balances(): Map<MemberId, Money> = balances(members, expenses, group.currency, settlements)
 
     /** Who pays whom to settle the group ([simplifyDebts]). */
     public fun suggestedTransfers(): List<Transfer> = simplifyDebts(balances())

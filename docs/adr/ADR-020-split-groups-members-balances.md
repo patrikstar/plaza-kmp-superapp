@@ -56,6 +56,15 @@ three clients and, later, on the server (ADR-002), so they live in `feature/spli
   it is simple, explainable and what Splitwise-like apps do.
 - The group screen shows "Who pays whom" (or "Everyone is settled up") and each member's balance.
 
+### 5. Settle up and payment history
+- A tap on a "who pays whom" row opens the "Settle up" sheet (`SplitRoute.SettleUp(groupId, fromId, toId)`, the
+  route is the ViewModel's `@InjectedParam`: three strings can't be told apart by type). The amount starts with the
+  suggested transfer and can be changed: a partial payment is fine, and paying more than owed flips the balance.
+- **Simulated:** `GroupRepository.settleUp` records a `Settlement(from, to, amount)`; no money moves. The sheet says so.
+- Balances include settlements: the payer gets + the amount, the receiver − the amount, so the sum stays zero and the
+  plan is recomputed. A removed member can still settle: that is how their remaining balance is cleared.
+- The group screen lists settlements newest first under "Payments". Deleting or editing a settlement is not in M1.
+
 Options considered for removal: removal only of members without activity (simple, but a friend who once paid can
 never be removed), hard delete (breaks history and balances), and the soft removal with a choice (chosen).
 Options considered for simplification: none (pairwise debts per expense, many transfers), greedy (chosen), exact

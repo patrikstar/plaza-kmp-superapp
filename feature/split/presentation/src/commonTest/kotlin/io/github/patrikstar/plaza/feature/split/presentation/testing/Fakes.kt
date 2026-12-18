@@ -93,6 +93,16 @@ internal class FakeGroupRepository : GroupRepository {
         return Outcome.Success(Unit)
     }
 
+    data class SettleUpCall(val groupId: GroupId, val from: MemberId, val to: MemberId, val amount: Money)
+
+    val settlements = mutableListOf<SettleUpCall>()
+
+    override suspend fun settleUp(groupId: GroupId, from: MemberId, to: MemberId, amount: Money): Outcome<Unit> {
+        writeError?.let { return Outcome.Failure(it) }
+        settlements += SettleUpCall(groupId, from, to, amount)
+        return Outcome.Success(Unit)
+    }
+
     /** Set to make the next writes other than `addExpense` fail with this error's code. */
     var writeError: AppError? = null
 

@@ -95,4 +95,28 @@ class BalancesTest {
     fun balancesThatDoNotAddUpAreRejected() {
         assertFailsWith<IllegalArgumentException> { simplifyDebts(mapOf(me to uah(1), olena to uah(0))) }
     }
+
+    @Test
+    fun settlementMovesBothBalancesTowardsZero() {
+        val expenses = listOf(Expense(ExpenseId("1"), "Hotel", uah(300_00), me, Split.Equal(listOf(me, olena, taras))))
+        val settlements = listOf(
+            Settlement(SettlementId("s1"), olena, me, uah(100_00)),
+            // Overpaying flips the balance: Taras is now owed.
+            Settlement(SettlementId("s2"), taras, me, uah(150_00)),
+        )
+
+        val balances = balances(members, expenses, Currency.UAH, settlements)
+
+        assertEquals(
+            mapOf(me to uah(-50_00), olena to uah(0), taras to uah(50_00), andrii to uah(0)),
+            balances,
+        )
+        assertEquals(uah(-50_00), myBalance(members, expenses, Currency.UAH, settlements))
+    }
+
+    @Test
+    fun settlementMovesAPositiveAmountBetweenTwoMembers() {
+        assertFailsWith<IllegalArgumentException> { Settlement(SettlementId("s"), olena, me, uah(0)) }
+        assertFailsWith<IllegalArgumentException> { Settlement(SettlementId("s"), me, me, uah(1)) }
+    }
 }

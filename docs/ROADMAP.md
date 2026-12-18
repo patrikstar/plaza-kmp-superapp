@@ -63,8 +63,8 @@
 - [x] Unequal splits: exact amounts, shares, percent, with deterministic remainder allocation in
       `kernel` (remainder to me, ADR-019).
 - [x] Balances and debt simplification ("who pays whom", greedy: at most n − 1 transfers, ADR-020).
-- [ ] Settle up (simulated transfer), settlement history.
-- [ ] Domain and ViewModel tests for every rule above.
+- [x] Settle up (simulated transfer), settlement history (a "who pays whom" row opens it, ADR-020).
+- [x] Domain and ViewModel tests for every rule above.
 
 ## M2. Persistence and offline-first
 
@@ -118,6 +118,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
   - [ ] Expense form: split modes (equally, exact, shares, percent) with per-person values (M1).
   - [ ] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
   - [ ] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
+  - [ ] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

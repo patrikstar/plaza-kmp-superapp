@@ -38,6 +38,10 @@ public class GroupDetailsViewModel internal constructor(
                 navigator.navigate(SplitRoute.EditExpense(groupId, intent.expenseId))
             }
             GroupDetailsIntent.AddMemberClicked -> navigator.navigate(SplitRoute.AddMember(groupId))
+            is GroupDetailsIntent.TransferClicked -> {
+                if (currentState.transfers.none { it.fromId == intent.fromId && it.toId == intent.toId }) return
+                navigator.navigate(SplitRoute.SettleUp(groupId, intent.fromId, intent.toId))
+            }
             is GroupDetailsIntent.RemoveMemberClicked -> {
                 val member = currentState.members.firstOrNull { it.id == intent.memberId && it.canRemove } ?: return
                 showDialog(GroupDetailsDialog.ConfirmRemoveMember(member.id, member.name))
@@ -91,8 +95,16 @@ public class GroupDetailsViewModel internal constructor(
                     paidBy = details.member(expense.paidBy).toPersonUi(),
                 )
             },
+            settlements = details.settlements.map { settlement ->
+                SettlementItem(
+                    id = settlement.id.value,
+                    from = details.member(settlement.from).toPersonUi(),
+                    to = details.member(settlement.to).toPersonUi(),
+                    amount = moneyFormatter.formatAbsolute(settlement.amount),
+                )
+            },
         )
     }
-
-    private fun Member.toPersonUi(): PersonUi = if (isMe) PersonUi.You else PersonUi.Member(name)
 }
+
+internal fun Member.toPersonUi(): PersonUi = if (isMe) PersonUi.You else PersonUi.Member(name)

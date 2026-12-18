@@ -17,15 +17,28 @@ public data class Transfer(
 
 /**
  * Every member's net balance, in [members] order: positive — the group owes them, negative — they owe the group.
- * For each expense the payer gets + the amount and every participant − their share (ADR-019), so the balances always
- * add up to zero. Removed members are included: their balance stays until it is settled (ADR-020).
+ * For each expense the payer gets + the amount and every participant − their share (ADR-019); for each settlement the
+ * payer gets + the amount and the receiver − the amount. So the balances always add up to zero. Removed members are
+ * included: their balance stays until it is settled (ADR-020).
  */
-public fun balances(members: List<Member>, expenses: List<Expense>, currency: Currency): Map<MemberId, Money> {
+public fun balances(
+    members: List<Member>,
+    expenses: List<Expense>,
+    currency: Currency,
+    settlements: List<Settlement> = emptyList(),
+): Map<MemberId, Money> {
     val me = members.single { it.isMe }.id
     val balances = members.associateTo(LinkedHashMap()) { it.id to Money.zero(currency) }
+    fun add(member: MemberId, amount: Money) {
+        balances[member] = balances.getValue(member) + amount
+    }
     expenses.forEach { expense ->
-        balances[expense.paidBy] = balances.getValue(expense.paidBy) + expense.amount
-        expense.shares(me).forEach { (member, share) -> balances[member] = balances.getValue(member) - share }
+        add(expense.paidBy, expense.amount)
+        expense.shares(me).forEach { (member, share) -> add(member, -share) }
+    }
+    settlements.forEach { settlement ->
+        add(settlement.from, settlement.amount)
+        add(settlement.to, -settlement.amount)
     }
     return balances
 }
@@ -34,8 +47,12 @@ public fun balances(members: List<Member>, expenses: List<Expense>, currency: Cu
  * What the group owes me (positive) or I owe the group (negative). This is the number the server will compute
  * (ADR-002); until then the in-memory repository uses it to keep `Group.myBalance` consistent.
  */
-public fun myBalance(members: List<Member>, expenses: List<Expense>, currency: Currency): Money =
-    balances(members, expenses, currency).getValue(members.single { it.isMe }.id)
+public fun myBalance(
+    members: List<Member>,
+    expenses: List<Expense>,
+    currency: Currency,
+    settlements: List<Settlement> = emptyList(),
+): Money = balances(members, expenses, currency, settlements).getValue(members.single { it.isMe }.id)
 
 /**
  * "Who pays whom" (ADR-020): a greedy settlement plan. While someone owes, the member who owes the most pays the member
