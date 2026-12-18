@@ -78,4 +78,17 @@ class AmountParserTest {
         assertEquals(invalid(AmountInputError.TooLarge), AmountParser.parse("92233720368547758,08", uah))
         assertEquals(invalid(AmountInputError.TooLarge), AmountParser.parse("99999999999999999999999", uah))
     }
+
+    @Test
+    fun toInputIsTheInverseOfParse() {
+        val uah = Currency.UAH
+        assertEquals("1234.50", AmountParser.toInput(Money(1_234_50, uah)))
+        assertEquals("5", AmountParser.toInput(Money(5_00, uah)))
+        assertEquals("0.07", AmountParser.toInput(Money(7, uah)))
+        assertEquals("42", AmountParser.toInput(Money(42, Currency("JPY", 0))))
+        listOf(1L, 7L, 10L, 500L, 1_234_50L, 99_999_99L).forEach { minor ->
+            val money = Money(minor, uah)
+            assertEquals(AmountParseResult.Valid(money), AmountParser.parse(AmountParser.toInput(money), uah))
+        }
+    }
 }

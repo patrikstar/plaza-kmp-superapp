@@ -59,7 +59,7 @@
 
 - [x] Create group, add/remove members (soft removal; the removed member's shares are kept or split among the
       others, ADR-020).
-- [ ] Edit and delete expense.
+- [x] Edit and delete expense (one expense form for add and edit, ADR-020).
 - [ ] Unequal splits: exact amounts, shares, percent, with deterministic remainder allocation in
       `kernel`. **ADR**
 - [ ] Balances and debt simplification ("who pays whom", minimum number of transfers).
@@ -115,6 +115,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
 
 - [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
   - [ ] Create group, add member, remove member with the shares choice (M1).
+  - [ ] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

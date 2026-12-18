@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.feature.split.ui.addexpense
+package io.github.patrikstar.plaza.feature.split.ui.expenseform
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,6 +20,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -45,72 +46,98 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
-import io.github.patrikstar.plaza.feature.split.presentation.addexpense.AddExpenseIntent
-import io.github.patrikstar.plaza.feature.split.presentation.addexpense.AddExpenseUiState
-import io.github.patrikstar.plaza.feature.split.presentation.addexpense.AddExpenseViewModel
-import io.github.patrikstar.plaza.feature.split.presentation.addexpense.ParticipantItem
-import io.github.patrikstar.plaza.feature.split.presentation.addexpense.ParticipantsError
-import io.github.patrikstar.plaza.feature.split.presentation.addexpense.TitleError
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormDialog
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormIntent
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormUiState
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ParticipantItem
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ParticipantsError
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.TitleError
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_amount_label
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_cancel
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_error_amount_fraction
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_error_amount_invalid
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_error_amount_not_positive
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_error_amount_required
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_error_amount_too_large
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_error_no_participants
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_error_title_required
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_error_title_too_long
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_loading
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_paid_by
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_save
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_split_between
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_title
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_title_label
-import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_you
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_amount_label
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_cancel
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_body
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_confirm
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_title
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_fraction
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_invalid
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_not_positive
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_required
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_amount_too_large
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_no_participants
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_title_required
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_error_title_too_long
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_loading
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_paid_by
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_save
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_between
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_title
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_title_edit
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_title_label
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_you
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
 /** Rendered inside the shell's bottom sheet (ADR-018), so it draws only the sheet's content: no scaffold. */
 @Composable
-public fun AddExpenseRoute(
-    groupId: String,
+public fun ExpenseFormRoute(
+    route: SplitRoute.ExpenseForm,
     modifier: Modifier = Modifier,
-    viewModel: AddExpenseViewModel = koinViewModel { parametersOf(groupId) },
+    viewModel: ExpenseFormViewModel = koinViewModel(key = route.toString()) { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    AddExpenseScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
+    ExpenseFormScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    ScreenOverlays(
+        overlays,
+        onDismiss = viewModel::onDialogDismissed,
+        onAction = viewModel::onDialogAction,
+        featureDialog = { dialog, onDismiss ->
+            when (dialog) {
+                ExpenseFormDialog.ConfirmDelete -> ConfirmDialog(
+                    title = stringResource(Res.string.expense_form_delete_title),
+                    body = stringResource(Res.string.expense_form_delete_body),
+                    confirmText = stringResource(Res.string.expense_form_delete_confirm),
+                    onConfirm = { viewModel.onIntent(ExpenseFormIntent.DeleteConfirmed) },
+                    onDismiss = onDismiss,
+                    isDestructive = true,
+                )
+            }
+        },
+    )
 }
 
 @Composable
-internal fun AddExpenseScreen(
-    state: AddExpenseUiState,
-    onIntent: (AddExpenseIntent) -> Unit,
+internal fun ExpenseFormScreen(
+    state: ExpenseFormUiState,
+    onIntent: (ExpenseFormIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth().imePadding()) {
         // Save lives in the header, like the SwiftUI sheet's confirmation item: always visible, also above the keyboard.
         PlazaSheetHeader(
-            title = stringResource(Res.string.add_expense_title),
-            cancelText = stringResource(Res.string.add_expense_cancel),
-            onCancel = { onIntent(AddExpenseIntent.CloseClicked) },
-            confirmText = stringResource(Res.string.add_expense_save),
-            onConfirm = { onIntent(AddExpenseIntent.SaveClicked) },
+            title = stringResource(
+                if (state.isEditing) Res.string.expense_form_title_edit else Res.string.expense_form_title,
+            ),
+            cancelText = stringResource(Res.string.expense_form_cancel),
+            onCancel = { onIntent(ExpenseFormIntent.CloseClicked) },
+            confirmText = stringResource(Res.string.expense_form_save),
+            onConfirm = { onIntent(ExpenseFormIntent.SaveClicked) },
             confirmEnabled = state.canSave,
         )
         val contentPadding = PaddingValues(horizontal = PlazaSpacing.md, vertical = PlazaSpacing.xs)
         when {
             state.isLoading -> Box(Modifier.heightIn(min = 320.dp)) {
-                LoadingPlaceholder(stringResource(Res.string.add_expense_loading), contentPadding) {
+                LoadingPlaceholder(stringResource(Res.string.expense_form_loading), contentPadding) {
                     repeat(3) { SkeletonCard(SkeletonRowLines) }
                 }
             }
@@ -125,8 +152,8 @@ internal fun AddExpenseScreen(
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Form(state: AddExpenseUiState, onIntent: (AddExpenseIntent) -> Unit) {
-    val you = stringResource(Res.string.add_expense_you)
+private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Unit) {
+    val you = stringResource(Res.string.expense_form_you)
     var title by rememberSaveable { mutableStateOf(state.title) }
     var amount by rememberSaveable { mutableStateOf(state.amount) }
     val titleFocus = remember { FocusRequester() }
@@ -143,9 +170,9 @@ private fun Form(state: AddExpenseUiState, onIntent: (AddExpenseIntent) -> Unit)
             value = title,
             onValueChange = {
                 title = it
-                onIntent(AddExpenseIntent.TitleChanged(it))
+                onIntent(ExpenseFormIntent.TitleChanged(it))
             },
-            label = stringResource(Res.string.add_expense_title_label),
+            label = stringResource(Res.string.expense_form_title_label),
             modifier = Modifier.focusRequester(titleFocus),
             errorText = state.titleError?.let { titleErrorText(it, state.titleMaxLength) },
             keyboardOptions = KeyboardOptions(
@@ -157,15 +184,15 @@ private fun Form(state: AddExpenseUiState, onIntent: (AddExpenseIntent) -> Unit)
             value = amount,
             onValueChange = {
                 amount = it
-                onIntent(AddExpenseIntent.AmountChanged(it))
+                onIntent(ExpenseFormIntent.AmountChanged(it))
             },
-            label = stringResource(Res.string.add_expense_amount_label),
+            label = stringResource(Res.string.expense_form_amount_label),
             suffix = state.currencyCode,
             errorText = state.amountError?.let { amountErrorText(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
 
-        SectionHeader(stringResource(Res.string.add_expense_paid_by))
+        SectionHeader(stringResource(Res.string.expense_form_paid_by))
         FlowRow(
             horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
             verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
@@ -173,28 +200,40 @@ private fun Form(state: AddExpenseUiState, onIntent: (AddExpenseIntent) -> Unit)
             state.members.forEach { member ->
                 FilterChip(
                     selected = member.id == state.payerId,
-                    onClick = { onIntent(AddExpenseIntent.PayerSelected(member.id)) },
+                    onClick = { onIntent(ExpenseFormIntent.PayerSelected(member.id)) },
                     label = { Text(member.displayName(you)) },
                 )
             }
         }
 
-        SectionHeader(stringResource(Res.string.add_expense_split_between))
+        SectionHeader(stringResource(Res.string.expense_form_split_between))
         Column {
             state.members.forEach { member ->
                 ParticipantRow(
                     member = member,
                     name = member.displayName(you),
-                    onToggle = { onIntent(AddExpenseIntent.ParticipantToggled(member.id)) },
+                    onToggle = { onIntent(ExpenseFormIntent.ParticipantToggled(member.id)) },
                 )
             }
         }
         if (state.participantsError == ParticipantsError.NoneSelected) {
             Text(
-                text = stringResource(Res.string.add_expense_error_no_participants),
+                text = stringResource(Res.string.expense_form_error_no_participants),
                 style = PlazaTheme.typography.caption,
                 color = PlazaTheme.colors.amountNegative,
             )
+        }
+        if (state.isEditing) {
+            TextButton(
+                onClick = { onIntent(ExpenseFormIntent.DeleteClicked) },
+                modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.md),
+            ) {
+                Text(
+                    stringResource(Res.string.expense_form_delete),
+                    style = PlazaTheme.typography.label,
+                    color = PlazaTheme.colors.amountNegative,
+                )
+            }
         }
     }
 }
@@ -221,20 +260,20 @@ private fun ParticipantItem.displayName(you: String): String = if (isMe) you els
 
 @Composable
 private fun titleErrorText(error: TitleError, maxLength: Int): String = when (error) {
-    TitleError.Required -> stringResource(Res.string.add_expense_error_title_required)
-    TitleError.TooLong -> stringResource(Res.string.add_expense_error_title_too_long, maxLength)
+    TitleError.Required -> stringResource(Res.string.expense_form_error_title_required)
+    TitleError.TooLong -> stringResource(Res.string.expense_form_error_title_too_long, maxLength)
 }
 
 @Composable
 private fun amountErrorText(error: AmountInputError): String = when (error) {
-    AmountInputError.Required -> stringResource(Res.string.add_expense_error_amount_required)
-    AmountInputError.InvalidFormat -> stringResource(Res.string.add_expense_error_amount_invalid)
-    AmountInputError.TooManyFractionDigits -> stringResource(Res.string.add_expense_error_amount_fraction)
-    AmountInputError.NotPositive -> stringResource(Res.string.add_expense_error_amount_not_positive)
-    AmountInputError.TooLarge -> stringResource(Res.string.add_expense_error_amount_too_large)
+    AmountInputError.Required -> stringResource(Res.string.expense_form_error_amount_required)
+    AmountInputError.InvalidFormat -> stringResource(Res.string.expense_form_error_amount_invalid)
+    AmountInputError.TooManyFractionDigits -> stringResource(Res.string.expense_form_error_amount_fraction)
+    AmountInputError.NotPositive -> stringResource(Res.string.expense_form_error_amount_not_positive)
+    AmountInputError.TooLarge -> stringResource(Res.string.expense_form_error_amount_too_large)
 }
 
-private val previewState = AddExpenseUiState(
+private val previewState = ExpenseFormUiState(
     isLoading = false,
     title = "Taxi",
     amount = "300",
@@ -250,27 +289,27 @@ private val previewState = AddExpenseUiState(
 )
 
 @Composable
-private fun PreviewScreen(state: AddExpenseUiState, dark: Boolean) {
+private fun PreviewScreen(state: ExpenseFormUiState, dark: Boolean) {
     PlazaTheme(darkTheme = dark) {
-        AddExpenseScreen(state = state, onIntent = {})
+        ExpenseFormScreen(state = state, onIntent = {})
     }
 }
 
 @Preview
 @Composable
-private fun AddExpenseDarkPreview() {
+private fun ExpenseFormDarkPreview() {
     PreviewScreen(previewState, dark = true)
 }
 
 @Preview
 @Composable
-private fun AddExpenseLightPreview() {
+private fun ExpenseFormLightPreview() {
     PreviewScreen(previewState, dark = false)
 }
 
 @Preview
 @Composable
-private fun AddExpenseErrorsPreview() {
+private fun ExpenseFormErrorsPreview() {
     PreviewScreen(
         previewState.copy(
             title = "",
@@ -287,6 +326,12 @@ private fun AddExpenseErrorsPreview() {
 
 @Preview
 @Composable
-private fun AddExpenseLoadingPreview() {
-    PreviewScreen(AddExpenseUiState(isLoading = true), dark = true)
+private fun ExpenseFormEditPreview() {
+    PreviewScreen(previewState.copy(isEditing = true), dark = false)
+}
+
+@Preview
+@Composable
+private fun ExpenseFormLoadingPreview() {
+    PreviewScreen(ExpenseFormUiState(isLoading = true), dark = true)
 }

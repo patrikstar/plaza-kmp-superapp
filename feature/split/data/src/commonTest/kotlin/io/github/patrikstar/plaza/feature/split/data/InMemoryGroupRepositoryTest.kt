@@ -3,10 +3,11 @@ package io.github.patrikstar.plaza.feature.split.data
 import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
+import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
-import io.github.patrikstar.plaza.feature.split.domain.NewExpense
 import io.github.patrikstar.plaza.feature.split.domain.NewGroup
 import io.github.patrikstar.plaza.feature.split.domain.SplitErrorCodes
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -73,7 +74,7 @@ class InMemoryGroupRepositoryTest {
         val lviv = GroupId("lviv")
         val everyone = listOf("me", "olena", "taras", "andrii").map(::MemberId)
 
-        repository.addExpense(lviv, NewExpense("Taxi", Money(300_00, Currency.UAH), MemberId("me"), everyone))
+        repository.addExpense(lviv, ExpenseDraft("Taxi", Money(300_00, Currency.UAH), MemberId("me"), everyone))
 
         repository.observeGroupDetails(lviv).test {
             val details = awaitItem()!!
@@ -96,7 +97,7 @@ class InMemoryGroupRepositoryTest {
         // Anna pays 0,05 EUR for both: shares 0,02 (me) + 0,03 (Anna, the payer, takes the remainder).
         repository.addExpense(
             berlin,
-            NewExpense("Gum", Money(5, Currency.EUR), MemberId("anna"), listOf(MemberId("me"), MemberId("anna"))),
+            ExpenseDraft("Gum", Money(5, Currency.EUR), MemberId("anna"), listOf(MemberId("me"), MemberId("anna"))),
         )
 
         repository.observeGroupDetails(berlin).test {
@@ -110,7 +111,7 @@ class InMemoryGroupRepositoryTest {
 
         repository.addExpense(
             GroupId("lviv"),
-            NewExpense("Taxi", Money(300_00, Currency.UAH), MemberId("me"), listOf(MemberId("me"))),
+            ExpenseDraft("Taxi", Money(300_00, Currency.UAH), MemberId("me"), listOf(MemberId("me"))),
         )
 
         repository.observeGroups().test {
@@ -124,7 +125,7 @@ class InMemoryGroupRepositoryTest {
     @Test
     fun addingToUnknownGroupFailsWithNotFound() = runTest {
         val repository = InMemoryGroupRepository()
-        val taxi = NewExpense("Taxi", Money(300_00, Currency.UAH), MemberId("me"), listOf(MemberId("me")))
+        val taxi = ExpenseDraft("Taxi", Money(300_00, Currency.UAH), MemberId("me"), listOf(MemberId("me")))
 
         val failure = assertIs<Outcome.Failure>(repository.addExpense(GroupId("missing"), taxi))
         assertEquals(CommonErrorCodes.NOT_FOUND, failure.error.code)
@@ -133,7 +134,7 @@ class InMemoryGroupRepositoryTest {
     @Test
     fun addingWithStrangersOrAnotherCurrencyFails() = runTest {
         val repository = InMemoryGroupRepository()
-        val taxi = NewExpense("Taxi", Money(300_00, Currency.UAH), MemberId("me"), listOf(MemberId("me")))
+        val taxi = ExpenseDraft("Taxi", Money(300_00, Currency.UAH), MemberId("me"), listOf(MemberId("me")))
 
         val failures = listOf(
             repository.addExpense(GroupId("lviv"), taxi.copy(participants = listOf(MemberId("stranger")))),
@@ -209,14 +210,14 @@ class InMemoryGroupRepositoryTest {
     }
 
     @Test
-    fun removedMemberCannotTakePartInNewExpenses() = runTest {
+    fun removedMemberCannotTakePartInExpenseDrafts() = runTest {
         val repository = InMemoryGroupRepository()
         val berlin = GroupId("berlin")
         repository.removeMember(berlin, MemberId("anna"), MemberRemoval.KeepShares)
 
         val outcome = repository.addExpense(
             berlin,
-            NewExpense("Taxi", Money(10_00, Currency.EUR), MemberId("me"), listOf(MemberId("me"), MemberId("anna"))),
+            ExpenseDraft("Taxi", Money(10_00, Currency.EUR), MemberId("me"), listOf(MemberId("me"), MemberId("anna"))),
         )
 
         assertIs<Outcome.Failure>(outcome)
@@ -241,7 +242,7 @@ class InMemoryGroupRepositoryTest {
         val berlin = GroupId("berlin")
         repository.addExpense(
             berlin,
-            NewExpense("Gift", Money(10_00, Currency.EUR), MemberId("me"), listOf(MemberId("anna"))),
+            ExpenseDraft("Gift", Money(10_00, Currency.EUR), MemberId("me"), listOf(MemberId("anna"))),
         )
 
         repository.removeMember(berlin, MemberId("anna"), MemberRemoval.RedistributeShares)
@@ -260,5 +261,63 @@ class InMemoryGroupRepositoryTest {
             )
 
         assertEquals(SplitErrorCodes.MEMBER_IS_ME, failure.error.code)
+    }
+
+    @Test
+    fun updatedExpenseKeepsItsIdAndPlaceAndUpdatesBalance() = runTest {
+        val repository = InMemoryGroupRepository()
+        val berlin = GroupId("berlin")
+        val dinner = SampleGroups.details.first { it.group.id == berlin }.expenses.single()
+
+        repository.updateExpense(
+            berlin,
+            dinner.id,
+            ExpenseDraft("Dinner", Money(100_00, Currency.EUR), MemberId("me"), dinner.participants),
+        )
+
+        val details = repository.observeGroupDetails(berlin).first()!!
+        assertEquals(listOf(dinner.id), details.expenses.map { it.id })
+        assertEquals(Money(100_00, Currency.EUR), details.expenses.single().amount)
+        assertEquals(Money(50_00, Currency.EUR), details.group.myBalance)
+    }
+
+    @Test
+    fun editingAnOldExpenseKeepsItsRemovedMember() = runTest {
+        val repository = InMemoryGroupRepository()
+        val berlin = GroupId("berlin")
+        val dinner = SampleGroups.details.first { it.group.id == berlin }.expenses.single()
+        repository.removeMember(berlin, MemberId("anna"), MemberRemoval.KeepShares)
+
+        val outcome = repository.updateExpense(
+            berlin,
+            dinner.id,
+            ExpenseDraft("Dinner", dinner.amount, MemberId("me"), dinner.participants),
+        )
+
+        assertIs<Outcome.Success<Unit>>(outcome)
+    }
+
+    @Test
+    fun updatingAMissingExpenseFailsWithNotFound() = runTest {
+        val repository = InMemoryGroupRepository()
+        val draft = ExpenseDraft("Taxi", Money(1_00, Currency.EUR), MemberId("me"), listOf(MemberId("me")))
+
+        val failure = assertIs<Outcome.Failure>(repository.updateExpense(GroupId("berlin"), ExpenseId("gone"), draft))
+
+        assertEquals(CommonErrorCodes.NOT_FOUND, failure.error.code)
+    }
+
+    @Test
+    fun deletedExpenseLeavesTheBalance() = runTest {
+        val repository = InMemoryGroupRepository()
+        val berlin = GroupId("berlin")
+        val dinner = SampleGroups.details.first { it.group.id == berlin }.expenses.single()
+
+        repository.deleteExpense(berlin, dinner.id)
+        assertIs<Outcome.Success<Unit>>(repository.deleteExpense(berlin, dinner.id))
+
+        val details = repository.observeGroupDetails(berlin).first()!!
+        assertTrue(details.expenses.isEmpty())
+        assertEquals(Money.zero(Currency.EUR), details.group.myBalance)
     }
 }

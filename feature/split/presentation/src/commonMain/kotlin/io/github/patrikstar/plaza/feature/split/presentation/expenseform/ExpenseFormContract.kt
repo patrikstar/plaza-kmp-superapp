@@ -1,13 +1,16 @@
-package io.github.patrikstar.plaza.feature.split.presentation.addexpense
+package io.github.patrikstar.plaza.feature.split.presentation.expenseform
 
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 
 /**
  * Field errors appear only after the user touched the field or tried to save, so an empty form doesn't open in red;
  * [canSave] reflects the real validity from the start.
  */
-public data class AddExpenseUiState(
+public data class ExpenseFormUiState(
     val isLoading: Boolean = true,
+    /** Editing an existing expense: the UI shows "Edit expense" and offers Delete. */
+    val isEditing: Boolean = false,
     val title: String = "",
     val titleError: TitleError? = null,
     val titleMaxLength: Int = TITLE_MAX_LENGTH,
@@ -44,14 +47,24 @@ public enum class ParticipantsError(public val code: String) {
     NoneSelected("validation.required"),
 }
 
-public sealed interface AddExpenseIntent {
-    public data class TitleChanged(val title: String) : AddExpenseIntent
-    public data class AmountChanged(val amount: String) : AddExpenseIntent
-    public data class PayerSelected(val memberId: String) : AddExpenseIntent
-    public data class ParticipantToggled(val memberId: String) : AddExpenseIntent
-    public data object SaveClicked : AddExpenseIntent
+public sealed interface ExpenseFormIntent {
+    public data class TitleChanged(val title: String) : ExpenseFormIntent
+    public data class AmountChanged(val amount: String) : ExpenseFormIntent
+    public data class PayerSelected(val memberId: String) : ExpenseFormIntent
+    public data class ParticipantToggled(val memberId: String) : ExpenseFormIntent
+    public data object SaveClicked : ExpenseFormIntent
 
-    public data object CloseClicked : AddExpenseIntent
+    public data object CloseClicked : ExpenseFormIntent
+
+    /** Asks first: opens [ExpenseFormDialog.ConfirmDelete]. */
+    public data object DeleteClicked : ExpenseFormIntent
+
+    /** The confirm button of [ExpenseFormDialog.ConfirmDelete]; closes the dialog. */
+    public data object DeleteConfirmed : ExpenseFormIntent
 }
 
-public sealed interface AddExpenseEffect
+public sealed interface ExpenseFormDialog : ScreenDialog.FeatureDialog {
+    public data object ConfirmDelete : ExpenseFormDialog
+}
+
+public sealed interface ExpenseFormEffect

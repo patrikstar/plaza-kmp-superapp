@@ -32,6 +32,10 @@ public class GroupDetailsViewModel internal constructor(
         when (intent) {
             GroupDetailsIntent.BackClicked -> navigator.back()
             GroupDetailsIntent.AddExpenseClicked -> navigator.navigate(SplitRoute.AddExpense(groupId))
+            is GroupDetailsIntent.ExpenseClicked -> {
+                if (currentState.expenses.none { it.id == intent.expenseId }) return
+                navigator.navigate(SplitRoute.EditExpense(groupId, intent.expenseId))
+            }
             GroupDetailsIntent.AddMemberClicked -> navigator.navigate(SplitRoute.AddMember(groupId))
             is GroupDetailsIntent.RemoveMemberClicked -> {
                 val member = currentState.members.firstOrNull { it.id == intent.memberId && it.canRemove } ?: return

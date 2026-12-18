@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.feature.split.domain.Expense
+import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
@@ -13,7 +14,6 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
-import io.github.patrikstar.plaza.feature.split.domain.NewExpense
 import io.github.patrikstar.plaza.feature.split.domain.NewGroup
 import io.github.patrikstar.plaza.feature.split.domain.SplitErrorCodes
 import io.github.patrikstar.plaza.feature.split.domain.myBalance
@@ -51,20 +51,21 @@ internal class InMemoryGroupRepository(
     override fun observeGroupDetails(id: GroupId): Flow<GroupDetails?> =
         details.map { all -> all.firstOrNull { it.group.id == id } }.distinctUntilChanged()
 
-    override suspend fun addExpense(groupId: GroupId, expense: NewExpense): Outcome<Unit> =
+    override suspend fun addExpense(groupId: GroupId, expense: ExpenseDraft): Outcome<Unit> =
         updateGroup(groupId) { group ->
-            require(group.isActive(expense.paidBy) && expense.participants.all(group::isActive)) {
-                "Only members still in the group take part in a new expense"
-            }
-            val added = Expense(
-                id = ExpenseId(nextId("expense")),
-                title = expense.title,
-                amount = expense.amount,
-                paidBy = expense.paidBy,
-                participants = expense.participants,
-            )
-            group.withExpenses(listOf(added) + group.expenses)
+            group.requireActive(expense)
+            group.withExpenses(listOf(expense.toExpense(ExpenseId(nextId("expense")))) + group.expenses)
         }
+
+    override suspend fun updateExpense(groupId: GroupId, expenseId: ExpenseId, expense: ExpenseDraft): Outcome<Unit> =
+        updateGroup(groupId) { group ->
+            val old = group.expenses.firstOrNull { it.id == expenseId } ?: throw NotFound("expense ${expenseId.value}")
+            group.requireActive(expense, alsoAllowed = old.involvedMembers())
+            group.withExpenses(group.expenses.map { if (it.id == expenseId) expense.toExpense(expenseId) else it })
+        }
+
+    override suspend fun deleteExpense(groupId: GroupId, expenseId: ExpenseId): Outcome<Unit> =
+        updateGroup(groupId) { group -> group.withExpenses(group.expenses.filterNot { it.id == expenseId }) }
 
     override suspend fun createGroup(group: NewGroup): Outcome<GroupId> = outcomeOf {
         writeLock.withLock {
@@ -125,6 +126,23 @@ internal class InMemoryGroupRepository(
                 details.value = all.toMutableList().apply { set(index, change(all[index])) }
             }
         }
+
+    private fun GroupDetails.requireActive(expense: ExpenseDraft, alsoAllowed: Set<MemberId> = emptySet()) {
+        val allowed = activeMembers.mapTo(HashSet()) { it.id } + alsoAllowed
+        require(expense.paidBy in allowed && allowed.containsAll(expense.participants)) {
+            "Only members still in the group take part in a new expense"
+        }
+    }
+
+    private fun Expense.involvedMembers(): Set<MemberId> = participants.toSet() + paidBy
+
+    private fun ExpenseDraft.toExpense(id: ExpenseId): Expense = Expense(
+        id = id,
+        title = title,
+        amount = amount,
+        paidBy = paidBy,
+        participants = participants,
+    )
 
     /** Unique for the life of the repository, also after deletions; the server assigns real ids later. */
     private fun nextId(prefix: String): String = "$prefix-${++lastIdNumber}"

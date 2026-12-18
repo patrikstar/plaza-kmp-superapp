@@ -242,6 +242,26 @@ class GroupDetailsViewModelTest {
         assertEquals(SplitRoute.AddMember("lviv"), navigator.current)
     }
 
+    @Test
+    fun expenseClickOpensItForEditing() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.ExpenseClicked("e2"))
+        assertEquals(SplitRoute.EditExpense("lviv", "e2"), navigator.current)
+    }
+
+    @Test
+    fun clickOnUnknownExpenseIsIgnored() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.ExpenseClicked("gone"))
+        assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+    }
+
     private val everyone = listOf(MemberId("me"), MemberId("olena"), MemberId("andrii"))
 
     private fun lviv(

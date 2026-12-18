@@ -40,6 +40,9 @@ public sealed interface GroupDetailsIntent {
 
     public data object AddExpenseClicked : GroupDetailsIntent
 
+    /** Opens the expense for editing. */
+    public data class ExpenseClicked(val expenseId: String) : GroupDetailsIntent
+
     public data object AddMemberClicked : GroupDetailsIntent
 
     /** Asks first: opens [GroupDetailsDialog.ConfirmRemoveMember]. */

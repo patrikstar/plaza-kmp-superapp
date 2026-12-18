@@ -1,11 +1,12 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
 import io.github.patrikstar.plaza.core.navigation.Navigator
-import io.github.patrikstar.plaza.feature.split.presentation.addexpense.AddExpenseViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.addmember.AddMemberViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
@@ -21,9 +22,9 @@ object ViewModels : KoinComponent {
     fun groupDetails(store: ScreenViewModelStore, groupId: String): GroupDetailsViewModel =
         store.getOrCreate(key = groupId) { get<GroupDetailsViewModel> { parametersOf(groupId) } }
 
-    /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
-    fun addExpense(store: ScreenViewModelStore, groupId: String): AddExpenseViewModel =
-        store.getOrCreate(key = groupId) { get<AddExpenseViewModel> { parametersOf(groupId) } }
+    /** The route (`AddExpense` or `EditExpense`) → `@InjectedParam route` of the ViewModel. */
+    fun expenseForm(store: ScreenViewModelStore, route: SplitRoute.ExpenseForm): ExpenseFormViewModel =
+        store.getOrCreate(key = route.toString()) { get<ExpenseFormViewModel> { parametersOf(route) } }
 
     fun createGroup(store: ScreenViewModelStore): CreateGroupViewModel = store.getOrCreate { get<CreateGroupViewModel>() }
 

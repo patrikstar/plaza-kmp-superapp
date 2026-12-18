@@ -3,13 +3,14 @@ package io.github.patrikstar.plaza.feature.split.presentation.testing
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
+import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
-import io.github.patrikstar.plaza.feature.split.domain.NewExpense
 import io.github.patrikstar.plaza.feature.split.domain.NewGroup
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
@@ -40,14 +41,30 @@ internal class FakeGroupRepository : GroupRepository {
     }
 
     /** Every `addExpense` call, in order. */
-    val addedExpenses = mutableListOf<Pair<GroupId, NewExpense>>()
+    val addedExpenses = mutableListOf<Pair<GroupId, ExpenseDraft>>()
 
     /** Set to make the next `addExpense` calls fail with this error's code. */
     var addExpenseError: AppError? = null
 
-    override suspend fun addExpense(groupId: GroupId, expense: NewExpense): Outcome<Unit> {
+    override suspend fun addExpense(groupId: GroupId, expense: ExpenseDraft): Outcome<Unit> {
         addExpenseError?.let { return Outcome.Failure(it) }
         addedExpenses += groupId to expense
+        return Outcome.Success(Unit)
+    }
+
+    val updatedExpenses = mutableListOf<Triple<GroupId, ExpenseId, ExpenseDraft>>()
+
+    override suspend fun updateExpense(groupId: GroupId, expenseId: ExpenseId, expense: ExpenseDraft): Outcome<Unit> {
+        writeError?.let { return Outcome.Failure(it) }
+        updatedExpenses += Triple(groupId, expenseId, expense)
+        return Outcome.Success(Unit)
+    }
+
+    val deletedExpenses = mutableListOf<Pair<GroupId, ExpenseId>>()
+
+    override suspend fun deleteExpense(groupId: GroupId, expenseId: ExpenseId): Outcome<Unit> {
+        writeError?.let { return Outcome.Failure(it) }
+        deletedExpenses += groupId to expenseId
         return Outcome.Success(Unit)
     }
 

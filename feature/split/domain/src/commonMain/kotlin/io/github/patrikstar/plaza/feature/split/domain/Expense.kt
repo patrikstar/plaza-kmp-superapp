@@ -33,10 +33,10 @@ public data class Expense(
 }
 
 /**
- * An expense the user is about to add: no id yet (the repository assigns it, later the server).
- * Same rules as [Expense].
+ * An expense as the user entered it, to add or to replace an existing one: no id (the repository keeps or assigns
+ * it, later the server). Same rules as [Expense].
  */
-public data class NewExpense(
+public data class ExpenseDraft(
     val title: String,
     val amount: Money,
     val paidBy: MemberId,

@@ -57,6 +57,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_expense
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_member
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_edit_expense_action
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_expenses
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_loading
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_members
@@ -187,7 +188,9 @@ private fun DetailsContent(
                 )
             }
         } else {
-            items(state.expenses, key = { it.id }) { expense -> ExpenseRow(expense) }
+            items(state.expenses, key = { it.id }) { expense ->
+                ExpenseRow(expense, onClick = { onIntent(GroupDetailsIntent.ExpenseClicked(expense.id)) })
+            }
         }
     }
 }
@@ -261,7 +264,7 @@ private fun MembersCard(members: List<MemberItem>, onIntent: (GroupDetailsIntent
 }
 
 @Composable
-private fun ExpenseRow(expense: ExpenseItem) {
+private fun ExpenseRow(expense: ExpenseItem, onClick: () -> Unit) {
     val paidBy = when (val payer = expense.paidBy) {
         PayerUi.You -> stringResource(Res.string.group_details_paid_by_you)
         is PayerUi.Member -> stringResource(Res.string.group_details_paid_by, payer.name)
@@ -269,6 +272,8 @@ private fun ExpenseRow(expense: ExpenseItem) {
     PlazaListRow(
         title = expense.title,
         subtitle = paidBy,
+        onClick = onClick,
+        onClickLabel = stringResource(Res.string.group_details_edit_expense_action),
         // One TalkBack element: "Hotel, 2 nights, Paid by you, ₴ 1 600,00".
         contentDescription = "${expense.title}, $paidBy, ${expense.amount}",
     ) {

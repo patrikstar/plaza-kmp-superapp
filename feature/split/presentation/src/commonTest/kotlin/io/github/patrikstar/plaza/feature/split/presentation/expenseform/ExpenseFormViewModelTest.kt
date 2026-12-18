@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.feature.split.presentation.addexpense
+package io.github.patrikstar.plaza.feature.split.presentation.expenseform
 
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
@@ -8,12 +8,14 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.feature.split.domain.Expense
+import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
+import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
-import io.github.patrikstar.plaza.feature.split.domain.NewExpense
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -33,7 +35,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class AddExpenseViewModelTest {
+class ExpenseFormViewModelTest {
 
     private val repository = FakeGroupRepository()
     private val navigator = Navigator(SplitRoute.Groups).apply {
@@ -51,19 +53,19 @@ class AddExpenseViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private suspend fun loadedViewModel(groupId: String = "lviv"): AddExpenseViewModel {
+    private suspend fun loadedViewModel(groupId: String = "lviv"): ExpenseFormViewModel {
         repository.emitDetails(lviv())
-        return AddExpenseViewModel(groupId, repository, navigator)
+        return ExpenseFormViewModel(SplitRoute.AddExpense(groupId), repository, navigator)
     }
 
-    private fun AddExpenseViewModel.fill(title: String = "Taxi", amount: String = "300") {
-        onIntent(AddExpenseIntent.TitleChanged(title))
-        onIntent(AddExpenseIntent.AmountChanged(amount))
+    private fun ExpenseFormViewModel.fill(title: String = "Taxi", amount: String = "300") {
+        onIntent(ExpenseFormIntent.TitleChanged(title))
+        onIntent(ExpenseFormIntent.AmountChanged(amount))
     }
 
     @Test
     fun isLoadingUntilGroupArrives() {
-        val state = AddExpenseViewModel("lviv", repository, navigator).state.value
+        val state = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, navigator).state.value
 
         assertTrue(state.isLoading)
         assertFalse(state.canSave)
@@ -96,7 +98,7 @@ class AddExpenseViewModelTest {
     fun failedLoadShowsBlockingDialogAndKeepsFormDisabled() = runTest {
         repository.observeDetailsError = IllegalStateException("boom")
 
-        val viewModel = AddExpenseViewModel("lviv", repository, navigator)
+        val viewModel = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, navigator)
 
         val expected = ScreenDialog.LoadFailed(CommonErrorCodes.UNKNOWN, canGoBack = true)
         assertEquals(expected, viewModel.overlays.value.dialog)
@@ -109,7 +111,7 @@ class AddExpenseViewModelTest {
     fun retryAfterFailedLoadLoadsTheForm() = runTest {
         repository.observeDetailsError = IllegalStateException("boom")
         repository.emitDetails(lviv())
-        val viewModel = AddExpenseViewModel("lviv", repository, navigator)
+        val viewModel = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, navigator)
 
         repository.observeDetailsError = null
         viewModel.onDialogAction(viewModel.overlays.value.dialog!!, ScreenDialogAction.Retry)
@@ -161,7 +163,7 @@ class AddExpenseViewModelTest {
     @Test
     fun titleLongerThanLimitIsRejectedAfterTrimming() = runTest {
         val viewModel = loadedViewModel()
-        val limit = AddExpenseUiState.TITLE_MAX_LENGTH
+        val limit = ExpenseFormUiState.TITLE_MAX_LENGTH
 
         viewModel.fill(title = "  " + "a".repeat(limit) + "  ")
         assertNull(viewModel.state.value.titleError)
@@ -185,12 +187,14 @@ class AddExpenseViewModelTest {
         val viewModel = loadedViewModel()
         viewModel.fill()
 
-        listOf("me", "andrii", "olena", "taras").forEach { viewModel.onIntent(AddExpenseIntent.ParticipantToggled(it)) }
+        listOf("me", "andrii", "olena", "taras").forEach {
+            viewModel.onIntent(ExpenseFormIntent.ParticipantToggled(it))
+        }
 
         assertEquals(ParticipantsError.NoneSelected, viewModel.state.value.participantsError)
         assertFalse(viewModel.state.value.canSave)
 
-        viewModel.onIntent(AddExpenseIntent.ParticipantToggled("olena"))
+        viewModel.onIntent(ExpenseFormIntent.ParticipantToggled("olena"))
         assertNull(viewModel.state.value.participantsError)
         assertTrue(viewModel.state.value.canSave)
     }
@@ -199,14 +203,14 @@ class AddExpenseViewModelTest {
     fun saveAddsExpenseAndClosesSheet() = runTest {
         val viewModel = loadedViewModel()
         viewModel.fill(title = "  Taxi ", amount = "1 234,5")
-        viewModel.onIntent(AddExpenseIntent.PayerSelected("olena"))
-        viewModel.onIntent(AddExpenseIntent.ParticipantToggled("taras"))
+        viewModel.onIntent(ExpenseFormIntent.PayerSelected("olena"))
+        viewModel.onIntent(ExpenseFormIntent.ParticipantToggled("taras"))
 
-        viewModel.onIntent(AddExpenseIntent.SaveClicked)
+        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
 
         assertEquals(
             listOf(
-                GroupId("lviv") to NewExpense(
+                GroupId("lviv") to ExpenseDraft(
                     title = "Taxi",
                     amount = Money(1_234_50, Currency.UAH),
                     paidBy = MemberId("olena"),
@@ -223,7 +227,7 @@ class AddExpenseViewModelTest {
     fun invalidSaveShowsAllErrorsAndSavesNothing() = runTest {
         val viewModel = loadedViewModel()
 
-        viewModel.onIntent(AddExpenseIntent.SaveClicked)
+        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
 
         assertEquals(TitleError.Required, viewModel.state.value.titleError)
         assertEquals(AmountInputError.Required, viewModel.state.value.amountError)
@@ -237,7 +241,7 @@ class AddExpenseViewModelTest {
         viewModel.fill()
         repository.addExpenseError = AppError(CommonErrorCodes.UNKNOWN)
 
-        viewModel.onIntent(AddExpenseIntent.SaveClicked)
+        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
 
         assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
         assertEquals(SplitRoute.AddExpense("lviv"), navigator.current)
@@ -250,7 +254,7 @@ class AddExpenseViewModelTest {
         viewModel.fill()
         repository.addExpenseError = AppError(CommonErrorCodes.NOT_FOUND)
 
-        viewModel.onIntent(AddExpenseIntent.SaveClicked)
+        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
 
         assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialog)
         viewModel.onDialogAction(ScreenDialog.NotFound, ScreenDialogAction.Back)
@@ -263,7 +267,7 @@ class AddExpenseViewModelTest {
         viewModel.fill()
         repository.addExpenseError = AppError(ClientErrorCodes.NO_CONNECTION)
 
-        viewModel.onIntent(AddExpenseIntent.SaveClicked)
+        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
 
         assertEquals(ScreenDialog.NoInternet, viewModel.overlays.value.dialog)
         assertFalse(viewModel.overlays.value.isLoading)
@@ -274,10 +278,122 @@ class AddExpenseViewModelTest {
         val viewModel = loadedViewModel()
         viewModel.fill()
 
-        viewModel.onIntent(AddExpenseIntent.CloseClicked)
+        viewModel.onIntent(ExpenseFormIntent.CloseClicked)
 
         assertEquals(listOf(SplitRoute.Groups, SplitRoute.GroupDetails("lviv")), navigator.backStack.value)
         assertTrue(repository.addedExpenses.isEmpty())
+    }
+
+    private val dinner = Expense(
+        id = ExpenseId("e1"),
+        title = "Dinner",
+        amount = Money(1_234_50, Currency.UAH),
+        paidBy = MemberId("olena"),
+        participants = listOf(MemberId("olena"), MemberId("kyrylo"), MemberId("me")),
+    )
+
+    private fun lvivWithDinner(): GroupDetails = lviv().copy(
+        members = lviv().members + Member(MemberId("kyrylo"), "Kyrylo", isMe = false, isRemoved = true),
+        expenses = listOf(dinner),
+    )
+
+    private suspend fun editingViewModel(expenseId: String = "e1"): ExpenseFormViewModel {
+        val editRoute = SplitRoute.EditExpense("lviv", expenseId)
+        navigator.back()
+        navigator.navigate(editRoute)
+        repository.emitDetails(lvivWithDinner())
+        return ExpenseFormViewModel(editRoute, repository, navigator)
+    }
+
+    @Test
+    fun editStartsFromTheExpenseAndKeepsItsRemovedMember() = runTest {
+        val state = editingViewModel().state.value
+
+        assertTrue(state.isEditing)
+        assertEquals("Dinner", state.title)
+        assertEquals("1234.50", state.amount)
+        assertEquals("olena", state.payerId)
+        assertEquals(listOf("me", "andrii", "kyrylo", "olena", "taras"), state.members.map { it.id })
+        assertEquals(listOf(true, false, true, true, false), state.members.map { it.isParticipant })
+        assertTrue(state.canSave)
+    }
+
+    @Test
+    fun addOffersOnlyMembersStillInTheGroup() = runTest {
+        repository.emitDetails(lvivWithDinner())
+
+        val state = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, navigator).state.value
+
+        assertFalse(state.isEditing)
+        assertTrue(state.members.none { it.id == "kyrylo" })
+    }
+
+    @Test
+    fun saveUpdatesTheExpenseAndClosesSheet() = runTest {
+        val viewModel = editingViewModel()
+        viewModel.onIntent(ExpenseFormIntent.TitleChanged("Late dinner"))
+
+        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
+
+        assertEquals(
+            listOf(
+                Triple(
+                    GroupId("lviv"),
+                    ExpenseId("e1"),
+                    ExpenseDraft(
+                        "Late dinner",
+                        dinner.amount,
+                        dinner.paidBy,
+                        listOf("me", "kyrylo", "olena").map(::MemberId),
+                    ),
+                ),
+            ),
+            repository.updatedExpenses,
+        )
+        assertTrue(repository.addedExpenses.isEmpty())
+        assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+    }
+
+    @Test
+    fun deleteAsksFirstThenDeletesAndClosesSheet() = runTest {
+        val viewModel = editingViewModel()
+
+        viewModel.onIntent(ExpenseFormIntent.DeleteClicked)
+        assertEquals(ExpenseFormDialog.ConfirmDelete, viewModel.overlays.value.dialog)
+        assertTrue(repository.deletedExpenses.isEmpty())
+
+        viewModel.onIntent(ExpenseFormIntent.DeleteConfirmed)
+        assertEquals(listOf(GroupId("lviv") to ExpenseId("e1")), repository.deletedExpenses)
+        assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun failedDeleteShowsErrorAndKeepsSheetOpen() = runTest {
+        val viewModel = editingViewModel()
+        repository.writeError = AppError(CommonErrorCodes.UNKNOWN)
+
+        viewModel.onIntent(ExpenseFormIntent.DeleteConfirmed)
+
+        assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
+        assertEquals(SplitRoute.EditExpense("lviv", "e1"), navigator.current)
+    }
+
+    @Test
+    fun deleteIsNotOfferedWhenAdding() = runTest {
+        val viewModel = loadedViewModel()
+
+        viewModel.onIntent(ExpenseFormIntent.DeleteClicked)
+
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun editingAnExpenseThatIsGoneShowsNotFound() = runTest {
+        val viewModel = editingViewModel(expenseId = "gone")
+
+        assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialog)
+        assertTrue(viewModel.state.value.isLoading)
     }
 
     private fun lviv() = GroupDetails(

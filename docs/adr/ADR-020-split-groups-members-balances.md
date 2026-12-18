@@ -34,6 +34,18 @@ three clients and, later, on the server (ADR-002), so they live in `feature/spli
 - The group screen asks with a `ChoiceDialog` (new design-system component next to `ConfirmDialog`): both options and
   Cancel.
 
+### 3. Editing and deleting an expense
+- The Add expense sheet becomes the expense form for both: `SplitRoute.AddExpense(groupId)` and
+  `SplitRoute.EditExpense(groupId, expenseId)` implement `SplitRoute.ExpenseForm`, and that route is the
+  `@InjectedParam` of `ExpenseFormViewModel` (Koin resolves parameters by type, so the sealed parent works for both).
+  A tap on an expense row opens it.
+- Editing prefills the form (`AmountParser.toInput` is the inverse of `parse`) and keeps the expense's id and place
+  in the list. Removed members who are in the expense stay selectable in it, so saving doesn't drop them silently;
+  new expenses offer only members still in the group.
+- Delete sits at the bottom of the edit form and asks first (`ConfirmDialog`). Deleting an expense that is already
+  gone succeeds; editing one that is gone shows the blocking "not found" dialog.
+- `NewExpense` is renamed `ExpenseDraft`: it is what the user entered, for adding or replacing.
+
 Options considered for removal: removal only of members without activity (simple, but a friend who once paid can
 never be removed), hard delete (breaks history and balances), and the soft removal with a choice (chosen).
 

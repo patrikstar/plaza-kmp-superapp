@@ -25,7 +25,17 @@ public interface GroupRepository {
      * Fails (never throws) when the group doesn't exist or the expense doesn't fit it (payer / participants not
      * members, another currency), with an ADR-009 code in the [Outcome.Failure].
      */
-    public suspend fun addExpense(groupId: GroupId, expense: NewExpense): Outcome<Unit>
+    public suspend fun addExpense(groupId: GroupId, expense: ExpenseDraft): Outcome<Unit>
+
+    /**
+     * Replaces the expense's title, amount, payer and split, keeping its id and place in the list. Payer and
+     * participants must still be in the group, unless they already were in this expense (editing an old expense
+     * keeps a removed member). Fails with `NOT_FOUND` when the group or the expense is gone.
+     */
+    public suspend fun updateExpense(groupId: GroupId, expenseId: ExpenseId, expense: ExpenseDraft): Outcome<Unit>
+
+    /** Deletes the expense; balances are recomputed. Deleting an expense that is already gone succeeds. */
+    public suspend fun deleteExpense(groupId: GroupId, expenseId: ExpenseId): Outcome<Unit>
 
     /** Creates a group with the current user as its first member and returns its id. */
     public suspend fun createGroup(group: NewGroup): Outcome<GroupId>

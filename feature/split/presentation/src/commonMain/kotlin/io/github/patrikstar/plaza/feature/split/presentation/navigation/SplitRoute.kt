@@ -12,7 +12,14 @@ public sealed interface SplitRoute : Route {
 
     public data class GroupDetails(val groupId: String) : SplitRoute
 
-    public data class AddExpense(val groupId: String) : SplitRoute, ModalRoute
+    /** Both open the expense form; the route is its ViewModel's parameter. */
+    public sealed interface ExpenseForm : SplitRoute, ModalRoute {
+        public val groupId: String
+    }
+
+    public data class AddExpense(override val groupId: String) : ExpenseForm
+
+    public data class EditExpense(override val groupId: String, val expenseId: String) : ExpenseForm
 
     public data object CreateGroup : SplitRoute, ModalRoute
 
