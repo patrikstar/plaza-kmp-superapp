@@ -31,9 +31,8 @@
 ## M0. Hygiene (short)
 
 - [x] AGENTS.md per module (#26).
-- [ ] README tells the truth: "Status" section (done vs planned), "Getting started", screenshots
-      later. Highlights currently mention the Ktor server, api/impl split and mini-app registry,
-      which do not exist yet.
+- [x] README tells the truth: "Status" section (done vs planned), "Getting started"; highlights
+      list only what exists. Screenshots later (M5).
 - [ ] Review M4: one `navigationModule(startRoute)` and shared iOS `AppInfo`, so the three
       assemblers stop copying each other (do before a second feature).
 - [x] Review L6: instead of a sealed UiState, a failed load and a missing subject are blocking dialogs
