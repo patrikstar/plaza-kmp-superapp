@@ -18,7 +18,10 @@ internal object SampleGroups {
 
     val details: List<GroupDetails> = listOf(
         details(
-            id = "lviv", name = "Weekend in Lviv", currency = Currency.UAH, balanceMinor = 230_00,
+            id = "lviv",
+            name = "Weekend in Lviv",
+            currency = Currency.UAH,
+            balanceMinor = 230_00,
             others = listOf("olena" to "Olena", "taras" to "Taras", "andrii" to "Andrii"),
             expenses = listOf(
                 Triple("Museum tickets", 1_200_00L, "taras"),
@@ -27,7 +30,10 @@ internal object SampleGroups {
             ),
         ),
         details(
-            id = "flat", name = "Flat on Khreshchatyk", currency = Currency.UAH, balanceMinor = -1_450_00,
+            id = "flat",
+            name = "Flat on Khreshchatyk",
+            currency = Currency.UAH,
+            balanceMinor = -1_450_00,
             others = listOf("iryna" to "Iryna", "maksym" to "Maksym"),
             expenses = listOf(
                 Triple("Internet", 1_800_00L, "maksym"),
@@ -36,9 +42,16 @@ internal object SampleGroups {
             ),
         ),
         details(
-            id = "bukovel", name = "Ski trip to Bukovel", currency = Currency.UAH, balanceMinor = 0,
+            id = "bukovel",
+            name = "Ski trip to Bukovel",
+            currency = Currency.UAH,
+            balanceMinor = 0,
             others = listOf(
-                "olena" to "Olena", "taras" to "Taras", "andrii" to "Andrii", "sofiia" to "Sofiia", "bohdan" to "Bohdan",
+                "olena" to "Olena",
+                "taras" to "Taras",
+                "andrii" to "Andrii",
+                "sofiia" to "Sofiia",
+                "bohdan" to "Bohdan",
             ),
             expenses = listOf(
                 Triple("Chalet", 30_000_00L, "andrii"),
@@ -46,7 +59,10 @@ internal object SampleGroups {
             ),
         ),
         details(
-            id = "berlin", name = "KotlinConf Berlin", currency = Currency.EUR, balanceMinor = 42_50,
+            id = "berlin",
+            name = "KotlinConf Berlin",
+            currency = Currency.EUR,
+            balanceMinor = 42_50,
             others = listOf("anna" to "Anna"),
             expenses = listOf(Triple("Dinner after the keynote", 85_00L, ME)),
         ),

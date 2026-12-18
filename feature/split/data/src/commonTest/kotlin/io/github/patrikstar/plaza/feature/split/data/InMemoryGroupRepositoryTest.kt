@@ -8,11 +8,11 @@ import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.NewExpense
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
-import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlin.test.assertNull
+import kotlinx.coroutines.test.runTest
 
 class InMemoryGroupRepositoryTest {
 
@@ -107,7 +107,13 @@ class InMemoryGroupRepositoryTest {
         )
 
         repository.observeGroups().test {
-            assertEquals(SampleGroups.all.filter { it.id != GroupId("lviv") }, awaitItem().filter { it.id != GroupId("lviv") })
+            assertEquals(
+                SampleGroups.all.filter { it.id != GroupId("lviv") },
+                awaitItem().filter {
+                    it.id !=
+                        GroupId("lviv")
+                },
+            )
         }
     }
 

@@ -31,6 +31,7 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
 
             pluginManager.apply(libs.pluginId("kotlin-multiplatform"))
             pluginManager.apply(libs.pluginId("android-kmp-library"))
+            pluginManager.apply(libs.pluginId("plaza-ktlint"))
 
             extensions.configure<KotlinMultiplatformExtension> {
                 explicitApi()

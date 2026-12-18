@@ -20,6 +20,7 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
     override fun apply(target: Project) {
         with(target) {
             pluginManager.apply(libs.pluginId("android-application"))
+            pluginManager.apply(libs.pluginId("plaza-ktlint"))
 
             extensions.configure<ApplicationExtension> {
                 compileSdk = libs.intVersion("android-compileSdk")
@@ -30,6 +31,15 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
                 compileOptions {
                     sourceCompatibility = PlazaJavaVersion
                     targetCompatibility = PlazaJavaVersion
+                }
+                // Android Lint for the app and every module it depends on (`./gradlew :app:android:lintDebug`).
+                // Known issues live in lint-baseline.xml; new ones fail the build.
+                lint {
+                    checkDependencies = true
+                    abortOnError = true
+                    baseline = file("lint-baseline.xml")
+                    // Dependency freshness is Renovate's job (docs/ci.md), not a lint failure.
+                    disable += setOf("NewerVersionAvailable", "GradleDependency", "AndroidGradlePluginVersion")
                 }
                 buildTypes {
                     release {

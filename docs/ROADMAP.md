@@ -47,6 +47,9 @@
 - [x] Review L4: `ScreenViewModelStore` keyed by class + key (runtime parameters are the key).
 - [x] Review L5: grapheme-safe initial in `InitialAvatar` (pure Kotlin `firstGrapheme`; SwiftUI's `prefix(1)` already is).
 - [x] Ops: rotate the build-number PAT, note the expiry date in `docs/ci.md`.
+- [x] Release secrets in `.gitignore` (keystore config, `*.p8`, service-account JSON).
+- [x] Static analysis in CI: ktlint (`plaza.ktlint`, rules in `.editorconfig`) + Android Lint with a baseline.
+      detekt follows when 2.0 is stable (only alphas support Kotlin 2.4 now).
 
 ## M1. Split complete (still in-memory)
 

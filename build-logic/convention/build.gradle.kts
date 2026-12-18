@@ -22,6 +22,7 @@ dependencies {
     // (declared once in the root build.gradle.kts), not from here.
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
+    compileOnly(libs.ktlint.gradlePlugin)
 
     // Token parsing/generation logic (pure Kotlin, unit-tested separately).
     implementation(project(":design-tokens"))
@@ -61,6 +62,10 @@ gradlePlugin {
         register("kmpCompose") {
             id = libs.plugins.plaza.kmp.compose.get().pluginId
             implementationClass = "KmpComposeConventionPlugin"
+        }
+        register("ktlint") {
+            id = libs.plugins.plaza.ktlint.get().pluginId
+            implementationClass = "KtlintConventionPlugin"
         }
     }
 }

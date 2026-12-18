@@ -30,13 +30,12 @@ public fun ContentErrorMessage(
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
 ) {
+    val offline = error.isNoConnection
+    val title = if (offline) Res.string.plaza_error_no_internet_title else Res.string.plaza_error_general_title
+    val body = if (offline) Res.string.plaza_error_no_internet_body else Res.string.plaza_error_general_body
     StateMessage(
-        title = stringResource(
-            if (error.isNoConnection) Res.string.plaza_error_no_internet_title else Res.string.plaza_error_general_title,
-        ),
-        body = stringResource(
-            if (error.isNoConnection) Res.string.plaza_error_no_internet_body else Res.string.plaza_error_general_body,
-        ),
+        title = stringResource(title),
+        body = stringResource(body),
         contentPadding = contentPadding,
         modifier = modifier,
     ) {

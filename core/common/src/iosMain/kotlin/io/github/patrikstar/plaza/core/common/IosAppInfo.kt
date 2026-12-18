@@ -1,7 +1,7 @@
 package io.github.patrikstar.plaza.core.common
 
-import platform.Foundation.NSBundle
 import kotlin.experimental.ExperimentalNativeApi
+import platform.Foundation.NSBundle
 
 /**
  * [AppInfo] of an iOS app, read from the main bundle's Info.plist. Both iOS assemblers (iOS-Compose, SwiftUI)

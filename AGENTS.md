@@ -23,6 +23,7 @@ you touch; if a change contradicts one, propose an ADR amendment first. Director
 ```sh
 ./gradlew assembleDebug testAndroidHostTest jvmTest   # Android build + all commonTest on JVM
 ./gradlew :<module>:testAndroidHostTest               # one module
+./gradlew ktlintFormat ktlintCheck :app:android:lintDebug   # code style (.editorconfig) + Android Lint
 ./gradlew iosSimulatorArm64Test                       # commonTest on iOS simulator
 scripts/ci/build-ios-app.sh PlazaSwiftUI Debug        # also PlazaCompose; same as CI
 ```

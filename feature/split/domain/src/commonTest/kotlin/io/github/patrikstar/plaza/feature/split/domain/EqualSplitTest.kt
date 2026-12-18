@@ -49,7 +49,8 @@ class EqualSplitTest {
 
     @Test
     fun myBalanceCountsWhatIPaidMinusMyShares() {
-        val members = listOf(Member(me, "Dmytro", isMe = true), Member(olena, "Olena", false), Member(taras, "Taras", false))
+        val members =
+            listOf(Member(me, "Dmytro", isMe = true), Member(olena, "Olena", false), Member(taras, "Taras", false))
         val expenses = listOf(
             // I paid 100,00 for 3, remainder is mine: +100,00 − 33,34.
             Expense(ExpenseId("1"), "Taxi", uah(100_00), paidBy = me, participants = listOf(me, olena, taras)),

@@ -34,6 +34,11 @@ koin-plugin = "1.2.3"                 # Koin Compiler Plugin, own version; verif
 # --- Testing ---
 turbine = "1.2.1"
 
+# --- Code style (checked 2026-12-18) ---
+ktlintCli = "1.8.0"                   # the ktlint engine the Gradle plugin runs
+ktlintGradle = "15.0.1"               # org.jlleitschuh.gradle.ktlint
+# detekt: added when 2.0 is stable (1.23.x is built on Kotlin 2.0; 2.0.0 is still alpha).
+
 # --- Compose Multiplatform ---
 compose-multiplatform = "1.12.2"      # latest stable (2026-10-15)
 compose-material3 = "1.12.0-alpha03"  # Material 3 for CMP 1.12 is published as alpha (based on Jetpack M3 1.5.0-alpha22)
@@ -85,6 +90,7 @@ compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.re
 # --- Gradle plugins used by build-logic (compileOnly) ---
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+ktlint-gradlePlugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlintGradle" }
 
 [plugins]
 # --- Third-party plugins ---
@@ -97,6 +103,8 @@ compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-m
 koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plugin" }
 # SKIE: sealed -> Swift enums (onEnum), Flow -> AsyncSequence, suspend -> async. Only on umbrella/shared.
 skie = { id = "co.touchlab.skie", version.ref = "skie" }
+# Kotlin code style (ktlint), applied through plaza.ktlint.
+jlleitschuh-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 
 # --- Plaza convention plugins (build-logic) ---
 plaza-android-application = { id = "plaza.android.application" }
@@ -104,4 +112,5 @@ plaza-android-compose = { id = "plaza.android.compose" }
 plaza-design-tokens = { id = "plaza.design.tokens" }
 plaza-kmp-library = { id = "plaza.kmp.library" }
 plaza-kmp-compose = { id = "plaza.kmp.compose" }
+plaza-ktlint = { id = "plaza.ktlint" }
 plaza-screen-generator = { id = "plaza.screen.generator" }

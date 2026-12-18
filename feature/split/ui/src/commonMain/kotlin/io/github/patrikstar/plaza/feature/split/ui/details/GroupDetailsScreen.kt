@@ -152,8 +152,16 @@ private val FabSpace = 80.dp
 private fun BalanceCard(balance: BalanceUi) {
     PlazaCard(modifier = Modifier.fillMaxWidth()) {
         when (balance) {
-            is BalanceUi.YouAreOwed -> HeroAmount(stringResource(Res.string.groups_you_are_owed), balance.amount, AmountDirection.Positive)
-            is BalanceUi.YouOwe -> HeroAmount(stringResource(Res.string.groups_you_owe), balance.amount, AmountDirection.Negative)
+            is BalanceUi.YouAreOwed -> HeroAmount(
+                stringResource(Res.string.groups_you_are_owed),
+                balance.amount,
+                AmountDirection.Positive,
+            )
+            is BalanceUi.YouOwe -> HeroAmount(
+                stringResource(Res.string.groups_you_owe),
+                balance.amount,
+                AmountDirection.Negative,
+            )
             BalanceUi.Settled -> Text(
                 text = stringResource(Res.string.groups_settled),
                 style = PlazaTheme.typography.headline,
@@ -205,7 +213,11 @@ private fun ExpenseRow(expense: ExpenseItem) {
         // One TalkBack element: "Hotel, 2 nights, Paid by you, ₴ 1 600,00".
         contentDescription = "${expense.title}, $paidBy, ${expense.amount}",
     ) {
-        AmountText(formattedAmount = expense.amount, direction = AmountDirection.Neutral, accessibilityLabel = expense.amount)
+        AmountText(
+            formattedAmount = expense.amount,
+            direction = AmountDirection.Neutral,
+            accessibilityLabel = expense.amount,
+        )
     }
 }
 

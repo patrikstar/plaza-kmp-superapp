@@ -23,8 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -157,7 +157,10 @@ private fun Form(state: AddExpenseUiState, onIntent: (AddExpenseIntent) -> Unit)
             label = stringResource(Res.string.add_expense_title_label),
             modifier = Modifier.focusRequester(titleFocus),
             errorText = state.titleError?.let { titleErrorText(it, state.titleMaxLength) },
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next,
+            ),
         )
         PlazaTextField(
             value = amount,

@@ -72,12 +72,18 @@ public fun ScreenOverlays(
         )
         is ScreenDialog.LoadFailed -> BlockingDialog(
             title = stringResource(
-                if (dialog.isNoConnection) Res.string.plaza_error_no_internet_title
-                else Res.string.plaza_error_general_title,
+                if (dialog.isNoConnection) {
+                    Res.string.plaza_error_no_internet_title
+                } else {
+                    Res.string.plaza_error_general_title
+                },
             ),
             body = stringResource(
-                if (dialog.isNoConnection) Res.string.plaza_error_no_internet_body
-                else Res.string.plaza_error_general_body,
+                if (dialog.isNoConnection) {
+                    Res.string.plaza_error_no_internet_body
+                } else {
+                    Res.string.plaza_error_general_body
+                },
             ),
             onRetry = { onAction(dialog, ScreenDialogAction.Retry) },
             onBack = if (dialog.canGoBack) ({ onAction(dialog, ScreenDialogAction.Back) }) else null,
@@ -180,10 +186,20 @@ public fun MessageDialog(
             }
         },
         title = {
-            Text(title, style = PlazaTheme.typography.title, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(
+                title,
+                style = PlazaTheme.typography.title,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         },
         text = {
-            Text(body, style = PlazaTheme.typography.body, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth())
+            Text(
+                body,
+                style = PlazaTheme.typography.body,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.fillMaxWidth(),
+            )
         },
         shape = RoundedCornerShape(PlazaRadius.xl),
         containerColor = PlazaTheme.colors.surfaceRaised,

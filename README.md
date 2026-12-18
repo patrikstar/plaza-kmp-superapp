@@ -63,6 +63,7 @@ Xcode 27 (see [`docs/ios-setup.md`](docs/ios-setup.md)).
 ```sh
 ./gradlew :app:android:installDebug                  # build and install the Android app
 ./gradlew assembleDebug testAndroidHostTest jvmTest  # Android build + all shared tests on the JVM
+./gradlew ktlintCheck :app:android:lintDebug         # code style (ktlint) + Android Lint, as in CI
 ./gradlew iosSimulatorArm64Test                      # shared tests on the iOS simulator
 ```
 

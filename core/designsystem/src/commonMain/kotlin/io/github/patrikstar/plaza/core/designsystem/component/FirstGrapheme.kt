@@ -27,8 +27,10 @@ internal fun String.firstGrapheme(): String {
 
 private const val ZERO_WIDTH_JOINER = 0x200D
 
-private fun String.codePointEnd(index: Int): Int =
-    if (this[index].isHighSurrogate() && index + 1 < length && this[index + 1].isLowSurrogate()) index + 2 else index + 1
+private fun String.codePointEnd(index: Int): Int {
+    val isSurrogatePair = this[index].isHighSurrogate() && index + 1 < length && this[index + 1].isLowSurrogate()
+    return if (isSurrogatePair) index + 2 else index + 1
+}
 
 private fun String.codePointAt(index: Int): Int {
     val high = this[index]
@@ -42,12 +44,20 @@ private fun String.codePointAt(index: Int): Int {
 private fun isRegionalIndicator(codePoint: Int): Boolean = codePoint in 0x1F1E6..0x1F1FF
 
 /** Code points that extend the previous one instead of starting a new character. */
-private fun isExtender(codePoint: Int): Boolean = when {
-    codePoint <= 0xFFFF -> codePoint.toChar().category in MARK_CATEGORIES // combining marks, variation selectors
-    else -> codePoint in 0x1F3FB..0x1F3FF || // emoji skin tones
-        codePoint in 0xE0020..0xE007F || // tag sequences (subdivision flags)
-        codePoint in 0xE0100..0xE01EF // variation selectors supplement
-}
+private fun isExtender(codePoint: Int): Boolean =
+    if (codePoint <= 0xFFFF) {
+        // Combining marks and variation selectors.
+        codePoint.toChar().category in MARK_CATEGORIES
+    } else {
+        codePoint in EMOJI_SKIN_TONES || codePoint in TAG_CHARACTERS || codePoint in VARIATION_SELECTORS_SUPPLEMENT
+    }
+
+private val EMOJI_SKIN_TONES = 0x1F3FB..0x1F3FF
+
+/** Subdivision flags (e.g. Scotland) are tag sequences. */
+private val TAG_CHARACTERS = 0xE0020..0xE007F
+
+private val VARIATION_SELECTORS_SUPPLEMENT = 0xE0100..0xE01EF
 
 private val MARK_CATEGORIES = setOf(
     CharCategory.NON_SPACING_MARK,

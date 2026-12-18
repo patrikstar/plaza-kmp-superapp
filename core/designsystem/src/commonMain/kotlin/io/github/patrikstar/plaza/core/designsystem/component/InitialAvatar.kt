@@ -36,7 +36,11 @@ public fun InitialAvatar(
             .background(PlazaTheme.colors.surfaceMuted)
             .clearAndSetSemantics { },
     ) {
-        Text(name.firstGrapheme().uppercase(), style = PlazaTheme.typography.label, color = PlazaTheme.colors.textPrimary)
+        Text(
+            name.firstGrapheme().uppercase(),
+            style = PlazaTheme.typography.label,
+            color = PlazaTheme.colors.textPrimary,
+        )
     }
 }
 

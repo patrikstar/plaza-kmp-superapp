@@ -35,7 +35,9 @@ public fun PlazaTextField(
         onValueChange = onValueChange,
         modifier = modifier.fillMaxWidth(),
         label = { Text(label) },
-        suffix = suffix?.let { { Text(it, style = PlazaTheme.typography.body, color = PlazaTheme.colors.textSecondary) } },
+        suffix = suffix?.let {
+            { Text(it, style = PlazaTheme.typography.body, color = PlazaTheme.colors.textSecondary) }
+        },
         supportingText = errorText?.let { { Text(it) } },
         isError = errorText != null,
         singleLine = true,
