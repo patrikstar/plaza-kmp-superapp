@@ -1,6 +1,5 @@
 package io.github.patrikstar.plaza.feature.split.domain
 
-import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 
 public data class ExpenseId(val value: String)
@@ -54,25 +53,5 @@ private fun requireValidExpense(amount: Money, split: Split) {
         require(split.amounts.values.all { it.currency == amount.currency }) { "Exact amounts in another currency" }
         val sum = split.amounts.values.fold(Money.zero(amount.currency), Money::plus)
         require(sum == amount) { "Exact amounts add up to $sum, not $amount" }
-    }
-}
-
-/**
- * What the group owes me (positive) or I owe the group (negative), from all [GroupDetails.expenses]:
- * for each expense, + the amount if I paid it, − my share if I take part.
- *
- * This is the number the server will compute (ADR-002); until then the in-memory repository uses it to keep
- * balances consistent when an expense changes.
- */
-public fun myBalance(
-    members: List<Member>,
-    expenses: List<Expense>,
-    currency: Currency,
-): Money {
-    val me = members.single { it.isMe }.id
-    return expenses.fold(Money.zero(currency)) { balance, expense ->
-        val paid = if (expense.paidBy == me) expense.amount else Money.zero(currency)
-        val share = expense.shares(me)[me] ?: Money.zero(currency)
-        balance + paid - share
     }
 }

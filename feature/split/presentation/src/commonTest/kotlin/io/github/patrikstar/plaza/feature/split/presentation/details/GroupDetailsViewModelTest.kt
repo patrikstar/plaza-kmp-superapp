@@ -73,8 +73,8 @@ class GroupDetailsViewModelTest {
         assertEquals(BalanceUi.YouAreOwed("+UAH 23000"), state.balance)
         assertEquals(
             listOf(
-                ExpenseItem("e2", "Dinner", "UAH 268000", PayerUi.Member("Olena")),
-                ExpenseItem("e1", "Hotel", "UAH 160000", PayerUi.You),
+                ExpenseItem("e2", "Dinner", "UAH 268000", PersonUi.Member("Olena")),
+                ExpenseItem("e1", "Hotel", "UAH 160000", PersonUi.You),
             ),
             state.expenses,
         )
@@ -261,6 +261,41 @@ class GroupDetailsViewModelTest {
 
         viewModel.onIntent(GroupDetailsIntent.ExpenseClicked("gone"))
         assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+    }
+
+    @Test
+    fun showsEveryMembersBalanceAndWhoPaysWhom() = runTest {
+        val viewModel = createViewModel()
+
+        repository.emitDetails(lviv())
+
+        // Hotel 1 600,00 (me) and dinner 2 680,00 (Olena) for three; I take both remainders.
+        val state = viewModel.state.value
+        assertEquals(
+            listOf(
+                BalanceUi.YouAreOwed("+UAH 17332"),
+                BalanceUi.YouOwe("\u2212UAH 142666"),
+                BalanceUi.YouAreOwed("+UAH 125334"),
+            ),
+            state.members.map { it.balance },
+        )
+        assertEquals(
+            listOf(
+                TransferItem("andrii", PersonUi.Member("Andrii"), "olena", PersonUi.Member("Olena"), "UAH 125334"),
+                TransferItem("andrii", PersonUi.Member("Andrii"), "me", PersonUi.You, "UAH 17332"),
+            ),
+            state.transfers,
+        )
+    }
+
+    @Test
+    fun settledGroupHasNoTransfers() = runTest {
+        val viewModel = createViewModel()
+
+        repository.emitDetails(lviv(expenses = emptyList()))
+
+        assertTrue(viewModel.state.value.transfers.isEmpty())
+        assertTrue(viewModel.state.value.members.all { it.balance == BalanceUi.Settled })
     }
 
     private val everyone = listOf(MemberId("me"), MemberId("olena"), MemberId("andrii"))

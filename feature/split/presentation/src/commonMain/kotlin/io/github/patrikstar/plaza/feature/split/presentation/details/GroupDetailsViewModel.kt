@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
+import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
 import io.github.patrikstar.plaza.feature.split.presentation.groups.toBalanceUi
@@ -56,21 +57,42 @@ public class GroupDetailsViewModel internal constructor(
         }
     }
 
-    private fun toState(details: GroupDetails): GroupDetailsUiState = GroupDetailsUiState(
-        isLoading = false,
-        name = details.group.name,
-        balance = details.group.myBalance.toBalanceUi(moneyFormatter),
-        members = details.activeMembers
-            .sortedWith(meFirstThenByName)
-            .map { MemberItem(id = it.id.value, name = it.name, isMe = it.isMe, canRemove = details.canRemove(it.id)) },
-        expenses = details.expenses.map { expense ->
-            val payer = details.member(expense.paidBy)
-            ExpenseItem(
-                id = expense.id.value,
-                title = expense.title,
-                amount = moneyFormatter.formatAbsolute(expense.amount),
-                paidBy = if (payer.isMe) PayerUi.You else PayerUi.Member(payer.name),
-            )
-        },
-    )
+    private fun toState(details: GroupDetails): GroupDetailsUiState {
+        val balances = details.balances()
+        return GroupDetailsUiState(
+            isLoading = false,
+            name = details.group.name,
+            balance = details.group.myBalance.toBalanceUi(moneyFormatter),
+            members = details.activeMembers
+                .sortedWith(meFirstThenByName)
+                .map { member ->
+                    MemberItem(
+                        id = member.id.value,
+                        name = member.name,
+                        isMe = member.isMe,
+                        canRemove = details.canRemove(member.id),
+                        balance = balances.getValue(member.id).toBalanceUi(moneyFormatter),
+                    )
+                },
+            transfers = details.suggestedTransfers().map { transfer ->
+                TransferItem(
+                    fromId = transfer.from.value,
+                    from = details.member(transfer.from).toPersonUi(),
+                    toId = transfer.to.value,
+                    to = details.member(transfer.to).toPersonUi(),
+                    amount = moneyFormatter.formatAbsolute(transfer.amount),
+                )
+            },
+            expenses = details.expenses.map { expense ->
+                ExpenseItem(
+                    id = expense.id.value,
+                    title = expense.title,
+                    amount = moneyFormatter.formatAbsolute(expense.amount),
+                    paidBy = details.member(expense.paidBy).toPersonUi(),
+                )
+            },
+        )
+    }
+
+    private fun Member.toPersonUi(): PersonUi = if (isMe) PersonUi.You else PersonUi.Member(name)
 }

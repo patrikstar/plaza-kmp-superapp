@@ -8,18 +8,33 @@ public data class GroupDetailsUiState(
     val name: String = "",
     val balance: BalanceUi = BalanceUi.Settled,
     val members: List<MemberItem> = emptyList(),
+    /** "Who pays whom" to settle the group (ADR-020); empty when everyone is settled. */
+    val transfers: List<TransferItem> = emptyList(),
     /** Newest first. */
     val expenses: List<ExpenseItem> = emptyList(),
 ) {
     val hasNoExpenses: Boolean get() = !isLoading && expenses.isEmpty()
 }
 
-/** [isMe]: the UI shows a localized "You" instead of [name]. [canRemove]: the UI offers "Remove". */
+/**
+ * [isMe]: the UI shows a localized "You" instead of [name]. [canRemove]: the UI offers "Remove".
+ * [balance]: [BalanceUi.YouAreOwed] — the group owes this member, [BalanceUi.YouOwe] — they owe the group.
+ */
 public data class MemberItem(
     val id: String,
     val name: String,
     val isMe: Boolean,
     val canRemove: Boolean = false,
+    val balance: BalanceUi = BalanceUi.Settled,
+)
+
+/** [from] pays [to] [amount] (unsigned, formatted). */
+public data class TransferItem(
+    val fromId: String,
+    val from: PersonUi,
+    val toId: String,
+    val to: PersonUi,
+    val amount: String,
 )
 
 /** [amount] is unsigned: the full amount paid. */
@@ -27,12 +42,13 @@ public data class ExpenseItem(
     val id: String,
     val title: String,
     val amount: String,
-    val paidBy: PayerUi,
+    val paidBy: PersonUi,
 )
 
-public sealed interface PayerUi {
-    public data object You : PayerUi
-    public data class Member(val name: String) : PayerUi
+/** A member as the UI names them: me as a localized "You". */
+public sealed interface PersonUi {
+    public data object You : PersonUi
+    public data class Member(val name: String) : PersonUi
 }
 
 public sealed interface GroupDetailsIntent {

@@ -1,5 +1,7 @@
 package io.github.patrikstar.plaza.feature.split.domain
 
+import io.github.patrikstar.plaza.shared.kernel.Money
+
 /**
  * Everything the group screen shows. A separate model (not more fields on [Group]): the list needs only the summary,
  * and later the details come from a separate, heavier API call.
@@ -30,6 +32,12 @@ public data class GroupDetails(
 
     /** The member with this id, removed or not. Every expense's payer is guaranteed to be found (see `init`). */
     public fun member(id: MemberId): Member = members.first { it.id == id }
+
+    /** Every member's net balance, removed members included ([balances]). */
+    public fun balances(): Map<MemberId, Money> = balances(members, expenses, group.currency)
+
+    /** Who pays whom to settle the group ([simplifyDebts]). */
+    public fun suggestedTransfers(): List<Transfer> = simplifyDebts(balances())
 
     /** Anyone still in the group but me (ADR-020). */
     public fun canRemove(id: MemberId): Boolean = activeMembers.any { it.id == id && !it.isMe }

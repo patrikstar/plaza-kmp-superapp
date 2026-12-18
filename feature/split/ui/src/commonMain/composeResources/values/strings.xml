@@ -25,6 +25,10 @@
     <string name="group_details_no_expenses">No expenses yet</string>
     <string name="group_details_add_expense">Add expense</string>
     <string name="group_details_add_member">Add member</string>
+    <string name="group_details_who_pays_whom">Who pays whom</string>
+    <string name="group_details_all_settled">Everyone is settled up</string>
+    <string name="group_details_transfer">%1$s → %2$s</string>
+    <string name="group_details_transfer_description">%1$s pays %2$s %3$s</string>
     <string name="group_details_remove_member">Remove %1$s</string>
     <string name="group_details_remove_member_title">Remove %1$s?</string>
     <string name="group_details_remove_member_body">They stay in the history of expenses and payments. What happens to their shares?</string>

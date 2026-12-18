@@ -62,7 +62,7 @@
 - [x] Edit and delete expense (one expense form for add and edit, ADR-020).
 - [x] Unequal splits: exact amounts, shares, percent, with deterministic remainder allocation in
       `kernel` (remainder to me, ADR-019).
-- [ ] Balances and debt simplification ("who pays whom", minimum number of transfers).
+- [x] Balances and debt simplification ("who pays whom", greedy: at most n − 1 transfers, ADR-020).
 - [ ] Settle up (simulated transfer), settlement history.
 - [ ] Domain and ViewModel tests for every rule above.
 
@@ -117,6 +117,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
   - [ ] Create group, add member, remove member with the shares choice (M1).
   - [ ] Expense form: split modes (equally, exact, shares, percent) with per-person values (M1).
   - [ ] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
+  - [ ] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

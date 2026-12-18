@@ -46,8 +46,20 @@ three clients and, later, on the server (ADR-002), so they live in `feature/spli
   gone succeeds; editing one that is gone shows the blocking "not found" dialog.
 - `NewExpense` is renamed `ExpenseDraft`: it is what the user entered, for adding or replacing.
 
+### 4. Balances and "who pays whom"
+- `balances(members, expenses, currency)` gives every member, removed ones included, what they paid minus their
+  shares (`Split.shares`, ADR-019): positive — the group owes them, negative — they owe the group. The sum is zero.
+  `myBalance` is my entry of it.
+- `simplifyDebts(balances)` is **greedy**: the largest debtor pays the largest creditor the smaller of the two
+  amounts, until everyone is at zero; ties go to the member listed first, so the plan is deterministic. It needs at
+  most n − 1 transfers. It is not always the true minimum (that is NP-hard: partition into zero-sum subgroups), but
+  it is simple, explainable and what Splitwise-like apps do.
+- The group screen shows "Who pays whom" (or "Everyone is settled up") and each member's balance.
+
 Options considered for removal: removal only of members without activity (simple, but a friend who once paid can
 never be removed), hard delete (breaks history and balances), and the soft removal with a choice (chosen).
+Options considered for simplification: none (pairwise debts per expense, many transfers), greedy (chosen), exact
+minimum by subset search (exponential, hard to explain in the UI).
 
 ## Consequences
 - The in-memory repository assigns ids from one counter (`group-1`, `member-2`, `expense-3`), unique also after

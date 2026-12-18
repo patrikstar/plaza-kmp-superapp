@@ -51,12 +51,14 @@ import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetail
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsUiState
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.details.MemberItem
-import io.github.patrikstar.plaza.feature.split.presentation.details.PayerUi
+import io.github.patrikstar.plaza.feature.split.presentation.details.PersonUi
 import io.github.patrikstar.plaza.feature.split.presentation.details.RemovedMemberShares
+import io.github.patrikstar.plaza.feature.split.presentation.details.TransferItem
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_expense
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_member
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_all_settled
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_edit_expense_action
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_expenses
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_loading
@@ -69,6 +71,9 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_remov
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_remove_member_keep
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_remove_member_redistribute
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_remove_member_title
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_transfer
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_transfer_description
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_who_pays_whom
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_you
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_settled
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_are_owed
@@ -174,6 +179,9 @@ private fun DetailsContent(
     ) {
         item(key = "balance") { BalanceCard(state.balance) }
 
+        sectionHeader(key = "transfers-header") { stringResource(Res.string.group_details_who_pays_whom) }
+        item(key = "transfers") { TransfersCard(state.transfers) }
+
         sectionHeader(key = "members-header") { stringResource(Res.string.group_details_members) }
         item(key = "members") { MembersCard(state.members, onIntent) }
 
@@ -245,6 +253,7 @@ private fun MembersCard(members: List<MemberItem>, onIntent: (GroupDetailsIntent
                 InitialAvatar(name)
                 Spacer(Modifier.width(PlazaSpacing.sm))
                 Text(name, style = PlazaTheme.typography.body, modifier = Modifier.weight(1f))
+                MemberBalance(member.balance)
                 if (member.canRemove) {
                     val removeLabel = stringResource(Res.string.group_details_remove_member, name)
                     TextButton(
@@ -264,10 +273,64 @@ private fun MembersCard(members: List<MemberItem>, onIntent: (GroupDetailsIntent
 }
 
 @Composable
+private fun MemberBalance(balance: BalanceUi) {
+    when (balance) {
+        is BalanceUi.YouAreOwed -> AmountText(balance.amount, AmountDirection.Positive, balance.amount)
+        is BalanceUi.YouOwe -> AmountText(balance.amount, AmountDirection.Negative, balance.amount)
+        BalanceUi.Settled -> Unit
+    }
+}
+
+@Composable
+private fun TransfersCard(transfers: List<TransferItem>) {
+    PlazaCard(modifier = Modifier.fillMaxWidth()) {
+        if (transfers.isEmpty()) {
+            Text(
+                text = stringResource(Res.string.group_details_all_settled),
+                style = PlazaTheme.typography.body,
+                color = PlazaTheme.colors.textSecondary,
+                modifier = Modifier.padding(vertical = PlazaSpacing.sm),
+            )
+        }
+        transfers.forEachIndexed { index, transfer ->
+            if (index > 0) HorizontalDivider(color = PlazaTheme.colors.borderSubtle)
+            TransferRow(transfer)
+        }
+    }
+}
+
+@Composable
+private fun TransferRow(transfer: TransferItem) {
+    val from = personName(transfer.from)
+    val to = personName(transfer.to)
+    val description = stringResource(Res.string.group_details_transfer_description, from, to, transfer.amount)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .fillMaxWidth()
+            .heightIn(min = 48.dp)
+            .semantics(mergeDescendants = true) { contentDescription = description },
+    ) {
+        Text(
+            text = stringResource(Res.string.group_details_transfer, from, to),
+            style = PlazaTheme.typography.body,
+            modifier = Modifier.weight(1f),
+        )
+        AmountText(transfer.amount, AmountDirection.Neutral, transfer.amount)
+    }
+}
+
+@Composable
+private fun personName(person: PersonUi): String = when (person) {
+    PersonUi.You -> stringResource(Res.string.group_details_you)
+    is PersonUi.Member -> person.name
+}
+
+@Composable
 private fun ExpenseRow(expense: ExpenseItem, onClick: () -> Unit) {
     val paidBy = when (val payer = expense.paidBy) {
-        PayerUi.You -> stringResource(Res.string.group_details_paid_by_you)
-        is PayerUi.Member -> stringResource(Res.string.group_details_paid_by, payer.name)
+        PersonUi.You -> stringResource(Res.string.group_details_paid_by_you)
+        is PersonUi.Member -> stringResource(Res.string.group_details_paid_by, payer.name)
     }
     PlazaListRow(
         title = expense.title,
@@ -290,15 +353,19 @@ private val previewState = GroupDetailsUiState(
     name = "Weekend in Lviv",
     balance = BalanceUi.YouAreOwed("+₴ 230,00"),
     members = listOf(
-        MemberItem("me", "Dmytro", isMe = true),
-        MemberItem("andrii", "Andrii", isMe = false, canRemove = true),
-        MemberItem("olena", "Olena", isMe = false),
+        MemberItem("me", "Dmytro", isMe = true, balance = BalanceUi.YouAreOwed("+₴ 230,00")),
+        MemberItem("andrii", "Andrii", isMe = false, canRemove = true, balance = BalanceUi.YouOwe("−₴ 1 230,00")),
+        MemberItem("olena", "Olena", isMe = false, balance = BalanceUi.YouAreOwed("+₴ 1 000,00")),
         MemberItem("taras", "Taras", isMe = false),
     ),
+    transfers = listOf(
+        TransferItem("andrii", PersonUi.Member("Andrii"), "olena", PersonUi.Member("Olena"), "₴ 1 000,00"),
+        TransferItem("andrii", PersonUi.Member("Andrii"), "me", PersonUi.You, "₴ 230,00"),
+    ),
     expenses = listOf(
-        ExpenseItem("3", "Museum tickets", "₴ 1 200,00", PayerUi.Member("Taras")),
-        ExpenseItem("2", "Dinner at the market square", "₴ 2 680,00", PayerUi.Member("Olena")),
-        ExpenseItem("1", "Hotel, 2 nights", "₴ 1 600,00", PayerUi.You),
+        ExpenseItem("3", "Museum tickets", "₴ 1 200,00", PersonUi.Member("Taras")),
+        ExpenseItem("2", "Dinner at the market square", "₴ 2 680,00", PersonUi.Member("Olena")),
+        ExpenseItem("1", "Hotel, 2 nights", "₴ 1 600,00", PersonUi.You),
     ),
 )
 
@@ -324,7 +391,10 @@ private fun GroupDetailsLightPreview() {
 @Preview
 @Composable
 private fun GroupDetailsNoExpensesPreview() {
-    PreviewScreen(previewState.copy(balance = BalanceUi.Settled, expenses = emptyList()), dark = true)
+    PreviewScreen(
+        previewState.copy(balance = BalanceUi.Settled, transfers = emptyList(), expenses = emptyList()),
+        dark = true,
+    )
 }
 
 @Preview
