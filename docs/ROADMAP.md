@@ -44,14 +44,10 @@
   - Root screen (`onBack = null`) on Android: the blocking dialog consumes system Back, so the app can't be
     left with Back while the first load fails (Home works). Move to an inline error with Retry together with
     per-section `status`.
-  - A flow that fails after content was shown gets the same blocking dialog over live content. Once real
-    (network / database) flows exist: non-blocking `NoInternet` / `GeneralError` after the first value.
   - [x] `AppError` equality is by `code` only; `cause` stays for logs.
 - [x] Review L4: `ScreenViewModelStore` keyed by class + key (runtime parameters are the key).
 - [x] Review L5: grapheme-safe initial in `InitialAvatar` (pure Kotlin `firstGrapheme`; SwiftUI's `prefix(1)` already is).
-- [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`). Can wait until
-      a Swift 6 migration item.
-- [ ] Ops: rotate the build-number PAT, note the expiry date in `docs/ci.md`.
+- [x] Ops: rotate the build-number PAT, note the expiry date in `docs/ci.md`.
 
 ## M1. Split complete (still in-memory)
 
@@ -69,6 +65,8 @@
 - [ ] `core:database`, migrations with tests, Split repositories on the DB.
 - [ ] Preferences (DataStore KMP): default currency, theme, language.
 - [ ] Process death / app restart keeps state on all three clients.
+- [ ] Errors after the first value: a flow that fails once content is shown gets a non-blocking
+      `NoInternet` / `GeneralError` instead of the blocking load-failure dialog (PR #28 review).
 
 ## M3. Super-app shell and a second mini-app
 
@@ -102,6 +100,14 @@
 - [ ] `core:network` (Ktor client), Problem Details errors mapped per ADR-009.
 - [ ] Passwordless auth, JWT + refresh rotation (ADR-001).
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
+
+## SwiftUI catch-up (deferred)
+
+Since 2026-12-18 features ship Android-first (iOS-Compose shares the UI and keeps building). The native
+SwiftUI client catches up here, on the same shared core, when it is picked up again.
+
+- [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land).
+- [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 
 ## Later (from ADR-001, not ordered)
 

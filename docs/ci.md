@@ -104,7 +104,7 @@ workflow files.
 
 | Token | Kind | Expires | Used by |
 |---|---|---|---|
-| `BUILD_NUMBER_TOKEN` | fine-grained PAT | _set on rotation_ | Build manually, Distribute after merge |
+| `BUILD_NUMBER_TOKEN` | fine-grained PAT | ≈ 2027-03-04 (rotated 2026-12-18) | Build manually, Distribute after merge |
 | `RENOVATE_TOKEN` | classic PAT | _set on rotation_ | Update dependencies |
 
 To rotate (same for both tokens):
