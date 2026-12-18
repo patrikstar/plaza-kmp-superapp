@@ -47,8 +47,7 @@
     per-section `status`.
   - A flow that fails after content was shown gets the same blocking dialog over live content. Once real
     (network / database) flows exist: non-blocking `NoInternet` / `GeneralError` after the first value.
-  - `AppError` is a data class with `cause: Throwable`, compared by identity: two errors with the same code
-    aren't equal. Exclude `cause` from `equals` before an `AppError` goes into state.
+  - [x] `AppError` equality is by `code` only; `cause` stays for logs.
 - [x] Review L4: `ScreenViewModelStore` keyed by class + key (runtime parameters are the key).
 - [x] Review L5: grapheme-safe initial in `InitialAvatar` (pure Kotlin `firstGrapheme`; SwiftUI's `prefix(1)` already is).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`). Can wait until
