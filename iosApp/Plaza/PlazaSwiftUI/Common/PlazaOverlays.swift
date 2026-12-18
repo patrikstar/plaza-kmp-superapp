@@ -9,14 +9,15 @@ extension View {
     ///
     /// - `onDismiss`: the user closed a message dialog (OK) — pass `model.dismiss`.
     /// - `onAction`: the user pressed a button of a blocking load dialog (`LoadFailed`, `NotFound`) — pass
-    ///   `model.onDialogAction`. Those dialogs close only through their buttons.
+    ///   `model.onDialogAction`. Those dialogs close only through their buttons, so there is no default: a screen
+    ///   that forgot it would be stuck behind an alert whose buttons do nothing.
     ///
     /// A screen's own `ScreenDialogFeatureDialog`s are not handled here: add an `.alert`/`.sheet` for them that
     /// reads `overlays.dialog`.
     func plazaOverlays(
         _ overlays: ScreenOverlays,
         onDismiss: @escaping (any ScreenDialog) -> Void,
-        onAction: @escaping (any ScreenDialog, ScreenDialogAction) -> Void = { _, _ in }
+        onAction: @escaping (any ScreenDialog, ScreenDialogAction) -> Void
     ) -> some View {
         modifier(PlazaOverlaysModifier(overlays: overlays, onDismiss: onDismiss, onAction: onAction))
     }

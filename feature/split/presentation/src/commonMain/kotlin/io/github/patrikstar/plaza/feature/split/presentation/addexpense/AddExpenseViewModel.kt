@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.split.presentation.addexpense
 
+import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
@@ -98,7 +99,10 @@ public class AddExpenseViewModel internal constructor(
             try {
                 repository.addExpense(GroupId(groupId), expense)
                     .onSuccess { navigator.back() }
-                    .onError(::showError)
+                    .onError { error ->
+                        // The group was deleted while the form was open: the same blocking dialog as on load.
+                        if (error.code == CommonErrorCodes.NOT_FOUND) showNotFound() else showError(error)
+                    }
             } finally {
                 isSaving = false
                 updateForm { this }

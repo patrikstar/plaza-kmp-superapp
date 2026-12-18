@@ -245,6 +245,19 @@ class AddExpenseViewModelTest {
     }
 
     @Test
+    fun saveToDeletedGroupShowsNotFoundAndBackClosesSheet() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.fill()
+        repository.addExpenseError = AppError(CommonErrorCodes.NOT_FOUND)
+
+        viewModel.onIntent(AddExpenseIntent.SaveClicked)
+
+        assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialog)
+        viewModel.onDialogAction(ScreenDialog.NotFound, ScreenDialogAction.Back)
+        assertEquals(listOf(SplitRoute.Groups, SplitRoute.GroupDetails("lviv")), navigator.backStack.value)
+    }
+
+    @Test
     fun saveWithoutConnectionShowsNoInternet() = runTest {
         val viewModel = loadedViewModel()
         viewModel.fill()

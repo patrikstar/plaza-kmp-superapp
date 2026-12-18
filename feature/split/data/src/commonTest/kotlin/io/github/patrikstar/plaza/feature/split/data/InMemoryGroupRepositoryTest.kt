@@ -112,12 +112,20 @@ class InMemoryGroupRepositoryTest {
     }
 
     @Test
-    fun addingToUnknownGroupOrWithStrangersFails() = runTest {
+    fun addingToUnknownGroupFailsWithNotFound() = runTest {
+        val repository = InMemoryGroupRepository()
+        val taxi = NewExpense("Taxi", Money(300_00, Currency.UAH), MemberId("me"), listOf(MemberId("me")))
+
+        val failure = assertIs<Outcome.Failure>(repository.addExpense(GroupId("missing"), taxi))
+        assertEquals(CommonErrorCodes.NOT_FOUND, failure.error.code)
+    }
+
+    @Test
+    fun addingWithStrangersOrAnotherCurrencyFails() = runTest {
         val repository = InMemoryGroupRepository()
         val taxi = NewExpense("Taxi", Money(300_00, Currency.UAH), MemberId("me"), listOf(MemberId("me")))
 
         val failures = listOf(
-            repository.addExpense(GroupId("missing"), taxi),
             repository.addExpense(GroupId("lviv"), taxi.copy(participants = listOf(MemberId("stranger")))),
             repository.addExpense(GroupId("berlin"), taxi),
         )
