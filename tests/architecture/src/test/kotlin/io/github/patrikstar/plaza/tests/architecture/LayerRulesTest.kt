@@ -1,0 +1,82 @@
+package io.github.patrikstar.plaza.tests.architecture
+
+import com.lemonappdev.konsist.api.Konsist
+import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
+import com.lemonappdev.konsist.api.verify.assertFalse
+import com.lemonappdev.konsist.api.verify.assertTrue
+import kotlin.test.Test
+
+/**
+ * The layer rules of ADR-003 / ADR-004 as tests: UI → presentation → domain → kernel; data → domain, kernel.
+ * Presentation never sees data. Only production sources are checked (tests may use fakes from anywhere).
+ */
+class LayerRulesTest {
+
+    private val production = Konsist.scopeFromProduction()
+
+    @Test
+    fun kernelDependsOnNothingElseInTheProject() {
+        production.files.inLayer(".shared.kernel").assertFalse { file ->
+            file.importsProject { !it.startsWith("$ROOT.shared.kernel") }
+        }
+    }
+
+    @Test
+    fun domainDependsOnlyOnKernelAndCommon() {
+        production.files.inLayer(".domain").assertFalse { file ->
+            file.importsProject { import ->
+                listOf(".shared.kernel", ".core.common", ".domain").none { layer -> import.contains(layer) }
+            } || file.imports.any { it.name.startsWith("androidx.") }
+        }
+    }
+
+    @Test
+    fun presentationNeverSeesDataOrUi() {
+        production.files.inLayer(".presentation").assertFalse { file ->
+            file.importsProject { it.contains(".data") || it.contains(".ui.") || it.contains(".designsystem") }
+        }
+    }
+
+    @Test
+    fun presentationIsFreeOfCompose() {
+        production.files.inLayer(".presentation").assertFalse { file ->
+            file.imports.any { it.name.startsWith("androidx.compose.") || it.name.startsWith("org.jetbrains.compose.") }
+        }
+    }
+
+    @Test
+    fun dataNeverSeesPresentationOrUi() {
+        production.files.inLayer(".data").assertFalse { file ->
+            file.importsProject { it.contains(".presentation") || it.contains(".ui.") || it.contains(".designsystem") }
+        }
+    }
+
+    @Test
+    fun uiNeverSeesDataOrDomain() {
+        production.files.inLayer(".ui").assertFalse { file ->
+            file.importsProject { it.contains(".data") || it.contains(".domain") }
+        }
+    }
+
+    @Test
+    fun viewModelsLiveInPresentationAndExtendMviViewModel() {
+        production.classes()
+            .filter { it.name.endsWith("ViewModel") && it.name != "MviViewModel" }
+            .assertTrue { viewModel ->
+                viewModel.packagee?.name.orEmpty().contains(".presentation") &&
+                    viewModel.hasParent { parent -> parent.name.substringBefore("<") == "MviViewModel" }
+            }
+    }
+}
+
+internal const val ROOT = "io.github.patrikstar.plaza"
+
+/** Files whose package is in [layer], e.g. `.presentation` matches `…feature.split.presentation.groups`. */
+internal fun List<KoFileDeclaration>.inLayer(layer: String): List<KoFileDeclaration> = filter { file ->
+    val pkg = file.packagee?.name.orEmpty()
+    pkg.startsWith(ROOT) && (pkg.contains("$layer.") || pkg.endsWith(layer))
+}
+
+/** True if the file imports a project package matching [predicate] (third-party imports are ignored). */
+internal fun KoFileDeclaration.importsProject(predicate: (String) -> Boolean): Boolean =
+    imports.any { it.name.startsWith(ROOT) && predicate(it.name) }

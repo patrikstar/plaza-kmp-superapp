@@ -50,6 +50,8 @@
 - [x] Release secrets in `.gitignore` (keystore config, `*.p8`, service-account JSON).
 - [x] Static analysis in CI: ktlint (`plaza.ktlint`, rules in `.editorconfig`) + Android Lint with a baseline.
       detekt follows when 2.0 is stable (only alphas support Kotlin 2.4 now).
+- [x] Architecture tests (Konsist, pulled from M5): layer rules and "only assemblers start Koin / see data" in
+      `tests/architecture`.
 
 ## M1. Split complete (still in-memory)
 
@@ -91,7 +93,7 @@
 - [ ] Screenshot tests: Compose (Roborazzi or Paparazzi) and SwiftUI (swift-snapshot-testing).
       **ADR**
 - [ ] UI tests: Compose UI test on the main flow, XCUITest on SwiftUI.
-- [ ] Architecture tests (Konsist) for layer rules; coverage report (Kover).
+- [ ] Coverage report (Kover). (Konsist architecture tests: done in M0.)
 - [ ] Debug panel with component catalog (postponed earlier).
 - [ ] README: screenshots / short video of the three clients side by side.
 

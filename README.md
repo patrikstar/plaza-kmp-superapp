@@ -15,9 +15,9 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 ## Highlights
 
 - **One shared Kotlin core, three UIs** — Android (Compose), iOS (Compose Multiplatform) and iOS (native SwiftUI) on top of the same presentation layer (MVI ViewModels, shared navigation state).
-- **Layered modules with enforced boundaries** — `kernel` → domain → data / presentation → UI, assembled only in the apps; Koin graph validated at compile time.
+- **Layered modules with enforced boundaries** — `kernel` → domain → data / presentation → UI, assembled only in the apps; layer rules are architecture tests (Konsist), the Koin graph is validated at compile time.
 - **Design tokens as code** — W3C Design Tokens (DTCG) JSON → generated Compose theme + SwiftUI asset catalog, with automated contrast checks.
-- **Tooling** — Gradle convention plugins, a screen generator (`./gradlew newScreen`), CI with per-environment build numbers.
+- **Tooling** — Gradle convention plugins, a screen generator (`./gradlew newScreen`), ktlint + Android Lint in CI, per-environment build numbers.
 
 ## Status
 
