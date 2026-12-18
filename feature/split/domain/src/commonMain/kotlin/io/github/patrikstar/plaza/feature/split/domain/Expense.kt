@@ -26,6 +26,10 @@ public data class Expense(
 
     /** What each participant owes for this expense. Sums to [amount] exactly. */
     public fun shares(): Map<MemberId, Money> = EqualSplit.shares(amount, participants, paidBy)
+
+    /** [member]'s share goes to the other participants ([MemberRemoval.RedistributeShares]). */
+    public fun withoutParticipant(member: MemberId): Expense =
+        if (member !in participants || participants.size == 1) this else copy(participants = participants - member)
 }
 
 /**

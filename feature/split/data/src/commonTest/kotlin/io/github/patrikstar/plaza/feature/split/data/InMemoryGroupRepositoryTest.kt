@@ -5,13 +5,20 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
+import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
 import io.github.patrikstar.plaza.feature.split.domain.NewExpense
+import io.github.patrikstar.plaza.feature.split.domain.NewGroup
+import io.github.patrikstar.plaza.feature.split.domain.SplitErrorCodes
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
 class InMemoryGroupRepositoryTest {
@@ -72,7 +79,7 @@ class InMemoryGroupRepositoryTest {
             val details = awaitItem()!!
             assertEquals("Taxi", details.expenses.first().title)
             assertEquals(4, details.expenses.size)
-            assertEquals("lviv-4", details.expenses.first().id.value)
+            assertEquals("expense-1", details.expenses.first().id.value)
             // +230,00, then +300,00 paid − 75,00 my share.
             assertEquals(Money(455_00, Currency.UAH), details.group.myBalance)
         }
@@ -109,10 +116,7 @@ class InMemoryGroupRepositoryTest {
         repository.observeGroups().test {
             assertEquals(
                 SampleGroups.all.filter { it.id != GroupId("lviv") },
-                awaitItem().filter {
-                    it.id !=
-                        GroupId("lviv")
-                },
+                awaitItem().filter { it.id != GroupId("lviv") },
             )
         }
     }
@@ -141,5 +145,120 @@ class InMemoryGroupRepositoryTest {
             assertEquals(CommonErrorCodes.UNKNOWN, failure.error.code)
             assertIs<IllegalArgumentException>(failure.error.cause)
         }
+    }
+
+    @Test
+    fun createdGroupComesFirstWithMeAndTheOthers() = runTest {
+        val repository = InMemoryGroupRepository()
+
+        val id = assertIs<Outcome.Success<GroupId>>(
+            repository.createGroup(NewGroup(" Hiking ", Currency.EUR, listOf("Olena", "Taras"))),
+        ).value
+
+        repository.observeGroups().test {
+            val created = awaitItem().first()
+            assertEquals(id, created.id)
+            assertEquals("Hiking", created.name)
+            assertEquals(Money.zero(Currency.EUR), created.myBalance)
+            assertEquals(3, created.memberCount)
+        }
+        repository.observeGroupDetails(id).test {
+            val details = awaitItem()!!
+            assertEquals(listOf("Dmytro", "Olena", "Taras"), details.members.map { it.name })
+            assertEquals(listOf(true, false, false), details.members.map { it.isMe })
+        }
+    }
+
+    @Test
+    fun idsStayUniqueAcrossGroups() = runTest {
+        val repository = InMemoryGroupRepository()
+
+        val first = (repository.createGroup(NewGroup("A", Currency.UAH, listOf("Olena"))) as Outcome.Success).value
+        val second = (repository.createGroup(NewGroup("B", Currency.UAH, listOf("Olena"))) as Outcome.Success).value
+
+        assertNotEquals(first, second)
+        val olenaInFirst = repository.observeGroupDetails(first).first()!!.members.last().id
+        val olenaInSecond = repository.observeGroupDetails(second).first()!!.members.last().id
+        assertNotEquals(olenaInFirst, olenaInSecond)
+    }
+
+    @Test
+    fun addedMemberJoinsTheGroup() = runTest {
+        val repository = InMemoryGroupRepository()
+
+        repository.addMember(GroupId("berlin"), " Kyrylo ")
+
+        val details = repository.observeGroupDetails(GroupId("berlin")).first()!!
+        assertEquals(3, details.group.memberCount)
+        assertEquals("Kyrylo", details.members.last().name)
+        assertFalse(details.members.last().isMe)
+    }
+
+    @Test
+    fun removedMemberStaysInHistoryButLeavesTheGroup() = runTest {
+        val repository = InMemoryGroupRepository()
+        val berlin = GroupId("berlin")
+
+        assertIs<Outcome.Success<Unit>>(repository.removeMember(berlin, MemberId("anna"), MemberRemoval.KeepShares))
+
+        val details = repository.observeGroupDetails(berlin).first()!!
+        assertEquals(1, details.group.memberCount)
+        assertTrue(details.member(MemberId("anna")).isRemoved)
+        assertEquals(1, details.expenses.size)
+        assertEquals(Money(42_50, Currency.EUR), details.group.myBalance)
+    }
+
+    @Test
+    fun removedMemberCannotTakePartInNewExpenses() = runTest {
+        val repository = InMemoryGroupRepository()
+        val berlin = GroupId("berlin")
+        repository.removeMember(berlin, MemberId("anna"), MemberRemoval.KeepShares)
+
+        val outcome = repository.addExpense(
+            berlin,
+            NewExpense("Taxi", Money(10_00, Currency.EUR), MemberId("me"), listOf(MemberId("me"), MemberId("anna"))),
+        )
+
+        assertIs<Outcome.Failure>(outcome)
+    }
+
+    @Test
+    fun redistributedSharesGoToTheOtherParticipants() = runTest {
+        val repository = InMemoryGroupRepository()
+        val lviv = GroupId("lviv")
+
+        repository.removeMember(lviv, MemberId("andrii"), MemberRemoval.RedistributeShares)
+
+        val details = repository.observeGroupDetails(lviv).first()!!
+        assertTrue(details.expenses.none { MemberId("andrii") in it.participants })
+        // Was +230,00 with 4 sharing 5 480,00; now 3 share it: +1 600,00 − 1 826,67.
+        assertEquals(Money(-226_67, Currency.UAH), details.group.myBalance)
+    }
+
+    @Test
+    fun soleParticipantKeepsTheirExpense() = runTest {
+        val repository = InMemoryGroupRepository()
+        val berlin = GroupId("berlin")
+        repository.addExpense(
+            berlin,
+            NewExpense("Gift", Money(10_00, Currency.EUR), MemberId("me"), listOf(MemberId("anna"))),
+        )
+
+        repository.removeMember(berlin, MemberId("anna"), MemberRemoval.RedistributeShares)
+
+        val gift = repository.observeGroupDetails(berlin).first()!!.expenses.first()
+        assertEquals(listOf(MemberId("anna")), gift.participants)
+    }
+
+    @Test
+    fun meCannotBeRemoved() = runTest {
+        val repository = InMemoryGroupRepository()
+
+        val failure =
+            assertIs<Outcome.Failure>(
+                repository.removeMember(GroupId("berlin"), MemberId("me"), MemberRemoval.KeepShares),
+            )
+
+        assertEquals(SplitErrorCodes.MEMBER_IS_ME, failure.error.code)
     }
 }

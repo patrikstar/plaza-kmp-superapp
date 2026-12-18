@@ -2,6 +2,8 @@ package io.github.patrikstar.plaza.umbrella.shared
 
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.split.presentation.addexpense.AddExpenseViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.addmember.AddMemberViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
 import org.koin.core.component.KoinComponent
@@ -22,6 +24,12 @@ object ViewModels : KoinComponent {
     /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
     fun addExpense(store: ScreenViewModelStore, groupId: String): AddExpenseViewModel =
         store.getOrCreate(key = groupId) { get<AddExpenseViewModel> { parametersOf(groupId) } }
+
+    fun createGroup(store: ScreenViewModelStore): CreateGroupViewModel = store.getOrCreate { get<CreateGroupViewModel>() }
+
+    /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
+    fun addMember(store: ScreenViewModelStore, groupId: String): AddMemberViewModel =
+        store.getOrCreate(key = groupId) { get<AddMemberViewModel> { parametersOf(groupId) } }
 }
 
 /**

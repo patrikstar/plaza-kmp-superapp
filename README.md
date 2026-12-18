@@ -54,6 +54,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [016](docs/adr/ADR-016-navigation-first-step.md) | Navigation, first step (single back stack) |
 | [017](docs/adr/ADR-017-screen-template-and-ui-patterns.md) | Screen template & shared UI patterns |
 | [018](docs/adr/ADR-018-modal-routes-and-add-expense.md) | Modal routes (sheets) & Add expense |
+| [020](docs/adr/ADR-020-split-groups-members-balances.md) | Split groups, members, balances & settlements |
 
 ## Getting started
 

@@ -136,6 +136,13 @@ class GroupsViewModelTest {
         assertEquals(listOf(SplitRoute.Groups), navigator.backStack.value)
     }
 
+    @Test
+    fun createGroupClickOpensSheet() {
+        createViewModel().onIntent(GroupsIntent.CreateGroupClicked)
+
+        assertEquals(listOf(SplitRoute.Groups, SplitRoute.CreateGroup), navigator.backStack.value)
+    }
+
     private fun group(id: String, balanceMinor: Long, name: String = "Group $id") = Group(
         id = GroupId(id),
         name = name,

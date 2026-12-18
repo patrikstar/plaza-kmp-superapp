@@ -1,0 +1,45 @@
+# ADR-020: Split groups, members, balances and settlements
+
+- **Status:** Accepted
+- **Date:** 2026-12-19
+- **Refines:** [ADR-018](ADR-018-modal-routes-and-add-expense.md) (the first Split write flow),
+  [ADR-009](ADR-009-error-handling.md) (Split codes)
+
+## Context
+ROADMAP M1 finishes Split while it is still in memory: groups are created in the app, members come and go, expenses
+are edited and deleted, and the group shows who owes whom and records settlements. These rules must be identical on
+three clients and, later, on the server (ADR-002), so they live in `feature/split/domain` with unit tests.
+
+## Decision
+### 1. Creating a group
+- "New group" is a sheet (`SplitRoute.CreateGroup : ModalRoute`) opened from the Groups screen: name (required,
+  trimmed, ≤ 40 characters), currency (UAH, EUR, USD until the server sends the list), and friends' names.
+- The current user joins every group they create, so the form lists only the others; it may be empty.
+- `GroupRepository.createGroup(NewGroup): Outcome<GroupId>`. On success the sheet is replaced by the new group's
+  screen (`back()` then `navigate(GroupDetails)`).
+
+### 2. Members
+- "Add member" is a sheet (`SplitRoute.AddMember(groupId)`); a name already used by a member still in the group is
+  rejected (`validation.duplicate`), case-insensitively. My own name is not compared: I show up as "You".
+- **Anyone but me can be removed.** Removing myself would be leaving the group, a separate feature; the repository
+  refuses it with `split.member.is_me`.
+- **Removal is soft:** the member stays in `GroupDetails.members` with `isRemoved = true`, because expenses they paid
+  still need their name. They are not counted in `Group.memberCount`, not listed as members and not offered for
+  new expenses (`GroupDetails.activeMembers`).
+- **The user chooses what happens to the removed member's shares** (`MemberRemoval`):
+  - `RedistributeShares` — they leave every expense they share in, so their share is split among the other
+    participants of that expense. Expenses they paid stay paid by them, and an expense where they are the only
+    participant is unchanged, so their balance may stay non-zero and can still be settled.
+  - `KeepShares` — nothing changes in the expenses: their balance stays and can be settled.
+- The group screen asks with a `ChoiceDialog` (new design-system component next to `ConfirmDialog`): both options and
+  Cancel.
+
+Options considered for removal: removal only of members without activity (simple, but a friend who once paid can
+never be removed), hard delete (breaks history and balances), and the soft removal with a choice (chosen).
+
+## Consequences
+- The in-memory repository assigns ids from one counter (`group-1`, `member-2`, `expense-3`), unique also after
+  deletions; the server assigns real ids later. Writes are serialized with a `Mutex`.
+- A removed member keeps appearing in history and balances until they are settled.
+- SwiftUI screens for these flows come with the SwiftUI catch-up (ROADMAP); the ViewModels and the umbrella
+  factories are ready.

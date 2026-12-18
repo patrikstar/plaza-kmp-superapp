@@ -57,7 +57,8 @@
 
 ## M1. Split complete (still in-memory)
 
-- [ ] Create group, add/remove members.
+- [x] Create group, add/remove members (soft removal; the removed member's shares are kept or split among the
+      others, ADR-020).
 - [ ] Edit and delete expense.
 - [ ] Unequal splits: exact amounts, shares, percent, with deterministic remainder allocation in
       `kernel`. **ADR**
@@ -112,7 +113,8 @@
 Since 2026-12-18 features ship Android-first (iOS-Compose shares the UI and keeps building). The native
 SwiftUI client catches up here, on the same shared core, when it is picked up again.
 
-- [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land).
+- [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
+  - [ ] Create group, add member, remove member with the shares choice (M1).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

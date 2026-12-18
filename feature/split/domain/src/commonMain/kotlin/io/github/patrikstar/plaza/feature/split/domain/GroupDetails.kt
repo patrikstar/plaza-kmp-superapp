@@ -4,6 +4,7 @@ package io.github.patrikstar.plaza.feature.split.domain
  * Everything the group screen shows. A separate model (not more fields on [Group]): the list needs only the summary,
  * and later the details come from a separate, heavier API call.
  *
+ * @property members everyone who ever was in the group, removed ones included ([Member.isRemoved]).
  * @property expenses newest first.
  */
 public data class GroupDetails(
@@ -12,16 +13,27 @@ public data class GroupDetails(
     val expenses: List<Expense>,
 ) {
     init {
-        require(members.size == group.memberCount) {
-            "Group ${group.id} declares ${group.memberCount} members, got ${members.size}"
+        require(activeMembers.size == group.memberCount) {
+            "Group ${group.id} declares ${group.memberCount} members, got ${activeMembers.size}"
         }
         require(members.count { it.isMe } == 1) { "Exactly one member must be me" }
+        require(members.none { it.isMe && it.isRemoved }) { "I can't be removed from my own group" }
         val memberIds = members.mapTo(HashSet()) { it.id }
+        require(memberIds.size == members.size) { "Duplicate member ids" }
         require(expenses.all { it.paidBy in memberIds }) { "Every expense must be paid by a group member" }
         require(expenses.all { memberIds.containsAll(it.participants) }) { "Every participant must be a group member" }
         require(expenses.all { it.amount.currency == group.currency }) { "Expenses must be in the group currency" }
     }
 
-    /** The member with this id. Every expense's payer is guaranteed to be found (see `init`). */
+    /** Members who are still in the group: those offered for new expenses. */
+    public val activeMembers: List<Member> get() = members.filterNot { it.isRemoved }
+
+    /** The member with this id, removed or not. Every expense's payer is guaranteed to be found (see `init`). */
     public fun member(id: MemberId): Member = members.first { it.id == id }
+
+    /** Anyone still in the group but me (ADR-020). */
+    public fun canRemove(id: MemberId): Boolean = activeMembers.any { it.id == id && !it.isMe }
+
+    /** Payer and participants of a new or edited expense must still be in the group. */
+    public fun isActive(id: MemberId): Boolean = activeMembers.any { it.id == id }
 }

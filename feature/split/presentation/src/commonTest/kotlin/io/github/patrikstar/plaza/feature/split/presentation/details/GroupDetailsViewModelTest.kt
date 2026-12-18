@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.split.presentation.details
 
+import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
@@ -12,6 +13,7 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
+import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
@@ -173,6 +175,71 @@ class GroupDetailsViewModelTest {
             listOf(SplitRoute.Groups, SplitRoute.GroupDetails("lviv"), SplitRoute.AddExpense("lviv")),
             navigator.backStack.value,
         )
+    }
+
+    @Test
+    fun onlyMembersStillInTheGroupAreListedAndOthersCanBeRemoved() = runTest {
+        val viewModel = createViewModel()
+        val details = lviv()
+
+        repository.emitDetails(
+            details.copy(
+                group = details.group.copy(memberCount = 2),
+                members = details.members.map { if (it.id == MemberId("andrii")) it.copy(isRemoved = true) else it },
+            ),
+        )
+
+        val members = viewModel.state.value.members
+        assertEquals(listOf("me", "olena"), members.map { it.id })
+        assertEquals(listOf(false, true), members.map { it.canRemove })
+    }
+
+    @Test
+    fun removeAsksFirstThenRemoves() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.RemoveMemberClicked("olena"))
+        assertEquals(GroupDetailsDialog.ConfirmRemoveMember("olena", "Olena"), viewModel.overlays.value.dialog)
+        assertTrue(repository.removedMembers.isEmpty())
+
+        viewModel.onIntent(GroupDetailsIntent.RemoveMemberConfirmed("olena", RemovedMemberShares.Redistribute))
+        assertEquals(
+            listOf(Triple(GroupId("lviv"), MemberId("olena"), MemberRemoval.RedistributeShares)),
+            repository.removedMembers,
+        )
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun meCannotBeOfferedForRemoval() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.RemoveMemberClicked("me"))
+
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun failedRemovalShowsError() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+        repository.writeError = AppError(CommonErrorCodes.UNKNOWN)
+
+        viewModel.onIntent(GroupDetailsIntent.RemoveMemberConfirmed("olena", RemovedMemberShares.Keep))
+
+        assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
+    }
+
+    @Test
+    fun addMemberClickOpensSheet() {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+
+        viewModel.onIntent(GroupDetailsIntent.AddMemberClicked)
+
+        assertEquals(SplitRoute.AddMember("lviv"), navigator.current)
     }
 
     private val everyone = listOf(MemberId("me"), MemberId("olena"), MemberId("andrii"))

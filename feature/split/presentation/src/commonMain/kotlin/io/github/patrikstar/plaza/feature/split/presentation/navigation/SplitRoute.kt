@@ -13,4 +13,8 @@ public sealed interface SplitRoute : Route {
     public data class GroupDetails(val groupId: String) : SplitRoute
 
     public data class AddExpense(val groupId: String) : SplitRoute, ModalRoute
+
+    public data object CreateGroup : SplitRoute, ModalRoute
+
+    public data class AddMember(val groupId: String) : SplitRoute, ModalRoute
 }

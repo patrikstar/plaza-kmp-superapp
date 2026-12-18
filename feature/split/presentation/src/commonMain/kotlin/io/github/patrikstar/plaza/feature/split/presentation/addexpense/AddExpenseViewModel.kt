@@ -158,7 +158,7 @@ public class AddExpenseViewModel internal constructor(
     }
 
     private fun GroupDetails.toInitialState(): AddExpenseUiState {
-        val sorted = members.sortedWith(meFirstThenByName)
+        val sorted = activeMembers.sortedWith(meFirstThenByName)
         return AddExpenseUiState(
             isLoading = false,
             currencyCode = group.currency.code,

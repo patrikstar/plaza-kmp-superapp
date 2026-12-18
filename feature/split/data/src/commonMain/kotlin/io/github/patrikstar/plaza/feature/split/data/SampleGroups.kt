@@ -16,6 +16,11 @@ import io.github.patrikstar.plaza.shared.kernel.Money
  */
 internal object SampleGroups {
 
+    private const val ME = "me"
+
+    /** Until sign-in exists, the user of this device. */
+    val currentUser: Member = Member(MemberId(ME), "Dmytro", isMe = true)
+
     val details: List<GroupDetails> = listOf(
         details(
             id = "lviv",
@@ -74,8 +79,6 @@ internal object SampleGroups {
 
     val all: List<Group> = details.map { it.group }
 
-    private const val ME = "me"
-
     private fun details(
         id: String,
         name: String,
@@ -84,7 +87,7 @@ internal object SampleGroups {
         others: List<SampleMember>,
         expenses: List<SampleExpense>,
     ): GroupDetails {
-        val members = listOf(Member(MemberId(ME), "Dmytro", isMe = true)) +
+        val members = listOf(currentUser) +
             others.map { Member(MemberId(it.id), it.name, isMe = false) }
         return GroupDetails(
             group = Group(

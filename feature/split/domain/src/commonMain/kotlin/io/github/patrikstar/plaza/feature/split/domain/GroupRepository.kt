@@ -26,4 +26,16 @@ public interface GroupRepository {
      * members, another currency), with an ADR-009 code in the [Outcome.Failure].
      */
     public suspend fun addExpense(groupId: GroupId, expense: NewExpense): Outcome<Unit>
+
+    /** Creates a group with the current user as its first member and returns its id. */
+    public suspend fun createGroup(group: NewGroup): Outcome<GroupId>
+
+    /** Adds a member called [name] (not blank) to the group. */
+    public suspend fun addMember(groupId: GroupId, name: String): Outcome<Unit>
+
+    /**
+     * Removes a member from the group ([Member.isRemoved]); [removal] says what happens to their shares. Removing
+     * myself fails with [SplitErrorCodes.MEMBER_IS_ME]; removing a removed member again changes nothing.
+     */
+    public suspend fun removeMember(groupId: GroupId, memberId: MemberId, removal: MemberRemoval): Outcome<Unit>
 }

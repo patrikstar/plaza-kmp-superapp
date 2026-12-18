@@ -8,16 +8,20 @@ import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.LayoutDirection
@@ -36,24 +40,34 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
+import io.github.patrikstar.plaza.core.designsystem.overlay.ChoiceDialog
+import io.github.patrikstar.plaza.core.designsystem.overlay.DialogChoice
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.split.presentation.details.ExpenseItem
+import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsDialog
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsIntent
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsUiState
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.details.MemberItem
 import io.github.patrikstar.plaza.feature.split.presentation.details.PayerUi
+import io.github.patrikstar.plaza.feature.split.presentation.details.RemovedMemberShares
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_expense
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_member
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_expenses
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_loading
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_members
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_no_expenses
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by_you
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_remove_member
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_remove_member_body
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_remove_member_keep
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_remove_member_redistribute
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_remove_member_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_you
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_settled
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_are_owed
@@ -72,7 +86,44 @@ public fun GroupDetailsRoute(
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
     GroupDetailsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
+    ScreenOverlays(
+        overlays,
+        onDismiss = viewModel::onDialogDismissed,
+        onAction = viewModel::onDialogAction,
+        featureDialog = { dialog, onDismiss ->
+            if (dialog is GroupDetailsDialog) GroupDetailsDialog(dialog, viewModel::onIntent, onDismiss)
+        },
+    )
+}
+
+@Composable
+private fun GroupDetailsDialog(
+    dialog: GroupDetailsDialog,
+    onIntent: (GroupDetailsIntent) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    when (dialog) {
+        is GroupDetailsDialog.ConfirmRemoveMember -> {
+            val remove = { shares: RemovedMemberShares ->
+                onIntent(GroupDetailsIntent.RemoveMemberConfirmed(dialog.memberId, shares))
+            }
+            ChoiceDialog(
+                title = stringResource(Res.string.group_details_remove_member_title, dialog.name),
+                body = stringResource(Res.string.group_details_remove_member_body),
+                choices = listOf(
+                    DialogChoice(
+                        text = stringResource(Res.string.group_details_remove_member_redistribute),
+                        onClick = { remove(RemovedMemberShares.Redistribute) },
+                    ),
+                    DialogChoice(
+                        text = stringResource(Res.string.group_details_remove_member_keep),
+                        onClick = { remove(RemovedMemberShares.Keep) },
+                    ),
+                ),
+                onDismiss = onDismiss,
+            )
+        }
+    }
 }
 
 @Composable
@@ -99,13 +150,17 @@ internal fun GroupDetailsScreen(
                 SkeletonCard(listOf(DpSize(80.dp, 12.dp), DpSize(180.dp, 36.dp)))
                 repeat(3) { SkeletonCard(SkeletonRowLines) }
             }
-            else -> DetailsContent(state, contentPadding)
+            else -> DetailsContent(state, onIntent, contentPadding)
         }
     }
 }
 
 @Composable
-private fun DetailsContent(state: GroupDetailsUiState, contentPadding: PaddingValues) {
+private fun DetailsContent(
+    state: GroupDetailsUiState,
+    onIntent: (GroupDetailsIntent) -> Unit,
+    contentPadding: PaddingValues,
+) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(
@@ -119,7 +174,7 @@ private fun DetailsContent(state: GroupDetailsUiState, contentPadding: PaddingVa
         item(key = "balance") { BalanceCard(state.balance) }
 
         sectionHeader(key = "members-header") { stringResource(Res.string.group_details_members) }
-        item(key = "members") { MembersCard(state.members) }
+        item(key = "members") { MembersCard(state.members, onIntent) }
 
         sectionHeader(key = "expenses-header") { stringResource(Res.string.group_details_expenses) }
         if (state.hasNoExpenses) {
@@ -174,7 +229,7 @@ private fun HeroAmount(label: String, amount: String, direction: AmountDirection
 }
 
 @Composable
-private fun MembersCard(members: List<MemberItem>) {
+private fun MembersCard(members: List<MemberItem>, onIntent: (GroupDetailsIntent) -> Unit) {
     val you = stringResource(Res.string.group_details_you)
     PlazaCard(modifier = Modifier.fillMaxWidth()) {
         members.forEachIndexed { index, member ->
@@ -182,12 +237,25 @@ private fun MembersCard(members: List<MemberItem>) {
             val name = if (member.isMe) you else member.name
             Row(
                 verticalAlignment = Alignment.CenterVertically,
-                modifier = Modifier.padding(vertical = PlazaSpacing.xs),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
             ) {
                 InitialAvatar(name)
                 Spacer(Modifier.width(PlazaSpacing.sm))
-                Text(name, style = PlazaTheme.typography.body)
+                Text(name, style = PlazaTheme.typography.body, modifier = Modifier.weight(1f))
+                if (member.canRemove) {
+                    val removeLabel = stringResource(Res.string.group_details_remove_member, name)
+                    TextButton(
+                        onClick = { onIntent(GroupDetailsIntent.RemoveMemberClicked(member.id)) },
+                        modifier = Modifier.semantics { contentDescription = removeLabel },
+                    ) {
+                        Text("✕", color = PlazaTheme.colors.textSecondary)
+                    }
+                }
             }
+        }
+        HorizontalDivider(color = PlazaTheme.colors.borderSubtle)
+        TextButton(onClick = { onIntent(GroupDetailsIntent.AddMemberClicked) }) {
+            Text(stringResource(Res.string.group_details_add_member), style = PlazaTheme.typography.label)
         }
     }
 }
@@ -218,7 +286,7 @@ private val previewState = GroupDetailsUiState(
     balance = BalanceUi.YouAreOwed("+₴ 230,00"),
     members = listOf(
         MemberItem("me", "Dmytro", isMe = true),
-        MemberItem("andrii", "Andrii", isMe = false),
+        MemberItem("andrii", "Andrii", isMe = false, canRemove = true),
         MemberItem("olena", "Olena", isMe = false),
         MemberItem("taras", "Taras", isMe = false),
     ),

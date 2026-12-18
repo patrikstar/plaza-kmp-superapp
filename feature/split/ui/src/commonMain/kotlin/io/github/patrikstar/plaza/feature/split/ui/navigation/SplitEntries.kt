@@ -4,6 +4,8 @@ import androidx.navigation3.runtime.EntryProviderScope
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.ui.addexpense.AddExpenseRoute
+import io.github.patrikstar.plaza.feature.split.ui.addmember.AddMemberRoute
+import io.github.patrikstar.plaza.feature.split.ui.creategroup.CreateGroupRoute
 import io.github.patrikstar.plaza.feature.split.ui.details.GroupDetailsRoute
 import io.github.patrikstar.plaza.feature.split.ui.groups.GroupsRoute
 
@@ -12,4 +14,6 @@ public fun EntryProviderScope<Route>.splitEntries() {
     entry<SplitRoute.Groups> { GroupsRoute() }
     entry<SplitRoute.GroupDetails> { route -> GroupDetailsRoute(groupId = route.groupId) }
     entry<SplitRoute.AddExpense> { route -> AddExpenseRoute(groupId = route.groupId) }
+    entry<SplitRoute.CreateGroup> { CreateGroupRoute() }
+    entry<SplitRoute.AddMember> { route -> AddMemberRoute(groupId = route.groupId) }
 }
