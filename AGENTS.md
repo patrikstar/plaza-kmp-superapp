@@ -10,7 +10,8 @@ you touch; if a change contradicts one, propose an ADR amendment first. Director
 - No tool or assistant attribution anywhere (trailers, PR bodies, code, docs).
 - Conventional Commits; short-lived branch per step. `gh pr create --draft --fill`, then `gh pr ready`.
   iOS checks run on PRs only with label `ios-checks`.
-- Feature parity (ADR-011): every feature ships on all three clients in one PR.
+- Feature parity (ADR-011) is relaxed since 2026-12-18: features ship on Android first; iOS-Compose must
+  keep building (shared Compose UI); iOS-SwiftUI is deferred and caught up later.
 - No secrets in git.
 
 ## Build

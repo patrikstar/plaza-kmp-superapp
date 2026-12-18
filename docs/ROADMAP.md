@@ -1,14 +1,15 @@
 # Plaza roadmap
 
-> Updated 2026-12-14. Ordering: "portfolio slice first" (a complete, demoable app before the backend).
+> Updated 2026-12-18. Ordering: "portfolio slice first" (a complete, demoable app before the backend).
 > Long-term vision and product scope: [ADR-001](adr/ADR-001-product-scope.md). This file is the
 > working plan: what is done, what is next, in which order.
 
 ## How to use this file
 
 - Milestones run top to bottom; inside a milestone the order is a suggestion.
-- One item ≈ one PR (or a small series). Every feature item ships on Android, iOS-Compose and
-  iOS-SwiftUI in one PR (ADR-011).
+- One item ≈ one PR (or a small series). Since 2026-12-18 features ship Android-first: iOS-Compose
+  shares the Compose UI and must keep building; iOS-SwiftUI is deferred and caught up later on the same
+  shared core (temporary relaxation of ADR-011 feature parity).
 - Status: `[ ]` todo, `[~]` in progress, `[x]` done (link the PR). Decisions that need an ADR are
   marked **ADR**.
 - When an item is done, tick it here in the same PR. When the plan changes, edit this file in a
