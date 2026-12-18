@@ -15,6 +15,7 @@ you touch; if a change contradicts one, propose an ADR amendment first. Director
 - No secrets in git.
 
 ## Build
+- Kotlin warnings fail JVM/Android compilations: fix them, don't suppress without a reason in a comment.
 - Versions only in `gradle/libs.versions.toml`; no alias may be a prefix of another (use camelCase).
   Kotlin, SKIE and the Koin Compiler Plugin are pinned together and upgraded by hand.
 - New modules use `plaza.*` convention plugins (`build-logic/`) and go into `settings.gradle.kts`.

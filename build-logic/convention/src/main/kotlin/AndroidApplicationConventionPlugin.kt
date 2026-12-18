@@ -3,9 +3,12 @@ import io.github.patrikstar.plaza.buildlogic.PlazaJavaVersion
 import io.github.patrikstar.plaza.buildlogic.intVersion
 import io.github.patrikstar.plaza.buildlogic.libs
 import io.github.patrikstar.plaza.buildlogic.pluginId
+import io.github.patrikstar.plaza.buildlogic.quietKoinNotices
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
+import org.gradle.kotlin.dsl.withType
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 /**
  * `plaza.android.application` — an Android application module.
@@ -21,6 +24,12 @@ class AndroidApplicationConventionPlugin : Plugin<Project> {
         with(target) {
             pluginManager.apply(libs.pluginId("android-application"))
             pluginManager.apply(libs.pluginId("plaza-ktlint"))
+            quietKoinNotices()
+
+            // A warning is a bug or a deprecation to act on now, not later (AGP 9 built-in Kotlin).
+            tasks.withType<KotlinCompilationTask<*>>().configureEach {
+                compilerOptions.allWarningsAsErrors.set(true)
+            }
 
             extensions.configure<ApplicationExtension> {
                 compileSdk = libs.intVersion("android-compileSdk")

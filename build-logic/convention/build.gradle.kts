@@ -23,6 +23,7 @@ dependencies {
     compileOnly(libs.android.gradlePlugin)
     compileOnly(libs.kotlin.gradlePlugin)
     compileOnly(libs.ktlint.gradlePlugin)
+    compileOnly(libs.koin.compilerGradlePlugin)
 
     // Token parsing/generation logic (pure Kotlin, unit-tested separately).
     implementation(project(":design-tokens"))
