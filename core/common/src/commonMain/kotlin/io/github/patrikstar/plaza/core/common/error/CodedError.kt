@@ -15,3 +15,15 @@ public object ClientErrorCodes {
     public const val TLS_FAILURE: String = "client.network.tls_failure"
     public const val RESPONSE_MALFORMED: String = "client.response.malformed"
 }
+
+/**
+ * Common codes from the ADR-009 catalog that the client needs before `shared/contract` exists.
+ * They move there (same values) when the first server contract is added.
+ */
+public object CommonErrorCodes {
+    /** Anything without a known code: the UI shows the general error. */
+    public const val UNKNOWN: String = "common.unknown"
+
+    /** The requested resource doesn't exist (deleted elsewhere, stale link). */
+    public const val NOT_FOUND: String = "common.resource.not_found"
+}

@@ -1,6 +1,6 @@
 # ADR-017: Screen template and shared UI patterns
 
-- **Status:** Accepted
+- **Status:** Accepted (amended: load failure and not found as blocking dialogs, see "Amendment 1")
 - **Date:** 2026-12-13
 - **Refines:** [ADR-005](ADR-005-presentation-contract.md), [ADR-010](ADR-010-design-system.md)
 
@@ -90,6 +90,32 @@ It fails if any target file exists and never edits existing files. Guide: `docs/
 Alternatives: (A) copy an existing screen by hand — drift; (C) generator that also patches registrations —
 rejected for now: patching Kotlin/Swift sources reliably needs parsing, and a wrong patch in a shared file is worse
 than six printed lines. The SwiftUI `switch` and Koin compile-time checks catch a forgotten paste anyway.
+
+## Amendment 1 (2026-12-14): a failed load and a missing subject are blocking dialogs
+Screens had `isLoading` / `isNotFound` flags and a "not found" message instead of content; a failed load left the
+screen empty behind a general error. A sealed `Loading / Content / NotFound / Failed` UiState was considered and
+rejected for whole-screen loads: without content the screen has nothing to show, so the user has to decide —
+retry or leave.
+- **`observeScreenContent(onBack, onValue)`** in `MviViewModel` loads a screen's content from a `Flow` (one per
+  screen). If the flow fails, `ScreenDialog.LoadFailed(code, canGoBack)` opens over the skeleton; the state is not
+  touched. A missing subject (the flow emits `null`) is `showNotFound()` → `ScreenDialog.NotFound`.
+- **Both are blocking:** no tap outside, no system back; only their buttons. `LoadFailed`: Retry and Back
+  (no-connection or general copy by `code`); `NotFound`: Back. The UI reports a button with the public
+  `onDialogAction(dialog, ScreenDialogAction.Retry | Back)` (Compose `ScreenOverlays(onAction = …)`, SwiftUI
+  `.plazaOverlays(onAction:)` via `KotlinScreenModel.onDialogAction`). Retry closes the dialog and collects the flow
+  again (the previous collection is cancelled); Back closes it and runs `onBack`. `LoadFailed.attempt` counts
+  failures in a row, so a retry that fails at once still changes the overlays: SwiftUI hides an alert on tap and
+  would otherwise not show the same dialog again.
+- **Back stays out of the base class.** `onBack` is a parameter of `observeScreenContent`, usually
+  `{ navigator.back() }`: `MviViewModel` doesn't depend on navigation, and a screen can't forget to wire Back (an
+  overridable hook could silently do nothing). A root screen passes `null` (`canGoBack = false`): Retry only.
+- **UiState keeps `isLoading` (default `true`) + content.** `isNotFound` is removed from Group details and Add
+  expense; the "not found" `StateMessage` / `ContentUnavailableView` branches are gone. `StateMessage` stays for
+  empty states.
+- **Partial failures later:** when a screen loads independent sections and one of them fails, that section gets its
+  own `status: Loading | Ready | NotFound | Failed` in `UiState`, with an inline retry. Not needed by any screen yet.
+- **Generator:** new screens start with `isLoading = true` and load through `observeScreenContent` (a `flowOf(Unit)`
+  placeholder with a TODO).
 
 ## Consequences
 - A new screen is ~5 generated files plus six pasted lines, identical in structure on all three clients.

@@ -32,10 +32,10 @@ class {{name}}ViewModelTest {
     private fun createViewModel() = {{name}}ViewModel({{testArgs}}navigator)
 
     @Test
-    fun startsWithInitialStateAndNoOverlays() {
+    fun loadsContentWithNoOverlays() {
         val viewModel = createViewModel()
 
-        assertEquals({{name}}UiState(), viewModel.state.value)
+        assertEquals({{name}}UiState(isLoading = false), viewModel.state.value)
         assertEquals(ScreenOverlays.None, viewModel.overlays.value)
     }
 

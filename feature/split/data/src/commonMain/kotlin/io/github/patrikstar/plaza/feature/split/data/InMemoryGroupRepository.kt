@@ -1,5 +1,7 @@
 package io.github.patrikstar.plaza.feature.split.data
 
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.feature.split.domain.Expense
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
 import io.github.patrikstar.plaza.feature.split.domain.Group
@@ -36,9 +38,10 @@ internal class InMemoryGroupRepository(
     /**
      * Atomic (`update` retries on a concurrent change). The balance is recomputed from ALL expenses — what the server
      * will do — instead of adjusted by a delta, so it can't drift. Validation is `GroupDetails`' own `init`:
-     * a payer or participant from another group, or another currency, throws.
+     * a payer or participant from another group, or another currency, throws — `outcomeOf` turns that into a
+     * failure (`common.unknown` until the server defines codes for these cases).
      */
-    override suspend fun addExpense(groupId: GroupId, expense: NewExpense) {
+    override suspend fun addExpense(groupId: GroupId, expense: NewExpense): Outcome<Unit> = outcomeOf {
         details.update { all ->
             val index = all.indexOfFirst { it.group.id == groupId }
             require(index >= 0) { "No group $groupId" }

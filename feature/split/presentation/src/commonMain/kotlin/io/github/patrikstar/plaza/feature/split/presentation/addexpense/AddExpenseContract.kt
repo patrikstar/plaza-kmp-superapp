@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
  * Add expense form contract (ADR-005, ADR-018). Plain types only, so it maps cleanly to Swift (ADR-006).
  * No UI copy: errors are enums with ADR-009 codes, the UI localizes them.
  * Saving shows the blocking loading overlay and, on failure, an error dialog — the ViewModel's `overlays` (ADR-017).
+ * A failed load and a missing group are blocking dialogs over the skeleton, not fields here.
  *
  * Errors are shown only after the user touched the field (or tried to save), so an empty form doesn't open in red;
  * [canSave] reflects the real validity from the start.
@@ -13,8 +14,6 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 public data class AddExpenseUiState(
     /** Members are loading: the form shows a skeleton. */
     val isLoading: Boolean = true,
-    /** The group doesn't exist (deleted elsewhere). Nothing to add an expense to. */
-    val isNotFound: Boolean = false,
     /** What the user typed, untrimmed. */
     val title: String = "",
     val titleError: TitleError? = null,

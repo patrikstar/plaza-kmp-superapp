@@ -17,7 +17,11 @@ struct GroupDetailsView: View {
         GroupDetailsScreen(state: model?.state ?? .loading, onAddExpense: {
             model?.send(GroupDetailsIntentAddExpenseClicked.shared)
         })
-            .plazaOverlays(model?.overlays ?? .empty, onDismiss: { model?.dismiss($0) })
+            .plazaOverlays(
+                model?.overlays ?? .empty,
+                onDismiss: { model?.dismiss($0) },
+                onAction: { model?.onDialogAction($0, $1) }
+            )
             .task {
                 let model = model ?? GroupDetailsModel { ViewModels.shared.groupDetails(store: $0, groupId: groupId) }
                 self.model = model
@@ -28,7 +32,7 @@ struct GroupDetailsView: View {
 
 private extension GroupDetailsUiState {
     static let loading = GroupDetailsUiState(
-        isLoading: true, isNotFound: false, name: "", balance: BalanceUiSettled.shared, members: [], expenses: []
+        isLoading: true, name: "", balance: BalanceUiSettled.shared, members: [], expenses: []
     )
 }
 
@@ -42,7 +46,7 @@ struct GroupDetailsScreen: View {
             .plazaScreen(title: Text(verbatim: state.name))
             .toolbar {
                 // Only for a group that exists and is shown.
-                if !state.isLoading && !state.isNotFound {
+                if !state.isLoading {
                     ToolbarItem(placement: .primaryAction) {
                         Button("Add expense", systemImage: "plus", action: onAddExpense)
                     }
@@ -55,12 +59,6 @@ struct GroupDetailsScreen: View {
         if state.isLoading {
             details(GroupDetailsPlaceholder.state)
                 .plazaLoading(accessibilityLabel: Text("Loading group"))
-        } else if state.isNotFound {
-            ContentUnavailableView(
-                "Group not found",
-                systemImage: "person.3.sequence",
-                description: Text("It may have been deleted on another device.")
-            )
         } else {
             details(state)
         }
@@ -156,7 +154,6 @@ private struct ExpenseRow: View {
 private enum GroupDetailsPlaceholder {
     static let state = GroupDetailsUiState(
         isLoading: false,
-        isNotFound: false,
         name: "",
         balance: BalanceUiYouAreOwed(amount: "+₴ 000,00"),
         members: (1...3).map { MemberItem(id: "m\($0)", name: "Member", isMe: false) },
@@ -170,7 +167,6 @@ private enum GroupDetailsPlaceholder {
 
 private let previewState = GroupDetailsUiState(
     isLoading: false,
-    isNotFound: false,
     name: "Weekend in Lviv",
     balance: BalanceUiYouAreOwed(amount: "+₴ 230,00"),
     members: [
@@ -194,13 +190,4 @@ private let previewState = GroupDetailsUiState(
 #Preview("Loading") {
     let _ = PlazaFonts.register()
     NavigationStack { GroupDetailsScreen(state: .loading) }
-}
-
-#Preview("Not found") {
-    let _ = PlazaFonts.register()
-    NavigationStack {
-        GroupDetailsScreen(state: GroupDetailsUiState(
-            isLoading: false, isNotFound: true, name: "", balance: BalanceUiSettled.shared, members: [], expenses: []
-        ))
-    }
 }

@@ -36,14 +36,18 @@ The task prints them with the exact file paths:
 
 ## 3. Build the screen
 
-- **Shared:** state and intents in the contract; logic in the ViewModel. Blocking work: `launchWithLoading { }`
-  (errors become dialogs). Navigate with the `Navigator`, never with an effect.
+- **Shared:** state and intents in the contract; logic in the ViewModel. Load the screen's content with
+  `observeScreenContent(onBack = { navigator.back() }) { … }` (replace the generated `flowOf(Unit)`): a failed load
+  is a blocking dialog with Retry / Back, a missing subject is `showNotFound()` (ADR-017). Blocking work:
+  `launchWithLoading { }`; operations that can fail return `Outcome` → `.onError(::showError)` (ADR-009).
+  Navigate with the `Navigator`, never with an effect.
 - **Android / iOS-Compose:** `PlazaScreenScaffold`, `LoadingPlaceholder` + `SkeletonCard`, `StateMessage`,
   `PlazaListRow`, `LabeledAmount`. Effects only through `ObserveEffects`. Strings in `composeResources`.
 - **iOS-SwiftUI:** `.plazaScreen(title:)`, `List` + `.plazaListStyle()` / `.plazaRowBackground()`, `PlazaListRow`,
   `.plazaLoading(accessibilityLabel:)`, `ContentUnavailableView`. Effects: `for await effect in model.effects` in a
   `.task {}`. Strings: `Localizable.xcstrings` (Xcode adds new keys on build).
-- Previews for content, loading and empty / error states on both UI toolkits.
+- Previews for content, loading and empty states on both UI toolkits (load errors are dialogs, previewed in the
+  catalogs).
 - New reusable UI goes to `core:designsystem` / `PlazaDesignSystem` and the catalogs (`app:catalog`, `CatalogView`).
 
 ## 4. Check

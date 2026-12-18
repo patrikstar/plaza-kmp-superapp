@@ -20,11 +20,9 @@ public class GroupsViewModel internal constructor(
 ) : MviViewModel<GroupsUiState, GroupsIntent, GroupsEffect>(GroupsUiState()) {
 
     init {
-        repository.observeGroups().collectInViewModelScope(
-            onError = { error ->
-                reduce { copy(isLoading = false) }
-                showError(error)
-            },
+        // The root screen: a failed load offers Retry only (onBack = null), there is nothing to go back to.
+        repository.observeGroups().observeScreenContent(
+            onBack = null,
             onValue = { groups -> reduce { copy(isLoading = false, groups = groups.map(::toItem)) } },
         )
     }

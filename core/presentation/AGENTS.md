@@ -3,6 +3,9 @@
 `MviViewModel<State, Intent, Effect>` (ADR-005, ADR-017), `MoneyFormatter` (expect/actual), `AmountParser`.
 - Pure Kotlin, exported to Swift: no Compose types, no UI copy; plain types and sealed interfaces.
 - State: `reduce { copy(...) }`. Effects: transient UI only, `emit` never drops; navigation is never an effect.
-- Blocking work: `launchWithLoading { }` (errors → `ScreenDialog` by code). Flows: `collectInViewModelScope`.
+- Screen content: `observeScreenContent(onBack) { }` — failed load → blocking `LoadFailed` (Retry / Back),
+  `showNotFound()` → blocking `NotFound`; the UI calls `onDialogAction` (ADR-017 Amendment 1).
+- Blocking work: `launchWithLoading { }`; a failed `Outcome` → `.onError(::showError)` (dialog by code).
+  Other flows: `collectInViewModelScope`.
 - Always rethrow `CancellationException`.
 - Changes to the base class affect every screen on three clients: keep tests in `MviViewModelTest` green.

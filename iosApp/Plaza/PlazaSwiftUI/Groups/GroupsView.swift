@@ -19,7 +19,11 @@ struct GroupsView: View {
             state: model?.state ?? .loading,
             onGroupTap: { model?.send(GroupsIntentGroupClicked(groupId: $0)) }
         )
-        .plazaOverlays(model?.overlays ?? .empty, onDismiss: { model?.dismiss($0) })
+        .plazaOverlays(
+            model?.overlays ?? .empty,
+            onDismiss: { model?.dismiss($0) },
+            onAction: { model?.onDialogAction($0, $1) }
+        )
         // Starts when the view appears, cancelled when it disappears (also while a pushed screen covers it);
         // the model survives and observation resumes when the view is back on top.
         .task {

@@ -27,14 +27,10 @@ public class GroupDetailsViewModel internal constructor(
 ) : MviViewModel<GroupDetailsUiState, GroupDetailsIntent, GroupDetailsEffect>(GroupDetailsUiState()) {
 
     init {
-        repository.observeGroupDetails(GroupId(groupId)).collectInViewModelScope(
-            onError = { error ->
-                reduce { copy(isLoading = false) }
-                showError(error)
-            },
-            onValue = { details ->
-                reduce { details?.let(::toState) ?: GroupDetailsUiState(isLoading = false, isNotFound = true) }
-            },
+        // A failed load or a missing group (deleted elsewhere, stale link): blocking dialog over the skeleton.
+        repository.observeGroupDetails(GroupId(groupId)).observeScreenContent(
+            onBack = { navigator.back() },
+            onValue = { details -> if (details == null) showNotFound() else reduce { toState(details) } },
         )
     }
 

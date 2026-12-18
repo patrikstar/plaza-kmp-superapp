@@ -45,7 +45,6 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
-import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -74,8 +73,6 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_split_b
 import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_title_label
 import io.github.patrikstar.plaza.feature.split.ui.resources.add_expense_you
-import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_not_found_body
-import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_not_found_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -96,7 +93,7 @@ public fun AddExpenseRoute(
 
     // No AddExpenseEffect cases: success closes the sheet through the Navigator, failures are overlay dialogs.
     AddExpenseScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed)
+    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
 /** Stateless rendering: state in, intents out. Previews and UI tests use this directly. */
@@ -122,13 +119,6 @@ internal fun AddExpenseScreen(
                 LoadingPlaceholder(stringResource(Res.string.add_expense_loading), contentPadding) {
                     repeat(3) { SkeletonCard(SkeletonRowLines) }
                 }
-            }
-            state.isNotFound -> Box(Modifier.heightIn(min = 240.dp)) {
-                StateMessage(
-                    title = stringResource(Res.string.group_details_not_found_title),
-                    body = stringResource(Res.string.group_details_not_found_body),
-                    contentPadding = contentPadding,
-                )
             }
             else -> Form(state, onIntent)
         }

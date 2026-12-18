@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.split.domain
 
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -13,7 +14,7 @@ public interface GroupRepository {
 
     /**
      * One group with members and expenses. Emits `null` when there is no such group (deleted on another device,
-     * or a stale deep link) — the screen shows "not found" instead of failing.
+     * or a stale deep link) — the screen shows the blocking "not found" dialog (ADR-017).
      */
     public fun observeGroupDetails(id: GroupId): Flow<GroupDetails?>
 
@@ -21,8 +22,8 @@ public interface GroupRepository {
      * Adds [expense] as the group's newest expense. Observers of the group (its details and the groups list) get
      * the new expense and the recomputed balance.
      *
-     * Throws when the group doesn't exist or the expense doesn't fit it (payer / participants not members,
-     * another currency). Becomes `Outcome` with error codes when the data layer talks to the server (ADR-009).
+     * Fails (never throws) when the group doesn't exist or the expense doesn't fit it (payer / participants not
+     * members, another currency), with an ADR-009 code in the [Outcome.Failure].
      */
-    public suspend fun addExpense(groupId: GroupId, expense: NewExpense)
+    public suspend fun addExpense(groupId: GroupId, expense: NewExpense): Outcome<Unit>
 }

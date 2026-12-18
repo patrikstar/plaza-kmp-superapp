@@ -35,8 +35,11 @@
       which do not exist yet.
 - [ ] Review M4: one `navigationModule(startRoute)` and shared iOS `AppInfo`, so the three
       assemblers stop copying each other (do before a second feature).
-- [ ] Review L6: sealed `Loading / Content / NotFound` UiState as part of the screen template.
-      **ADR** (amend ADR-017).
+- [x] Review L6: instead of a sealed UiState, a failed load and a missing subject are blocking dialogs
+      (Retry / Back) from `observeScreenContent`; `isLoading` defaults to `true` in the template.
+      Per-section `status` later. ADR-017 Amendment 1.
+- [x] `Outcome<T>` + `AppError` (ADR-009 Amendment 1): `outcomeOf { }`, `addExpense` returns `Outcome`,
+      errors shown through overlays.
 - [ ] Review L4: `ScreenViewModelStore` keyed by class + key.
 - [ ] Review L5: grapheme-safe initial in `InitialAvatar`.
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`). Can wait until

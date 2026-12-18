@@ -9,6 +9,8 @@ kotlin {
             // `api`: domain models expose Money/Currency, repositories expose Flow.
             api(projects.shared.kernel)
             api(libs.kotlinx.coroutines.core)
+            // `api`: repositories return Outcome (ADR-009).
+            api(projects.core.common)
         }
     }
 }

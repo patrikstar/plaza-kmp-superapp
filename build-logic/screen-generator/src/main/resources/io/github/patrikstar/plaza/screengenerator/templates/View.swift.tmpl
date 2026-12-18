@@ -13,7 +13,11 @@ struct {{name}}View: View {
 
     var body: some View {
         {{name}}Screen(state: model?.state ?? .initial)
-            .plazaOverlays(model?.overlays ?? .empty, onDismiss: { model?.dismiss($0) })
+            .plazaOverlays(
+                model?.overlays ?? .empty,
+                onDismiss: { model?.dismiss($0) },
+                onAction: { model?.onDialogAction($0, $1) }
+            )
             .task {
                 let model = model ?? {{name}}Model { ViewModels.shared.{{camelName}}(store: $0{{swiftFactoryArgs}}) }
                 self.model = model
@@ -24,7 +28,7 @@ struct {{name}}View: View {
 
 private extension {{name}}UiState {
     /// Kotlin default arguments aren't visible from Swift, so the initial state is spelled out once here.
-    static let initial = {{name}}UiState(isLoading: false)
+    static let initial = {{name}}UiState(isLoading: true)
 }
 
 /// Stateless rendering — the twin of Compose `{{name}}Screen`. Previews use it directly.

@@ -1,7 +1,12 @@
 package io.github.patrikstar.plaza.feature.split.presentation.addexpense
 
+import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
+import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
+import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
@@ -76,23 +81,41 @@ class AddExpenseViewModelTest {
     }
 
     @Test
-    fun unknownGroupIsNotFound() = runTest {
-        val state = loadedViewModel(groupId = "missing").state.value
+    fun unknownGroupShowsNotFoundAndBackClosesSheet() = runTest {
+        val viewModel = loadedViewModel(groupId = "missing")
 
-        assertTrue(state.isNotFound)
-        assertFalse(state.canSave)
+        assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialog)
+        assertTrue(viewModel.state.value.isLoading)
+        assertFalse(viewModel.state.value.canSave)
+
+        viewModel.onDialogAction(ScreenDialog.NotFound, ScreenDialogAction.Back)
+        assertEquals(listOf(SplitRoute.Groups, SplitRoute.GroupDetails("lviv")), navigator.backStack.value)
     }
 
     @Test
-    fun failedLoadShowsErrorAndKeepsFormDisabled() = runTest {
+    fun failedLoadShowsBlockingDialogAndKeepsFormDisabled() = runTest {
         repository.observeDetailsError = IllegalStateException("boom")
 
         val viewModel = AddExpenseViewModel("lviv", repository, navigator)
 
-        assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
+        val expected = ScreenDialog.LoadFailed(CommonErrorCodes.UNKNOWN, canGoBack = true)
+        assertEquals(expected, viewModel.overlays.value.dialog)
         assertTrue(viewModel.state.value.isLoading)
         assertFalse(viewModel.state.value.canSave)
         assertEquals(SplitRoute.AddExpense("lviv"), navigator.current)
+    }
+
+    @Test
+    fun retryAfterFailedLoadLoadsTheForm() = runTest {
+        repository.observeDetailsError = IllegalStateException("boom")
+        repository.emitDetails(lviv())
+        val viewModel = AddExpenseViewModel("lviv", repository, navigator)
+
+        repository.observeDetailsError = null
+        viewModel.onDialogAction(viewModel.overlays.value.dialog!!, ScreenDialogAction.Retry)
+
+        assertFalse(viewModel.state.value.isLoading)
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
     }
 
     @Test
@@ -212,13 +235,25 @@ class AddExpenseViewModelTest {
     fun failedSaveShowsErrorAndKeepsSheetOpen() = runTest {
         val viewModel = loadedViewModel()
         viewModel.fill()
-        repository.addExpenseError = IllegalStateException("boom")
+        repository.addExpenseError = AppError(CommonErrorCodes.UNKNOWN)
 
         viewModel.onIntent(AddExpenseIntent.SaveClicked)
 
         assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
         assertEquals(SplitRoute.AddExpense("lviv"), navigator.current)
         assertTrue(viewModel.state.value.canSave)
+    }
+
+    @Test
+    fun saveWithoutConnectionShowsNoInternet() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.fill()
+        repository.addExpenseError = AppError(ClientErrorCodes.NO_CONNECTION)
+
+        viewModel.onIntent(AddExpenseIntent.SaveClicked)
+
+        assertEquals(ScreenDialog.NoInternet, viewModel.overlays.value.dialog)
+        assertFalse(viewModel.overlays.value.isLoading)
     }
 
     @Test
