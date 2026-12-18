@@ -1,6 +1,7 @@
 # ADR-017: Screen template and shared UI patterns
 
-- **Status:** Accepted (amended: load failure and not found as blocking dialogs, see "Amendment 1")
+- **Status:** Accepted (amended: load failure and not found as blocking dialogs, see "Amendment 1"; root screens
+  show a failed load inline, see "Amendment 2")
 - **Date:** 2026-12-13
 - **Refines:** [ADR-005](ADR-005-presentation-contract.md), [ADR-010](ADR-010-design-system.md)
 
@@ -116,6 +117,20 @@ retry or leave.
   own `status: Loading | Ready | NotFound | Failed` in `UiState`, with an inline retry. Not needed by any screen yet.
 - **Generator:** new screens start with `isLoading = true` and load through `observeScreenContent` (a `flowOf(Unit)`
   placeholder with a TODO).
+
+## Amendment 2 (2026-12-18): a root screen shows a failed load inline
+On Android the blocking `LoadFailed` dialog consumes system Back. On a root screen (`onBack = null`) there is no
+Back button in the dialog either, so while the first load fails the app can't be left with Back (only Home).
+- **`ScreenOverlays.contentError: ContentError(code, attempt)`** replaces the dialog when `observeScreenContent` has
+  no `onBack`. It is cleared by the next value. Screens with `onBack` keep the blocking dialog (Amendment 1).
+- **UI:** the screen renders `ContentErrorMessage(error, onRetry, contentPadding)` (`core:designsystem`, a
+  `StateMessage` with a Retry button, no-connection or general copy by `code`) first in its content `when`, before
+  the skeleton. Retry calls the public `onContentRetry()`: the error is cleared (the skeleton shows again) and the
+  flow is collected again; a new failure gets the next `attempt`.
+- **Why in overlays, not in `UiState`:** every root screen gets it without new state fields, like the dialogs; a
+  per-section `status` (below) is still the plan for screens with independent sections.
+- `LoadFailed.canGoBack` is now always true; it stays until the SwiftUI client catches up (Android-first since
+  2026-12-18), where the inline error isn't rendered yet.
 
 ## Consequences
 - A new screen is ~5 generated files plus six pasted lines, identical in structure on all three clients.

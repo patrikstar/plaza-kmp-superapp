@@ -40,10 +40,9 @@
       Per-section `status` later. ADR-017 Amendment 1.
 - [x] `Outcome<T>` + `AppError` (ADR-009 Amendment 1): `outcomeOf { }`, `addExpense` returns `Outcome`,
       errors shown through overlays.
-- [ ] Load-failure follow-ups (PR #28 review):
-  - Root screen (`onBack = null`) on Android: the blocking dialog consumes system Back, so the app can't be
-    left with Back while the first load fails (Home works). Move to an inline error with Retry together with
-    per-section `status`.
+- [x] Load-failure follow-ups (PR #28 review):
+  - [x] Root screen: a failed first load is an inline error with Retry (`ContentErrorMessage`), so system Back
+    still leaves the app (ADR-017 Amendment 2). Errors after the first value moved to M2.
   - [x] `AppError` equality is by `code` only; `cause` stays for logs.
 - [x] Review L4: `ScreenViewModelStore` keyed by class + key (runtime parameters are the key).
 - [x] Review L5: grapheme-safe initial in `InitialAvatar` (pure Kotlin `firstGrapheme`; SwiftUI's `prefix(1)` already is).
@@ -108,6 +107,8 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
 
 - [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
+- [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
+      failed first load on SwiftUI shows the skeleton only.
 
 ## Later (from ADR-001, not ordered)
 

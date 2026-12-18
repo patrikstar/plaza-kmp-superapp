@@ -19,7 +19,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
-/** `observeScreenContent`, the blocking load dialogs and `onDialogAction` (ADR-017). */
+/** `observeScreenContent`, the blocking load dialogs, `onDialogAction` and the root inline error (ADR-017). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ScreenContentTest {
 
@@ -113,10 +113,44 @@ class ScreenContentTest {
     }
 
     @Test
-    fun rootScreenOffersRetryOnly() {
+    fun rootScreenShowsInlineErrorInsteadOfDialog() {
         val viewModel = ContentViewModel(FlakySource(failures = 1).flow, isRoot = true)
 
-        assertFalse((viewModel.overlays.value.dialog as ScreenDialog.LoadFailed).canGoBack)
+        assertEquals(ContentError(ClientErrorCodes.NO_CONNECTION), viewModel.overlays.value.contentError)
+        assertTrue(viewModel.overlays.value.contentError!!.isNoConnection)
+        assertTrue(viewModel.overlays.value.dialogs.isEmpty())
+    }
+
+    @Test
+    fun rootRetryClearsErrorAndCollectsAgain() {
+        val source = FlakySource(failures = 1)
+        val viewModel = ContentViewModel(source.flow, isRoot = true)
+
+        viewModel.onContentRetry()
+
+        assertEquals(2, source.collections)
+        assertEquals("content", viewModel.state.value.content)
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun rootRetryThatFailsAgainCountsTheAttempt() {
+        val source = FlakySource(failures = 2)
+        val viewModel = ContentViewModel(source.flow, isRoot = true)
+
+        viewModel.onContentRetry()
+
+        assertEquals(ContentError(ClientErrorCodes.NO_CONNECTION, attempt = 2), viewModel.overlays.value.contentError)
+    }
+
+    @Test
+    fun contentRetryWithoutErrorIsIgnored() {
+        val source = FlakySource(failures = 0)
+        val viewModel = ContentViewModel(source.flow, isRoot = true)
+
+        viewModel.onContentRetry()
+
+        assertEquals(1, source.collections)
     }
 
     @Test

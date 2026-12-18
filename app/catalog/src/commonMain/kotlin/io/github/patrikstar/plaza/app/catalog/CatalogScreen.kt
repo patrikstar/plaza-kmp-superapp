@@ -32,8 +32,10 @@ import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import kotlinx.coroutines.delay
 import androidx.compose.ui.Alignment
@@ -112,6 +114,15 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             StateMessage(
                 title = "No groups yet",
                 body = "Create a group to start splitting expenses with friends.",
+                contentPadding = PaddingValues(0.dp),
+            )
+        }
+
+        SectionHeader("Content error (root screen)")
+        PlazaCard(modifier = Modifier.fillMaxWidth().height(220.dp)) {
+            ContentErrorMessage(
+                error = ContentError(ClientErrorCodes.NO_CONNECTION),
+                onRetry = {},
                 contentPadding = PaddingValues(0.dp),
             )
         }

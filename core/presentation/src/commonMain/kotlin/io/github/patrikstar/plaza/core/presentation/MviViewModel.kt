@@ -80,6 +80,17 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
         }
     }
 
+    /**
+     * The user pressed Retry on a root screen's inline [ContentError]. Called by the UI, not by subclasses.
+     * Clears the error (the screen shows its skeleton again) and collects the content flow again.
+     */
+    public fun onContentRetry() {
+        val load = contentLoad ?: return
+        if (overlays.value.contentError == null) return
+        mutableOverlays.update { it.copy(contentError = null) }
+        start(load)
+    }
+
     /** Current state, for reading inside [onIntent] handlers. */
     protected val currentState: State
         get() = mutableState.value
@@ -181,7 +192,8 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
      *   on first load). Retry closes the dialog and collects the flow again; Back closes it and calls [onBack].
      * - [onBack] leaves the screen — usually `{ navigator.back() }`. It is passed here, not overridden, so the base
      *   class stays free of navigation and a screen can't forget it. `null` on a root screen (nothing to go back
-     *   to): the dialog then offers Retry only.
+     *   to): a failure is then [ScreenOverlays.contentError], shown inline with Retry ([onContentRetry]), and
+     *   system Back keeps working (ADR-017 Amendment 2).
      * - A missing subject (the flow emits null) is reported from [onValue] with [showNotFound].
      */
     protected fun <T> Flow<T>.observeScreenContent(
@@ -213,10 +225,15 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
             onError = { error ->
                 load.failures++
                 val code = AppError.from(error).code
-                showDialog(ScreenDialog.LoadFailed(code, canGoBack = load.onBack != null, attempt = load.failures))
+                if (load.onBack == null) {
+                    mutableOverlays.update { it.copy(contentError = ContentError(code, attempt = load.failures)) }
+                } else {
+                    showDialog(ScreenDialog.LoadFailed(code, canGoBack = true, attempt = load.failures))
+                }
             },
             onValue = { value ->
                 load.failures = 0
+                mutableOverlays.update { it.copy(contentError = null) }
                 load.onValue(value)
             },
         )

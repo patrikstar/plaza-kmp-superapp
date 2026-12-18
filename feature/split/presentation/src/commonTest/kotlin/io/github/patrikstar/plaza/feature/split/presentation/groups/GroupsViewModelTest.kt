@@ -3,8 +3,7 @@ package io.github.patrikstar.plaza.feature.split.presentation.groups
 import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
-import io.github.patrikstar.plaza.core.presentation.ScreenDialog
-import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
+import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
@@ -24,6 +23,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -93,14 +93,14 @@ class GroupsViewModelTest {
     }
 
     @Test
-    fun failedLoadOffersRetryOnlyOnTheRootScreen() {
+    fun failedLoadIsAnInlineErrorOnTheRootScreen() {
         repository.observeGroupsError = IllegalStateException("boom")
 
         val viewModel = createViewModel()
 
         assertTrue(viewModel.state.value.isLoading)
-        val expected = ScreenDialog.LoadFailed(CommonErrorCodes.UNKNOWN, canGoBack = false)
-        assertEquals(expected, viewModel.overlays.value.dialog)
+        assertEquals(ContentError(CommonErrorCodes.UNKNOWN), viewModel.overlays.value.contentError)
+        assertNull(viewModel.overlays.value.dialog)
     }
 
     @Test
@@ -110,7 +110,7 @@ class GroupsViewModelTest {
         val viewModel = createViewModel()
 
         repository.observeGroupsError = null
-        viewModel.onDialogAction(viewModel.overlays.value.dialog!!, ScreenDialogAction.Retry)
+        viewModel.onContentRetry()
 
         assertEquals(listOf("a"), viewModel.state.value.groups.map { it.id })
         assertEquals(ScreenOverlays.None, viewModel.overlays.value)

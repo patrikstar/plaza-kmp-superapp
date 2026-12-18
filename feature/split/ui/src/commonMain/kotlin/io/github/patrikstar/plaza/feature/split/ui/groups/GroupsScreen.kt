@@ -11,6 +11,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
 import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
@@ -19,9 +20,11 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupItem
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsIntent
@@ -55,7 +58,13 @@ public fun GroupsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    GroupsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    GroupsScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        contentError = overlays.contentError,
+        onRetry = viewModel::onContentRetry,
+        modifier = modifier,
+    )
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
@@ -65,9 +74,13 @@ internal fun GroupsScreen(
     state: GroupsUiState,
     onIntent: (GroupsIntent) -> Unit,
     modifier: Modifier = Modifier,
+    contentError: ContentError? = null,
+    onRetry: () -> Unit = {},
 ) {
     PlazaScreenScaffold(title = stringResource(Res.string.groups_title), modifier = modifier) { contentPadding ->
         when {
+            // The root screen: a failed load is shown inline, so system Back still leaves the app (ADR-017).
+            contentError != null -> ContentErrorMessage(contentError, onRetry, contentPadding)
             state.isLoading -> LoadingPlaceholder(stringResource(Res.string.groups_loading), contentPadding) {
                 repeat(3) { SkeletonCard(SkeletonRowLines) }
             }
@@ -162,4 +175,16 @@ private fun GroupsLoadingPreview() {
 @Composable
 private fun GroupsEmptyPreview() {
     PreviewScreen(GroupsUiState(isLoading = false, groups = emptyList()), dark = false)
+}
+
+@Preview
+@Composable
+private fun GroupsLoadFailedPreview() {
+    PlazaTheme(darkTheme = false) {
+        GroupsScreen(
+            state = GroupsUiState(isLoading = true),
+            onIntent = {},
+            contentError = ContentError(ClientErrorCodes.NO_CONNECTION),
+        )
+    }
 }

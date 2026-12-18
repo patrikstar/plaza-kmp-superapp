@@ -19,8 +19,8 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 
 /**
- * A centered title + explanation for screens with nothing to show (empty list, not found).
- * The title is a heading, so screen reader users can jump straight to it.
+ * A centered title + explanation for screens with nothing to show (empty list, not found, failed load), with an
+ * optional [action] below (e.g. Retry). The title is a heading, so screen reader users can jump straight to it.
  * SwiftUI uses the system `ContentUnavailableView` instead.
  */
 @Composable
@@ -29,6 +29,7 @@ public fun StateMessage(
     body: String,
     contentPadding: PaddingValues,
     modifier: Modifier = Modifier,
+    action: (@Composable () -> Unit)? = null,
 ) {
     Column(
         modifier = modifier
@@ -51,6 +52,10 @@ public fun StateMessage(
             color = PlazaTheme.colors.textSecondary,
             textAlign = TextAlign.Center,
         )
+        if (action != null) {
+            Spacer(Modifier.height(PlazaSpacing.lg))
+            action()
+        }
     }
 }
 

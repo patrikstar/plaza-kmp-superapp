@@ -20,7 +20,7 @@ public class GroupsViewModel internal constructor(
 ) : MviViewModel<GroupsUiState, GroupsIntent, GroupsEffect>(GroupsUiState()) {
 
     init {
-        // The root screen: a failed load offers Retry only (onBack = null), there is nothing to go back to.
+        // The root screen (onBack = null): a failed load is an inline error with Retry, not a blocking dialog.
         repository.observeGroups().observeScreenContent(
             onBack = null,
             onValue = { groups -> reduce { copy(isLoading = false, groups = groups.map(::toItem)) } },
