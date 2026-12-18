@@ -33,8 +33,8 @@
 - [x] AGENTS.md per module (#26).
 - [x] README tells the truth: "Status" section (done vs planned), "Getting started"; highlights
       list only what exists. Screenshots later (M5).
-- [ ] Review M4: one `navigationModule(startRoute)` and shared iOS `AppInfo`, so the three
-      assemblers stop copying each other (do before a second feature).
+- [x] Review M4: the three assemblers stop copying each other: `app:graph` with one `plazaModule`
+      (start route + all modules) and shared iOS `AppInfo` (ADR-007 Amendment 2).
 - [x] Review L6: instead of a sealed UiState, a failed load and a missing subject are blocking dialogs
       (Retry / Back) from `observeScreenContent`; `isLoading` defaults to `true` in the template.
       Per-section `status` later. ADR-017 Amendment 1.

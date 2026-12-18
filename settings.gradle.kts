@@ -36,6 +36,7 @@ enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
 
 include(":app:android")
 include(":app:catalog")
+include(":app:graph")
 include(":app:shell")
 include(":core:common")
 include(":core:designsystem")
