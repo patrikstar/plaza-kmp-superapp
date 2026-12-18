@@ -11,28 +11,17 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
-import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.NewExpense
+import io.github.patrikstar.plaza.feature.split.presentation.meFirstThenByName
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.take
 import org.koin.core.annotation.InjectedParam
 
 /**
- * The "Add expense" sheet (ADR-018): title, amount, payer, participants; split equally.
- *
- * The form is a snapshot of the group taken when the sheet opens (members, currency) — it doesn't follow later
- * changes of the group. Validation lives here (shared by all three clients); saving calls the repository directly
- * (no use case: there is no logic between the form and the repository, ADR-003) and closes the sheet with
- * `navigator.back()`, so the group screen below shows the new expense and balance through its own observation.
- *
- * If the group can't be loaded, the form keeps its skeleton (Save stays disabled) under the blocking load dialog
- * (Retry / Back); a missing group gets the blocking "not found" dialog (Back). Saving returns an `Outcome`: success
- * closes the sheet, a failure is an error dialog and the sheet stays open.
- *
- * Form input lives only in memory: it survives configuration changes (ViewModel), not process death. ADR-017 §5
- * left SavedStateHandle to the first form; ADR-018 defers it together with route restoration (ADR-016).
+ * The "Add expense" sheet (ADR-018). The form is a snapshot of the group taken when the sheet opens: it doesn't
+ * follow later changes. Input doesn't survive process death yet: ADR-018 defers SavedStateHandle.
  */
 public class AddExpenseViewModel internal constructor(
     @InjectedParam private val groupId: String,
@@ -46,7 +35,6 @@ public class AddExpenseViewModel internal constructor(
     private var isSaving = false
 
     init {
-        // take(1): the form is a snapshot of the group, not an observation (see the class doc).
         repository.observeGroupDetails(GroupId(groupId)).take(1).observeScreenContent(
             onBack = { navigator.back() },
             onValue = { details ->
@@ -87,30 +75,36 @@ public class AddExpenseViewModel internal constructor(
         if (isSaving) return
         val expense = validExpenseOrNull()
         if (expense == null) {
-            // The button is disabled while invalid; if a client still sends Save, show every error.
-            titleTouched = true
-            amountTouched = true
-            updateForm { this }
+            showAllErrors()
             return
         }
         isSaving = true
-        updateForm { this }
+        revalidate()
         launchWithLoading {
             try {
                 repository.addExpense(GroupId(groupId), expense)
                     .onSuccess { navigator.back() }
                     .onError { error ->
-                        // The group was deleted while the form was open: the same blocking dialog as on load.
-                        if (error.code == CommonErrorCodes.NOT_FOUND) showNotFound() else showError(error)
+                        val groupWasDeleted = error.code == CommonErrorCodes.NOT_FOUND
+                        if (groupWasDeleted) showNotFound() else showError(error)
                     }
             } finally {
                 isSaving = false
-                updateForm { this }
+                revalidate()
             }
         }
     }
 
-    /** Applies [change] and recomputes errors and [AddExpenseUiState.canSave]. */
+    /** Save is disabled while the form is invalid, but a client may still send it. */
+    private fun showAllErrors() {
+        titleTouched = true
+        amountTouched = true
+        revalidate()
+    }
+
+    private fun revalidate() = updateForm { this }
+
+    /** Applies [change] and recomputes the errors and [AddExpenseUiState.canSave]. */
     private fun updateForm(change: AddExpenseUiState.() -> AddExpenseUiState) {
         reduce {
             val form = change()
@@ -164,7 +158,7 @@ public class AddExpenseViewModel internal constructor(
     }
 
     private fun GroupDetails.toInitialState(): AddExpenseUiState {
-        val sorted = members.sortedWith(compareByDescending<Member> { it.isMe }.thenBy { it.name })
+        val sorted = members.sortedWith(meFirstThenByName)
         return AddExpenseUiState(
             isLoading = false,
             currencyCode = group.currency.code,

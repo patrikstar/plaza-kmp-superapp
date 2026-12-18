@@ -18,22 +18,11 @@ import io.github.patrikstar.plaza.core.navigation.Route
 import org.koin.compose.koinInject
 
 /**
- * Root composable of the Android and iOS-Compose apps (ADR-016).
+ * Root composable of the Android and iOS-Compose apps (ADR-016): [NavDisplay] renders the [Navigator]'s back stack.
+ * The ViewModelStore decorator scopes `koinViewModel()` to its entry; without it every ViewModel would live as long
+ * as the Activity.
  *
- * The shared [Navigator] owns the back stack; Navigation 3's [NavDisplay] only renders it:
- * - push/pop come from ViewModels through the Navigator → a new list → NavDisplay animates the change;
- * - system back / predictive back (Android) and the iOS-Compose back gesture call `onBack` → `navigator.back()`.
- *   At the root NavDisplay doesn't intercept back, so Android closes the activity as usual;
- * - a [ModalRoute] on top is shown as a bottom sheet over the screen below ([ModalSheetSceneStrategy], ADR-018);
- *   dismissing the sheet (swipe down, scrim, back) is `navigator.back()` too.
- *
- * Entry decorators, per back stack entry:
- * - saveable state holder: `rememberSaveable` state (scroll position…) survives while the entry is on the stack;
- * - ViewModelStore: `koinViewModel()` inside an entry is scoped to THAT entry and cleared when it is popped
- *   (without it every screen's ViewModel would live as long as the Activity).
- *
- * @param entries every feature's `Route → screen` registrations, e.g. `{ splitEntries() }`. Passed in by the
- * assembler so the shell never depends on features.
+ * @param entries passed in by the assembler, so the shell never depends on features.
  */
 @Composable
 public fun PlazaApp(

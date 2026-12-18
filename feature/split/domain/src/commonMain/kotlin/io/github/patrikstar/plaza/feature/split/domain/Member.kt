@@ -2,12 +2,7 @@ package io.github.patrikstar.plaza.feature.split.domain
 
 public data class MemberId(val value: String)
 
-/**
- * A person in a group.
- *
- * @property isMe the current user. The name of "me" is still stored (other members see it), but the UI shows a
- * localized "You" instead.
- */
+/** @property isMe the current user: the name is still stored (others see it), the UI shows a localized "You". */
 public data class Member(
     val id: MemberId,
     val name: String,

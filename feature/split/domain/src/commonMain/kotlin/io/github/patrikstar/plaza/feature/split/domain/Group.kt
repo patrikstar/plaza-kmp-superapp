@@ -3,14 +3,9 @@ package io.github.patrikstar.plaza.feature.split.domain
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 
-/** Typed id: a `GroupId` can't be passed where an `ExpenseId` is expected. Data class for a clean Swift export. */
 public data class GroupId(val value: String)
 
-/**
- * A group of people sharing expenses (a trip, a flat, a dinner).
- *
- * @property myBalance what the group owes me (positive) or I owe the group (negative), in [currency].
- */
+/** @property myBalance positive: the group owes me; negative: I owe the group. */
 public data class Group(
     val id: GroupId,
     val name: String,

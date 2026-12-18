@@ -62,10 +62,6 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/**
- * Stateful entry. The ViewModel is scoped to this back stack entry (see `PlazaApp`), so opening two different groups
- * gives two ViewModels, each created with its own [groupId] via `parametersOf` (`@InjectedParam` in the ViewModel).
- */
 @Composable
 public fun GroupDetailsRoute(
     groupId: String,
@@ -79,7 +75,6 @@ public fun GroupDetailsRoute(
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
-/** Stateless rendering: state in, intents out. Previews and UI tests use this directly. */
 @Composable
 internal fun GroupDetailsScreen(
     state: GroupDetailsUiState,
@@ -91,7 +86,6 @@ internal fun GroupDetailsScreen(
         modifier = modifier,
         onBack = { onIntent(GroupDetailsIntent.BackClicked) },
         floatingActionButton = {
-            // Only for a group that exists and is shown.
             if (!state.isLoading) {
                 PlazaButton(
                     text = stringResource(Res.string.group_details_add_expense),
@@ -114,12 +108,11 @@ internal fun GroupDetailsScreen(
 private fun DetailsContent(state: GroupDetailsUiState, contentPadding: PaddingValues) {
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
-        // Extra bottom space so the last expense can scroll above the floating "Add expense" button.
         contentPadding = PaddingValues(
             start = contentPadding.calculateStartPadding(LayoutDirection.Ltr),
             top = contentPadding.calculateTopPadding(),
             end = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
-            bottom = contentPadding.calculateBottomPadding() + FabSpace,
+            bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
         ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
@@ -144,10 +137,8 @@ private fun DetailsContent(state: GroupDetailsUiState, contentPadding: PaddingVa
     }
 }
 
-/** Height of the floating button plus its margin. */
-private val FabSpace = 80.dp
+private val FabHeightWithMargin = 80.dp
 
-/** The answer to "where do I stand in this group?" — the biggest thing on screen. */
 @Composable
 private fun BalanceCard(balance: BalanceUi) {
     PlazaCard(modifier = Modifier.fillMaxWidth()) {
@@ -220,8 +211,6 @@ private fun ExpenseRow(expense: ExpenseItem) {
         )
     }
 }
-
-// --- Previews (stateless screen with hand-made state; no Koin, no ViewModel) ---
 
 private val previewState = GroupDetailsUiState(
     isLoading = false,

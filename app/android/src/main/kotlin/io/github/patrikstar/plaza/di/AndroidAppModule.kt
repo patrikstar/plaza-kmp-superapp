@@ -7,11 +7,8 @@ import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 /**
- * Definitions only the Android assembler can provide.
- *
- * Also required by the Koin Compiler Plugin 1.2.x: the full-graph check for `startKoin` runs only from a module
- * that declares at least one DSL definition itself (warning KOIN-W013). With this module, the graph assembled in
- * PlazaApplication is validated at compile time.
+ * What only the Android assembler knows. The Koin Compiler Plugin also needs a local definition here to validate
+ * the graph (KOIN-W013).
  */
 internal val androidAppModule: Module = module {
     single<AppInfo> { create(::androidAppInfo) }

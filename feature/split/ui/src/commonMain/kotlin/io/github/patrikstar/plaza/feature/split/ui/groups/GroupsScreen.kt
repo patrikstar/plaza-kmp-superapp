@@ -44,11 +44,6 @@ import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/**
- * Stateful entry: gets the ViewModel from Koin (scoped to this screen's back stack entry — see `PlazaApp`),
- * collects state and delegates rendering to [GroupsScreen].
- * No effects to observe: opening a group is navigation (Navigator), not an effect (ADR-005).
- */
 @Composable
 public fun GroupsRoute(
     modifier: Modifier = Modifier,
@@ -67,7 +62,6 @@ public fun GroupsRoute(
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
-/** Stateless rendering: state in, intents out. Previews and UI tests use this directly. */
 @Composable
 internal fun GroupsScreen(
     state: GroupsUiState,
@@ -134,8 +128,6 @@ private fun BalanceLabel(balance: BalanceUi) {
         )
     }
 }
-
-// --- Previews (stateless screen with hand-made state; no Koin, no ViewModel) ---
 
 private val previewGroups = listOf(
     GroupItem("lviv", "Weekend in Lviv", 4, BalanceUi.YouAreOwed("+₴ 230,00")),
