@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
+import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 
@@ -104,7 +105,7 @@ internal object SampleGroups {
                     title = expense.title,
                     amount = Money(expense.amountMinor, currency),
                     paidBy = MemberId(expense.paidBy),
-                    participants = members.map { it.id },
+                    split = Split.Equal(members.map { it.id }),
                 )
             },
         )

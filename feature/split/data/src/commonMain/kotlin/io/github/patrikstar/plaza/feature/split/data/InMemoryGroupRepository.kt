@@ -113,7 +113,11 @@ internal class InMemoryGroupRepository(
             when (removal) {
                 MemberRemoval.KeepShares -> withoutMember
                 MemberRemoval.RedistributeShares ->
-                    withoutMember.withExpenses(withoutMember.expenses.map { it.withoutParticipant(memberId) })
+                    withoutMember.withExpenses(
+                        withoutMember.expenses.map {
+                            it.withoutParticipant(memberId, currentUser.id)
+                        },
+                    )
             }
         }
 
@@ -129,7 +133,7 @@ internal class InMemoryGroupRepository(
 
     private fun GroupDetails.requireActive(expense: ExpenseDraft, alsoAllowed: Set<MemberId> = emptySet()) {
         val allowed = activeMembers.mapTo(HashSet()) { it.id } + alsoAllowed
-        require(expense.paidBy in allowed && allowed.containsAll(expense.participants)) {
+        require(expense.paidBy in allowed && allowed.containsAll(expense.split.participants)) {
             "Only members still in the group take part in a new expense"
         }
     }
@@ -141,7 +145,7 @@ internal class InMemoryGroupRepository(
         title = title,
         amount = amount,
         paidBy = paidBy,
-        participants = participants,
+        split = split,
     )
 
     /** Unique for the life of the repository, also after deletions; the server assigns real ids later. */

@@ -1,6 +1,6 @@
 # ADR-018: Modal routes (sheets) and Add expense
 
-- **Status:** Accepted
+- **Status:** Accepted (remainder rule of the equal split replaced by [ADR-019](ADR-019-unequal-splits-and-allocation.md))
 - **Date:** 2026-12-13
 - **Refines:** [ADR-016](ADR-016-navigation-first-step.md) (presentation styles were deferred there),
   [ADR-017](ADR-017-screen-template-and-ui-patterns.md) (first form screen)

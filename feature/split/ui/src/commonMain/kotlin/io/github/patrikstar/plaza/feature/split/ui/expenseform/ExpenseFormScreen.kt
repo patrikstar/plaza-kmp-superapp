@@ -24,6 +24,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -57,6 +58,9 @@ import io.github.patrikstar.plaza.feature.split.presentation.expenseform.Expense
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ParticipantItem
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ParticipantsError
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitMode
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitRemainder
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitValueError
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.TitleError
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
@@ -78,6 +82,20 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_loadin
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_paid_by
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_save
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_between
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_equal
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_error_invalid
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_error_range
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_error_required
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_exact
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_left
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_left_percent
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_over
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_over_percent
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_percent
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_shares
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_value_amount
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_value_percent
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_split_value_shares
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_title_edit
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_title_label
@@ -207,6 +225,18 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
         }
 
         SectionHeader(stringResource(Res.string.expense_form_split_between))
+        FlowRow(
+            horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+            verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+        ) {
+            SplitMode.entries.forEach { mode ->
+                FilterChip(
+                    selected = mode == state.splitMode,
+                    onClick = { onIntent(ExpenseFormIntent.SplitModeSelected(mode)) },
+                    label = { Text(splitModeLabel(mode)) },
+                )
+            }
+        }
         Column {
             state.members.forEach { member ->
                 ParticipantRow(
@@ -214,8 +244,20 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
                     name = member.displayName(you),
                     onToggle = { onIntent(ExpenseFormIntent.ParticipantToggled(member.id)) },
                 )
+                if (member.isParticipant && state.splitMode != SplitMode.Equal) {
+                    // Keyed by mode: switching modes refills every value from the ViewModel.
+                    key(member.id, state.splitMode) {
+                        SplitValueField(
+                            member = member,
+                            mode = state.splitMode,
+                            currencyCode = state.currencyCode,
+                            onValueChange = { onIntent(ExpenseFormIntent.SplitValueChanged(member.id, it)) },
+                        )
+                    }
+                }
             }
         }
+        state.splitRemainder?.let { remainder -> SplitRemainderText(remainder) }
         if (state.participantsError == ParticipantsError.NoneSelected) {
             Text(
                 text = stringResource(Res.string.expense_form_error_no_participants),
@@ -238,7 +280,93 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
     }
 }
 
-/** The whole row toggles (big touch target, one TalkBack element "Olena, checkbox, checked"). */
+@Composable
+private fun SplitValueField(
+    member: ParticipantItem,
+    mode: SplitMode,
+    currencyCode: String,
+    onValueChange: (String) -> Unit,
+) {
+    var value by rememberSaveable { mutableStateOf(member.value) }
+    PlazaTextField(
+        value = value,
+        onValueChange = {
+            value = it
+            onValueChange(it)
+        },
+        label = splitValueLabel(mode),
+        modifier = Modifier.padding(start = SplitValueIndent, bottom = PlazaSpacing.xs),
+        errorText = member.valueError?.let { splitValueErrorText(it) },
+        suffix = when (mode) {
+            SplitMode.Exact -> currencyCode
+            SplitMode.Percent -> "%"
+            SplitMode.Equal, SplitMode.Shares -> null
+        },
+        keyboardOptions = KeyboardOptions(
+            keyboardType = if (mode == SplitMode.Shares) KeyboardType.Number else KeyboardType.Decimal,
+            imeAction = ImeAction.Next,
+        ),
+    )
+}
+
+/** Lines the field up with the name, after the avatar. */
+private val SplitValueIndent = 48.dp
+
+@Composable
+private fun SplitRemainderText(remainder: SplitRemainder) {
+    val text = when (remainder) {
+        is SplitRemainder.Amount -> stringResource(
+            if (remainder.isOver) Res.string.expense_form_split_over else Res.string.expense_form_split_left,
+            remainder.amount,
+        )
+        is SplitRemainder.Percent -> stringResource(
+            if (remainder.isOver) {
+                Res.string.expense_form_split_over_percent
+            } else {
+                Res.string.expense_form_split_left_percent
+            },
+            remainder.percent,
+        )
+    }
+    Text(
+        text = text,
+        style = PlazaTheme.typography.caption,
+        color = if (remainder.isOver) PlazaTheme.colors.amountNegative else PlazaTheme.colors.statusWarning,
+    )
+}
+
+@Composable
+private fun splitModeLabel(mode: SplitMode): String = stringResource(
+    when (mode) {
+        SplitMode.Equal -> Res.string.expense_form_split_equal
+        SplitMode.Exact -> Res.string.expense_form_split_exact
+        SplitMode.Shares -> Res.string.expense_form_split_shares
+        SplitMode.Percent -> Res.string.expense_form_split_percent
+    },
+)
+
+@Composable
+private fun splitValueLabel(mode: SplitMode): String = stringResource(
+    when (mode) {
+        SplitMode.Shares -> Res.string.expense_form_split_value_shares
+        SplitMode.Percent -> Res.string.expense_form_split_value_percent
+        SplitMode.Equal, SplitMode.Exact -> Res.string.expense_form_split_value_amount
+    },
+)
+
+@Composable
+private fun splitValueErrorText(error: SplitValueError): String = stringResource(
+    when (error) {
+        SplitValueError.Required -> Res.string.expense_form_split_error_required
+        SplitValueError.InvalidFormat -> Res.string.expense_form_split_error_invalid
+        SplitValueError.OutOfRange -> Res.string.expense_form_split_error_range
+    },
+)
+
+/**
+ * The whole row toggles (big touch target, one TalkBack element "Olena, checkbox, checked"); the share the
+ * participant ends up with is shown at the end.
+ */
 @Composable
 private fun ParticipantRow(member: ParticipantItem, name: String, onToggle: () -> Unit) {
     Row(
@@ -251,6 +379,10 @@ private fun ParticipantRow(member: ParticipantItem, name: String, onToggle: () -
         InitialAvatar(name)
         Spacer(Modifier.width(PlazaSpacing.sm))
         Text(name, style = PlazaTheme.typography.body, modifier = Modifier.weight(1f))
+        member.share?.takeIf { member.isParticipant }?.let { share ->
+            Text(share, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
+            Spacer(Modifier.width(PlazaSpacing.xs))
+        }
         // onCheckedChange = null: the row handles the click, the checkbox only shows the value.
         Checkbox(checked = member.isParticipant, onCheckedChange = null)
     }
@@ -272,6 +404,21 @@ private fun amountErrorText(error: AmountInputError): String = when (error) {
     AmountInputError.NotPositive -> stringResource(Res.string.expense_form_error_amount_not_positive)
     AmountInputError.TooLarge -> stringResource(Res.string.expense_form_error_amount_too_large)
 }
+
+private val previewSharesState = ExpenseFormUiState(
+    isLoading = false,
+    title = "Wine tasting",
+    amount = "900",
+    currencyCode = "UAH",
+    members = listOf(
+        ParticipantItem("me", "Dmytro", isMe = true, isParticipant = true, value = "1", share = "₴ 300,00"),
+        ParticipantItem("olena", "Olena", isMe = false, isParticipant = true, value = "2", share = "₴ 600,00"),
+        ParticipantItem("taras", "Taras", isMe = false, isParticipant = false),
+    ),
+    payerId = "olena",
+    splitMode = SplitMode.Shares,
+    canSave = true,
+)
 
 private val previewState = ExpenseFormUiState(
     isLoading = false,
@@ -321,6 +468,26 @@ private fun ExpenseFormErrorsPreview() {
             canSave = false,
         ),
         dark = true,
+    )
+}
+
+@Preview
+@Composable
+private fun ExpenseFormSharesPreview() {
+    PreviewScreen(previewSharesState, dark = true)
+}
+
+@Preview
+@Composable
+private fun ExpenseFormExactRemainderPreview() {
+    PreviewScreen(
+        previewSharesState.copy(
+            splitMode = SplitMode.Exact,
+            members = previewSharesState.members.map { it.copy(value = "300", share = null) },
+            splitRemainder = SplitRemainder.Amount("₴ 300,00", isOver = false),
+            canSave = false,
+        ),
+        dark = false,
     )
 }
 

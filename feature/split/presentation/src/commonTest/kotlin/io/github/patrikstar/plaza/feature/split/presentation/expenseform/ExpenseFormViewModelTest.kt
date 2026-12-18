@@ -16,8 +16,10 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
+import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
+import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.AfterTest
@@ -55,7 +57,7 @@ class ExpenseFormViewModelTest {
 
     private suspend fun loadedViewModel(groupId: String = "lviv"): ExpenseFormViewModel {
         repository.emitDetails(lviv())
-        return ExpenseFormViewModel(SplitRoute.AddExpense(groupId), repository, navigator)
+        return ExpenseFormViewModel(SplitRoute.AddExpense(groupId), repository, FakeMoneyFormatter, navigator)
     }
 
     private fun ExpenseFormViewModel.fill(title: String = "Taxi", amount: String = "300") {
@@ -65,7 +67,12 @@ class ExpenseFormViewModelTest {
 
     @Test
     fun isLoadingUntilGroupArrives() {
-        val state = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, navigator).state.value
+        val state = ExpenseFormViewModel(
+            SplitRoute.AddExpense("lviv"),
+            repository,
+            FakeMoneyFormatter,
+            navigator,
+        ).state.value
 
         assertTrue(state.isLoading)
         assertFalse(state.canSave)
@@ -98,7 +105,7 @@ class ExpenseFormViewModelTest {
     fun failedLoadShowsBlockingDialogAndKeepsFormDisabled() = runTest {
         repository.observeDetailsError = IllegalStateException("boom")
 
-        val viewModel = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, navigator)
+        val viewModel = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, FakeMoneyFormatter, navigator)
 
         val expected = ScreenDialog.LoadFailed(CommonErrorCodes.UNKNOWN, canGoBack = true)
         assertEquals(expected, viewModel.overlays.value.dialog)
@@ -111,7 +118,7 @@ class ExpenseFormViewModelTest {
     fun retryAfterFailedLoadLoadsTheForm() = runTest {
         repository.observeDetailsError = IllegalStateException("boom")
         repository.emitDetails(lviv())
-        val viewModel = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, navigator)
+        val viewModel = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, FakeMoneyFormatter, navigator)
 
         repository.observeDetailsError = null
         viewModel.onDialogAction(viewModel.overlays.value.dialog!!, ScreenDialogAction.Retry)
@@ -214,7 +221,7 @@ class ExpenseFormViewModelTest {
                     title = "Taxi",
                     amount = Money(1_234_50, Currency.UAH),
                     paidBy = MemberId("olena"),
-                    participants = listOf(MemberId("me"), MemberId("andrii"), MemberId("olena")),
+                    split = Split.Equal(listOf(MemberId("me"), MemberId("andrii"), MemberId("olena"))),
                 ),
             ),
             repository.addedExpenses,
@@ -289,7 +296,7 @@ class ExpenseFormViewModelTest {
         title = "Dinner",
         amount = Money(1_234_50, Currency.UAH),
         paidBy = MemberId("olena"),
-        participants = listOf(MemberId("olena"), MemberId("kyrylo"), MemberId("me")),
+        split = Split.Equal(listOf(MemberId("olena"), MemberId("kyrylo"), MemberId("me"))),
     )
 
     private fun lvivWithDinner(): GroupDetails = lviv().copy(
@@ -302,7 +309,7 @@ class ExpenseFormViewModelTest {
         navigator.back()
         navigator.navigate(editRoute)
         repository.emitDetails(lvivWithDinner())
-        return ExpenseFormViewModel(editRoute, repository, navigator)
+        return ExpenseFormViewModel(editRoute, repository, FakeMoneyFormatter, navigator)
     }
 
     @Test
@@ -322,7 +329,12 @@ class ExpenseFormViewModelTest {
     fun addOffersOnlyMembersStillInTheGroup() = runTest {
         repository.emitDetails(lvivWithDinner())
 
-        val state = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, navigator).state.value
+        val state = ExpenseFormViewModel(
+            SplitRoute.AddExpense("lviv"),
+            repository,
+            FakeMoneyFormatter,
+            navigator,
+        ).state.value
 
         assertFalse(state.isEditing)
         assertTrue(state.members.none { it.id == "kyrylo" })
@@ -344,7 +356,7 @@ class ExpenseFormViewModelTest {
                         "Late dinner",
                         dinner.amount,
                         dinner.paidBy,
-                        listOf("me", "kyrylo", "olena").map(::MemberId),
+                        Split.Equal(listOf("me", "kyrylo", "olena").map(::MemberId)),
                     ),
                 ),
             ),
@@ -394,6 +406,145 @@ class ExpenseFormViewModelTest {
 
         assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialog)
         assertTrue(viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun equalSplitShowsEachShareWithTheRemainderOnMe() = runTest {
+        val viewModel = loadedViewModel()
+
+        viewModel.fill(amount = "100")
+
+        // 100,00 among 4: 25,00 each, no remainder; 1,01 among 4: 25 each and the remainder on me.
+        assertEquals(List(4) { "UAH 2500" }, viewModel.state.value.members.map { it.share })
+        viewModel.fill(amount = "1.01")
+        assertEquals(listOf("UAH 26", "UAH 25", "UAH 25", "UAH 25"), viewModel.state.value.members.map { it.share })
+    }
+
+    @Test
+    fun switchingToExactStartsFromAnEvenSplit() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.fill(amount = "100")
+        viewModel.onIntent(ExpenseFormIntent.ParticipantToggled("taras"))
+
+        viewModel.onIntent(ExpenseFormIntent.SplitModeSelected(SplitMode.Exact))
+
+        val state = viewModel.state.value
+        assertEquals(listOf("33.34", "33.33", "33.33", ""), state.members.map { it.value })
+        assertNull(state.splitRemainder)
+        assertTrue(state.canSave)
+    }
+
+    @Test
+    fun exactAmountsMustAddUpToTheTotal() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.fill(amount = "100")
+        viewModel.onIntent(ExpenseFormIntent.SplitModeSelected(SplitMode.Exact))
+
+        viewModel.onIntent(ExpenseFormIntent.SplitValueChanged("me", "10"))
+        assertEquals(SplitRemainder.Amount("UAH 1500", isOver = false), viewModel.state.value.splitRemainder)
+        assertFalse(viewModel.state.value.canSave)
+
+        viewModel.onIntent(ExpenseFormIntent.SplitValueChanged("me", "40"))
+        assertEquals(SplitRemainder.Amount("UAH 1500", isOver = true), viewModel.state.value.splitRemainder)
+
+        viewModel.onIntent(ExpenseFormIntent.SplitValueChanged("me", "25"))
+        assertNull(viewModel.state.value.splitRemainder)
+        assertTrue(viewModel.state.value.canSave)
+    }
+
+    @Test
+    fun invalidSplitValueIsShownOnceEdited() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.fill(amount = "100")
+        viewModel.onIntent(ExpenseFormIntent.SplitModeSelected(SplitMode.Shares))
+        assertTrue(viewModel.state.value.members.all { it.valueError == null })
+
+        viewModel.onIntent(ExpenseFormIntent.SplitValueChanged("olena", "0"))
+
+        assertEquals(SplitValueError.OutOfRange, viewModel.state.value.members.single { it.id == "olena" }.valueError)
+        assertFalse(viewModel.state.value.canSave)
+    }
+
+    @Test
+    fun savesSharesWithTheirPreview() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.fill(amount = "100")
+        viewModel.onIntent(ExpenseFormIntent.ParticipantToggled("andrii"))
+        viewModel.onIntent(ExpenseFormIntent.ParticipantToggled("taras"))
+        viewModel.onIntent(ExpenseFormIntent.SplitModeSelected(SplitMode.Shares))
+        viewModel.onIntent(ExpenseFormIntent.SplitValueChanged("olena", "3"))
+
+        assertEquals(listOf("UAH 2500", null, "UAH 7500", null), viewModel.state.value.members.map { it.share })
+        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
+
+        val saved = repository.addedExpenses.single().second
+        assertEquals(Split.Shares(mapOf(MemberId("me") to 1, MemberId("olena") to 3)), saved.split)
+    }
+
+    @Test
+    fun percentagesMustAddUpTo100() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.fill(amount = "100")
+        viewModel.onIntent(ExpenseFormIntent.SplitModeSelected(SplitMode.Percent))
+        assertEquals(listOf("25", "25", "25", "25"), viewModel.state.value.members.map { it.value })
+
+        viewModel.onIntent(ExpenseFormIntent.SplitValueChanged("me", "12,5"))
+        assertEquals(SplitRemainder.Percent("12.5", isOver = false), viewModel.state.value.splitRemainder)
+
+        viewModel.onIntent(ExpenseFormIntent.SplitValueChanged("andrii", "37.5"))
+        assertNull(viewModel.state.value.splitRemainder)
+        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
+        val saved = repository.addedExpenses.single().second.split
+        assertEquals(
+            Split.Percent(
+                mapOf(
+                    MemberId("me") to 12_50,
+                    MemberId("andrii") to 37_50,
+                    MemberId("olena") to 25_00,
+                    MemberId("taras") to 25_00,
+                ),
+            ),
+            saved,
+        )
+    }
+
+    @Test
+    fun joiningASharesSplitStartsWithOneShare() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.fill(amount = "100")
+        viewModel.onIntent(ExpenseFormIntent.ParticipantToggled("taras"))
+        viewModel.onIntent(ExpenseFormIntent.SplitModeSelected(SplitMode.Shares))
+
+        viewModel.onIntent(ExpenseFormIntent.ParticipantToggled("taras"))
+
+        assertEquals("1", viewModel.state.value.members.single { it.id == "taras" }.value)
+    }
+
+    @Test
+    fun editingAnUnequalExpenseShowsItsSplit() = runTest {
+        val editRoute = SplitRoute.EditExpense("lviv", "e9")
+        navigator.back()
+        navigator.navigate(editRoute)
+        val rent = Expense(
+            ExpenseId("e9"),
+            "Rent",
+            Money(100_00, Currency.UAH),
+            MemberId("me"),
+            Split.Exact(
+                mapOf(
+                    MemberId("me") to Money(70_00, Currency.UAH),
+                    MemberId("olena") to Money(30_00, Currency.UAH),
+                ),
+            ),
+        )
+        repository.emitDetails(lviv().copy(expenses = listOf(rent)))
+
+        val state = ExpenseFormViewModel(editRoute, repository, FakeMoneyFormatter, navigator).state.value
+
+        assertEquals(SplitMode.Exact, state.splitMode)
+        assertEquals(listOf("70", "", "30", ""), state.members.map { it.value })
+        assertEquals(listOf(true, false, true, false), state.members.map { it.isParticipant })
+        assertTrue(state.canSave)
     }
 
     private fun lviv() = GroupDetails(

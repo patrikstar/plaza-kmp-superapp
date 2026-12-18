@@ -14,6 +14,7 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
+import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
@@ -266,8 +267,8 @@ class GroupDetailsViewModelTest {
 
     private fun lviv(
         expenses: List<Expense> = listOf(
-            Expense(ExpenseId("e2"), "Dinner", Money(2_680_00, Currency.UAH), MemberId("olena"), everyone),
-            Expense(ExpenseId("e1"), "Hotel", Money(1_600_00, Currency.UAH), MemberId("me"), everyone),
+            Expense(ExpenseId("e2"), "Dinner", Money(2_680_00, Currency.UAH), MemberId("olena"), Split.Equal(everyone)),
+            Expense(ExpenseId("e1"), "Hotel", Money(1_600_00, Currency.UAH), MemberId("me"), Split.Equal(everyone)),
         ),
     ) = GroupDetails(
         group = Group(GroupId("lviv"), "Weekend in Lviv", Currency.UAH, Money(230_00, Currency.UAH), memberCount = 3),

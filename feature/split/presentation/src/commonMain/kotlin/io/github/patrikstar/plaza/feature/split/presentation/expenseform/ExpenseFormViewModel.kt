@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.presentation.format.AmountParseResult
 import io.github.patrikstar.plaza.core.presentation.format.AmountParser
+import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.split.domain.Expense
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
@@ -15,6 +16,8 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
+import io.github.patrikstar.plaza.feature.split.domain.Split
+import io.github.patrikstar.plaza.feature.split.domain.shares
 import io.github.patrikstar.plaza.feature.split.presentation.meFirstThenByName
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -30,6 +33,7 @@ import org.koin.core.annotation.InjectedParam
 public class ExpenseFormViewModel internal constructor(
     @InjectedParam private val route: SplitRoute.ExpenseForm,
     private val repository: GroupRepository,
+    private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
 ) : MviViewModel<ExpenseFormUiState, ExpenseFormIntent, ExpenseFormEffect>(
     ExpenseFormUiState(isEditing = route is SplitRoute.EditExpense),
@@ -39,8 +43,10 @@ public class ExpenseFormViewModel internal constructor(
     private val editedExpenseId: ExpenseId? = (route as? SplitRoute.EditExpense)?.let { ExpenseId(it.expenseId) }
 
     private var currency: Currency? = null
+    private var meId: String = ""
     private var titleTouched = false
     private var amountTouched = false
+    private var splitValuesTouched = false
     private var isSaving = false
 
     init {
@@ -53,9 +59,11 @@ public class ExpenseFormViewModel internal constructor(
                     editedExpenseId != null && edited == null -> showNotFound()
                     else -> {
                         currency = details.group.currency
+                        meId = details.members.single { it.isMe }.id.value
                         // An existing expense is valid already: its errors show at once if the user breaks it.
                         titleTouched = edited != null
                         amountTouched = edited != null
+                        splitValuesTouched = edited != null
                         updateForm { details.toInitialState(edited) }
                     }
                 }
@@ -77,9 +85,20 @@ public class ExpenseFormViewModel internal constructor(
             is ExpenseFormIntent.ParticipantToggled -> updateForm {
                 copy(
                     members = members.map { member ->
-                        if (member.id == intent.memberId) member.copy(isParticipant = !member.isParticipant) else member
+                        when {
+                            member.id != intent.memberId -> member
+                            member.isParticipant -> member.copy(isParticipant = false)
+                            else -> member.copy(isParticipant = true, value = member.value.ifEmpty { joiningValue() })
+                        }
                     },
                 )
+            }
+            is ExpenseFormIntent.SplitModeSelected -> selectSplitMode(intent.mode)
+            is ExpenseFormIntent.SplitValueChanged -> {
+                splitValuesTouched = true
+                updateForm {
+                    copy(members = members.map { if (it.id == intent.memberId) it.copy(value = intent.value) else it })
+                }
             }
             ExpenseFormIntent.SaveClicked -> save()
             ExpenseFormIntent.CloseClicked -> navigator.back()
@@ -87,6 +106,21 @@ public class ExpenseFormViewModel internal constructor(
                 showDialog(ExpenseFormDialog.ConfirmDelete)
             }
             ExpenseFormIntent.DeleteConfirmed -> delete()
+        }
+    }
+
+    /** A participant who joins a shares split starts with one share; amounts and percentages start empty. */
+    private fun ExpenseFormUiState.joiningValue(): String = if (splitMode == SplitMode.Shares) "1" else ""
+
+    /** Starts the new mode from an even split, so the user only adjusts it. */
+    private fun selectSplitMode(mode: SplitMode) {
+        if (mode == currentState.splitMode) return
+        splitValuesTouched = false
+        updateForm {
+            val amount = currency?.let { (AmountParser.parse(amount, it) as? AmountParseResult.Valid)?.money }
+            val participantIds = members.filter { it.isParticipant }.map { it.id }
+            val values = participantIds.zip(SplitInput.initialValues(mode, amount, participantIds, meId)).toMap()
+            copy(splitMode = mode, members = members.map { it.copy(value = values[it.id].orEmpty()) })
         }
     }
 
@@ -144,6 +178,7 @@ public class ExpenseFormViewModel internal constructor(
     private fun showAllErrors() {
         titleTouched = true
         amountTouched = true
+        splitValuesTouched = true
         revalidate()
     }
 
@@ -154,10 +189,35 @@ public class ExpenseFormViewModel internal constructor(
         reduce {
             val form = change()
             val validation = form.validate()
+            val split = validation.split
+            val shares = if (validation.amount != null && split != null && form.splitMode != SplitMode.Exact) {
+                split.shares(validation.amount, MemberId(form.payerId), MemberId(meId))
+            } else {
+                emptyMap()
+            }
             form.copy(
                 titleError = validation.titleError.takeIf { titleTouched },
                 amountError = validation.amountError.takeIf { amountTouched },
                 participantsError = validation.participantsError,
+                members = form.members.map { member ->
+                    member.copy(
+                        valueError = validation.splitValueErrors[member.id].takeIf {
+                            splitValuesTouched &&
+                                member.isParticipant
+                        },
+                        share = shares[MemberId(member.id)]?.let(moneyFormatter::formatAbsolute),
+                    )
+                },
+                splitRemainder = validation.splitRemainder?.let { remainder ->
+                    when (form.splitMode) {
+                        SplitMode.Percent ->
+                            SplitRemainder.Percent(SplitInput.formatBasisPoints(remainder.units), remainder.isOver)
+                        else -> SplitRemainder.Amount(
+                            moneyFormatter.formatAbsolute(Money(remainder.units, validation.amount!!.currency)),
+                            remainder.isOver,
+                        )
+                    }
+                },
                 canSave = !form.isLoading && validation.isValid && !isSaving,
             )
         }
@@ -168,13 +228,9 @@ public class ExpenseFormViewModel internal constructor(
         if (form.isLoading) return null
         val validation = form.validate()
         val amount = validation.amount ?: return null
+        val split = validation.split ?: return null
         if (!validation.isValid) return null
-        return ExpenseDraft(
-            title = form.title.trim(),
-            amount = amount,
-            paidBy = MemberId(form.payerId),
-            participants = form.members.filter { it.isParticipant }.map { MemberId(it.id) },
-        )
+        return ExpenseDraft(title = form.title.trim(), amount = amount, paidBy = MemberId(form.payerId), split = split)
     }
 
     private fun ExpenseFormUiState.validate(): Validation {
@@ -184,12 +240,18 @@ public class ExpenseFormViewModel internal constructor(
             trimmedTitle.length > titleMaxLength -> TitleError.TooLong
             else -> null
         }
+        val currency = currency
         val parsed = currency?.let { AmountParser.parse(amount, it) }
+        val amount = (parsed as? AmountParseResult.Valid)?.money
+        val split = currency?.let { SplitInput.validate(splitMode, amount, members.filter { it.isParticipant }, it) }
         return Validation(
             titleError = titleError,
-            amount = (parsed as? AmountParseResult.Valid)?.money,
+            amount = amount,
             amountError = (parsed as? AmountParseResult.Invalid)?.error,
             participantsError = ParticipantsError.NoneSelected.takeIf { members.none { it.isParticipant } },
+            split = split?.split,
+            splitValueErrors = split?.valueErrors.orEmpty(),
+            splitRemainder = split?.remainder,
         )
     }
 
@@ -198,8 +260,12 @@ public class ExpenseFormViewModel internal constructor(
         val amount: Money?,
         val amountError: AmountInputError?,
         val participantsError: ParticipantsError?,
+        val split: Split?,
+        val splitValueErrors: Map<String, SplitValueError>,
+        val splitRemainder: SplitValidation.Remainder?,
     ) {
-        val isValid: Boolean get() = titleError == null && amount != null && participantsError == null
+        val isValid: Boolean
+            get() = titleError == null && amount != null && participantsError == null && split != null
     }
 
     /** A new expense: everybody shares, I paid — the most common case. */
@@ -207,6 +273,7 @@ public class ExpenseFormViewModel internal constructor(
         // Editing an old expense keeps the removed members who are in it, so saving doesn't drop them silently.
         val involved = edited?.let { it.participants.toSet() + it.paidBy }.orEmpty()
         val offered = members.filter { !it.isRemoved || it.id in involved }.sortedWith(meFirstThenByName)
+        val (mode, values) = edited?.let { SplitInput.modeAndValues(it.split) } ?: (SplitMode.Equal to emptyMap())
         return ExpenseFormUiState(
             isLoading = false,
             isEditing = edited != null,
@@ -219,8 +286,10 @@ public class ExpenseFormViewModel internal constructor(
                     name = member.name,
                     isMe = member.isMe,
                     isParticipant = edited == null || member.id in edited.participants,
+                    value = values[member.id].orEmpty(),
                 )
             },
+            splitMode = mode,
             payerId = (edited?.paidBy ?: members.single { it.isMe }.id).value,
         )
     }

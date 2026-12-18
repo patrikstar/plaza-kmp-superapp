@@ -21,6 +21,9 @@ public data class ExpenseFormUiState(
     val members: List<ParticipantItem> = emptyList(),
     val payerId: String = "",
     val participantsError: ParticipantsError? = null,
+    val splitMode: SplitMode = SplitMode.Equal,
+    /** What is left to assign (or assigned too much) in [SplitMode.Exact] and [SplitMode.Percent]; `null` when even. */
+    val splitRemainder: SplitRemainder? = null,
     val canSave: Boolean = false,
 ) {
     public companion object {
@@ -28,13 +31,46 @@ public data class ExpenseFormUiState(
     }
 }
 
-/** [isMe]: the UI shows a localized "You" instead of [name]. */
+/**
+ * [isMe]: the UI shows a localized "You" instead of [name].
+ *
+ * @property value what the user typed for this participant in [SplitMode.Exact] (an amount), [SplitMode.Shares]
+ *   (a whole number) or [SplitMode.Percent] (a percentage); unused in [SplitMode.Equal].
+ * @property share the participant's resulting share, formatted ("₴ 75,00"), once the split is valid.
+ */
 public data class ParticipantItem(
     val id: String,
     val name: String,
     val isMe: Boolean,
     val isParticipant: Boolean,
+    val value: String = "",
+    val valueError: SplitValueError? = null,
+    val share: String? = null,
 )
+
+/** How the amount is shared (ADR-019). */
+public enum class SplitMode {
+    Equal,
+    Exact,
+    Shares,
+    Percent,
+}
+
+/** [code]: ADR-009 field validation code. */
+public enum class SplitValueError(public val code: String) {
+    Required("validation.required"),
+    InvalidFormat("validation.invalid_format"),
+    OutOfRange("validation.out_of_range"),
+}
+
+/** [amount] is formatted and unsigned: "₴ 20,00" or "12.5" (percent). The UI says "left" or "over". */
+public sealed interface SplitRemainder {
+    public val isOver: Boolean
+
+    public data class Amount(val amount: String, override val isOver: Boolean) : SplitRemainder
+
+    public data class Percent(val percent: String, override val isOver: Boolean) : SplitRemainder
+}
 
 /** [code]: ADR-009 field validation code. */
 public enum class TitleError(public val code: String) {
@@ -52,6 +88,8 @@ public sealed interface ExpenseFormIntent {
     public data class AmountChanged(val amount: String) : ExpenseFormIntent
     public data class PayerSelected(val memberId: String) : ExpenseFormIntent
     public data class ParticipantToggled(val memberId: String) : ExpenseFormIntent
+    public data class SplitModeSelected(val mode: SplitMode) : ExpenseFormIntent
+    public data class SplitValueChanged(val memberId: String, val value: String) : ExpenseFormIntent
     public data object SaveClicked : ExpenseFormIntent
 
     public data object CloseClicked : ExpenseFormIntent
