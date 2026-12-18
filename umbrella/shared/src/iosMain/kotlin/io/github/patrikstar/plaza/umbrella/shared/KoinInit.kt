@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
 import io.github.patrikstar.plaza.core.common.AppInfo
+import io.github.patrikstar.plaza.core.common.iosAppInfo
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
@@ -10,8 +11,6 @@ import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
-import platform.Foundation.NSBundle
-import kotlin.experimental.ExperimentalNativeApi
 
 /**
  * SwiftUI assembler: starts Koin once at app start. In Swift: `KoinInitKt.doInitKoin()`
@@ -38,9 +37,4 @@ private val iosSwiftUIAppModule: Module = module {
 /** One app-wide back stack; Split's group list is the start screen until the shell (tabs) exists (ADR-016). */
 private fun appNavigator(): Navigator = Navigator(startRoute = SplitRoute.Groups)
 
-@OptIn(ExperimentalNativeApi::class)
-private fun iosSwiftUIAppInfo(): AppInfo = AppInfo(
-    platform = AppInfo.Platform.IosSwiftUI,
-    versionName = NSBundle.mainBundle.objectForInfoDictionaryKey("CFBundleShortVersionString") as? String ?: "unknown",
-    isDebug = Platform.isDebugBinary,
-)
+private fun iosSwiftUIAppInfo(): AppInfo = iosAppInfo(AppInfo.Platform.IosSwiftUI)
