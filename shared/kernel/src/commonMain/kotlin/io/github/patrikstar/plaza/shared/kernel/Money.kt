@@ -54,10 +54,12 @@ public data class Money(
 private object CheckedMath {
     fun addExact(a: Long, b: Long): Long {
         val result = a + b
-        // Overflow happened iff both operands have the same sign and the result's sign differs.
-        if ((a xor result) and (b xor result) < 0) throw ArithmeticException("Long overflow: $a + $b")
+        if (sumOverflowed(a, b, result)) throw ArithmeticException("Long overflow: $a + $b")
         return result
     }
+
+    /** Both operands have the same sign and the sum's sign differs. */
+    private fun sumOverflowed(a: Long, b: Long, sum: Long): Boolean = (a xor sum) and (b xor sum) < 0
 
     fun negateExact(a: Long): Long {
         if (a == Long.MIN_VALUE) throw ArithmeticException("Long overflow: -($a)")

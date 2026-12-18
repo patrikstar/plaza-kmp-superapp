@@ -54,7 +54,6 @@ public fun GroupsRoute(
     modifier: Modifier = Modifier,
     viewModel: GroupsViewModel = koinViewModel(),
 ) {
-    // collectAsStateWithLifecycle stops collecting below STARTED (app in background) — no wasted work.
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
@@ -102,7 +101,6 @@ private fun GroupsList(groups: List<GroupItem>, onIntent: (GroupsIntent) -> Unit
         contentPadding = contentPadding,
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
-        // Stable keys: rows keep their state and animate correctly when the list changes.
         items(groups, key = { it.id }) { group ->
             PlazaListRow(
                 title = group.name,

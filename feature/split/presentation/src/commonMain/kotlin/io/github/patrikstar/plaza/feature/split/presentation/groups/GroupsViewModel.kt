@@ -30,12 +30,14 @@ public class GroupsViewModel internal constructor(
     override fun onIntent(intent: GroupsIntent) {
         when (intent) {
             is GroupsIntent.GroupClicked -> {
-                // Only ids that are on screen: a stale tap (row removed meanwhile) does nothing.
-                if (currentState.groups.none { it.id == intent.groupId }) return
+                if (!isOnScreen(intent.groupId)) return
                 navigator.navigate(SplitRoute.GroupDetails(intent.groupId))
             }
         }
     }
+
+    /** A stale tap (the row was removed meanwhile) does nothing. */
+    private fun isOnScreen(groupId: String): Boolean = currentState.groups.any { it.id == groupId }
 
     private fun toItem(group: Group): GroupItem = GroupItem(
         id = group.id.value,

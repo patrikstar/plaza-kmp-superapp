@@ -11,6 +11,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.presentation.format.MINUS_SIGN
+import io.github.patrikstar.plaza.core.presentation.format.PLUS_SIGN
 
 /**
  * A caption above an amount: "You are owed" / "+₴ 230,00".
@@ -52,9 +54,9 @@ public fun LabeledAmount(
 public fun amountAccessibilityLabel(label: String, formattedAmount: String): String =
     "$label ${formattedAmount.withoutSign()}"
 
-/** "+₴ 230,00" / "−₴ 1 450,00" (U+2212) -> "₴ 230,00". Only a leading sign is removed. */
+/** "+₴ 230,00" / "−₴ 1 450,00" -> "₴ 230,00". Only a leading sign is removed. */
 public fun String.withoutSign(): String = when {
-    startsWith('+') || startsWith('−') -> substring(1)
+    startsWith(PLUS_SIGN) || startsWith(MINUS_SIGN) -> substring(1)
     else -> this
 }
 

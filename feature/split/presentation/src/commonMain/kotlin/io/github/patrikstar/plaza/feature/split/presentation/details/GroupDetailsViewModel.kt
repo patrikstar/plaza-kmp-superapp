@@ -11,14 +11,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.groups.toBalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import org.koin.core.annotation.InjectedParam
 
-/**
- * One group: balance, members, expenses.
- *
- * [groupId] comes from the route at runtime: `@InjectedParam` tells the Koin Compiler Plugin it is passed with
- * `parametersOf(groupId)` instead of resolved from the graph (Compose: `koinViewModel { parametersOf(…) }`,
- * Swift: `ViewModels.shared.groupDetails(store:groupId:)`). One ViewModel per back stack entry, so a String is enough —
- * no SavedStateHandle needed while routes are not persisted (ADR-016).
- */
+/** One group: balance, members, expenses. [groupId] is a runtime parameter from the route (ADR-016). */
 public class GroupDetailsViewModel internal constructor(
     @InjectedParam private val groupId: String,
     repository: GroupRepository,
@@ -46,7 +39,7 @@ public class GroupDetailsViewModel internal constructor(
         name = details.group.name,
         balance = details.group.myBalance.toBalanceUi(moneyFormatter),
         members = details.members
-            .sortedWith(compareByDescending<Member> { it.isMe }.thenBy { it.name })
+            .sortedWith(meFirstThenByName)
             .map { MemberItem(id = it.id.value, name = it.name, isMe = it.isMe) },
         expenses = details.expenses.map { expense ->
             val payer = details.member(expense.paidBy)
@@ -59,3 +52,5 @@ public class GroupDetailsViewModel internal constructor(
         },
     )
 }
+
+private val meFirstThenByName: Comparator<Member> = compareByDescending<Member> { it.isMe }.thenBy { it.name }
