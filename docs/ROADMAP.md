@@ -50,7 +50,7 @@
   - `AppError` is a data class with `cause: Throwable`, compared by identity: two errors with the same code
     aren't equal. Exclude `cause` from `equals` before an `AppError` goes into state.
 - [x] Review L4: `ScreenViewModelStore` keyed by class + key (runtime parameters are the key).
-- [ ] Review L5: grapheme-safe initial in `InitialAvatar`.
+- [x] Review L5: grapheme-safe initial in `InitialAvatar` (pure Kotlin `firstGrapheme`; SwiftUI's `prefix(1)` already is).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`). Can wait until
       a Swift 6 migration item.
 - [ ] Ops: rotate the build-number PAT, note the expiry date in `docs/ci.md`.

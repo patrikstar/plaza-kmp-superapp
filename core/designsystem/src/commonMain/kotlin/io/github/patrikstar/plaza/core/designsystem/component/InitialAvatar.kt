@@ -18,7 +18,8 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 
 /**
- * The first letter of [name] in a circle. Decorative: the name shown next to it is what screen readers read.
+ * The first character of [name] (a whole grapheme, see [firstGrapheme]) in a circle. Decorative: the name shown
+ * next to it is what screen readers read.
  * The fill is `surface.muted`, which stands out on the canvas, cards and sheets in both themes.
  */
 @Composable
@@ -35,7 +36,7 @@ public fun InitialAvatar(
             .background(PlazaTheme.colors.surfaceMuted)
             .clearAndSetSemantics { },
     ) {
-        Text(name.take(1).uppercase(), style = PlazaTheme.typography.label, color = PlazaTheme.colors.textPrimary)
+        Text(name.firstGrapheme().uppercase(), style = PlazaTheme.typography.label, color = PlazaTheme.colors.textPrimary)
     }
 }
 
