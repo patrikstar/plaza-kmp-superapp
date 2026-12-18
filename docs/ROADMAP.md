@@ -1,14 +1,15 @@
 # Plaza roadmap
 
-> Updated 2026-12-14. Ordering: "portfolio slice first" (a complete, demoable app before the backend).
+> Updated 2026-12-18. Ordering: "portfolio slice first" (a complete, demoable app before the backend).
 > Long-term vision and product scope: [ADR-001](adr/ADR-001-product-scope.md). This file is the
 > working plan: what is done, what is next, in which order.
 
 ## How to use this file
 
 - Milestones run top to bottom; inside a milestone the order is a suggestion.
-- One item ≈ one PR (or a small series). Every feature item ships on Android, iOS-Compose and
-  iOS-SwiftUI in one PR (ADR-011).
+- One item ≈ one PR (or a small series). Since 2026-12-18 features ship Android-first: iOS-Compose
+  shares the Compose UI and must keep building; iOS-SwiftUI is deferred and caught up later on the same
+  shared core (temporary relaxation of ADR-011 feature parity).
 - Status: `[ ]` todo, `[~]` in progress, `[x]` done (link the PR). Decisions that need an ADR are
   marked **ADR**.
 - When an item is done, tick it here in the same PR. When the plan changes, edit this file in a
@@ -30,29 +31,29 @@
 ## M0. Hygiene (short)
 
 - [x] AGENTS.md per module (#26).
-- [ ] README tells the truth: "Status" section (done vs planned), "Getting started", screenshots
-      later. Highlights currently mention the Ktor server, api/impl split and mini-app registry,
-      which do not exist yet.
-- [ ] Review M4: one `navigationModule(startRoute)` and shared iOS `AppInfo`, so the three
-      assemblers stop copying each other (do before a second feature).
+- [x] README tells the truth: "Status" section (done vs planned), "Getting started"; highlights
+      list only what exists. Screenshots later (M5).
+- [x] Review M4: the three assemblers stop copying each other: `app:graph` with one `plazaModule`
+      (start route + all modules) and shared iOS `AppInfo` (ADR-007 Amendment 2).
 - [x] Review L6: instead of a sealed UiState, a failed load and a missing subject are blocking dialogs
       (Retry / Back) from `observeScreenContent`; `isLoading` defaults to `true` in the template.
       Per-section `status` later. ADR-017 Amendment 1.
 - [x] `Outcome<T>` + `AppError` (ADR-009 Amendment 1): `outcomeOf { }`, `addExpense` returns `Outcome`,
       errors shown through overlays.
-- [ ] Load-failure follow-ups (PR #28 review):
-  - Root screen (`onBack = null`) on Android: the blocking dialog consumes system Back, so the app can't be
-    left with Back while the first load fails (Home works). Move to an inline error with Retry together with
-    per-section `status`.
-  - A flow that fails after content was shown gets the same blocking dialog over live content. Once real
-    (network / database) flows exist: non-blocking `NoInternet` / `GeneralError` after the first value.
-  - `AppError` is a data class with `cause: Throwable`, compared by identity: two errors with the same code
-    aren't equal. Exclude `cause` from `equals` before an `AppError` goes into state.
-- [ ] Review L4: `ScreenViewModelStore` keyed by class + key.
-- [ ] Review L5: grapheme-safe initial in `InitialAvatar`.
-- [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`). Can wait until
-      a Swift 6 migration item.
-- [ ] Ops: rotate the build-number PAT, note the expiry date in `docs/ci.md`.
+- [x] Load-failure follow-ups (PR #28 review):
+  - [x] Root screen: a failed first load is an inline error with Retry (`ContentErrorMessage`), so system Back
+    still leaves the app (ADR-017 Amendment 2). Errors after the first value moved to M2.
+  - [x] `AppError` equality is by `code` only; `cause` stays for logs.
+- [x] Review L4: `ScreenViewModelStore` keyed by class + key (runtime parameters are the key).
+- [x] Review L5: grapheme-safe initial in `InitialAvatar` (pure Kotlin `firstGrapheme`; SwiftUI's `prefix(1)` already is).
+- [x] Ops: rotate the build-number PAT, note the expiry date in `docs/ci.md`.
+- [x] Release secrets in `.gitignore` (keystore config, `*.p8`, service-account JSON).
+- [x] Static analysis in CI: ktlint (`plaza.ktlint`, rules in `.editorconfig`) + Android Lint with a baseline.
+      detekt follows when 2.0 is stable (only alphas support Kotlin 2.4 now).
+- [x] Kotlin warnings are errors on JVM/Android compilations (iOS while SwiftUI is deferred); the Koin plugin's
+      "no entry point" notice is logged at info level.
+- [x] Architecture tests (Konsist, pulled from M5): layer rules and "only assemblers start Koin / see data" in
+      `tests/architecture`.
 
 ## M1. Split complete (still in-memory)
 
@@ -70,6 +71,8 @@
 - [ ] `core:database`, migrations with tests, Split repositories on the DB.
 - [ ] Preferences (DataStore KMP): default currency, theme, language.
 - [ ] Process death / app restart keeps state on all three clients.
+- [ ] Errors after the first value: a flow that fails once content is shown gets a non-blocking
+      `NoInternet` / `GeneralError` instead of the blocking load-failure dialog (PR #28 review).
 
 ## M3. Super-app shell and a second mini-app
 
@@ -92,7 +95,7 @@
 - [ ] Screenshot tests: Compose (Roborazzi or Paparazzi) and SwiftUI (swift-snapshot-testing).
       **ADR**
 - [ ] UI tests: Compose UI test on the main flow, XCUITest on SwiftUI.
-- [ ] Architecture tests (Konsist) for layer rules; coverage report (Kover).
+- [ ] Coverage report (Kover). (Konsist architecture tests: done in M0.)
 - [ ] Debug panel with component catalog (postponed earlier).
 - [ ] README: screenshots / short video of the three clients side by side.
 
@@ -103,6 +106,16 @@
 - [ ] `core:network` (Ktor client), Problem Details errors mapped per ADR-009.
 - [ ] Passwordless auth, JWT + refresh rotation (ADR-001).
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
+
+## SwiftUI catch-up (deferred)
+
+Since 2026-12-18 features ship Android-first (iOS-Compose shares the UI and keeps building). The native
+SwiftUI client catches up here, on the same shared core, when it is picked up again.
+
+- [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land).
+- [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
+- [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
+      failed first load on SwiftUI shows the skeleton only.
 
 ## Later (from ADR-001, not ordered)
 

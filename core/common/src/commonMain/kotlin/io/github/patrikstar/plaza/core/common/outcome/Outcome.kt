@@ -28,29 +28,24 @@ public inline fun <T> outcomeOf(block: () -> T): Outcome<T> = try {
     Outcome.Failure(AppError.from(exception))
 }
 
-/** Transforms the value of a success; a failure stays as it is. */
 public inline fun <T, R> Outcome<T>.map(transform: (T) -> R): Outcome<R> = when (this) {
     is Outcome.Success -> Outcome.Success(transform(value))
     is Outcome.Failure -> this
 }
 
-/** Chains another operation that can fail; runs only after a success. */
 public inline fun <T, R> Outcome<T>.flatMap(transform: (T) -> Outcome<R>): Outcome<R> = when (this) {
     is Outcome.Success -> transform(value)
     is Outcome.Failure -> this
 }
 
-/** Runs [action] on success. Returns this, so `onSuccess { }.onError { }` chains. */
 public inline fun <T> Outcome<T>.onSuccess(action: (T) -> Unit): Outcome<T> {
     if (this is Outcome.Success) action(value)
     return this
 }
 
-/** Runs [action] on failure. Returns this, so `onSuccess { }.onError { }` chains. */
 public inline fun <T> Outcome<T>.onError(action: (AppError) -> Unit): Outcome<T> {
     if (this is Outcome.Failure) action(error)
     return this
 }
 
-/** The value, or null on failure. */
 public fun <T> Outcome<T>.getOrNull(): T? = (this as? Outcome.Success)?.value

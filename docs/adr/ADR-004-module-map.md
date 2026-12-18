@@ -55,7 +55,7 @@ plaza-kmp-superapp/
 - **Up to 6 modules per feature** (`contract / api / domain / data / presentation / ui`); create only those a feature actually needs (`contract` only if the feature talks to the server).
 - Features depend on other features **only through `api`**.
 - `contract` is used only by the feature's `data` module and by its server module (`server/split` → `feature/split/contract`). Never by presentation/UI.
-- `domain`, `data`, `presentation`, `ui` of a feature are visible only to assemblers: `app/android`, `app/shell` (where needed), `umbrella/*`, and to its own sibling modules per ADR-003 direction.
+- `domain`, `data`, `presentation`, `ui` of a feature are visible only to assemblers: `app/android`, `app/graph` (the shared Koin graph, ADR-007 Amendment 2), `app/shell` (where needed), `umbrella/*`, and to its own sibling modules per ADR-003 direction.
 - **Mini-app vs feature** is defined by contract, not by folder: a mini-app registers a `MiniApp` entry (icon, title, entry point) in the shell via its `api`; a platform feature (auth, settings) does not.
 - iOS frameworks `export()` only presentation modules and the models they expose; everything else is linked but not part of the Swift API (smaller headers, faster builds).
 - Server modules mirror features (`server/split` ↔ `feature/split`) and use the same layering: routes → service → repository.

@@ -26,6 +26,7 @@ kotlin {
             api(projects.core.navigation)
             api(projects.core.presentation)
             api(projects.feature.split.presentation)
+            implementation(projects.app.graph)
             implementation(projects.core.common)
             implementation(projects.feature.split.data)
             implementation(libs.koin.core)

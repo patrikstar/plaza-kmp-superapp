@@ -43,7 +43,12 @@ private fun PlazaCardPreview() {
     PlazaTheme(darkTheme = true) {
         PlazaCard {
             Text("Total balance", style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
-            AmountText("₴ 12 480,50", AmountDirection.Neutral, "Balance 12480 hryvnias 50 kopiyok", size = AmountSize.Hero)
+            AmountText(
+                "₴ 12 480,50",
+                AmountDirection.Neutral,
+                "Balance 12480 hryvnias 50 kopiyok",
+                size = AmountSize.Hero,
+            )
         }
     }
 }

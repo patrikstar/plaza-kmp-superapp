@@ -5,5 +5,6 @@ Compose theme, tokens and shared components (ADR-010, ADR-017).
 - Every component has a SwiftUI twin in `iosApp/Packages/PlazaDesignSystem` with the same name, and appears in
   both catalogs (`app/catalog`, `CatalogView`).
 - Components: `PlazaScreenScaffold`, `PlazaListRow`, `LabeledAmount`, `StateMessage`, skeletons, `PlazaTextField`,
-  `PlazaSheetHeader`, `ScreenOverlays`, `ObserveEffects` (the only way to collect effects).
+  `PlazaSheetHeader`, `ScreenOverlays`, `ContentErrorMessage` (root screen's failed load),
+  `ObserveEffects` (the only way to collect effects).
 - Amounts: tabular figures, explicit `+`/`−`, accessibility label; never color alone. Previews for each state.

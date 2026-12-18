@@ -100,6 +100,21 @@ One-time setup — secret `RENOVATE_TOKEN`:
 Why not `GITHUB_TOKEN`: PRs it creates don't trigger workflows (no Checks → can't merge), and it can't change
 workflow files.
 
+## Token rotation
+
+| Token | Kind | Expires | Used by |
+|---|---|---|---|
+| `BUILD_NUMBER_TOKEN` | fine-grained PAT | ≈ 2027-03-04 (rotated 2026-12-18) | Build manually, Distribute after merge |
+| `RENOVATE_TOKEN` | classic PAT | _set on rotation_ | Update dependencies |
+
+To rotate (same for both tokens):
+1. GitHub → Settings → Developer settings → Personal access tokens → open the token → **Regenerate token**
+   (keeps repository access and permissions), pick the expiration (90 days).
+2. Repo → Settings → Secrets and variables → Actions → **Secrets** → the secret → **Update** → paste the new value.
+3. Check it: Actions → **Build manually** → Run workflow (for `RENOVATE_TOKEN`: **Update dependencies**). The
+   job reserves the next build number, so `BUILD_NUMBER_DEV` goes up by one; that is expected.
+4. Write the new expiry date in the table above (a `docs:` commit) and set a calendar reminder a week before it.
+
 ## Working with PRs efficiently
 
 - Open PRs as **draft** (`gh pr create --draft --fill`) and push freely — no CI runs.

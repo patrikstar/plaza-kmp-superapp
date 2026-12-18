@@ -9,6 +9,12 @@ secrets.properties
 *.mobileprovision
 GoogleService-Info.plist
 google-services.json
+# Release signing and store credentials (M4): Android keystore config, App Store Connect API keys,
+# Google Play / Firebase service accounts.
+keystore.properties
+*.p8
+*service-account*.json
+play-store-*.json
 
 # --- Gradle / Kotlin ---
 .gradle/

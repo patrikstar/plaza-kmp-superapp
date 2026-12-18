@@ -3,17 +3,17 @@ package io.github.patrikstar.plaza.app.catalog
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.width
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -21,33 +21,35 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
+import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
+import io.github.patrikstar.plaza.core.designsystem.component.AmountSize
+import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import kotlinx.coroutines.delay
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.tooling.preview.Preview
-import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
-import io.github.patrikstar.plaza.core.designsystem.component.AmountSize
-import io.github.patrikstar.plaza.core.designsystem.component.AmountText
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
-import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
-import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 
 /**
  * Design system showcase. Expects to be hosted inside `PlazaTheme { }` (Android Activity / iOS view controller).
@@ -80,15 +82,31 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             Text("Weekend in Lviv", style = PlazaTheme.typography.title)
             ExpenseRow("Olena owes you", "+₴ 350,00", AmountDirection.Positive, "Olena owes you 350 hryvnias")
             ExpenseRow("You owe Taras", "−₴ 120,00", AmountDirection.Negative, "You owe Taras 120 hryvnias")
-            ExpenseRow("Dinner, split equally", "₴ 1 111,11", AmountDirection.Neutral, "Dinner 1111 hryvnias 11 kopiyok")
+            ExpenseRow(
+                "Dinner, split equally",
+                "₴ 1 111,11",
+                AmountDirection.Neutral,
+                "Dinner 1111 hryvnias 11 kopiyok",
+            )
         }
 
         PlazaButton(text = "Add expense", onClick = {}, modifier = Modifier.fillMaxWidth())
-        PlazaButton(text = "Settle up", onClick = {}, style = PlazaButtonStyle.Secondary, modifier = Modifier.fillMaxWidth())
+        PlazaButton(
+            text = "Settle up",
+            onClick = {},
+            style = PlazaButtonStyle.Secondary,
+            modifier = Modifier.fillMaxWidth(),
+        )
 
         SectionHeader("Text fields")
         PlazaTextField(value = "Taxi", onValueChange = {}, label = "Title")
-        PlazaTextField(value = "-5", onValueChange = {}, label = "Amount", suffix = "UAH", errorText = "Must be greater than zero")
+        PlazaTextField(
+            value = "-5",
+            onValueChange = {},
+            label = "Amount",
+            suffix = "UAH",
+            errorText = "Must be greater than zero",
+        )
 
         SectionHeader("List rows")
         PlazaListRow(title = "Weekend in Lviv", subtitle = "4 members", onClick = {}, onClickLabel = "Open group") {
@@ -116,9 +134,24 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             )
         }
 
+        SectionHeader("Content error (root screen)")
+        PlazaCard(modifier = Modifier.fillMaxWidth().height(220.dp)) {
+            ContentErrorMessage(
+                error = ContentError(ClientErrorCodes.NO_CONNECTION),
+                onRetry = {},
+                contentPadding = PaddingValues(0.dp),
+            )
+        }
+
         SectionHeader("Sheet header")
         PlazaCard(modifier = Modifier.fillMaxWidth()) {
-            PlazaSheetHeader(title = "Add expense", cancelText = "Cancel", onCancel = {}, confirmText = "Save", onConfirm = {})
+            PlazaSheetHeader(
+                title = "Add expense",
+                cancelText = "Cancel",
+                onCancel = {},
+                confirmText = "Save",
+                onConfirm = {},
+            )
             PlazaSheetHeader(
                 title = "Add expense",
                 cancelText = "Cancel",

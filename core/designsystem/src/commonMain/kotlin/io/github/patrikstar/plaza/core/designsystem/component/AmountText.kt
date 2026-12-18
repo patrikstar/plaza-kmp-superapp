@@ -53,7 +53,12 @@ public fun AmountText(
 private fun AmountTextPreview() {
     PlazaTheme(darkTheme = true) {
         Column {
-            AmountText("₴ 12 480,50", AmountDirection.Neutral, "Balance 12480 hryvnias 50 kopiyok", size = AmountSize.Hero)
+            AmountText(
+                "₴ 12 480,50",
+                AmountDirection.Neutral,
+                "Balance 12480 hryvnias 50 kopiyok",
+                size = AmountSize.Hero,
+            )
             AmountText("+₴ 350,00", AmountDirection.Positive, "You are owed 350 hryvnias")
             AmountText("−₴ 120,00", AmountDirection.Negative, "You owe 120 hryvnias")
         }

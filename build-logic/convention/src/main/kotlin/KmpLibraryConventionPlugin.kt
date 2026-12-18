@@ -2,6 +2,7 @@ import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import io.github.patrikstar.plaza.buildlogic.intVersion
 import io.github.patrikstar.plaza.buildlogic.libs
 import io.github.patrikstar.plaza.buildlogic.pluginId
+import io.github.patrikstar.plaza.buildlogic.quietKoinNotices
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -31,6 +32,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
 
             pluginManager.apply(libs.pluginId("kotlin-multiplatform"))
             pluginManager.apply(libs.pluginId("android-kmp-library"))
+            pluginManager.apply(libs.pluginId("plaza-ktlint"))
+            quietKoinNotices()
 
             extensions.configure<KotlinMultiplatformExtension> {
                 explicitApi()
@@ -57,6 +60,9 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
 
             tasks.withType<KotlinJvmCompile>().configureEach {
                 compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
+                // A warning is a bug or a deprecation to act on now, not later. JVM/Android compilations only:
+                // iOS isn't built on PRs while SwiftUI is deferred, so native warnings must not break main.
+                compilerOptions.allWarningsAsErrors.set(true)
             }
         }
     }

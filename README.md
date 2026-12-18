@@ -2,7 +2,7 @@
 
 [![Checks](https://github.com/patrikstar/plaza-kmp-superapp/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/patrikstar/plaza-kmp-superapp/actions/workflows/checks.yml)
 
-**Plaza — a Kotlin Multiplatform super app sample: Android + iOS (Compose & SwiftUI) + Ktor backend.**
+**Plaza — a Kotlin Multiplatform super app sample: Android + iOS (Compose & SwiftUI) on one Kotlin core.**
 
 > 🚧 Work in progress. The project is built incrementally; every architectural decision is documented in [`docs/adr`](docs/adr).
 
@@ -14,10 +14,19 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 
 ## Highlights
 
-- **One shared Kotlin core, three UIs** — Android (Compose), iOS (Compose Multiplatform) and iOS (native SwiftUI) on top of the same presentation layer.
-- **Full-stack Kotlin** — a Ktor server in the same build shares the API contract and the money rules (`kernel`) with the apps.
-- **Super-app architecture** — feature modules with `api`/`impl` boundaries, mini-app registry, feature-owned navigation.
+- **One shared Kotlin core, three UIs** — Android (Compose), iOS (Compose Multiplatform) and iOS (native SwiftUI) on top of the same presentation layer (MVI ViewModels, shared navigation state).
+- **Layered modules with enforced boundaries** — `kernel` → domain → data / presentation → UI, assembled only in the apps; layer rules are architecture tests (Konsist), the Koin graph is validated at compile time.
 - **Design tokens as code** — W3C Design Tokens (DTCG) JSON → generated Compose theme + SwiftUI asset catalog, with automated contrast checks.
+- **Tooling** — Gradle convention plugins, a screen generator (`./gradlew newScreen`), ktlint + Android Lint in CI, per-environment build numbers.
+
+## Status
+
+| Area | Done | Planned |
+|---|---|---|
+| Split | Groups, group details, add expense (equal split), in memory | Create group, edit/delete expense, unequal splits, balances, settle up ([M1](docs/ROADMAP.md#m1-split-complete-still-in-memory)) |
+| Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
+| Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)), super-app shell and mini-app registry ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
+| Backend | — | Ktor server sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 
 ## Roadmap
 
@@ -48,7 +57,20 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 
 ## Getting started
 
-_Coming with the first runnable build._
+Requirements: JDK 17+ (Android Studio's bundled JBR works), Android Studio with Android SDK 37; for iOS a Mac with
+Xcode 27 (see [`docs/ios-setup.md`](docs/ios-setup.md)).
+
+```sh
+./gradlew :app:android:installDebug                  # build and install the Android app
+./gradlew assembleDebug testAndroidHostTest jvmTest  # Android build + all shared tests on the JVM
+./gradlew ktlintCheck :app:android:lintDebug         # code style (ktlint) + Android Lint, as in CI
+./gradlew iosSimulatorArm64Test                      # shared tests on the iOS simulator
+```
+
+iOS: open `iosApp/Plaza/Plaza.xcodeproj`, pick the `PlazaCompose` (or `PlazaSwiftUI`) scheme and run. Xcode builds
+the Kotlin framework through Gradle in a build phase.
+
+New screens: [`docs/guides/new-screen.md`](docs/guides/new-screen.md). CI: [`docs/ci.md`](docs/ci.md).
 
 ## License
 

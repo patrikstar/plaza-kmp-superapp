@@ -10,10 +10,14 @@ you touch; if a change contradicts one, propose an ADR amendment first. Director
 - No tool or assistant attribution anywhere (trailers, PR bodies, code, docs).
 - Conventional Commits; short-lived branch per step. `gh pr create --draft --fill`, then `gh pr ready`.
   iOS checks run on PRs only with label `ios-checks`.
-- Feature parity (ADR-011): every feature ships on all three clients in one PR.
+- Feature parity (ADR-011) is relaxed since 2026-12-18: features ship on Android first; iOS-Compose must
+  keep building (shared Compose UI); iOS-SwiftUI is deferred and caught up later.
 - No secrets in git.
 
 ## Build
+- Comments: KDoc for the public contract; other comments only say *why* (a constraint, an ADR). If a comment
+  explains *what*, rename or extract instead (named type, constant, function).
+- Kotlin warnings fail JVM/Android compilations: fix them, don't suppress without a reason in a comment.
 - Versions only in `gradle/libs.versions.toml`; no alias may be a prefix of another (use camelCase).
   Kotlin, SKIE and the Koin Compiler Plugin are pinned together and upgraded by hand.
 - New modules use `plaza.*` convention plugins (`build-logic/`) and go into `settings.gradle.kts`.
@@ -22,11 +26,14 @@ you touch; if a change contradicts one, propose an ADR amendment first. Director
 ```sh
 ./gradlew assembleDebug testAndroidHostTest jvmTest   # Android build + all commonTest on JVM
 ./gradlew :<module>:testAndroidHostTest               # one module
+./gradlew :tests:architecture:test                    # layer rules as Konsist tests (ADR-003/004/007)
+./gradlew ktlintFormat ktlintCheck :app:android:lintDebug   # code style (.editorconfig) + Android Lint
 ./gradlew iosSimulatorArm64Test                       # commonTest on iOS simulator
 scripts/ci/build-ios-app.sh PlazaSwiftUI Debug        # also PlazaCompose; same as CI
 ```
 
 ## Layers (ADR-003/004)
 UI → presentation → domain → kernel; data → domain, contract, kernel. Presentation never sees data/contract.
+These rules are tests in `tests/architecture` (Konsist); a new rule goes there too.
 Only assemblers (`app/android`, `umbrella/*`) know implementations and list Koin modules. Use cases only if they
 contain logic. Before handing over: run touched modules' tests, update ADRs/docs, say which clients are covered.

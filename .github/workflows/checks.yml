@@ -1,7 +1,8 @@
 # Checks for every pull request and for main (ADR-014).
 #
 #   Detect changes  — which platforms a PR touches (scripts/ci/detect-changes.sh); main always checks everything
-#   Android — build & test   (Linux)  — Android app + JVM/Android host tests of all KMP modules
+#   Android — build & test   (Linux)  — Android app, JVM/Android host tests of all KMP modules, architecture tests
+#                                       (Konsist), ktlint + Android Lint
 #   iOS — build & test       (macOS)  — Kotlin tests on the iOS simulator + both Xcode apps;
 #                                       on PRs only with the label `ios-checks` (slow macOS runner), always on main
 #   Checks passed  — the ONLY required check in the main ruleset: green when every job above succeeded or was
@@ -97,7 +98,13 @@ jobs:
       # iOS targets can't be built on Linux; Gradle skips them.
       - name: Build Android app, run JVM tests
         # -Pplaza.buildNumber=1: nothing leaves this workflow, so no number is reserved; CI builds must pass one (ADR-015).
-        run: ./gradlew assembleDebug testAndroidHostTest jvmTest --continue -Pplaza.buildNumber=1
+        run: ./gradlew assembleDebug testAndroidHostTest jvmTest :tests:architecture:test --continue -Pplaza.buildNumber=1
+
+      # Code style (ktlint, rules in .editorconfig) and Android Lint for the app and all its modules
+      # (known issues in app/android/lint-baseline.xml). Fix style locally with ./gradlew ktlintFormat.
+      - name: Check code style and Android Lint
+        if: ${{ !cancelled() }}
+        run: ./gradlew ktlintCheck :app:android:lintDebug --continue -Pplaza.buildNumber=1
 
   ios:
     name: iOS — build & test

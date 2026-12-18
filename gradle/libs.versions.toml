@@ -34,6 +34,14 @@ koin-plugin = "1.2.3"                 # Koin Compiler Plugin, own version; verif
 # --- Testing ---
 turbine = "1.2.1"
 
+# --- Architecture tests (checked 2026-12-18) ---
+konsist = "0.18.1"                    # latest stable; 1.0.0 is beta. Parses Kotlin with its own compiler.
+
+# --- Code style (checked 2026-12-18) ---
+ktlintCli = "1.8.0"                   # the ktlint engine the Gradle plugin runs
+ktlintGradle = "15.0.1"               # org.jlleitschuh.gradle.ktlint
+# detekt: added when 2.0 is stable (1.23.x is built on Kotlin 2.0; 2.0.0 is still alpha).
+
 # --- Compose Multiplatform ---
 compose-multiplatform = "1.12.2"      # latest stable (2026-10-15)
 compose-material3 = "1.12.0-alpha03"  # Material 3 for CMP 1.12 is published as alpha (based on Jetpack M3 1.5.0-alpha22)
@@ -85,18 +93,25 @@ compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.re
 # --- Gradle plugins used by build-logic (compileOnly) ---
 android-gradlePlugin = { module = "com.android.tools.build:gradle", version.ref = "agp" }
 kotlin-gradlePlugin = { module = "org.jetbrains.kotlin:kotlin-gradle-plugin", version.ref = "kotlin" }
+konsist = { module = "com.lemonappdev:konsist", version.ref = "konsist" }
+koin-compilerGradlePlugin = { module = "io.insert-koin:koin-compiler-gradle-plugin", version.ref = "koin-plugin" }
+ktlint-gradlePlugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version.ref = "ktlintGradle" }
 
 [plugins]
 # --- Third-party plugins ---
 android-application = { id = "com.android.application", version.ref = "agp" }
 android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
+# Plain JVM modules (tests/architecture).
+kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 # Compile-time Koin graph validation; apply in every module that declares definitions AND in assemblers (entry points).
 koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plugin" }
 # SKIE: sealed -> Swift enums (onEnum), Flow -> AsyncSequence, suspend -> async. Only on umbrella/shared.
 skie = { id = "co.touchlab.skie", version.ref = "skie" }
+# Kotlin code style (ktlint), applied through plaza.ktlint.
+jlleitschuh-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 
 # --- Plaza convention plugins (build-logic) ---
 plaza-android-application = { id = "plaza.android.application" }
@@ -104,4 +119,5 @@ plaza-android-compose = { id = "plaza.android.compose" }
 plaza-design-tokens = { id = "plaza.design.tokens" }
 plaza-kmp-library = { id = "plaza.kmp.library" }
 plaza-kmp-compose = { id = "plaza.kmp.compose" }
+plaza-ktlint = { id = "plaza.ktlint" }
 plaza-screen-generator = { id = "plaza.screen.generator" }

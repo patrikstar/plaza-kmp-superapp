@@ -19,11 +19,8 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 
 /**
- * Temporary [GroupRepository] backed by memory — lets presentation and both UIs be built before the backend exists.
- * Replaced later by a Ktor + database implementation; nothing outside this module will notice (it only sees the
- * interface). `internal`: other modules get it through DI (step 7.4), never by name.
- *
- * One state holds the details of every group; the list is derived from it, so list and details can never disagree.
+ * Stands in for the backend until it exists. The list is derived from the details of every group, so list and
+ * details can never disagree.
  */
 internal class InMemoryGroupRepository(
     initialDetails: List<GroupDetails> = SampleGroups.details,
@@ -33,16 +30,14 @@ internal class InMemoryGroupRepository(
 
     override fun observeGroups(): Flow<List<Group>> = details.map { all -> all.map { it.group } }
 
-    // distinctUntilChanged: a change in ANOTHER group must not re-render this group's screen.
+    // distinctUntilChanged: a change in another group must not re-render this group's screen.
     override fun observeGroupDetails(id: GroupId): Flow<GroupDetails?> =
         details.map { all -> all.firstOrNull { it.group.id == id } }.distinctUntilChanged()
 
     /**
-     * Atomic (`update` retries on a concurrent change). The balance is recomputed from ALL expenses — what the server
-     * will do — instead of adjusted by a delta, so it can't drift. Validation is `GroupDetails`' own `init`:
-     * a payer or participant from another group, or another currency, throws — `outcomeOf` turns that into a
-     * failure (`common.unknown` until the server defines codes for these cases). A missing group (deleted while the
-     * form was open) is `common.resource.not_found`.
+     * The balance is recomputed from all expenses, like the server will, instead of adjusted by a delta, so it can't
+     * drift. An expense that doesn't fit the group fails in `GroupDetails.init` (`common.unknown` until the server
+     * defines codes).
      */
     override suspend fun addExpense(groupId: GroupId, expense: NewExpense): Outcome<Unit> = outcomeOf {
         details.update { all ->
@@ -61,15 +56,13 @@ internal class InMemoryGroupRepository(
             paidBy = new.paidBy,
             participants = new.participants,
         )
-        // Newest first, like the server will return them.
-        val newExpenses = listOf(expense) + expenses
+        val newestFirst = listOf(expense) + expenses
         return copy(
-            group = group.copy(myBalance = myBalance(members, newExpenses, group.currency)),
-            expenses = newExpenses,
+            group = group.copy(myBalance = myBalance(members, newestFirst, group.currency)),
+            expenses = newestFirst,
         )
     }
 
-    /** Thrown inside `outcomeOf`, so callers get its [code], never the exception. */
     private class GroupNotFound(id: GroupId) : Exception("No group ${id.value}"), CodedError {
         override val code: String = CommonErrorCodes.NOT_FOUND
     }

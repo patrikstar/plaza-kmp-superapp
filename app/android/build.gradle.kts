@@ -49,6 +49,7 @@ androidComponents {
 }
 
 dependencies {
+    implementation(projects.app.graph)
     implementation(projects.app.shell)
     implementation(projects.core.common)
     implementation(projects.core.designsystem)

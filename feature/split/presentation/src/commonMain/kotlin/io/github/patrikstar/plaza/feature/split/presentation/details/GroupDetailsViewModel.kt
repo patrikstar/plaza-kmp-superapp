@@ -6,19 +6,11 @@ import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
-import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.presentation.groups.toBalanceUi
+import io.github.patrikstar.plaza.feature.split.presentation.meFirstThenByName
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import org.koin.core.annotation.InjectedParam
 
-/**
- * One group: balance, members, expenses.
- *
- * [groupId] comes from the route at runtime: `@InjectedParam` tells the Koin Compiler Plugin it is passed with
- * `parametersOf(groupId)` instead of resolved from the graph (Compose: `koinViewModel { parametersOf(…) }`,
- * Swift: `ViewModels.shared.groupDetails(store:groupId:)`). One ViewModel per back stack entry, so a String is enough —
- * no SavedStateHandle needed while routes are not persisted (ADR-016).
- */
 public class GroupDetailsViewModel internal constructor(
     @InjectedParam private val groupId: String,
     repository: GroupRepository,
@@ -27,7 +19,6 @@ public class GroupDetailsViewModel internal constructor(
 ) : MviViewModel<GroupDetailsUiState, GroupDetailsIntent, GroupDetailsEffect>(GroupDetailsUiState()) {
 
     init {
-        // A failed load or a missing group (deleted elsewhere, stale link): blocking dialog over the skeleton.
         repository.observeGroupDetails(GroupId(groupId)).observeScreenContent(
             onBack = { navigator.back() },
             onValue = { details -> if (details == null) showNotFound() else reduce { toState(details) } },
@@ -46,7 +37,7 @@ public class GroupDetailsViewModel internal constructor(
         name = details.group.name,
         balance = details.group.myBalance.toBalanceUi(moneyFormatter),
         members = details.members
-            .sortedWith(compareByDescending<Member> { it.isMe }.thenBy { it.name })
+            .sortedWith(meFirstThenByName)
             .map { MemberItem(id = it.id.value, name = it.name, isMe = it.isMe) },
         expenses = details.expenses.map { expense ->
             val payer = details.member(expense.paidBy)

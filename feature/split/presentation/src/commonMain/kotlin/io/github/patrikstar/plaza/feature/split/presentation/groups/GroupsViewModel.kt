@@ -9,10 +9,7 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.shared.kernel.Money
 
-/**
- * Groups list. `internal constructor`: only DI (step 7.4) creates it, so [GroupRepository] — a domain type —
- * never appears in this module's public API or in the Swift header. The class itself is public: UIs hold it.
- */
+/** `internal constructor`: only DI creates it, so the domain [GroupRepository] stays out of the Swift header. */
 public class GroupsViewModel internal constructor(
     repository: GroupRepository,
     private val moneyFormatter: MoneyFormatter,
@@ -20,7 +17,6 @@ public class GroupsViewModel internal constructor(
 ) : MviViewModel<GroupsUiState, GroupsIntent, GroupsEffect>(GroupsUiState()) {
 
     init {
-        // The root screen: a failed load offers Retry only (onBack = null), there is nothing to go back to.
         repository.observeGroups().observeScreenContent(
             onBack = null,
             onValue = { groups -> reduce { copy(isLoading = false, groups = groups.map(::toItem)) } },
@@ -30,12 +26,14 @@ public class GroupsViewModel internal constructor(
     override fun onIntent(intent: GroupsIntent) {
         when (intent) {
             is GroupsIntent.GroupClicked -> {
-                // Only ids that are on screen: a stale tap (row removed meanwhile) does nothing.
-                if (currentState.groups.none { it.id == intent.groupId }) return
+                if (!isOnScreen(intent.groupId)) return
                 navigator.navigate(SplitRoute.GroupDetails(intent.groupId))
             }
         }
     }
+
+    /** A tap on a row that was removed meanwhile does nothing. */
+    private fun isOnScreen(groupId: String): Boolean = currentState.groups.any { it.id == groupId }
 
     private fun toItem(group: Group): GroupItem = GroupItem(
         id = group.id.value,
@@ -45,7 +43,6 @@ public class GroupsViewModel internal constructor(
     )
 }
 
-/** My balance -> UI case + signed text. Shared by the list and the details screen. */
 internal fun Money.toBalanceUi(formatter: MoneyFormatter): BalanceUi = when {
     isPositive -> BalanceUi.YouAreOwed(formatter.formatSigned(this))
     isNegative -> BalanceUi.YouOwe(formatter.formatSigned(this))

@@ -1,0 +1,20 @@
+// The app's DI graph shared by all three assemblers (ADR-007 Amendment 2): the start route and every Koin module
+// a client needs, in one `plazaModule`. Pure Kotlin, so the SwiftUI umbrella can use it too. Assemblers add only
+// what is platform-specific (AppInfo).
+plugins {
+    alias(libs.plugins.plaza.kmp.library)
+    alias(libs.plugins.koin.compiler)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            implementation(projects.core.navigation)
+            implementation(projects.core.presentation)
+            implementation(projects.feature.split.data)
+            implementation(projects.feature.split.presentation)
+            // `api`: plazaModule is a Koin Module.
+            api(libs.koin.core)
+        }
+    }
+}

@@ -3,8 +3,8 @@ package io.github.patrikstar.plaza.core.presentation.format
 import io.github.patrikstar.plaza.shared.kernel.Money
 import java.math.BigDecimal
 import java.text.NumberFormat
-import java.util.Locale
 import java.util.Currency as JavaCurrency
+import java.util.Locale
 
 public actual fun platformMoneyFormatter(languageTag: String?): MoneyFormatter =
     JavaMoneyFormatter(fixedLocale = languageTag?.let(Locale::forLanguageTag))

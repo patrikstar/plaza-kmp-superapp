@@ -32,3 +32,15 @@ DI must work in shared KMP code (Android, iOS), be callable from Swift, scale to
 - **Function-built objects** use `create(::function)` (e.g. `MoneyFormatter`); classic `single { … }` lambdas are
   invisible to compile-time validation. Imports must come from `org.koin.plugin.module.dsl`.
 - **Swift naming:** Kotlin `initKoin()` is exported as `doInitKoin()` (Objective-C reserves the `init` prefix).
+
+## Amendment 2 (2026-12-18): one shared graph, `app:graph`
+The three assemblers each created `Navigator(startRoute = SplitRoute.Groups)` and listed every Koin module, so a new
+feature had to be added in three places (and the deferred SwiftUI list could drift unnoticed, failing at runtime).
+- **`app:graph`** (pure Kotlin KMP, used by `app/android` and both umbrellas) exposes `plazaModule`: it
+  `includes(...)` the core and feature modules and defines the app-wide `Navigator` with the start route
+  (`create(::appNavigator)`, visible to the plugin).
+- **Assemblers** start Koin with their own module (`AppInfo`, which also satisfies `KOIN-W013`) plus `plazaModule`.
+  iOS `AppInfo` is read by `iosAppInfo(platform)` in `core:common` (iosMain).
+- **Validation is unchanged:** the Compiler Plugin follows `includes`. Verified by a negative test: dropping
+  `corePresentationModule` from the graph fails `:app:android:compileKotlin` with `KOIN-D001`.
+- The start route moves to the shell when it becomes the tab host (M3).

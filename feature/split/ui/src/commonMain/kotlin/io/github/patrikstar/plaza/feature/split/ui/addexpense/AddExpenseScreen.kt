@@ -23,8 +23,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -77,11 +77,7 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
 
-/**
- * Stateful entry: ViewModel from Koin (scoped to this back stack entry), state and overlays.
- * Rendered inside the shell's bottom sheet (`SplitRoute.AddExpense` is a `ModalRoute`, ADR-018), so it draws only
- * the sheet's content — no scaffold, no app bar.
- */
+/** Rendered inside the shell's bottom sheet (ADR-018), so it draws only the sheet's content: no scaffold. */
 @Composable
 public fun AddExpenseRoute(
     groupId: String,
@@ -91,12 +87,10 @@ public fun AddExpenseRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    // No AddExpenseEffect cases: success closes the sheet through the Navigator, failures are overlay dialogs.
     AddExpenseScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
-/** Stateless rendering: state in, intents out. Previews and UI tests use this directly. */
 @Composable
 internal fun AddExpenseScreen(
     state: AddExpenseUiState,
@@ -126,10 +120,8 @@ internal fun AddExpenseScreen(
 }
 
 /**
- * The text fields keep their text in local state and send every change as an intent, instead of showing
- * `state.title`: the Kotlin state arrives one frame later (`collectAsStateWithLifecycle`), and a text field whose
- * value lags behind the keyboard drops characters. Kotlin never rewrites the text, so the two can't disagree.
- * `rememberSaveable`: the typed text also survives configuration changes in the composition, like the ViewModel.
+ * The text fields keep their text in local state instead of showing `state.title`: the state arrives a frame later,
+ * and a text field whose value lags behind the keyboard drops characters.
  */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
@@ -137,7 +129,6 @@ private fun Form(state: AddExpenseUiState, onIntent: (AddExpenseIntent) -> Unit)
     val you = stringResource(Res.string.add_expense_you)
     var title by rememberSaveable { mutableStateOf(state.title) }
     var amount by rememberSaveable { mutableStateOf(state.amount) }
-    // Like the SwiftUI sheet: the cursor starts in Title, so the keyboard opens with the sheet.
     val titleFocus = remember { FocusRequester() }
     LaunchedEffect(Unit) { titleFocus.requestFocus() }
     Column(
@@ -157,7 +148,10 @@ private fun Form(state: AddExpenseUiState, onIntent: (AddExpenseIntent) -> Unit)
             label = stringResource(Res.string.add_expense_title_label),
             modifier = Modifier.focusRequester(titleFocus),
             errorText = state.titleError?.let { titleErrorText(it, state.titleMaxLength) },
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next),
+            keyboardOptions = KeyboardOptions(
+                capitalization = KeyboardCapitalization.Sentences,
+                imeAction = ImeAction.Next,
+            ),
         )
         PlazaTextField(
             value = amount,
@@ -239,8 +233,6 @@ private fun amountErrorText(error: AmountInputError): String = when (error) {
     AmountInputError.NotPositive -> stringResource(Res.string.add_expense_error_amount_not_positive)
     AmountInputError.TooLarge -> stringResource(Res.string.add_expense_error_amount_too_large)
 }
-
-// --- Previews (stateless screen with hand-made state; no Koin, no ViewModel) ---
 
 private val previewState = AddExpenseUiState(
     isLoading = false,
