@@ -13,7 +13,15 @@
       { "foreground": "color.amount.negative", "background": "color.surface.default", "minRatio": 4.5 },
       { "foreground": "color.status.warning", "background": "color.surface.default", "minRatio": 4.5 },
       { "foreground": "color.accent.mint", "background": "color.surface.default", "minRatio": 3.0 },
-      { "foreground": "color.focus.ring", "background": "color.surface.default", "minRatio": 3.0 }
+      { "foreground": "color.focus.ring", "background": "color.surface.default", "minRatio": 3.0 },
+      { "foreground": "color.chart.series1", "background": "color.surface.default", "minRatio": 3.0 },
+      { "foreground": "color.chart.series2", "background": "color.surface.default", "minRatio": 3.0 },
+      { "foreground": "color.chart.series3", "background": "color.surface.default", "minRatio": 3.0 },
+      { "foreground": "color.chart.series4", "background": "color.surface.default", "minRatio": 3.0 },
+      { "foreground": "color.chart.series5", "background": "color.surface.default", "minRatio": 3.0 },
+      { "foreground": "color.chart.series6", "background": "color.surface.default", "minRatio": 3.0 },
+      { "foreground": "color.chart.series7", "background": "color.surface.default", "minRatio": 3.0 },
+      { "foreground": "color.chart.series8", "background": "color.surface.default", "minRatio": 3.0 }
     ]
   }
 }

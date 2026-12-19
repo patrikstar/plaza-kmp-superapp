@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="budget_mini_app_title">Бюджет</string>
+
+    <string name="category_groceries">Продукти</string>
+    <string name="category_dining">Кафе й ресторани</string>
+    <string name="category_transport">Транспорт</string>
+    <string name="category_housing">Житло</string>
+    <string name="category_health">Здоровʼя</string>
+    <string name="category_entertainment">Розваги</string>
+    <string name="category_shopping">Покупки</string>
+    <string name="category_other">Інше</string>
+
+    <string-array name="months">
+        <item>Січень</item>
+        <item>Лютий</item>
+        <item>Березень</item>
+        <item>Квітень</item>
+        <item>Травень</item>
+        <item>Червень</item>
+        <item>Липень</item>
+        <item>Серпень</item>
+        <item>Вересень</item>
+        <item>Жовтень</item>
+        <item>Листопад</item>
+        <item>Грудень</item>
+    </string-array>
+    <string-array name="months_in_date">
+        <item>січня</item>
+        <item>лютого</item>
+        <item>березня</item>
+        <item>квітня</item>
+        <item>травня</item>
+        <item>червня</item>
+        <item>липня</item>
+        <item>серпня</item>
+        <item>вересня</item>
+        <item>жовтня</item>
+        <item>листопада</item>
+        <item>грудня</item>
+    </string-array>
+    <string name="month_title">%1$s %2$d</string>
+
+    <string name="month_screen_title">Бюджет</string>
+    <string name="month_loading">Завантаження бюджету</string>
+    <string name="month_previous">Попередній місяць</string>
+    <string name="month_next">Наступний місяць</string>
+    <string name="month_categories_action">Категорії</string>
+    <string name="month_import_action">Імпорт зі Split</string>
+    <string name="month_add_expense">Додати витрату</string>
+    <string name="month_spent">Витрачено</string>
+    <string name="month_of_limit">з %1$s</string>
+    <string name="month_chart_a11y">Витрачено %1$s за %2$s</string>
+    <string name="month_chart_limit_a11y">Витрачено %1$s з %2$s</string>
+    <string name="month_chart_empty">Витрат немає</string>
+    <string name="month_categories">Категорії</string>
+    <string name="month_expenses">Витрати</string>
+    <string name="month_no_expenses">Цього місяця витрат немає</string>
+    <string name="month_left">Лишилось %1$s</string>
+    <string name="month_over">Перевищено на %1$s</string>
+    <string name="month_spent_of_limit">%1$s з %2$s</string>
+    <string name="month_from_split">Зі Split</string>
+    <string name="month_expense_subtitle">%1$s · %2$d</string>
+    <string name="month_expense_edit">редагувати</string>
+
+    <string name="expense_form_title">Нова витрата</string>
+    <string name="expense_form_title_edit">Редагування витрати</string>
+    <string name="expense_form_loading">Завантаження витрати</string>
+    <string name="expense_form_cancel">Скасувати</string>
+    <string name="expense_form_save">Зберегти</string>
+    <string name="expense_form_title_label">На що</string>
+    <string name="expense_form_amount_label">Сума</string>
+    <string name="expense_form_category">Категорія</string>
+    <string name="expense_form_date">Дата: %1$d %2$s %3$d</string>
+    <string name="expense_form_delete">Видалити витрату</string>
+    <string name="expense_form_delete_title">Видалити цю витрату?</string>
+    <string name="expense_form_delete_body">Вона зникне з бюджету. Скасувати це не можна.</string>
+    <string name="expense_form_delete_confirm">Видалити</string>
+
+    <string name="categories_title">Категорії</string>
+    <string name="categories_loading">Завантаження категорій</string>
+    <string name="categories_add">Додати категорію</string>
+    <string name="categories_no_limit">Без місячного ліміту</string>
+    <string name="categories_limit">%1$s на місяць</string>
+    <string name="categories_edit">редагувати</string>
+
+    <string name="category_form_title">Нова категорія</string>
+    <string name="category_form_title_edit">Редагування категорії</string>
+    <string name="category_form_loading">Завантаження категорії</string>
+    <string name="category_form_name_label">Назва</string>
+    <string name="category_form_preset_note">Вбудовані категорії зберігають свою назву.</string>
+    <string name="category_form_limit_label">Місячний ліміт</string>
+    <string name="category_form_limit_hint">Залиште порожнім, щоб ліміту не було.</string>
+
+    <string name="pick_group_title">Імпорт зі Split</string>
+    <string name="pick_group_close">Закрити</string>
+    <string name="pick_group_loading">Завантаження груп</string>
+    <string name="pick_group_empty_title">Груп у Split немає</string>
+    <string name="pick_group_empty_body">Створіть групу в Split, додайте витрати й перенесіть сюди свою частку.</string>
+    <string name="pick_group_open">вибрати</string>
+
+    <string name="import_title">Перенести в Бюджет</string>
+    <string name="import_loading">Завантаження витрат групи</string>
+    <string name="import_my_shares">Ваші частки</string>
+    <string name="import_category">До категорії</string>
+    <string name="import_conversion_note">Частки в %1$s конвертуються в %2$s за сьогоднішнім курсом.</string>
+    <string name="import_already_imported">Уже в бюджеті</string>
+    <string name="import_nothing_title">Нічого переносити</string>
+    <string name="import_nothing_body">У цій групі немає ваших неперенесених часток.</string>
+    <plurals name="import_button">
+        <item quantity="one">Перенести %1$d витрату</item>
+        <item quantity="few">Перенести %1$d витрати</item>
+        <item quantity="many">Перенести %1$d витрат</item>
+        <item quantity="other">Перенести %1$d витрати</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="one">%1$d витрату перенесено в бюджет</item>
+        <item quantity="few">%1$d витрати перенесено в бюджет</item>
+        <item quantity="many">%1$d витрат перенесено в бюджет</item>
+        <item quantity="other">%1$d витрати перенесено в бюджет</item>
+    </plurals>
+
+    <string name="name_error_required">Введіть назву</string>
+    <string name="name_error_too_long">Не більше %1$d символів</string>
+    <string name="amount_error_required">Введіть суму</string>
+    <string name="amount_error_invalid">Введіть число, напр. 12,50</string>
+    <string name="amount_error_fraction">Забагато цифр після десяткового роздільника</string>
+    <string name="amount_error_not_positive">Сума має бути більшою за нуль</string>
+    <string name="amount_error_too_large">Сума завелика</string>
+</resources>

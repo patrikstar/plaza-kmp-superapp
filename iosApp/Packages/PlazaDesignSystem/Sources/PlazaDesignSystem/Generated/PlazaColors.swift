@@ -22,6 +22,30 @@ public extension Color {
     /// `color.brand.primary` — Primary actions
     static let plazaBrandPrimary = Color("brandPrimary", bundle: .module)
 
+    /// `color.chart.series1` — Categorical chart colors (donut slices, legend dots): series1..8 in order, never the only signal
+    static let plazaChartSeries1 = Color("chartSeries1", bundle: .module)
+
+    /// `color.chart.series2`
+    static let plazaChartSeries2 = Color("chartSeries2", bundle: .module)
+
+    /// `color.chart.series3`
+    static let plazaChartSeries3 = Color("chartSeries3", bundle: .module)
+
+    /// `color.chart.series4`
+    static let plazaChartSeries4 = Color("chartSeries4", bundle: .module)
+
+    /// `color.chart.series5`
+    static let plazaChartSeries5 = Color("chartSeries5", bundle: .module)
+
+    /// `color.chart.series6`
+    static let plazaChartSeries6 = Color("chartSeries6", bundle: .module)
+
+    /// `color.chart.series7`
+    static let plazaChartSeries7 = Color("chartSeries7", bundle: .module)
+
+    /// `color.chart.series8`
+    static let plazaChartSeries8 = Color("chartSeries8", bundle: .module)
+
     /// `color.focus.ring`
     static let plazaFocusRing = Color("focusRing", bundle: .module)
 

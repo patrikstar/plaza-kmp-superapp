@@ -12,6 +12,8 @@ plugins {
     alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.compose.multiplatform) apply false
     alias(libs.plugins.koin.compiler) apply false
+    alias(libs.plugins.ksp) apply false
+    alias(libs.plugins.room) apply false
     alias(libs.plugins.skie) apply false
     alias(libs.plugins.jlleitschuh.ktlint) apply false
     // `./gradlew newScreen …` (ADR-017).

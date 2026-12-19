@@ -35,7 +35,10 @@ class LayerRulesTest {
     @Test
     fun presentationNeverSeesDataOrUi() {
         production.files.inLayer(".presentation").assertFalse { file ->
-            file.importsProject { it.contains(".data") || it.contains(".ui.") || it.contains(".designsystem") }
+            file.importsProject {
+                it.hasSegment("data") || it.hasSegment("database") || it.contains(".ui.") ||
+                    it.contains(".designsystem")
+            }
         }
     }
 
@@ -56,7 +59,15 @@ class LayerRulesTest {
     @Test
     fun uiNeverSeesDataOrDomain() {
         production.files.inLayer(".ui").assertFalse { file ->
-            file.importsProject { it.contains(".data") || it.contains(".domain") }
+            file.importsProject { it.hasSegment("data") || it.hasSegment("database") || it.contains(".domain") }
+        }
+    }
+
+    /** A feature's `database` module (Room entities, DAO; ADR-026) is its data layer's storage, nothing else's. */
+    @Test
+    fun databaseDependsOnlyOnCoreDatabase() {
+        production.files.inLayer(".database").assertFalse { file ->
+            file.importsProject { !it.hasSegment("database") }
         }
     }
 
@@ -78,6 +89,9 @@ internal fun List<KoFileDeclaration>.inLayer(layer: String): List<KoFileDeclarat
     val pkg = file.packagee?.name.orEmpty()
     pkg.startsWith(ROOT) && (pkg.contains("$layer.") || pkg.endsWith(layer))
 }
+
+/** True if the package or import [this] has [segment] as a whole part: `data` matches `….data.x`, not `….database`. */
+internal fun String.hasSegment(segment: String): Boolean = split('.').contains(segment)
 
 /** True if the file imports a project package matching [predicate] (third-party imports are ignored). */
 internal fun KoFileDeclaration.importsProject(predicate: (String) -> Boolean): Boolean =

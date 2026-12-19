@@ -18,6 +18,7 @@ import io.github.patrikstar.plaza.feature.split.domain.Settlement
 import io.github.patrikstar.plaza.feature.split.domain.SettlementId
 import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeMoneyFormatter
@@ -41,6 +42,8 @@ class GroupDetailsViewModelTest {
 
     private val repository = FakeGroupRepository()
     private val navigator = Navigator(SplitRoute.Groups)
+    private val movedToBudget = mutableListOf<String>()
+    private val moveExpensesToBudget = MoveExpensesToBudget { movedToBudget += it }
 
     @BeforeTest
     fun setUp() {
@@ -53,7 +56,7 @@ class GroupDetailsViewModelTest {
     }
 
     private fun createViewModel(groupId: String = "lviv") =
-        GroupDetailsViewModel(groupId, repository, FakeMoneyFormatter, navigator)
+        GroupDetailsViewModel(groupId, repository, FakeMoneyFormatter, navigator, moveExpensesToBudget)
 
     @Test
     fun isLoadingUntilRepositoryEmits() {
@@ -145,6 +148,28 @@ class GroupDetailsViewModelTest {
         repository.emitDetails(lviv(expenses = emptyList()))
 
         assertTrue(viewModel.state.value.hasNoExpenses)
+    }
+
+    @Test
+    fun moveToBudgetOpensBudgetImportForThisGroup() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        assertTrue(viewModel.state.value.canMoveToBudget)
+        viewModel.onIntent(GroupDetailsIntent.MoveToBudgetClicked)
+
+        assertEquals(listOf("lviv"), movedToBudget)
+    }
+
+    @Test
+    fun moveToBudgetIsIgnoredWithoutExpenses() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv(expenses = emptyList()))
+
+        assertFalse(viewModel.state.value.canMoveToBudget)
+        viewModel.onIntent(GroupDetailsIntent.MoveToBudgetClicked)
+
+        assertTrue(movedToBudget.isEmpty())
     }
 
     @Test

@@ -35,6 +35,16 @@
     },
     "focus": {
       "ring": { "$value": "{palette.indigo.600}" }
+    },
+    "chart": {
+      "series1": { "$value": "{palette.indigo.600}", "$description": "Categorical chart colors (donut slices, legend dots): series1..8 in order, never the only signal" },
+      "series2": { "$value": "{palette.mint.600}" },
+      "series3": { "$value": "{palette.amber.600}" },
+      "series4": { "$value": "{palette.sky.700}" },
+      "series5": { "$value": "{palette.pink.700}" },
+      "series6": { "$value": "{palette.violet.700}" },
+      "series7": { "$value": "{palette.orange.700}" },
+      "series8": { "$value": "{palette.neutral.600}" }
     }
   }
 }

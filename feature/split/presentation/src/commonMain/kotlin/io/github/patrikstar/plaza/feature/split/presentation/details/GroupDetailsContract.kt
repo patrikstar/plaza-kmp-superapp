@@ -16,6 +16,9 @@ public data class GroupDetailsUiState(
     val settlements: List<SettlementItem> = emptyList(),
 ) {
     val hasNoExpenses: Boolean get() = !isLoading && expenses.isEmpty()
+
+    /** Budget imports my shares of the expenses (ADR-026): offered once there is any expense. */
+    val canMoveToBudget: Boolean get() = !isLoading && expenses.isNotEmpty()
 }
 
 /**
@@ -79,6 +82,9 @@ public sealed interface GroupDetailsIntent {
 
     /** A choice in [GroupDetailsDialog.ConfirmRemoveMember]; closes the dialog. */
     public data class RemoveMemberConfirmed(val memberId: String, val shares: RemovedMemberShares) : GroupDetailsIntent
+
+    /** Opens Budget's import for this group; ignored while [GroupDetailsUiState.canMoveToBudget] is false. */
+    public data object MoveToBudgetClicked : GroupDetailsIntent
 }
 
 /** What happens to a removed member's shares of expenses (ADR-020). */

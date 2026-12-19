@@ -1,6 +1,7 @@
 # ADR-004: Module map & build structure
 
-- **Status:** Accepted (amended: per-feature contract modules, see "Amendment 1")
+- **Status:** Accepted (amended: per-feature contract modules, see "Amendment 1"; feature `database` modules,
+  "Amendment 2")
 - **Date:** 2026-12-09
 
 ## Context
@@ -62,6 +63,12 @@ plaza-kmp-superapp/
 
 ## Amendment 1 (2026-12-09): per-feature contract modules
 Originally there was one `shared/contract`. Changed so that each feature owns its API contract and error codes (granularity requested for navigation and error codes, ADR-008/009). `shared/contract` keeps only cross-cutting pieces.
+
+## Amendment 2 (2026-12-19): feature `database` modules
+A feature that stores data in Room gets a 7th module, `database`: entities, DAOs and the `@Database` class, built on
+the helpers in `core:database` (ADR-026). Only the feature's `data` module and the assemblers depend on it, so Room
+types never reach domain or presentation. The `api` module of Split (`SplitExpensesSource`) and of Exchange rates
+(`ExchangeRateSource`) are the first ones a mini-app reads from another mini-app.
 
 ## Consequences
 - Many modules (~6 per feature + core); convention plugins keep build scripts minimal. Watch configuration time; use Gradle configuration cache.

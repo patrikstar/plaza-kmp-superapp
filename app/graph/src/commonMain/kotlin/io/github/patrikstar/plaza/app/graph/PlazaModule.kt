@@ -8,6 +8,9 @@ import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
+import io.github.patrikstar.plaza.feature.budget.data.di.budgetDataModule
+import io.github.patrikstar.plaza.feature.budget.presentation.di.budgetPresentationModule
+import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.home.presentation.di.homePresentationModule
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.OpenSettings
@@ -19,13 +22,14 @@ import io.github.patrikstar.plaza.feature.settings.presentation.navigation.Setti
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 /**
- * [plazaModule] without the [Navigator]. Assemblers add what only the platform knows: `AppInfo` and
- * `DataStoreDirectory`. Declared first: top-level properties initialize in file order, and
+ * [plazaModule] without the [Navigator]. Assemblers add what only the platform knows: `AppInfo`,
+ * `DataStoreDirectory` and `DatabaseDirectory`. Declared first: top-level properties initialize in file order, and
  * [plazaModule] reads this one.
  *
  * For the SwiftUI app, which brings its own start route until its sign-in screens exist (SwiftUI catch-up,
@@ -37,6 +41,8 @@ public val plazaFeaturesModule: Module = module {
         networkModule,
         authDataModule,
         authPresentationModule,
+        budgetDataModule,
+        budgetPresentationModule,
         homePresentationModule,
         ratesDataModule,
         ratesPresentationModule,
@@ -48,6 +54,7 @@ public val plazaFeaturesModule: Module = module {
     single<PostSignInNavigation> { create(::openHomeAfterSignIn) }
     single<OpenSettings> { create(::openSettings) }
     single<SignOut> { create(::signOutToSignIn) }
+    single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
 }
 
 /**
@@ -69,6 +76,10 @@ private fun openHomeAfterSignIn(navigator: Navigator): PostSignInNavigation =
 private fun openSettings(
     navigator: Navigator,
 ): OpenSettings = OpenSettings { navigator.navigate(SettingsRoute.Settings) }
+
+/** Split's "Move to Budget" opens Budget's import over the group, so Back returns to the group (ADR-026). */
+private fun moveExpensesToBudget(navigator: Navigator): MoveExpensesToBudget =
+    MoveExpensesToBudget { groupId -> navigator.navigate(BudgetRoute.ImportFromSplit(groupId)) }
 
 /** Back never returns into the signed-in app (ADR-021). */
 private fun signOutToSignIn(auth: AuthRepository, navigator: Navigator): SignOut = SignOut {

@@ -21,6 +21,7 @@
 
     <string name="group_details_loading">Завантаження групи</string>
     <string name="group_details_members">Учасники</string>
+    <string name="group_details_move_to_budget">Перенести мої частки в Бюджет</string>
     <string name="group_details_expenses">Витрати</string>
     <string name="group_details_you">Ви</string>
     <string name="group_details_paid_by_you">Заплатили ви</string>

@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.umbrella
 import io.github.patrikstar.plaza.app.graph.plazaModule
 import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.common.iosAppInfo
+import io.github.patrikstar.plaza.core.database.DatabaseDirectory
+import io.github.patrikstar.plaza.core.database.iosDatabaseDirectory
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import io.github.patrikstar.plaza.core.datastore.iosDataStoreDirectory
 import org.koin.core.context.startKoin
@@ -30,6 +32,7 @@ fun initKoin() {
 private val iosComposeAppModule: Module = module {
     single<AppInfo> { create(::iosComposeAppInfo) }
     single<DataStoreDirectory> { create(::iosDataStoreDirectory) }
+    single<DatabaseDirectory> { create(::iosDatabaseDirectory) }
 }
 
 private fun iosComposeAppInfo(): AppInfo = iosAppInfo(AppInfo.Platform.IosCompose)

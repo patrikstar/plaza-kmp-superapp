@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.umbrella.shared
 import io.github.patrikstar.plaza.app.graph.plazaFeaturesModule
 import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.common.iosAppInfo
+import io.github.patrikstar.plaza.core.database.DatabaseDirectory
+import io.github.patrikstar.plaza.core.database.iosDatabaseDirectory
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import io.github.patrikstar.plaza.core.datastore.iosDataStoreDirectory
 import io.github.patrikstar.plaza.core.navigation.Navigator
@@ -30,6 +32,7 @@ fun initKoin() {
 private val iosSwiftUIAppModule: Module = module {
     single<AppInfo> { create(::iosSwiftUIAppInfo) }
     single<DataStoreDirectory> { create(::iosDataStoreDirectory) }
+    single<DatabaseDirectory> { create(::iosDatabaseDirectory) }
 
     // No sign-in screens in SwiftUI yet (deferred, ROADMAP): it starts in Split, not on `AuthRoute.SignIn`.
     single<Navigator> { create(::splitFirstNavigator) }
