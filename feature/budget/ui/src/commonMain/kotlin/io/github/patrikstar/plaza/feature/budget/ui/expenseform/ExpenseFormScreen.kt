@@ -52,7 +52,7 @@ import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.Expens
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.budget.ui.amountErrorText
 import io.github.patrikstar.plaza.feature.budget.ui.categoryChips
-import io.github.patrikstar.plaza.feature.budget.ui.monthName
+import io.github.patrikstar.plaza.feature.budget.ui.monthNameInDate
 import io.github.patrikstar.plaza.feature.budget.ui.resources.Res
 import io.github.patrikstar.plaza.feature.budget.ui.resources.expense_form_amount_label
 import io.github.patrikstar.plaza.feature.budget.ui.resources.expense_form_cancel
@@ -174,7 +174,7 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
         Text(
-            text = stringResource(Res.string.expense_form_date, state.day, monthName(state.month), state.year),
+            text = stringResource(Res.string.expense_form_date, state.day, monthNameInDate(state.month), state.year),
             style = PlazaTheme.typography.caption,
             color = PlazaTheme.colors.textSecondary,
         )
