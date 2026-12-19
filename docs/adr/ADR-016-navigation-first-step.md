@@ -1,6 +1,6 @@
 # ADR-016: Navigation, first step (single back stack)
 
-- **Status:** Accepted
+- **Status:** Accepted (still one back stack after the shell: [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md))
 - **Date:** 2026-12-13
 - **Refines:** [ADR-008](ADR-008-navigation.md) (target design stays; this is the first implementation slice)
 

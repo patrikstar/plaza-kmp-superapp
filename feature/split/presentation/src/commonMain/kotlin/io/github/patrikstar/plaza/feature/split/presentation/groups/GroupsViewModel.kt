@@ -17,6 +17,8 @@ public class GroupsViewModel internal constructor(
 ) : MviViewModel<GroupsUiState, GroupsIntent, GroupsEffect>(GroupsUiState()) {
 
     init {
+        // `onBack = null` keeps the inline error of a root screen (ADR-017 Amendment 2): it is still the root on
+        // SwiftUI, and on Compose system Back leaves it either way.
         repository.observeGroups().observeScreenContent(
             onBack = null,
             onValue = { groups -> reduce { copy(isLoading = false, groups = groups.map(::toItem)) } },
@@ -30,6 +32,7 @@ public class GroupsViewModel internal constructor(
                 navigator.navigate(SplitRoute.GroupDetails(intent.groupId))
             }
             GroupsIntent.CreateGroupClicked -> navigator.navigate(SplitRoute.CreateGroup)
+            GroupsIntent.BackClicked -> navigator.back()
         }
     }
 

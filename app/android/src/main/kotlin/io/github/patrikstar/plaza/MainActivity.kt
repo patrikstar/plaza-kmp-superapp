@@ -7,7 +7,9 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.github.patrikstar.plaza.app.shell.PlazaApp
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
+import io.github.patrikstar.plaza.feature.home.ui.navigation.homeEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
+import io.github.patrikstar.plaza.feature.split.ui.navigation.splitMiniAppAppearance
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -19,6 +21,7 @@ class MainActivity : ComponentActivity() {
             PlazaApp(
                 entries = {
                     authEntries()
+                    homeEntries(appearances = listOf(splitMiniAppAppearance))
                     splitEntries()
                 },
             )

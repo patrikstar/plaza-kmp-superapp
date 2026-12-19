@@ -83,12 +83,12 @@
 
 ## M3. Super-app shell and a second mini-app
 
-- [ ] `app:shell`: tab host / home, `MiniApp` registry through feature `api` modules (ADR-004).
+- [x] Home with mini-app tiles and the `MiniApp` registry, one back stack; tabs later (ADR-022).
 - [ ] Second mini-app, small and different from Split (candidates: Budget, Savings goals,
       Exchange rates). Exchange rates would bring the first network client. **ADR**
 - [ ] Deep links into mini-apps.
 - [ ] Settings feature (platform feature, not a mini-app), with sign-out (ADR-021).
-- [ ] After sign-in, open the shell instead of Split (`PostSignInNavigation` in `app:graph`, ADR-021).
+- [x] After sign-in, open Home instead of Split (`PostSignInNavigation` in `app:graph`, ADR-022).
 
 ## M4. Build variants and distribution
 
@@ -130,6 +130,8 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
   - [ ] Sign-in: `SignInView`, `VerifyCodeView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
         twins, `ViewModels` factories; then the SwiftUI assembler uses `plazaModule` instead of its Split-first
         `Navigator` (ADR-021).
+- [ ] Home with mini-app tiles (`HomeRoute.Home`, `HomeViewModel`, a SwiftUI tile twin); Split stops being the
+      SwiftUI root (ADR-022).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

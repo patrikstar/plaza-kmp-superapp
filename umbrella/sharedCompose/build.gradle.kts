@@ -30,6 +30,8 @@ kotlin {
             implementation(projects.feature.auth.data)
             implementation(projects.feature.auth.presentation)
             implementation(projects.feature.auth.ui)
+            implementation(projects.feature.home.presentation)
+            implementation(projects.feature.home.ui)
             implementation(projects.feature.split.data)
             implementation(projects.feature.split.presentation)
             implementation(projects.feature.split.ui)

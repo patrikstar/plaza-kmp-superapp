@@ -3,7 +3,9 @@ package io.github.patrikstar.plaza.umbrella
 import androidx.compose.ui.window.ComposeUIViewController
 import io.github.patrikstar.plaza.app.shell.PlazaApp
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
+import io.github.patrikstar.plaza.feature.home.ui.navigation.homeEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
+import io.github.patrikstar.plaza.feature.split.ui.navigation.splitMiniAppAppearance
 import platform.UIKit.UIViewController
 
 /**
@@ -20,6 +22,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
     PlazaApp(
         entries = {
             authEntries()
+            homeEntries(appearances = listOf(splitMiniAppAppearance))
             splitEntries()
         },
     )

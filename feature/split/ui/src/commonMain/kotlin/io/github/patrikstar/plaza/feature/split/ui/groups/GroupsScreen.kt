@@ -79,6 +79,7 @@ internal fun GroupsScreen(
     PlazaScreenScaffold(
         title = stringResource(Res.string.groups_title),
         modifier = modifier,
+        onBack = { onIntent(GroupsIntent.BackClicked) },
         floatingActionButton = {
             if (!state.isLoading) {
                 PlazaButton(
