@@ -72,7 +72,8 @@ minimum by subset search (exponential, hard to explain in the UI).
 
 ## Consequences
 - The in-memory repository assigns ids from one counter (`group-1`, `member-2`, `expense-3`), unique also after
-  deletions; the server assigns real ids later. Writes are serialized with a `Mutex`.
+  deletions; the server assigns real ids later. Writes are lock-free compare-and-set on one immutable state
+  (ADR-024; a `Mutex` before).
 - A removed member keeps appearing in history and balances until they are settled.
 - SwiftUI screens for these flows come with the SwiftUI catch-up (ROADMAP); the ViewModels and the umbrella
   factories are ready.

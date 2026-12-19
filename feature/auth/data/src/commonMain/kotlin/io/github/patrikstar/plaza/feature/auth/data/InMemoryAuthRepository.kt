@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.CodedError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
+import io.github.patrikstar.plaza.core.common.state.updateAndReturn
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
@@ -23,13 +24,15 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 
 /**
  * Stands in for the auth server until it exists (ADR-021). Knows one account, [DEMO_ACCOUNT], and plays the server's
  * rules for one-time codes, so the screens meet every error they will meet with the server: wrong code, expired
  * code, locked challenge, resend too soon. The code is not emailed but returned as [CodeChallenge.demoCode].
+ *
+ * Lock-free: challenges and their id counter are one immutable [State] in a `MutableStateFlow`, changed with
+ * compare-and-set. A change is a pure function of the state and may run again if another write gets in first, so
+ * new codes are drawn from [random] before it; if it throws, nothing is written.
  */
 internal class InMemoryAuthRepository(
     private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
@@ -42,54 +45,63 @@ internal class InMemoryAuthRepository(
 
     override val demoAccount: DemoAccount = DEMO_ACCOUNT
 
-    private val challenges = MutableStateFlow<Map<ChallengeId, PendingChallenge>>(emptyMap())
+    private val state = MutableStateFlow(State(challenges = emptyMap(), lastChallengeNumber = 0L))
 
-    // Writes read, change and publish the whole map: without the lock two concurrent writes would lose one.
-    private val writeLock = Mutex()
-
-    private var lastChallengeNumber = 0L
-
-    override suspend fun signIn(email: String, password: String): Outcome<ChallengeId> = write {
+    override suspend fun signIn(email: String, password: String): Outcome<ChallengeId> = outcomeOf {
         val isDemoAccount = email.trim().equals(DEMO_ACCOUNT.email, ignoreCase = true) &&
             password == DEMO_ACCOUNT.password
         if (!isDemoAccount) throw AuthException(AuthErrorCodes.CREDENTIALS_INVALID)
-        val id = ChallengeId("challenge-${++lastChallengeNumber}")
-        challenges.update { it + (id to newChallenge(DEMO_ACCOUNT.email)) }
-        id
+        val challenge = newChallenge(DEMO_ACCOUNT.email)
+        state.updateAndReturn { current ->
+            val number = current.lastChallengeNumber + 1
+            val id = ChallengeId("challenge-$number")
+            State(challenges = current.challenges + (id to challenge), lastChallengeNumber = number) to id
+        }
     }
 
     override fun observeChallenge(id: ChallengeId): Flow<CodeChallenge?> =
-        challenges.map { all -> all[id]?.toCodeChallenge(id) }.distinctUntilChanged()
+        state.map { it.challenges[id]?.toCodeChallenge(id) }.distinctUntilChanged()
 
-    override suspend fun verifyCode(id: ChallengeId, code: String): Outcome<Unit> = write {
-        val challenge = pending(id)
-        when {
-            challenge.isLocked -> throw AuthException(AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS)
-            challenge.issuedAt.elapsedNow() >= CODE_LIFETIME -> throw AuthException(AuthErrorCodes.OTP_EXPIRED)
-            code != challenge.code -> {
-                val failed = challenge.copy(failedAttempts = challenge.failedAttempts + 1)
-                challenges.update { it + (id to failed) }
-                val error = if (failed.isLocked) AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS else AuthErrorCodes.OTP_INVALID
-                throw AuthException(error)
+    override suspend fun verifyCode(id: ChallengeId, code: String): Outcome<Unit> = outcomeOf {
+        // A wrong code is a failure that still writes (one more failed attempt), so the lambda returns the error
+        // instead of throwing it: a throw would discard the write.
+        val (email, wrongCodeError) = state.updateAndReturn { current ->
+            val challenge = current.pending(id)
+            when {
+                challenge.isLocked -> throw AuthException(AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS)
+                challenge.issuedAt.elapsedNow() >= CODE_LIFETIME -> throw AuthException(AuthErrorCodes.OTP_EXPIRED)
+                code != challenge.code -> {
+                    val failed = challenge.copy(failedAttempts = challenge.failedAttempts + 1)
+                    val error =
+                        if (failed.isLocked) AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS else AuthErrorCodes.OTP_INVALID
+                    current.withChallenges(current.challenges + (id to failed)) to (challenge.email to error)
+                }
+                else -> current.withChallenges(current.challenges - id) to (challenge.email to null)
             }
         }
-        challenges.update { it - id }
-        mutableSession.value = Session(challenge.email)
+        if (wrongCodeError != null) throw AuthException(wrongCodeError)
+        mutableSession.value = Session(email)
     }
 
-    override suspend fun resendCode(id: ChallengeId): Outcome<Unit> = write {
-        val challenge = pending(id)
-        when {
-            challenge.isLocked -> throw AuthException(AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS)
-            challenge.issuedAt.elapsedNow() < RESEND_COOLDOWN -> throw AuthException(AuthErrorCodes.OTP_RESEND_TOO_SOON)
+    override suspend fun resendCode(id: ChallengeId): Outcome<Unit> = outcomeOf {
+        // The new code is drawn outside the update, whose lambda must stay pure; checking first means a refused
+        // resend draws nothing. The update checks again: the challenge may have changed in between.
+        val renewed = newChallenge(state.value.pending(id).requireResendable().email)
+        state.update { current ->
+            current.pending(id).requireResendable()
+            current.withChallenges(current.challenges + (id to renewed))
         }
-        challenges.update { it + (id to newChallenge(challenge.email)) }
     }
 
-    private suspend fun <T> write(block: () -> T): Outcome<T> = writeLock.withLock { outcomeOf(block) }
+    private fun PendingChallenge.requireResendable(): PendingChallenge = apply {
+        when {
+            isLocked -> throw AuthException(AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS)
+            issuedAt.elapsedNow() < RESEND_COOLDOWN -> throw AuthException(AuthErrorCodes.OTP_RESEND_TOO_SOON)
+        }
+    }
 
-    private fun pending(id: ChallengeId): PendingChallenge =
-        challenges.value[id] ?: throw AuthException(CommonErrorCodes.NOT_FOUND)
+    private fun State.pending(id: ChallengeId): PendingChallenge =
+        challenges[id] ?: throw AuthException(CommonErrorCodes.NOT_FOUND)
 
     private fun newChallenge(email: String) = PendingChallenge(
         email = email,
@@ -104,6 +116,14 @@ internal class InMemoryAuthRepository(
         resendAvailableIn = (RESEND_COOLDOWN - issuedAt.elapsedNow()).coerceAtLeast(Duration.ZERO),
         demoCode = code,
     )
+
+    /** Everything but the session. [lastChallengeNumber] lives here, not in a `var`, so a retried write can't skip ids. */
+    private data class State(
+        val challenges: Map<ChallengeId, PendingChallenge>,
+        val lastChallengeNumber: Long,
+    ) {
+        fun withChallenges(changed: Map<ChallengeId, PendingChallenge>) = copy(challenges = changed)
+    }
 
     private data class PendingChallenge(
         val email: String,
