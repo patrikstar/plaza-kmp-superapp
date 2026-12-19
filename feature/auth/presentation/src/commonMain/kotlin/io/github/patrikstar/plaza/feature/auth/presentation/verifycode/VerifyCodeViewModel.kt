@@ -27,13 +27,21 @@ public class VerifyCodeViewModel internal constructor(
 
     private val id = ChallengeId(challengeId)
     private var isBusy = false
+    private var isVerifying = false
     private var resendCountdown: Job? = null
 
     init {
         // Gone after a restart (the challenge lives in memory): Not found → Back to sign in.
         repository.observeChallenge(id).observeScreenContent(
             onBack = { navigator.back() },
-            onValue = { challenge -> if (challenge == null) showNotFound() else onChallenge(challenge) },
+            onValue = { challenge ->
+                when {
+                    challenge != null -> onChallenge(challenge)
+                    // An accepted code uses the challenge up before verifyCode returns: that `null` is success, not
+                    // a missing challenge. A real miss during verification comes back as NOT_FOUND from the call.
+                    !isVerifying -> showNotFound()
+                }
+            },
         )
     }
 
@@ -71,10 +79,20 @@ public class VerifyCodeViewModel internal constructor(
     private fun verify() {
         if (!currentState.canSubmit) return
         val code = currentState.code
+        isVerifying = true
         runBusy {
-            repository.verifyCode(id, code)
-                .onSuccess { postSignInNavigation.openHome() }
-                .onError(::onCodeRejected)
+            var isAccepted = false
+            try {
+                repository.verifyCode(id, code)
+                    .onSuccess {
+                        isAccepted = true
+                        postSignInNavigation.openHome()
+                    }
+                    .onError(::onCodeRejected)
+            } finally {
+                // Stays set after success: the screen is leaving, and a late `null` must not open Not found on the way.
+                isVerifying = isAccepted
+            }
         }
     }
 
