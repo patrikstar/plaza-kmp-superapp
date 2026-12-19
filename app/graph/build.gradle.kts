@@ -11,6 +11,8 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.core.navigation)
             implementation(projects.core.presentation)
+            implementation(projects.feature.auth.data)
+            implementation(projects.feature.auth.presentation)
             implementation(projects.feature.split.data)
             implementation(projects.feature.split.presentation)
             // `api`: plazaModule is a Koin Module.

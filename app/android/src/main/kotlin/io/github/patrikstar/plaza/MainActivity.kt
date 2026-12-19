@@ -6,6 +6,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.github.patrikstar.plaza.app.shell.PlazaApp
+import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 
 class MainActivity : ComponentActivity() {
@@ -15,7 +16,12 @@ class MainActivity : ComponentActivity() {
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
-            PlazaApp(entries = { splitEntries() })
+            PlazaApp(
+                entries = {
+                    authEntries()
+                    splitEntries()
+                },
+            )
         }
     }
 }
