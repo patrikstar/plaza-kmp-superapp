@@ -32,6 +32,12 @@ kotlin {
             // Not exported: SwiftUI has no sign-in screens yet (ADR-021); the Koin graph still holds its ViewModels.
             implementation(projects.feature.auth.presentation)
             implementation(projects.feature.split.data)
+            // Not exported yet: Home and Exchange rates ship Android-first (ADR-022, ADR-023); listed so the Koin
+            // compile-time graph check sees their definitions.
+            implementation(projects.core.network)
+            implementation(projects.feature.home.presentation)
+            implementation(projects.feature.rates.data)
+            implementation(projects.feature.rates.presentation)
             implementation(libs.koin.core)
         }
     }

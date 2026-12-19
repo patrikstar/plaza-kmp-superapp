@@ -26,12 +26,15 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
+import io.github.patrikstar.plaza.app.catalog.generated.resources.Res
+import io.github.patrikstar.plaza.app.catalog.generated.resources.ic_catalog_tile
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
 import io.github.patrikstar.plaza.core.designsystem.component.AmountSize
 import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
+import io.github.patrikstar.plaza.core.designsystem.component.MiniAppTile
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
@@ -55,6 +58,7 @@ import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import kotlinx.coroutines.delay
+import org.jetbrains.compose.resources.painterResource
 
 /**
  * Design system showcase. Expects to be hosted inside `PlazaTheme { }` (Android Activity / iOS view controller).
@@ -133,6 +137,13 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             InitialAvatar("Olena")
             Spacer(Modifier.width(PlazaSpacing.sm))
             Text("Olena", style = PlazaTheme.typography.body, color = PlazaTheme.colors.textPrimary)
+        }
+
+        SectionHeader("Mini-app tiles")
+        Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm)) {
+            val icon = painterResource(Res.drawable.ic_catalog_tile)
+            MiniAppTile(title = "Split", icon = icon, onClick = {}, modifier = Modifier.weight(1f))
+            MiniAppTile(title = "Exchange rates", icon = icon, onClick = {}, modifier = Modifier.weight(1f))
         }
 
         SectionHeader("Loading skeleton")

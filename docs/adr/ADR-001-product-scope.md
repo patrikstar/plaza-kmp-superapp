@@ -1,7 +1,8 @@
 # ADR-001: Product domain & scope
 
 - **Status:** Accepted (product direction, name, identifiers); MVP scope — Proposed, pending review; auth amended by
-  [ADR-021](ADR-021-sign-in-email-password-otp.md) (see "Amendment 1")
+  [ADR-021](ADR-021-sign-in-email-password-otp.md) (see "Amendment 1"); one external read-only data API allowed by
+  [ADR-023](ADR-023-exchange-rates-and-network-client.md) (see "Amendment 2")
 - **Date:** 2026-12-09
 
 ## Context
@@ -53,3 +54,8 @@ Long-term vision. The working plan and its order live in [`docs/ROADMAP.md`](../
 ([ADR-021](ADR-021-sign-in-email-password-otp.md)). JWT access + per-device refresh tokens with rotation and
 revocation, and the session-control plans, are unchanged. Until the server exists, a local fake shows the code on
 screen instead of printing it to the server log.
+
+## Amendment 2 (2026-12-19): one external read-only data API
+"No external data APIs" is relaxed for public, read-only data: the Exchange rates mini-app reads central-bank rates
+from Frankfurter, which needs no key, so the app still runs with one command. The server (M6) may proxy it later.
+Details: [ADR-023](ADR-023-exchange-rates-and-network-client.md).

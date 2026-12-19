@@ -44,7 +44,8 @@ Options for the place:
   `AuthErrorCodes`.
 - **Auth knows no other feature.** After sign-in the ViewModel calls `PostSignInNavigation.openHome()`
   (presentation, a `fun interface`); `app:graph` binds it to `navigator.replaceAll(listOf(SplitRoute.Groups))` and
-  makes `AuthRoute.SignIn` the start route. When the shell exists (M3) only that binding changes.
+  makes `AuthRoute.SignIn` the start route. When the shell exists (M3) only that binding changes (done: Home,
+  [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md)).
 - `app:graph` now offers `plazaFeaturesModule` (everything but the `Navigator`) and `plazaModule` (that + the
   sign-in-first `Navigator`). Android and iOS-Compose use `plazaModule`. The SwiftUI app has no sign-in screens yet
   (deferred since 2026-12-18), so its assembler uses `plazaFeaturesModule` with its own Split-first `Navigator` until

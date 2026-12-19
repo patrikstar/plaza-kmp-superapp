@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.split.presentation.groups
 import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import io.github.patrikstar.plaza.feature.split.domain.Group
@@ -142,6 +143,19 @@ class GroupsViewModelTest {
 
         assertEquals(listOf(SplitRoute.Groups, SplitRoute.CreateGroup), navigator.backStack.value)
     }
+
+    @Test
+    fun backReturnsToTheScreenBelow() {
+        navigator.replaceAll(listOf(Home, SplitRoute.Groups))
+        val viewModel = createViewModel()
+
+        viewModel.onIntent(GroupsIntent.BackClicked)
+
+        assertEquals(listOf<Route>(Home), navigator.backStack.value)
+    }
+
+    /** Stands in for the shell's Home, which Split doesn't know. */
+    private data object Home : Route
 
     private fun group(id: String, balanceMinor: Long, name: String = "Group $id") = Group(
         id = GroupId(id),

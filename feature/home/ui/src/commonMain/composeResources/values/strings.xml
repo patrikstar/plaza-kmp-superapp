@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Home. English only for now; locales come with the runtime language switch (ADR-009). -->
+<resources>
+    <string name="home_title">Plaza</string>
+</resources>

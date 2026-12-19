@@ -51,7 +51,7 @@ public data class Money(
  * Overflow-checked arithmetic. `java.lang.Math.addExact` exists only on the JVM, so common code needs its own.
  * Silent overflow would turn a huge positive balance into a negative one — unacceptable for money.
  */
-private object CheckedMath {
+internal object CheckedMath {
     fun addExact(a: Long, b: Long): Long {
         val result = a + b
         if (sumOverflowed(a, b, result)) throw ArithmeticException("Long overflow: $a + $b")
@@ -60,6 +60,15 @@ private object CheckedMath {
 
     /** Both operands have the same sign and the sum's sign differs. */
     private fun sumOverflowed(a: Long, b: Long, sum: Long): Boolean = (a xor sum) and (b xor sum) < 0
+
+    fun multiplyExact(a: Long, b: Long): Long {
+        if (a == 0L || b == 0L) return 0L
+        val result = a * b
+        if (result / b != a || (a == -1L && b == Long.MIN_VALUE) || (b == -1L && a == Long.MIN_VALUE)) {
+            throw ArithmeticException("Long overflow: $a * $b")
+        }
+        return result
+    }
 
     fun negateExact(a: Long): Long {
         if (a == Long.MIN_VALUE) throw ArithmeticException("Long overflow: -($a)")

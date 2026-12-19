@@ -25,6 +25,10 @@ androidx-navigation3 = "1.2.0"
 
 # --- KotlinX ---
 kotlinx-coroutines = "1.11.0"
+kotlinx-serialization = "1.13.0"      # latest stable (checked 2026-12-19); Ktor 3.6.3 asks for 1.11.0, the higher wins
+
+# --- Networking (ADR-023, checked 2026-12-19) ---
+ktor = "3.6.3"                        # latest stable; built with Kotlin 2.3.21 and coroutines 1.11.0 (ours)
 
 # --- DI (ADR-007) ---
 koin = "4.2.2"                        # LTS line for Kotlin 2.x
@@ -62,6 +66,18 @@ androidx-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigat
 # --- KotlinX ---
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+
+# --- Networking (ADR-023) ---
+ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
+# ContentNegotiation + kotlinx.serialization JSON.
+ktor-client-contentNegotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
+ktor-serialization-kotlinxJson = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+# Engines: OkHttp on Android, NSURLSession (Darwin) on iOS.
+ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
+ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
+# MockEngine for tests: canned responses and failures without a network.
+ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 
 # --- DI ---
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
@@ -105,6 +121,8 @@ kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref 
 # Plain JVM modules (tests/architecture).
 kotlin-jvm = { id = "org.jetbrains.kotlin.jvm", version.ref = "kotlin" }
 compose-compiler = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
+# @Serializable DTOs (network). Versioned with Kotlin.
+kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
 compose-multiplatform = { id = "org.jetbrains.compose", version.ref = "compose-multiplatform" }
 # Compile-time Koin graph validation; apply in every module that declares definitions AND in assemblers (entry points).
 koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plugin" }

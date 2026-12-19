@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Split screens. English only for now; locales come with the runtime language switch (ADR-009). -->
 <resources>
+    <string name="split_mini_app_title">Split</string>
+
     <string name="groups_title">Groups</string>
     <string name="groups_you_are_owed">You are owed</string>
     <string name="groups_you_owe">You owe</string>

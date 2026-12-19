@@ -79,4 +79,16 @@ class OutcomeTest {
         assertEquals(1, Outcome.Success(1).getOrNull())
         assertNull(Outcome.Failure(AppError("x.y.z")).getOrNull())
     }
+
+    @Test
+    fun getOrThrowKeepsTheCodeForAppErrorFrom() {
+        val cause = IllegalStateException("offline")
+        val thrown = assertFailsWith<AppErrorException> {
+            Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION, cause)).getOrThrow()
+        }
+
+        assertEquals(1, Outcome.Success(1).getOrThrow())
+        assertEquals(ClientErrorCodes.NO_CONNECTION, AppError.from(thrown).code)
+        assertSame(cause, thrown.cause)
+    }
 }
