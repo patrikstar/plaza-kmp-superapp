@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.auth.data
 
+import androidx.datastore.core.DataStore
 import io.github.patrikstar.plaza.core.common.error.CodedError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
@@ -19,8 +20,6 @@ import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
@@ -30,18 +29,20 @@ import kotlinx.coroutines.flow.update
  * rules for one-time codes, so the screens meet every error they will meet with the server: wrong code, expired
  * code, locked challenge, resend too soon. The code is not emailed but returned as [CodeChallenge.demoCode].
  *
+ * The session is real: it is kept in [sessionStore] on the device (ADR-028), so a restart stays signed in. Pending
+ * challenges are not: after a restart a code can't be verified, as with the server (it forgets them too).
+ *
  * Lock-free: challenges and their id counter are one immutable [State] in a `MutableStateFlow`, changed with
  * compare-and-set. A change is a pure function of the state and may run again if another write gets in first, so
  * new codes are drawn from [random] before it; if it throws, nothing is written.
  */
-internal class InMemoryAuthRepository(
+internal class DemoAuthRepository(
+    private val sessionStore: DataStore<StoredSession>,
     private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
     private val random: Random = Random.Default,
 ) : AuthRepository {
 
-    private val mutableSession = MutableStateFlow<Session?>(null)
-
-    override val session: StateFlow<Session?> = mutableSession.asStateFlow()
+    override val session: Flow<Session?> = sessionStore.data.map { it.toSession() }.distinctUntilChanged()
 
     override val demoAccount: DemoAccount = DEMO_ACCOUNT
 
@@ -80,7 +81,7 @@ internal class InMemoryAuthRepository(
             }
         }
         if (wrongCodeError != null) throw AuthException(wrongCodeError)
-        mutableSession.value = Session(email)
+        sessionStore.updateData { Session(email).toStored() }
     }
 
     override suspend fun resendCode(id: ChallengeId): Outcome<Unit> = outcomeOf {
@@ -94,7 +95,7 @@ internal class InMemoryAuthRepository(
     }
 
     override suspend fun signOut() {
-        mutableSession.value = null
+        sessionStore.updateData { StoredSession.SignedOut }
     }
 
     private fun PendingChallenge.requireResendable(): PendingChallenge = apply {
@@ -121,7 +122,7 @@ internal class InMemoryAuthRepository(
         demoCode = code,
     )
 
-    /** Everything but the session. [lastChallengeNumber] lives here, not in a `var`, so a retried write can't skip ids. */
+    /** Everything but the session, which is on the device. [lastChallengeNumber] lives here, not in a `var`, so a retried write can't skip ids. */
     private data class State(
         val challenges: Map<ChallengeId, PendingChallenge>,
         val lastChallengeNumber: Long,

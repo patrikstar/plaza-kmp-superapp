@@ -7,7 +7,8 @@
 - `graph/`: `plazaModule`, the Koin graph shared by all three assemblers (start route `AuthRoute.SignIn` + every
   core/feature module; `plazaFeaturesModule` is the same without the `Navigator`). A new feature module is added
   here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Home (ADR-021, ADR-022), `OpenSettings` and `SignOut`
-  (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026).
+  (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), and `AppStart`: the stored session picks Home or
+  sign-in before the first frame (ADR-028).
 - `android/`: assembler. Starts Koin with `plazaModule` plus its own `AppInfo`, `DataStoreDirectory` and `DatabaseDirectory` definitions (needed for the
   Koin compile-time graph check, ADR-007). Build number comes from `-Pplaza.buildNumber` (ADR-015), never hard-coded.
 - `catalog/`: design-system showcase; add every new shared component here.
