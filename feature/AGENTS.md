@@ -1,6 +1,6 @@
 # feature/*
 
-Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
+Features: `auth`, `home` (platform), `split`, `rates` (mini-apps). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); later `contract`, `api`.
 - A mini-app (ADR-022): `object XxxMiniApp : MiniApp` next to its routes, bound in its presentation module
   (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` in `ui` that the assemblers pass to

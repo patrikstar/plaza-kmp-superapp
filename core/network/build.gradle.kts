@@ -1,6 +1,7 @@
 // Ktor HTTP client and the mapping of network failures to ADR-009 codes (ADR-023). Used only by `data` modules.
 plugins {
     alias(libs.plugins.plaza.kmp.library)
+    alias(libs.plugins.koin.compiler)
     // Only the tests' @Serializable DTO needs it; data modules apply it for their own DTOs.
     alias(libs.plugins.kotlin.serialization)
 }

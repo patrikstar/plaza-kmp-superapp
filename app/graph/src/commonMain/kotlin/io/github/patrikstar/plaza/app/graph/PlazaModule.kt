@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.app.graph
 
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.network.di.networkModule
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
 import io.github.patrikstar.plaza.feature.auth.data.di.authDataModule
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
@@ -8,6 +9,8 @@ import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
 import io.github.patrikstar.plaza.feature.home.presentation.di.homePresentationModule
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
+import io.github.patrikstar.plaza.feature.rates.data.di.ratesDataModule
+import io.github.patrikstar.plaza.feature.rates.presentation.di.ratesPresentationModule
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
 import org.koin.core.module.Module
@@ -24,9 +27,12 @@ import org.koin.plugin.module.dsl.create
 public val plazaFeaturesModule: Module = module {
     includes(
         corePresentationModule,
+        networkModule,
         authDataModule,
         authPresentationModule,
         homePresentationModule,
+        ratesDataModule,
+        ratesPresentationModule,
         splitDataModule,
         splitPresentationModule,
     )

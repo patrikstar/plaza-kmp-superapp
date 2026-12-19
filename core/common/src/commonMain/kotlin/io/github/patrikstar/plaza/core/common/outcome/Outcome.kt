@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.core.common.outcome
 
 import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.error.CodedError
 import kotlin.coroutines.cancellation.CancellationException
 
 /**
@@ -49,3 +50,19 @@ public inline fun <T> Outcome<T>.onError(action: (AppError) -> Unit): Outcome<T>
 }
 
 public fun <T> Outcome<T>.getOrNull(): T? = (this as? Outcome.Success)?.value
+
+/**
+ * The value, or throws an [AppErrorException] carrying the failure's code. For building a `Flow` that a screen
+ * observes from a one-shot [Outcome] call: the flow fails, and `AppError.from` gets the same code back.
+ */
+public fun <T> Outcome<T>.getOrThrow(): T = when (this) {
+    is Outcome.Success -> value
+    is Outcome.Failure -> throw AppErrorException(error)
+}
+
+/** An [AppError] as an exception; keeps its code ([CodedError]) and original cause. */
+public class AppErrorException(public val error: AppError) :
+    Exception(error.code, error.cause),
+    CodedError {
+    override val code: String get() = error.code
+}

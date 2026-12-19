@@ -7,7 +7,7 @@
     <string name="sign_in_password_label">Password</string>
     <string name="sign_in_submit">Continue</string>
     <string name="sign_in_email_required">Enter your email</string>
-    <string name="sign_in_email_invalid">This doesn\'t look like an email address</string>
+    <string name="sign_in_email_invalid">This doesn’t look like an email address</string>
     <string name="sign_in_password_required">Enter your password</string>
     <string name="sign_in_credentials_rejected">Wrong email or password</string>
     <string name="sign_in_demo_title">Demo account</string>
