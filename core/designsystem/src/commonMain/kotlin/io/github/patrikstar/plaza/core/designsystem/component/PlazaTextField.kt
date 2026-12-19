@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
@@ -19,7 +20,8 @@ import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
  * Material color scheme). The SwiftUI twin is a system `TextField` inside a `Form` section.
  *
  * [errorText] `null` = valid; otherwise it replaces the supporting text and the field is drawn in the error color.
- * [suffix]: a unit after the value, e.g. the currency code.
+ * [suffix]: a unit after the value, e.g. the currency code. [visualTransformation] and [trailing] are for fields
+ * built on this one, such as [PlazaPasswordField].
  */
 @Composable
 public fun PlazaTextField(
@@ -31,6 +33,8 @@ public fun PlazaTextField(
     suffix: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
     keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+    trailing: (@Composable () -> Unit)? = null,
 ) {
     OutlinedTextField(
         value = value,
@@ -45,6 +49,8 @@ public fun PlazaTextField(
         singleLine = true,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
+        trailingIcon = trailing,
         textStyle = PlazaTheme.typography.body,
         shape = RoundedCornerShape(PlazaRadius.md),
     )

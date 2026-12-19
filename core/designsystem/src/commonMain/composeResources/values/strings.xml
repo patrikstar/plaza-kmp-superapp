@@ -12,5 +12,7 @@
     <string name="plaza_retry">Try again</string>
     <string name="plaza_go_back">Go back</string>
     <string name="plaza_not_found_title">Not found</string>
+    <string name="plaza_password_show">Show</string>
+    <string name="plaza_password_hide">Hide</string>
     <string name="plaza_not_found_body">It may have been deleted on another device.</string>
 </resources>

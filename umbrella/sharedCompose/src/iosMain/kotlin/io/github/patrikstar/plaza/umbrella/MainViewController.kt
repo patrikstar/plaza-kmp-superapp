@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.umbrella
 
 import androidx.compose.ui.window.ComposeUIViewController
 import io.github.patrikstar.plaza.app.shell.PlazaApp
+import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 import platform.UIKit.UIViewController
 
@@ -16,5 +17,10 @@ import platform.UIKit.UIViewController
  */
 @Suppress("FunctionName", "unused") // Called from Swift.
 fun MainViewController(): UIViewController = ComposeUIViewController {
-    PlazaApp(entries = { splitEntries() })
+    PlazaApp(
+        entries = {
+            authEntries()
+            splitEntries()
+        },
+    )
 }

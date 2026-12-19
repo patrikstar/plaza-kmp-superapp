@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Sign-in screens. English only for now; locales come with the runtime language switch (ADR-009). -->
+<resources>
+    <string name="sign_in_title">Welcome to Plaza</string>
+    <string name="sign_in_subtitle">Sign in to split bills with friends.</string>
+    <string name="sign_in_email_label">Email</string>
+    <string name="sign_in_password_label">Password</string>
+    <string name="sign_in_submit">Continue</string>
+    <string name="sign_in_email_required">Enter your email</string>
+    <string name="sign_in_email_invalid">This doesn\'t look like an email address</string>
+    <string name="sign_in_password_required">Enter your password</string>
+    <string name="sign_in_credentials_rejected">Wrong email or password</string>
+    <string name="sign_in_demo_title">Demo account</string>
+    <string name="sign_in_demo_body">Money in Plaza is simulated. Sign in with %1$s, password %2$s.</string>
+    <string name="sign_in_demo_use">Use demo account</string>
+    <string name="verify_code_title">Enter code</string>
+    <string name="verify_code_loading">Loading the code step</string>
+    <string name="verify_code_sent_to">We sent a %1$d-digit code to %2$s.</string>
+    <string name="verify_code_field">One-time code</string>
+    <string name="verify_code_submit">Verify</string>
+    <string name="verify_code_resend">Send a new code</string>
+    <string name="verify_code_resend_in">Send a new code in %1$s</string>
+    <string name="verify_code_error_invalid">Wrong code. Check the email and try again.</string>
+    <string name="verify_code_error_expired">This code has expired. Send a new one.</string>
+    <string name="verify_code_error_too_many_attempts">Too many wrong codes. Go back and sign in again.</string>
+    <string name="verify_code_back_to_sign_in">Back to sign in</string>
+    <string name="verify_code_demo">Demo: no email is sent. Your code is %1$s.</string>
+</resources>

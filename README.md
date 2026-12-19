@@ -23,6 +23,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 
 | Area | Done | Planned |
 |---|---|---|
+| Sign-in | Email + password, then a one-time code, against an in-memory fake backend with a demo account | Session kept on the device ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)), real auth server ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 | Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; in memory | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)), super-app shell and mini-app registry ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
@@ -56,6 +57,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [018](docs/adr/ADR-018-modal-routes-and-add-expense.md) | Modal routes (sheets) & Add expense |
 | [019](docs/adr/ADR-019-unequal-splits-and-allocation.md) | Unequal splits & deterministic money allocation |
 | [020](docs/adr/ADR-020-split-groups-members-balances.md) | Split groups, members, balances & settlements |
+| [021](docs/adr/ADR-021-sign-in-email-password-otp.md) | Sign-in with email, password & a one-time code |
 
 ## Getting started
 

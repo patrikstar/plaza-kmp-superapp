@@ -1,0 +1,16 @@
+package io.github.patrikstar.plaza.feature.auth.domain
+
+/**
+ * Auth's ADR-009 codes the client needs before `feature/auth/contract` exists; they move there (same values) with
+ * the first server contract. An unknown challenge is `CommonErrorCodes.NOT_FOUND`.
+ */
+public object AuthErrorCodes {
+    /** Wrong email or password, deliberately not saying which (ADR-021). */
+    public const val CREDENTIALS_INVALID: String = "auth.credentials.invalid"
+    public const val OTP_INVALID: String = "auth.otp.invalid"
+    public const val OTP_EXPIRED: String = "auth.otp.expired"
+
+    /** The challenge is locked: only signing in again gets a new one. */
+    public const val OTP_TOO_MANY_ATTEMPTS: String = "auth.otp.too_many_attempts"
+    public const val OTP_RESEND_TOO_SOON: String = "auth.otp.resend_too_soon"
+}
