@@ -13,10 +13,14 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.TestTimeSource
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.async
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.yield
 import kotlinx.io.IOException
 
 class CachedExchangeRatesRepositoryTest {
@@ -25,10 +29,12 @@ class CachedExchangeRatesRepositoryTest {
     private var requests = mutableListOf<String>()
     private var response: () -> String = { RATES_JSON }
     private var failWith: Throwable? = null
+    private var eurGate: CompletableDeferred<Unit>? = null
 
     private val engine = MockEngine { request ->
         requests += request.url.toString()
         failWith?.let { throw it }
+        if ("base=EUR" in request.url.toString()) eurGate?.await()
         respond(response(), HttpStatusCode.OK, headersOf(HttpHeaders.ContentType, "application/json"))
     }
     private val repository = CachedExchangeRatesRepository(FrankfurterApi(plazaHttpClient(engine)), timeSource)
@@ -82,6 +88,22 @@ class CachedExchangeRatesRepositoryTest {
 
         assertEquals(2, requests.size)
         assertEquals(listOf(ExchangeRate(Currency.USD, Currency.EUR, 9337, 4)), (usd as Outcome.Success).value.rates)
+    }
+
+    @Test
+    fun aSlowLoadDoesNotBlockAnotherBase() = runTest {
+        eurGate = CompletableDeferred()
+        val eur = async { repository.rates(Currency.EUR) }
+        yield() // lets the EUR load start and stop at the gate
+        response = { """[{"date":"2026-12-19","base":"USD","quote":"EUR","rate":0.9337}]""" }
+
+        val usd = repository.rates(Currency.USD)
+
+        assertTrue(usd is Outcome.Success)
+        assertFalse(eur.isCompleted)
+        response = { RATES_JSON }
+        eurGate?.complete(Unit)
+        assertTrue(eur.await() is Outcome.Success)
     }
 
     @Test

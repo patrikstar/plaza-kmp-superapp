@@ -10,8 +10,8 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 
 /**
  * Rates cached in memory per base currency (ADR-023). Central banks publish once a working day, so an hour-old copy
@@ -28,26 +28,25 @@ internal class CachedExchangeRatesRepository(
 
     private class Entry(val rates: List<ExchangeRate>, val loadedAt: TimeMark)
 
-    private val cache = mutableMapOf<Currency, Entry>()
+    // Immutable map in a StateFlow, written with `update` (compare-and-set): no locks, and the network call runs
+    // outside any critical section, so bases load in parallel. Two calls at once may both load; that's harmless.
+    private val cache = MutableStateFlow<Map<Currency, Entry>>(emptyMap())
 
-    // One load per base at a time: a second screen asking meanwhile gets the first one's result from the cache.
-    private val mutex = Mutex()
-
-    override suspend fun rates(base: Currency, forceRefresh: Boolean): Outcome<RatesSnapshot> = mutex.withLock {
-        val cached = cache[base]
+    override suspend fun rates(base: Currency, forceRefresh: Boolean): Outcome<RatesSnapshot> {
+        val cached = cache.value[base]
         if (cached != null && !forceRefresh && cached.loadedAt.elapsedNow() < maxAge) {
-            return@withLock Outcome.Success(RatesSnapshot(base, cached.rates))
+            return Outcome.Success(RatesSnapshot(base, cached.rates))
         }
-        when (val loaded = networkCall { api.latestRates(base) }) {
+        return when (val loaded = networkCall { api.latestRates(base) }) {
             is Outcome.Success -> {
-                cache[base] = Entry(loaded.value, timeSource.markNow())
+                val entry = Entry(loaded.value, timeSource.markNow())
+                cache.update { it + (base to entry) }
                 Outcome.Success(RatesSnapshot(base, loaded.value))
             }
-            is Outcome.Failure -> if (cached != null) {
-                Outcome.Success(RatesSnapshot(base, cached.rates, isStale = true))
-            } else {
-                loaded
-            }
+            // The latest copy, not `cached`: another call may have stored fresher rates meanwhile.
+            is Outcome.Failure -> cache.value[base]
+                ?.let { Outcome.Success(RatesSnapshot(base, it.rates, isStale = true)) }
+                ?: loaded
         }
     }
 

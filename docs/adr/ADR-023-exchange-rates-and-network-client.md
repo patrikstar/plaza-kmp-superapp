@@ -62,7 +62,8 @@ the client then switches base URL, not code.
   rates, isStale)`, `RatesCurrencies` (15 common fiat currencies; Frankfurter's 200+ include crypto). Default base:
   EUR, until preferences (M2).
 - `data`: `FrankfurterApi` (`GET /v2/rates?base=…&quotes=…`), `CachedExchangeRatesRepository`: max age 1 hour
-  (central banks publish once a working day), measured with a monotonic `TimeSource`; one load at a time (`Mutex`).
+  (central banks publish once a working day), measured with a monotonic `TimeSource`. Lock-free: an immutable map in a `MutableStateFlow`, written with
+  `update` (compare-and-set); the network call runs outside it, so two simultaneous calls may both load (harmless).
   A failed load serves the last rates for that base, marked stale; it fails only when there is nothing cached.
 - `presentation`: `RatesRoute.Rates` and `RatesRoute.PickBase` (a sheet). `RatesViewModel` loads through
   `observeScreenContent` (a failed first load is the blocking dialog with Retry / Back, ADR-017) and reloads when
