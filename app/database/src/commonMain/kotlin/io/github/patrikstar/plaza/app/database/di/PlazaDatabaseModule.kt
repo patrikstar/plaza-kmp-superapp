@@ -1,0 +1,31 @@
+package io.github.patrikstar.plaza.app.database.di
+
+import io.github.patrikstar.plaza.app.database.PlazaDatabase
+import io.github.patrikstar.plaza.app.database.plazaDatabase
+import io.github.patrikstar.plaza.core.database.DatabaseDirectory
+import io.github.patrikstar.plaza.core.database.DatabaseTransactions
+import io.github.patrikstar.plaza.core.database.transactions
+import io.github.patrikstar.plaza.feature.budget.database.BudgetDao
+import io.github.patrikstar.plaza.feature.split.database.SplitDao
+import org.koin.core.module.Module
+import org.koin.dsl.module
+import org.koin.plugin.module.dsl.create
+
+/**
+ * Needs a `DatabaseDirectory` from the assembler. One database for the life of the app: Room keeps its connections
+ * open. Each feature's data module asks for its DAO and [DatabaseTransactions].
+ */
+public val plazaDatabaseModule: Module = module {
+    single<PlazaDatabase> { create(::openPlazaDatabase) }
+    single<DatabaseTransactions> { create(::databaseTransactions) }
+    single<BudgetDao> { create(::budgetDao) }
+    single<SplitDao> { create(::splitDao) }
+}
+
+private fun openPlazaDatabase(directory: DatabaseDirectory): PlazaDatabase = directory.plazaDatabase()
+
+private fun databaseTransactions(database: PlazaDatabase): DatabaseTransactions = database.transactions()
+
+private fun budgetDao(database: PlazaDatabase): BudgetDao = database.budgetDao()
+
+private fun splitDao(database: PlazaDatabase): SplitDao = database.splitDao()

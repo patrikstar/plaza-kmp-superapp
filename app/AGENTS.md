@@ -8,6 +8,9 @@
   core/feature module; `plazaFeaturesModule` is the same without the `Navigator`). A new feature module is added
   here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Home (ADR-021, ADR-022), `OpenSettings` and `SignOut`
   (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026).
+- `database/`: the app's one Room database (ADR-027): `PlazaDatabase` lists every feature's entities, Room's
+  processor generates their DAOs here, `plazaDatabaseModule` binds the database, `DatabaseTransactions` and each
+  DAO. Schema in `schemas/`, checked by `PlazaDatabaseSchemaTest`. A feature with tables adds them here once.
 - `android/`: assembler. Starts Koin with `plazaModule` plus its own `AppInfo`, `DataStoreDirectory` and `DatabaseDirectory` definitions (needed for the
   Koin compile-time graph check, ADR-007). Build number comes from `-Pplaza.buildNumber` (ADR-015), never hard-coded.
 - `catalog/`: design-system showcase; add every new shared component here.

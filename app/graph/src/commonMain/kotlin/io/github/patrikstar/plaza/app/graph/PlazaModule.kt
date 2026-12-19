@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.app.graph
 
+import io.github.patrikstar.plaza.app.database.di.plazaDatabaseModule
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.network.di.networkModule
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
@@ -39,6 +40,7 @@ public val plazaFeaturesModule: Module = module {
     includes(
         corePresentationModule,
         networkModule,
+        plazaDatabaseModule,
         authDataModule,
         authPresentationModule,
         budgetDataModule,
