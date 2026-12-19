@@ -1,17 +1,23 @@
 package io.github.patrikstar.plaza.feature.split.presentation.creategroup
 
+import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.domain.NewGroup
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.validateName
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 
+/** The currency starts as the default currency from Settings (ADR-025), if Split offers it. */
 public class CreateGroupViewModel internal constructor(
     private val repository: GroupRepository,
+    settingsSource: AppSettingsSource,
     private val navigator: Navigator,
 ) : MviViewModel<CreateGroupUiState, CreateGroupIntent, CreateGroupEffect>(
     CreateGroupUiState(
@@ -21,10 +27,17 @@ public class CreateGroupViewModel internal constructor(
 ) {
 
     private var nameTouched = false
+    private var currencyTouched = false
     private var isSaving = false
 
     init {
         updateForm { this }
+        viewModelScope.launch {
+            val default = settingsSource.settings.first().defaultCurrency
+            if (!currencyTouched && default in supportedCurrencies) {
+                updateForm { copy(selectedCurrencyCode = default.code) }
+            }
+        }
     }
 
     override fun onIntent(intent: CreateGroupIntent) {
@@ -38,6 +51,7 @@ public class CreateGroupViewModel internal constructor(
                         it.code == intent.code
                     }
                 ) {
+                    currencyTouched = true
                     updateForm { copy(selectedCurrencyCode = intent.code) }
                 }
             }

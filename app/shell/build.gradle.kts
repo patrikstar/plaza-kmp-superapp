@@ -1,6 +1,6 @@
 // Compose app shell (ADR-004, ADR-008, ADR-016), shared by the Android app and the iOS-Compose app:
-// theme + Navigation 3 host. Knows no feature: assemblers pass each feature's entries in.
-// Later: tab host and mini-app registry.
+// theme + language from Settings + Navigation 3 host. Knows no feature's screens: assemblers pass each feature's
+// entries in. Reads settings only through `feature:settings:api` (ADR-025).
 plugins {
     alias(libs.plugins.plaza.kmp.compose)
 }
@@ -9,6 +9,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.designsystem)
+            implementation(projects.feature.settings.api)
             // `api`: PlazaApp's parameter is EntryProviderScope<Route> — callers need both types.
             api(projects.core.navigation)
             api(libs.androidx.navigation3.ui)

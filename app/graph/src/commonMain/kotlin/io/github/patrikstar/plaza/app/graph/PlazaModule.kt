@@ -4,13 +4,19 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.network.di.networkModule
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
 import io.github.patrikstar.plaza.feature.auth.data.di.authDataModule
+import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
 import io.github.patrikstar.plaza.feature.home.presentation.di.homePresentationModule
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
+import io.github.patrikstar.plaza.feature.home.presentation.navigation.OpenSettings
 import io.github.patrikstar.plaza.feature.rates.data.di.ratesDataModule
 import io.github.patrikstar.plaza.feature.rates.presentation.di.ratesPresentationModule
+import io.github.patrikstar.plaza.feature.settings.data.di.settingsDataModule
+import io.github.patrikstar.plaza.feature.settings.presentation.di.settingsPresentationModule
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
 import org.koin.core.module.Module
@@ -18,7 +24,8 @@ import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 /**
- * [plazaModule] without the [Navigator]. Declared first: top-level properties initialize in file order, and
+ * [plazaModule] without the [Navigator]. Assemblers add what only the platform knows: `AppInfo` and
+ * `DataStoreDirectory`. Declared first: top-level properties initialize in file order, and
  * [plazaModule] reads this one.
  *
  * For the SwiftUI app, which brings its own start route until its sign-in screens exist (SwiftUI catch-up,
@@ -33,10 +40,14 @@ public val plazaFeaturesModule: Module = module {
         homePresentationModule,
         ratesDataModule,
         ratesPresentationModule,
+        settingsDataModule,
+        settingsPresentationModule,
         splitDataModule,
         splitPresentationModule,
     )
     single<PostSignInNavigation> { create(::openHomeAfterSignIn) }
+    single<OpenSettings> { create(::openSettings) }
+    single<SignOut> { create(::signOutToSignIn) }
 }
 
 /**
@@ -53,3 +64,14 @@ private fun signInFirstNavigator(): Navigator = Navigator(startRoute = AuthRoute
 /** Sign-in leads to Home, the grid of mini-apps (ADR-022). */
 private fun openHomeAfterSignIn(navigator: Navigator): PostSignInNavigation =
     PostSignInNavigation { navigator.replaceAll(listOf(HomeRoute.Home)) }
+
+/** Settings is a platform feature: Home's gear opens it on top of Home (ADR-025). */
+private fun openSettings(
+    navigator: Navigator,
+): OpenSettings = OpenSettings { navigator.navigate(SettingsRoute.Settings) }
+
+/** Back never returns into the signed-in app (ADR-021). */
+private fun signOutToSignIn(auth: AuthRepository, navigator: Navigator): SignOut = SignOut {
+    auth.signOut()
+    navigator.replaceAll(listOf(AuthRoute.SignIn))
+}

@@ -13,6 +13,8 @@ kotlin {
             // `implementation`: domain types stay out of the public API (ViewModel constructors are internal),
             // so they don't leak into the Swift header either.
             implementation(projects.feature.split.domain)
+            // The default currency of a new group (ADR-025).
+            implementation(projects.feature.settings.api)
             implementation(libs.koin.coreViewmodel)
             // @InjectedParam (runtime parameters such as GroupDetailsViewModel's groupId).
             implementation(libs.koin.annotations)

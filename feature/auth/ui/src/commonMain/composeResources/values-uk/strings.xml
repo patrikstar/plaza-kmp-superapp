@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sign_in_title">Вітаємо в Plaza</string>
+    <string name="sign_in_subtitle">Увійдіть, щоб ділити рахунки з друзями.</string>
+    <string name="sign_in_email_label">Email</string>
+    <string name="sign_in_password_label">Пароль</string>
+    <string name="sign_in_submit">Продовжити</string>
+    <string name="sign_in_email_required">Введіть email</string>
+    <string name="sign_in_email_invalid">Це не схоже на адресу email</string>
+    <string name="sign_in_password_required">Введіть пароль</string>
+    <string name="sign_in_credentials_rejected">Неправильний email або пароль</string>
+    <string name="sign_in_demo_title">Демо-акаунт</string>
+    <string name="sign_in_demo_body">Гроші в Plaza несправжні. Увійдіть як %1$s, пароль %2$s.</string>
+    <string name="sign_in_demo_use">Увійти в демо-акаунт</string>
+    <string name="verify_code_title">Введіть код</string>
+    <string name="verify_code_loading">Завантаження кроку з кодом</string>
+    <string name="verify_code_sent_to">Ми надіслали %1$d-значний код на %2$s.</string>
+    <string name="verify_code_field">Одноразовий код</string>
+    <string name="verify_code_submit">Підтвердити</string>
+    <string name="verify_code_resend">Надіслати новий код</string>
+    <string name="verify_code_resend_in">Новий код можна надіслати через %1$s</string>
+    <string name="verify_code_error_invalid">Неправильний код. Перевірте лист і спробуйте ще раз.</string>
+    <string name="verify_code_error_expired">Термін дії коду минув. Надішліть новий.</string>
+    <string name="verify_code_error_too_many_attempts">Забагато неправильних кодів. Поверніться і увійдіть знову.</string>
+    <string name="verify_code_back_to_sign_in">Назад до входу</string>
+    <string name="verify_code_demo">Демо: лист не надсилається. Ваш код %1$s.</string>
+</resources>

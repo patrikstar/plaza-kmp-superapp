@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
 import io.github.patrikstar.plaza.feature.home.ui.navigation.homeEntries
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesEntries
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesMiniAppAppearance
+import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitMiniAppAppearance
 import platform.UIKit.UIViewController
@@ -25,6 +26,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
         entries = {
             authEntries()
             homeEntries(appearances = listOf(splitMiniAppAppearance, ratesMiniAppAppearance))
+            settingsEntries()
             splitEntries()
             ratesEntries()
         },

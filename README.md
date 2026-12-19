@@ -26,7 +26,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | Sign-in | Email + password, then a one-time code, against an in-memory fake backend with a demo account | Session kept on the device ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)), real auth server ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 | Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; in memory | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
-| Super app | Home with mini-app tiles from a shared `MiniApp` registry; Exchange rates: central-bank rates over Ktor with a converter (decimal math, half-even rounding) and an in-memory cache | Tabs, deep links, settings ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
+| Super app | Home with mini-app tiles from a shared `MiniApp` registry; Exchange rates: central-bank rates over Ktor with a converter (decimal math, half-even rounding) and an in-memory cache; Settings (theme, English / Ukrainian at runtime, default currency, sign-out) stored in a Protocol Buffers DataStore | Tabs, deep links ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Backend | — | Ktor server sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 
@@ -59,6 +59,10 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [019](docs/adr/ADR-019-unequal-splits-and-allocation.md) | Unequal splits & deterministic money allocation |
 | [020](docs/adr/ADR-020-split-groups-members-balances.md) | Split groups, members, balances & settlements |
 | [021](docs/adr/ADR-021-sign-in-email-password-otp.md) | Sign-in with email, password & a one-time code |
+| [022](docs/adr/ADR-022-super-app-home-and-mini-app-registry.md) | Super-app Home & the mini-app registry |
+| [023](docs/adr/ADR-023-exchange-rates-and-network-client.md) | Exchange rates mini-app & the first network client |
+| [024](docs/adr/ADR-024-lock-free-in-memory-state.md) | Lock-free in-memory state |
+| [025](docs/adr/ADR-025-settings-and-typed-datastore.md) | Settings & the typed DataStore |
 
 ## Getting started
 

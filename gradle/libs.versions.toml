@@ -27,6 +27,10 @@ androidx-navigation3 = "1.2.0"
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"      # latest stable (checked 2026-12-19); Ktor 3.6.3 asks for 1.11.0, the higher wins
 
+# --- Storage (ADR-025, checked 2026-12-19) ---
+androidx-datastore = "1.3.0"          # latest stable; multiplatform (Android + iOS) through datastore-core-okio
+okio = "3.18.2"                       # latest stable; FileSystem.SYSTEM and paths for OkioStorage
+
 # --- Networking (ADR-023, checked 2026-12-19) ---
 ktor = "3.6.3"                        # latest stable; built with Kotlin 2.3.21 and coroutines 1.11.0 (ours)
 
@@ -67,6 +71,14 @@ androidx-navigation3-ui = { module = "org.jetbrains.androidx.navigation3:navigat
 kotlinx-coroutines-core = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-core", version.ref = "kotlinx-coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinx-coroutines" }
 kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version.ref = "kotlinx-serialization" }
+# Protocol Buffers wire format for typed DataStore files (ADR-025). The format API is still @ExperimentalSerializationApi.
+kotlinx-serialization-protobuf = { module = "org.jetbrains.kotlinx:kotlinx-serialization-protobuf", version.ref = "kotlinx-serialization" }
+
+# --- Storage (ADR-025) ---
+# Typed DataStore<T> with an OkioSerializer: the multiplatform form of Proto DataStore.
+androidx-datastore-coreOkio = { module = "androidx.datastore:datastore-core-okio", version.ref = "androidx-datastore" }
+okio = { module = "com.squareup.okio:okio", version.ref = "okio" }
+okio-fakefilesystem = { module = "com.squareup.okio:okio-fakefilesystem", version.ref = "okio" }
 
 # --- Networking (ADR-023) ---
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }

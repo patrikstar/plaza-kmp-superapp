@@ -75,7 +75,8 @@
 
 - [ ] Local database: Room KMP vs SQLDelight. **ADR**
 - [ ] `core:database`, migrations with tests, Split repositories on the DB.
-- [ ] Preferences (DataStore KMP): default currency (also the Exchange rates base, ADR-023), theme, language.
+- [x] Preferences (DataStore KMP): default currency (also the Exchange rates base, ADR-023), theme, language;
+      done with M3 Settings as a typed DataStore with a Protocol Buffers file (ADR-025).
 - [ ] Exchange rates: keep the last snapshot in the database, so the first open offline shows it (ADR-023).
 - [ ] Process death / app restart keeps state on all three clients.
 - [ ] Keep the sign-in session on the device (secure storage), so a restart doesn't sign out (ADR-021).
@@ -88,7 +89,9 @@
 - [x] Second mini-app: Exchange rates (Frankfurter, no key), with the first network client `core:network`
       (Ktor), rates as decimals in `kernel`, an in-memory cache (ADR-023).
 - [ ] Deep links into mini-apps.
-- [ ] Settings feature (platform feature, not a mini-app), with sign-out (ADR-021).
+- [x] Settings feature (platform feature, not a mini-app): theme, language (English / Ukrainian at runtime),
+      default currency, sign-out; opened from a gear on Home (ADR-025).
+- [x] Lock-free in-memory repositories: one immutable state in a `MutableStateFlow`, compare-and-set (ADR-024).
 - [x] After sign-in, open Home instead of Split (`PostSignInNavigation` in `app:graph`, ADR-022).
 
 ## M4. Build variants and distribution
@@ -135,6 +138,8 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
       `BasePickerViewModel`) (ADR-023).
 - [ ] Home with mini-app tiles (`HomeRoute.Home`, `HomeViewModel`, a SwiftUI tile twin); Split stops being the
       SwiftUI root (ADR-022).
+- [ ] Settings screen (`SettingsRoute.Settings`, `SettingsViewModel`), Home's gear, Ukrainian strings in
+      `Localizable.xcstrings`, and the language switch for SwiftUI (`AppleLanguages`, ADR-025).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

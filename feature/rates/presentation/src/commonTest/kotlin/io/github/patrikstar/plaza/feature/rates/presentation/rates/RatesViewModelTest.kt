@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.feature.rates.domain.RatesSnapshot
 import io.github.patrikstar.plaza.feature.rates.presentation.SelectedBaseCurrency
 import io.github.patrikstar.plaza.feature.rates.presentation.navigation.RatesRoute
+import io.github.patrikstar.plaza.feature.rates.presentation.testing.FakeAppSettingsSource
 import io.github.patrikstar.plaza.feature.rates.presentation.testing.FakeExchangeRatesRepository
 import io.github.patrikstar.plaza.feature.rates.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -33,7 +34,8 @@ import kotlinx.coroutines.test.setMain
 class RatesViewModelTest {
 
     private val repository = FakeExchangeRatesRepository()
-    private val selectedBase = SelectedBaseCurrency()
+    private val settingsSource = FakeAppSettingsSource()
+    private val selectedBase = SelectedBaseCurrency(settingsSource)
     private val navigator = Navigator(Home).apply { navigate(RatesRoute.Rates) }
 
     private val eurRates = RatesSnapshot(

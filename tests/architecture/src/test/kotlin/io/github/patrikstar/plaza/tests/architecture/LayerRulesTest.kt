@@ -8,6 +8,7 @@ import kotlin.test.Test
 
 /**
  * The layer rules of ADR-003 / ADR-004 as tests: UI → presentation → domain → kernel; data → domain, kernel.
+ * A feature's `api` (public models) may be used by any layer.
  * Presentation never sees data. Only production sources are checked (tests may use fakes from anywhere).
  */
 class LayerRulesTest {
@@ -21,11 +22,12 @@ class LayerRulesTest {
         }
     }
 
+    /** `.api`: a feature's public surface (ADR-004), e.g. Settings' domain builds on its own `AppSettings`. */
     @Test
-    fun domainDependsOnlyOnKernelAndCommon() {
+    fun domainDependsOnlyOnKernelCommonAndApi() {
         production.files.inLayer(".domain").assertFalse { file ->
             file.importsProject { import ->
-                listOf(".shared.kernel", ".core.common", ".domain").none { layer -> import.contains(layer) }
+                listOf(".shared.kernel", ".core.common", ".domain", ".api.").none { layer -> import.contains(layer) }
             } || file.imports.any { it.name.startsWith("androidx.") }
         }
     }

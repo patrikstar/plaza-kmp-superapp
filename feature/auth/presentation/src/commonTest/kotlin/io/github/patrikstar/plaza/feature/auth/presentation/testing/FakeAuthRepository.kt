@@ -60,4 +60,8 @@ internal class FakeAuthRepository(
         challenge.value = challenge.value?.copy(resendAvailableIn = 30.seconds, demoCode = "new-$resendCount")
         return Outcome.Success(Unit)
     }
+
+    override suspend fun signOut() {
+        mutableSession.value = null
+    }
 }

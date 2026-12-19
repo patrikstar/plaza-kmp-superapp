@@ -20,10 +20,30 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withContext
 
 class InMemoryGroupRepositoryTest {
+
+    @Test
+    fun concurrentWritesAllLandWithUniqueIds() = runTest {
+        val repository = InMemoryGroupRepository()
+        val groupId = GroupId("lviv")
+        val before = repository.observeGroupDetails(groupId).first()!!.members.size
+
+        // Real threads, not the test dispatcher: the compare-and-set must survive actual contention.
+        withContext(Dispatchers.Default) {
+            (1..WRITERS).map { async { repository.addMember(groupId, "Friend $it") } }.awaitAll()
+        }
+
+        val members = repository.observeGroupDetails(groupId).first()!!.members
+        assertEquals(before + WRITERS, members.size)
+        assertEquals(members.size, members.map { it.id }.toSet().size)
+    }
 
     @Test
     fun emitsSampleGroupsByDefault() = runTest {
@@ -378,5 +398,9 @@ class InMemoryGroupRepositoryTest {
             .settleUp(GroupId("berlin"), MemberId("anna"), MemberId("me"), Money(1_00, Currency.UAH))
 
         assertIs<Outcome.Failure>(outcome)
+    }
+
+    private companion object {
+        const val WRITERS = 200
     }
 }

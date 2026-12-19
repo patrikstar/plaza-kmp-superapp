@@ -1,0 +1,51 @@
+package io.github.patrikstar.plaza.feature.settings.presentation.settings
+
+import androidx.lifecycle.viewModelScope
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.common.outcome.onError
+import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import io.github.patrikstar.plaza.feature.settings.api.AppSettings
+import io.github.patrikstar.plaza.feature.settings.domain.SettingsRepository
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
+import kotlinx.coroutines.launch
+
+/**
+ * Theme, language and default currency (ADR-025), and sign-out. A choice is saved at once, without a Save button;
+ * the screen shows what is stored, so it also follows a change made elsewhere.
+ */
+public class SettingsViewModel internal constructor(
+    private val repository: SettingsRepository,
+    private val signOut: SignOut,
+    private val navigator: Navigator,
+) : MviViewModel<SettingsUiState, SettingsIntent, SettingsEffect>(SettingsUiState()) {
+
+    init {
+        repository.settings.observeScreenContent(onBack = { navigator.back() }) { settings ->
+            reduce {
+                copy(
+                    isLoading = false,
+                    theme = settings.theme,
+                    language = settings.language,
+                    currencyCode = settings.defaultCurrency.code,
+                )
+            }
+        }
+    }
+
+    override fun onIntent(intent: SettingsIntent) {
+        when (intent) {
+            is SettingsIntent.ThemeSelected -> save { repository.setTheme(intent.theme) }
+            is SettingsIntent.LanguageSelected -> save { repository.setLanguage(intent.language) }
+            is SettingsIntent.CurrencySelected ->
+                AppSettings.defaultCurrencyChoices.firstOrNull { it.code == intent.code }
+                    ?.let { currency -> save { repository.setDefaultCurrency(currency) } }
+            SettingsIntent.SignOutClicked -> launchWithLoading { signOut.signOut() }
+            SettingsIntent.BackClicked -> navigator.back()
+        }
+    }
+
+    private fun save(write: suspend () -> Outcome<Unit>) {
+        viewModelScope.launch { write().onError(::showError) }
+    }
+}

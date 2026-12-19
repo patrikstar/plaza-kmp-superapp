@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.umbrella
 import io.github.patrikstar.plaza.app.graph.plazaModule
 import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.common.iosAppInfo
+import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
+import io.github.patrikstar.plaza.core.datastore.iosDataStoreDirectory
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -27,6 +29,7 @@ fun initKoin() {
 /** What only this assembler knows; also gives the Koin Compiler Plugin a local definition (see KOIN-W013). */
 private val iosComposeAppModule: Module = module {
     single<AppInfo> { create(::iosComposeAppInfo) }
+    single<DataStoreDirectory> { create(::iosDataStoreDirectory) }
 }
 
 private fun iosComposeAppInfo(): AppInfo = iosAppInfo(AppInfo.Platform.IosCompose)

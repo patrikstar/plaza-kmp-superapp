@@ -1,6 +1,8 @@
 package io.github.patrikstar.plaza.app.shell
 
+import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
@@ -15,6 +17,8 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.navigation.ModalRoute
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
+import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
 import org.koin.compose.koinInject
 
 /**
@@ -22,13 +26,41 @@ import org.koin.compose.koinInject
  * The ViewModelStore decorator scopes `koinViewModel()` to its entry; without it every ViewModel would live as long
  * as the Activity.
  *
+ * Theme and language come from Settings (ADR-025). Nothing is drawn until they are read (a few milliseconds, under
+ * the splash screen), so the first frame never flashes the wrong theme or language.
+ *
  * @param entries passed in by the assembler, so the shell never depends on features.
+ * @param onDarkThemeChanged tells the platform which theme is drawn, e.g. for the color of Android's system bar icons.
  */
 @Composable
 public fun PlazaApp(
     entries: EntryProviderScope<Route>.() -> Unit,
     modifier: Modifier = Modifier,
     navigator: Navigator = koinInject(),
+    settingsSource: AppSettingsSource = koinInject(),
+    onDarkThemeChanged: (isDark: Boolean) -> Unit = {},
+) {
+    val settings by settingsSource.settings.collectAsStateWithLifecycle(initialValue = null)
+    val current = settings ?: return
+    val darkTheme = when (current.theme) {
+        ThemeMode.System -> isSystemInDarkTheme()
+        ThemeMode.Light -> false
+        ThemeMode.Dark -> true
+    }
+    LaunchedEffect(darkTheme) { onDarkThemeChanged(darkTheme) }
+
+    ProvideAppLanguage(current.language.tag) {
+        PlazaTheme(darkTheme = darkTheme) {
+            PlazaNavDisplay(entries, navigator, modifier)
+        }
+    }
+}
+
+@Composable
+private fun PlazaNavDisplay(
+    entries: EntryProviderScope<Route>.() -> Unit,
+    navigator: Navigator,
+    modifier: Modifier,
 ) {
     val backStack by navigator.backStack.collectAsStateWithLifecycle()
     // Built once: the registrations don't change at runtime. Modal routes get the sheet marker here, so features
@@ -43,18 +75,16 @@ public fun PlazaApp(
     }
     val sceneStrategy = remember { ModalSheetSceneStrategy<Route>() }
 
-    PlazaTheme {
-        NavDisplay(
-            backStack = backStack,
-            modifier = modifier,
-            onBack = { navigator.back() },
-            // Falls back to NavDisplay's single pane for every non-modal top entry.
-            sceneStrategies = listOf(sceneStrategy),
-            entryDecorators = listOf(
-                rememberSaveableStateHolderNavEntryDecorator(),
-                rememberViewModelStoreNavEntryDecorator(),
-            ),
-            entryProvider = entryProvider,
-        )
-    }
+    NavDisplay(
+        backStack = backStack,
+        modifier = modifier,
+        onBack = { navigator.back() },
+        // Falls back to NavDisplay's single pane for every non-modal top entry.
+        sceneStrategies = listOf(sceneStrategy),
+        entryDecorators = listOf(
+            rememberSaveableStateHolderNavEntryDecorator(),
+            rememberViewModelStoreNavEntryDecorator(),
+        ),
+        entryProvider = entryProvider,
+    )
 }

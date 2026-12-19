@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="split_mini_app_title">Split</string>
+
+    <string name="groups_title">Групи</string>
+    <string name="groups_you_are_owed">Вам винні</string>
+    <string name="groups_you_owe">Ви винні</string>
+    <string name="groups_settled">Розрахувалися</string>
+    <plurals name="groups_members">
+        <item quantity="one">%1$d учасник</item>
+        <item quantity="few">%1$d учасники</item>
+        <item quantity="many">%1$d учасників</item>
+        <item quantity="other">%1$d учасника</item>
+    </plurals>
+    <string name="groups_empty_title">Груп ще немає</string>
+    <string name="groups_empty_body">Створіть групу, щоб ділити витрати з друзями.</string>
+    <string name="groups_loading">Завантаження груп</string>
+    <string name="groups_open_action">Відкрити групу</string>
+    <string name="group_details_edit_expense_action">Редагувати витрату</string>
+    <string name="groups_create">Нова група</string>
+
+    <string name="group_details_loading">Завантаження групи</string>
+    <string name="group_details_members">Учасники</string>
+    <string name="group_details_expenses">Витрати</string>
+    <string name="group_details_you">Ви</string>
+    <string name="group_details_paid_by_you">Заплатили ви</string>
+    <string name="group_details_paid_by">Заплатив(ла) %1$s</string>
+    <string name="group_details_no_expenses">Витрат ще немає</string>
+    <string name="group_details_add_expense">Додати витрату</string>
+    <string name="group_details_add_member">Додати учасника</string>
+    <string name="group_details_who_pays_whom">Хто кому платить</string>
+    <string name="group_details_all_settled">Усі розрахувалися</string>
+    <string name="group_details_transfer">%1$s → %2$s</string>
+    <string name="group_details_transfer_description">%1$s платить %2$s %3$s</string>
+    <string name="group_details_settle_up_action">Розрахуватися</string>
+    <string name="group_details_payments">Платежі</string>
+    <string name="group_details_payment">%1$s заплатив(ла) %2$s</string>
+    <string name="group_details_payment_to_you">%1$s заплатив(ла) вам</string>
+    <string name="group_details_you_paid">Ви заплатили %1$s</string>
+    <string name="group_details_remove_member">Видалити %1$s</string>
+    <string name="group_details_remove_member_title">Видалити %1$s?</string>
+    <string name="group_details_remove_member_body">Учасник залишиться в історії витрат і платежів. Що зробити з його частками?</string>
+    <string name="group_details_remove_member_redistribute">Поділити його частки між іншими</string>
+    <string name="group_details_remove_member_keep">Залишити його частки</string>
+
+    <string name="expense_form_title">Нова витрата</string>
+    <string name="expense_form_title_edit">Редагувати витрату</string>
+    <string name="expense_form_delete">Видалити витрату</string>
+    <string name="expense_form_delete_title">Видалити цю витрату?</string>
+    <string name="expense_form_delete_body">Баланси буде перераховано без неї.</string>
+    <string name="expense_form_delete_confirm">Видалити</string>
+    <string name="expense_form_loading">Завантаження групи</string>
+    <string name="expense_form_cancel">Скасувати</string>
+    <string name="expense_form_save">Зберегти</string>
+    <string name="expense_form_title_label">Назва</string>
+    <string name="expense_form_amount_label">Сума</string>
+    <string name="expense_form_paid_by">Хто заплатив</string>
+    <string name="expense_form_split_between">Поділ</string>
+    <string name="expense_form_split_equal">Порівну</string>
+    <string name="expense_form_split_exact">Точні суми</string>
+    <string name="expense_form_split_shares">Частки</string>
+    <string name="expense_form_split_percent">Відсотки</string>
+    <string name="expense_form_split_value_amount">Сума</string>
+    <string name="expense_form_split_value_shares">Частки</string>
+    <string name="expense_form_split_value_percent">Відсоток</string>
+    <string name="expense_form_split_left">Ще розподілити %1$s</string>
+    <string name="expense_form_split_over">На %1$s більше за суму</string>
+    <string name="expense_form_split_left_percent">Ще розподілити %1$s%</string>
+    <string name="expense_form_split_over_percent">На %1$s% більше за 100%</string>
+    <string name="expense_form_split_error_required">Введіть значення</string>
+    <string name="expense_form_split_error_invalid">Введіть число</string>
+    <string name="expense_form_split_error_range">Поза допустимим діапазоном</string>
+    <string name="expense_form_you">Ви</string>
+    <string name="expense_form_error_title_required">Введіть назву</string>
+    <string name="expense_form_error_title_too_long">Не більше %1$d символів</string>
+    <string name="amount_error_required">Введіть суму</string>
+    <string name="amount_error_invalid">Введіть число, напр. 12,50</string>
+    <string name="amount_error_fraction">Забагато цифр після десяткового роздільника</string>
+    <string name="amount_error_not_positive">Сума має бути більшою за нуль</string>
+    <string name="amount_error_too_large">Сума завелика</string>
+    <string name="expense_form_error_no_participants">Виберіть хоча б одну людину</string>
+
+    <string name="name_error_required">Введіть ім’я</string>
+    <string name="name_error_too_long">Не більше %1$d символів</string>
+    <string name="name_error_duplicate">У групі вже є хтось із таким ім’ям</string>
+
+    <string name="create_group_title">Нова група</string>
+    <string name="create_group_name_label">Назва групи</string>
+    <string name="create_group_currency">Валюта</string>
+    <string name="create_group_members">Учасники</string>
+    <string name="create_group_members_hint">Ви вже в групі. Додайте друзів зараз або пізніше.</string>
+    <string name="create_group_member_label">Ім’я друга</string>
+    <string name="create_group_add_member">Додати</string>
+    <string name="create_group_remove_member">Видалити %1$s</string>
+    <string name="create_group_save">Створити</string>
+
+    <string name="add_member_title">Додати учасника</string>
+    <string name="add_member_loading">Завантаження групи</string>
+    <string name="add_member_name_label">Ім’я</string>
+    <string name="add_member_save">Додати</string>
+    <string name="settle_up_title">Розрахуватися</string>
+    <string name="settle_up_loading">Завантаження платежу</string>
+    <string name="settle_up_save">Записати</string>
+    <string name="settle_up_pays">%1$s платить %2$s</string>
+    <string name="settle_up_pays_you">%1$s платить вам</string>
+    <string name="settle_up_you_pay">Ви платите %1$s</string>
+    <string name="settle_up_amount_label">Сума</string>
+    <string name="settle_up_simulated">Гроші не переказуються: Plaza лише записує платіж.</string>
+</resources>

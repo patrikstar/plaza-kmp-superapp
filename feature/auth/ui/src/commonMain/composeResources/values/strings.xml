@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Sign-in screens. English only for now; locales come with the runtime language switch (ADR-009). -->
+<!-- Sign-in screens. Every string also in values-uk (ADR-025). -->
 <resources>
     <string name="sign_in_title">Welcome to Plaza</string>
     <string name="sign_in_subtitle">Sign in to split bills with friends.</string>

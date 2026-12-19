@@ -77,6 +77,16 @@ class InMemoryAuthRepositoryTest {
     }
 
     @Test
+    fun signOutEndsSession() = runTest {
+        val id = signInToDemo()
+        repository.verifyCode(id, codeOf(id))
+
+        repository.signOut()
+
+        assertNull(repository.session.value)
+    }
+
+    @Test
     fun wrongCodeIsRejectedAndChallengeLocksAfterTooManyAttempts() = runTest {
         val id = signInToDemo()
         val wrongCode = if (codeOf(id) == "000000") "111111" else "000000"

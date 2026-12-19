@@ -25,4 +25,10 @@ public interface AuthRepository {
 
     /** A new code replaces the old one; allowed after [CodeChallenge.resendAvailableIn]. */
     public suspend fun resendCode(id: ChallengeId): Outcome<Unit>
+
+    /**
+     * Ends the [session]. Never fails: the device forgets the session even if the server can't be told (it will
+     * expire there).
+     */
+    public suspend fun signOut()
 }

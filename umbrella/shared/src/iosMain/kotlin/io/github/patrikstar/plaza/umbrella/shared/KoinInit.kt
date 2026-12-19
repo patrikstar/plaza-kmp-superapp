@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.umbrella.shared
 import io.github.patrikstar.plaza.app.graph.plazaFeaturesModule
 import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.common.iosAppInfo
+import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
+import io.github.patrikstar.plaza.core.datastore.iosDataStoreDirectory
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import org.koin.core.context.startKoin
@@ -27,6 +29,7 @@ fun initKoin() {
 /** What only this assembler knows; also gives the Koin Compiler Plugin a local definition (KOIN-W013). */
 private val iosSwiftUIAppModule: Module = module {
     single<AppInfo> { create(::iosSwiftUIAppInfo) }
+    single<DataStoreDirectory> { create(::iosDataStoreDirectory) }
 
     // No sign-in screens in SwiftUI yet (deferred, ROADMAP): it starts in Split, not on `AuthRoute.SignIn`.
     single<Navigator> { create(::splitFirstNavigator) }
