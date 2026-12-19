@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_title">Налаштування</string>
+    <string name="settings_loading">Завантаження налаштувань</string>
+    <string name="settings_theme">Тема</string>
+    <string name="settings_theme_system">Системна</string>
+    <string name="settings_theme_light">Світла</string>
+    <string name="settings_theme_dark">Темна</string>
+    <string name="settings_language">Мова</string>
+    <string name="settings_language_system">Системна</string>
+    <string name="settings_default_currency">Валюта за замовчуванням</string>
+    <string name="settings_default_currency_hint">Вибрана одразу в Курсах валют і для нових груп у Split.</string>
+    <string name="settings_sign_out">Вийти</string>
+</resources>

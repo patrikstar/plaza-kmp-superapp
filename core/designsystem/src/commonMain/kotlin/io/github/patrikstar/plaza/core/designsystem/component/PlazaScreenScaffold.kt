@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.core.designsystem.component
 
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -28,6 +29,8 @@ import org.jetbrains.compose.resources.stringResource
  * [content] receives padding that already includes the app bar and the system bars (edge-to-edge) plus the screen
  * margins, so lists can scroll behind the navigation bar while their last item still scrolls above it.
  *
+ * [actions]: icon buttons at the end of the app bar (e.g. Home's Settings gear).
+ *
  * [floatingActionButton]: the screen's main action, floating at the bottom end (e.g. "Add expense"). The content
  * padding does not include it: give lists extra bottom padding so the last item can scroll above it.
  */
@@ -38,6 +41,7 @@ public fun PlazaScreenScaffold(
     modifier: Modifier = Modifier,
     onBack: (() -> Unit)? = null,
     backContentDescription: String = stringResource(Res.string.plaza_back),
+    actions: @Composable RowScope.() -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     content: @Composable (contentPadding: PaddingValues) -> Unit,
 ) {
@@ -61,6 +65,7 @@ public fun PlazaScreenScaffold(
                         }
                     }
                 },
+                actions = actions,
                 scrollBehavior = scrollBehavior,
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = canvas, scrolledContainerColor = canvas),
             )

@@ -4,6 +4,8 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.feature.settings.api.AppSettings
+import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
 import io.github.patrikstar.plaza.feature.split.domain.NewGroup
 import io.github.patrikstar.plaza.feature.split.presentation.NAME_MAX_LENGTH
 import io.github.patrikstar.plaza.feature.split.presentation.NameError
@@ -19,6 +21,7 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
@@ -28,6 +31,9 @@ class CreateGroupViewModelTest {
 
     private val repository = FakeGroupRepository()
     private val navigator = Navigator(SplitRoute.Groups).apply { navigate(SplitRoute.CreateGroup) }
+    private val settingsSource = object : AppSettingsSource {
+        override val settings = MutableStateFlow(AppSettings(defaultCurrency = Currency.UAH))
+    }
 
     @BeforeTest
     fun setUp() {
@@ -39,16 +45,23 @@ class CreateGroupViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel() = CreateGroupViewModel(repository, navigator)
+    private fun createViewModel() = CreateGroupViewModel(repository, settingsSource, navigator)
 
     @Test
-    fun startsEmptyWithHryvniaAndNoErrors() {
+    fun startsEmptyWithTheDefaultCurrencyAndNoErrors() {
         val state = createViewModel().state.value
 
         assertEquals(listOf("UAH", "EUR", "USD"), state.currencyCodes)
         assertEquals("UAH", state.selectedCurrencyCode)
         assertNull(state.nameError)
         assertFalse(state.canSave)
+    }
+
+    @Test
+    fun defaultCurrencyComesFromSettings() {
+        settingsSource.settings.value = AppSettings(defaultCurrency = Currency.USD)
+
+        assertEquals("USD", createViewModel().state.value.selectedCurrencyCode)
     }
 
     @Test

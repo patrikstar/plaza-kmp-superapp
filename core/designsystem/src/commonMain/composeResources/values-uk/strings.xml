@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="plaza_back">Назад</string>
+    <string name="plaza_loading">Завантаження</string>
+    <string name="plaza_ok">OK</string>
+    <string name="plaza_cancel">Скасувати</string>
+    <string name="plaza_error_general_title">Щось пішло не так</string>
+    <string name="plaza_error_general_body">Спробуйте ще раз.</string>
+    <string name="plaza_error_no_internet_title">Немає з’єднання з інтернетом</string>
+    <string name="plaza_error_no_internet_body">Перевірте з’єднання і спробуйте ще раз.</string>
+    <string name="plaza_retry">Спробувати ще</string>
+    <string name="plaza_go_back">Повернутися</string>
+    <string name="plaza_not_found_title">Не знайдено</string>
+    <string name="plaza_password_show">Показати</string>
+    <string name="plaza_password_hide">Сховати</string>
+    <string name="plaza_not_found_body">Можливо, це видалили на іншому пристрої.</string>
+</resources>

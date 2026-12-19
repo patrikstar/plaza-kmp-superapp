@@ -9,6 +9,8 @@ public data class MiniAppTile(val id: String)
 
 public sealed interface HomeIntent {
     public data class TileClicked(val id: String) : HomeIntent
+
+    public data object SettingsClicked : HomeIntent
 }
 
 public sealed interface HomeEffect

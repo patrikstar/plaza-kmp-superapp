@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Exchange rates. English only for now; locales come with the runtime language switch (ADR-009). -->
+<!-- Exchange rates. Every string also in values-uk (ADR-025). -->
 <resources>
     <string name="rates_mini_app_title">Exchange rates</string>
 

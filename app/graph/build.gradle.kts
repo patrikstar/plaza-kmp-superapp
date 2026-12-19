@@ -13,10 +13,14 @@ kotlin {
             implementation(projects.core.network)
             implementation(projects.core.presentation)
             implementation(projects.feature.auth.data)
+            // SignOut is implemented here with AuthRepository (assemblers may see a feature's domain, ADR-004).
+            implementation(projects.feature.auth.domain)
             implementation(projects.feature.auth.presentation)
             implementation(projects.feature.home.presentation)
             implementation(projects.feature.rates.data)
             implementation(projects.feature.rates.presentation)
+            implementation(projects.feature.settings.data)
+            implementation(projects.feature.settings.presentation)
             implementation(projects.feature.split.data)
             implementation(projects.feature.split.presentation)
             // `api`: plazaModule is a Koin Module.

@@ -93,6 +93,10 @@ internal class InMemoryAuthRepository(
         }
     }
 
+    override suspend fun signOut() {
+        mutableSession.value = null
+    }
+
     private fun PendingChallenge.requireResendable(): PendingChallenge = apply {
         when {
             isLocked -> throw AuthException(AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS)

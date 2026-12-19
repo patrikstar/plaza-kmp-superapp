@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Split screens. English only for now; locales come with the runtime language switch (ADR-009). -->
+<!-- Split screens. Every string also in values-uk (ADR-025). -->
 <resources>
     <string name="split_mini_app_title">Split</string>
 

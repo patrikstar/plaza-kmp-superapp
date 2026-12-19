@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rates_mini_app_title">Курси валют</string>
+
+    <string name="rates_title">Курси валют</string>
+    <string name="rates_loading">Завантаження курсів</string>
+    <string name="rates_amount_label">Сума</string>
+    <string name="rates_base_action">Змінити валюту, зараз %1$s</string>
+    <string name="rates_rate">1 %1$s = %2$s %3$s</string>
+    <string name="rates_converted_a11y">%1$s дає %2$s</string>
+    <string name="rates_stale">Не вдалося оновити курси. Показано останні завантажені.</string>
+    <string name="rates_source">Курси: центральні банки, через Frankfurter. Довідкові, не для торгівлі.</string>
+    <string name="rates_amount_error_invalid">Використовуйте цифри й один десятковий роздільник</string>
+    <string name="rates_amount_error_fraction">Забагато цифр після роздільника</string>
+    <string name="rates_amount_error_not_positive">Введіть суму, більшу за нуль</string>
+    <string name="rates_amount_error_too_large">Сума завелика</string>
+
+    <string name="base_picker_title">Базова валюта</string>
+    <string name="base_picker_cancel">Скасувати</string>
+    <string name="base_picker_done">Готово</string>
+</resources>

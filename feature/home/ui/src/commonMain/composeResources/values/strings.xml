@@ -1,5 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Home. English only for now; locales come with the runtime language switch (ADR-009). -->
+<!-- Home. Every string also in values-uk (ADR-025). -->
 <resources>
     <string name="home_title">Plaza</string>
+    <string name="home_settings">Settings</string>
 </resources>

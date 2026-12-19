@@ -38,6 +38,10 @@ kotlin {
             implementation(projects.feature.home.presentation)
             implementation(projects.feature.rates.data)
             implementation(projects.feature.rates.presentation)
+            // Settings: Android-first too (ADR-025). The graph needs a DataStoreDirectory from this assembler.
+            implementation(projects.core.datastore)
+            implementation(projects.feature.settings.data)
+            implementation(projects.feature.settings.presentation)
             implementation(libs.koin.core)
         }
     }

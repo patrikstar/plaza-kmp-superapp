@@ -13,6 +13,8 @@ kotlin {
             api(projects.core.navigation)
             // `implementation`: domain types stay out of the public API (ViewModel constructors are internal).
             implementation(projects.feature.rates.domain)
+            // The default base currency (ADR-025).
+            implementation(projects.feature.settings.api)
             implementation(libs.koin.coreViewmodel)
         }
         commonTest.dependencies {
