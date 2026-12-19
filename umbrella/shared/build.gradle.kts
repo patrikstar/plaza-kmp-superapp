@@ -42,6 +42,10 @@ kotlin {
             implementation(projects.core.datastore)
             implementation(projects.feature.settings.data)
             implementation(projects.feature.settings.presentation)
+            // Budget: Android-first (ADR-026). The graph needs a DatabaseDirectory from this assembler.
+            implementation(projects.core.database)
+            implementation(projects.feature.budget.data)
+            implementation(projects.feature.budget.presentation)
             implementation(libs.koin.core)
         }
     }

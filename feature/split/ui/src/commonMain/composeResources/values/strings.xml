@@ -20,6 +20,7 @@
 
     <string name="group_details_loading">Loading group</string>
     <string name="group_details_members">Members</string>
+    <string name="group_details_move_to_budget">Move my shares to Budget</string>
     <string name="group_details_expenses">Expenses</string>
     <string name="group_details_you">You</string>
     <string name="group_details_paid_by_you">Paid by you</string>

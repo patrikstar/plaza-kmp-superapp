@@ -9,6 +9,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.rates.domain)
+            // Implements ExchangeRateSource for other mini-apps (ADR-026).
+            implementation(projects.feature.rates.api)
             implementation(projects.core.network)
             implementation(libs.kotlinx.serialization.json)
             implementation(libs.koin.core)

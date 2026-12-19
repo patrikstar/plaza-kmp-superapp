@@ -16,6 +16,8 @@ kotlin {
             // SignOut is implemented here with AuthRepository (assemblers may see a feature's domain, ADR-004).
             implementation(projects.feature.auth.domain)
             implementation(projects.feature.auth.presentation)
+            implementation(projects.feature.budget.data)
+            implementation(projects.feature.budget.presentation)
             implementation(projects.feature.home.presentation)
             implementation(projects.feature.rates.data)
             implementation(projects.feature.rates.presentation)

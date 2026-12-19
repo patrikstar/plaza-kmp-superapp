@@ -8,6 +8,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.split.domain)
+            // Implements SplitExpensesSource for other mini-apps (ADR-026).
+            implementation(projects.feature.split.api)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {

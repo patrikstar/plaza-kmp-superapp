@@ -73,8 +73,8 @@
 
 ## M2. Persistence and offline-first
 
-- [ ] Local database: Room KMP vs SQLDelight. **ADR**
-- [ ] `core:database`, migrations with tests, Split repositories on the DB.
+- [x] Local database: Room KMP (Room 3), chosen with Budget (ADR-026).
+- [~] `core:database`: done with Budget (ADR-026); left: migrations with tests, Split repositories on the DB.
 - [x] Preferences (DataStore KMP): default currency (also the Exchange rates base, ADR-023), theme, language;
       done with M3 Settings as a typed DataStore with a Protocol Buffers file (ADR-025).
 - [ ] Exchange rates: keep the last snapshot in the database, so the first open offline shows it (ADR-023).
@@ -93,6 +93,8 @@
       default currency, sign-out; opened from a gear on Home (ADR-025).
 - [x] Lock-free in-memory repositories: one immutable state in a `MutableStateFlow`, compare-and-set (ADR-024).
 - [x] After sign-in, open Home instead of Split (`PostSignInNavigation` in `app:graph`, ADR-022).
+- [x] Third mini-app: Budget on Room (categories with monthly limits, month donut on Canvas), with my shares of
+      Split's expenses moved in from either app (ADR-026).
 
 ## M4. Build variants and distribution
 
@@ -140,6 +142,8 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
       SwiftUI root (ADR-022).
 - [ ] Settings screen (`SettingsRoute.Settings`, `SettingsViewModel`), Home's gear, Ukrainian strings in
       `Localizable.xcstrings`, and the language switch for SwiftUI (`AppleLanguages`, ADR-025).
+- [ ] Budget: month, expense and category forms, Split import (`BudgetRoute`, six ViewModels), the "Move my shares
+      to Budget" button in group details, chart colors in SwiftUI (ADR-026).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

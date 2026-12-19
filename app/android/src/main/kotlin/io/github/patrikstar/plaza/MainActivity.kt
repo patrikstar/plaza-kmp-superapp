@@ -9,6 +9,8 @@ import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.github.patrikstar.plaza.app.shell.PlazaApp
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
+import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetEntries
+import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetMiniAppAppearance
 import io.github.patrikstar.plaza.feature.home.ui.navigation.homeEntries
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesEntries
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesMiniAppAppearance
@@ -35,10 +37,13 @@ class MainActivity : ComponentActivity() {
             PlazaApp(
                 entries = {
                     authEntries()
-                    homeEntries(appearances = listOf(splitMiniAppAppearance, ratesMiniAppAppearance))
+                    homeEntries(
+                        appearances = listOf(splitMiniAppAppearance, ratesMiniAppAppearance, budgetMiniAppAppearance),
+                    )
                     settingsEntries()
                     splitEntries()
                     ratesEntries()
+                    budgetEntries()
                 },
                 onDarkThemeChanged = ::matchSystemBarsTo,
             )

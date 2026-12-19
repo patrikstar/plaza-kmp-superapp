@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.di
 import android.content.Context
 import io.github.patrikstar.plaza.BuildConfig
 import io.github.patrikstar.plaza.core.common.AppInfo
+import io.github.patrikstar.plaza.core.database.DatabaseDirectory
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -15,11 +16,21 @@ import org.koin.plugin.module.dsl.create
 internal val androidAppModule: Module = module {
     single<AppInfo> { create(::androidAppInfo) }
     single<DataStoreDirectory> { create(::androidDataStoreDirectory) }
+    single<DatabaseDirectory> { create(::androidDatabaseDirectory) }
 }
 
 /** App-private storage, removed with the app; `allowBackup=false` keeps it out of device backups. */
 private fun androidDataStoreDirectory(context: Context): DataStoreDirectory =
     DataStoreDirectory(context.filesDir.resolve("datastore").absolutePath)
+
+/**
+ * Android's own databases folder (what `Context.getDatabasePath` uses), so system tools such as App Inspection find
+ * the files. The driver creates the file, not the folder: it doesn't exist before the first database.
+ */
+private fun androidDatabaseDirectory(context: Context): DatabaseDirectory {
+    val directory = context.filesDir.resolveSibling("databases").apply { mkdirs() }
+    return DatabaseDirectory(directory.absolutePath)
+}
 
 private fun androidAppInfo(): AppInfo = AppInfo(
     platform = AppInfo.Platform.Android,

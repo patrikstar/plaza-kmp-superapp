@@ -1,0 +1,32 @@
+package io.github.patrikstar.plaza.feature.budget.presentation.di
+
+import io.github.patrikstar.plaza.core.navigation.MiniApp
+import io.github.patrikstar.plaza.feature.budget.domain.ImportSplitExpenses
+import io.github.patrikstar.plaza.feature.budget.presentation.categories.CategoriesViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.categoryform.CategoryFormViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.ExpenseFormViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.month.MonthViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetMiniApp
+import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.ImportFromSplitViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.PickSplitGroupViewModel
+import org.koin.core.module.Module
+import org.koin.dsl.bind
+import org.koin.dsl.module
+import org.koin.plugin.module.dsl.factory
+import org.koin.plugin.module.dsl.viewModel
+
+/**
+ * Lives in this module because the ViewModel constructors are `internal`. Needs Split's `SplitExpensesSource` and
+ * Exchange rates' `ExchangeRateSource` (ADR-026); the assemblers' graph includes both features.
+ */
+public val budgetPresentationModule: Module = module {
+    // An object: nothing to construct, so the classic `single { }` (the plugin's `single<T>()` needs a constructor).
+    single { BudgetMiniApp } bind MiniApp::class
+    factory<ImportSplitExpenses>()
+    viewModel<MonthViewModel>()
+    viewModel<ExpenseFormViewModel>()
+    viewModel<CategoriesViewModel>()
+    viewModel<CategoryFormViewModel>()
+    viewModel<PickSplitGroupViewModel>()
+    viewModel<ImportFromSplitViewModel>()
+}

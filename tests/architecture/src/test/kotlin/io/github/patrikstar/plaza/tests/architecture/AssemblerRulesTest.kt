@@ -28,8 +28,19 @@ class AssemblerRulesTest {
         production.files
             .filterNot { file ->
                 val pkg = file.packagee?.name.orEmpty()
-                isAssembler(pkg) || pkg.contains(".data")
+                isAssembler(pkg) || pkg.hasSegment("data")
             }
-            .assertFalse { file -> file.importsProject { it.contains(".data") } }
+            .assertFalse { file -> file.importsProject { it.hasSegment("data") } }
+    }
+
+    /** Room types stay behind a feature's repository (ADR-026): only its `data` and the assemblers open databases. */
+    @Test
+    fun onlyAssemblersAndDataSeeDatabases() {
+        production.files
+            .filterNot { file ->
+                val pkg = file.packagee?.name.orEmpty()
+                isAssembler(pkg) || pkg.hasSegment("data") || pkg.hasSegment("database")
+            }
+            .assertFalse { file -> file.importsProject { it.hasSegment("database") } }
     }
 }

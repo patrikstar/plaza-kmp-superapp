@@ -35,6 +35,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
@@ -67,6 +68,7 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_edit_
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_expenses
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_loading
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_members
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_move_to_budget
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_no_expenses
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by_you
@@ -209,6 +211,16 @@ private fun DetailsContent(
         } else {
             items(state.expenses, key = { it.id }) { expense ->
                 ExpenseRow(expense, onClick = { onIntent(GroupDetailsIntent.ExpenseClicked(expense.id)) })
+            }
+        }
+        if (state.canMoveToBudget) {
+            item(key = "move-to-budget") {
+                PlazaButton(
+                    text = stringResource(Res.string.group_details_move_to_budget),
+                    onClick = { onIntent(GroupDetailsIntent.MoveToBudgetClicked) },
+                    style = PlazaButtonStyle.Secondary,
+                    modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.xs),
+                )
             }
         }
 

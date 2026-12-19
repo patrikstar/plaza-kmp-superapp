@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.core.designsystem.component
 
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
@@ -33,14 +34,16 @@ private val HeaderMinHeight = 56.dp
  * The title is centered on the sheet, not between the actions: the actions have different widths (and differ per
  * language), so a plain Row would push it off-center. When the title is too long it is ellipsized before it touches
  * an action.
+ *
+ * [confirmText] `null`: a sheet that acts on tap (a picker) has only the cancel action.
  */
 @Composable
 public fun PlazaSheetHeader(
     title: String,
     cancelText: String,
     onCancel: () -> Unit,
-    confirmText: String,
-    onConfirm: () -> Unit,
+    confirmText: String?,
+    onConfirm: () -> Unit = {},
     modifier: Modifier = Modifier,
     confirmEnabled: Boolean = true,
 ) {
@@ -68,15 +71,20 @@ public fun PlazaSheetHeader(
             )
         },
         end = {
-            // The primary action of the sheet: brand color and a heavier weight, like the SwiftUI confirmation item.
-            TextButton(
-                onClick = onConfirm,
-                enabled = confirmEnabled,
-                colors = ButtonDefaults.textButtonColors(
-                    contentColor = PlazaTheme.colors.brandPrimary,
-                    disabledContentColor = PlazaTheme.colors.textSecondary,
-                ),
-            ) { Text(confirmText, style = labelStyle.copy(fontWeight = FontWeight.SemiBold)) }
+            if (confirmText == null) {
+                // Layout needs a node in every slot.
+                Spacer(Modifier)
+            } else {
+                // The primary action of the sheet: brand color and a heavier weight, like the SwiftUI confirmation item.
+                TextButton(
+                    onClick = onConfirm,
+                    enabled = confirmEnabled,
+                    colors = ButtonDefaults.textButtonColors(
+                        contentColor = PlazaTheme.colors.brandPrimary,
+                        disabledContentColor = PlazaTheme.colors.textSecondary,
+                    ),
+                ) { Text(confirmText, style = labelStyle.copy(fontWeight = FontWeight.SemiBold)) }
+            }
         },
     )
 }

@@ -1,0 +1,126 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Budget. Every string also in values-uk (ADR-025). -->
+<resources>
+    <string name="budget_mini_app_title">Budget</string>
+
+    <!-- Preset categories (ADR-026): stored by key, named by the UI. -->
+    <string name="category_groceries">Groceries</string>
+    <string name="category_dining">Dining out</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_housing">Housing</string>
+    <string name="category_health">Health</string>
+    <string name="category_entertainment">Entertainment</string>
+    <string name="category_shopping">Shopping</string>
+    <string name="category_other">Other</string>
+
+    <string-array name="months">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <!-- %1$s month name, %2$d year -->
+    <string name="month_title">%1$s %2$d</string>
+
+    <string name="month_screen_title">Budget</string>
+    <string name="month_loading">Loading the budget</string>
+    <string name="month_previous">Previous month</string>
+    <string name="month_next">Next month</string>
+    <string name="month_categories_action">Categories</string>
+    <string name="month_import_action">Import from Split</string>
+    <string name="month_add_expense">Add expense</string>
+    <string name="month_spent">Spent</string>
+    <!-- %1$s total limit -->
+    <string name="month_of_limit">of %1$s</string>
+    <!-- %1$s amount spent, %2$s month and year -->
+    <string name="month_chart_a11y">Spent %1$s in %2$s</string>
+    <!-- %1$s spent, %2$s limit -->
+    <string name="month_chart_limit_a11y">Spent %1$s of %2$s</string>
+    <string name="month_chart_empty">No spending</string>
+    <string name="month_categories">Categories</string>
+    <string name="month_expenses">Expenses</string>
+    <string name="month_no_expenses">No expenses this month</string>
+    <!-- %1$s amount left -->
+    <string name="month_left">%1$s left</string>
+    <!-- %1$s amount over the limit -->
+    <string name="month_over">%1$s over</string>
+    <!-- %1$s spent, %2$s limit -->
+    <string name="month_spent_of_limit">%1$s of %2$s</string>
+    <string name="month_from_split">From Split</string>
+    <!-- %1$s category, %2$d day of month -->
+    <string name="month_expense_subtitle">%1$s · %2$d</string>
+    <string name="month_expense_edit">edit</string>
+
+    <string name="expense_form_title">New expense</string>
+    <string name="expense_form_title_edit">Edit expense</string>
+    <string name="expense_form_loading">Loading the expense</string>
+    <string name="expense_form_cancel">Cancel</string>
+    <string name="expense_form_save">Save</string>
+    <string name="expense_form_title_label">What for</string>
+    <string name="expense_form_amount_label">Amount</string>
+    <string name="expense_form_category">Category</string>
+    <!-- %1$d day, %2$s month name, %3$d year -->
+    <string name="expense_form_date">Date: %2$s %1$d, %3$d</string>
+    <string name="expense_form_delete">Delete expense</string>
+    <string name="expense_form_delete_title">Delete this expense?</string>
+    <string name="expense_form_delete_body">It disappears from the budget. This can\'t be undone.</string>
+    <string name="expense_form_delete_confirm">Delete</string>
+
+    <string name="categories_title">Categories</string>
+    <string name="categories_loading">Loading categories</string>
+    <string name="categories_add">Add category</string>
+    <string name="categories_no_limit">No monthly limit</string>
+    <!-- %1$s limit -->
+    <string name="categories_limit">%1$s a month</string>
+    <string name="categories_edit">edit</string>
+
+    <string name="category_form_title">New category</string>
+    <string name="category_form_title_edit">Edit category</string>
+    <string name="category_form_loading">Loading the category</string>
+    <string name="category_form_name_label">Name</string>
+    <string name="category_form_preset_note">Built-in categories keep their name.</string>
+    <string name="category_form_limit_label">Monthly limit</string>
+    <string name="category_form_limit_hint">Leave empty for no limit.</string>
+
+    <string name="pick_group_title">Import from Split</string>
+    <string name="pick_group_close">Close</string>
+    <string name="pick_group_loading">Loading groups</string>
+    <string name="pick_group_empty_title">No Split groups</string>
+    <string name="pick_group_empty_body">Create a group in Split, add expenses, and move your share here.</string>
+    <string name="pick_group_open">choose</string>
+
+    <string name="import_title">Move to Budget</string>
+    <string name="import_loading">Loading the group\'s expenses</string>
+    <string name="import_my_shares">Your shares</string>
+    <string name="import_category">Put into category</string>
+    <!-- %1$s group currency, %2$s budget currency -->
+    <string name="import_conversion_note">Shares in %1$s are converted to %2$s at today\'s rate.</string>
+    <string name="import_already_imported">Already in the budget</string>
+    <string name="import_nothing_title">Nothing to move</string>
+    <string name="import_nothing_body">You have no unimported shares in this group.</string>
+    <plurals name="import_button">
+        <item quantity="one">Move %1$d expense</item>
+        <item quantity="other">Move %1$d expenses</item>
+    </plurals>
+    <plurals name="import_done">
+        <item quantity="one">%1$d expense moved to the budget</item>
+        <item quantity="other">%1$d expenses moved to the budget</item>
+    </plurals>
+
+    <string name="name_error_required">Enter a name</string>
+    <!-- %1$d max length -->
+    <string name="name_error_too_long">At most %1$d characters</string>
+    <string name="amount_error_required">Enter an amount</string>
+    <string name="amount_error_invalid">Enter a number, e.g. 12,50</string>
+    <string name="amount_error_fraction">Too many digits after the decimal separator</string>
+    <string name="amount_error_not_positive">The amount must be greater than zero</string>
+    <string name="amount_error_too_large">The amount is too large</string>
+</resources>
