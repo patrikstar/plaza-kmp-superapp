@@ -26,7 +26,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | Sign-in | Email + password, then a one-time code, against an in-memory fake backend with a demo account | Session kept on the device ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)), real auth server ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 | Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; in memory | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
-| Super app | Home with mini-app tiles from a shared `MiniApp` registry | Exchange rates mini-app, tabs, deep links, settings ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
+| Super app | Home with mini-app tiles from a shared `MiniApp` registry; Exchange rates: central-bank rates over Ktor with a converter (decimal math, half-even rounding) and an in-memory cache | Tabs, deep links, settings ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Backend | — | Ktor server sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 

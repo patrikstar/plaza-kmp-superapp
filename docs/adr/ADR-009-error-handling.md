@@ -1,6 +1,6 @@
 # ADR-009: Error handling & error codes
 
-- **Status:** Accepted (catalog is living — extended per feature; amended: `Outcome<T>` + `AppError`, errors shown
+- **Status:** Accepted (catalog is living — extended per feature; amended: `Outcome<T>` + `AppError`, network mapping (Amendment 2), errors shown
   as overlays, see "Amendment 1")
 - **Date:** 2026-12-09
 
@@ -99,6 +99,12 @@ the first operation that can fail (saving an expense) and the overlay layer of A
   else → general). Field validation errors stay in `UiState` (they belong to a field, e.g. `TitleError`).
 - Until `shared/contract` exists, `CommonErrorCodes` (`common.unknown`, `common.resource.not_found`) live in
   `core:common` next to `ClientErrorCodes`; they move to the contract with the same values.
+
+## Amendment 2 (2026-12-19): network failures on the client
+`core:network`'s `networkCall { }` maps HTTP and I/O failures to codes: timeouts, TLS, 404, 429, 5xx, malformed
+bodies, no connection (table in [ADR-023](ADR-023-exchange-rates-and-network-client.md)). `CommonErrorCodes` gains
+`common.server.unavailable` and `common.request.rate_limited` (same values as the catalog above).
+`Outcome.getOrThrow()` throws an `AppErrorException` that keeps the code, for flows built from one-shot calls.
 
 ## Consequences
 - Language switching works without server round-trips.

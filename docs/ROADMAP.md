@@ -75,7 +75,8 @@
 
 - [ ] Local database: Room KMP vs SQLDelight. **ADR**
 - [ ] `core:database`, migrations with tests, Split repositories on the DB.
-- [ ] Preferences (DataStore KMP): default currency, theme, language.
+- [ ] Preferences (DataStore KMP): default currency (also the Exchange rates base, ADR-023), theme, language.
+- [ ] Exchange rates: keep the last snapshot in the database, so the first open offline shows it (ADR-023).
 - [ ] Process death / app restart keeps state on all three clients.
 - [ ] Keep the sign-in session on the device (secure storage), so a restart doesn't sign out (ADR-021).
 - [ ] Errors after the first value: a flow that fails once content is shown gets a non-blocking
@@ -84,8 +85,8 @@
 ## M3. Super-app shell and a second mini-app
 
 - [x] Home with mini-app tiles and the `MiniApp` registry, one back stack; tabs later (ADR-022).
-- [ ] Second mini-app, small and different from Split (candidates: Budget, Savings goals,
-      Exchange rates). Exchange rates would bring the first network client. **ADR**
+- [x] Second mini-app: Exchange rates (Frankfurter, no key), with the first network client `core:network`
+      (Ktor), rates as decimals in `kernel`, an in-memory cache (ADR-023).
 - [ ] Deep links into mini-apps.
 - [ ] Settings feature (platform feature, not a mini-app), with sign-out (ADR-021).
 - [x] After sign-in, open Home instead of Split (`PostSignInNavigation` in `app:graph`, ADR-022).
@@ -111,7 +112,7 @@
 
 - [ ] `server/` Ktor modular monolith, PostgreSQL via Docker, seeded data. **ADR**
 - [ ] Feature `contract` modules shared by client and server (ADR-004).
-- [ ] `core:network` (Ktor client), Problem Details errors mapped per ADR-009.
+- [~] `core:network` (Ktor client): done with M3 (ADR-023); left: Problem Details errors mapped per ADR-009.
 - [ ] Auth server: email + password + one-time code, JWT + refresh rotation (ADR-001 Amendment 1, ADR-021);
       replaces `InMemoryAuthRepository`.
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
@@ -130,6 +131,8 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
   - [ ] Sign-in: `SignInView`, `VerifyCodeView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
         twins, `ViewModels` factories; then the SwiftUI assembler uses `plazaModule` instead of its Split-first
         `Navigator` (ADR-021).
+- [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
+      `BasePickerViewModel`) (ADR-023).
 - [ ] Home with mini-app tiles (`HomeRoute.Home`, `HomeViewModel`, a SwiftUI tile twin); Split stops being the
       SwiftUI root (ADR-022).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
