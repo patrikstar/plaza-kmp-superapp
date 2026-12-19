@@ -45,6 +45,8 @@ internal class FakeAuthRepository(
     override suspend fun verifyCode(id: ChallengeId, code: String): Outcome<Unit> {
         verifiedCodes += code
         verifyError?.let { return Outcome.Failure(it) }
+        // Like the real backend: an accepted code uses the challenge up, before the call returns.
+        challenge.value = null
         mutableSession.value = Session("demo@plaza.dev")
         return Outcome.Success(Unit)
     }

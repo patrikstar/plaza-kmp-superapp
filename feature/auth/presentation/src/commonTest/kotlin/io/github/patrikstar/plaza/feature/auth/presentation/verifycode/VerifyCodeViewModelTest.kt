@@ -111,6 +111,16 @@ class VerifyCodeViewModelTest {
     }
 
     @Test
+    fun challengeUsedUpByAcceptedCodeIsNotNotFound() {
+        val viewModel = createViewModel()
+
+        viewModel.onIntent(VerifyCodeIntent.CodeChanged("123456"))
+
+        assertEquals(1, homeOpened)
+        assertNull(viewModel.overlays.value.dialog)
+    }
+
+    @Test
     fun wrongCodeIsShownUntilEdited() {
         repository.verifyError = AppError(AuthErrorCodes.OTP_INVALID)
         val viewModel = createViewModel()
