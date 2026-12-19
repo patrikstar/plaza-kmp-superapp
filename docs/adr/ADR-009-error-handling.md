@@ -61,6 +61,7 @@ RFC 9457 Problem Details with extensions:
 ### Auth (`feature/auth`)
 | Code | HTTP | Meaning |
 |---|---|---|
+| `auth.credentials.invalid` | 401 | Wrong email or password, not saying which (ADR-021) |
 | `auth.otp.invalid` | 400 | Wrong code |
 | `auth.otp.expired` | 400 | Code expired |
 | `auth.otp.too_many_attempts` | 429 | Locked for a period |

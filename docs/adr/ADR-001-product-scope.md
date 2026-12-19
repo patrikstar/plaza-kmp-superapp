@@ -1,6 +1,7 @@
 # ADR-001: Product domain & scope
 
-- **Status:** Accepted (product direction, name, identifiers); MVP scope — Proposed, pending review
+- **Status:** Accepted (product direction, name, identifiers); MVP scope — Proposed, pending review; auth amended by
+  [ADR-021](ADR-021-sign-in-email-password-otp.md) (see "Amendment 1")
 - **Date:** 2026-12-09
 
 ## Context
@@ -34,7 +35,7 @@ Incremental: system design first (one ADR per step), then the UI design system, 
 Long-term vision. The working plan and its order live in [`docs/ROADMAP.md`](../ROADMAP.md).
 
 0. Foundation: modules, build-logic, design system, Ktor server + shared contract, CI.
-1. Split MVP: passwordless login, groups, expenses, balances, debt simplification, simulated settle-up, offline-first.
+1. Split MVP: sign-in (email + password + one-time code, Amendment 1), groups, expenses, balances, debt simplification, simulated settle-up, offline-first.
 2. Security & receipts: session control, biometric lock, secure storage, receipt OCR, on-device AI categorization.
 3. Wallet/budget: accounts, transactions, budgets, charts, CSV import, widgets.
 4. Super-app shell: server-driven home, mini-app registry, feature flags, deep-link router.
@@ -46,3 +47,9 @@ Long-term vision. The working plan and its order live in [`docs/ROADMAP.md`](../
 - Fintech-specific correctness concerns become first-class: money representation (minor units + ISO 4217 currency, no floating point), split rounding/remainder allocation, idempotent operations, offline sync conflicts.
 - Security topics are in scope: biometric lock, secure storage, screenshot protection, certificate pinning (for non-local envs).
 - iOS binary size and build times will grow with each mini-app — must be monitored.
+
+## Amendment 1 (2026-12-19): sign-in with email, password and a one-time code
+"Auth: passwordless one-time code" is replaced by email + password, then a one-time code as a second factor
+([ADR-021](ADR-021-sign-in-email-password-otp.md)). JWT access + per-device refresh tokens with rotation and
+revocation, and the session-control plans, are unchanged. Until the server exists, a local fake shows the code on
+screen instead of printing it to the server log.

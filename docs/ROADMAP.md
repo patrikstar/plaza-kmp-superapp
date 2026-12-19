@@ -66,12 +66,18 @@
 - [x] Settle up (simulated transfer), settlement history (a "who pays whom" row opens it, ADR-020).
 - [x] Domain and ViewModel tests for every rule above.
 
+## Sign-in (between M1 and M2)
+
+- [x] Sign-in UI: email + password, then a one-time code; `feature/auth` as a platform feature with an in-memory
+      fake backend and a demo account (ADR-021).
+
 ## M2. Persistence and offline-first
 
 - [ ] Local database: Room KMP vs SQLDelight. **ADR**
 - [ ] `core:database`, migrations with tests, Split repositories on the DB.
 - [ ] Preferences (DataStore KMP): default currency, theme, language.
 - [ ] Process death / app restart keeps state on all three clients.
+- [ ] Keep the sign-in session on the device (secure storage), so a restart doesn't sign out (ADR-021).
 - [ ] Errors after the first value: a flow that fails once content is shown gets a non-blocking
       `NoInternet` / `GeneralError` instead of the blocking load-failure dialog (PR #28 review).
 
@@ -81,7 +87,8 @@
 - [ ] Second mini-app, small and different from Split (candidates: Budget, Savings goals,
       Exchange rates). Exchange rates would bring the first network client. **ADR**
 - [ ] Deep links into mini-apps.
-- [ ] Settings feature (platform feature, not a mini-app).
+- [ ] Settings feature (platform feature, not a mini-app), with sign-out (ADR-021).
+- [ ] After sign-in, open the shell instead of Split (`PostSignInNavigation` in `app:graph`, ADR-021).
 
 ## M4. Build variants and distribution
 
@@ -105,7 +112,8 @@
 - [ ] `server/` Ktor modular monolith, PostgreSQL via Docker, seeded data. **ADR**
 - [ ] Feature `contract` modules shared by client and server (ADR-004).
 - [ ] `core:network` (Ktor client), Problem Details errors mapped per ADR-009.
-- [ ] Passwordless auth, JWT + refresh rotation (ADR-001).
+- [ ] Auth server: email + password + one-time code, JWT + refresh rotation (ADR-001 Amendment 1, ADR-021);
+      replaces `InMemoryAuthRepository`.
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
 
 ## SwiftUI catch-up (deferred)
@@ -119,6 +127,9 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
   - [ ] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
   - [ ] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
   - [ ] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
+  - [ ] Sign-in: `SignInView`, `VerifyCodeView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
+        twins, `ViewModels` factories; then the SwiftUI assembler uses `plazaModule` instead of its Split-first
+        `Navigator` (ADR-021).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.
