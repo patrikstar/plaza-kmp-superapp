@@ -26,4 +26,10 @@ public object CommonErrorCodes {
 
     /** The requested resource doesn't exist (deleted elsewhere, stale link). */
     public const val NOT_FOUND: String = "common.resource.not_found"
+
+    /** Maintenance or overload (HTTP 5xx). */
+    public const val SERVER_UNAVAILABLE: String = "common.server.unavailable"
+
+    /** Too many requests (HTTP 429). */
+    public const val RATE_LIMITED: String = "common.request.rate_limited"
 }
