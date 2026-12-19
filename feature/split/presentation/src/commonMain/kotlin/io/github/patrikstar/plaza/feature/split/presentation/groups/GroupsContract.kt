@@ -24,6 +24,8 @@ public sealed interface BalanceUi {
 
 public sealed interface GroupsIntent {
     public data class GroupClicked(val groupId: String) : GroupsIntent
+
+    public data object CreateGroupClicked : GroupsIntent
 }
 
 public sealed interface GroupsEffect

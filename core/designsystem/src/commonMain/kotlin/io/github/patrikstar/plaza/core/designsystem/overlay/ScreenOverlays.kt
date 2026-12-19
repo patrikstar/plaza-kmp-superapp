@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.core.designsystem.overlay
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -21,6 +22,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import io.github.patrikstar.plaza.core.designsystem.resources.Res
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_cancel
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_error_general_body
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_error_general_title
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_error_no_internet_body
@@ -206,6 +208,127 @@ public fun MessageDialog(
         titleContentColor = PlazaTheme.colors.textPrimary,
         textContentColor = PlazaTheme.colors.textSecondary,
     )
+}
+
+/**
+ * Asks before an action that can't be undone ("Remove Olena?"). [onConfirm] runs the action; the caller also closes
+ * the dialog there. [isDestructive] colors the confirm button as a warning. Cancel, tap outside and back dismiss.
+ */
+@Composable
+public fun ConfirmDialog(
+    title: String,
+    body: String,
+    confirmText: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+    isDestructive: Boolean = false,
+    dismissText: String = stringResource(Res.string.plaza_cancel),
+) {
+    val buttonStyle = PlazaTheme.typography.label.copy(fontWeight = FontWeight.SemiBold)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            TextButton(onClick = onConfirm) {
+                Text(
+                    confirmText,
+                    style = buttonStyle,
+                    color = if (isDestructive) PlazaTheme.colors.amountNegative else PlazaTheme.colors.brandPrimary,
+                )
+            }
+        },
+        dismissButton = {
+            TextButton(onClick = onDismiss) { Text(dismissText, style = buttonStyle) }
+        },
+        title = { CenteredText(title, PlazaTheme.typography.title) },
+        text = { CenteredText(body, PlazaTheme.typography.body) },
+        shape = RoundedCornerShape(PlazaRadius.xl),
+        containerColor = PlazaTheme.colors.surfaceRaised,
+        titleContentColor = PlazaTheme.colors.textPrimary,
+        textContentColor = PlazaTheme.colors.textSecondary,
+    )
+}
+
+/** One button of a [ChoiceDialog]. */
+public data class DialogChoice(
+    val text: String,
+    val onClick: () -> Unit,
+    val isDestructive: Boolean = false,
+)
+
+/**
+ * Like [ConfirmDialog], for an action that can be done in more than one way ("Remove Olena: split her shares / keep
+ * them"). The choices are stacked full width, so long labels fit; Cancel comes last.
+ */
+@Composable
+public fun ChoiceDialog(
+    title: String,
+    body: String,
+    choices: List<DialogChoice>,
+    onDismiss: () -> Unit,
+    dismissText: String = stringResource(Res.string.plaza_cancel),
+) {
+    val buttonStyle = PlazaTheme.typography.label.copy(fontWeight = FontWeight.SemiBold)
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        confirmButton = {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                choices.forEach { choice ->
+                    TextButton(onClick = choice.onClick, modifier = Modifier.fillMaxWidth()) {
+                        Text(
+                            choice.text,
+                            style = buttonStyle,
+                            textAlign = TextAlign.Center,
+                            color = if (choice.isDestructive) {
+                                PlazaTheme.colors.amountNegative
+                            } else {
+                                PlazaTheme.colors.brandPrimary
+                            },
+                        )
+                    }
+                }
+                TextButton(onClick = onDismiss, modifier = Modifier.fillMaxWidth()) {
+                    Text(dismissText, style = buttonStyle)
+                }
+            }
+        },
+        title = { CenteredText(title, PlazaTheme.typography.title) },
+        text = { CenteredText(body, PlazaTheme.typography.body) },
+        shape = RoundedCornerShape(PlazaRadius.xl),
+        containerColor = PlazaTheme.colors.surfaceRaised,
+        titleContentColor = PlazaTheme.colors.textPrimary,
+        textContentColor = PlazaTheme.colors.textSecondary,
+    )
+}
+
+@Preview
+@Composable
+private fun ChoiceDialogPreview() {
+    PlazaTheme(darkTheme = false) {
+        ChoiceDialog(
+            title = "Remove Olena?",
+            body = "What happens to her shares of expenses?",
+            choices = listOf(
+                DialogChoice("Split among the others", onClick = {}),
+                DialogChoice("Keep her shares", onClick = {}, isDestructive = true),
+            ),
+            onDismiss = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ConfirmDialogPreview() {
+    PlazaTheme(darkTheme = true) {
+        ConfirmDialog(
+            title = "Delete expense?",
+            body = "Balances will be recalculated.",
+            confirmText = "Delete",
+            onConfirm = {},
+            onDismiss = {},
+            isDestructive = true,
+        )
+    }
 }
 
 @Preview

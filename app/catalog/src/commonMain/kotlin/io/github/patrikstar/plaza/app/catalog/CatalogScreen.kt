@@ -42,7 +42,10 @@ import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.overlay.ChoiceDialog
+import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
+import io.github.patrikstar.plaza.core.designsystem.overlay.DialogChoice
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -210,6 +213,41 @@ private fun OverlaysDemo() {
         style = PlazaButtonStyle.Secondary,
         modifier = Modifier.fillMaxWidth(),
     )
+    var isConfirmOpen by remember { mutableStateOf(false) }
+    PlazaButton(
+        text = "Show confirm",
+        onClick = { isConfirmOpen = true },
+        style = PlazaButtonStyle.Secondary,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (isConfirmOpen) {
+        ConfirmDialog(
+            title = "Delete expense?",
+            body = "Balances will be recalculated.",
+            confirmText = "Delete",
+            onConfirm = { isConfirmOpen = false },
+            onDismiss = { isConfirmOpen = false },
+            isDestructive = true,
+        )
+    }
+    var isChoiceOpen by remember { mutableStateOf(false) }
+    PlazaButton(
+        text = "Show choice",
+        onClick = { isChoiceOpen = true },
+        style = PlazaButtonStyle.Secondary,
+        modifier = Modifier.fillMaxWidth(),
+    )
+    if (isChoiceOpen) {
+        ChoiceDialog(
+            title = "Remove Olena?",
+            body = "What happens to her shares of expenses?",
+            choices = listOf(
+                DialogChoice("Split among the others", onClick = { isChoiceOpen = false }),
+                DialogChoice("Keep her shares", onClick = { isChoiceOpen = false }),
+            ),
+            onDismiss = { isChoiceOpen = false },
+        )
+    }
     val close = { dialog: ScreenDialog -> overlays = overlays.copy(dialogs = overlays.dialogs - dialog) }
     // Blocking dialogs: any action just closes them here (a ViewModel would retry or leave the screen).
     ScreenOverlays(overlays, onDismiss = close, onAction = { dialog, _ -> close(dialog) })

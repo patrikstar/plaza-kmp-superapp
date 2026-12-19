@@ -4,6 +4,7 @@
     <string name="plaza_back">Back</string>
     <string name="plaza_loading">Loading</string>
     <string name="plaza_ok">OK</string>
+    <string name="plaza_cancel">Cancel</string>
     <string name="plaza_error_general_title">Something went wrong</string>
     <string name="plaza_error_general_body">Please try again.</string>
     <string name="plaza_error_no_internet_title">No internet connection</string>

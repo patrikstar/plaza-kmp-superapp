@@ -23,7 +23,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 
 | Area | Done | Planned |
 |---|---|---|
-| Split | Groups, group details, add expense (equal split), in memory | Create group, edit/delete expense, unequal splits, balances, settle up ([M1](docs/ROADMAP.md#m1-split-complete-still-in-memory)) |
+| Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; in memory | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)), super-app shell and mini-app registry ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
 | Backend | — | Ktor server sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
@@ -54,6 +54,8 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [016](docs/adr/ADR-016-navigation-first-step.md) | Navigation, first step (single back stack) |
 | [017](docs/adr/ADR-017-screen-template-and-ui-patterns.md) | Screen template & shared UI patterns |
 | [018](docs/adr/ADR-018-modal-routes-and-add-expense.md) | Modal routes (sheets) & Add expense |
+| [019](docs/adr/ADR-019-unequal-splits-and-allocation.md) | Unequal splits & deterministic money allocation |
+| [020](docs/adr/ADR-020-split-groups-members-balances.md) | Split groups, members, balances & settlements |
 
 ## Getting started
 

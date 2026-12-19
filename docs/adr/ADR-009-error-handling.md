@@ -53,7 +53,7 @@ RFC 9457 Problem Details with extensions:
 | `common.client.unsupported_version` | 426 | App version too old → force update |
 
 ### Field validation (inside `fieldErrors`)
-`validation.required`, `validation.too_short`, `validation.too_long`, `validation.out_of_range`, `validation.invalid_format`
+`validation.required`, `validation.too_short`, `validation.too_long`, `validation.out_of_range`, `validation.invalid_format`, `validation.duplicate`
 
 ### Client-only (`core:common`)
 `client.network.no_connection`, `client.network.timeout`, `client.network.tls_failure`, `client.response.malformed`
@@ -79,6 +79,7 @@ RFC 9457 Problem Details with extensions:
 | `split.expense.shares_mismatch` | 422 | Shares don't sum to total |
 | `split.expense.payer_not_member` | 422 | Payer not in group |
 | `split.settlement.exceeds_debt` | 422 | Settle-up larger than debt |
+| `split.member.is_me` | 422 | Removing yourself (leaving is a separate action) |
 
 ## Amendment 1 (2026-12-14): `Outcome<T>` with `AppError`, errors shown as overlays
 "Client handling" planned `Outcome<T, E>` with a typed error per repository and errors in `UiState`. Changed with

@@ -57,13 +57,14 @@
 
 ## M1. Split complete (still in-memory)
 
-- [ ] Create group, add/remove members.
-- [ ] Edit and delete expense.
-- [ ] Unequal splits: exact amounts, shares, percent, with deterministic remainder allocation in
-      `kernel`. **ADR**
-- [ ] Balances and debt simplification ("who pays whom", minimum number of transfers).
-- [ ] Settle up (simulated transfer), settlement history.
-- [ ] Domain and ViewModel tests for every rule above.
+- [x] Create group, add/remove members (soft removal; the removed member's shares are kept or split among the
+      others, ADR-020).
+- [x] Edit and delete expense (one expense form for add and edit, ADR-020).
+- [x] Unequal splits: exact amounts, shares, percent, with deterministic remainder allocation in
+      `kernel` (remainder to me, ADR-019).
+- [x] Balances and debt simplification ("who pays whom", greedy: at most n − 1 transfers, ADR-020).
+- [x] Settle up (simulated transfer), settlement history (a "who pays whom" row opens it, ADR-020).
+- [x] Domain and ViewModel tests for every rule above.
 
 ## M2. Persistence and offline-first
 
@@ -112,7 +113,12 @@
 Since 2026-12-18 features ship Android-first (iOS-Compose shares the UI and keeps building). The native
 SwiftUI client catches up here, on the same shared core, when it is picked up again.
 
-- [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land).
+- [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
+  - [ ] Create group, add member, remove member with the shares choice (M1).
+  - [ ] Expense form: split modes (equally, exact, shares, percent) with per-person values (M1).
+  - [ ] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
+  - [ ] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
+  - [ ] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

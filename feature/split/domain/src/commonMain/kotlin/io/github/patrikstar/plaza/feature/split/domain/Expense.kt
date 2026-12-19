@@ -5,43 +5,53 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 public data class ExpenseId(val value: String)
 
 /**
- * Something one member paid for the group, split equally among [participants] (ADR-018; shares come later).
+ * Something one member paid for the group, shared as [split] says (ADR-019).
  *
  * @property amount the full amount paid, always positive, in the group's currency.
- * @property participants who shares the cost, in a stable order (the order decides who gets the remainder when
- * there is no payer among them, see [EqualSplit]). Not empty, no duplicates. The payer may or may not be one of them.
+ * @property paidBy may or may not be one of the participants.
  */
 public data class Expense(
     val id: ExpenseId,
     val title: String,
     val amount: Money,
     val paidBy: MemberId,
-    val participants: List<MemberId>,
+    val split: Split,
 ) {
     init {
-        require(amount.isPositive) { "Expense amount must be positive, was $amount" }
-        require(participants.isNotEmpty()) { "An expense needs at least one participant" }
-        require(participants.toSet().size == participants.size) { "Duplicate participants: $participants" }
+        requireValidExpense(amount, split)
     }
 
-    /** What each participant owes for this expense. Sums to [amount] exactly. */
-    public fun shares(): Map<MemberId, Money> = EqualSplit.shares(amount, participants, paidBy)
+    /** Who shares the cost, in the split's order. */
+    val participants: List<MemberId> get() = split.participants
+
+    /** What each participant owes for this expense, in participant order. Sums to [amount] exactly. */
+    public fun shares(me: MemberId): Map<MemberId, Money> = split.shares(amount, paidBy, me)
+
+    /** [member]'s share goes to the other participants ([MemberRemoval.RedistributeShares]). */
+    public fun withoutParticipant(member: MemberId, me: MemberId): Expense = copy(split = split.without(member, me))
 }
 
 /**
- * An expense the user is about to add: no id yet (the repository assigns it, later the server).
- * Same rules as [Expense].
+ * An expense as the user entered it, to add or to replace an existing one: no id (the repository keeps or assigns
+ * it, later the server). Same rules as [Expense].
  */
-public data class NewExpense(
+public data class ExpenseDraft(
     val title: String,
     val amount: Money,
     val paidBy: MemberId,
-    val participants: List<MemberId>,
+    val split: Split,
 ) {
     init {
         require(title.isNotBlank()) { "An expense needs a title" }
-        require(amount.isPositive) { "Expense amount must be positive, was $amount" }
-        require(participants.isNotEmpty()) { "An expense needs at least one participant" }
-        require(participants.toSet().size == participants.size) { "Duplicate participants: $participants" }
+        requireValidExpense(amount, split)
+    }
+}
+
+private fun requireValidExpense(amount: Money, split: Split) {
+    require(amount.isPositive) { "Expense amount must be positive, was $amount" }
+    if (split is Split.Exact) {
+        require(split.amounts.values.all { it.currency == amount.currency }) { "Exact amounts in another currency" }
+        val sum = split.amounts.values.fold(Money.zero(amount.currency), Money::plus)
+        require(sum == amount) { "Exact amounts add up to $sum, not $amount" }
     }
 }

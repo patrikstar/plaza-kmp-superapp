@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.core.designsystem.component
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ public fun PlazaTextField(
     errorText: String? = null,
     suffix: String? = null,
     keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
 ) {
     OutlinedTextField(
         value = value,
@@ -42,6 +44,7 @@ public fun PlazaTextField(
         isError = errorText != null,
         singleLine = true,
         keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
         textStyle = PlazaTheme.typography.body,
         shape = RoundedCornerShape(PlazaRadius.md),
     )

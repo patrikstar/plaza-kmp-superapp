@@ -42,6 +42,17 @@ public object AmountParser {
         return AmountParseResult.Valid(Money(amountMinor, currency))
     }
 
+    /** The inverse of [parse] for prefilling a field: Money(123450, UAH) → "1234.50", Money(500, UAH) → "5". */
+    public fun toInput(money: Money): String {
+        require(!money.isNegative) { "Amounts typed by the user are never negative: $money" }
+        val digits = money.currency.fractionDigits
+        if (digits == 0) return money.amountMinor.toString()
+        val text = money.amountMinor.toString().padStart(digits + 1, '0')
+        val integer = text.dropLast(digits)
+        val fraction = text.takeLast(digits)
+        return if (fraction.all { it == '0' }) integer else "$integer.$fraction"
+    }
+
     private fun Char.isAsciiDigit(): Boolean = this in '0'..'9'
 
     private fun Char.isDecimalSeparator(): Boolean = this == ',' || this == '.'

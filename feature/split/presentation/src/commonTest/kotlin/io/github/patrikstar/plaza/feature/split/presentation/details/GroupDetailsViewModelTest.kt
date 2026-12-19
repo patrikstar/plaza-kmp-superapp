@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.split.presentation.details
 
+import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
@@ -12,6 +13,10 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
+import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
+import io.github.patrikstar.plaza.feature.split.domain.Settlement
+import io.github.patrikstar.plaza.feature.split.domain.SettlementId
+import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
@@ -70,8 +75,8 @@ class GroupDetailsViewModelTest {
         assertEquals(BalanceUi.YouAreOwed("+UAH 23000"), state.balance)
         assertEquals(
             listOf(
-                ExpenseItem("e2", "Dinner", "UAH 268000", PayerUi.Member("Olena")),
-                ExpenseItem("e1", "Hotel", "UAH 160000", PayerUi.You),
+                ExpenseItem("e2", "Dinner", "UAH 268000", PersonUi.Member("Olena")),
+                ExpenseItem("e1", "Hotel", "UAH 160000", PersonUi.You),
             ),
             state.expenses,
         )
@@ -175,13 +180,175 @@ class GroupDetailsViewModelTest {
         )
     }
 
+    @Test
+    fun onlyMembersStillInTheGroupAreListedAndOthersCanBeRemoved() = runTest {
+        val viewModel = createViewModel()
+        val details = lviv()
+
+        repository.emitDetails(
+            details.copy(
+                group = details.group.copy(memberCount = 2),
+                members = details.members.map { if (it.id == MemberId("andrii")) it.copy(isRemoved = true) else it },
+            ),
+        )
+
+        val members = viewModel.state.value.members
+        assertEquals(listOf("me", "olena"), members.map { it.id })
+        assertEquals(listOf(false, true), members.map { it.canRemove })
+    }
+
+    @Test
+    fun removeAsksFirstThenRemoves() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.RemoveMemberClicked("olena"))
+        assertEquals(GroupDetailsDialog.ConfirmRemoveMember("olena", "Olena"), viewModel.overlays.value.dialog)
+        assertTrue(repository.removedMembers.isEmpty())
+
+        viewModel.onIntent(GroupDetailsIntent.RemoveMemberConfirmed("olena", RemovedMemberShares.Redistribute))
+        assertEquals(
+            listOf(Triple(GroupId("lviv"), MemberId("olena"), MemberRemoval.RedistributeShares)),
+            repository.removedMembers,
+        )
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun meCannotBeOfferedForRemoval() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.RemoveMemberClicked("me"))
+
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun failedRemovalShowsError() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+        repository.writeError = AppError(CommonErrorCodes.UNKNOWN)
+
+        viewModel.onIntent(GroupDetailsIntent.RemoveMemberConfirmed("olena", RemovedMemberShares.Keep))
+
+        assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
+    }
+
+    @Test
+    fun addMemberClickOpensSheet() {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+
+        viewModel.onIntent(GroupDetailsIntent.AddMemberClicked)
+
+        assertEquals(SplitRoute.AddMember("lviv"), navigator.current)
+    }
+
+    @Test
+    fun expenseClickOpensItForEditing() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.ExpenseClicked("e2"))
+        assertEquals(SplitRoute.EditExpense("lviv", "e2"), navigator.current)
+    }
+
+    @Test
+    fun clickOnUnknownExpenseIsIgnored() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.ExpenseClicked("gone"))
+        assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+    }
+
+    @Test
+    fun showsEveryMembersBalanceAndWhoPaysWhom() = runTest {
+        val viewModel = createViewModel()
+
+        repository.emitDetails(lviv())
+
+        // Hotel 1 600,00 (me) and dinner 2 680,00 (Olena) for three; I take both remainders.
+        val state = viewModel.state.value
+        assertEquals(
+            listOf(
+                BalanceUi.YouAreOwed("+UAH 17332"),
+                BalanceUi.YouOwe("\u2212UAH 142666"),
+                BalanceUi.YouAreOwed("+UAH 125334"),
+            ),
+            state.members.map { it.balance },
+        )
+        assertEquals(
+            listOf(
+                TransferItem("andrii", PersonUi.Member("Andrii"), "olena", PersonUi.Member("Olena"), "UAH 125334"),
+                TransferItem("andrii", PersonUi.Member("Andrii"), "me", PersonUi.You, "UAH 17332"),
+            ),
+            state.transfers,
+        )
+    }
+
+    @Test
+    fun settledGroupHasNoTransfers() = runTest {
+        val viewModel = createViewModel()
+
+        repository.emitDetails(lviv(expenses = emptyList()))
+
+        assertTrue(viewModel.state.value.transfers.isEmpty())
+        assertTrue(viewModel.state.value.members.all { it.balance == BalanceUi.Settled })
+    }
+
+    @Test
+    fun transferClickOpensSettleUp() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.TransferClicked("andrii", "me"))
+        assertEquals(SplitRoute.SettleUp("lviv", "andrii", "me"), navigator.current)
+    }
+
+    @Test
+    fun clickOnTransferNotInThePlanIsIgnored() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.TransferClicked("me", "andrii"))
+        assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+    }
+
+    @Test
+    fun settlementsAreListedAndCountInTheBalances() = runTest {
+        val viewModel = createViewModel()
+
+        repository.emitDetails(
+            lviv(
+                settlements = listOf(
+                    Settlement(SettlementId("s1"), MemberId("andrii"), MemberId("me"), Money(173_32, Currency.UAH)),
+                ),
+            ),
+        )
+
+        val state = viewModel.state.value
+        assertEquals(
+            listOf(SettlementItem("s1", PersonUi.Member("Andrii"), PersonUi.You, "UAH 17332")),
+            state.settlements,
+        )
+        assertEquals(BalanceUi.Settled, state.members.first { it.isMe }.balance)
+        assertEquals(listOf("olena"), state.transfers.map { it.toId })
+    }
+
     private val everyone = listOf(MemberId("me"), MemberId("olena"), MemberId("andrii"))
 
     private fun lviv(
         expenses: List<Expense> = listOf(
-            Expense(ExpenseId("e2"), "Dinner", Money(2_680_00, Currency.UAH), MemberId("olena"), everyone),
-            Expense(ExpenseId("e1"), "Hotel", Money(1_600_00, Currency.UAH), MemberId("me"), everyone),
+            Expense(ExpenseId("e2"), "Dinner", Money(2_680_00, Currency.UAH), MemberId("olena"), Split.Equal(everyone)),
+            Expense(ExpenseId("e1"), "Hotel", Money(1_600_00, Currency.UAH), MemberId("me"), Split.Equal(everyone)),
         ),
+        settlements: List<Settlement> = emptyList(),
     ) = GroupDetails(
         group = Group(GroupId("lviv"), "Weekend in Lviv", Currency.UAH, Money(230_00, Currency.UAH), memberCount = 3),
         // Deliberately unsorted: the ViewModel orders them.
@@ -191,5 +358,6 @@ class GroupDetailsViewModelTest {
             Member(MemberId("andrii"), "Andrii", isMe = false),
         ),
         expenses = expenses,
+        settlements = settlements,
     )
 }

@@ -29,6 +29,7 @@ public class GroupsViewModel internal constructor(
                 if (!isOnScreen(intent.groupId)) return
                 navigator.navigate(SplitRoute.GroupDetails(intent.groupId))
             }
+            GroupsIntent.CreateGroupClicked -> navigator.navigate(SplitRoute.CreateGroup)
         }
     }
 
