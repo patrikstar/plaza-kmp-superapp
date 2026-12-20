@@ -51,6 +51,7 @@
     <string name="month_next">Next month</string>
     <string name="month_categories_action">Categories</string>
     <string name="month_import_action">Import from Split</string>
+    <string name="month_import_bank_action">Import card payments</string>
     <string name="month_add_expense">Add expense</string>
     <string name="month_spent">Spent</string>
     <!-- %1$s total limit -->
@@ -70,6 +71,7 @@
     <!-- %1$s spent, %2$s limit -->
     <string name="month_spent_of_limit">%1$s of %2$s</string>
     <string name="month_from_split">From Split</string>
+    <string name="month_from_bank">From a card</string>
     <!-- %1$s category, %2$d day of month -->
     <string name="month_expense_subtitle">%1$s · %2$d</string>
     <string name="month_expense_edit">edit</string>
@@ -112,6 +114,14 @@
     <string name="pick_group_empty_body">Create a group in Split, add expenses, and move your share here.</string>
     <string name="pick_group_open">choose</string>
 
+    <string name="bank_import_title">Card payments</string>
+    <string name="bank_import_loading">Loading your card payments</string>
+    <string name="bank_import_payments">Last 30 days</string>
+    <string name="bank_import_conversion_note">Payments in another currency are converted to %1$s at today\'s rate.</string>
+    <string name="bank_import_nothing_title">Nothing to move</string>
+    <string name="bank_import_nothing_body">Every card payment of the last 30 days is in the budget already.</string>
+    <!-- Category, card's last digits, day, month in a date. -->
+    <string name="bank_import_item_subtitle">%1$s · card %2$s · %3$d %4$s</string>
     <string name="import_title">Move to Budget</string>
     <string name="import_loading">Loading the group\'s expenses</string>
     <string name="import_my_shares">Your shares</string>

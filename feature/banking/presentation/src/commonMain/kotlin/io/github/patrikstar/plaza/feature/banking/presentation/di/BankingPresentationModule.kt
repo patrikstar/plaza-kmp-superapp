@@ -1,0 +1,28 @@
+package io.github.patrikstar.plaza.feature.banking.presentation.di
+
+import io.github.patrikstar.plaza.core.navigation.MiniApp
+import io.github.patrikstar.plaza.feature.banking.domain.TransferBetweenAccounts
+import io.github.patrikstar.plaza.feature.banking.presentation.card.CardDetailsViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingMiniApp
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.transfer.TransferViewModel
+import org.koin.core.module.Module
+import org.koin.dsl.bind
+import org.koin.dsl.module
+import org.koin.plugin.module.dsl.factory
+import org.koin.plugin.module.dsl.viewModel
+
+/**
+ * Lives in this module because the ViewModel constructors are `internal`. Needs Exchange rates'
+ * `ExchangeRateSource` for transfers between currencies (ADR-029); the assemblers' graph includes it.
+ */
+public val bankingPresentationModule: Module = module {
+    // An object: nothing to construct, so the classic `single { }` (the plugin's `single<T>()` needs a constructor).
+    single { BankingMiniApp } bind MiniApp::class
+    factory<TransferBetweenAccounts>()
+    viewModel<OverviewViewModel>()
+    viewModel<CardDetailsViewModel>()
+    viewModel<AccountHistoryViewModel>()
+    viewModel<TransferViewModel>()
+}

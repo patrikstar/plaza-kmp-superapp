@@ -36,6 +36,9 @@ room = "3.0.3"                        # Room 3 (androidx.room3) latest stable; 3
 sqlite = "2.7.1"                      # androidx.sqlite drivers, latest stable; the version Room 3.0.3 is built with
 ksp = "2.3.16"                        # KSP2, versioned apart from Kotlin since 2.3.0; runs the Room compiler
 
+# --- Paging (ADR-029, checked 2026-12-20) ---
+androidx-paging = "3.5.3"             # latest stable; KMP (Android + iOS), paging-compose included
+
 # --- Dates (ADR-026, checked 2026-12-19) ---
 kotlinx-datetime = "0.9.0"            # latest stable; LocalDate, YearMonth
 
@@ -95,6 +98,14 @@ room-compiler = { module = "androidx.room3:room3-compiler", version.ref = "room"
 sqlite-bundled = { module = "androidx.sqlite:sqlite-bundled", version.ref = "sqlite" }
 # The bundled driver's desktop build: Android host tests run on the JVM, where Android's SQLite doesn't exist.
 sqlite-bundledJvm = { module = "androidx.sqlite:sqlite-bundled-jvm", version.ref = "sqlite" }
+
+# --- Paging (ADR-029) ---
+# PagingSource, Pager, PagingData: pure Kotlin, used by presentation.
+androidx-paging-common = { module = "androidx.paging:paging-common", version.ref = "androidx-paging" }
+# collectAsLazyPagingItems() for Compose UIs.
+androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "androidx-paging" }
+# asSnapshot() for ViewModel tests of paged lists.
+androidx-paging-testing = { module = "androidx.paging:paging-testing", version.ref = "androidx-paging" }
 
 # --- Dates (ADR-026) ---
 kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.ref = "kotlinx-datetime" }

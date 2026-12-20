@@ -17,6 +17,7 @@ kotlin {
         commonMain.dependencies {
             // `api`: the graph gets DAOs typed by the feature modules; data-layer tests open the database.
             api(projects.core.database)
+            api(projects.feature.banking.database)
             api(projects.feature.budget.database)
             api(projects.feature.split.database)
             implementation(libs.koin.core)

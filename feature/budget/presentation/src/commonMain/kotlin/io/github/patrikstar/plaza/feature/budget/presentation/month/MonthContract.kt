@@ -44,7 +44,7 @@ public data class CategoryRow(
     val isOverLimit: Boolean,
 )
 
-/** [day] of the month; [isFromSplit]: imported from a Split group. */
+/** [day] of the month; [isFromSplit]: imported from a Split group; [isFromBank]: a card payment from Banking. */
 public data class ExpenseRow(
     val id: Long,
     val title: String,
@@ -52,6 +52,7 @@ public data class ExpenseRow(
     val category: CategoryLabel,
     val day: Int,
     val isFromSplit: Boolean,
+    val isFromBank: Boolean = false,
 )
 
 public sealed interface MonthIntent {
@@ -67,6 +68,8 @@ public sealed interface MonthIntent {
     public data object CategoriesClicked : MonthIntent
 
     public data object ImportFromSplitClicked : MonthIntent
+
+    public data object ImportFromBankClicked : MonthIntent
 
     public data object BackClicked : MonthIntent
 }

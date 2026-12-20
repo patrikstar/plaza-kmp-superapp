@@ -47,6 +47,7 @@
     <string name="month_next">Наступний місяць</string>
     <string name="month_categories_action">Категорії</string>
     <string name="month_import_action">Імпорт зі Split</string>
+    <string name="month_import_bank_action">Імпорт платежів карткою</string>
     <string name="month_add_expense">Додати витрату</string>
     <string name="month_spent">Витрачено</string>
     <string name="month_of_limit">з %1$s</string>
@@ -60,6 +61,7 @@
     <string name="month_over">Перевищено на %1$s</string>
     <string name="month_spent_of_limit">%1$s з %2$s</string>
     <string name="month_from_split">Зі Split</string>
+    <string name="month_from_bank">З картки</string>
     <string name="month_expense_subtitle">%1$s · %2$d</string>
     <string name="month_expense_edit">редагувати</string>
 
@@ -105,6 +107,13 @@
     <string name="import_category">До категорії</string>
     <string name="import_conversion_note">Частки в %1$s конвертуються в %2$s за сьогоднішнім курсом.</string>
     <string name="import_already_imported">Уже в бюджеті</string>
+    <string name="bank_import_title">Платежі карткою</string>
+    <string name="bank_import_loading">Завантажуємо платежі карткою</string>
+    <string name="bank_import_payments">Останні 30 днів</string>
+    <string name="bank_import_conversion_note">Платежі в іншій валюті конвертуються в %1$s за курсом на сьогодні.</string>
+    <string name="bank_import_nothing_title">Нічого переносити</string>
+    <string name="bank_import_nothing_body">Усі платежі карткою за останні 30 днів уже в бюджеті.</string>
+    <string name="bank_import_item_subtitle">%1$s · картка %2$s · %3$d %4$s</string>
     <string name="import_nothing_title">Нічого переносити</string>
     <string name="import_nothing_body">У цій групі немає ваших неперенесених часток.</string>
     <plurals name="import_button">

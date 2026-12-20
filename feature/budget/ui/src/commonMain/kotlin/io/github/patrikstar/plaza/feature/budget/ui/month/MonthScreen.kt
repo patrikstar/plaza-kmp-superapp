@@ -70,8 +70,10 @@ import io.github.patrikstar.plaza.feature.budget.ui.resources.month_chart_limit_
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_expense_edit
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_expense_subtitle
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_expenses
+import io.github.patrikstar.plaza.feature.budget.ui.resources.month_from_bank
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_from_split
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_import_action
+import io.github.patrikstar.plaza.feature.budget.ui.resources.month_import_bank_action
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_left
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_loading
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_next
@@ -230,21 +232,30 @@ private fun SpendingCard(state: MonthUiState) {
     }
 }
 
+/** Categories, then the two imports side by side: three buttons in one row don't fit their labels. */
 @Composable
 private fun Actions(onIntent: (MonthIntent) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs), modifier = Modifier.fillMaxWidth()) {
+    Column(verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs), modifier = Modifier.fillMaxWidth()) {
         PlazaButton(
             text = stringResource(Res.string.month_categories_action),
             onClick = { onIntent(MonthIntent.CategoriesClicked) },
             style = PlazaButtonStyle.Secondary,
-            modifier = Modifier.weight(1f),
+            modifier = Modifier.fillMaxWidth(),
         )
-        PlazaButton(
-            text = stringResource(Res.string.month_import_action),
-            onClick = { onIntent(MonthIntent.ImportFromSplitClicked) },
-            style = PlazaButtonStyle.Secondary,
-            modifier = Modifier.weight(1f),
-        )
+        Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs), modifier = Modifier.fillMaxWidth()) {
+            PlazaButton(
+                text = stringResource(Res.string.month_import_action),
+                onClick = { onIntent(MonthIntent.ImportFromSplitClicked) },
+                style = PlazaButtonStyle.Secondary,
+                modifier = Modifier.weight(1f),
+            )
+            PlazaButton(
+                text = stringResource(Res.string.month_import_bank_action),
+                onClick = { onIntent(MonthIntent.ImportFromBankClicked) },
+                style = PlazaButtonStyle.Secondary,
+                modifier = Modifier.weight(1f),
+            )
+        }
     }
 }
 
@@ -299,6 +310,7 @@ private fun ExpenseRowItem(expense: ExpenseRow, onClick: () -> Unit) {
     val subtitle = buildList {
         add(stringResource(Res.string.month_expense_subtitle, category, expense.day))
         if (expense.isFromSplit) add(stringResource(Res.string.month_from_split))
+        if (expense.isFromBank) add(stringResource(Res.string.month_from_bank))
     }.joinToString(" · ")
     PlazaListRow(
         title = expense.title,

@@ -49,10 +49,22 @@ public interface BudgetRepository {
      * not an error: two imports at once can't add it twice. Returns how many were added.
      */
     public suspend fun importFromSplit(expenses: List<SplitImport>): Outcome<Int>
+
+    /** The ids of the card payments that are in the budget (ADR-029). */
+    public fun observeImportedFromBank(): Flow<Set<String>>
+
+    /** Like [importFromSplit], for card payments: one already in the budget is skipped. Returns how many were added. */
+    public suspend fun importFromBank(expenses: List<BankImport>): Outcome<Int>
 }
 
 /** A Split expense on its way into the budget: [draft] holds my share, already in the budget currency. */
 public data class SplitImport(
     val ref: SplitExpenseRef,
+    val draft: BudgetExpenseDraft,
+)
+
+/** A card payment on its way into the budget: [draft] holds what it cost, already in the budget currency. */
+public data class BankImport(
+    val transactionId: String,
     val draft: BudgetExpenseDraft,
 )

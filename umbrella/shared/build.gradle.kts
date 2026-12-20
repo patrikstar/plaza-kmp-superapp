@@ -46,6 +46,9 @@ kotlin {
             implementation(projects.core.database)
             implementation(projects.feature.budget.data)
             implementation(projects.feature.budget.presentation)
+            // Banking: Android-first (ADR-029); uses the same app database.
+            implementation(projects.feature.banking.data)
+            implementation(projects.feature.banking.presentation)
             implementation(libs.koin.core)
         }
     }

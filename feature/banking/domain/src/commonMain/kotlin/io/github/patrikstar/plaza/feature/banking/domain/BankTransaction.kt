@@ -1,0 +1,62 @@
+package io.github.patrikstar.plaza.feature.banking.domain
+
+import io.github.patrikstar.plaza.shared.kernel.Money
+import kotlinx.datetime.LocalDateTime
+
+public data class TransactionId(val value: String)
+
+/**
+ * One line of an account's ledger (ADR-029): [amount] is positive for money in, negative for money out, in the
+ * account's currency. [occurredAt] is in the device's time zone.
+ *
+ * @property categoryKey what a card payment bought, as a Budget preset key (`groceries`, …); `null` otherwise.
+ * @property cardLast4 the card of a card payment.
+ */
+public data class BankTransaction(
+    val id: TransactionId,
+    val accountId: AccountId,
+    val amount: Money,
+    val kind: TransactionKind,
+    val title: String,
+    val categoryKey: String?,
+    val cardLast4: String?,
+    val occurredAt: LocalDateTime,
+) {
+    init {
+        require(!amount.isZero) { "A transaction moves money" }
+        require(amount.isPositive == kind.isIncoming) { "A $kind can't be $amount" }
+    }
+}
+
+/** [key] is stored: never renamed once released. */
+public enum class TransactionKind(public val key: String, public val isIncoming: Boolean) {
+    CardPayment("card_payment", isIncoming = false),
+    Income("income", isIncoming = true),
+    TransferIn("transfer_in", isIncoming = true),
+    TransferOut("transfer_out", isIncoming = false),
+    ;
+
+    public companion object {
+        /** `null` for a key from a newer app version. */
+        public fun byKey(key: String): TransactionKind? = entries.firstOrNull { it.key == key }
+    }
+}
+
+/** Which side of the ledger a history shows. */
+public enum class TransactionFilter {
+    All,
+    MoneyIn,
+    MoneyOut,
+}
+
+/**
+ * Where a history page ends: the last transaction's time and id (keyset paging). Opaque to callers: pass the one a page
+ * returned to get the next.
+ */
+public data class TransactionCursor(val occurredAtEpochMillis: Long, val id: String)
+
+/** [next] is `null` on the last page. */
+public data class TransactionPage(
+    val transactions: List<BankTransaction>,
+    val next: TransactionCursor?,
+)

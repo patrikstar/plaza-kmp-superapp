@@ -48,6 +48,7 @@ public class MonthViewModel internal constructor(
             }
             MonthIntent.CategoriesClicked -> navigator.navigate(BudgetRoute.Categories)
             MonthIntent.ImportFromSplitClicked -> navigator.navigate(BudgetRoute.PickSplitGroup)
+            MonthIntent.ImportFromBankClicked -> navigator.navigate(BudgetRoute.ImportFromBank)
             MonthIntent.BackClicked -> navigator.back()
         }
     }
@@ -78,6 +79,7 @@ public class MonthViewModel internal constructor(
                     category = labels.getValue(expense.categoryId),
                     day = expense.date.day,
                     isFromSplit = expense.fromSplit != null,
+                    isFromBank = expense.fromBank != null,
                 )
             },
         )

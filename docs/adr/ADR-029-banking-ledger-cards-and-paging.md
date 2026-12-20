@@ -1,0 +1,78 @@
+# ADR-029: Banking mini-app: a ledger on Room, cards, paged history
+
+- **Status:** Accepted
+- **Date:** 2026-12-20
+- **Refines:** [ADR-004](ADR-004-module-map.md) (`feature:banking:api`, a fourth feature `database` module),
+  [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (a fourth mini-app),
+  [ADR-026](ADR-026-budget-and-room-database.md) (Budget imports from a second source),
+  [ADR-027](ADR-027-one-app-database-and-split-on-room.md) (more tables in `plaza.db`)
+
+## Context
+The fourth mini-app is a bank: accounts in different currencies, payment cards, a long transaction history and
+transfers between my own accounts. Money is simulated, as everywhere in Plaza, but the model should be one a real
+bank client would accept: a balance that can't drift from its history, a transfer that can't be applied twice, a
+history that doesn't load a year of rows at once. Card spending also belongs in the budget, so Budget gets a second
+import source next to Split.
+
+### Balances
+1. **A ledger: the balance is the sum of the account's postings** — chosen. A transfer writes one transfer row and
+   two postings (debit, credit) in one transaction; nothing stores a balance that could disagree with the history.
+2. A stored balance column updated with each posting — one query cheaper, but two writes that must stay in step.
+
+### Transfers
+1. **Idempotency key per transfer screen (`TransferKey`, a UUID), the transfer row's primary key** — chosen. A second
+   send with the same key and the same request is a no-op; with a different request it fails with
+   `IDEMPOTENCY_CONFLICT`. The check, the balance check and the writes run in one `IMMEDIATE` transaction
+   (`DatabaseTransactions.write`), so two sends can't both pass the balance check.
+2. Disable the button only — a double tap, a retry after a lost answer, or two screens would still send twice.
+
+Between currencies the transfer is converted at today's rate from `feature:rates:api` (half-even rounding); the
+screen shows the quote and sends exactly the quoted amounts, and the transfer row stores the rate it used.
+The balance can't go negative (`INSUFFICIENT_FUNDS`); same account, an amount below one minor unit after converting
+and a currency other than the account's are errors too (`BankingErrorCodes`).
+
+### History
+1. **Paging 3 (`androidx.paging` 3.5.3, KMP) over a keyset query** — chosen. The domain pages by a
+   `TransactionCursor(occurredAt, id)` (no paging types in the domain); `TransactionsPagingSource` in presentation
+   adapts it; day headers come from `insertSeparators`; a new posting or a filter change invalidates the source.
+   Keyset instead of `OFFSET`: a page doesn't shift when a transfer lands while scrolling, and the query uses the
+   `(account_id, occurred_at, id)` index.
+2. Room's own `PagingSource` (`room-paging`) — ties the domain to Room's paging and offset-based keys.
+3. Load everything into a `LazyColumn` — fine for 50 rows, not for a bank's history.
+
+`paging-compose` brings `androidx.compose.runtime` 1.9.0 on iOS; iOS-Compose isn't built while iOS builds are paused
+(2026-12-18), so that combination is unverified until then. Versions checked 2026-12-20.
+
+### Card details
+1. **Masked number, a "Show" button, auto-hide after 30 seconds** — chosen for v1. No biometric prompt and no
+   `FLAG_SECURE` yet: both are platform work listed under Security in the roadmap.
+2. Biometric prompt before showing — needs a platform abstraction for Android and iOS; later.
+
+### Budget import
+1. **`feature:banking:api` exposes `CardPaymentsSource`; Budget's `ImportCardPayments` reads it** — chosen, the same
+   shape as Split → Budget (ADR-026). Banking knows nothing of Budget.
+2. Banking writes into Budget — Banking would depend on Budget.
+
+## Decision
+- **Modules** `feature/banking/{api,domain,data,database,presentation,ui}`; mini-app id `banking`, tile order 40.
+  Screens: overview (cards carousel, accounts with balances), card details (flip to show number, expiry and CVV;
+  freeze / unfreeze), account history (paged, filter all / incoming / outgoing), transfer sheet.
+- **Storage** (in `plaza.db`, still version 1): `banking_account` (currency per account), `banking_card`,
+  `banking_transaction` (signed minor units, kind, epoch millis), `banking_transfer` (idempotency key, both amounts,
+  the rate as unscaled + scale). Money is minor units with the account's currency.
+- **Demo data**: on first open, 120 days of history from a fixed seed (salary, interest, bills, card payments in UAH
+  and EUR), three accounts and two cards with Luhn-valid demo numbers. `banking_demo_seed` records it, so the seed
+  runs once, inside the same transaction as its rows.
+- **Budget**: "From a card" imports card payments of the last 30 days, each into the preset category of the merchant
+  (`CardPayment.categoryKey`, falling back to Other), dated the day it was paid, converted at today's rate when in
+  another currency. `budget_expense.bank_transaction_id` with a unique index makes a second import a no-op, like
+  Split's `(groupId, expenseId)`.
+
+## Consequences
+- The demo card number and CVV are stored in the app database in clear text. Fine for demo values; a real card would
+  never be stored on the device (a token from the issuer instead).
+- Balances are a `SUM` per account on every change; with thousands of rows per account this would want a cached
+  balance updated in the same transaction.
+- The rate used by a Budget import isn't stored with the expense (as in ADR-026).
+- iOS-SwiftUI gets Banking in the SwiftUI catch-up; the iOS-Compose app shows it through the shared UI (not run
+  while iOS builds are paused).

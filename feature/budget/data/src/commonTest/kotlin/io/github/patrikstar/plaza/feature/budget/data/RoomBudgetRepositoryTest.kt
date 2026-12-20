@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
+import io.github.patrikstar.plaza.feature.budget.domain.BankImport
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetErrorCodes
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseDraft
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseId
@@ -141,6 +142,33 @@ class RoomBudgetRepositoryTest {
 
         assertNull(repository.observeExpense(id).first())
         assertEquals(emptySet(), repository.observeImportedFromSplit(REF.groupId).first())
+    }
+
+    @Test
+    fun aCardPaymentIsImportedOnceAndKeepsWhereItCameFromOnEdit() = runTest {
+        val groceries = category(CategoryPreset.Groceries)
+        val import = BankImport("tx-1", draft(groceries, uah(845_20), title = "Green Basket"))
+
+        assertEquals(1, repository.importFromBank(listOf(import)).getOrThrow())
+        assertEquals(0, repository.importFromBank(listOf(import)).getOrThrow())
+        val id = repository.observeMonth(YearMonth(2026, 12)).first().expenses.single().id
+        repository.updateExpense(id, draft(groceries, uah(800_00), title = "Groceries")).getOrThrow()
+
+        val edited = repository.observeExpense(id).first()!!
+        assertEquals("tx-1", edited.fromBank)
+        assertNull(edited.fromSplit)
+        assertEquals(setOf("tx-1"), repository.observeImportedFromBank().first())
+    }
+
+    @Test
+    fun aDeletedCardPaymentCanBeImportedAgain() = runTest {
+        val groceries = category(CategoryPreset.Groceries)
+        repository.importFromBank(listOf(BankImport("tx-1", draft(groceries, uah(845_20))))).getOrThrow()
+        val id = repository.observeMonth(YearMonth(2026, 12)).first().expenses.single().id
+
+        repository.deleteExpense(id).getOrThrow()
+
+        assertEquals(emptySet(), repository.observeImportedFromBank().first())
     }
 
     @Test

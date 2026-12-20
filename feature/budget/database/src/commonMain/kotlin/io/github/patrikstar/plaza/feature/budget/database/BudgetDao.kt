@@ -87,7 +87,7 @@ public interface BudgetDao {
     @Insert
     public suspend fun insertExpense(expense: ExpenseEntity): Long
 
-    /** `-1` for each expense that is already there (same Split pair). */
+    /** `-1` for each expense that is already there (same Split pair or bank transaction). */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     public suspend fun insertExpensesIfAbsent(expenses: List<ExpenseEntity>): List<Long>
 
@@ -104,4 +104,7 @@ public interface BudgetDao {
         """,
     )
     public fun observeSplitExpenseIds(groupId: String): Flow<List<String>>
+
+    @Query("SELECT bank_transaction_id FROM budget_expense WHERE bank_transaction_id IS NOT NULL")
+    public fun observeBankTransactionIds(): Flow<List<String>>
 }
