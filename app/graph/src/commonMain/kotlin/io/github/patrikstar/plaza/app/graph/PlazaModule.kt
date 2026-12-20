@@ -10,6 +10,8 @@ import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
+import io.github.patrikstar.plaza.feature.banking.data.di.bankingDataModule
+import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresentationModule
 import io.github.patrikstar.plaza.feature.budget.data.di.budgetDataModule
 import io.github.patrikstar.plaza.feature.budget.presentation.di.budgetPresentationModule
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
@@ -44,6 +46,8 @@ public val plazaFeaturesModule: Module = module {
         plazaDatabaseModule,
         authDataModule,
         authPresentationModule,
+        bankingDataModule,
+        bankingPresentationModule,
         budgetDataModule,
         budgetPresentationModule,
         homePresentationModule,

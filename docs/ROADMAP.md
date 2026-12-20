@@ -97,6 +97,8 @@
 - [x] After sign-in, open Home instead of Split (`PostSignInNavigation` in `app:graph`, ADR-022).
 - [x] Third mini-app: Budget on Room (categories with monthly limits, month donut on Canvas), with my shares of
       Split's expenses moved in from either app (ADR-026).
+- [x] Fourth mini-app: Banking (accounts on a ledger, cards, paged history with Paging 3, transfers with an
+      idempotency key), card payments imported into Budget (ADR-029).
 
 ## M4. Build variants and distribution
 
@@ -146,6 +148,8 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
       `Localizable.xcstrings`, and the language switch for SwiftUI (`AppleLanguages`, ADR-025).
 - [ ] Budget: month, expense and category forms, Split import (`BudgetRoute`, six ViewModels), the "Move my shares
       to Budget" button in group details, chart colors in SwiftUI (ADR-026).
+- [ ] Banking: overview, card details, paged history, transfer sheet (`BankingRoute`, four ViewModels), Budget's
+      "From a card" import (ADR-029).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

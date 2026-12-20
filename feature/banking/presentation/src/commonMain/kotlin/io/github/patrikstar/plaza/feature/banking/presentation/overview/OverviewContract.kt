@@ -1,0 +1,41 @@
+package io.github.patrikstar.plaza.feature.banking.presentation.overview
+
+import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
+
+/** My cards and accounts. Balances are formatted. */
+public data class OverviewUiState(
+    val isLoading: Boolean = true,
+    val cards: List<OverviewCard> = emptyList(),
+    val accounts: List<AccountRow> = emptyList(),
+) {
+    val canTransfer: Boolean get() = accounts.size > 1
+}
+
+/** A card with the account it spends from. */
+public data class OverviewCard(
+    val face: CardFace,
+    val accountName: String,
+    val balance: String,
+)
+
+/** [iban] is shortened (`UA90 … 6789`); [cardCount] the cards that spend from it. */
+public data class AccountRow(
+    val id: String,
+    val name: String,
+    val iban: String,
+    val balance: String,
+    val currencyCode: String,
+    val cardCount: Int,
+)
+
+public sealed interface OverviewIntent {
+    public data class CardClicked(val cardId: String) : OverviewIntent
+
+    public data class AccountClicked(val accountId: String) : OverviewIntent
+
+    public data object TransferClicked : OverviewIntent
+
+    public data object BackClicked : OverviewIntent
+}
+
+public sealed interface OverviewEffect

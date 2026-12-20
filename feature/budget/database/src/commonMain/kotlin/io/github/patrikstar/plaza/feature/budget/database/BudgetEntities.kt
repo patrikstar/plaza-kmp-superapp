@@ -39,8 +39,9 @@ public data class CategoryEntity(
 )
 
 /**
- * A category can't be deleted while it has expenses (`RESTRICT`). The Split pair is unique: an expense is imported
- * once (SQLite allows any number of rows where both are `NULL`). [dateEpochDay] is indexed: months are day ranges.
+ * A category can't be deleted while it has expenses (`RESTRICT`). The Split pair and the bank transaction are unique:
+ * an expense is imported once (SQLite allows any number of rows where they are `NULL`). [dateEpochDay] is indexed:
+ * months are day ranges.
  */
 @Entity(
     tableName = "budget_expense",
@@ -56,6 +57,7 @@ public data class CategoryEntity(
         Index(value = ["category_id"]),
         Index(value = ["date_epoch_day"]),
         Index(value = ["split_group_id", "split_expense_id"], unique = true),
+        Index(value = ["bank_transaction_id"], unique = true),
     ],
 )
 public data class ExpenseEntity(
@@ -66,4 +68,6 @@ public data class ExpenseEntity(
     @ColumnInfo(name = "date_epoch_day") val dateEpochDay: Long,
     @ColumnInfo(name = "split_group_id") val splitGroupId: String? = null,
     @ColumnInfo(name = "split_expense_id") val splitExpenseId: String? = null,
+    /** A card payment imported from Banking (ADR-029). */
+    @ColumnInfo(name = "bank_transaction_id") val bankTransactionId: String? = null,
 )

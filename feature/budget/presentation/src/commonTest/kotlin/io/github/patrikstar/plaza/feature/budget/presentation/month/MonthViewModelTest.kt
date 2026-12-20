@@ -107,6 +107,10 @@ class MonthViewModelTest : MainDispatcherTest() {
 
         viewModel.onIntent(MonthIntent.ImportFromSplitClicked)
         assertEquals(BudgetRoute.PickSplitGroup, navigator.current)
+        navigator.back()
+
+        viewModel.onIntent(MonthIntent.ImportFromBankClicked)
+        assertEquals(BudgetRoute.ImportFromBank, navigator.current)
     }
 
     private fun expense(id: Long, categoryId: Long, minor: Long, date: LocalDate, fromSplit: Boolean = false) =

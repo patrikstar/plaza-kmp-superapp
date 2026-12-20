@@ -33,4 +33,7 @@ public sealed interface BudgetRoute : Route {
 
     /** My shares of a Split group's expenses, to pick and import (ADR-026). Split's "Move to Budget" opens it too. */
     public data class ImportFromSplit(val groupId: String) : BudgetRoute
+
+    /** Card payments of the last 30 days, to pick and import (ADR-029). */
+    public data object ImportFromBank : BudgetRoute
 }

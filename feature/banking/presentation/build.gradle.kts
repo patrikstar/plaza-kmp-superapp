@@ -1,0 +1,28 @@
+// Banking presentation (ADR-003, ADR-005, ADR-029): ViewModels and UI state, and the paged history. Pure Kotlin —
+// consumed by Compose and, with the SwiftUI catch-up, by SwiftUI.
+plugins {
+    alias(libs.plugins.plaza.kmp.library)
+    alias(libs.plugins.koin.compiler)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            api(projects.core.presentation)
+            // `api`: BankingRoute implements Route, and UIs work with both.
+            api(projects.core.navigation)
+            // `api`: the history ViewModel exposes Flow<PagingData<…>>, which the UIs collect.
+            api(libs.androidx.paging.common)
+            // `implementation`: domain types stay out of the public API (ViewModel constructors are internal).
+            implementation(projects.feature.banking.domain)
+            implementation(libs.koin.coreViewmodel)
+            // @InjectedParam (routes as ViewModel parameters).
+            implementation(libs.koin.annotations)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+            implementation(libs.turbine)
+            implementation(libs.androidx.paging.testing)
+        }
+    }
+}

@@ -142,6 +142,10 @@ class ImportSplitExpensesTest {
 
         override fun observeCategories(): Flow<List<BudgetCategory>> = error("Not used")
 
+        override fun observeImportedFromBank(): Flow<Set<String>> = error("Not used")
+
+        override suspend fun importFromBank(expenses: List<BankImport>): Outcome<Int> = error("Not used")
+
         override fun observeMonth(month: YearMonth): Flow<MonthSummary> = error("Not used")
 
         override fun observeExpense(id: BudgetExpenseId): Flow<BudgetExpense?> = error("Not used")

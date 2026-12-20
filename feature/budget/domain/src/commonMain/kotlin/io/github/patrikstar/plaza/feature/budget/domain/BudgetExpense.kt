@@ -9,6 +9,7 @@ public data class BudgetExpenseId(val value: Long)
  * Money spent, in the budget's currency.
  *
  * @property fromSplit set when it came from a Split group (ADR-026): the same Split expense is never imported twice.
+ * @property fromBank the id of the card payment it came from (ADR-029), imported once too.
  */
 public data class BudgetExpense(
     val id: BudgetExpenseId,
@@ -17,6 +18,7 @@ public data class BudgetExpense(
     val amount: Money,
     val date: LocalDate,
     val fromSplit: SplitExpenseRef? = null,
+    val fromBank: String? = null,
 )
 
 /** A Split expense by its ids in Split. */

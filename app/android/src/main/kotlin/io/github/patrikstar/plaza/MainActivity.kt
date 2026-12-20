@@ -10,6 +10,8 @@ import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.github.patrikstar.plaza.app.shell.PlazaApp
 import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
+import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingEntries
+import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingMiniAppAppearance
 import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetEntries
 import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetMiniAppAppearance
 import io.github.patrikstar.plaza.feature.home.ui.navigation.homeEntries
@@ -43,12 +45,18 @@ class MainActivity : ComponentActivity() {
                 entries = {
                     authEntries()
                     homeEntries(
-                        appearances = listOf(splitMiniAppAppearance, ratesMiniAppAppearance, budgetMiniAppAppearance),
+                        appearances = listOf(
+                            splitMiniAppAppearance,
+                            ratesMiniAppAppearance,
+                            budgetMiniAppAppearance,
+                            bankingMiniAppAppearance,
+                        ),
                     )
                     settingsEntries()
                     splitEntries()
                     ratesEntries()
                     budgetEntries()
+                    bankingEntries()
                 },
                 onDarkThemeChanged = ::matchSystemBarsTo,
             )

@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.budget.ui.navigation
 import androidx.navigation3.runtime.EntryProviderScope
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
+import io.github.patrikstar.plaza.feature.budget.ui.bankimport.ImportFromBankRoute
 import io.github.patrikstar.plaza.feature.budget.ui.categories.CategoriesRoute
 import io.github.patrikstar.plaza.feature.budget.ui.categoryform.CategoryFormRoute
 import io.github.patrikstar.plaza.feature.budget.ui.expenseform.ExpenseFormRoute
@@ -20,4 +21,5 @@ public fun EntryProviderScope<Route>.budgetEntries() {
     entry<BudgetRoute.EditCategory> { route -> CategoryFormRoute(route) }
     entry<BudgetRoute.PickSplitGroup> { PickSplitGroupRoute() }
     entry<BudgetRoute.ImportFromSplit> { route -> ImportFromSplitRoute(groupId = route.groupId) }
+    entry<BudgetRoute.ImportFromBank> { ImportFromBankRoute() }
 }

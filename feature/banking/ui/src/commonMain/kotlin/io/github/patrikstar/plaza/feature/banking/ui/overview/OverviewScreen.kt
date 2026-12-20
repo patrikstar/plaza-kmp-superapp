@@ -1,0 +1,210 @@
+package io.github.patrikstar.plaza.feature.banking.ui.overview
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.calculateEndPadding
+import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
+import io.github.patrikstar.plaza.core.designsystem.component.AmountText
+import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
+import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
+import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.AccountRow
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewCard
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewIntent
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewUiState
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
+import io.github.patrikstar.plaza.feature.banking.ui.card.BankCardView
+import io.github.patrikstar.plaza.feature.banking.ui.card.previewFace
+import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_account_cards
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_account_no_cards
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_accounts
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_cards
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loading
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_card
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_title
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_transfer
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
+import org.koin.compose.viewmodel.koinViewModel
+
+@Composable
+public fun OverviewRoute(
+    modifier: Modifier = Modifier,
+    viewModel: OverviewViewModel = koinViewModel(),
+) {
+    val state by viewModel.state.collectAsStateWithLifecycle()
+    val overlays by viewModel.overlays.collectAsStateWithLifecycle()
+
+    OverviewScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
+}
+
+@Composable
+internal fun OverviewScreen(
+    state: OverviewUiState,
+    onIntent: (OverviewIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    PlazaScreenScaffold(
+        title = stringResource(Res.string.overview_title),
+        modifier = modifier,
+        onBack = { onIntent(OverviewIntent.BackClicked) },
+        floatingActionButton = {
+            if (state.canTransfer) {
+                PlazaButton(
+                    text = stringResource(Res.string.overview_transfer),
+                    onClick = { onIntent(OverviewIntent.TransferClicked) },
+                )
+            }
+        },
+    ) { contentPadding ->
+        if (state.isLoading) {
+            LoadingPlaceholder(stringResource(Res.string.overview_loading), contentPadding) {
+                SkeletonCard(SkeletonRowLines, Modifier.height(180.dp))
+                repeat(3) { SkeletonCard(SkeletonRowLines) }
+            }
+        } else {
+            OverviewContent(state, onIntent, contentPadding)
+        }
+    }
+}
+
+@Composable
+private fun OverviewContent(state: OverviewUiState, onIntent: (OverviewIntent) -> Unit, contentPadding: PaddingValues) {
+    val start = contentPadding.calculateStartPadding(LayoutDirection.Ltr)
+    val end = contentPadding.calculateEndPadding(LayoutDirection.Ltr)
+    LazyColumn(
+        modifier = Modifier.fillMaxSize(),
+        contentPadding = PaddingValues(
+            top = contentPadding.calculateTopPadding(),
+            bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
+        ),
+        verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+    ) {
+        if (state.cards.isNotEmpty()) {
+            item(key = "cards-header") {
+                SectionHeader(stringResource(Res.string.overview_cards), Modifier.padding(start = start, end = end))
+            }
+            item(key = "cards") {
+                // Edge to edge, so the next card peeks in from the side and says "scroll me".
+                LazyRow(
+                    contentPadding = PaddingValues(start = start, end = end),
+                    horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm),
+                ) {
+                    items(state.cards, key = { it.face.id }) { card ->
+                        CardItem(card, onClick = { onIntent(OverviewIntent.CardClicked(card.face.id)) })
+                    }
+                }
+            }
+        }
+        item(key = "accounts-header") {
+            SectionHeader(stringResource(Res.string.overview_accounts), Modifier.padding(start = start, end = end))
+        }
+        items(state.accounts, key = { it.id }) { account ->
+            AccountItem(
+                account = account,
+                onClick = { onIntent(OverviewIntent.AccountClicked(account.id)) },
+                modifier = Modifier.padding(start = start, end = end),
+            )
+        }
+    }
+}
+
+@Composable
+private fun CardItem(card: OverviewCard, onClick: () -> Unit) {
+    Column(Modifier.width(CardWidth), verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs)) {
+        BankCardView(card.face, onClick = onClick, onClickLabel = stringResource(Res.string.overview_open_card))
+        Text(
+            text = "${card.accountName} · ${card.balance}",
+            style = PlazaTheme.typography.caption,
+            color = PlazaTheme.colors.textSecondary,
+        )
+    }
+}
+
+@Composable
+private fun AccountItem(account: AccountRow, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    val subtitle = if (account.cardCount == 0) {
+        stringResource(Res.string.overview_account_no_cards, account.iban)
+    } else {
+        pluralStringResource(Res.plurals.overview_account_cards, account.cardCount, account.iban, account.cardCount)
+    }
+    PlazaListRow(
+        title = account.name,
+        subtitle = subtitle,
+        modifier = modifier,
+        onClick = onClick,
+        onClickLabel = stringResource(Res.string.overview_open_history),
+        contentDescription = "${account.name}, ${account.balance}, $subtitle",
+    ) {
+        AmountText(
+            formattedAmount = account.balance,
+            direction = AmountDirection.Neutral,
+            accessibilityLabel = account.balance,
+        )
+    }
+}
+
+private val CardWidth = 280.dp
+private val FabHeightWithMargin = 80.dp
+
+private val previewState = OverviewUiState(
+    isLoading = false,
+    cards = listOf(
+        OverviewCard(previewFace, "Everyday", "₴ 48 210,50"),
+        OverviewCard(
+            previewFace.copy(id = "mc", networkKey = "mastercard", number = "•••• 1937"),
+            "Travel",
+            "€ 1 640,00",
+        ),
+    ),
+    accounts = listOf(
+        AccountRow("a", "Everyday", "UA90 … 6789", "₴ 48 210,50", "UAH", cardCount = 1),
+        AccountRow("b", "Travel", "UA37 … 4567", "€ 1 640,00", "EUR", cardCount = 1),
+        AccountRow("c", "Savings", "UA21 … 6001", "₴ 155 000,00", "UAH", cardCount = 0),
+    ),
+)
+
+@Preview
+@Composable
+private fun OverviewDarkPreview() {
+    PlazaTheme(darkTheme = true) { OverviewScreen(state = previewState, onIntent = {}) }
+}
+
+@Preview
+@Composable
+private fun OverviewLightPreview() {
+    PlazaTheme(darkTheme = false) { OverviewScreen(state = previewState, onIntent = {}) }
+}
+
+@Preview
+@Composable
+private fun OverviewLoadingPreview() {
+    PlazaTheme(darkTheme = true) { OverviewScreen(state = OverviewUiState(), onIntent = {}) }
+}

@@ -1,0 +1,97 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Banking. Every string also in values-uk (ADR-025). -->
+<resources>
+    <string name="banking_mini_app_title">Banking</string>
+
+    <string-array name="months_in_date">
+        <item>January</item>
+        <item>February</item>
+        <item>March</item>
+        <item>April</item>
+        <item>May</item>
+        <item>June</item>
+        <item>July</item>
+        <item>August</item>
+        <item>September</item>
+        <item>October</item>
+        <item>November</item>
+        <item>December</item>
+    </string-array>
+    <!-- Day, month in a date, year. -->
+    <string name="date_long">%2$s %1$d, %3$d</string>
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+
+    <string name="card_frozen">Frozen</string>
+    <string name="card_expiry_label">Valid thru</string>
+    <string name="card_cvv_label">CVV</string>
+    <string name="card_network_visa">VISA</string>
+    <string name="card_network_mastercard">Mastercard</string>
+    <!-- Screen reader: network, last digits, frozen or not. -->
+    <string name="card_accessibility">%1$s card %2$s</string>
+    <string name="card_accessibility_frozen">%1$s card %2$s, frozen</string>
+
+    <string name="overview_title">Banking</string>
+    <string name="overview_loading">Loading your accounts</string>
+    <string name="overview_cards">Cards</string>
+    <string name="overview_accounts">Accounts</string>
+    <string name="overview_transfer">Transfer</string>
+    <string name="overview_open_card">open the card</string>
+    <string name="overview_open_history">open the history</string>
+    <plurals name="overview_account_cards">
+        <item quantity="one">%1$s · %2$d card</item>
+        <item quantity="other">%1$s · %2$d cards</item>
+    </plurals>
+    <string name="overview_account_no_cards">%1$s · no cards</string>
+
+    <string name="card_title">Card</string>
+    <string name="card_loading">Loading the card</string>
+    <string name="card_show_details">Show card details</string>
+    <string name="card_hide_details">Hide card details</string>
+    <string name="card_details_hint">The details hide again in 30 seconds.</string>
+    <string name="card_flip_hint">Tap the card to see its back.</string>
+    <string name="card_freeze">Freeze card</string>
+    <string name="card_freeze_body">A frozen card declines payments. Transfers between your accounts still work.</string>
+    <string name="card_frozen_done">Card frozen</string>
+    <string name="card_unfrozen_done">Card unfrozen</string>
+    <string name="card_account">Account</string>
+    <string name="card_history">Account history</string>
+
+    <string name="history_loading">Loading the history</string>
+    <string name="history_balance">Balance</string>
+    <string name="history_filter_all">All</string>
+    <string name="history_filter_in">Money in</string>
+    <string name="history_filter_out">Money out</string>
+    <string name="history_empty_title">Nothing here yet</string>
+    <string name="history_empty_body">Transactions of this account appear here.</string>
+    <string name="history_error">The history didn\'t load.</string>
+    <string name="history_retry">Try again</string>
+    <string name="history_transfer">Transfer from this account</string>
+    <string name="kind_card_payment">Card %1$s</string>
+    <string name="kind_income">Income</string>
+    <string name="kind_transfer_in">Transfer from your account</string>
+    <string name="kind_transfer_out">Transfer to your account</string>
+    <!-- Kind, then local time. -->
+    <string name="history_row_subtitle">%1$s · %2$s</string>
+
+    <string name="transfer_title">Transfer</string>
+    <string name="transfer_cancel">Cancel</string>
+    <string name="transfer_send">Send</string>
+    <string name="transfer_loading">Loading your accounts</string>
+    <string name="transfer_from">From</string>
+    <string name="transfer_to">To</string>
+    <string name="transfer_amount">Amount</string>
+    <!-- Account name, its balance. -->
+    <string name="transfer_account_chip">%1$s · %2$s</string>
+    <string name="transfer_receive">Arrives: %1$s</string>
+    <string name="transfer_rate">Today\'s rate: %1$s</string>
+    <string name="transfer_quoting">Checking the rate…</string>
+    <string name="transfer_error_insufficient_funds">Not enough money on the account.</string>
+    <string name="transfer_error_too_small">Too small to convert: it would arrive as nothing.</string>
+    <string name="transfer_error_rate">Today\'s rate couldn\'t be loaded. Check the connection and try again.</string>
+    <string name="amount_error_required">Enter an amount</string>
+    <string name="amount_error_invalid">Not an amount</string>
+    <string name="amount_error_fraction">Too many digits after the separator</string>
+    <string name="amount_error_not_positive">The amount must be more than zero</string>
+    <string name="amount_error_too_large">That\'s too much</string>
+</resources>

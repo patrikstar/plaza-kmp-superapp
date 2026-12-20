@@ -37,6 +37,11 @@ class PlazaDatabaseSchemaTest {
         assertTrue(
             tables.containsAll(
                 listOf(
+                    "banking_account",
+                    "banking_card",
+                    "banking_transaction",
+                    "banking_transfer",
+                    "banking_demo_seed",
                     "budget",
                     "budget_category",
                     "budget_expense",

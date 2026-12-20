@@ -5,6 +5,9 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.feature.banking.api.CardPayment
+import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource
+import io.github.patrikstar.plaza.feature.budget.domain.BankImport
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetCategory
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpense
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseDraft
@@ -51,6 +54,8 @@ internal class FakeBudgetRepository : BudgetRepository {
     val addedCategories = mutableListOf<Pair<String, Money?>>()
     val updatedCategories = mutableListOf<Triple<CategoryId, String, Money?>>()
     val importedBatches = mutableListOf<List<SplitImport>>()
+    val importedFromBank = MutableStateFlow<Set<String>>(emptySet())
+    val bankBatches = mutableListOf<List<BankImport>>()
     var writeError: AppError? = null
 
     override fun observeCurrency(): Flow<Currency> = MutableStateFlow(Currency.UAH)
@@ -93,6 +98,14 @@ internal class FakeBudgetRepository : BudgetRepository {
         expenses.size
     }
 
+    override fun observeImportedFromBank(): Flow<Set<String>> = importedFromBank
+
+    override suspend fun importFromBank(expenses: List<BankImport>): Outcome<Int> = write {
+        bankBatches += expenses
+        importedFromBank.value += expenses.map { it.transactionId }
+        expenses.size
+    }
+
     private inline fun <T> write(block: () -> T): Outcome<T> =
         writeError?.let { Outcome.Failure(it) } ?: Outcome.Success(block())
 }
@@ -104,6 +117,13 @@ internal class FakeSplitSource : SplitExpensesSource {
 
     override fun observeMyShares(groupId: String): Flow<SplitGroupShares?> =
         groups.map { all -> all.firstOrNull { it.group.id == groupId } }
+}
+
+internal class FakeCardPayments : CardPaymentsSource {
+    val payments = MutableStateFlow<List<CardPayment>>(emptyList())
+
+    override fun observeCardPayments(from: LocalDate, to: LocalDate): Flow<List<CardPayment>> =
+        payments.map { all -> all.filter { it.date in from..to } }
 }
 
 internal object FakeMoneyFormatter : MoneyFormatter {

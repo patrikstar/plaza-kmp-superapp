@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.feature.budget.database.BudgetDao
 import io.github.patrikstar.plaza.feature.budget.database.BudgetEntity
 import io.github.patrikstar.plaza.feature.budget.database.CategoryEntity
 import io.github.patrikstar.plaza.feature.budget.database.ExpenseEntity
+import io.github.patrikstar.plaza.feature.budget.domain.BankImport
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetCategory
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetErrorCodes
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpense
@@ -93,6 +94,7 @@ internal class RoomBudgetRepository(
                 id = stored.id,
                 splitGroupId = stored.splitGroupId,
                 splitExpenseId = stored.splitExpenseId,
+                bankTransactionId = stored.bankTransactionId,
             ),
         )
     }
@@ -129,6 +131,14 @@ internal class RoomBudgetRepository(
         val entities = expenses.map { import ->
             import.draft.toEntity().copy(splitGroupId = import.ref.groupId, splitExpenseId = import.ref.expenseId)
         }
+        dao.insertExpensesIfAbsent(entities).count { it != -1L }
+    }
+
+    override fun observeImportedFromBank(): Flow<Set<String>> = dao.observeBankTransactionIds().map { it.toSet() }
+
+    override suspend fun importFromBank(expenses: List<BankImport>): Outcome<Int> = outcomeOf {
+        expenses.forEach { checkFits(it.draft) }
+        val entities = expenses.map { import -> import.draft.toEntity().copy(bankTransactionId = import.transactionId) }
         dao.insertExpensesIfAbsent(entities).count { it != -1L }
     }
 
@@ -206,6 +216,7 @@ private fun ExpenseEntity.toDomain(currency: Currency): BudgetExpense = BudgetEx
     amount = Money(amountMinor, currency),
     date = LocalDate.fromEpochDays(dateEpochDay),
     fromSplit = splitRef(),
+    fromBank = bankTransactionId,
 )
 
 private fun ExpenseEntity.splitRef(): SplitExpenseRef? {

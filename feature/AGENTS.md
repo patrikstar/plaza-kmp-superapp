@@ -1,9 +1,9 @@
 # feature/*
 
-Features: `auth`, `home`, `settings` (platform), `split`, `rates`, `budget` (mini-apps). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
+Features: `auth`, `home`, `settings` (platform), `split`, `rates`, `budget`, `banking` (mini-apps). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
 read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`,
-`rates:api`: `ExchangeRateSource`, ADR-026); `database` for a Room schema (ADR-026, seen only by its `data`);
+`rates:api`: `ExchangeRateSource`, ADR-026; `banking:api`: `CardPaymentsSource`, ADR-029); `database` for a Room schema (ADR-026, seen only by its `data`);
 later `contract`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
   (`PostSignInNavigation`, `OpenSettings`, `SignOut`, `MoveExpensesToBudget`).

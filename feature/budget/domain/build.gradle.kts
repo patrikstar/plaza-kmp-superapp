@@ -1,5 +1,5 @@
-// Budget domain (ADR-003, ADR-026): categories, expenses, the month summary and the Split import. Knows nothing about
-// Room or UI; reads Split and exchange rates only through their `api` modules.
+// Budget domain (ADR-003, ADR-026, ADR-029): categories, expenses, the month summary and the Split and card-payment
+// imports. Knows nothing about Room or UI; reads Split, Banking and exchange rates only through their `api` modules.
 plugins {
     alias(libs.plugins.plaza.kmp.library)
 }
@@ -15,6 +15,8 @@ kotlin {
             // The import use case reads Split's expenses and converts with today's rate.
             api(projects.feature.split.api)
             api(projects.feature.rates.api)
+            // Card payments are imported too (ADR-029).
+            api(projects.feature.banking.api)
         }
         commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
