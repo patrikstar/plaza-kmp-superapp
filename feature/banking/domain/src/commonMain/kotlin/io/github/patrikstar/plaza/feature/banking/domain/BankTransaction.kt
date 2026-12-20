@@ -11,6 +11,7 @@ public data class TransactionId(val value: String)
  *
  * @property categoryKey what a card payment bought, as a Budget preset key (`groceries`, …); `null` otherwise.
  * @property cardLast4 the card of a card payment.
+ * @property paymentId the payment to another person this line debits or refunds (ADR-030), with its [paymentStatus].
  */
 public data class BankTransaction(
     val id: TransactionId,
@@ -21,6 +22,8 @@ public data class BankTransaction(
     val categoryKey: String?,
     val cardLast4: String?,
     val occurredAt: LocalDateTime,
+    val paymentId: PaymentId? = null,
+    val paymentStatus: PaymentStatus? = null,
 ) {
     init {
         require(!amount.isZero) { "A transaction moves money" }
@@ -34,6 +37,12 @@ public enum class TransactionKind(public val key: String, public val isIncoming:
     Income("income", isIncoming = true),
     TransferIn("transfer_in", isIncoming = true),
     TransferOut("transfer_out", isIncoming = false),
+
+    /** Money sent to another person (ADR-030). */
+    PaymentOut("payment_out", isIncoming = false),
+
+    /** A rejected payment coming back. */
+    Refund("refund", isIncoming = true),
     ;
 
     public companion object {

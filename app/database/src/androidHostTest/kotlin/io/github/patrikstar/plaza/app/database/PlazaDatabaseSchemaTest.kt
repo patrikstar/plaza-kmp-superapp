@@ -41,6 +41,8 @@ class PlazaDatabaseSchemaTest {
                     "banking_card",
                     "banking_transaction",
                     "banking_transfer",
+                    "banking_payment",
+                    "banking_recipient",
                     "banking_demo_seed",
                     "budget",
                     "budget_category",

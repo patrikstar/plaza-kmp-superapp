@@ -35,6 +35,9 @@ public sealed interface OverviewIntent {
 
     public data object TransferClicked : OverviewIntent
 
+    /** Money to another person (ADR-030). */
+    public data object SendClicked : OverviewIntent
+
     public data object BackClicked : OverviewIntent
 }
 

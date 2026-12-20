@@ -42,4 +42,25 @@ public interface BankingRepository {
      * [BankingErrorCodes.INSUFFICIENT_FUNDS] when the source account holds less than the debit.
      */
     public suspend fun transfer(request: TransferRequest): Outcome<Unit>
+
+    /** People I sent money to and kept, the most recently paid first (ADR-030). */
+    public fun observeRecipients(): Flow<List<Recipient>>
+
+    /** `null` when there is no such payment. Follows its status: pending, then completed or rejected. */
+    public fun observePayment(id: PaymentId): Flow<Payment?>
+
+    /**
+     * Makes the one-time code that a payment with [key] needs ([PaymentConfirmation]); a new one replaces the old.
+     * Shown on screen in this demo ([PaymentCode.demoCode]).
+     */
+    public suspend fun requestPaymentCode(key: TransferKey): Outcome<PaymentCode>
+
+    /**
+     * Sends money to another person (ADR-030): checks the code if the amount needs one, the recipient's account and
+     * the balance, then takes the amount from the account in one transaction and leaves the payment pending for the
+     * recipient's bank. Idempotent by [PaymentRequest.key], like [transfer]. Fails with
+     * [BankingErrorCodes.RECIPIENT_NAME_REQUIRED], [BankingErrorCodes.RECIPIENT_CURRENCY],
+     * [BankingErrorCodes.CURRENCY_MISMATCH], [BankingErrorCodes.INSUFFICIENT_FUNDS] or a code error.
+     */
+    public suspend fun sendPayment(request: PaymentRequest): Outcome<PaymentId>
 }

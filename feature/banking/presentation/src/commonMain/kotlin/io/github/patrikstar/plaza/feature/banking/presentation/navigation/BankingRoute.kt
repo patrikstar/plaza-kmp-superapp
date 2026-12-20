@@ -18,4 +18,26 @@ public sealed interface BankingRoute : Route {
 
     /** A transfer between my own accounts, from [fromAccountId] (`null`: the first account). */
     public data class Transfer(val fromAccountId: String? = null) : BankingRoute, ModalRoute
+
+    /**
+     * Money to another person (ADR-030). Empty from Banking itself; another mini-app fills it in: Split pays a debt
+     * with [recipientName], a fixed [amount], a [purpose] to show and a [reference] it is told about on completion.
+     */
+    public data class SendMoney(
+        val recipientName: String? = null,
+        val amount: FixedAmount? = null,
+        val purpose: String? = null,
+        val reference: String? = null,
+        val fromAccountId: String? = null,
+    ) : BankingRoute
+
+    /** A payment to another person and its status, which follows the recipient's bank. */
+    public data class PaymentDetails(val paymentId: String) : BankingRoute
 }
+
+/** An amount that can't be changed on the send screen, as plain values: routes stay simple to save and to map. */
+public data class FixedAmount(
+    val minor: Long,
+    val currencyCode: String,
+    val fractionDigits: Int,
+)

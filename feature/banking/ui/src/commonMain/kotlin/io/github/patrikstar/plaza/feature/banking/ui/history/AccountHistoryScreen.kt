@@ -50,6 +50,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHi
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryFilter
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
 import io.github.patrikstar.plaza.feature.banking.presentation.history.TransactionKindUi
+import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
 import io.github.patrikstar.plaza.feature.banking.ui.dayHeaderText
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_balance
@@ -60,6 +61,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.history_filter_al
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_filter_in
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_filter_out
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_loading
+import io.github.patrikstar.plaza.feature.banking.ui.resources.history_open_payment
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_retry
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_transfer
 import io.github.patrikstar.plaza.feature.banking.ui.transactionSubtitle
@@ -131,12 +133,15 @@ private fun HistoryContent(
     ) {
         item(key = "balance") { BalanceCard(state) }
         item(key = "filters") { Filters(state.filter) { onIntent(AccountHistoryIntent.FilterSelected(it)) } }
-        transactions(history)
+        transactions(history, onIntent)
     }
 }
 
 /** The pages, then what the next page is doing: loading, failed (retry), or nothing more. */
-private fun LazyListScope.transactions(history: LazyPagingItems<HistoryItem>) {
+private fun LazyListScope.transactions(
+    history: LazyPagingItems<HistoryItem>,
+    onIntent: (AccountHistoryIntent) -> Unit,
+) {
     when (val refresh = history.loadState.refresh) {
         is LoadState.Loading -> if (history.itemCount == 0) {
             items(count = SKELETON_ROWS, key = { "skeleton-$it" }) { SkeletonCard(SkeletonRowLines) }
@@ -158,7 +163,7 @@ private fun LazyListScope.transactions(history: LazyPagingItems<HistoryItem>) {
     ) { index ->
         when (val item = history[index]) {
             is HistoryItem.DayHeader -> SectionHeader(dayHeaderText(item))
-            is HistoryItem.Transaction -> TransactionRow(item)
+            is HistoryItem.Transaction -> TransactionRow(item, onIntent)
             // A placeholder while its page loads: placeholders are off, so only briefly after a reload.
             null -> SkeletonCard(SkeletonRowLines)
         }
@@ -217,12 +222,15 @@ private fun Filters(selected: HistoryFilter, onSelect: (HistoryFilter) -> Unit) 
 
 /** Money in is green with a plus, money out keeps the text color with a minus: never color alone (ADR-010). */
 @Composable
-private fun TransactionRow(item: HistoryItem.Transaction) {
+private fun TransactionRow(item: HistoryItem.Transaction, onIntent: (AccountHistoryIntent) -> Unit) {
     val subtitle = transactionSubtitle(item)
+    val paymentId = item.paymentId
     PlazaListRow(
         title = item.title,
         subtitle = subtitle,
         contentDescription = "${item.title}, $subtitle, ${item.amount}",
+        onClick = paymentId?.let { { onIntent(AccountHistoryIntent.PaymentClicked(it)) } },
+        onClickLabel = paymentId?.let { stringResource(Res.string.history_open_payment) },
     ) {
         AmountText(
             formattedAmount = item.amount,
@@ -272,9 +280,26 @@ private fun TransactionRowPreview() {
                     14,
                     5,
                 ),
+                onIntent = {},
             )
             TransactionRow(
                 HistoryItem.Transaction("2", "Plaza Labs", TransactionKindUi.Income, "+₴ 62 000,00", true, null, 10, 0),
+                onIntent = {},
+            )
+            TransactionRow(
+                HistoryItem.Transaction(
+                    "3",
+                    "Olena Kovalenko",
+                    TransactionKindUi.PaymentOut,
+                    "−₴ 1 200,00",
+                    false,
+                    null,
+                    9,
+                    41,
+                    paymentId = "p1",
+                    paymentStatus = PaymentStatusUi.Pending,
+                ),
+                onIntent = {},
             )
         }
     }

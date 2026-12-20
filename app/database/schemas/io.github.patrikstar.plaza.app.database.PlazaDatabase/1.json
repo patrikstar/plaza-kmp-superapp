@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "d9d02c21b6ca24cb4f9136b0bca57d04",
+    "identityHash": "261e1ebd21ab08b7faa8a1c45174a366",
     "entities": [
       {
         "tableName": "banking_account",
@@ -150,7 +150,7 @@
       },
       {
         "tableName": "banking_transaction",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `account_id` TEXT NOT NULL, `amount_minor` INTEGER NOT NULL, `kind` TEXT NOT NULL, `title` TEXT NOT NULL, `category_key` TEXT, `card_id` TEXT, `transfer_id` TEXT, `occurred_at` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`account_id`) REFERENCES `banking_account`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`card_id`) REFERENCES `banking_card`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`transfer_id`) REFERENCES `banking_transfer`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `account_id` TEXT NOT NULL, `amount_minor` INTEGER NOT NULL, `kind` TEXT NOT NULL, `title` TEXT NOT NULL, `category_key` TEXT, `card_id` TEXT, `transfer_id` TEXT, `occurred_at` INTEGER NOT NULL, `payment_id` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`account_id`) REFERENCES `banking_account`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`card_id`) REFERENCES `banking_card`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`transfer_id`) REFERENCES `banking_transfer`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`payment_id`) REFERENCES `banking_payment`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
         "fields": [
           {
             "fieldPath": "id",
@@ -202,6 +202,11 @@
             "columnName": "occurred_at",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "paymentId",
+            "columnName": "payment_id",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -239,6 +244,15 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_transaction_transfer_id` ON `${TABLE_NAME}` (`transfer_id`)"
+          },
+          {
+            "name": "index_banking_transaction_payment_id",
+            "unique": false,
+            "columnNames": [
+              "payment_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_transaction_payment_id` ON `${TABLE_NAME}` (`payment_id`)"
           },
           {
             "name": "index_banking_transaction_kind_occurred_at",
@@ -280,6 +294,17 @@
             "onUpdate": "NO ACTION",
             "columns": [
               "transfer_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          },
+          {
+            "table": "banking_payment",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "payment_id"
             ],
             "referencedColumns": [
               "id"
@@ -386,6 +411,204 @@
             "referencedColumns": [
               "id"
             ]
+          }
+        ]
+      },
+      {
+        "tableName": "banking_payment",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `account_id` TEXT NOT NULL, `recipient_name` TEXT NOT NULL, `account_kind` TEXT NOT NULL, `account_value` TEXT NOT NULL, `amount_minor` INTEGER NOT NULL, `status` TEXT NOT NULL, `rejection` TEXT, `purpose` TEXT, `reference` TEXT, `sent_at` INTEGER NOT NULL, `settles_at` INTEGER NOT NULL, `settled_at` INTEGER, `needs_delivery` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`account_id`) REFERENCES `banking_account`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountId",
+            "columnName": "account_id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "recipientName",
+            "columnName": "recipient_name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountKind",
+            "columnName": "account_kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountValue",
+            "columnName": "account_value",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "amountMinor",
+            "columnName": "amount_minor",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "status",
+            "columnName": "status",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "rejection",
+            "columnName": "rejection",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "purpose",
+            "columnName": "purpose",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "reference",
+            "columnName": "reference",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "sentAt",
+            "columnName": "sent_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "settlesAt",
+            "columnName": "settles_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "settledAt",
+            "columnName": "settled_at",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "needsDelivery",
+            "columnName": "needs_delivery",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_banking_payment_account_id",
+            "unique": false,
+            "columnNames": [
+              "account_id"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_payment_account_id` ON `${TABLE_NAME}` (`account_id`)"
+          },
+          {
+            "name": "index_banking_payment_status_settles_at",
+            "unique": false,
+            "columnNames": [
+              "status",
+              "settles_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_payment_status_settles_at` ON `${TABLE_NAME}` (`status`, `settles_at`)"
+          },
+          {
+            "name": "index_banking_payment_needs_delivery",
+            "unique": false,
+            "columnNames": [
+              "needs_delivery"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_payment_needs_delivery` ON `${TABLE_NAME}` (`needs_delivery`)"
+          }
+        ],
+        "foreignKeys": [
+          {
+            "table": "banking_account",
+            "onDelete": "RESTRICT",
+            "onUpdate": "NO ACTION",
+            "columns": [
+              "account_id"
+            ],
+            "referencedColumns": [
+              "id"
+            ]
+          }
+        ]
+      },
+      {
+        "tableName": "banking_recipient",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `account_kind` TEXT NOT NULL, `account_value` TEXT NOT NULL, `last_used_at` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "fields": [
+          {
+            "fieldPath": "id",
+            "columnName": "id",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "name",
+            "columnName": "name",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountKind",
+            "columnName": "account_kind",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "accountValue",
+            "columnName": "account_value",
+            "affinity": "TEXT",
+            "notNull": true
+          },
+          {
+            "fieldPath": "lastUsedAt",
+            "columnName": "last_used_at",
+            "affinity": "INTEGER",
+            "notNull": true
+          }
+        ],
+        "primaryKey": {
+          "autoGenerate": false,
+          "columnNames": [
+            "id"
+          ]
+        },
+        "indices": [
+          {
+            "name": "index_banking_recipient_account_kind_account_value",
+            "unique": true,
+            "columnNames": [
+              "account_kind",
+              "account_value"
+            ],
+            "orders": [],
+            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_banking_recipient_account_kind_account_value` ON `${TABLE_NAME}` (`account_kind`, `account_value`)"
+          },
+          {
+            "name": "index_banking_recipient_last_used_at",
+            "unique": false,
+            "columnNames": [
+              "last_used_at"
+            ],
+            "orders": [],
+            "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_recipient_last_used_at` ON `${TABLE_NAME}` (`last_used_at`)"
           }
         ]
       },
@@ -978,7 +1201,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd9d02c21b6ca24cb4f9136b0bca57d04')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '261e1ebd21ab08b7faa8a1c45174a366')"
     ]
   }
 }

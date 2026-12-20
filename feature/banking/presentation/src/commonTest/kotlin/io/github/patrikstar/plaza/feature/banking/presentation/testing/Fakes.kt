@@ -15,11 +15,20 @@ import io.github.patrikstar.plaza.feature.banking.domain.CardExpiry
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
 import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
 import io.github.patrikstar.plaza.feature.banking.domain.CardNumber
+import io.github.patrikstar.plaza.feature.banking.domain.Iban
+import io.github.patrikstar.plaza.feature.banking.domain.Payment
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentCode
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentRequest
+import io.github.patrikstar.plaza.feature.banking.domain.Recipient
+import io.github.patrikstar.plaza.feature.banking.domain.RecipientAccount
+import io.github.patrikstar.plaza.feature.banking.domain.RecipientId
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionCursor
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionId
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionPage
+import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
@@ -81,6 +90,13 @@ internal class FakeBankingRepository : BankingRepository {
     val transfers = mutableListOf<TransferRequest>()
     var transferOutcome: Outcome<Unit>? = null
     var pageRequests = 0
+    val recipients = MutableStateFlow(listOf(OLENA))
+    val payments = MutableStateFlow<List<Payment>>(emptyList())
+    val payRequests = mutableListOf<PaymentRequest>()
+    val codeRequests = mutableListOf<TransferKey>()
+
+    /** Answers the next sends in order; once empty, every send succeeds with `p<n>`. */
+    val sendOutcomes = ArrayDeque<Outcome<PaymentId>>()
 
     override fun observeAccounts(): Flow<List<BankAccount>> = accounts
 
@@ -125,7 +141,29 @@ internal class FakeBankingRepository : BankingRepository {
         }
         return Outcome.Success(Unit)
     }
+
+    override fun observeRecipients(): Flow<List<Recipient>> = recipients
+
+    override fun observePayment(id: PaymentId): Flow<Payment?> = payments.map { all -> all.firstOrNull { it.id == id } }
+
+    override suspend fun requestPaymentCode(key: TransferKey): Outcome<PaymentCode> {
+        codeRequests += key
+        return Outcome.Success(PaymentCode(length = DEMO_CODE.length, demoCode = DEMO_CODE))
+    }
+
+    override suspend fun sendPayment(request: PaymentRequest): Outcome<PaymentId> {
+        payRequests += request
+        return sendOutcomes.removeFirstOrNull() ?: Outcome.Success(PaymentId("p${payRequests.size}"))
+    }
 }
+
+internal const val DEMO_CODE = "123456"
+
+internal val OLENA = Recipient(
+    id = RecipientId("olena"),
+    name = "Olena Kovalenko",
+    account = RecipientAccount.BankAccount(Iban.parse("UA213223130000026007233566001")!!),
+)
 
 /** Stable output: real locale data differs between JVM and iOS versions. */
 internal object FakeMoneyFormatter : MoneyFormatter {

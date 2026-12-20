@@ -18,6 +18,8 @@ kotlin {
             // SignOut is implemented here with AuthRepository (assemblers may see a feature's domain, ADR-004).
             implementation(projects.feature.auth.domain)
             implementation(projects.feature.auth.presentation)
+            // Split pays debts through Banking: the graph links Banking's completed payments to Split (ADR-030).
+            implementation(projects.feature.banking.api)
             implementation(projects.feature.banking.data)
             implementation(projects.feature.banking.presentation)
             implementation(projects.feature.budget.data)
@@ -28,6 +30,7 @@ kotlin {
             implementation(projects.feature.settings.data)
             implementation(projects.feature.settings.presentation)
             implementation(projects.feature.split.data)
+            implementation(projects.feature.split.domain)
             implementation(projects.feature.split.presentation)
             // `api`: plazaModule is a Koin Module.
             api(libs.koin.core)

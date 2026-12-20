@@ -20,11 +20,13 @@ public interface BankingDao {
         accounts: List<BankingAccountEntity>,
         cards: List<BankingCardEntity>,
         transactions: List<BankingTransactionEntity>,
+        recipients: List<BankingRecipientEntity>,
     ) {
         if (insertSeedMarker(BankingDemoSeedEntity()) == -1L) return
         insertAccounts(accounts)
         insertCards(cards)
         insertTransactions(transactions)
+        insertRecipients(recipients)
     }
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -38,6 +40,9 @@ public interface BankingDao {
 
     @Insert
     public suspend fun insertTransactions(transactions: List<BankingTransactionEntity>)
+
+    @Insert
+    public suspend fun insertRecipients(recipients: List<BankingRecipientEntity>)
 
     @Query(
         """
@@ -74,13 +79,14 @@ public interface BankingDao {
      */
     @Query(
         """
-        SELECT * FROM banking_transaction
-        WHERE account_id = :accountId
-          AND (:direction = 0 OR (:direction > 0 AND amount_minor > 0) OR (:direction < 0 AND amount_minor < 0))
+        SELECT t.*, p.status AS payment_status FROM banking_transaction t
+        LEFT JOIN banking_payment p ON p.id = t.payment_id
+        WHERE t.account_id = :accountId
+          AND (:direction = 0 OR (:direction > 0 AND t.amount_minor > 0) OR (:direction < 0 AND t.amount_minor < 0))
           AND (:beforeOccurredAt IS NULL
-               OR occurred_at < :beforeOccurredAt
-               OR (occurred_at = :beforeOccurredAt AND id < :beforeId))
-        ORDER BY occurred_at DESC, id DESC
+               OR t.occurred_at < :beforeOccurredAt
+               OR (t.occurred_at = :beforeOccurredAt AND t.id < :beforeId))
+        ORDER BY t.occurred_at DESC, t.id DESC
         LIMIT :limit
         """,
     )
@@ -90,11 +96,19 @@ public interface BankingDao {
         beforeOccurredAt: Long?,
         beforeId: String?,
         limit: Int,
-    ): List<BankingTransactionEntity>
+    ): List<TransactionRow>
 
-    /** Changes whenever the account's history does: the signal to reload its pages. */
-    @Query("SELECT COUNT(*) FROM banking_transaction WHERE account_id = :accountId")
-    public fun observeTransactionCount(accountId: String): Flow<Int>
+    /**
+     * Changes whenever the account's history does, a payment's status included: the signal to reload its pages.
+     * The count of lines plus the count of its settled payments, so a payment that completes (no new line) counts.
+     */
+    @Query(
+        """
+        SELECT (SELECT COUNT(*) FROM banking_transaction WHERE account_id = :accountId)
+             + (SELECT COUNT(*) FROM banking_payment WHERE account_id = :accountId AND status != 'pending')
+        """,
+    )
+    public fun observeHistoryVersion(accountId: String): Flow<Int>
 
     @Query(
         """
@@ -117,4 +131,66 @@ public interface BankingDao {
 
     @Insert
     public suspend fun insertTransfer(transfer: BankingTransferEntity)
+
+    @Query("SELECT * FROM banking_recipient ORDER BY last_used_at DESC, id")
+    public fun observeRecipients(): Flow<List<BankingRecipientEntity>>
+
+    @Query("SELECT * FROM banking_recipient WHERE account_kind = :kind AND account_value = :value")
+    public suspend fun recipient(kind: String, value: String): BankingRecipientEntity?
+
+    @Query("UPDATE banking_recipient SET name = :name, last_used_at = :lastUsedAt WHERE id = :id")
+    public suspend fun touchRecipient(id: String, name: String, lastUsedAt: Long)
+
+    @Query(
+        """
+        SELECT p.*, a.currency_code, a.currency_fraction_digits FROM banking_payment p
+        JOIN banking_account a ON a.id = p.account_id
+        WHERE p.id = :id
+        """,
+    )
+    public fun observePayment(id: String): Flow<PaymentRow?>
+
+    @Query("SELECT * FROM banking_payment WHERE id = :id")
+    public suspend fun payment(id: String): BankingPaymentEntity?
+
+    @Insert
+    public suspend fun insertPayment(payment: BankingPaymentEntity)
+
+    /** When the next pending payment settles; `null` when none is pending. Emits again on every change. */
+    @Query("SELECT MIN(settles_at) FROM banking_payment WHERE status = 'pending'")
+    public fun observeNextSettlement(): Flow<Long?>
+
+    @Query("SELECT * FROM banking_payment WHERE status = 'pending' AND settles_at <= :now ORDER BY settles_at, id")
+    public suspend fun duePayments(now: Long): List<BankingPaymentEntity>
+
+    /** `0` when another call settled it first: the status is only ever set once. */
+    @Query(
+        """
+        UPDATE banking_payment SET status = :status, rejection = :rejection, settled_at = :settledAt,
+            needs_delivery = :needsDelivery
+        WHERE id = :id AND status = 'pending'
+        """,
+    )
+    public suspend fun settlePayment(
+        id: String,
+        status: String,
+        rejection: String?,
+        settledAt: Long,
+        needsDelivery: Boolean,
+    ): Int
+
+    @Query("SELECT COUNT(*) FROM banking_payment WHERE needs_delivery = 1")
+    public fun observeUndeliveredCount(): Flow<Int>
+
+    @Query(
+        """
+        SELECT p.*, a.currency_code, a.currency_fraction_digits FROM banking_payment p
+        JOIN banking_account a ON a.id = p.account_id
+        WHERE p.needs_delivery = 1 ORDER BY p.settled_at, p.id
+        """,
+    )
+    public suspend fun undeliveredPayments(): List<PaymentRow>
+
+    @Query("UPDATE banking_payment SET needs_delivery = 0 WHERE id = :id")
+    public suspend fun markDelivered(id: String)
 }

@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.banking.ui.overview
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
@@ -24,6 +25,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
 import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -47,6 +49,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_cards
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_card
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_send
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_transfer
 import org.jetbrains.compose.resources.pluralStringResource
@@ -76,11 +79,20 @@ internal fun OverviewScreen(
         modifier = modifier,
         onBack = { onIntent(OverviewIntent.BackClicked) },
         floatingActionButton = {
-            if (state.canTransfer) {
-                PlazaButton(
-                    text = stringResource(Res.string.overview_transfer),
-                    onClick = { onIntent(OverviewIntent.TransferClicked) },
-                )
+            if (!state.isLoading) {
+                Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
+                    if (state.canTransfer) {
+                        PlazaButton(
+                            text = stringResource(Res.string.overview_transfer),
+                            onClick = { onIntent(OverviewIntent.TransferClicked) },
+                            style = PlazaButtonStyle.Secondary,
+                        )
+                    }
+                    PlazaButton(
+                        text = stringResource(Res.string.overview_send),
+                        onClick = { onIntent(OverviewIntent.SendClicked) },
+                    )
+                }
             }
         },
     ) { contentPadding ->

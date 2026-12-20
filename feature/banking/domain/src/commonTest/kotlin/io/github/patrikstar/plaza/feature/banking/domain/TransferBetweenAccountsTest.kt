@@ -105,5 +105,13 @@ class TransferBetweenAccountsTest {
             sent += request
             return Outcome.Success(Unit)
         }
+
+        override fun observeRecipients(): Flow<List<Recipient>> = error("Not used")
+
+        override fun observePayment(id: PaymentId): Flow<Payment?> = error("Not used")
+
+        override suspend fun requestPaymentCode(key: TransferKey): Outcome<PaymentCode> = error("Not used")
+
+        override suspend fun sendPayment(request: PaymentRequest): Outcome<PaymentId> = error("Not used")
     }
 }

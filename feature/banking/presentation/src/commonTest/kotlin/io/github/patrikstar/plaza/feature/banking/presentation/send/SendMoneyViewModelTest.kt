@@ -1,0 +1,280 @@
+package io.github.patrikstar.plaza.feature.banking.presentation.send
+
+import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
+import io.github.patrikstar.plaza.feature.banking.domain.Iban
+import io.github.patrikstar.plaza.feature.banking.domain.RecipientAccount
+import io.github.patrikstar.plaza.feature.banking.presentation.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.FixedAmount
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.DEMO_CODE
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.EVERYDAY
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeMoneyFormatter
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.Home
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.OLENA
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.TRAVEL
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.eur
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.uah
+import io.github.patrikstar.plaza.feature.split.api.SplitPeopleSource
+import io.github.patrikstar.plaza.feature.split.api.SplitPerson
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.flowOf
+
+class SendMoneyViewModelTest : MainDispatcherTest() {
+
+    private val repository = FakeBankingRepository()
+    private val navigator = Navigator(Home).apply { navigate(BankingRoute.Overview) }
+    private val people = SplitPeopleSource { flowOf(listOf(SplitPerson("Anna", "KotlinConf"))) }
+
+    private fun viewModel(route: BankingRoute.SendMoney = BankingRoute.SendMoney()): SendMoneyViewModel {
+        navigator.navigate(route)
+        return SendMoneyViewModel(route, repository, people, FakeMoneyFormatter, navigator)
+    }
+
+    private fun SendMoneyViewModel.typeNewRecipient(amount: String = "1200") {
+        onIntent(SendMoneyIntent.NewRecipientClicked)
+        onIntent(SendMoneyIntent.NameChanged("  Iryna   Shevchenko "))
+        onIntent(SendMoneyIntent.AccountChanged("ua21 3223 1300 0002 6007 2335 6600 1"))
+        onIntent(SendMoneyIntent.AmountChanged(amount))
+    }
+
+    @Test
+    fun showsAccountsKeptRecipientsAndPeopleFromSplitWithoutErrors() {
+        val state = viewModel().state.value
+
+        assertFalse(state.isLoading)
+        assertEquals(listOf("everyday", "travel", "savings"), state.accounts.map { it.id })
+        assertEquals(EVERYDAY.id.value, state.fromId)
+        assertEquals(
+            listOf(RecipientOption("olena", "Olena Kovalenko", "UA21 … 6001", isCard = false)),
+            state.recipients,
+        )
+        assertEquals(listOf(PersonOption("Anna", "KotlinConf")), state.people)
+        assertTrue(state.isNewRecipient)
+        assertNull(state.accountError)
+        assertFalse(state.nameError)
+    }
+
+    @Test
+    fun continueWithAnEmptyFormShowsEveryErrorAndStays() {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+
+        val state = viewModel.state.value
+        assertEquals(SendStep.Form, state.step)
+        assertTrue(state.nameError)
+        assertEquals(AccountInputError.Required, state.accountError)
+        assertEquals(AmountInputError.Required, state.amountError)
+    }
+
+    @Test
+    fun aMistypedIbanOrCardIsInvalid() {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(SendMoneyIntent.AccountChanged("UA21 3223 1300 0002 6007 2335 6600 2"))
+        assertEquals(AccountInputError.Invalid, viewModel.state.value.accountError)
+
+        viewModel.onIntent(SendMoneyIntent.AccountChanged("4111 1111 1111 1111"))
+        assertNull(viewModel.state.value.accountError)
+    }
+
+    @Test
+    fun aUkrainianIbanCantReceiveEuros() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient()
+
+        viewModel.onIntent(SendMoneyIntent.FromSelected(TRAVEL.id.value))
+
+        assertEquals(AccountInputError.WrongCurrency, viewModel.state.value.accountError)
+        assertEquals("EUR", viewModel.state.value.currencyCode)
+    }
+
+    @Test
+    fun moreThanTheBalanceIsRefusedInTheForm() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient(amount = "10000.01")
+
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+
+        assertEquals(SendError.InsufficientFunds, viewModel.state.value.formError)
+        assertEquals(SendStep.Form, viewModel.state.value.step)
+    }
+
+    @Test
+    fun aSmallPaymentIsReviewedThenSentAndOpensItsDetails() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient()
+
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        val review = viewModel.state.value.review
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+
+        assertEquals(
+            PaymentReview("Iryna Shevchenko", "UA21 … 6001", "Everyday", "UAH 120000", null, needsCode = false),
+            review,
+        )
+        val request = repository.payRequests.single()
+        assertEquals("Iryna Shevchenko", request.recipientName)
+        assertEquals(
+            RecipientAccount.BankAccount(Iban.parse("UA213223130000026007233566001")!!),
+            request.recipientAccount,
+        )
+        assertEquals(uah(1_200_00), request.amount)
+        assertTrue(request.saveRecipient)
+        assertNull(request.code)
+        assertTrue(repository.codeRequests.isEmpty())
+        assertEquals(BankingRoute.PaymentDetails("p1"), navigator.current)
+        assertEquals(listOf(Home, BankingRoute.Overview, BankingRoute.PaymentDetails("p1")), navigator.backStack.value)
+    }
+
+    @Test
+    fun aKeptRecipientNeedsOnlyTheAmount() {
+        val viewModel = viewModel()
+        viewModel.onIntent(SendMoneyIntent.RecipientSelected(OLENA.id.value))
+        viewModel.onIntent(SendMoneyIntent.AmountChanged("50"))
+
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+
+        val request = repository.payRequests.single()
+        assertEquals(OLENA.name, request.recipientName)
+        assertEquals(OLENA.account, request.recipientAccount)
+    }
+
+    @Test
+    fun aLargePaymentAsksForTheCodeAndSendsOnceItIsComplete() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient(amount = "10000")
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        assertTrue(viewModel.state.value.review!!.needsCode)
+
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+        assertEquals(SendStep.Code, viewModel.state.value.step)
+        assertEquals(DEMO_CODE, viewModel.state.value.demoCode)
+        viewModel.onIntent(SendMoneyIntent.CodeChanged("123"))
+        assertTrue(repository.payRequests.isEmpty())
+        viewModel.onIntent(SendMoneyIntent.CodeChanged(DEMO_CODE))
+
+        val request = repository.payRequests.single()
+        assertEquals(DEMO_CODE, request.code)
+        assertEquals(repository.codeRequests.single(), request.key)
+        assertEquals(BankingRoute.PaymentDetails("p1"), navigator.current)
+    }
+
+    @Test
+    fun aWrongCodeClearsTheBoxesAndTheRetryKeepsTheKey() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient(amount = "10000")
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+        repository.sendOutcomes += Outcome.Failure(AppError(BankingErrorCodes.CODE_INVALID))
+
+        viewModel.onIntent(SendMoneyIntent.CodeChanged("000000"))
+        assertEquals(CodeError.Invalid, viewModel.state.value.codeError)
+        assertEquals("", viewModel.state.value.code)
+        viewModel.onIntent(SendMoneyIntent.CodeChanged(DEMO_CODE))
+
+        assertEquals(2, repository.payRequests.size)
+        assertEquals(1, repository.payRequests.map { it.key }.distinct().size)
+        assertEquals(BankingRoute.PaymentDetails("p2"), navigator.current)
+    }
+
+    @Test
+    fun anExpiredCodeNeedsANewOne() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient(amount = "10000")
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+        repository.sendOutcomes += Outcome.Failure(AppError(BankingErrorCodes.CODE_EXPIRED))
+
+        viewModel.onIntent(SendMoneyIntent.CodeChanged(DEMO_CODE))
+        assertEquals(CodeError.Expired, viewModel.state.value.codeError)
+        viewModel.onIntent(SendMoneyIntent.NewCodeClicked)
+
+        assertEquals(2, repository.codeRequests.size)
+        assertNull(viewModel.state.value.codeError)
+    }
+
+    @Test
+    fun aBalanceThatDroppedMeanwhileReturnsToTheForm() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient()
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        repository.sendOutcomes += Outcome.Failure(AppError(BankingErrorCodes.INSUFFICIENT_FUNDS))
+
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+
+        assertEquals(SendStep.Form, viewModel.state.value.step)
+        assertEquals(SendError.InsufficientFunds, viewModel.state.value.formError)
+    }
+
+    @Test
+    fun backWalksTheStepsThenLeaves() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient(amount = "10000")
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+
+        viewModel.onIntent(SendMoneyIntent.BackClicked)
+        assertEquals(SendStep.Review, viewModel.state.value.step)
+        viewModel.onIntent(SendMoneyIntent.BackClicked)
+        assertEquals(SendStep.Form, viewModel.state.value.step)
+        viewModel.onIntent(SendMoneyIntent.BackClicked)
+
+        assertEquals(BankingRoute.Overview, navigator.current)
+        assertTrue(repository.payRequests.isEmpty())
+    }
+
+    @Test
+    fun aDebtFromSplitKeepsItsAmountAndCurrencyAndPassesTheReference() {
+        val route = BankingRoute.SendMoney(
+            recipientName = "olena kovalenko",
+            amount = FixedAmount(minor = 30_50, currencyCode = "EUR", fractionDigits = 2),
+            purpose = "Split · KotlinConf",
+            reference = "split:berlin:me:olena",
+        )
+        val viewModel = viewModel(route)
+
+        val state = viewModel.state.value
+        assertTrue(state.isFromSplit)
+        assertEquals("EUR 3050", state.fixedAmount)
+        assertEquals(listOf(TRAVEL.id.value), state.accounts.map { it.id })
+        assertEquals(OLENA.id.value, state.selectedRecipientId)
+        viewModel.onIntent(SendMoneyIntent.AmountChanged("1"))
+        assertEquals("30.50", viewModel.state.value.amount)
+
+        // Olena's Ukrainian IBAN takes no euros: the user types another account for her.
+        viewModel.onIntent(SendMoneyIntent.NewRecipientClicked)
+        viewModel.onIntent(SendMoneyIntent.NameChanged("Olena Kovalenko"))
+        viewModel.onIntent(SendMoneyIntent.AccountChanged("DE89 3704 0044 0532 0130 00"))
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+
+        val request = repository.payRequests.single()
+        assertEquals(eur(30_50), request.amount)
+        assertEquals("split:berlin:me:olena", request.reference)
+        assertEquals("Split · KotlinConf", request.purpose)
+    }
+
+    @Test
+    fun aDebtInACurrencyIHoldNoAccountInCantBeSent() {
+        val viewModel = viewModel(
+            BankingRoute.SendMoney(recipientName = "Anna", amount = FixedAmount(10_00, "USD", 2)),
+        )
+
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+
+        assertEquals(SendError.NoAccountInCurrency, viewModel.state.value.formError)
+        assertEquals("USD", viewModel.state.value.currencyCode)
+        assertEquals(SendStep.Form, viewModel.state.value.step)
+    }
+}

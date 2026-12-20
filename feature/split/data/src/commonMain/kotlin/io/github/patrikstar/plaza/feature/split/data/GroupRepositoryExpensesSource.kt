@@ -4,15 +4,43 @@ import io.github.patrikstar.plaza.feature.split.api.SplitExpenseShare
 import io.github.patrikstar.plaza.feature.split.api.SplitExpensesSource
 import io.github.patrikstar.plaza.feature.split.api.SplitGroupShares
 import io.github.patrikstar.plaza.feature.split.api.SplitGroupSummary
+import io.github.patrikstar.plaza.feature.split.api.SplitPeopleSource
+import io.github.patrikstar.plaza.feature.split.api.SplitPerson
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flatMapLatest
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
-/** Split's groups for other mini-apps (ADR-026): the repository's data, reduced to my side of it. */
-internal class GroupRepositoryExpensesSource(private val repository: GroupRepository) : SplitExpensesSource {
+/**
+ * Split's groups for other mini-apps (ADR-026, ADR-030): the repository's data, reduced to my side of it, and the
+ * people in them.
+ */
+internal class GroupRepositoryExpensesSource(
+    private val repository: GroupRepository,
+) : SplitExpensesSource, SplitPeopleSource {
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    override fun observePeople(): Flow<List<SplitPerson>> = repository.observeGroups().flatMapLatest { groups ->
+        if (groups.isEmpty()) {
+            flowOf(emptyList())
+        } else {
+            combine(groups.map { repository.observeGroupDetails(it.id) }) { all ->
+                all.filterNotNull()
+                    .flatMap { details ->
+                        details.members.filter { !it.isMe && !it.isRemoved }
+                            .map { SplitPerson(name = it.name, groupName = details.group.name) }
+                    }
+                    .distinctBy { it.name }
+                    .sortedBy { it.name.lowercase() }
+            }
+        }
+    }
 
     override fun observeGroups(): Flow<List<SplitGroupSummary>> =
         repository.observeGroups().map { groups -> groups.map { it.toSummary() } }

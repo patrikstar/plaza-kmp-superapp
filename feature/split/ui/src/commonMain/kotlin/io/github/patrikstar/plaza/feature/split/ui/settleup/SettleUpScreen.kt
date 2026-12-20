@@ -27,6 +27,8 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
@@ -45,7 +47,9 @@ import io.github.patrikstar.plaza.feature.split.ui.paymentText
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_cancel
 import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_amount_label
+import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_banking_note
 import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_loading
+import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_pay_with_banking
 import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_pays
 import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_pays_you
 import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_save
@@ -139,6 +143,21 @@ private fun SettleUpForm(state: SettleUpUiState, from: PersonUi, to: PersonUi, o
             style = PlazaTheme.typography.caption,
             color = PlazaTheme.colors.textSecondary,
         )
+        // Only my own debt can be paid from my bank account (ADR-030).
+        if (from == PersonUi.You) {
+            Text(
+                text = stringResource(Res.string.settle_up_banking_note),
+                style = PlazaTheme.typography.caption,
+                color = PlazaTheme.colors.textSecondary,
+            )
+            PlazaButton(
+                text = stringResource(Res.string.settle_up_pay_with_banking),
+                onClick = { onIntent(SettleUpIntent.PayThroughBankingClicked) },
+                style = PlazaButtonStyle.Secondary,
+                enabled = state.canPayThroughBanking,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
     }
 }
 

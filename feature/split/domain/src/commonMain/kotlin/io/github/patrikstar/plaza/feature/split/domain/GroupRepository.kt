@@ -55,4 +55,16 @@ public interface GroupRepository {
      * balances are recomputed. Removed members can still settle. Paying more than owed is allowed: the balance flips.
      */
     public suspend fun settleUp(groupId: GroupId, from: MemberId, to: MemberId, amount: Money): Outcome<Unit>
+
+    /**
+     * Like [settleUp], under a known [id]: recording the same [id] again changes nothing. For a debt paid through
+     * Banking (ADR-030), which may report the same payment twice.
+     */
+    public suspend fun settleUp(
+        id: SettlementId,
+        groupId: GroupId,
+        from: MemberId,
+        to: MemberId,
+        amount: Money,
+    ): Outcome<Unit>
 }

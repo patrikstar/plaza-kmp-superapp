@@ -24,6 +24,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.Instant
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -53,6 +54,8 @@ class RoomBankingRepositoryTest {
         timeZone = { TimeZone.UTC },
         // Zero-padded, so ids sort like the order they were made in.
         newId = { "id-${(nextId++).toString().padStart(6, '0')}" },
+        codes = PaymentCodes(clock) { "123456" },
+        processingTime = { 3.seconds },
     )
 
     private val repository = repository()

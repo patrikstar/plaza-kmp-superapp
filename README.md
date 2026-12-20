@@ -26,7 +26,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | Sign-in | Email + password, then a one-time code, against an in-memory fake backend with a demo account; the session is kept on the device, so a restart opens Home | Encrypted session with tokens, real auth server ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 | Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; stored in Room 3 with client-made UUIDs | Offline-first sync with a server ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Budget | Categories with monthly limits, expenses, a month donut drawn on Compose Canvas; my shares of Split expenses moved in (converted at today's rate); stored in Room 3 (one app database with Split) | Migrations from the first release ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
-| Banking | Accounts in several currencies with balances from a ledger, cards with a masked number, freeze and a flip to show the details, paged history (Paging 3) with filters, transfers between own accounts with conversion and an idempotency key; card payments imported into Budget | Biometric unlock for card details, screenshot protection |
+| Banking | Accounts in several currencies with balances from a ledger, cards with a masked number, freeze and a flip to show the details, paged history (Paging 3) with filters, transfers between own accounts with conversion and an idempotency key; payments to other people by IBAN or card with a pending status, refunds and a one-time code for large amounts; Split debts paid through Banking; card payments imported into Budget | Biometric unlock for card details, screenshot protection |
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
 | Super app | Home with mini-app tiles from a shared `MiniApp` registry; Exchange rates: central-bank rates over Ktor with a converter (decimal math, half-even rounding) and an in-memory cache; Settings (theme, English / Ukrainian at runtime, default currency, sign-out) stored in a Protocol Buffers DataStore | Tabs, deep links ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
@@ -69,6 +69,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [027](docs/adr/ADR-027-one-app-database-and-split-on-room.md) | One app database, and Split on Room |
 | [028](docs/adr/ADR-028-session-on-the-device.md) | The sign-in session on the device |
 | [029](docs/adr/ADR-029-banking-ledger-cards-and-paging.md) | Banking mini-app: a ledger, cards, paged history |
+| [030](docs/adr/ADR-030-banking-payments-to-other-people.md) | Banking payments to other people, Split debts paid through Banking |
 
 ## Getting started
 

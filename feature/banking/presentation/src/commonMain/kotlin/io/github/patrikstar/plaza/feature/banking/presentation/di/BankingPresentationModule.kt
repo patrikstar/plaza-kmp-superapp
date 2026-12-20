@@ -6,6 +6,8 @@ import io.github.patrikstar.plaza.feature.banking.presentation.card.CardDetailsV
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingMiniApp
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentDetailsViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.send.SendMoneyViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.transfer.TransferViewModel
 import org.koin.core.module.Module
 import org.koin.dsl.bind
@@ -15,7 +17,8 @@ import org.koin.plugin.module.dsl.viewModel
 
 /**
  * Lives in this module because the ViewModel constructors are `internal`. Needs Exchange rates'
- * `ExchangeRateSource` for transfers between currencies (ADR-029); the assemblers' graph includes it.
+ * `ExchangeRateSource` for transfers between currencies (ADR-029) and Split's `SplitPeopleSource` for recipient
+ * suggestions (ADR-030); the assemblers' graph includes both.
  */
 public val bankingPresentationModule: Module = module {
     // An object: nothing to construct, so the classic `single { }` (the plugin's `single<T>()` needs a constructor).
@@ -25,4 +28,6 @@ public val bankingPresentationModule: Module = module {
     viewModel<CardDetailsViewModel>()
     viewModel<AccountHistoryViewModel>()
     viewModel<TransferViewModel>()
+    viewModel<SendMoneyViewModel>()
+    viewModel<PaymentDetailsViewModel>()
 }
