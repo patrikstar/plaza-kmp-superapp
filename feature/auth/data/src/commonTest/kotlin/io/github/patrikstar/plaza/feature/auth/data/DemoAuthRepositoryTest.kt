@@ -3,10 +3,10 @@ package io.github.patrikstar.plaza.feature.auth.data
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
-import io.github.patrikstar.plaza.feature.auth.data.InMemoryAuthRepository.Companion.CODE_LIFETIME
-import io.github.patrikstar.plaza.feature.auth.data.InMemoryAuthRepository.Companion.DEMO_ACCOUNT
-import io.github.patrikstar.plaza.feature.auth.data.InMemoryAuthRepository.Companion.MAX_FAILED_ATTEMPTS
-import io.github.patrikstar.plaza.feature.auth.data.InMemoryAuthRepository.Companion.RESEND_COOLDOWN
+import io.github.patrikstar.plaza.feature.auth.data.DemoAuthRepository.Companion.CODE_LIFETIME
+import io.github.patrikstar.plaza.feature.auth.data.DemoAuthRepository.Companion.DEMO_ACCOUNT
+import io.github.patrikstar.plaza.feature.auth.data.DemoAuthRepository.Companion.MAX_FAILED_ATTEMPTS
+import io.github.patrikstar.plaza.feature.auth.data.DemoAuthRepository.Companion.RESEND_COOLDOWN
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
@@ -23,10 +23,14 @@ import kotlin.time.TestTimeSource
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
-class InMemoryAuthRepositoryTest {
+class DemoAuthRepositoryTest {
 
     private val time = TestTimeSource()
-    private val repository = InMemoryAuthRepository(timeSource = time, random = Random(seed = 42))
+    private val repository = DemoAuthRepository(
+        sessionStore = InMemoryDataStore(StoredSession.SignedOut),
+        timeSource = time,
+        random = Random(seed = 42),
+    )
 
     private suspend fun signInToDemo(): ChallengeId =
         (repository.signIn(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password) as Outcome.Success).value
@@ -46,7 +50,7 @@ class InMemoryAuthRepositoryTest {
         assertEquals(RESEND_COOLDOWN, challenge.resendAvailableIn)
         assertEquals(6, challenge.codeLength)
         assertEquals(true, challenge.demoCode?.matches(Regex("\\d{6}")))
-        assertNull(repository.session.value)
+        assertNull(repository.session.first())
     }
 
     @Test
@@ -71,7 +75,7 @@ class InMemoryAuthRepositoryTest {
         val outcome = repository.verifyCode(id, codeOf(id))
 
         assertEquals(Outcome.Success(Unit), outcome)
-        assertEquals(Session(DEMO_ACCOUNT.email), repository.session.value)
+        assertEquals(Session(DEMO_ACCOUNT.email), repository.session.first())
         assertNull(challenge(id))
         assertEquals(failure(CommonErrorCodes.NOT_FOUND), repository.verifyCode(id, "000000"))
     }
@@ -83,7 +87,7 @@ class InMemoryAuthRepositoryTest {
 
         repository.signOut()
 
-        assertNull(repository.session.value)
+        assertNull(repository.session.first())
     }
 
     @Test
@@ -98,7 +102,7 @@ class InMemoryAuthRepositoryTest {
 
         assertEquals(failure(AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS), repository.verifyCode(id, codeOf(id)))
         assertEquals(failure(AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS), repository.resendCode(id))
-        assertNull(repository.session.value)
+        assertNull(repository.session.first())
     }
 
     @Test

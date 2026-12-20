@@ -14,6 +14,7 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.core.navigation.ModalRoute
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
@@ -26,8 +27,9 @@ import org.koin.compose.koinInject
  * The ViewModelStore decorator scopes `koinViewModel()` to its entry; without it every ViewModel would live as long
  * as the Activity.
  *
- * Theme and language come from Settings (ADR-025). Nothing is drawn until they are read (a few milliseconds, under
- * the splash screen), so the first frame never flashes the wrong theme or language.
+ * Theme and language come from Settings (ADR-025), the first screen from [AppStart] (ADR-028). Nothing is drawn
+ * until both are known (a few milliseconds, under the splash screen), so the first frame never flashes the wrong
+ * theme, language or screen.
  *
  * @param entries passed in by the assembler, so the shell never depends on features.
  * @param onDarkThemeChanged tells the platform which theme is drawn, e.g. for the color of Android's system bar icons.
@@ -38,10 +40,14 @@ public fun PlazaApp(
     modifier: Modifier = Modifier,
     navigator: Navigator = koinInject(),
     settingsSource: AppSettingsSource = koinInject(),
+    appStart: AppStart = koinInject(),
     onDarkThemeChanged: (isDark: Boolean) -> Unit = {},
 ) {
+    LaunchedEffect(appStart) { appStart.start() }
+    val isStarted by appStart.isReady.collectAsStateWithLifecycle()
     val settings by settingsSource.settings.collectAsStateWithLifecycle(initialValue = null)
     val current = settings ?: return
+    if (!isStarted) return
     val darkTheme = when (current.theme) {
         ThemeMode.System -> isSystemInDarkTheme()
         ThemeMode.Light -> false

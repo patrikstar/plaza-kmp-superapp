@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.app.graph
 
 import io.github.patrikstar.plaza.app.database.di.plazaDatabaseModule
+import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.network.di.networkModule
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
@@ -61,14 +62,18 @@ public val plazaFeaturesModule: Module = module {
 
 /**
  * Everything except what only an assembler knows (ADR-007 Amendment 2): a new feature module goes here once.
- * The app starts signed out, on sign-in (ADR-021).
+ * The back stack starts on sign-in; [AppStart] moves it to Home before the first frame if a session is stored on the
+ * device (ADR-028).
  */
 public val plazaModule: Module = module {
     includes(plazaFeaturesModule)
     single<Navigator> { create(::signInFirstNavigator) }
+    single<AppStart> { create(::sessionAppStart) }
 }
 
 private fun signInFirstNavigator(): Navigator = Navigator(startRoute = AuthRoute.SignIn)
+
+private fun sessionAppStart(auth: AuthRepository, navigator: Navigator): AppStart = SessionAppStart(auth, navigator)
 
 /** Sign-in leads to Home, the grid of mini-apps (ADR-022). */
 private fun openHomeAfterSignIn(navigator: Navigator): PostSignInNavigation =

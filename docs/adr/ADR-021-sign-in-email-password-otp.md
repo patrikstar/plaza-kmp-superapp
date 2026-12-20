@@ -1,6 +1,6 @@
 # ADR-021: Sign-in with email, password and a one-time code
 
-- **Status:** Accepted
+- **Status:** Accepted (the session is kept on the device since [ADR-028](ADR-028-session-on-the-device.md))
 - **Date:** 2026-12-19
 - **Amends:** [ADR-001](ADR-001-product-scope.md) (auth: passwordless → email + password + one-time code),
   [ADR-009](ADR-009-error-handling.md) (`auth.credentials.invalid`)

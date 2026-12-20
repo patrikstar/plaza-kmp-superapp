@@ -7,7 +7,8 @@
 - `graph/`: `plazaModule`, the Koin graph shared by all three assemblers (start route `AuthRoute.SignIn` + every
   core/feature module; `plazaFeaturesModule` is the same without the `Navigator`). A new feature module is added
   here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Home (ADR-021, ADR-022), `OpenSettings` and `SignOut`
-  (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026).
+  (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), and `AppStart`: the stored session picks Home or
+  sign-in before the first frame (ADR-028).
 - `database/`: the app's one Room database (ADR-027): `PlazaDatabase` lists every feature's entities, Room's
   processor generates their DAOs here, `plazaDatabaseModule` binds the database, `DatabaseTransactions` and each
   DAO. Schema in `schemas/`, checked by `PlazaDatabaseSchemaTest`. A feature with tables adds them here once.

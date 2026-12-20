@@ -80,7 +80,8 @@
       done with M3 Settings as a typed DataStore with a Protocol Buffers file (ADR-025).
 - [ ] Exchange rates: keep the last snapshot in the database, so the first open offline shows it (ADR-023).
 - [ ] Process death / app restart keeps state on all three clients.
-- [ ] Keep the sign-in session on the device (secure storage), so a restart doesn't sign out (ADR-021).
+- [x] Keep the sign-in session on the device, so a restart doesn't sign out; the splash waits for it and opens Home
+      or sign-in (ADR-028). Encryption comes with the tokens (M6).
 - [ ] Errors after the first value: a flow that fails once content is shown gets a non-blocking
       `NoInternet` / `GeneralError` instead of the blocking load-failure dialog (PR #28 review).
 

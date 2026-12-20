@@ -30,5 +30,8 @@ kotlin {
             // `api`: plazaModule is a Koin Module.
             api(libs.koin.core)
         }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
     }
 }
