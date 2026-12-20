@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.flatMap
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
+import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.common.usecase.SuspendUseCase
 import io.github.patrikstar.plaza.feature.banking.api.CardPayment
 import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource

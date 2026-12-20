@@ -4,7 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
@@ -13,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -36,6 +34,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
@@ -44,11 +43,9 @@ import io.github.patrikstar.plaza.feature.banking.presentation.transfer.Transfer
 import io.github.patrikstar.plaza.feature.banking.presentation.transfer.TransferIntent
 import io.github.patrikstar.plaza.feature.banking.presentation.transfer.TransferUiState
 import io.github.patrikstar.plaza.feature.banking.presentation.transfer.TransferViewModel
-import io.github.patrikstar.plaza.feature.banking.ui.amountErrorText
+import io.github.patrikstar.plaza.feature.banking.ui.AccountChips
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
-import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_account_chip
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_amount
-import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_cancel
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_error_insufficient_funds
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_error_rate
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_error_too_small
@@ -87,7 +84,6 @@ internal fun TransferScreen(
     Column(modifier = modifier.fillMaxWidth().imePadding()) {
         PlazaSheetHeader(
             title = stringResource(Res.string.transfer_title),
-            cancelText = stringResource(Res.string.transfer_cancel),
             onCancel = { onIntent(TransferIntent.CloseClicked) },
             confirmText = stringResource(Res.string.transfer_send),
             onConfirm = { onIntent(TransferIntent.SendClicked) },
@@ -132,27 +128,10 @@ private fun Form(state: TransferUiState, onIntent: (TransferIntent) -> Unit) {
             label = stringResource(Res.string.transfer_amount),
             modifier = Modifier.padding(top = PlazaSpacing.sm),
             suffix = state.currencyCode,
-            errorText = state.amountError?.let { amountErrorText(it) },
+            errorText = state.amountError?.let { PlazaStrings.amountInputError(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
         Quote(state)
-    }
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun AccountChips(accounts: List<AccountOption>, selectedId: String?, onSelect: (String) -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
-        verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
-    ) {
-        accounts.forEach { account ->
-            FilterChip(
-                selected = account.id == selectedId,
-                onClick = { onSelect(account.id) },
-                label = { Text(stringResource(Res.string.transfer_account_chip, account.name, account.balance)) },
-            )
-        }
     }
 }
 

@@ -1,39 +1,24 @@
 package io.github.patrikstar.plaza.feature.rates.presentation.basepicker
 
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.rates.presentation.SelectedBaseCurrency
 import io.github.patrikstar.plaza.feature.rates.presentation.navigation.RatesRoute
 import io.github.patrikstar.plaza.feature.rates.presentation.testing.FakeAppSettingsSource
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.shared.kernel.Currency
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class BasePickerViewModelTest {
+class BasePickerViewModelTest : MainDispatcherTest() {
 
     private val settingsSource = FakeAppSettingsSource()
     private val selectedBase = SelectedBaseCurrency(settingsSource)
     private val navigator = Navigator(RatesRoute.Rates).apply { navigate(RatesRoute.PickBase) }
-
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
 
     @Test
     fun startsOnTheCurrentBase() {

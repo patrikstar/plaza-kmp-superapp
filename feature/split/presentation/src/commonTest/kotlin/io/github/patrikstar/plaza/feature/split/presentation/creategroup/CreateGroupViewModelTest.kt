@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
 import io.github.patrikstar.plaza.feature.split.domain.NewGroup
@@ -12,37 +13,21 @@ import io.github.patrikstar.plaza.feature.split.presentation.NameError
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class CreateGroupViewModelTest {
+class CreateGroupViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeGroupRepository()
     private val navigator = Navigator(SplitRoute.Groups).apply { navigate(SplitRoute.CreateGroup) }
     private val settingsSource = object : AppSettingsSource {
         override val settings = MutableStateFlow(AppSettings(defaultCurrency = Currency.UAH))
-    }
-
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
     }
 
     private fun createViewModel() = CreateGroupViewModel(repository, settingsSource, navigator)

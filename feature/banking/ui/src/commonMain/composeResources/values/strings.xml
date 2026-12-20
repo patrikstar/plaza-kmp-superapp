@@ -3,20 +3,6 @@
 <resources>
     <string name="banking_mini_app_title">Banking</string>
 
-    <string-array name="months_in_date">
-        <item>January</item>
-        <item>February</item>
-        <item>March</item>
-        <item>April</item>
-        <item>May</item>
-        <item>June</item>
-        <item>July</item>
-        <item>August</item>
-        <item>September</item>
-        <item>October</item>
-        <item>November</item>
-        <item>December</item>
-    </string-array>
     <!-- Day, month in a date, year. -->
     <string name="date_long">%2$s %1$d, %3$d</string>
     <string name="date_today">Today</string>
@@ -65,7 +51,6 @@
     <string name="history_empty_title">Nothing here yet</string>
     <string name="history_empty_body">Transactions of this account appear here.</string>
     <string name="history_error">The history didn’t load.</string>
-    <string name="history_retry">Try again</string>
     <string name="history_transfer">Transfer from this account</string>
     <string name="kind_card_payment">Card %1$s</string>
     <string name="kind_income">Income</string>
@@ -75,7 +60,6 @@
     <string name="history_row_subtitle">%1$s · %2$s</string>
 
     <string name="transfer_title">Transfer</string>
-    <string name="transfer_cancel">Cancel</string>
     <string name="transfer_send">Send</string>
     <string name="transfer_loading">Loading your accounts</string>
     <string name="transfer_from">From</string>
@@ -89,11 +73,6 @@
     <string name="transfer_error_insufficient_funds">Not enough money on the account.</string>
     <string name="transfer_error_too_small">Too small to convert: it would arrive as nothing.</string>
     <string name="transfer_error_rate">Today’s rate couldn’t be loaded. Check the connection and try again.</string>
-    <string name="amount_error_required">Enter an amount</string>
-    <string name="amount_error_invalid">Not an amount</string>
-    <string name="amount_error_fraction">Too many digits after the separator</string>
-    <string name="amount_error_not_positive">The amount must be more than zero</string>
-    <string name="amount_error_too_large">That’s too much</string>
     <!-- Payments to other people (ADR-030) -->
     <string name="overview_send">Send</string>
     <string name="kind_payment_out">Payment</string>

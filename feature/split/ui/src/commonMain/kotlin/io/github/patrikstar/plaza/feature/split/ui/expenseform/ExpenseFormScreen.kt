@@ -49,6 +49,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
@@ -63,10 +64,8 @@ import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitRe
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitValueError
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.TitleError
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
-import io.github.patrikstar.plaza.feature.split.ui.amountErrorText
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_amount_label
-import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_cancel
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_body
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_confirm
@@ -142,7 +141,6 @@ internal fun ExpenseFormScreen(
             title = stringResource(
                 if (state.isEditing) Res.string.expense_form_title_edit else Res.string.expense_form_title,
             ),
-            cancelText = stringResource(Res.string.expense_form_cancel),
             onCancel = { onIntent(ExpenseFormIntent.CloseClicked) },
             confirmText = stringResource(Res.string.expense_form_save),
             onConfirm = { onIntent(ExpenseFormIntent.SaveClicked) },
@@ -202,7 +200,7 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
             },
             label = stringResource(Res.string.expense_form_amount_label),
             suffix = state.currencyCode,
-            errorText = state.amountError?.let { amountErrorText(it) },
+            errorText = state.amountError?.let { PlazaStrings.amountInputError(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
 

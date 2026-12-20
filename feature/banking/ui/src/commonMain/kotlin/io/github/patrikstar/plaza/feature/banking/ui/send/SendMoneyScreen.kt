@@ -3,7 +3,6 @@ package io.github.patrikstar.plaza.feature.banking.ui.send
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
-import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -48,6 +47,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
@@ -62,7 +62,8 @@ import io.github.patrikstar.plaza.feature.banking.presentation.send.SendMoneyUiS
 import io.github.patrikstar.plaza.feature.banking.presentation.send.SendMoneyViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.send.SendStep
 import io.github.patrikstar.plaza.feature.banking.presentation.transfer.AccountOption
-import io.github.patrikstar.plaza.feature.banking.ui.amountErrorText
+import io.github.patrikstar.plaza.feature.banking.ui.AccountChips
+import io.github.patrikstar.plaza.feature.banking.ui.ChipRow
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_account_error_currency
@@ -100,7 +101,6 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.send_send
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_simulated
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_to
-import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_account_chip
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -187,7 +187,7 @@ private fun Form(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Unit) {
             label = stringResource(Res.string.send_amount),
             modifier = Modifier.padding(top = PlazaSpacing.sm),
             suffix = state.currencyCode,
-            errorText = state.amountError?.let { amountErrorText(it) },
+            errorText = state.amountError?.let { PlazaStrings.amountInputError(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
     }
@@ -213,7 +213,7 @@ private fun Form(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Unit) {
 private fun Recipient(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Unit) {
     if (state.recipients.isNotEmpty()) {
         SectionHeader(stringResource(Res.string.send_recipients))
-        Chips {
+        ChipRow {
             state.recipients.forEach { recipient ->
                 FilterChip(
                     selected = recipient.id == state.selectedRecipientId,
@@ -243,7 +243,7 @@ private fun Recipient(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Un
     )
     if (state.people.isNotEmpty()) {
         Caption(stringResource(Res.string.send_people))
-        Chips {
+        ChipRow {
             state.people.forEach { person ->
                 FilterChip(
                     selected = person.name == state.name,
@@ -327,28 +327,6 @@ private fun ReviewLine(label: String, value: String) {
 @Composable
 private fun Caption(text: String) {
     Text(text, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
-}
-
-@OptIn(ExperimentalLayoutApi::class)
-@Composable
-private fun Chips(content: @Composable () -> Unit) {
-    FlowRow(
-        horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
-        verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
-    ) { content() }
-}
-
-@Composable
-private fun AccountChips(accounts: List<AccountOption>, selectedId: String?, onSelect: (String) -> Unit) {
-    Chips {
-        accounts.forEach { account ->
-            FilterChip(
-                selected = account.id == selectedId,
-                onClick = { onSelect(account.id) },
-                label = { Text(stringResource(Res.string.transfer_account_chip, account.name, account.balance)) },
-            )
-        }
-    }
 }
 
 @Composable

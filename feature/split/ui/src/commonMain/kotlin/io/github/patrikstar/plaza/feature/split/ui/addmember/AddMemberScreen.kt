@@ -42,7 +42,6 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.add_member_loading
 import io.github.patrikstar.plaza.feature.split.ui.resources.add_member_name_label
 import io.github.patrikstar.plaza.feature.split.ui.resources.add_member_save
 import io.github.patrikstar.plaza.feature.split.ui.resources.add_member_title
-import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_cancel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -70,7 +69,6 @@ internal fun AddMemberScreen(
     Column(modifier = modifier.fillMaxWidth().imePadding()) {
         PlazaSheetHeader(
             title = stringResource(Res.string.add_member_title),
-            cancelText = stringResource(Res.string.expense_form_cancel),
             onCancel = { onIntent(AddMemberIntent.CloseClicked) },
             confirmText = stringResource(Res.string.add_member_save),
             onConfirm = { onIntent(AddMemberIntent.SaveClicked) },

@@ -3,35 +3,20 @@ package io.github.patrikstar.plaza.feature.home.presentation.home
 import io.github.patrikstar.plaza.core.navigation.MiniApp
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.OpenSettings
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class HomeViewModelTest {
+class HomeViewModelTest : MainDispatcherTest() {
 
     private val navigator = Navigator(HomeRoute.Home)
     private var settingsOpened = 0
     private val openSettings = OpenSettings { settingsOpened++ }
-
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
 
     @Test
     fun gearOpensSettings() {

@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.app.graph
 
 import io.github.patrikstar.plaza.app.database.di.plazaDatabaseModule
+import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.network.di.networkModule
@@ -61,6 +62,8 @@ public val plazaFeaturesModule: Module = module {
         splitDataModule,
         splitPresentationModule,
     )
+    // Budget and Banking group by the user's day.
+    single<Today> { Today.Device }
     single<PostSignInNavigation> { create(::openHomeAfterSignIn) }
     single<OpenSettings> { create(::openSettings) }
     single<SignOut> { create(::signOutToSignIn) }

@@ -14,4 +14,23 @@
     <string name="plaza_password_show">Показати</string>
     <string name="plaza_password_hide">Сховати</string>
     <string name="plaza_not_found_body">Можливо, це видалили на іншому пристрої.</string>
+    <string name="plaza_amount_error_required">Введіть суму</string>
+    <string name="plaza_amount_error_invalid">Введіть число, напр. 12,50</string>
+    <string name="plaza_amount_error_fraction">Забагато цифр після десяткового роздільника</string>
+    <string name="plaza_amount_error_not_positive">Сума має бути більшою за нуль</string>
+    <string name="plaza_amount_error_too_large">Сума завелика</string>
+    <string-array name="plaza_months_in_date">
+        <item>січня</item>
+        <item>лютого</item>
+        <item>березня</item>
+        <item>квітня</item>
+        <item>травня</item>
+        <item>червня</item>
+        <item>липня</item>
+        <item>серпня</item>
+        <item>вересня</item>
+        <item>жовтня</item>
+        <item>листопада</item>
+        <item>грудня</item>
+    </string-array>
 </resources>

@@ -28,7 +28,6 @@ import io.github.patrikstar.plaza.feature.rates.presentation.basepicker.BasePick
 import io.github.patrikstar.plaza.feature.rates.presentation.basepicker.BasePickerUiState
 import io.github.patrikstar.plaza.feature.rates.presentation.basepicker.BasePickerViewModel
 import io.github.patrikstar.plaza.feature.rates.ui.resources.Res
-import io.github.patrikstar.plaza.feature.rates.ui.resources.base_picker_cancel
 import io.github.patrikstar.plaza.feature.rates.ui.resources.base_picker_done
 import io.github.patrikstar.plaza.feature.rates.ui.resources.base_picker_title
 import org.jetbrains.compose.resources.stringResource
@@ -54,7 +53,6 @@ internal fun BasePickerScreen(
     Column(modifier = modifier.fillMaxWidth()) {
         PlazaSheetHeader(
             title = stringResource(Res.string.base_picker_title),
-            cancelText = stringResource(Res.string.base_picker_cancel),
             onCancel = { onIntent(BasePickerIntent.CloseClicked) },
             confirmText = stringResource(Res.string.base_picker_done),
             onConfirm = { onIntent(BasePickerIntent.DoneClicked) },

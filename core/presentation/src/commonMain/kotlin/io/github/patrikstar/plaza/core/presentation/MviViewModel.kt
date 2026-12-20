@@ -95,11 +95,11 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
         }
     }
 
-    protected fun showLoading() {
+    private fun showLoading() {
         mutableOverlays.update { it.copy(loadingCount = it.loadingCount + 1) }
     }
 
-    protected fun hideLoading() {
+    private fun hideLoading() {
         mutableOverlays.update { it.copy(loadingCount = (it.loadingCount - 1).coerceAtLeast(0)) }
     }
 
@@ -108,14 +108,6 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
         mutableOverlays.update { overlays ->
             overlays.copy(dialogs = overlays.dialogs.filterNot { it::class == dialog::class } + dialog)
         }
-    }
-
-    protected fun showGeneralError() {
-        showDialog(ScreenDialog.GeneralError)
-    }
-
-    protected fun showNoInternet() {
-        showDialog(ScreenDialog.NoInternet)
     }
 
     protected fun showError(error: Throwable) {
@@ -138,11 +130,6 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
 
     protected inline fun <reified T : ScreenDialog> dismiss() {
         dismiss(T::class)
-    }
-
-    /** A running [launchWithLoading] keeps its loading indicator until it finishes. */
-    protected fun dismissAll() {
-        mutableOverlays.update { it.copy(dialogs = emptyList()) }
     }
 
     /**
@@ -197,7 +184,7 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
      * A failure of the flow goes to [onError] instead of crashing the app. An exception thrown by [onValue] is a bug
      * in the screen and still crashes: `catch` sits before `onEach`, so it doesn't see it.
      */
-    protected fun <T> Flow<T>.collectInViewModelScope(
+    private fun <T> Flow<T>.collectInViewModelScope(
         onError: (Throwable) -> Unit,
         onValue: (T) -> Unit,
     ): Job = this

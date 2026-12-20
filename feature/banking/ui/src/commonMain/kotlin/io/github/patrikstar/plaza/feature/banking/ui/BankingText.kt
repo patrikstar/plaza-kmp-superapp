@@ -1,18 +1,13 @@
 package io.github.patrikstar.plaza.feature.banking.ui
 
 import androidx.compose.runtime.Composable
-import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
 import io.github.patrikstar.plaza.feature.banking.presentation.history.TransactionKindUi
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.LocalTimeUi
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
-import io.github.patrikstar.plaza.feature.banking.ui.resources.amount_error_fraction
-import io.github.patrikstar.plaza.feature.banking.ui.resources.amount_error_invalid
-import io.github.patrikstar.plaza.feature.banking.ui.resources.amount_error_not_positive
-import io.github.patrikstar.plaza.feature.banking.ui.resources.amount_error_required
-import io.github.patrikstar.plaza.feature.banking.ui.resources.amount_error_too_large
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_accessibility
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_accessibility_frozen
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_network_mastercard
@@ -29,11 +24,9 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_payment_out
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_refund
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_transfer_in
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_transfer_out
-import io.github.patrikstar.plaza.feature.banking.ui.resources.months_in_date
 import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_completed
 import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_pending
 import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_rejected
-import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
 /** The network's name as printed on the card; a network from a newer app version shows its key. */
@@ -63,7 +56,7 @@ internal fun dayHeaderText(header: HistoryItem.DayHeader): String = when {
     else -> stringResource(
         Res.string.date_long,
         header.day,
-        stringArrayResource(Res.array.months_in_date)[header.month - 1],
+        PlazaStrings.monthInDate(header.month),
         header.year,
     )
 }
@@ -102,7 +95,7 @@ internal fun dateTimeText(time: LocalTimeUi): String = stringResource(
     stringResource(
         Res.string.date_long,
         time.day,
-        stringArrayResource(Res.array.months_in_date)[time.month - 1],
+        PlazaStrings.monthInDate(time.month),
         time.year,
     ),
     clockTime(time.hour, time.minute),
@@ -111,12 +104,3 @@ internal fun dateTimeText(time: LocalTimeUi): String = stringResource(
 /** 24-hour `14:05`: the format both of the app's languages use. */
 private fun clockTime(hour: Int, minute: Int): String =
     "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
-
-@Composable
-internal fun amountErrorText(error: AmountInputError): String = when (error) {
-    AmountInputError.Required -> stringResource(Res.string.amount_error_required)
-    AmountInputError.InvalidFormat -> stringResource(Res.string.amount_error_invalid)
-    AmountInputError.TooManyFractionDigits -> stringResource(Res.string.amount_error_fraction)
-    AmountInputError.NotPositive -> stringResource(Res.string.amount_error_not_positive)
-    AmountInputError.TooLarge -> stringResource(Res.string.amount_error_too_large)
-}

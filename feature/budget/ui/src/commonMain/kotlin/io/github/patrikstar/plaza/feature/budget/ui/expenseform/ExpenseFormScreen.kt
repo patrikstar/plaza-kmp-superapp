@@ -39,6 +39,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
@@ -50,12 +51,9 @@ import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.Expens
 import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.ExpenseFormUiState
 import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
-import io.github.patrikstar.plaza.feature.budget.ui.amountErrorText
 import io.github.patrikstar.plaza.feature.budget.ui.categoryChips
-import io.github.patrikstar.plaza.feature.budget.ui.monthNameInDate
 import io.github.patrikstar.plaza.feature.budget.ui.resources.Res
 import io.github.patrikstar.plaza.feature.budget.ui.resources.expense_form_amount_label
-import io.github.patrikstar.plaza.feature.budget.ui.resources.expense_form_cancel
 import io.github.patrikstar.plaza.feature.budget.ui.resources.expense_form_category
 import io.github.patrikstar.plaza.feature.budget.ui.resources.expense_form_date
 import io.github.patrikstar.plaza.feature.budget.ui.resources.expense_form_delete
@@ -113,7 +111,6 @@ internal fun ExpenseFormScreen(
             title = stringResource(
                 if (state.isEditing) Res.string.expense_form_title_edit else Res.string.expense_form_title,
             ),
-            cancelText = stringResource(Res.string.expense_form_cancel),
             onCancel = { onIntent(ExpenseFormIntent.CloseClicked) },
             confirmText = stringResource(Res.string.expense_form_save),
             onConfirm = { onIntent(ExpenseFormIntent.SaveClicked) },
@@ -170,11 +167,16 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
             },
             label = stringResource(Res.string.expense_form_amount_label),
             suffix = state.currencyCode,
-            errorText = state.amountError?.let { amountErrorText(it) },
+            errorText = state.amountError?.let { PlazaStrings.amountInputError(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
         Text(
-            text = stringResource(Res.string.expense_form_date, state.day, monthNameInDate(state.month), state.year),
+            text = stringResource(
+                Res.string.expense_form_date,
+                state.day,
+                PlazaStrings.monthInDate(state.month),
+                state.year,
+            ),
             style = PlazaTheme.typography.caption,
             color = PlazaTheme.colors.textSecondary,
         )

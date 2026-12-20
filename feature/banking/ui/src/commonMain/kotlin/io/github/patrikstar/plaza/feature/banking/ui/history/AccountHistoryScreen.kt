@@ -42,6 +42,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryIntent
@@ -62,7 +63,6 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.history_filter_in
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_filter_out
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_open_payment
-import io.github.patrikstar.plaza.feature.banking.ui.resources.history_retry
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_transfer
 import io.github.patrikstar.plaza.feature.banking.ui.transactionSubtitle
 import org.jetbrains.compose.resources.stringResource
@@ -244,7 +244,7 @@ private fun TransactionRow(item: HistoryItem.Transaction, onIntent: (AccountHist
 private fun LoadError(onRetry: () -> Unit) {
     Column(Modifier.fillMaxWidth().padding(PlazaSpacing.md), horizontalAlignment = Alignment.CenterHorizontally) {
         Text(stringResource(Res.string.history_error), style = PlazaTheme.typography.body)
-        TextButton(onClick = onRetry) { Text(stringResource(Res.string.history_retry)) }
+        TextButton(onClick = onRetry) { Text(PlazaStrings.retry()) }
     }
 }
 

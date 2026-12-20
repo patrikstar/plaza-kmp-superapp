@@ -3,10 +3,10 @@ package io.github.patrikstar.plaza.feature.banking.presentation.card
 import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
-import io.github.patrikstar.plaza.feature.banking.presentation.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
-import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.VISA
 import kotlin.test.Test

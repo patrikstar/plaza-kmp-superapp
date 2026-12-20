@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.flatMap
 import io.github.patrikstar.plaza.core.common.outcome.map
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
+import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.common.usecase.SuspendUseCase
 import io.github.patrikstar.plaza.feature.rates.api.ExchangeRateSource
 import io.github.patrikstar.plaza.feature.split.api.SplitExpenseShare

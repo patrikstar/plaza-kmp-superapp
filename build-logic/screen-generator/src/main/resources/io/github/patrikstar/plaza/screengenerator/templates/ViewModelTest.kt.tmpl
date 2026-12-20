@@ -3,31 +3,14 @@ package {{package}}.presentation.{{screenPackage}}
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import {{package}}.presentation.navigation.{{featurePascal}}Route
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
-@OptIn(ExperimentalCoroutinesApi::class)
-class {{name}}ViewModelTest {
+class {{name}}ViewModelTest : MainDispatcherTest() {
 
     private val route = {{routeInstance}}
     private val navigator = Navigator(route)
-
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
 
     private fun createViewModel() = {{name}}ViewModel({{testArgs}}navigator)
 

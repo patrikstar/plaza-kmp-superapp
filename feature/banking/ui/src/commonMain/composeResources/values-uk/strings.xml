@@ -2,20 +2,6 @@
 <resources>
     <string name="banking_mini_app_title">Банкінг</string>
 
-    <string-array name="months_in_date">
-        <item>січня</item>
-        <item>лютого</item>
-        <item>березня</item>
-        <item>квітня</item>
-        <item>травня</item>
-        <item>червня</item>
-        <item>липня</item>
-        <item>серпня</item>
-        <item>вересня</item>
-        <item>жовтня</item>
-        <item>листопада</item>
-        <item>грудня</item>
-    </string-array>
     <string name="date_long">%1$d %2$s %3$d</string>
     <string name="date_today">Сьогодні</string>
     <string name="date_yesterday">Учора</string>
@@ -64,7 +50,6 @@
     <string name="history_empty_title">Тут поки порожньо</string>
     <string name="history_empty_body">Тут з’являться операції цього рахунку.</string>
     <string name="history_error">Історія не завантажилась.</string>
-    <string name="history_retry">Спробувати ще</string>
     <string name="history_transfer">Переказ з цього рахунку</string>
     <string name="kind_card_payment">Картка %1$s</string>
     <string name="kind_income">Надходження</string>
@@ -73,7 +58,6 @@
     <string name="history_row_subtitle">%1$s · %2$s</string>
 
     <string name="transfer_title">Переказ</string>
-    <string name="transfer_cancel">Скасувати</string>
     <string name="transfer_send">Надіслати</string>
     <string name="transfer_loading">Завантажуємо ваші рахунки</string>
     <string name="transfer_from">Звідки</string>
@@ -86,11 +70,6 @@
     <string name="transfer_error_insufficient_funds">На рахунку недостатньо коштів.</string>
     <string name="transfer_error_too_small">Замало для конвертації: надійде нуль.</string>
     <string name="transfer_error_rate">Не вдалося завантажити курс. Перевірте з’єднання і спробуйте ще.</string>
-    <string name="amount_error_required">Введіть суму</string>
-    <string name="amount_error_invalid">Це не сума</string>
-    <string name="amount_error_fraction">Забагато цифр після коми</string>
-    <string name="amount_error_not_positive">Сума має бути більшою за нуль</string>
-    <string name="amount_error_too_large">Це забагато</string>
     <!-- Payments to other people (ADR-030) -->
     <string name="overview_send">Надіслати</string>
     <string name="kind_payment_out">Платіж</string>
