@@ -15,11 +15,13 @@ import io.github.patrikstar.plaza.core.presentation.format.formatSigned
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.BankTransaction
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentStatus
 import io.github.patrikstar.plaza.feature.banking.domain.Today
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.feature.banking.presentation.groupIban
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
+import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
@@ -89,6 +91,7 @@ public class AccountHistoryViewModel internal constructor(
             AccountHistoryIntent.TransferClicked -> if (currentState.canTransfer) {
                 navigator.navigate(BankingRoute.Transfer(fromAccountId = accountId))
             }
+            is AccountHistoryIntent.PaymentClicked -> navigator.navigate(BankingRoute.PaymentDetails(intent.paymentId))
             AccountHistoryIntent.BackClicked -> navigator.back()
         }
     }
@@ -104,6 +107,9 @@ public class AccountHistoryViewModel internal constructor(
             cardLast4 = cardLast4,
             hour = occurredAt.hour,
             minute = occurredAt.minute,
+            paymentId = paymentId?.value,
+            // On the debit line only: a refund line is its own story.
+            paymentStatus = paymentStatus?.takeIf { kind == TransactionKind.PaymentOut }?.toUi(),
         ),
     )
 
@@ -142,4 +148,13 @@ private fun TransactionKind.toUi(): TransactionKindUi = when (this) {
     TransactionKind.Income -> TransactionKindUi.Income
     TransactionKind.TransferIn -> TransactionKindUi.TransferIn
     TransactionKind.TransferOut -> TransactionKindUi.TransferOut
+    TransactionKind.PaymentOut -> TransactionKindUi.PaymentOut
+    TransactionKind.Refund -> TransactionKindUi.Refund
+}
+
+/** A rejected payment's line says so; its reason is on the payment's screen. */
+private fun PaymentStatus.toUi(): PaymentStatusUi = when (this) {
+    PaymentStatus.Pending -> PaymentStatusUi.Pending
+    PaymentStatus.Completed -> PaymentStatusUi.Completed
+    PaymentStatus.Rejected -> PaymentStatusUi.RejectedAccountClosed
 }

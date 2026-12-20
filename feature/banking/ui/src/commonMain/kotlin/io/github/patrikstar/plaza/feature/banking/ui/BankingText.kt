@@ -5,6 +5,8 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
 import io.github.patrikstar.plaza.feature.banking.presentation.history.TransactionKindUi
+import io.github.patrikstar.plaza.feature.banking.presentation.payment.LocalTimeUi
+import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.amount_error_fraction
 import io.github.patrikstar.plaza.feature.banking.ui.resources.amount_error_invalid
@@ -16,14 +18,21 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.card_accessibilit
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_network_mastercard
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_network_visa
 import io.github.patrikstar.plaza.feature.banking.ui.resources.date_long
+import io.github.patrikstar.plaza.feature.banking.ui.resources.date_time
 import io.github.patrikstar.plaza.feature.banking.ui.resources.date_today
 import io.github.patrikstar.plaza.feature.banking.ui.resources.date_yesterday
+import io.github.patrikstar.plaza.feature.banking.ui.resources.history_row_status_subtitle
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_row_subtitle
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_card_payment
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_income
+import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_payment_out
+import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_refund
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_transfer_in
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_transfer_out
 import io.github.patrikstar.plaza.feature.banking.ui.resources.months_in_date
+import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_completed
+import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_pending
+import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_rejected
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -59,7 +68,7 @@ internal fun dayHeaderText(header: HistoryItem.DayHeader): String = when {
     )
 }
 
-/** "Card 4821 · 14:05", "Income · 09:00". */
+/** "Card 4821 · 14:05", "Income · 09:00", "Payment · Processing · 14:05". */
 @Composable
 internal fun transactionSubtitle(item: HistoryItem.Transaction): String {
     val kind = when (item.kind) {
@@ -67,9 +76,37 @@ internal fun transactionSubtitle(item: HistoryItem.Transaction): String {
         TransactionKindUi.Income -> stringResource(Res.string.kind_income)
         TransactionKindUi.TransferIn -> stringResource(Res.string.kind_transfer_in)
         TransactionKindUi.TransferOut -> stringResource(Res.string.kind_transfer_out)
+        TransactionKindUi.PaymentOut -> stringResource(Res.string.kind_payment_out)
+        TransactionKindUi.Refund -> stringResource(Res.string.kind_refund)
     }
-    return stringResource(Res.string.history_row_subtitle, kind, clockTime(item.hour, item.minute))
+    val time = clockTime(item.hour, item.minute)
+    // A completed payment reads like any other line; only one still on its way, or bounced, says so.
+    val status = item.paymentStatus?.takeIf { it != PaymentStatusUi.Completed }
+        ?: return stringResource(Res.string.history_row_subtitle, kind, time)
+    return stringResource(Res.string.history_row_status_subtitle, kind, paymentStatusText(status), time)
 }
+
+@Composable
+internal fun paymentStatusText(status: PaymentStatusUi): String = stringResource(
+    when (status) {
+        PaymentStatusUi.Pending -> Res.string.payment_status_pending
+        PaymentStatusUi.Completed -> Res.string.payment_status_completed
+        PaymentStatusUi.RejectedAccountClosed -> Res.string.payment_status_rejected
+    },
+)
+
+/** "18 December 2026, 14:05" in the user's language. */
+@Composable
+internal fun dateTimeText(time: LocalTimeUi): String = stringResource(
+    Res.string.date_time,
+    stringResource(
+        Res.string.date_long,
+        time.day,
+        stringArrayResource(Res.array.months_in_date)[time.month - 1],
+        time.year,
+    ),
+    clockTime(time.hour, time.minute),
+)
 
 /** 24-hour `14:05`: the format both of the app's languages use. */
 private fun clockTime(hour: Int, minute: Int): String =

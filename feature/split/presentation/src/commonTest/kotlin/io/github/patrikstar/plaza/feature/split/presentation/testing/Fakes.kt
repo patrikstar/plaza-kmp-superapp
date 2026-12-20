@@ -12,6 +12,7 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
 import io.github.patrikstar.plaza.feature.split.domain.NewGroup
+import io.github.patrikstar.plaza.feature.split.domain.SettlementId
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
@@ -102,6 +103,14 @@ internal class FakeGroupRepository : GroupRepository {
         settlements += SettleUpCall(groupId, from, to, amount)
         return Outcome.Success(Unit)
     }
+
+    override suspend fun settleUp(
+        id: SettlementId,
+        groupId: GroupId,
+        from: MemberId,
+        to: MemberId,
+        amount: Money,
+    ): Outcome<Unit> = settleUp(groupId, from, to, amount)
 
     /** Set to make the next writes other than `addExpense` fail with this error's code. */
     var writeError: AppError? = null

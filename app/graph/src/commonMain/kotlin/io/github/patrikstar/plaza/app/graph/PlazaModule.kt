@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
+import io.github.patrikstar.plaza.feature.banking.api.CompletedPaymentHandler
 import io.github.patrikstar.plaza.feature.banking.data.di.bankingDataModule
 import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresentationModule
 import io.github.patrikstar.plaza.feature.budget.data.di.budgetDataModule
@@ -25,8 +26,10 @@ import io.github.patrikstar.plaza.feature.settings.presentation.di.settingsPrese
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
+import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
@@ -62,6 +65,8 @@ public val plazaFeaturesModule: Module = module {
     single<OpenSettings> { create(::openSettings) }
     single<SignOut> { create(::signOutToSignIn) }
     single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
+    single<PayThroughBanking> { create(::payThroughBanking) }
+    single<CompletedPaymentHandler> { create(::settleSplitDebts) }
 }
 
 /**
@@ -91,6 +96,10 @@ private fun openSettings(
 /** Split's "Move to Budget" opens Budget's import over the group, so Back returns to the group (ADR-026). */
 private fun moveExpensesToBudget(navigator: Navigator): MoveExpensesToBudget =
     MoveExpensesToBudget { groupId -> navigator.navigate(BudgetRoute.ImportFromSplit(groupId)) }
+
+private fun payThroughBanking(navigator: Navigator): PayThroughBanking = SplitBankingBridge.payThroughBanking(navigator)
+
+private fun settleSplitDebts(groups: GroupRepository): CompletedPaymentHandler = SplitBankingBridge.settleDebts(groups)
 
 /** Back never returns into the signed-in app (ADR-021). */
 private fun signOutToSignIn(auth: AuthRepository, navigator: Navigator): SignOut = SignOut {

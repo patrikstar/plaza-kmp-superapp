@@ -2,9 +2,11 @@ package io.github.patrikstar.plaza.feature.banking.data
 
 import io.github.patrikstar.plaza.feature.banking.database.BankingAccountEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingCardEntity
+import io.github.patrikstar.plaza.feature.banking.database.BankingRecipientEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingTransactionEntity
 import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
 import io.github.patrikstar.plaza.feature.banking.domain.CardNumber
+import io.github.patrikstar.plaza.feature.banking.domain.Iban
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.random.Random
@@ -28,10 +30,14 @@ internal class DemoBankingData private constructor(
     val accounts: List<BankingAccountEntity>,
     val cards: List<BankingCardEntity>,
     val transactions: List<BankingTransactionEntity>,
+    val recipients: List<BankingRecipientEntity>,
 ) {
     companion object {
         const val HISTORY_DAYS: Int = 120
         private const val SEED = 2026
+
+        /** A kept recipient whose account the simulated recipient's bank knows as closed (ADR-030). */
+        val CLOSED_ACCOUNT_IBAN: String = Iban.of("UA", "3052990000026209876543210").value
 
         fun create(now: Instant, timeZone: TimeZone, newId: () -> String): DemoBankingData =
             Builder(now, timeZone, newId).build()
@@ -62,8 +68,29 @@ internal class DemoBankingData private constructor(
                 repeat(random.nextInt(1, 4)) { payment(visa, everyday, date, uahMerchants) }
                 if (random.nextInt(4) == 0) payment(mastercard, travel, date, eurMerchants)
             }
-            return DemoBankingData(listOf(everyday, travel, savings), listOf(visa, mastercard), transactions)
+            return DemoBankingData(
+                listOf(everyday, travel, savings),
+                listOf(visa, mastercard),
+                transactions,
+                recipients(),
+            )
         }
+
+        /** People paid before, so the send screen isn't empty; Taras's account is closed: a payment there bounces. */
+        private fun recipients(): List<BankingRecipientEntity> = listOf(
+            recipient("Olena Kovalenko", "iban", Iban.of("UA", "3220010000026201234509876").value, daysAgo = 2),
+            recipient("Andrii Melnyk", "card", withLuhnCheckDigit("537541098765432"), daysAgo = 6),
+            recipient("Lena Schmidt", "iban", "DE89370400440532013000", daysAgo = 21),
+            recipient("Taras Bondar", "iban", CLOSED_ACCOUNT_IBAN, daysAgo = 40),
+        )
+
+        private fun recipient(name: String, kind: String, value: String, daysAgo: Int) = BankingRecipientEntity(
+            id = newId(),
+            name = name,
+            accountKind = kind,
+            accountValue = value,
+            lastUsedAt = now.toEpochMilliseconds() - daysAgo * MILLIS_PER_DAY,
+        )
 
         private fun monthly(date: LocalDate) {
             when (date.day) {
@@ -203,6 +230,8 @@ private const val CARD_HOLDER = "PLAZA CUSTOMER"
 private const val OPENING_HOUR = 9
 private const val FIRST_SHOPPING_HOUR = 8
 private const val LAST_SHOPPING_HOUR = 21
+
+private const val MILLIS_PER_DAY = 86_400_000L
 
 /** Appends the digit that makes [digits] pass the Luhn check. */
 internal fun withLuhnCheckDigit(digits: String): String =

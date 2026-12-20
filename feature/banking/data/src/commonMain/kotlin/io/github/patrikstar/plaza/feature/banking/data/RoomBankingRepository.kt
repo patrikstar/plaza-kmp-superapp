@@ -8,20 +8,33 @@ import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.feature.banking.api.CardPayment
 import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.banking.database.BankingDao
+import io.github.patrikstar.plaza.feature.banking.database.BankingPaymentEntity
+import io.github.patrikstar.plaza.feature.banking.database.BankingRecipientEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingTransactionEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingTransferEntity
+import io.github.patrikstar.plaza.feature.banking.database.TransactionRow
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankCard
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
+import io.github.patrikstar.plaza.feature.banking.domain.Payment
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentCode
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentConfirmation
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentRequest
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentStatus
+import io.github.patrikstar.plaza.feature.banking.domain.Recipient
+import io.github.patrikstar.plaza.feature.banking.domain.RecipientName
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionCursor
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionPage
+import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
 import kotlin.time.Clock
+import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -40,9 +53,13 @@ import kotlinx.datetime.plus
  * read; a transfer writes its record and both ledger lines in one `IMMEDIATE` transaction, after checking the balance
  * inside it, so two transfers at once can't both spend the same money.
  *
+ * A payment to another person (ADR-030) is taken from the account at once and left pending; [SimulatedRecipientBank]
+ * settles it later. Its one-time code, when the amount needs one, is checked here, not only by the screen.
+ *
  * Also the [CardPaymentsSource] other mini-apps read (ADR-029).
  *
  * @param timeZone read on every call: it changes when the user travels.
+ * @param processingTime how long the recipient's bank takes with a new payment.
  */
 internal class RoomBankingRepository(
     private val dao: BankingDao,
@@ -50,6 +67,8 @@ internal class RoomBankingRepository(
     private val clock: Clock,
     private val timeZone: () -> TimeZone,
     private val newId: () -> String,
+    private val codes: PaymentCodes,
+    private val processingTime: () -> Duration,
 ) : BankingRepository, CardPaymentsSource {
 
     // A flag in a StateFlow (ADR-024), no lock: two first calls may both try to seed, and the DAO's transaction
@@ -80,7 +99,7 @@ internal class RoomBankingRepository(
     ): Outcome<TransactionPage> = outcomeOf {
         require(limit > 0) { "A page holds at least one transaction" }
         seedIfNeeded()
-        val rows = dao.transactionsPage(
+        val rows: List<TransactionRow> = dao.transactionsPage(
             accountId = accountId.value,
             direction = filter.direction(),
             beforeOccurredAt = after?.occurredAtEpochMillis,
@@ -89,17 +108,19 @@ internal class RoomBankingRepository(
         )
         val account = dao.account(accountId.value) ?: throw NotFound("account ${accountId.value}")
         val zone = timeZone()
-        val cardNumbers = if (rows.any { it.cardId != null }) cardNumbers() else emptyMap()
+        val cardNumbers = if (rows.any { it.transaction.cardId != null }) cardNumbers() else emptyMap()
         TransactionPage(
-            transactions = rows.map { it.toDomain(account.currency(), cardNumbers[it.cardId], zone) },
+            transactions = rows.map { it.toDomain(account.currency(), cardNumbers[it.transaction.cardId], zone) },
             // A short page is the last one: no need to ask for an empty page to find out.
-            next = rows.takeIf { it.size == limit }?.last()?.let { TransactionCursor(it.occurredAt, it.id) },
+            next = rows.takeIf {
+                it.size == limit
+            }?.last()?.transaction?.let { TransactionCursor(it.occurredAt, it.id) },
         )
     }
 
     override fun observeHistoryChanges(accountId: AccountId): Flow<Unit> = afterSeeded {
-        // The first count is the state the first pages were read in: only later ones are changes.
-        dao.observeTransactionCount(accountId.value).distinctUntilChanged().drop(1).map { }
+        // The first version is the state the first pages were read in: only later ones are changes.
+        dao.observeHistoryVersion(accountId.value).distinctUntilChanged().drop(1).map { }
     }
 
     override suspend fun transfer(request: TransferRequest): Outcome<Unit> = outcomeOf {
@@ -139,6 +160,91 @@ internal class RoomBankingRepository(
                     transferLine(to.id, quote.credit.amountMinor, TransactionKind.TransferIn, from.name, request, now),
                 ),
             )
+        }
+    }
+
+    override fun observeRecipients(): Flow<List<Recipient>> = afterSeeded {
+        dao.observeRecipients().map { rows -> rows.mapNotNull { it.toDomain() } }.distinctUntilChanged()
+    }
+
+    override fun observePayment(id: PaymentId): Flow<Payment?> = afterSeeded {
+        dao.observePayment(id.value).map { it?.toDomain(timeZone()) }.distinctUntilChanged()
+    }
+
+    override suspend fun requestPaymentCode(key: TransferKey): Outcome<PaymentCode> = outcomeOf {
+        codes.issue(key.value)
+    }
+
+    override suspend fun sendPayment(request: PaymentRequest): Outcome<PaymentId> = outcomeOf {
+        seedIfNeeded()
+        val key = request.key.value
+        // A repeat (double tap, a retry after a lost answer) needs no code again: it's done already.
+        dao.payment(key)?.let { stored -> return@outcomeOf stored.repeatOf(request) }
+        if (PaymentConfirmation.needsCode(request.amount)) codes.check(key, request.code)?.let { throw Coded(it) }
+
+        val name = RecipientName.normalize(request.recipientName)
+            ?: throw Coded(BankingErrorCodes.RECIPIENT_NAME_REQUIRED)
+        val id = transactions.write {
+            dao.payment(key)?.let { stored -> return@write stored.repeatOf(request) }
+            val from = dao.account(request.from.value) ?: throw NotFound("account ${request.from.value}")
+            val amount = request.amount
+            if (!amount.isPositive || amount.currency != from.currency()) {
+                throw Coded(BankingErrorCodes.CURRENCY_MISMATCH)
+            }
+            if (!request.recipientAccount.accepts(amount.currency)) throw Coded(BankingErrorCodes.RECIPIENT_CURRENCY)
+            if (dao.balance(from.id) < amount.amountMinor) throw Coded(BankingErrorCodes.INSUFFICIENT_FUNDS)
+
+            val now = clock.now()
+            val kind = request.recipientAccount.kind().key
+            val value = request.recipientAccount.storedValue()
+            dao.insertPayment(
+                BankingPaymentEntity(
+                    id = key,
+                    accountId = from.id,
+                    recipientName = name,
+                    accountKind = kind,
+                    accountValue = value,
+                    amountMinor = amount.amountMinor,
+                    status = PaymentStatus.Pending.key,
+                    rejection = null,
+                    purpose = request.purpose,
+                    reference = request.reference,
+                    sentAt = now.toEpochMilliseconds(),
+                    settlesAt = (now + processingTime()).toEpochMilliseconds(),
+                    settledAt = null,
+                    needsDelivery = false,
+                ),
+            )
+            dao.insertTransactions(
+                listOf(
+                    BankingTransactionEntity(
+                        id = newId(),
+                        accountId = from.id,
+                        amountMinor = -amount.amountMinor,
+                        kind = TransactionKind.PaymentOut.key,
+                        title = name,
+                        categoryKey = null,
+                        cardId = null,
+                        transferId = null,
+                        occurredAt = now.toEpochMilliseconds(),
+                        paymentId = key,
+                    ),
+                ),
+            )
+            if (request.saveRecipient) keepRecipient(name, kind, value, now.toEpochMilliseconds())
+            PaymentId(key)
+        }
+        codes.consume(key)
+        id
+    }
+
+    /** One kept recipient per account: paying it again renames it and moves it to the top. */
+    private suspend fun keepRecipient(name: String, kind: String, value: String, now: Long) {
+        val existing = dao.recipient(kind, value)
+        if (existing != null) {
+            dao.touchRecipient(existing.id, name, now)
+        } else {
+            dao.insertRecipients(listOf(BankingRecipientEntity(newId(), name, kind, value, lastUsedAt = now)))
         }
     }
 
@@ -182,7 +288,7 @@ internal class RoomBankingRepository(
         if (isSeeded.value) return
         if (dao.seedCount() == 0) {
             val demo = DemoBankingData.create(now = clock.now(), timeZone = timeZone(), newId = newId)
-            dao.seedIfEmpty(demo.accounts, demo.cards, demo.transactions)
+            dao.seedIfEmpty(demo.accounts, demo.cards, demo.transactions, demo.recipients)
         }
         isSeeded.value = true
     }
@@ -198,6 +304,20 @@ private fun TransactionFilter.direction(): Int = when (this) {
     TransactionFilter.All -> 0
     TransactionFilter.MoneyIn -> 1
     TransactionFilter.MoneyOut -> -1
+}
+
+/** The payment already sent with this key: the same one again is its id; anything else is a conflict. */
+private fun BankingPaymentEntity.repeatOf(request: PaymentRequest): PaymentId {
+    val isSame = accountId == request.from.value &&
+        amountMinor == request.amount.amountMinor &&
+        accountKind == request.recipientAccount.kind().key &&
+        accountValue == request.recipientAccount.storedValue()
+    if (!isSame) throw IdempotencyConflict()
+    return PaymentId(id)
+}
+
+private class IdempotencyConflict : Exception(BankingErrorCodes.IDEMPOTENCY_CONFLICT), CodedError {
+    override val code: String = BankingErrorCodes.IDEMPOTENCY_CONFLICT
 }
 
 private fun BankingTransferEntity.matches(request: TransferRequest): Boolean {

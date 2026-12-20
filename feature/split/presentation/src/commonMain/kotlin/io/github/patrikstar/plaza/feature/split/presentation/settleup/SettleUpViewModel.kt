@@ -12,6 +12,8 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.presentation.details.toPersonUi
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitDebtPayment
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
@@ -22,12 +24,16 @@ import org.koin.core.annotation.InjectedParam
 public class SettleUpViewModel internal constructor(
     @InjectedParam private val route: SplitRoute.SettleUp,
     private val repository: GroupRepository,
+    private val payThroughBanking: PayThroughBanking,
     private val navigator: Navigator,
 ) : MviViewModel<SettleUpUiState, SettleUpIntent, SettleUpEffect>(SettleUpUiState()) {
 
     private val fromId = MemberId(route.fromId)
     private val toId = MemberId(route.toId)
     private var currency: Currency? = null
+    private var groupName = ""
+    private var toName = ""
+    private var iPay = false
     private var amountTouched = false
     private var isSaving = false
 
@@ -40,6 +46,9 @@ public class SettleUpViewModel internal constructor(
                     showNotFound()
                 } else {
                     currency = details.group.currency
+                    groupName = details.group.name
+                    toName = details.member(toId).name
+                    iPay = details.member(fromId).isMe
                     val suggested = details.suggestedAmount()
                     amountTouched = suggested != null
                     updateForm {
@@ -63,6 +72,7 @@ public class SettleUpViewModel internal constructor(
                 updateForm { copy(amount = intent.amount) }
             }
             SettleUpIntent.SaveClicked -> save()
+            SettleUpIntent.PayThroughBankingClicked -> payThroughBanking()
             SettleUpIntent.CloseClicked -> navigator.back()
         }
     }
@@ -96,6 +106,27 @@ public class SettleUpViewModel internal constructor(
         }
     }
 
+    /** Nothing is recorded here: the settlement follows the payment, once the recipient's bank completes it. */
+    private fun payThroughBanking() {
+        if (!iPay || isSaving || currentState.isLoading) return
+        val amount = parsedAmount()
+        if (amount == null) {
+            amountTouched = true
+            updateForm { this }
+            return
+        }
+        payThroughBanking.open(
+            SplitDebtPayment(
+                groupId = route.groupId,
+                groupName = groupName,
+                fromMemberId = fromId.value,
+                toMemberId = toId.value,
+                toName = toName,
+                amount = amount,
+            ),
+        )
+    }
+
     private fun SettleUpUiState.parse(): AmountParseResult? = currency?.let { AmountParser.parse(amount, it) }
 
     private fun parsedAmount(): Money? = (currentState.parse() as? AmountParseResult.Valid)?.money
@@ -107,6 +138,7 @@ public class SettleUpViewModel internal constructor(
             form.copy(
                 amountError = (parsed as? AmountParseResult.Invalid)?.error.takeIf { amountTouched },
                 canSave = !form.isLoading && parsed is AmountParseResult.Valid && !isSaving,
+                canPayThroughBanking = iPay && !form.isLoading && parsed is AmountParseResult.Valid && !isSaving,
             )
         }
     }

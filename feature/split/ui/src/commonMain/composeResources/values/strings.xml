@@ -106,4 +106,6 @@
     <string name="settle_up_you_pay">You pay %1$s</string>
     <string name="settle_up_amount_label">Amount</string>
     <string name="settle_up_simulated">No money moves: Plaza only records the payment.</string>
+    <string name="settle_up_pay_with_banking">Pay from Plaza Banking</string>
+    <string name="settle_up_banking_note">Or send the money from a bank account: the payment is recorded here once the bank completes it.</string>
 </resources>

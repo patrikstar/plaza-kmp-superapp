@@ -107,4 +107,6 @@
     <string name="settle_up_you_pay">Ви платите %1$s</string>
     <string name="settle_up_amount_label">Сума</string>
     <string name="settle_up_simulated">Гроші не переказуються: Plaza лише записує платіж.</string>
+    <string name="settle_up_pay_with_banking">Оплатити з Plaza Banking</string>
+    <string name="settle_up_banking_note">Або надішліть гроші з банківського рахунку: платіж з’явиться тут, коли банк його завершить.</string>
 </resources>

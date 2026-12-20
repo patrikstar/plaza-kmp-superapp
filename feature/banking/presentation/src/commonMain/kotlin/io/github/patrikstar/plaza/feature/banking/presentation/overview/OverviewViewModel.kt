@@ -35,6 +35,7 @@ public class OverviewViewModel internal constructor(
                 navigator.navigate(BankingRoute.AccountHistory(intent.accountId))
             }
             OverviewIntent.TransferClicked -> if (currentState.canTransfer) navigator.navigate(BankingRoute.Transfer())
+            OverviewIntent.SendClicked -> navigator.navigate(BankingRoute.SendMoney())
             OverviewIntent.BackClicked -> navigator.back()
         }
     }

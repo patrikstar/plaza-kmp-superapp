@@ -2,11 +2,11 @@
 
 Features: `auth`, `home`, `settings` (platform), `split`, `rates`, `budget`, `banking` (mini-apps). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
-read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`,
-`rates:api`: `ExchangeRateSource`, ADR-026; `banking:api`: `CardPaymentsSource`, ADR-029); `database` for a Room schema (ADR-026, seen only by its `data`);
+read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030),
+`rates:api`: `ExchangeRateSource`, ADR-026; `banking:api`: `CardPaymentsSource`, ADR-029, `CompletedPaymentHandler`, ADR-030); `database` for a Room schema (ADR-026, seen only by its `data`);
 later `contract`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
-  (`PostSignInNavigation`, `OpenSettings`, `SignOut`, `MoveExpensesToBudget`).
+  (`PostSignInNavigation`, `OpenSettings`, `SignOut`, `MoveExpensesToBudget`, `PayThroughBanking`).
 - A mini-app (ADR-022): `object XxxMiniApp : MiniApp` next to its routes, bound in its presentation module
   (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` in `ui` that the assemblers pass to
   `homeEntries()`. A platform feature (`auth`, `home`, `settings`) has neither.

@@ -14,6 +14,8 @@ import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.feature.split.presentation.details.PersonUi
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitDebtPayment
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -42,6 +44,9 @@ class SettleUpViewModelTest {
         navigate(annaPaysMe)
     }
 
+    private val bankingPayments = mutableListOf<SplitDebtPayment>()
+    private val payThroughBanking = PayThroughBanking { bankingPayments += it }
+
     @BeforeTest
     fun setUp() {
         Dispatchers.setMain(UnconfinedTestDispatcher())
@@ -54,12 +59,12 @@ class SettleUpViewModelTest {
 
     private suspend fun loadedViewModel(route: SplitRoute.SettleUp = annaPaysMe): SettleUpViewModel {
         repository.emitDetails(berlin())
-        return SettleUpViewModel(route, repository, navigator)
+        return SettleUpViewModel(route, repository, payThroughBanking, navigator)
     }
 
     @Test
     fun isLoadingUntilGroupArrives() {
-        val state = SettleUpViewModel(annaPaysMe, repository, navigator).state.value
+        val state = SettleUpViewModel(annaPaysMe, repository, payThroughBanking, navigator).state.value
 
         assertTrue(state.isLoading)
         assertFalse(state.canSave)
@@ -154,6 +159,43 @@ class SettleUpViewModelTest {
         loadedViewModel().onIntent(SettleUpIntent.CloseClicked)
 
         assertEquals(SplitRoute.GroupDetails("berlin"), navigator.current)
+    }
+
+    @Test
+    fun aDebtOfMineCanBePaidThroughBankingWithTheEditedAmount() = runTest {
+        val viewModel = loadedViewModel(SplitRoute.SettleUp("berlin", "me", "anna"))
+        viewModel.onIntent(SettleUpIntent.AmountChanged("12.40"))
+        assertTrue(viewModel.state.value.canPayThroughBanking)
+
+        viewModel.onIntent(SettleUpIntent.PayThroughBankingClicked)
+
+        assertEquals(
+            listOf(SplitDebtPayment("berlin", "KotlinConf", "me", "anna", "Anna", Money(12_40, Currency.EUR))),
+            bankingPayments,
+        )
+        // Recorded only once the payment completes, by Banking.
+        assertTrue(repository.settlements.isEmpty())
+    }
+
+    @Test
+    fun someoneElsesDebtIsNotPaidFromMyBank() = runTest {
+        val viewModel = loadedViewModel()
+
+        viewModel.onIntent(SettleUpIntent.PayThroughBankingClicked)
+
+        assertFalse(viewModel.state.value.canPayThroughBanking)
+        assertTrue(bankingPayments.isEmpty())
+    }
+
+    @Test
+    fun anInvalidAmountIsNotPaidThroughBanking() = runTest {
+        val viewModel = loadedViewModel(SplitRoute.SettleUp("berlin", "me", "anna"))
+        viewModel.onIntent(SettleUpIntent.AmountChanged("0"))
+
+        viewModel.onIntent(SettleUpIntent.PayThroughBankingClicked)
+
+        assertFalse(viewModel.state.value.canPayThroughBanking)
+        assertTrue(bankingPayments.isEmpty())
     }
 
     private fun berlin() = GroupDetails(

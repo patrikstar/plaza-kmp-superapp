@@ -143,11 +143,21 @@ internal class RoomGroupRepository(
         }
 
     override suspend fun settleUp(groupId: GroupId, from: MemberId, to: MemberId, amount: Money): Outcome<Unit> =
+        settleUp(SettlementId(newId()), groupId, from, to, amount)
+
+    override suspend fun settleUp(
+        id: SettlementId,
+        groupId: GroupId,
+        from: MemberId,
+        to: MemberId,
+        amount: Money,
+    ): Outcome<Unit> =
         changeGroup(groupId) { group, _ ->
-            listOf(from, to).forEach { id ->
-                if (group.members.none { it.id == id }) throw NotFound("member ${id.value}")
+            if (group.settlements.any { it.id == id }) return@changeGroup
+            listOf(from, to).forEach { memberId ->
+                if (group.members.none { it.id == memberId }) throw NotFound("member ${memberId.value}")
             }
-            val settlement = Settlement(SettlementId(newId()), from, to, amount)
+            val settlement = Settlement(id, from, to, amount)
             group.withSettlements(listOf(settlement) + group.settlements)
             dao.insertSettlement(settlement.toEntity(groupId, position = dao.nextSettlementPosition(groupId.value)))
         }

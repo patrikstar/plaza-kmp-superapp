@@ -1,5 +1,7 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.history
 
+import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
+
 /**
  * One account's header; its transactions come as paged [HistoryItem]s from `AccountHistoryViewModel.history`
  * (ADR-029), not in this state: a page list doesn't fit a data class compared on every update.
@@ -47,6 +49,10 @@ public sealed interface HistoryItem {
         val cardLast4: String?,
         val hour: Int,
         val minute: Int,
+        /** A payment to another person or its refund (ADR-030): the row opens the payment. */
+        val paymentId: String? = null,
+        /** Shown on the payment's own line while it isn't completed. */
+        val paymentStatus: PaymentStatusUi? = null,
     ) : HistoryItem {
         override val key: String get() = id
     }
@@ -58,12 +64,16 @@ public enum class TransactionKindUi {
     Income,
     TransferIn,
     TransferOut,
+    PaymentOut,
+    Refund,
 }
 
 public sealed interface AccountHistoryIntent {
     public data class FilterSelected(val filter: HistoryFilter) : AccountHistoryIntent
 
     public data object TransferClicked : AccountHistoryIntent
+
+    public data class PaymentClicked(val paymentId: String) : AccountHistoryIntent
 
     public data object BackClicked : AccountHistoryIntent
 }
