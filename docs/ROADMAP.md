@@ -74,7 +74,8 @@
 ## M2. Persistence and offline-first
 
 - [x] Local database: Room KMP (Room 3), chosen with Budget (ADR-026).
-- [~] `core:database`: done with Budget (ADR-026); left: migrations with tests, Split repositories on the DB.
+- [x] `core:database`: done with Budget (ADR-026). One `plaza.db` for every mini-app in `app:database`, Split on
+      Room with client-made UUIDs, a schema test; migrations start with the first release (ADR-027).
 - [x] Preferences (DataStore KMP): default currency (also the Exchange rates base, ADR-023), theme, language;
       done with M3 Settings as a typed DataStore with a Protocol Buffers file (ADR-025).
 - [ ] Exchange rates: keep the last snapshot in the database, so the first open offline shows it (ADR-023).

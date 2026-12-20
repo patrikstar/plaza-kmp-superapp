@@ -1,6 +1,7 @@
 # ADR-026: Budget mini-app and the Room database
 
-- **Status:** Accepted
+- **Status:** Accepted (amended by [ADR-027](ADR-027-one-app-database-and-split-on-room.md): one `plaza.db` for
+  all mini-apps, the `@Database` class in `app:database`)
 - **Date:** 2026-12-19
 - **Refines:** [ADR-004](ADR-004-module-map.md) (`core:database`, feature `database` modules, `split:api`,
   `rates:api`), [ADR-010](ADR-010-design-system.md) (chart colors), [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md)

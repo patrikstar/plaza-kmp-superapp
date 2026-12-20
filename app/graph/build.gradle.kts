@@ -9,6 +9,8 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            // The app's one database: every feature's DAO comes from here (ADR-027).
+            implementation(projects.app.database)
             implementation(projects.core.navigation)
             implementation(projects.core.network)
             implementation(projects.core.presentation)

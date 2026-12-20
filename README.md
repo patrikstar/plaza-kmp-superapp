@@ -24,8 +24,8 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | Area | Done | Planned |
 |---|---|---|
 | Sign-in | Email + password, then a one-time code, against an in-memory fake backend with a demo account; the session is kept on the device, so a restart opens Home | Encrypted session with tokens, real auth server ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
-| Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; in memory | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
-| Budget | Categories with monthly limits, expenses, a month donut drawn on Compose Canvas; my shares of Split expenses moved in (converted at today's rate); stored in Room 3 | Migrations with tests ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
+| Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; stored in Room 3 with client-made UUIDs | Offline-first sync with a server ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
+| Budget | Categories with monthly limits, expenses, a month donut drawn on Compose Canvas; my shares of Split expenses moved in (converted at today's rate); stored in Room 3 (one app database with Split) | Migrations from the first release ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
 | Super app | Home with mini-app tiles from a shared `MiniApp` registry; Exchange rates: central-bank rates over Ktor with a converter (decimal math, half-even rounding) and an in-memory cache; Settings (theme, English / Ukrainian at runtime, default currency, sign-out) stored in a Protocol Buffers DataStore | Tabs, deep links ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
@@ -65,6 +65,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [024](docs/adr/ADR-024-lock-free-in-memory-state.md) | Lock-free in-memory state |
 | [025](docs/adr/ADR-025-settings-and-typed-datastore.md) | Settings & the typed DataStore |
 | [026](docs/adr/ADR-026-budget-and-room-database.md) | Budget mini-app & the Room database |
+| [027](docs/adr/ADR-027-one-app-database-and-split-on-room.md) | One app database, and Split on Room |
 | [028](docs/adr/ADR-028-session-on-the-device.md) | The sign-in session on the device |
 
 ## Getting started

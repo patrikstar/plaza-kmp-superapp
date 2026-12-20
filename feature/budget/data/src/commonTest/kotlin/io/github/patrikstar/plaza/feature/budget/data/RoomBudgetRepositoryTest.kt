@@ -29,7 +29,7 @@ import kotlinx.datetime.YearMonth
 class RoomBudgetRepositoryTest {
 
     private val settings = MutableStateFlow(AppSettings(defaultCurrency = Currency.UAH))
-    private val database = inMemoryBudgetDatabase()
+    private val database = inMemoryDatabase()
     private val repository = RoomBudgetRepository(
         database.budgetDao(),
         object : AppSettingsSource {

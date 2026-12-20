@@ -1,7 +1,7 @@
 # ADR-004: Module map & build structure
 
 - **Status:** Accepted (amended: per-feature contract modules, see "Amendment 1"; feature `database` modules,
-  "Amendment 2")
+  "Amendment 2", changed by ADR-027)
 - **Date:** 2026-12-09
 
 ## Context
@@ -67,7 +67,8 @@ Originally there was one `shared/contract`. Changed so that each feature owns it
 ## Amendment 2 (2026-12-19): feature `database` modules
 A feature that stores data in Room gets a 7th module, `database`: entities, DAOs and the `@Database` class, built on
 the helpers in `core:database` (ADR-026). Only the feature's `data` module and the assemblers depend on it, so Room
-types never reach domain or presentation. The `api` module of Split (`SplitExpensesSource`) and of Exchange rates
+types never reach domain or presentation. Changed by [ADR-027](ADR-027-one-app-database-and-split-on-room.md): the
+`database` module keeps entities and DAOs only; the one `@Database` of the app is in `app:database`. The `api` module of Split (`SplitExpensesSource`) and of Exchange rates
 (`ExchangeRateSource`) are the first ones a mini-app reads from another mini-app.
 
 ## Consequences
