@@ -14,6 +14,8 @@ kotlin {
             implementation(libs.koin.core)
         }
         commonTest.dependencies {
+            // The real app database, in memory (ADR-027).
+            implementation(projects.app.database)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
         }

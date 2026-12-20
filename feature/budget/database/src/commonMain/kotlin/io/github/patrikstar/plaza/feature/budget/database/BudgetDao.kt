@@ -32,10 +32,10 @@ public interface BudgetDao {
         insertCategories(presets)
     }
 
-    @Query("SELECT * FROM category ORDER BY position, id")
+    @Query("SELECT * FROM budget_category ORDER BY position, id")
     public fun observeCategories(): Flow<List<CategoryEntity>>
 
-    @Query("SELECT * FROM category WHERE id = :id")
+    @Query("SELECT * FROM budget_category WHERE id = :id")
     public suspend fun category(id: Long): CategoryEntity?
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
@@ -62,26 +62,26 @@ public interface BudgetDao {
     @Update
     public suspend fun updateCategory(category: CategoryEntity): Int
 
-    @Query("SELECT COUNT(*) FROM category")
+    @Query("SELECT COUNT(*) FROM budget_category")
     public suspend fun categoryCount(): Int
 
-    @Query("SELECT MAX(position) FROM category")
+    @Query("SELECT MAX(position) FROM budget_category")
     public suspend fun maxPosition(): Int?
 
     /** Expenses dated [fromEpochDay]..[toEpochDay], both included, newest first. */
     @Query(
         """
-        SELECT * FROM expense
+        SELECT * FROM budget_expense
         WHERE date_epoch_day BETWEEN :fromEpochDay AND :toEpochDay
         ORDER BY date_epoch_day DESC, id DESC
         """,
     )
     public fun observeExpenses(fromEpochDay: Long, toEpochDay: Long): Flow<List<ExpenseEntity>>
 
-    @Query("SELECT * FROM expense WHERE id = :id")
+    @Query("SELECT * FROM budget_expense WHERE id = :id")
     public fun observeExpense(id: Long): Flow<ExpenseEntity?>
 
-    @Query("SELECT * FROM expense WHERE id = :id")
+    @Query("SELECT * FROM budget_expense WHERE id = :id")
     public suspend fun expense(id: Long): ExpenseEntity?
 
     @Insert
@@ -94,9 +94,14 @@ public interface BudgetDao {
     @Update
     public suspend fun updateExpense(expense: ExpenseEntity): Int
 
-    @Query("DELETE FROM expense WHERE id = :id")
+    @Query("DELETE FROM budget_expense WHERE id = :id")
     public suspend fun deleteExpense(id: Long): Int
 
-    @Query("SELECT split_expense_id FROM expense WHERE split_group_id = :groupId AND split_expense_id IS NOT NULL")
+    @Query(
+        """
+        SELECT split_expense_id FROM budget_expense
+        WHERE split_group_id = :groupId AND split_expense_id IS NOT NULL
+        """,
+    )
     public fun observeSplitExpenseIds(groupId: String): Flow<List<String>>
 }

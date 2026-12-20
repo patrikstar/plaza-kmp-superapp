@@ -26,7 +26,7 @@ public data class BudgetEntity(
  * empty); unique, so creating the presets twice can't duplicate them. [position] orders the list.
  */
 @Entity(
-    tableName = "category",
+    tableName = "budget_category",
     indices = [Index(value = ["preset_key"], unique = true)],
 )
 public data class CategoryEntity(
@@ -43,7 +43,7 @@ public data class CategoryEntity(
  * once (SQLite allows any number of rows where both are `NULL`). [dateEpochDay] is indexed: months are day ranges.
  */
 @Entity(
-    tableName = "expense",
+    tableName = "budget_expense",
     foreignKeys = [
         ForeignKey(
             entity = CategoryEntity::class,

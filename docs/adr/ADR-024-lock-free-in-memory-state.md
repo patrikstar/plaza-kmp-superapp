@@ -1,6 +1,6 @@
 # ADR-024: Lock-free in-memory state
 
-- **Status:** Accepted
+- **Status:** Accepted (Split's repository moved to the database, [ADR-027](ADR-027-one-app-database-and-split-on-room.md); Auth keeps this pattern)
 - **Date:** 2026-12-19
 - **Amends:** [ADR-020](ADR-020-split-groups-members-balances.md) (writes were serialized with a `Mutex`)
 - **Refines:** [ADR-021](ADR-021-sign-in-email-password-otp.md), [ADR-023](ADR-023-exchange-rates-and-network-client.md)
