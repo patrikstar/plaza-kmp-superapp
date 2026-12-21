@@ -4,13 +4,49 @@ import kotlinx.datetime.LocalDateTime
 
 public data class MessageId(val value: String)
 
-/** @property sentAt in the device's time zone. */
+/**
+ * @property text empty once deleted.
+ * @property sentAt in the device's time zone.
+ * @property quote the message this one answers.
+ */
 public data class Message(
     val id: MessageId,
     val author: MessageAuthor,
     val text: String,
     val sentAt: LocalDateTime,
+    val isEdited: Boolean = false,
+    val isDeleted: Boolean = false,
+    val quote: Quote? = null,
+    val reactions: List<Reaction> = emptyList(),
+) {
+    private val myStatus: MessageStatus? get() = (author as? MessageAuthor.Me)?.status
+
+    /** The other side has it: only then does an answer or a reaction to it mean anything there. */
+    private val isDelivered: Boolean
+        get() = myStatus.let { it == null || it == MessageStatus.Sent || it == MessageStatus.Read }
+
+    val canReply: Boolean get() = isDelivered && !isDeleted
+    val canReact: Boolean get() = isDelivered && !isDeleted
+
+    /** Mine only, however far it got. */
+    val canChange: Boolean get() = author is MessageAuthor.Me && !isDeleted
+}
+
+/** A quoted message as it is now, not as it was when quoted. [authorName] `null`: me. */
+public data class Quote(
+    val messageId: MessageId,
+    val authorName: String?,
+    val text: String,
+    val isDeleted: Boolean,
 )
+
+/** Everyone who reacted with [emoji]; a person has at most one reaction to a message. */
+public data class Reaction(val emoji: String, val count: Int, val isMine: Boolean) {
+    public companion object {
+        /** The ones offered; another client may send others. */
+        public val Choices: List<String> = listOf("👍", "❤️", "😂", "😮", "😢", "🙏")
+    }
+}
 
 public sealed interface MessageAuthor {
     /** Only my messages have a [status]: how far each got. */

@@ -51,7 +51,8 @@ public data class ChatParticipantEntity(
 
 /**
  * A message. Mine has no [senderId] and has a [status] (a key of the domain's `MessageStatus`); a received one is the
- * other way round and starts unread. [sentAt] (epoch milliseconds) grows within a conversation, so it orders the chat.
+ * other way round and starts unread. A deleted one keeps its place without its text. [replyToId]: the message it answers;
+ * no foreign key, the other side may quote one this device doesn't have. [sentAt] (epoch milliseconds) grows within a conversation, so it orders the chat.
  */
 @Entity(
     tableName = "chat_message",
@@ -74,9 +75,39 @@ public data class ChatMessageEntity(
     @ColumnInfo(name = "sent_at") val sentAt: Long,
     val status: String?,
     @ColumnInfo(name = "is_unread") val isUnread: Boolean,
+    @ColumnInfo(name = "reply_to_id") val replyToId: String? = null,
+    @ColumnInfo(name = "is_edited") val isEdited: Boolean = false,
+    @ColumnInfo(name = "is_deleted") val isDeleted: Boolean = false,
 )
 
-/** My message on its way out, in [position] order; the row goes once the message is accepted or given up on. */
+/** Someone's one reaction to a message. [reactorId]: a contact, or [ME]. */
+@Entity(
+    tableName = "chat_reaction",
+    primaryKeys = ["message_id", "reactor_id"],
+    foreignKeys = [
+        ForeignKey(
+            entity = ChatMessageEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["message_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+)
+public data class ChatReactionEntity(
+    @ColumnInfo(name = "message_id") val messageId: String,
+    @ColumnInfo(name = "reactor_id") val reactorId: String,
+    val emoji: String,
+) {
+    public companion object {
+        public const val ME: String = "me"
+    }
+}
+
+/**
+ * Something about my message or reaction the other side has to be told, in [position] order; the row goes once it is
+ * accepted or given up on. [kind] says what; the content is read from the message when it is sent, so the other side
+ * always gets the latest.
+ */
 @Entity(
     tableName = "chat_outbox",
     foreignKeys = [
@@ -87,11 +118,12 @@ public data class ChatMessageEntity(
             onDelete = ForeignKey.CASCADE,
         ),
     ],
-    indices = [Index(value = ["message_id"], unique = true)],
+    indices = [Index(value = ["message_id"])],
 )
 public data class ChatOutboxEntity(
     @PrimaryKey(autoGenerate = true) val position: Long = 0,
     @ColumnInfo(name = "message_id") val messageId: String,
+    val kind: String,
     @ColumnInfo(name = "queued_at") val queuedAt: Long,
 )
 

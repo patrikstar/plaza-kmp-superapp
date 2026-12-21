@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.chat.presentation.conversation
 
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.chat.presentation.ChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 
@@ -8,6 +9,8 @@ import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
  *
  * @property participants everyone but me; shown under a group's title.
  * @property typing names of the people writing right now.
+ * @property draft what the text in the field is for; `null`: a plain new message.
+ * @property menu open for one message; `null`: closed.
  */
 public data class ConversationUiState(
     val isLoading: Boolean = true,
@@ -17,9 +20,44 @@ public data class ConversationUiState(
     val typing: List<String> = emptyList(),
     val isOnline: Boolean = true,
     val input: String = "",
+    val draft: Draft? = null,
+    val menu: MessageMenu? = null,
 ) {
     val canSend: Boolean get() = !isLoading && input.isNotBlank()
 }
+
+/** The message shown above the field while I answer or change it. */
+public sealed interface Draft {
+    public val messageId: String
+    public val text: String
+
+    /** @property authorName `null`: I answer myself. */
+    public data class Reply(
+        override val messageId: String,
+        val authorName: String?,
+        override val text: String,
+    ) : Draft
+
+    /** @property inputBefore what was being written; it comes back once the change is saved or dropped. */
+    public data class Edit(
+        override val messageId: String,
+        override val text: String,
+        val inputBefore: String,
+    ) : Draft
+}
+
+/** What can be done with [message]. [reactions] is empty when it can't be reacted to. */
+public data class MessageMenu(
+    val message: ConversationItem.Message,
+    val reactions: List<ReactionChoice>,
+)
+
+public data class ReactionChoice(val emoji: String, val isMine: Boolean)
+
+/** @property authorName `null` for me. */
+public data class QuoteUi(val authorName: String?, val text: String, val isDeleted: Boolean)
+
+public data class ReactionUi(val emoji: String, val count: Int, val isMine: Boolean)
 
 /** A row of the conversation, newest first: a day's messages, then that day's header. [key] is stable for the list. */
 public sealed interface ConversationItem {
@@ -40,10 +78,19 @@ public sealed interface ConversationItem {
         val authorName: String?,
         val hour: Int,
         val minute: Int,
+        val isEdited: Boolean = false,
+        val isDeleted: Boolean = false,
+        val quote: QuoteUi? = null,
+        val reactions: List<ReactionUi> = emptyList(),
+        val canReply: Boolean = false,
+        val canReact: Boolean = false,
+        val canChange: Boolean = false,
     ) : ConversationItem {
         override val key: String get() = id
 
         val isMine: Boolean get() = myStatus != null
+
+        val hasMenu: Boolean get() = canReply || canReact || canChange
     }
 }
 
@@ -58,7 +105,32 @@ public sealed interface ConversationIntent {
     /** Sends a failed message again. */
     public data class RetryClicked(val messageId: String) : ConversationIntent
 
+    /** A long press: opens [ConversationUiState.menu]. */
+    public data class MessageMenuOpened(val message: ConversationItem.Message) : ConversationIntent
+
+    public data object MessageMenuDismissed : ConversationIntent
+
+    /** Adds my reaction, replaces another one of mine, or takes the same one back. */
+    public data class ReactionClicked(val message: ConversationItem.Message, val emoji: String) : ConversationIntent
+
+    public data class ReplyClicked(val message: ConversationItem.Message) : ConversationIntent
+
+    public data class EditClicked(val message: ConversationItem.Message) : ConversationIntent
+
+    /** Asks first: opens [ConversationDialog.ConfirmDelete]. */
+    public data class DeleteClicked(val messageId: String) : ConversationIntent
+
+    /** The confirm button of [ConversationDialog.ConfirmDelete]; closes the dialog. */
+    public data class DeleteConfirmed(val messageId: String) : ConversationIntent
+
+    /** The answer becomes a plain message; a change is dropped. */
+    public data object DraftCancelled : ConversationIntent
+
     public data object BackClicked : ConversationIntent
+}
+
+public sealed interface ConversationDialog : ScreenDialog.FeatureDialog {
+    public data class ConfirmDelete(val messageId: String) : ConversationDialog
 }
 
 public sealed interface ConversationEffect

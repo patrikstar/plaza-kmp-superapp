@@ -108,8 +108,12 @@ public interface ChatDao {
     /** One page, newest first, older than the cursor (keyset paging, as in Banking's history, ADR-029). */
     @Query(
         """
-        SELECT m.*, s.name AS sender_name
-        FROM chat_message m LEFT JOIN chat_contact s ON s.id = m.sender_id
+        SELECT m.*, s.name AS sender_name,
+            q.id AS q_id, q.text AS q_text, q.is_deleted AS q_is_deleted, qs.name AS q_sender_name
+        FROM chat_message m
+        LEFT JOIN chat_contact s ON s.id = m.sender_id
+        LEFT JOIN chat_message q ON q.id = m.reply_to_id
+        LEFT JOIN chat_contact qs ON qs.id = q.sender_id
         WHERE m.conversation_id = :conversationId
           AND (:beforeSentAt IS NULL OR m.sent_at < :beforeSentAt OR (m.sent_at = :beforeSentAt AND m.id < :beforeId))
         ORDER BY m.sent_at DESC, m.id DESC
@@ -123,9 +127,24 @@ public interface ChatDao {
         limit: Int,
     ): List<MessageRow>
 
+    @Query("SELECT * FROM chat_reaction WHERE message_id IN (:messageIds)")
+    public suspend fun reactions(messageIds: List<String>): List<ChatReactionEntity>
+
+    @Query("SELECT emoji FROM chat_reaction WHERE message_id = :messageId AND reactor_id = :reactorId")
+    public suspend fun reaction(messageId: String, reactorId: String): String?
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    public suspend fun putReaction(reaction: ChatReactionEntity)
+
+    @Query("DELETE FROM chat_reaction WHERE message_id = :messageId AND reactor_id = :reactorId")
+    public suspend fun deleteReaction(messageId: String, reactorId: String)
+
+    @Query("DELETE FROM chat_reaction WHERE message_id = :messageId")
+    public suspend fun deleteReactions(messageId: String)
+
     /** Its emissions are the signal, not its value: a new status changes no count. */
-    @Query("SELECT COUNT(*) FROM chat_message")
-    public fun observeMessagesTable(): Flow<Int>
+    @Query("SELECT (SELECT COUNT(*) FROM chat_message) + (SELECT COUNT(*) FROM chat_reaction)")
+    public fun observeMessagesTables(): Flow<Int>
 
     @Query("SELECT COUNT(*) FROM chat_message WHERE is_unread = 1")
     public fun observeUnreadCount(): Flow<Int>
@@ -152,20 +171,45 @@ public interface ChatDao {
     )
     public suspend fun markMineAsRead(conversationId: String, messageId: String)
 
+    @Query("UPDATE chat_message SET text = :text, is_edited = :isEdited WHERE id = :id")
+    public suspend fun updateText(id: String, text: String, isEdited: Boolean)
+
+    /** The text goes, the place in the conversation stays. */
+    @Query("UPDATE chat_message SET text = '', is_deleted = 1 WHERE id = :id")
+    public suspend fun markDeleted(id: String)
+
+    @Query("DELETE FROM chat_message WHERE id = :id")
+    public suspend fun deleteMessage(id: String)
+
     @Insert
     public suspend fun enqueue(entry: ChatOutboxEntity)
 
-    @Query("SELECT m.* FROM chat_outbox o JOIN chat_message m ON m.id = o.message_id ORDER BY o.position LIMIT 1")
-    public suspend fun nextOutgoing(): ChatMessageEntity?
+    @Query(
+        """
+        SELECT o.position AS o_position, o.message_id AS o_message_id, o.kind AS o_kind, o.queued_at AS o_queued_at, m.*
+        FROM chat_outbox o JOIN chat_message m ON m.id = o.message_id
+        ORDER BY o.position LIMIT 1
+        """,
+    )
+    public suspend fun nextOutgoing(): OutgoingRow?
 
     @Query("SELECT COUNT(*) FROM chat_outbox")
     public fun observeOutboxSize(): Flow<Int>
 
-    @Query("SELECT message_id FROM chat_outbox WHERE queued_at <= :queuedUntil")
-    public suspend fun outgoingQueuedUntil(queuedUntil: Long): List<String>
+    /** Messages waiting to be sent since [queuedUntil] or longer; deleted ones only wait for their deletion. */
+    @Query(
+        """
+        SELECT o.message_id FROM chat_outbox o JOIN chat_message m ON m.id = o.message_id
+        WHERE o.kind = :kind AND o.queued_at <= :queuedUntil AND m.is_deleted = 0
+        """,
+    )
+    public suspend fun messagesQueuedUntil(kind: String, queuedUntil: Long): List<String>
+
+    @Query("DELETE FROM chat_outbox WHERE position = :position")
+    public suspend fun dequeue(position: Long)
 
     @Query("DELETE FROM chat_outbox WHERE message_id = :messageId")
-    public suspend fun dequeue(messageId: String)
+    public suspend fun dequeueAll(messageId: String)
 }
 
 /*

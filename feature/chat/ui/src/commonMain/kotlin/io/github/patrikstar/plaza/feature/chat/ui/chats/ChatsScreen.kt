@@ -67,6 +67,7 @@ import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_offline
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_open
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_title
 import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_more
+import io.github.patrikstar.plaza.feature.chat.ui.resources.message_deleted
 import io.github.patrikstar.plaza.feature.chat.ui.resources.you
 import io.github.patrikstar.plaza.feature.chat.ui.typingText
 import org.jetbrains.compose.resources.painterResource
@@ -228,8 +229,9 @@ private fun TimeAndStatus(message: LastMessage) {
 private fun previewText(chat: ChatItem): String {
     typingText(chat.typing, chat.isGroup)?.let { return it }
     val message = chat.lastMessage ?: return stringResource(Res.string.chats_no_messages)
+    val text = if (message.isDeleted) stringResource(Res.string.message_deleted) else message.text
     val author = if (message.myStatus != null) stringResource(Res.string.you) else message.authorName
-    return if (author == null) message.text else stringResource(Res.string.chats_last_message, author, message.text)
+    return if (author == null) text else stringResource(Res.string.chats_last_message, author, text)
 }
 
 private val previewToday = ChatDay(2026, 12, 21, isToday = true, isYesterday = false)

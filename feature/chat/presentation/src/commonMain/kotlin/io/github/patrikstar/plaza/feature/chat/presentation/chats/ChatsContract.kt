@@ -26,6 +26,7 @@ public data class ChatItem(
 )
 
 /**
+ * @property text empty when [isDeleted].
  * @property myStatus `null` when somebody else wrote it.
  * @property authorName who wrote it; in groups only, `null` for me.
  */
@@ -36,6 +37,7 @@ public data class LastMessage(
     val day: ChatDay,
     val hour: Int,
     val minute: Int,
+    val isDeleted: Boolean = false,
 )
 
 public sealed interface ChatsIntent {

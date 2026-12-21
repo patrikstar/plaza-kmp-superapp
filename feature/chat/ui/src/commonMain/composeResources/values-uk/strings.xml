@@ -43,4 +43,22 @@
     <string name="conversation_error">Не вдалося завантажити повідомлення.</string>
     <string name="conversation_retry_hint">Не надіслано. Торкніться, щоб повторити</string>
     <string name="conversation_retry_action">надіслати ще раз</string>
+
+    <string name="message_deleted">Повідомлення видалено</string>
+    <string name="message_edited">змінено</string>
+    <string name="message_answers">у відповідь на %1$s: %2$s</string>
+    <string name="message_reactions">реакції: %1$s</string>
+    <string name="message_menu">що з ним можна зробити</string>
+    <string name="message_reply">Відповісти</string>
+    <string name="message_edit">Змінити</string>
+    <string name="message_delete">Видалити</string>
+    <string name="message_delete_title">Видалити повідомлення?</string>
+    <string name="message_delete_body">Воно зникне для всіх у чаті.</string>
+    <string name="message_react">Реакція %1$s</string>
+    <string name="message_unreact">Прибрати свою реакцію %1$s</string>
+    <string name="draft_reply">Відповідь: %1$s</string>
+    <string name="draft_reply_me">Відповідь собі</string>
+    <string name="draft_edit">Редагування</string>
+    <string name="draft_cancel">Скасувати</string>
+    <string name="conversation_save">Зберегти</string>
 </resources>

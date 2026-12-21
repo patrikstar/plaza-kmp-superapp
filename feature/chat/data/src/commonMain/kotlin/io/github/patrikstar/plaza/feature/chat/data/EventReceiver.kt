@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.chat.data
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
 import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
+import io.github.patrikstar.plaza.feature.chat.database.ChatReactionEntity
 import kotlin.time.Clock
 
 /** Writes what comes from the other side into the database; who is writing goes to [typing]. */
@@ -37,12 +38,25 @@ internal class EventReceiver(
                             sentAt = dao.nextSentAt(event.conversationId, clock),
                             status = null,
                             isUnread = true,
+                            replyToId = event.replyToId,
                         ),
                     )
                 }
             }
+            is ChatEvent.ReactionChanged -> transactions.write { receive(event) }
             is ChatEvent.MessagesRead -> dao.markMineAsRead(event.conversationId, event.messageId)
             is ChatEvent.TypingChanged -> typing.set(event.conversationId, event.senderId, event.isTyping)
+        }
+    }
+
+    private suspend fun receive(event: ChatEvent.ReactionChanged) {
+        val emoji = event.emoji
+        // Deleted here while the reaction was on its way: nothing left to react to.
+        val message = dao.message(event.messageId)?.takeUnless { it.isDeleted } ?: return
+        if (emoji == null) {
+            dao.deleteReaction(message.id, event.senderId)
+        } else {
+            dao.putReaction(ChatReactionEntity(message.id, event.senderId, emoji))
         }
     }
 }

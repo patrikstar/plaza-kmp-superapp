@@ -31,11 +31,20 @@ public interface ChatRepository {
     /** Up to [limit] messages older than [after], the newest ones when it is `null`. */
     public suspend fun messagesPage(id: ConversationId, after: MessageCursor?, limit: Int): Outcome<MessagesPage>
 
-    /** Emits when loaded pages may be out of date: a new message, or another status. */
+    /** Emits when loaded pages may be out of date: a new message, or a change to one. */
     public fun observeMessageChanges(): Flow<Unit>
 
     /** Adds my message as [MessageStatus.Sending] and queues it. [text] must pass [MessageText.normalize]. */
-    public suspend fun sendMessage(id: ConversationId, text: String): Outcome<Unit>
+    public suspend fun sendMessage(id: ConversationId, text: String, replyTo: MessageId? = null): Outcome<Unit>
+
+    /** Changes my message for everyone. Nothing happens if it was deleted meanwhile, or the text is the same. */
+    public suspend fun editMessage(id: MessageId, text: String): Outcome<Unit>
+
+    /** Deletes my message for everyone: "message deleted" stays in its place, unless nobody ever got it. */
+    public suspend fun deleteMessage(id: MessageId): Outcome<Unit>
+
+    /** Sets my reaction to a message, in place of an earlier one; `null` takes it back. */
+    public suspend fun react(id: MessageId, emoji: String?): Outcome<Unit>
 
     /** Queues a [MessageStatus.Failed] message again, as the newest one; any other message is left alone. */
     public suspend fun retryMessage(id: MessageId): Outcome<Unit>

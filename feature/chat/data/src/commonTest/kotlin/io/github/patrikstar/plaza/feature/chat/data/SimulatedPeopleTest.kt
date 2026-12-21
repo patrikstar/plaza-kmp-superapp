@@ -16,7 +16,7 @@ class SimulatedPeopleTest {
     private fun TestScope.people(participants: List<String> = listOf("olena")) =
         SimulatedPeople(backgroundScope, { participants }, newId = { "reply" }, Random(1))
 
-    private fun message(id: String, text: String = "Hi") = OutgoingMessage(id, "chat", text)
+    private fun message(id: String, text: String = "Hi") = OutgoingAction.Message("chat", id, text)
 
     @Test
     fun readsWritesAndAnswers() = runTest {
@@ -72,6 +72,41 @@ class SimulatedPeopleTest {
             people.setOnline(true)
             assertEquals(ChatEvent.MessagesRead("chat", "m1"), awaitItem())
             cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun thanksGetAHeartBeforeTheAnswer() = runTest {
+        val people = people()
+        people.events.test {
+            people.send(message("m1", "Thanks!"))
+
+            assertEquals(ChatEvent.MessagesRead("chat", "m1"), awaitItem())
+            assertEquals(ChatEvent.ReactionChanged("chat", "m1", "olena", "❤️"), awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun inAGroupTheAnswerQuotesMyMessage() = runTest {
+        val people = people(participants = listOf("olena", "taras"))
+        people.events.test {
+            people.send(message("m1"))
+            repeat(2) { awaitItem() }
+
+            assertEquals("m1", assertIs<ChatEvent.MessageReceived>(awaitItem()).replyToId)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun editsDeletionsAndReactionsAreNotAnswered() = runTest {
+        val people = people()
+        people.events.test {
+            people.send(OutgoingAction.Edit("chat", "m1", "Hello"))
+            people.send(OutgoingAction.React("chat", "m1", "👍"))
+            people.send(OutgoingAction.Delete("chat", "m1"))
+            expectNoEvents()
         }
     }
 

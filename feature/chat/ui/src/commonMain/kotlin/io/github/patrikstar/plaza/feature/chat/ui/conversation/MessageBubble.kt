@@ -1,22 +1,42 @@
 package io.github.patrikstar.plaza.feature.chat.ui.conversation
 
 import androidx.compose.foundation.BorderStroke
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.onClick
+import androidx.compose.ui.semantics.onLongClick
+import androidx.compose.ui.text.font.FontStyle
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -24,53 +44,161 @@ import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationItem
+import io.github.patrikstar.plaza.feature.chat.presentation.conversation.QuoteUi
+import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ReactionUi
 import io.github.patrikstar.plaza.feature.chat.ui.StatusIcon
 import io.github.patrikstar.plaza.feature.chat.ui.clockTime
 import io.github.patrikstar.plaza.feature.chat.ui.resources.Res
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_retry_action
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_retry_hint
+import io.github.patrikstar.plaza.feature.chat.ui.resources.message_answers
+import io.github.patrikstar.plaza.feature.chat.ui.resources.message_deleted
+import io.github.patrikstar.plaza.feature.chat.ui.resources.message_edited
+import io.github.patrikstar.plaza.feature.chat.ui.resources.message_menu
+import io.github.patrikstar.plaza.feature.chat.ui.resources.message_reactions
 import io.github.patrikstar.plaza.feature.chat.ui.resources.you
 import io.github.patrikstar.plaza.feature.chat.ui.statusText
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * One message: mine at the end in the brand color, theirs at the start. [authorName] above it when the screen has to
- * say who wrote it. A failed one is sent again with a tap.
+ * say who wrote it. A failed one is sent again with a tap; a long press opens the menu.
  */
 @Composable
-internal fun MessageBubble(message: ConversationItem.Message, authorName: String?, onRetry: () -> Unit) {
+internal fun MessageBubble(
+    message: ConversationItem.Message,
+    authorName: String?,
+    onRetry: () -> Unit,
+    onMenu: () -> Unit,
+    onReaction: (String) -> Unit,
+) {
     val isFailed = message.myStatus == MessageStatusUi.Failed
-    // Sides and colors say nothing to a screen reader: the author, the text, the time and the status in one phrase.
-    val description = listOfNotNull(
-        if (message.isMine) stringResource(Res.string.you) else message.authorName,
-        message.text,
-        clockTime(message.hour, message.minute),
-        message.myStatus?.let { statusText(it) },
-    ).joinToString()
+    val description = descriptionOf(message)
+    val retryLabel = stringResource(Res.string.conversation_retry_action)
+    val menuLabel = stringResource(Res.string.message_menu)
+    val haptics = LocalHapticFeedback.current
+    val currentOnRetry by rememberUpdatedState(onRetry)
+    val currentOnMenu by rememberUpdatedState(onMenu)
     Column(
         horizontalAlignment = if (message.isMine) Alignment.End else Alignment.Start,
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs),
         modifier = Modifier
             .fillMaxWidth()
-            .then(
+            // Not `combinedClickable`: it would announce a tap on every message, and only a failed one has an action.
+            .pointerInput(isFailed, message.hasMenu) {
+                detectTapGestures(
+                    onTap = if (isFailed) ({ currentOnRetry() }) else null,
+                    onLongPress = if (message.hasMenu) {
+                        {
+                            haptics.performHapticFeedback(HapticFeedbackType.LongPress)
+                            currentOnMenu()
+                        }
+                    } else {
+                        null
+                    },
+                )
+            }
+            .clearAndSetSemantics {
+                contentDescription = description
                 if (isFailed) {
-                    val label = stringResource(Res.string.conversation_retry_action)
-                    Modifier.clickable(onClickLabel = label, onClick = onRetry)
-                } else {
-                    Modifier
-                },
-            )
-            .clearAndSetSemantics { contentDescription = description },
+                    onClick(retryLabel) {
+                        onRetry()
+                        true
+                    }
+                }
+                if (message.hasMenu) {
+                    onLongClick(menuLabel) {
+                        onMenu()
+                        true
+                    }
+                }
+            },
     ) {
         if (authorName != null) {
             Text(authorName, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
         }
         Bubble(message)
+        if (message.reactions.isNotEmpty()) Reactions(message.reactions, onReaction)
         if (isFailed) {
             Text(
                 text = stringResource(Res.string.conversation_retry_hint),
                 style = PlazaTheme.typography.caption,
                 color = MaterialTheme.colorScheme.error,
+            )
+        }
+    }
+}
+
+/** Sides and colors say nothing to a screen reader: who, what, when and how far it got, in one phrase. */
+@Composable
+private fun descriptionOf(message: ConversationItem.Message): String {
+    val deleted = stringResource(Res.string.message_deleted)
+    val you = stringResource(Res.string.you)
+    return listOfNotNull(
+        if (message.isMine) you else message.authorName,
+        message.quote?.takeUnless { message.isDeleted }?.let { quote ->
+            val text = if (quote.isDeleted) deleted else quote.text
+            stringResource(Res.string.message_answers, quote.authorName ?: you, text)
+        },
+        if (message.isDeleted) deleted else message.text,
+        if (message.isEdited && !message.isDeleted) stringResource(Res.string.message_edited) else null,
+        clockTime(message.hour, message.minute),
+        message.myStatus?.let { statusText(it) },
+        message.reactions.takeIf { it.isNotEmpty() }?.let { reactions ->
+            stringResource(Res.string.message_reactions, reactions.joinToString(" ") { "${it.emoji} ${it.count}" })
+        },
+    ).joinToString()
+}
+
+@Composable
+private fun Reactions(reactions: List<ReactionUi>, onReaction: (String) -> Unit) {
+    FlowRow(
+        horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs),
+        verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs),
+    ) {
+        reactions.forEach { reaction ->
+            val shape = RoundedCornerShape(PlazaRadius.lg)
+            // Not a clickable Surface: that one takes 48 dp of layout, which looks like a hole between messages.
+            Surface(
+                modifier = Modifier.clip(shape).clickable { onReaction(reaction.emoji) },
+                shape = shape,
+                color = PlazaTheme.colors.surfaceDefault,
+                contentColor = PlazaTheme.colors.textPrimary,
+                border = BorderStroke(
+                    width = 1.dp,
+                    color = if (reaction.isMine) PlazaTheme.colors.brandPrimary else PlazaTheme.colors.borderSubtle,
+                ),
+            ) {
+                Text(
+                    text = if (reaction.count > 1) "${reaction.emoji} ${reaction.count}" else reaction.emoji,
+                    style = PlazaTheme.typography.caption,
+                    modifier = Modifier.padding(horizontal = PlazaSpacing.xs, vertical = PlazaSpacing.xxs),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun QuoteBlock(quote: QuoteUi, color: Color) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+        modifier = Modifier.height(IntrinsicSize.Min).padding(bottom = PlazaSpacing.xxs),
+    ) {
+        Box(Modifier.width(2.dp).fillMaxHeight().background(color))
+        Column {
+            Text(
+                text = quote.authorName ?: stringResource(Res.string.you),
+                style = PlazaTheme.typography.caption.copy(fontWeight = FontWeight.SemiBold),
+                color = color,
+            )
+            Text(
+                text = if (quote.isDeleted) stringResource(Res.string.message_deleted) else quote.text,
+                style = PlazaTheme.typography.caption,
+                fontStyle = if (quote.isDeleted) FontStyle.Italic else null,
+                color = color,
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
             )
         }
     }
@@ -92,11 +220,26 @@ private fun Bubble(message: ConversationItem.Message) {
             horizontalAlignment = Alignment.End,
             modifier = Modifier.padding(horizontal = PlazaSpacing.sm, vertical = PlazaSpacing.xs),
         ) {
-            Text(message.text, style = PlazaTheme.typography.body, modifier = Modifier.align(Alignment.Start))
+            message.quote?.takeUnless { message.isDeleted }?.let { quote ->
+                Box(Modifier.align(Alignment.Start)) { QuoteBlock(quote, details) }
+            }
+            Text(
+                text = if (message.isDeleted) stringResource(Res.string.message_deleted) else message.text,
+                style = PlazaTheme.typography.body,
+                fontStyle = if (message.isDeleted) FontStyle.Italic else null,
+                modifier = Modifier.align(Alignment.Start),
+            )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs),
             ) {
+                if (message.isEdited && !message.isDeleted) {
+                    Text(
+                        text = stringResource(Res.string.message_edited),
+                        style = PlazaTheme.typography.caption,
+                        color = details,
+                    )
+                }
                 Text(
                     text = clockTime(message.hour, message.minute),
                     style = PlazaTheme.typography.caption,
@@ -114,16 +257,18 @@ private val BubbleMaxWidth = 300.dp
 @Composable
 private fun PreviewBubbles() {
     fun mine(text: String, status: MessageStatusUi) = ConversationItem.Message(text, text, status, null, 14, 5)
+    val hi = ConversationItem.Message("1", "Hi all!", null, "Olena", 14, 4)
+    val messages = listOf(
+        hi.copy(reactions = listOf(ReactionUi("👍", 2, isMine = true), ReactionUi("😂", 1, isMine = false))),
+        mine("Hey", MessageStatusUi.Read).copy(quote = QuoteUi("Olena", "Hi all!", isDeleted = false)),
+        mine("Shall we take the train at nine, or is that too early for everyone?", MessageStatusUi.Sent)
+            .copy(isEdited = true),
+        mine("Tickets are cheaper today", MessageStatusUi.Sending),
+        mine("Hello?", MessageStatusUi.Failed),
+        hi.copy(text = "", isDeleted = true),
+    )
     Column(verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
-        MessageBubble(ConversationItem.Message("1", "Hi all!", null, "Olena", 14, 4), authorName = "Olena") {}
-        MessageBubble(mine("Hey", MessageStatusUi.Read), null) {}
-        MessageBubble(
-            mine("Shall we take the train at nine, or is that too early for everyone?", MessageStatusUi.Sent),
-            null,
-        ) {
-        }
-        MessageBubble(mine("Tickets are cheaper today", MessageStatusUi.Sending), null) {}
-        MessageBubble(mine("Hello?", MessageStatusUi.Failed), null) {}
+        messages.forEach { MessageBubble(it, it.authorName, onRetry = {}, onMenu = {}, onReaction = {}) }
     }
 }
 

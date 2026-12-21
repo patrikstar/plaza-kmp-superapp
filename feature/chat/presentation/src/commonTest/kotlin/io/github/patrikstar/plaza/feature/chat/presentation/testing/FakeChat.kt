@@ -47,6 +47,10 @@ internal class FakeChatRepository : ChatRepository {
     val messages = MutableStateFlow(emptyList<Message>())
 
     val sent = mutableListOf<String>()
+    var repliedTo: String? = null
+    val edited = mutableListOf<Pair<String, String>>()
+    val deleted = mutableListOf<String>()
+    val reacted = mutableListOf<Pair<String, String?>>()
     val retried = mutableListOf<String>()
     val pageSizes = mutableListOf<Int>()
     var markReadCalls = 0
@@ -79,7 +83,18 @@ internal class FakeChatRepository : ChatRepository {
 
     override fun observeMessageChanges(): Flow<Unit> = messages.map { }
 
-    override suspend fun sendMessage(id: ConversationId, text: String): Outcome<Unit> = outcome { sent += text }
+    override suspend fun sendMessage(id: ConversationId, text: String, replyTo: MessageId?): Outcome<Unit> = outcome {
+        sent += text
+        repliedTo = replyTo?.value
+    }
+
+    override suspend fun editMessage(id: MessageId, text: String): Outcome<Unit> = outcome {
+        edited += id.value to text
+    }
+
+    override suspend fun deleteMessage(id: MessageId): Outcome<Unit> = outcome { deleted += id.value }
+
+    override suspend fun react(id: MessageId, emoji: String?): Outcome<Unit> = outcome { reacted += id.value to emoji }
 
     override suspend fun retryMessage(id: MessageId): Outcome<Unit> = outcome { retried += id.value }
 

@@ -2,7 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-21
-- **Refines:** [ADR-027](ADR-027-one-app-database-and-split-on-room.md) (six more tables in `plaza.db`),
+- **Refines:** [ADR-027](ADR-027-one-app-database-and-split-on-room.md) (seven more tables in `plaza.db`),
   [ADR-029](ADR-029-banking-ledger-cards-and-paging.md) (keyset paging, now for a list that changes while it is read),
   [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (a number on a tile),
   [ADR-004](ADR-004-module-map.md) (`split:api` grows)
@@ -12,7 +12,7 @@ The super-app gets a messenger: direct chats and a chat for every Split group. T
 is on the other side. The parts that are hard in a real messenger (sending offline, order, no duplicates, unread
 counts) should be real now, and the server should replace only what is simulated.
 
-This ADR covers text messages. Quotes, edits, reactions, and money in a chat come next, on the same outbox.
+This ADR covers text messages and what can be done with them. Money in a chat comes next, on the same outbox.
 
 ### Sending
 1. Call the other side from the screen and store the message on success: nothing works offline, and leaving the
@@ -34,15 +34,22 @@ This ADR covers text messages. Quotes, edits, reactions, and money in a chat com
    group next to the name.
 
 ## Decision
-- **Storage**: `chat_contact`, `chat_conversation`, `chat_participant`, `chat_message`, `chat_outbox`,
-  `chat_demo_seed`. A conversation's id comes from what it is with (`direct:<contact>`, `group:<split group>`), so
+- **Storage**: `chat_contact`, `chat_conversation`, `chat_participant`, `chat_message`, `chat_reaction`,
+  `chat_outbox`, `chat_demo_seed`. A conversation's id comes from what it is with (`direct:<contact>`, `group:<split group>`), so
   it can't be created twice. `sent_at` always grows within a conversation, even when the device's clock goes back.
 - **Outbox**: one message at a time, in the order written. No connection: tried every 2 seconds, and at once when it
   comes back; after 15 seconds the message is *not sent* and waits for a tap. A refusal fails at once and doesn't
   block the next message. A retried message moves to the end, where the others will see it.
+- **Quotes, edits, deletion, reactions**: a long press opens them. An outbox entry says only what kind of change it is;
+  the content is read from the message when it is sent, so the other side gets the latest and a message deleted while
+  offline never goes out. These entries wait for the connection as long as it takes; only a message is given up on, and
+  whatever was queued for it goes with it. A quote shows the message as it is now: edited or deleted too. Only my own
+  messages can be changed, at any time. A deleted one stays as "Message deleted", because the others saw it; one that
+  was never sent just disappears. A person has one reaction to a message, out of six offered.
 - **Statuses**: sending, sent, read, not sent. "Read" can arrive before the answer to the send and is never undone.
 - **Simulated people**: read a message, write for a moment, answer with a scripted line by topic, in English or
-  Ukrainian. Several messages in a row get one answer. An answer on its way is lost when the app is closed. The chat
+  Ukrainian, and sometimes with a reaction; in a group they quote what they answer. They don't edit or delete.
+  Several messages in a row get one answer. An answer on its way is lost when the app is closed. The chat
   list's menu switches the connection off and on, to show all of the above.
 - **Split groups**: `SplitMembersSource` in `split:api`; Chat follows it while the app lives. A removed member can't
   write any more, their messages stay. Split opens the chat through `OpenGroupChat`, implemented in `app:graph`.

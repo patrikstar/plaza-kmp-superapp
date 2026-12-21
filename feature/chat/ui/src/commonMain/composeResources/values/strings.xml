@@ -46,4 +46,22 @@
     <string name="conversation_error">The messages didn’t load.</string>
     <string name="conversation_retry_hint">Not sent. Tap to try again</string>
     <string name="conversation_retry_action">send again</string>
+
+    <string name="message_deleted">Message deleted</string>
+    <string name="message_edited">edited</string>
+    <string name="message_answers">in answer to %1$s: %2$s</string>
+    <string name="message_reactions">reactions: %1$s</string>
+    <string name="message_menu">what can be done with it</string>
+    <string name="message_reply">Reply</string>
+    <string name="message_edit">Edit</string>
+    <string name="message_delete">Delete</string>
+    <string name="message_delete_title">Delete the message?</string>
+    <string name="message_delete_body">It will be deleted for everyone in the chat.</string>
+    <string name="message_react">React with %1$s</string>
+    <string name="message_unreact">Remove your reaction %1$s</string>
+    <string name="draft_reply">Reply to %1$s</string>
+    <string name="draft_reply_me">Reply to yourself</string>
+    <string name="draft_edit">Editing</string>
+    <string name="draft_cancel">Cancel</string>
+    <string name="conversation_save">Save</string>
 </resources>

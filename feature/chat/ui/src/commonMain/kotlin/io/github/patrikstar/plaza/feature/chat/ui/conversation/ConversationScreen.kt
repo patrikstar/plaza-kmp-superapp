@@ -36,10 +36,12 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationDialog
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationIntent
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationItem
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationUiState
@@ -51,6 +53,9 @@ import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_empty_t
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_error
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_loading
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_offline
+import io.github.patrikstar.plaza.feature.chat.ui.resources.message_delete
+import io.github.patrikstar.plaza.feature.chat.ui.resources.message_delete_body
+import io.github.patrikstar.plaza.feature.chat.ui.resources.message_delete_title
 import io.github.patrikstar.plaza.feature.chat.ui.typingText
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -71,7 +76,23 @@ public fun ConversationRoute(
         onPauseOrDispose { viewModel.onIntent(ConversationIntent.VisibilityChanged(false)) }
     }
     ConversationScreen(state = state, messages = messages, onIntent = viewModel::onIntent, modifier = modifier)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
+    ScreenOverlays(
+        overlays,
+        onDismiss = viewModel::onDialogDismissed,
+        onAction = viewModel::onDialogAction,
+        featureDialog = { dialog, onDismiss ->
+            when (dialog) {
+                is ConversationDialog.ConfirmDelete -> ConfirmDialog(
+                    title = stringResource(Res.string.message_delete_title),
+                    body = stringResource(Res.string.message_delete_body),
+                    confirmText = stringResource(Res.string.message_delete),
+                    onConfirm = { viewModel.onIntent(ConversationIntent.DeleteConfirmed(dialog.messageId)) },
+                    onDismiss = onDismiss,
+                    isDestructive = true,
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -107,6 +128,7 @@ internal fun ConversationScreen(
             else -> Messages(state.isGroup, messages, onIntent, contentPadding)
         }
     }
+    state.menu?.let { MessageMenuSheet(it, onIntent) }
 }
 
 /** What matters most right now: no connection, someone writing, or who is in the group. */
@@ -146,6 +168,8 @@ private fun Messages(
                     message = item,
                     authorName = item.authorName?.takeIf { isGroup && messages.startsRun(index, item) },
                     onRetry = { onIntent(ConversationIntent.RetryClicked(item.id)) },
+                    onMenu = { onIntent(ConversationIntent.MessageMenuOpened(item)) },
+                    onReaction = { emoji -> onIntent(ConversationIntent.ReactionClicked(item, emoji)) },
                 )
                 null -> Unit
             }

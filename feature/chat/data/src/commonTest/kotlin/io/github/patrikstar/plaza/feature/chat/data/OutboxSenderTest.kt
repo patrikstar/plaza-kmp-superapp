@@ -68,7 +68,7 @@ class OutboxSenderTest {
         chat.outbox.sendQueued()
 
         assertEquals(listOf(MessageStatus.Sending, MessageStatus.Failed), statuses(id, 2))
-        assertEquals("new", chat.dao.nextOutgoing()?.text)
+        assertEquals("new", chat.dao.nextOutgoing()?.message?.text)
     }
 
     @Test
@@ -86,7 +86,13 @@ class OutboxSenderTest {
     fun aRefusedMessageFailsAtOnceAndDoesNotBlockTheNext() = runTest {
         val id = chatWithDanylo()
         chat.remote.answer = {
-            if (it.text == "bad") Outcome.Failure(AppError("chat.refused")) else Outcome.Success(Unit)
+            if ((it as OutgoingAction.Message).text ==
+                "bad"
+            ) {
+                Outcome.Failure(AppError("chat.refused"))
+            } else {
+                Outcome.Success(Unit)
+            }
         }
         chat.repository.sendMessage(id, "bad")
         chat.repository.sendMessage(id, "good")
@@ -100,7 +106,7 @@ class OutboxSenderTest {
     fun readBeforeTheAnswerToTheSendStaysRead() = runTest {
         val id = chatWithDanylo()
         chat.repository.sendMessage(id, "hi")
-        val message = chat.dao.nextOutgoing()!!
+        val message = chat.dao.nextOutgoing()!!.message
         chat.receiver.receive(ChatEvent.MessagesRead(id.value, message.id))
 
         chat.outbox.sendQueued()
@@ -111,7 +117,16 @@ class OutboxSenderTest {
     @Test
     fun aFailedMessageIsNotMarkedRead() = runTest {
         val id = chatWithDanylo()
-        chat.remote.answer = { if (it.text == "bad") Outcome.Failure(AppError("no")) else Outcome.Success(Unit) }
+        chat.remote.answer =
+            {
+                if ((it as OutgoingAction.Message).text ==
+                    "bad"
+                ) {
+                    Outcome.Failure(AppError("no"))
+                } else {
+                    Outcome.Success(Unit)
+                }
+            }
         chat.repository.sendMessage(id, "bad")
         chat.repository.sendMessage(id, "good")
         chat.outbox.sendQueued()

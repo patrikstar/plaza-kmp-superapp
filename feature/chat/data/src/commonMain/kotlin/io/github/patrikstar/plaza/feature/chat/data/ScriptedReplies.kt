@@ -5,6 +5,12 @@ import kotlin.random.Random
 /** What [SimulatedPeople] say: a line for the first topic my message mentions; in Ukrainian if it has Cyrillic. */
 internal object ScriptedReplies {
 
+    /** For a message that asks for one: thanks, or a joke. */
+    fun reactionTo(text: String): String? {
+        val words = text.lowercase().split(notALetter)
+        return reactions.firstOrNull { (stems, _) -> words.any { word -> stems.any(word::startsWith) } }?.second
+    }
+
     fun replyTo(text: String, random: Random): String {
         val lower = text.lowercase()
         val script = if (lower.any { it in CYRILLIC }) ukrainian else english
@@ -20,6 +26,12 @@ internal object ScriptedReplies {
 
     private val CYRILLIC = '\u0400'..'\u04FF'
     private val notALetter = Regex("[^\\p{L}]+")
+
+    private val reactions = listOf(
+        listOf("thank", "thx", "дяку", "спасиб") to "❤️",
+        listOf("haha", "lol", "joke", "хаха", "жарт") to "😂",
+        listOf("great", "done", "paid", "супер", "готово", "оплатив", "оплатила") to "👍",
+    )
 
     private val english = Script(
         topics = listOf(

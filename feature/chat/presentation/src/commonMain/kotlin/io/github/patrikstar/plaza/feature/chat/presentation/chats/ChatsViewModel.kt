@@ -63,5 +63,6 @@ public class ChatsViewModel internal constructor(
         day = sentAt.date.toChatDay(today()),
         hour = sentAt.hour,
         minute = sentAt.minute,
+        isDeleted = isDeleted,
     )
 }

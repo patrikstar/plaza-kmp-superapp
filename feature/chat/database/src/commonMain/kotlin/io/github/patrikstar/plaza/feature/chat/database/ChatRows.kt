@@ -3,10 +3,24 @@ package io.github.patrikstar.plaza.feature.chat.database
 import androidx.room3.ColumnInfo
 import androidx.room3.Embedded
 
-/** A message with its sender's name (`null` for mine). */
+/** A message with its sender's name (`null` for mine), and the message it answers if this device has it. */
 public data class MessageRow(
     @Embedded val message: ChatMessageEntity,
     @ColumnInfo(name = "sender_name") val senderName: String?,
+    @Embedded(prefix = "q_") val quoted: QuotedRow?,
+)
+
+public data class QuotedRow(
+    val id: String,
+    val text: String,
+    @ColumnInfo(name = "is_deleted") val isDeleted: Boolean,
+    @ColumnInfo(name = "sender_name") val senderName: String?,
+)
+
+/** The outbox's next entry with its message. */
+public data class OutgoingRow(
+    @Embedded(prefix = "o_") val entry: ChatOutboxEntity,
+    @Embedded val message: ChatMessageEntity,
 )
 
 public data class ConversationRow(

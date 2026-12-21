@@ -75,11 +75,12 @@ internal class FakeRemote : ChatRemote {
     val eventChannel = Channel<ChatEvent>(Channel.UNLIMITED)
     override val events: Flow<ChatEvent> = eventChannel.receiveAsFlow()
 
-    val sent = mutableListOf<OutgoingMessage>()
-    var answer: (OutgoingMessage) -> Outcome<Unit> = { Outcome.Success(Unit) }
+    val actions = mutableListOf<OutgoingAction>()
+    val sent: List<OutgoingAction.Message> get() = actions.filterIsInstance<OutgoingAction.Message>()
+    var answer: (OutgoingAction) -> Outcome<Unit> = { Outcome.Success(Unit) }
 
-    override suspend fun send(message: OutgoingMessage): Outcome<Unit> {
-        sent += message
-        return answer(message)
+    override suspend fun send(action: OutgoingAction): Outcome<Unit> {
+        actions += action
+        return answer(action)
     }
 }

@@ -20,6 +20,7 @@ import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageText
+import io.github.patrikstar.plaza.feature.chat.domain.Reaction
 import io.github.patrikstar.plaza.feature.chat.presentation.toChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.toUi
 import kotlinx.coroutines.flow.Flow
@@ -86,9 +87,67 @@ public class ConversationViewModel internal constructor(
             is ConversationIntent.RetryClicked -> viewModelScope.launch {
                 repository.retryMessage(MessageId(intent.messageId)).onError(::showError)
             }
+            is ConversationIntent.MessageMenuOpened -> openMenu(intent.message)
+            ConversationIntent.MessageMenuDismissed -> reduce { copy(menu = null) }
+            is ConversationIntent.ReactionClicked -> react(intent.message, intent.emoji)
+            is ConversationIntent.ReplyClicked -> reply(intent.message)
+            is ConversationIntent.EditClicked -> edit(intent.message)
+            is ConversationIntent.DeleteClicked -> {
+                reduce { copy(menu = null) }
+                showDialog(ConversationDialog.ConfirmDelete(intent.messageId))
+            }
+            is ConversationIntent.DeleteConfirmed -> delete(intent.messageId)
+            ConversationIntent.DraftCancelled -> reduce { withoutDraft() }
             ConversationIntent.BackClicked -> navigator.back()
         }
     }
+
+    private fun openMenu(message: ConversationItem.Message) {
+        if (!message.hasMenu) return
+        val mine = message.myReaction()
+        val choices = if (message.canReact) {
+            Reaction.Choices.map {
+                ReactionChoice(it, isMine = it == mine)
+            }
+        } else {
+            emptyList()
+        }
+        reduce { copy(menu = MessageMenu(message, choices)) }
+    }
+
+    private fun react(message: ConversationItem.Message, emoji: String) {
+        reduce { copy(menu = null) }
+        val isTakenBack = message.myReaction() == emoji
+        viewModelScope.launch {
+            repository.react(MessageId(message.id), emoji.takeUnless { isTakenBack }).onError(::showError)
+        }
+    }
+
+    private fun ConversationItem.Message.myReaction(): String? = reactions.firstOrNull { it.isMine }?.emoji
+
+    private fun reply(message: ConversationItem.Message) = reduce {
+        withoutDraft().copy(menu = null, draft = Draft.Reply(message.id, message.authorName, message.text))
+    }
+
+    private fun edit(message: ConversationItem.Message) = reduce {
+        val plain = withoutDraft()
+        plain.copy(
+            menu = null,
+            draft = Draft.Edit(message.id, message.text, inputBefore = plain.input),
+            input = message.text,
+        )
+    }
+
+    private fun delete(messageId: String) {
+        dismiss<ConversationDialog.ConfirmDelete>()
+        reduce { if (draft?.messageId == messageId) withoutDraft() else this }
+        viewModelScope.launch { repository.deleteMessage(MessageId(messageId)).onError(::showError) }
+    }
+
+    private fun ConversationUiState.withoutDraft() = copy(
+        draft = null,
+        input = (draft as? Draft.Edit)?.inputBefore ?: input,
+    )
 
     private fun show(conversation: Conversation, typing: List<String>, isOnline: Boolean) = reduce {
         copy(
@@ -105,10 +164,17 @@ public class ConversationViewModel internal constructor(
     private fun send() {
         if (!currentState.canSend) return
         val text = currentState.input
-        reduce { copy(input = "") }
+        val draft = currentState.draft
+        val after = if (draft is Draft.Edit) draft.inputBefore else ""
+        reduce { copy(input = after, draft = null) }
         viewModelScope.launch {
-            repository.sendMessage(id, text).onError { error ->
-                reduce { if (input.isEmpty()) copy(input = text) else this }
+            val result = when (draft) {
+                is Draft.Edit -> repository.editMessage(MessageId(draft.messageId), text)
+                is Draft.Reply -> repository.sendMessage(id, text, replyTo = MessageId(draft.messageId))
+                null -> repository.sendMessage(id, text)
+            }
+            result.onError { error ->
+                reduce { if (input == after && this.draft == null) copy(input = text, draft = draft) else this }
                 showError(error)
             }
         }
@@ -123,6 +189,13 @@ public class ConversationViewModel internal constructor(
             authorName = (author as? MessageAuthor.Other)?.name,
             hour = sentAt.hour,
             minute = sentAt.minute,
+            isEdited = isEdited,
+            isDeleted = isDeleted,
+            quote = quote?.let { QuoteUi(it.authorName, it.text, it.isDeleted) },
+            reactions = reactions.map { ReactionUi(it.emoji, it.count, it.isMine) },
+            canReply = canReply,
+            canReact = canReact,
+            canChange = canChange,
         ),
     )
 

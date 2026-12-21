@@ -49,21 +49,27 @@ internal class SimulatedPeople(
         mutableIsOnline.value = isOnline
     }
 
-    override suspend fun send(message: OutgoingMessage): Outcome<Unit> {
+    override suspend fun send(action: OutgoingAction): Outcome<Unit> {
         delay(LATENCY)
         if (!isOnline.value) return Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION))
-        if (deliveredIds.add(message.id)) {
-            answers[message.conversationId]?.cancel()
-            answers[message.conversationId] = scope.launch { answer(message) }
+        // They don't comment on my edits, deletions and reactions.
+        if (action is OutgoingAction.Message && deliveredIds.add(action.messageId)) {
+            answers[action.conversationId]?.cancel()
+            answers[action.conversationId] = scope.launch { answer(action) }
         }
         return Outcome.Success(Unit)
     }
 
-    private suspend fun answer(message: OutgoingMessage) {
+    private suspend fun answer(message: OutgoingAction.Message) {
         val conversationId = message.conversationId
-        val senderId = participants(conversationId).randomOrNull(random) ?: return
+        val people = participants(conversationId)
+        val senderId = people.randomOrNull(random) ?: return
         delay(READ_DELAY)
-        emit(ChatEvent.MessagesRead(conversationId, message.id))
+        emit(ChatEvent.MessagesRead(conversationId, message.messageId))
+        ScriptedReplies.reactionTo(message.text)?.let { emoji ->
+            delay(randomDelay(MIN_THINKING, MAX_THINKING))
+            emit(ChatEvent.ReactionChanged(conversationId, message.messageId, senderId, emoji))
+        }
         delay(randomDelay(MIN_THINKING, MAX_THINKING))
         emit(ChatEvent.TypingChanged(conversationId, senderId, isTyping = true))
         try {
@@ -74,6 +80,8 @@ internal class SimulatedPeople(
                     messageId = newId(),
                     senderId = senderId,
                     text = ScriptedReplies.replyTo(message.text, random),
+                    // With several people around, it helps to see what is answered.
+                    replyToId = message.messageId.takeIf { people.size > 1 },
                 ),
             )
         } finally {
