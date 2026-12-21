@@ -41,9 +41,8 @@ components per feature (rejected: drift).
 - `ScreenDialog` is sealed: `GeneralError`, `NoInternet`, and `FeatureDialog` — an open interface features implement
   (`data class ConfirmDelete(…) : ScreenDialog.FeatureDialog`). Dialogs carry data, never text. Plain sealed types,
   no Parcelable / `java.lang.Class`: commonMain only, and SKIE gives Swift `onEnum(of:)`.
-- Protected API: `launchWithLoading { }`, `showLoading/hideLoading`, `showDialog`, `showGeneralError`,
-  `showNoInternet`, `showError(throwable)`, `dismiss<T>()` (by `KClass`), `dismissAll()`. The UI calls
-  `onDialogDismissed(dialog)`.
+- Protected API: `launchWithLoading { }`, `showDialog`, `showError(throwable)`, `dismiss<T>()` (by `KClass`). The
+  UI calls `onDialogDismissed(dialog)`. (Amendment 3 trimmed what no screen used.)
 - `launchWithLoading` hides the indicator in `finally` (never sticks), rethrows `CancellationException`, and maps
   failures to dialogs by ADR-009 code: `client.network.no_connection` → `NoInternet`, anything else →
   `GeneralError`. Codes come from `CodedError` / `ClientErrorCodes` in `core:common`.
@@ -77,9 +76,8 @@ it, and the SwiftUI `ScreenViewModelStore` has no `SavedStateRegistryOwner`, so 
 own design on iOS. Decide with the first form (Add expense).
 
 ### 6. Use case interfaces
-`core:common` defines `fun interface SuspendUseCase<in P, out R>` and `fun interface FlowUseCase<in P, out R>` (`Unit`
-for no params, `useCase()` shortcut). Only for logic (ADR-003): no pass-through use cases, existing repository reads
-stay as they are. Errors are part of `R` (the `Outcome` type of ADR-009 once the data layer can fail), no callbacks.
+`core:common` defines `fun interface SuspendUseCase<in P, out R>` (a `FlowUseCase` was dropped by Amendment 3).
+Only for logic (ADR-003): no pass-through use cases, existing repository reads stay as they are. Errors are part of `R` (the `Outcome` type of ADR-009 once the data layer can fail), no callbacks.
 
 ### 7. Screen generator creates files only (option B)
 `./gradlew newScreen -Pfeature=split -Pname=AddExpense [-Pargs=groupId:String]` (`plaza.screen.generator` on the root
@@ -131,6 +129,15 @@ Back button in the dialog either, so while the first load fails the app can't be
   per-section `status` (below) is still the plan for screens with independent sections.
 - `LoadFailed.canGoBack` is now always true; it stays until the SwiftUI client catches up (Android-first since
   2026-12-18), where the inline error isn't rendered yet.
+
+## Amendment 3 (2026-12-21): only the API screens use
+- `MviViewModel` loses `showGeneralError`, `showNoInternet` and `dismissAll` (no screen called them; `showDialog` and
+  `showError` cover them); `showLoading`/`hideLoading` and `collectInViewModelScope` become private
+  (`launchWithLoading` and `observeScreenContent` are the ways in).
+- `core:common` loses `FlowUseCase` and the `useCase()` shortcuts: no use case streams or takes `Unit`. Add them back
+  with the first one that does.
+- Copy every screen shows the same way lives in `core:designsystem` as `PlazaStrings`: amount input errors, a month
+  inside a date, Retry. `PlazaSheetHeader` says "Cancel" unless told otherwise.
 
 ## Consequences
 - A new screen is ~5 generated files plus six pasted lines, identical in structure on all three clients.

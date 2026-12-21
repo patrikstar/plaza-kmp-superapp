@@ -34,6 +34,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
@@ -42,10 +43,8 @@ import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRou
 import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpIntent
 import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpUiState
 import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpViewModel
-import io.github.patrikstar.plaza.feature.split.ui.amountErrorText
 import io.github.patrikstar.plaza.feature.split.ui.paymentText
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
-import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_cancel
 import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_amount_label
 import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_banking_note
 import io.github.patrikstar.plaza.feature.split.ui.resources.settle_up_loading
@@ -83,7 +82,6 @@ internal fun SettleUpScreen(
     Column(modifier = modifier.fillMaxWidth().imePadding()) {
         PlazaSheetHeader(
             title = stringResource(Res.string.settle_up_title),
-            cancelText = stringResource(Res.string.expense_form_cancel),
             onCancel = { onIntent(SettleUpIntent.CloseClicked) },
             confirmText = stringResource(Res.string.settle_up_save),
             onConfirm = { onIntent(SettleUpIntent.SaveClicked) },
@@ -134,7 +132,7 @@ private fun SettleUpForm(state: SettleUpUiState, from: PersonUi, to: PersonUi, o
             label = stringResource(Res.string.settle_up_amount_label),
             modifier = Modifier.focusRequester(focus),
             suffix = state.currencyCode,
-            errorText = state.amountError?.let { amountErrorText(it) },
+            errorText = state.amountError?.let { PlazaStrings.amountInputError(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { onIntent(SettleUpIntent.SaveClicked) }),
         )

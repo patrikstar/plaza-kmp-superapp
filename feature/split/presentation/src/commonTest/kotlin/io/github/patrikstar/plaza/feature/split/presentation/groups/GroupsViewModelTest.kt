@@ -6,42 +6,27 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
+import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
-import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.runTest
-import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class GroupsViewModelTest {
+class GroupsViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeGroupRepository()
     private val navigator = Navigator(SplitRoute.Groups)
-
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
 
     private fun createViewModel() = GroupsViewModel(repository, FakeMoneyFormatter, navigator)
 

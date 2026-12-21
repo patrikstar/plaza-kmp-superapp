@@ -9,7 +9,6 @@ import io.github.patrikstar.plaza.feature.banking.data.RoomBankingRepository
 import io.github.patrikstar.plaza.feature.banking.data.SimulatedRecipientBank
 import io.github.patrikstar.plaza.feature.banking.database.BankingDao
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
-import io.github.patrikstar.plaza.feature.banking.domain.Today
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
@@ -18,7 +17,6 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.datetime.TimeZoneContext
-import kotlinx.datetime.todayIn
 import org.koin.core.module.Module
 import org.koin.dsl.binds
 import org.koin.dsl.module
@@ -35,7 +33,6 @@ public val bankingDataModule: Module = module {
     single<RoomBankingRepository> { create(::roomBankingRepository) } binds
         arrayOf(BankingRepository::class, CardPaymentsSource::class)
     single<SimulatedRecipientBank>(createdAtStart = true) { create(::simulatedRecipientBank) }
-    single<Today> { create(::deviceToday) }
 }
 
 /** Ids are random UUIDs (ADR-027); the device's time zone is read on every use: it changes when the user travels. */
@@ -75,5 +72,3 @@ private const val MIN_PROCESSING_SECONDS = 3L
 private const val MAX_PROCESSING_SECONDS = 6L
 private const val CODE_LENGTH = 6
 private const val CODE_BOUND = 1_000_000
-
-private fun deviceToday(): Today = Today { Clock.System.todayIn(TimeZoneContext.System.currentTimeZone()) }

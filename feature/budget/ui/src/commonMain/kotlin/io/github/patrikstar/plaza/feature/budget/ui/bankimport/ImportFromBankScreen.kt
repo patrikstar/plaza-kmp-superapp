@@ -36,6 +36,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
 import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
 import io.github.patrikstar.plaza.core.designsystem.effect.ObserveEffects
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.budget.presentation.CategoryLabel
@@ -46,7 +47,6 @@ import io.github.patrikstar.plaza.feature.budget.presentation.bankimport.ImportF
 import io.github.patrikstar.plaza.feature.budget.presentation.bankimport.ImportPaymentItem
 import io.github.patrikstar.plaza.feature.budget.ui.displayName
 import io.github.patrikstar.plaza.feature.budget.ui.month.ColorDot
-import io.github.patrikstar.plaza.feature.budget.ui.monthNameInDate
 import io.github.patrikstar.plaza.feature.budget.ui.resources.Res
 import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_conversion_note
 import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_item_subtitle
@@ -187,7 +187,7 @@ private fun PaymentRow(item: ImportPaymentItem, onToggle: () -> Unit) {
                         item.category.displayName(),
                         item.cardLast4,
                         item.day,
-                        monthNameInDate(item.month),
+                        PlazaStrings.monthInDate(item.month),
                     )
                 },
                 style = PlazaTheme.typography.caption,

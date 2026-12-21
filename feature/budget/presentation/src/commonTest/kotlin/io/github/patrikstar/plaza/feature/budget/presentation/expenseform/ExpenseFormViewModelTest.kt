@@ -3,10 +3,10 @@ package io.github.patrikstar.plaza.feature.budget.presentation.expenseform
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpense
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseDraft
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseId
-import io.github.patrikstar.plaza.feature.budget.presentation.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.budget.presentation.TitleError
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.FakeBudgetRepository

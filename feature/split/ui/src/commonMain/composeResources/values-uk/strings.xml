@@ -51,7 +51,6 @@
     <string name="expense_form_delete_body">Баланси буде перераховано без неї.</string>
     <string name="expense_form_delete_confirm">Видалити</string>
     <string name="expense_form_loading">Завантаження групи</string>
-    <string name="expense_form_cancel">Скасувати</string>
     <string name="expense_form_save">Зберегти</string>
     <string name="expense_form_title_label">Назва</string>
     <string name="expense_form_amount_label">Сума</string>
@@ -74,11 +73,6 @@
     <string name="expense_form_you">Ви</string>
     <string name="expense_form_error_title_required">Введіть назву</string>
     <string name="expense_form_error_title_too_long">Не більше %1$d символів</string>
-    <string name="amount_error_required">Введіть суму</string>
-    <string name="amount_error_invalid">Введіть число, напр. 12,50</string>
-    <string name="amount_error_fraction">Забагато цифр після десяткового роздільника</string>
-    <string name="amount_error_not_positive">Сума має бути більшою за нуль</string>
-    <string name="amount_error_too_large">Сума завелика</string>
     <string name="expense_form_error_no_participants">Виберіть хоча б одну людину</string>
 
     <string name="name_error_required">Введіть ім’я</string>

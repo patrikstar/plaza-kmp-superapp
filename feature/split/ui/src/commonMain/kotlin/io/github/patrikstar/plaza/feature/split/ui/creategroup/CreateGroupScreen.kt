@@ -58,7 +58,6 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.create_group_name_l
 import io.github.patrikstar.plaza.feature.split.ui.resources.create_group_remove_member
 import io.github.patrikstar.plaza.feature.split.ui.resources.create_group_save
 import io.github.patrikstar.plaza.feature.split.ui.resources.create_group_title
-import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_cancel
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -89,7 +88,6 @@ internal fun CreateGroupScreen(
     Column(modifier = modifier.fillMaxWidth().imePadding()) {
         PlazaSheetHeader(
             title = stringResource(Res.string.create_group_title),
-            cancelText = stringResource(Res.string.expense_form_cancel),
             onCancel = { onIntent(CreateGroupIntent.CloseClicked) },
             confirmText = stringResource(Res.string.create_group_save),
             onConfirm = { onIntent(CreateGroupIntent.SaveClicked) },

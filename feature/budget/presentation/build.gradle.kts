@@ -18,6 +18,7 @@ kotlin {
             implementation(libs.koin.annotations)
         }
         commonTest.dependencies {
+            implementation(projects.core.testing)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
         }

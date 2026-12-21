@@ -8,30 +8,25 @@ import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.rates.domain.RatesSnapshot
 import io.github.patrikstar.plaza.feature.rates.presentation.SelectedBaseCurrency
 import io.github.patrikstar.plaza.feature.rates.presentation.navigation.RatesRoute
 import io.github.patrikstar.plaza.feature.rates.presentation.testing.FakeAppSettingsSource
 import io.github.patrikstar.plaza.feature.rates.presentation.testing.FakeExchangeRatesRepository
-import io.github.patrikstar.plaza.feature.rates.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.ExchangeRate
-import kotlin.test.AfterTest
-import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.resetMain
-import kotlinx.coroutines.test.setMain
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class RatesViewModelTest {
+class RatesViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeExchangeRatesRepository()
     private val settingsSource = FakeAppSettingsSource()
@@ -46,16 +41,6 @@ class RatesViewModelTest {
         ),
     )
     private val usdRates = RatesSnapshot(Currency.USD, listOf(ExchangeRate.parse(Currency.USD, Currency.EUR, "0.9337")))
-
-    @BeforeTest
-    fun setUp() {
-        Dispatchers.setMain(UnconfinedTestDispatcher())
-    }
-
-    @AfterTest
-    fun tearDown() {
-        Dispatchers.resetMain()
-    }
 
     private fun createViewModel() = RatesViewModel(repository, selectedBase, FakeMoneyFormatter, navigator)
 

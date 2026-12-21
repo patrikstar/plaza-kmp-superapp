@@ -32,6 +32,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.budget.presentation.CategoryLabel
@@ -39,7 +40,6 @@ import io.github.patrikstar.plaza.feature.budget.presentation.categoryform.Categ
 import io.github.patrikstar.plaza.feature.budget.presentation.categoryform.CategoryFormUiState
 import io.github.patrikstar.plaza.feature.budget.presentation.categoryform.CategoryFormViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
-import io.github.patrikstar.plaza.feature.budget.ui.amountErrorText
 import io.github.patrikstar.plaza.feature.budget.ui.displayName
 import io.github.patrikstar.plaza.feature.budget.ui.resources.Res
 import io.github.patrikstar.plaza.feature.budget.ui.resources.category_form_limit_hint
@@ -49,7 +49,6 @@ import io.github.patrikstar.plaza.feature.budget.ui.resources.category_form_name
 import io.github.patrikstar.plaza.feature.budget.ui.resources.category_form_preset_note
 import io.github.patrikstar.plaza.feature.budget.ui.resources.category_form_title
 import io.github.patrikstar.plaza.feature.budget.ui.resources.category_form_title_edit
-import io.github.patrikstar.plaza.feature.budget.ui.resources.expense_form_cancel
 import io.github.patrikstar.plaza.feature.budget.ui.resources.expense_form_save
 import io.github.patrikstar.plaza.feature.budget.ui.titleErrorText
 import org.jetbrains.compose.resources.stringResource
@@ -81,7 +80,6 @@ internal fun CategoryFormScreen(
             title = stringResource(
                 if (state.isEditing) Res.string.category_form_title_edit else Res.string.category_form_title,
             ),
-            cancelText = stringResource(Res.string.expense_form_cancel),
             onCancel = { onIntent(CategoryFormIntent.CloseClicked) },
             confirmText = stringResource(Res.string.expense_form_save),
             onConfirm = { onIntent(CategoryFormIntent.SaveClicked) },
@@ -147,7 +145,7 @@ private fun Form(state: CategoryFormUiState, onIntent: (CategoryFormIntent) -> U
             },
             label = stringResource(Res.string.category_form_limit_label),
             suffix = state.currencyCode,
-            errorText = state.limitError?.let { amountErrorText(it) },
+            errorText = state.limitError?.let { PlazaStrings.amountInputError(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
         Text(

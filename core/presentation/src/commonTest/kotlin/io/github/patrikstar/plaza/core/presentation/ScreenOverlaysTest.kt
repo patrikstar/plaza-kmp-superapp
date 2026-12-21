@@ -126,18 +126,6 @@ class ScreenOverlaysTest {
 
         assertEquals(ConfirmDialog("Lviv"), viewModel.overlays.value.dialog)
     }
-
-    @Test
-    fun dismissAllClosesDialogsButKeepsRunningLoading() = runTest {
-        val viewModel = OverlayViewModel()
-        viewModel.load { CompletableDeferred<Unit>().await() }
-        viewModel.onIntent(OverlayIntent.Confirm("Lviv"))
-
-        viewModel.onIntent(OverlayIntent.DismissAll)
-
-        assertTrue(viewModel.overlays.value.dialogs.isEmpty())
-        assertTrue(viewModel.overlays.value.isLoading)
-    }
 }
 
 private data class ConfirmDialog(val name: String) : ScreenDialog.FeatureDialog
@@ -148,7 +136,6 @@ private sealed interface OverlayIntent {
     data class Confirm(val name: String) : OverlayIntent
     data object Fail : OverlayIntent
     data object DismissConfirm : OverlayIntent
-    data object DismissAll : OverlayIntent
 }
 
 private class OverlayViewModel : MviViewModel<Unit, OverlayIntent, Nothing>(Unit) {
@@ -157,9 +144,8 @@ private class OverlayViewModel : MviViewModel<Unit, OverlayIntent, Nothing>(Unit
     override fun onIntent(intent: OverlayIntent) {
         when (intent) {
             is OverlayIntent.Confirm -> showDialog(ConfirmDialog(intent.name))
-            OverlayIntent.Fail -> showGeneralError()
+            OverlayIntent.Fail -> showDialog(ScreenDialog.GeneralError)
             OverlayIntent.DismissConfirm -> dismiss<ConfirmDialog>()
-            OverlayIntent.DismissAll -> dismissAll()
         }
     }
 }

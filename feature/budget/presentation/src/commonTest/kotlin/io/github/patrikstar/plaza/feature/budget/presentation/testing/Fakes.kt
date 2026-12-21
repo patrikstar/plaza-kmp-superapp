@@ -4,7 +4,6 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Route
-import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.banking.api.CardPayment
 import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.budget.domain.BankImport
@@ -23,7 +22,6 @@ import io.github.patrikstar.plaza.feature.split.api.SplitGroupShares
 import io.github.patrikstar.plaza.feature.split.api.SplitGroupSummary
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
-import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -124,8 +122,4 @@ internal class FakeCardPayments : CardPaymentsSource {
 
     override fun observeCardPayments(from: LocalDate, to: LocalDate): Flow<List<CardPayment>> =
         payments.map { all -> all.filter { it.date in from..to } }
-}
-
-internal object FakeMoneyFormatter : MoneyFormatter {
-    override fun formatAbsolute(money: Money): String = "${money.currency.code} ${abs(money.amountMinor)}"
 }

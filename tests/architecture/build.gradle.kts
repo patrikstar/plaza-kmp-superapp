@@ -24,4 +24,6 @@ tasks.test {
     // Konsist reads the project's source files, not compiled classes, so Gradle can't see what the tests depend on:
     // always run them (a few seconds).
     outputs.upToDateWhen { false }
+    // ResourceRulesTest reads the resource files directly.
+    systemProperty("plaza.rootDir", rootDir.absolutePath)
 }

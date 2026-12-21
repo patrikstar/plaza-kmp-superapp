@@ -11,12 +11,7 @@
     <string name="rates_converted_a11y">%1$s gives %2$s</string>
     <string name="rates_stale">Couldn’t update the rates. Showing the last ones loaded.</string>
     <string name="rates_source">Rates: central banks, via Frankfurter. Indicative, not for trading.</string>
-    <string name="rates_amount_error_invalid">Use digits and one decimal separator</string>
-    <string name="rates_amount_error_fraction">Too many digits after the separator</string>
-    <string name="rates_amount_error_not_positive">Enter an amount above zero</string>
-    <string name="rates_amount_error_too_large">That amount is too large</string>
 
     <string name="base_picker_title">Base currency</string>
-    <string name="base_picker_cancel">Cancel</string>
     <string name="base_picker_done">Done</string>
 </resources>

@@ -4,7 +4,6 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Route
-import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankCard
@@ -32,7 +31,6 @@ import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
-import kotlin.math.abs
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -164,8 +162,3 @@ internal val OLENA = Recipient(
     name = "Olena Kovalenko",
     account = RecipientAccount.BankAccount(Iban.parse("UA213223130000026007233566001")!!),
 )
-
-/** Stable output: real locale data differs between JVM and iOS versions. */
-internal object FakeMoneyFormatter : MoneyFormatter {
-    override fun formatAbsolute(money: Money): String = "${money.currency.code} ${abs(money.amountMinor)}"
-}

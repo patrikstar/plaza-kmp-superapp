@@ -172,14 +172,12 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
         PlazaCard(modifier = Modifier.fillMaxWidth()) {
             PlazaSheetHeader(
                 title = "Add expense",
-                cancelText = "Cancel",
                 onCancel = {},
                 confirmText = "Save",
                 onConfirm = {},
             )
             PlazaSheetHeader(
                 title = "Add expense",
-                cancelText = "Cancel",
                 onCancel = {},
                 confirmText = "Save",
                 onConfirm = {},

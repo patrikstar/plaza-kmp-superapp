@@ -1,0 +1,37 @@
+package io.github.patrikstar.plaza.core.designsystem.text
+
+import androidx.compose.runtime.Composable
+import io.github.patrikstar.plaza.core.designsystem.resources.Res
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_fraction
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_invalid
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_not_positive
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_required
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_too_large
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_months_in_date
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_retry
+import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import org.jetbrains.compose.resources.stringArrayResource
+import org.jetbrains.compose.resources.stringResource
+
+/** Copy that every mini-app shows the same way, so it is written and translated once. */
+public object PlazaStrings {
+
+    /** The message under an amount field. */
+    @Composable
+    public fun amountInputError(error: AmountInputError): String = stringResource(
+        when (error) {
+            AmountInputError.Required -> Res.string.plaza_amount_error_required
+            AmountInputError.InvalidFormat -> Res.string.plaza_amount_error_invalid
+            AmountInputError.TooManyFractionDigits -> Res.string.plaza_amount_error_fraction
+            AmountInputError.NotPositive -> Res.string.plaza_amount_error_not_positive
+            AmountInputError.TooLarge -> Res.string.plaza_amount_error_too_large
+        },
+    )
+
+    /** [month] `1..12` as it reads inside a date ("19 December", Ukrainian "19 грудня"). */
+    @Composable
+    public fun monthInDate(month: Int): String = stringArrayResource(Res.array.plaza_months_in_date)[month - 1]
+
+    @Composable
+    public fun retry(): String = stringResource(Res.string.plaza_retry)
+}

@@ -35,6 +35,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
@@ -43,10 +44,6 @@ import io.github.patrikstar.plaza.feature.rates.presentation.rates.RatesIntent
 import io.github.patrikstar.plaza.feature.rates.presentation.rates.RatesUiState
 import io.github.patrikstar.plaza.feature.rates.presentation.rates.RatesViewModel
 import io.github.patrikstar.plaza.feature.rates.ui.resources.Res
-import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_amount_error_fraction
-import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_amount_error_invalid
-import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_amount_error_not_positive
-import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_amount_error_too_large
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_amount_label
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_base_action
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_converted_a11y
@@ -128,7 +125,7 @@ private fun AmountInput(state: RatesUiState, onIntent: (RatesIntent) -> Unit) {
             },
             label = stringResource(Res.string.rates_amount_label),
             modifier = Modifier.weight(1f),
-            errorText = state.amountError?.let { amountErrorText(it) },
+            errorText = state.amountError?.let { PlazaStrings.amountInputError(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
         val baseAction = stringResource(Res.string.rates_base_action, state.baseCode)
@@ -162,16 +159,6 @@ private fun Note(text: String, color: Color) {
         color = color,
         modifier = Modifier.padding(vertical = PlazaSpacing.xs),
     )
-}
-
-@Composable
-private fun amountErrorText(error: AmountInputError): String = when (error) {
-    // Not shown: an empty field just hides the results (RatesViewModel).
-    AmountInputError.Required -> ""
-    AmountInputError.InvalidFormat -> stringResource(Res.string.rates_amount_error_invalid)
-    AmountInputError.TooManyFractionDigits -> stringResource(Res.string.rates_amount_error_fraction)
-    AmountInputError.NotPositive -> stringResource(Res.string.rates_amount_error_not_positive)
-    AmountInputError.TooLarge -> stringResource(Res.string.rates_amount_error_too_large)
 }
 
 private val previewState = RatesUiState(

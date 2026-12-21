@@ -2,7 +2,6 @@ package io.github.patrikstar.plaza.feature.split.presentation.testing
 
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
-import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
 import io.github.patrikstar.plaza.feature.split.domain.Group
@@ -118,12 +117,4 @@ internal class FakeGroupRepository : GroupRepository {
     suspend fun emit(vararg items: Group) = groups.emit(items.toList())
 
     suspend fun emitDetails(vararg items: GroupDetails) = details.emit(items.toList())
-}
-
-/** Stable, locale-independent output so assertions don't depend on the machine's locale data. */
-internal object FakeMoneyFormatter : MoneyFormatter {
-    override fun formatAbsolute(money: Money): String {
-        val minor = money.amountMinor
-        return "${money.currency.code} ${if (minor < 0) -minor else minor}"
-    }
 }

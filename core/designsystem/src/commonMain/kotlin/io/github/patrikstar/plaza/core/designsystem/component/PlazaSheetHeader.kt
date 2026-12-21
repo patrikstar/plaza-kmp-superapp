@@ -19,9 +19,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
+import io.github.patrikstar.plaza.core.designsystem.resources.Res
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_cancel
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import kotlin.math.max
+import org.jetbrains.compose.resources.stringResource
 
 /** Height of the header row: the Material 3 small app bar is 64dp; a sheet header sits under the drag handle. */
 private val HeaderMinHeight = 56.dp
@@ -35,17 +38,18 @@ private val HeaderMinHeight = 56.dp
  * language), so a plain Row would push it off-center. When the title is too long it is ellipsized before it touches
  * an action.
  *
- * [confirmText] `null`: a sheet that acts on tap (a picker) has only the cancel action.
+ * [confirmText] `null`: a sheet that acts on tap (a picker) has only the cancel action. [cancelText] is the shared
+ * "Cancel" unless a sheet needs another word ("Close").
  */
 @Composable
 public fun PlazaSheetHeader(
     title: String,
-    cancelText: String,
     onCancel: () -> Unit,
     confirmText: String?,
     onConfirm: () -> Unit = {},
     modifier: Modifier = Modifier,
     confirmEnabled: Boolean = true,
+    cancelText: String = stringResource(Res.string.plaza_cancel),
 ) {
     val labelStyle = PlazaTheme.typography.label
     CenteredTitleRow(
@@ -122,9 +126,9 @@ private fun CenteredTitleRow(
 private fun PlazaSheetHeaderPreview() {
     PlazaTheme(darkTheme = true) {
         Column {
-            PlazaSheetHeader("Add expense", "Cancel", {}, "Save", {})
-            PlazaSheetHeader("Add expense", "Cancel", {}, "Save", {}, confirmEnabled = false)
-            PlazaSheetHeader("A very long sheet title that does not fit", "Abbrechen", {}, "OK", {})
+            PlazaSheetHeader("Add expense", {}, "Save", {})
+            PlazaSheetHeader("Add expense", {}, "Save", {}, confirmEnabled = false)
+            PlazaSheetHeader("A very long sheet title that does not fit", {}, "OK", {}, cancelText = "Abbrechen")
         }
     }
 }
@@ -133,6 +137,6 @@ private fun PlazaSheetHeaderPreview() {
 @Composable
 private fun PlazaSheetHeaderLightPreview() {
     PlazaTheme(darkTheme = false) {
-        PlazaSheetHeader("Add expense", "Cancel", {}, "Save", {})
+        PlazaSheetHeader("Add expense", {}, "Save", {})
     }
 }

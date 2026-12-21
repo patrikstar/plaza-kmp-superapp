@@ -2,15 +2,15 @@ package io.github.patrikstar.plaza.feature.banking.presentation.payment
 
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.banking.domain.Payment
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentRejection
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentStatus
-import io.github.patrikstar.plaza.feature.banking.presentation.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
-import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.OLENA
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.uah

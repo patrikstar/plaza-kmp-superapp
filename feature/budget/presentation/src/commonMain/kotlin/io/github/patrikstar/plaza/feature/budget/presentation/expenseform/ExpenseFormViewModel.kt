@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
+import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.AmountParseResult
@@ -14,7 +15,6 @@ import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseDraft
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseId
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetRepository
 import io.github.patrikstar.plaza.feature.budget.domain.CategoryId
-import io.github.patrikstar.plaza.feature.budget.domain.Today
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.budget.presentation.toOption
 import io.github.patrikstar.plaza.feature.budget.presentation.validateTitle

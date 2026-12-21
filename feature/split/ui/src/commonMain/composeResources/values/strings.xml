@@ -50,7 +50,6 @@
     <string name="expense_form_delete_body">Balances will be recalculated without it.</string>
     <string name="expense_form_delete_confirm">Delete</string>
     <string name="expense_form_loading">Loading group</string>
-    <string name="expense_form_cancel">Cancel</string>
     <string name="expense_form_save">Save</string>
     <string name="expense_form_title_label">Title</string>
     <string name="expense_form_amount_label">Amount</string>
@@ -73,11 +72,6 @@
     <string name="expense_form_you">You</string>
     <string name="expense_form_error_title_required">Enter a title</string>
     <string name="expense_form_error_title_too_long">Use at most %1$d characters</string>
-    <string name="amount_error_required">Enter an amount</string>
-    <string name="amount_error_invalid">Enter a number, e.g. 12,50</string>
-    <string name="amount_error_fraction">Too many digits after the decimal separator</string>
-    <string name="amount_error_not_positive">The amount must be greater than zero</string>
-    <string name="amount_error_too_large">The amount is too large</string>
     <string name="expense_form_error_no_participants">Choose at least one person</string>
 
     <string name="name_error_required">Enter a name</string>

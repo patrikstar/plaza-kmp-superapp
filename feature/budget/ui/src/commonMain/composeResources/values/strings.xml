@@ -28,21 +28,6 @@
         <item>December</item>
     </string-array>
     <!-- %1$s month name, %2$d year -->
-    <!-- A month inside a date ("19 December"); Ukrainian uses the genitive case here. -->
-    <string-array name="months_in_date">
-        <item>January</item>
-        <item>February</item>
-        <item>March</item>
-        <item>April</item>
-        <item>May</item>
-        <item>June</item>
-        <item>July</item>
-        <item>August</item>
-        <item>September</item>
-        <item>October</item>
-        <item>November</item>
-        <item>December</item>
-    </string-array>
     <string name="month_title">%1$s %2$d</string>
 
     <string name="month_screen_title">Budget</string>
@@ -79,7 +64,6 @@
     <string name="expense_form_title">New expense</string>
     <string name="expense_form_title_edit">Edit expense</string>
     <string name="expense_form_loading">Loading the expense</string>
-    <string name="expense_form_cancel">Cancel</string>
     <string name="expense_form_save">Save</string>
     <string name="expense_form_title_label">What for</string>
     <string name="expense_form_amount_label">Amount</string>
@@ -88,7 +72,7 @@
     <string name="expense_form_date">Date: %2$s %1$d, %3$d</string>
     <string name="expense_form_delete">Delete expense</string>
     <string name="expense_form_delete_title">Delete this expense?</string>
-    <string name="expense_form_delete_body">It disappears from the budget. This can\'t be undone.</string>
+    <string name="expense_form_delete_body">It disappears from the budget. This can’t be undone.</string>
     <string name="expense_form_delete_confirm">Delete</string>
 
     <string name="categories_title">Categories</string>
@@ -117,17 +101,17 @@
     <string name="bank_import_title">Card payments</string>
     <string name="bank_import_loading">Loading your card payments</string>
     <string name="bank_import_payments">Last 30 days</string>
-    <string name="bank_import_conversion_note">Payments in another currency are converted to %1$s at today\'s rate.</string>
+    <string name="bank_import_conversion_note">Payments in another currency are converted to %1$s at today’s rate.</string>
     <string name="bank_import_nothing_title">Nothing to move</string>
     <string name="bank_import_nothing_body">Every card payment of the last 30 days is in the budget already.</string>
     <!-- Category, card's last digits, day, month in a date. -->
     <string name="bank_import_item_subtitle">%1$s · card %2$s · %3$d %4$s</string>
     <string name="import_title">Move to Budget</string>
-    <string name="import_loading">Loading the group\'s expenses</string>
+    <string name="import_loading">Loading the group’s expenses</string>
     <string name="import_my_shares">Your shares</string>
     <string name="import_category">Put into category</string>
     <!-- %1$s group currency, %2$s budget currency -->
-    <string name="import_conversion_note">Shares in %1$s are converted to %2$s at today\'s rate.</string>
+    <string name="import_conversion_note">Shares in %1$s are converted to %2$s at today’s rate.</string>
     <string name="import_already_imported">Already in the budget</string>
     <string name="import_nothing_title">Nothing to move</string>
     <string name="import_nothing_body">You have no unimported shares in this group.</string>
@@ -143,9 +127,4 @@
     <string name="name_error_required">Enter a name</string>
     <!-- %1$d max length -->
     <string name="name_error_too_long">At most %1$d characters</string>
-    <string name="amount_error_required">Enter an amount</string>
-    <string name="amount_error_invalid">Enter a number, e.g. 12,50</string>
-    <string name="amount_error_fraction">Too many digits after the decimal separator</string>
-    <string name="amount_error_not_positive">The amount must be greater than zero</string>
-    <string name="amount_error_too_large">The amount is too large</string>
 </resources>
