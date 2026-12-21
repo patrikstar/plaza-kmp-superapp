@@ -3,6 +3,9 @@ package io.github.patrikstar.plaza.server.app
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
+import kotlin.test.assertTrue
 
 class ServerConfigTest {
 
@@ -13,6 +16,8 @@ class ServerConfigTest {
         assertEquals("127.0.0.1", config.host)
         assertEquals(8080, config.port)
         assertEquals("jdbc:postgresql://localhost:5432/plaza", config.database.url)
+        assertEquals(1025, config.mail.port)
+        assertTrue(config.auth.addDemoAccount)
     }
 
     @Test
@@ -32,6 +37,24 @@ class ServerConfigTest {
         assertEquals("jdbc:postgresql://db/other", config.database.url)
         assertEquals("user", config.database.user)
         assertEquals("secret", config.database.password)
+    }
+
+    @Test
+    fun aServerWithoutATokenSecretMakesUpItsOwn() {
+        assertNotEquals(
+            ServerConfig.from(emptyMap()).auth.tokenSecret,
+            ServerConfig.from(emptyMap()).auth.tokenSecret,
+        )
+    }
+
+    @Test
+    fun aShortTokenSecretIsRefused() {
+        assertFailsWith<IllegalArgumentException> { ServerConfig.from(mapOf("PLAZA_TOKEN_SECRET" to "short")) }
+    }
+
+    @Test
+    fun theDemoAccountCanBeTurnedOff() {
+        assertFalse(ServerConfig.from(mapOf("PLAZA_DEMO_ACCOUNT" to "false")).auth.addDemoAccount)
     }
 
     @Test

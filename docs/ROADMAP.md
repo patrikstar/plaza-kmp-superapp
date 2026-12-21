@@ -126,10 +126,13 @@
 
 - [~] `server/` Ktor modular monolith, PostgreSQL via Docker (ADR-032): `server/app` starts, migrates and answers
       `/health`; left: seeded data.
-- [ ] Feature `contract` modules shared by client and server (ADR-004).
+- [~] Feature `contract` modules shared by client and server (ADR-004): `shared/contract` and
+      `feature/auth/contract` (ADR-033); the mini-apps' come with their sync.
 - [~] `core:network` (Ktor client): done with M3 (ADR-023); left: Problem Details errors mapped per ADR-009.
-- [ ] Auth server: email + password + one-time code, JWT + refresh rotation (ADR-001 Amendment 1, ADR-021);
-      replaces `InMemoryAuthRepository`.
+- [~] Accounts and sign-in (ADR-033):
+  - [x] Server: registration, sign-in with a one-time code by email, JWT + refresh rotation, profile, account deletion.
+  - [ ] App: sign in through the server, encrypted tokens, refresh on 401, sign-out wipes local data.
+  - [ ] App: registration, delete account in Settings.
 - [ ] Chat over a WebSocket: a `ChatRemote` in place of `SimulatedPeople`, push notifications (ADR-031).
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
 

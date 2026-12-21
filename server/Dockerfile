@@ -10,6 +10,8 @@ COPY app/build/install/plaza-server /opt/plaza-server
 
 # In a container the server must listen on every interface, or nobody outside can reach it.
 ENV PLAZA_HOST=0.0.0.0
+# Its password is public; only a local server wants it.
+ENV PLAZA_DEMO_ACCOUNT=false
 EXPOSE 8080
 
 ENTRYPOINT ["/opt/plaza-server/bin/plaza-server"]

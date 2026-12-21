@@ -5,6 +5,9 @@ import io.github.patrikstar.plaza.server.app.health.DatabaseHealthCheck
 import io.github.patrikstar.plaza.server.app.health.HealthCheck
 import io.github.patrikstar.plaza.server.app.storage.migrate
 import io.github.patrikstar.plaza.server.app.storage.openDataSource
+import io.github.patrikstar.plaza.server.auth.AuthConfig
+import io.github.patrikstar.plaza.server.auth.MailConfig
+import io.github.patrikstar.plaza.server.auth.authModule
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -13,12 +16,19 @@ import org.koin.plugin.module.dsl.create
 
 /** The server's Koin graph (ADR-007). A new feature module of the server is added here once. */
 internal val serverModule: Module = module {
+    includes(authModule)
     single<ServerConfig> { create(::serverConfig) }
+    single<MailConfig> { create(::mailConfig) }
+    single<AuthConfig> { create(::authConfig) }
     // Closed with Koin when the server stops, so PostgreSQL gets its connections back at once.
     single<HikariDataSource> { create(::dataSource) } onClose { it?.close() }
     single<Database> { create(::database) }
     single<HealthCheck> { create(::databaseHealthCheck) }
 }
+
+private fun mailConfig(config: ServerConfig): MailConfig = config.mail
+
+private fun authConfig(config: ServerConfig): AuthConfig = config.auth
 
 private fun dataSource(config: ServerConfig): HikariDataSource = openDataSource(config.database)
 

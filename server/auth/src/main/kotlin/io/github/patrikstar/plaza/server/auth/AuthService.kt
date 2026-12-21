@@ -1,0 +1,331 @@
+package io.github.patrikstar.plaza.server.auth
+
+import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
+import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
+import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
+import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
+import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
+import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
+import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
+import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
+import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.notFound
+import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
+import io.ktor.http.HttpStatusCode
+import java.security.SecureRandom
+import java.time.Clock
+import java.time.Instant
+import java.util.UUID
+import kotlin.coroutines.cancellation.CancellationException
+import kotlin.time.Duration
+import kotlin.time.toJavaDuration
+import kotlin.time.toKotlinDuration
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+
+/**
+ * The rules of registration, sign-in and sessions (ADR-021, ADR-033).
+ *
+ * A failure that must be remembered (a wrong code, a stolen token) is returned from its transaction and thrown after
+ * it: throwing inside would undo the write.
+ */
+internal class AuthService(
+    private val store: AuthStore,
+    private val hasher: SecretHasher,
+    private val accessTokens: AccessTokens,
+    private val mailer: Mailer,
+    private val clock: Clock,
+    private val random: SecureRandom,
+) {
+    /** Compared with when there is no account, so the answer takes as long as for a wrong password. */
+    private val nobodysHash: String by lazy { hasher.hash(newCode()) }
+
+    /** Answers the same for a taken email; only its owner learns about it, by email. */
+    suspend fun signUp(request: SignUpRequest): ChallengeResponse {
+        val account = request.validated()
+        countAttempt(account.email)
+        val passwordHash = hash(account.password)
+        val isTaken = store.transaction { findUser(account.email) } != null
+        return startChallenge(
+            purpose = ChallengePurpose.SIGN_UP,
+            email = account.email,
+            newAccount = if (isTaken) null else ChallengeRecord.NewAccount(account.name, passwordHash),
+        )
+    }
+
+    suspend fun signIn(request: SignInRequest): ChallengeResponse {
+        val email = normalizeEmail(request.email)
+        // Too long for any account: not worth a row or a hash.
+        if (email.length > AuthRules.MAX_EMAIL_LENGTH) throw wrongCredentials(HttpStatusCode.Unauthorized)
+        countAttempt(email)
+        val user = store.transaction { findUser(email) }
+        if (!passwordMatches(request.password, user)) throw wrongCredentials(HttpStatusCode.Unauthorized)
+        return startChallenge(ChallengePurpose.SIGN_IN, email, newAccount = null)
+    }
+
+    suspend fun resendCode(challengeId: String): ChallengeResponse {
+        val id = parseUuid(challengeId) ?: throw challengeNotFound()
+        val email = store.transaction { requireResendable(id).email }
+        countAttempt(email)
+        val code = newCode()
+        val codeHash = hash(code)
+        val renewed = store.transaction {
+            // Checked again: another request may have been faster.
+            requireResendable(id).copy(codeHash = codeHash, issuedAt = now(), failedAttempts = 0)
+                .also(::updateChallenge)
+        }
+        sendCode(renewed, code)
+        return renewed.toResponse()
+    }
+
+    suspend fun verifyCode(challengeId: String, request: VerifyCodeRequest): SessionResponse {
+        val id = parseUuid(challengeId) ?: throw challengeNotFound()
+        val result = store.transaction {
+            val challenge = findChallenge(id) ?: throw challengeNotFound()
+            when {
+                challenge.isLocked -> throw tooManyCodes()
+                challenge.age() >= AuthRules.CODE_LIFETIME -> throw codeExpired()
+                !hasher.matches(request.code.take(AuthRules.CODE_LENGTH + 1), challenge.codeHash) -> {
+                    val failed = challenge.copy(failedAttempts = challenge.failedAttempts + 1)
+                    updateChallenge(failed)
+                    Result.failure(if (failed.isLocked) tooManyCodes() else wrongCode())
+                }
+                else -> {
+                    deleteChallenge(id)
+                    Result.success(startSession(userOf(challenge), request.deviceName))
+                }
+            }
+        }
+        return result.getOrThrow()
+    }
+
+    /**
+     * Swaps a refresh token for a new pair. A token that was already swapped means that two parties have it, and
+     * nobody can tell which one is the user: the session ends for both (except within [AuthRules.REFRESH_GRACE]).
+     */
+    suspend fun refresh(request: RefreshRequest): TokensResponse {
+        val token = RefreshToken.parse(request.refreshToken) ?: throw ApiException(
+            HttpStatusCode.Unauthorized,
+            AuthApiErrorCodes.TOKEN_INVALID,
+            "Not a refresh token",
+        )
+        val result = store.transaction {
+            val session = findSession(token.sessionId) ?: throw sessionRevoked()
+            val age = elapsedSince(session.refreshedAt)
+            when {
+                session.revokedAt != null -> throw sessionRevoked()
+                age >= AuthRules.SESSION_LIFETIME -> throw sessionExpired()
+                token.hash == session.refreshHash -> Result.success(
+                    renewTokens(session.copy(previousRefreshHash = session.refreshHash, refreshedAt = now())),
+                )
+                // The swap time stays: retrying doesn't make the old token live longer.
+                token.hash == session.previousRefreshHash && age < AuthRules.REFRESH_GRACE ->
+                    Result.success(renewTokens(session))
+                else -> {
+                    updateSession(session.copy(revokedAt = now()))
+                    Result.failure(sessionRevoked())
+                }
+            }
+        }
+        return result.getOrThrow()
+    }
+
+    suspend fun profile(userId: UUID): ProfileResponse = requireUser(userId).toProfile()
+
+    /** Asks for the password again: an unlocked phone in the wrong hands must not be enough. */
+    suspend fun deleteAccount(userId: UUID, request: DeleteAccountRequest) {
+        val user = requireUser(userId)
+        countAttempt(user.email)
+        // Not 401: the access token is fine, and the app would answer a 401 by refreshing it.
+        if (!passwordMatches(request.password, user)) throw wrongCredentials(HttpStatusCode.Forbidden)
+        store.transaction { deleteUser(userId) }
+    }
+
+    /** An account to try the server with, without a registration. */
+    suspend fun addDemoAccount() {
+        val passwordHash = hash(DEMO_PASSWORD)
+        store.transaction { addUser(UserRecord(UUID.randomUUID(), DEMO_EMAIL, DEMO_NAME, passwordHash, now())) }
+    }
+
+    private suspend fun startChallenge(
+        purpose: ChallengePurpose,
+        email: String,
+        newAccount: ChallengeRecord.NewAccount?,
+    ): ChallengeResponse {
+        val code = newCode()
+        val challenge = ChallengeRecord(UUID.randomUUID(), purpose, email, newAccount, hash(code), now())
+        store.transaction {
+            deleteChallengesIssuedBefore(now() - AuthRules.CHALLENGE_LIFETIME)
+            deleteSessionsRefreshedBefore(now() - AuthRules.SESSION_LIFETIME)
+            deleteAttemptsStartedBefore(now() - AuthRules.ATTEMPTS_WINDOW)
+            addChallenge(challenge)
+        }
+        sendCode(challenge, code)
+        return challenge.toResponse()
+    }
+
+    private suspend fun sendCode(challenge: ChallengeRecord, code: String) {
+        val mail = when {
+            challenge.purpose == ChallengePurpose.SIGN_IN -> AuthMails.signInCode(challenge.email, code)
+            challenge.newAccount != null -> AuthMails.signUpCode(challenge.email, code)
+            else -> AuthMails.emailTaken(challenge.email)
+        }
+        try {
+            mailer.send(mail)
+        } catch (cancellation: CancellationException) {
+            throw cancellation
+        } catch (exception: Exception) {
+            throw ApiException(
+                HttpStatusCode.ServiceUnavailable,
+                ApiErrorCodes.SERVER_UNAVAILABLE,
+                "The email can't be sent",
+                cause = exception,
+            )
+        }
+    }
+
+    private fun AuthRecords.requireResendable(id: UUID): ChallengeRecord {
+        val challenge = findChallenge(id) ?: throw challengeNotFound()
+        if (challenge.isLocked) throw tooManyCodes()
+        if (challenge.age() < AuthRules.RESEND_COOLDOWN) {
+            throw ApiException(
+                HttpStatusCode.TooManyRequests,
+                AuthApiErrorCodes.OTP_RESEND_TOO_SOON,
+                "A new code can't be sent yet",
+            )
+        }
+        return challenge
+    }
+
+    /** The account the right code opens: an existing one, or the one a sign-up asked for. */
+    private fun AuthRecords.userOf(challenge: ChallengeRecord): UserRecord = when (challenge.purpose) {
+        ChallengePurpose.SIGN_IN -> findUser(challenge.email) ?: throw challengeNotFound()
+        ChallengePurpose.SIGN_UP -> {
+            // Nobody was told the code for a taken email, so typing it in was a lucky guess.
+            val account = challenge.newAccount ?: throw wrongCode()
+            val user = UserRecord(UUID.randomUUID(), challenge.email, account.name, account.passwordHash, now())
+            if (!addUser(user)) {
+                throw ApiException(
+                    HttpStatusCode.Conflict,
+                    ApiErrorCodes.VERSION_CONFLICT,
+                    "The email was registered in the meantime",
+                )
+            }
+            user
+        }
+    }
+
+    private fun AuthRecords.startSession(user: UserRecord, deviceName: String): SessionResponse {
+        val sessionId = UUID.randomUUID()
+        val refreshToken = RefreshToken.create(sessionId, random)
+        addSession(
+            SessionRecord(
+                id = sessionId,
+                userId = user.id,
+                deviceName = deviceName.trim().take(AuthRules.MAX_DEVICE_NAME_LENGTH),
+                refreshHash = refreshToken.hash,
+                previousRefreshHash = null,
+                refreshedAt = now(),
+                revokedAt = null,
+            ),
+        )
+        return SessionResponse(user.toProfile(), tokens(user.id, refreshToken))
+    }
+
+    private fun AuthRecords.renewTokens(session: SessionRecord): TokensResponse {
+        val refreshToken = RefreshToken.create(session.id, random)
+        updateSession(session.copy(refreshHash = refreshToken.hash))
+        return tokens(session.userId, refreshToken)
+    }
+
+    private fun tokens(userId: UUID, refreshToken: RefreshToken) = TokensResponse(
+        accessToken = accessTokens.create(userId, now()),
+        accessExpiresInSeconds = AuthRules.ACCESS_TOKEN_LIFETIME.inWholeSeconds,
+        refreshToken = refreshToken.value,
+    )
+
+    private suspend fun countAttempt(email: String) {
+        val isAllowed = store.transaction {
+            val saved = attempts(email, now())
+            val isOver = elapsedSince(saved.startedAt) >= AuthRules.ATTEMPTS_WINDOW
+            val current = if (isOver) saved.copy(startedAt = now(), count = 0) else saved
+            if (current.count < AuthRules.MAX_ATTEMPTS) {
+                updateAttempts(current.copy(count = current.count + 1))
+                true
+            } else {
+                false
+            }
+        }
+        if (!isAllowed) {
+            throw ApiException(
+                HttpStatusCode.TooManyRequests,
+                ApiErrorCodes.RATE_LIMITED,
+                "Too many attempts for this email",
+            )
+        }
+    }
+
+    private suspend fun passwordMatches(password: String, user: UserRecord?): Boolean {
+        if (password.length > AuthRules.MAX_PASSWORD_LENGTH) return false
+        val matches = withContext(Dispatchers.Default) {
+            hasher.matches(password, user?.passwordHash ?: nobodysHash)
+        }
+        return matches && user != null
+    }
+
+    private suspend fun hash(secret: String): String = withContext(Dispatchers.Default) { hasher.hash(secret) }
+
+    /** The account may be gone while its access token still lives. */
+    private suspend fun requireUser(id: UUID): UserRecord =
+        store.transaction { findUser(id) } ?: throw sessionRevoked()
+
+    private fun newCode(): String =
+        random.nextInt(CODE_BOUND).toString().padStart(AuthRules.CODE_LENGTH, '0')
+
+    private fun now(): Instant = clock.instant()
+
+    private fun elapsedSince(time: Instant): Duration = java.time.Duration.between(time, now()).toKotlinDuration()
+
+    private fun ChallengeRecord.age(): Duration = elapsedSince(issuedAt)
+
+    private val ChallengeRecord.isLocked: Boolean get() = failedAttempts >= AuthRules.MAX_FAILED_CODES
+
+    private fun ChallengeRecord.toResponse() = ChallengeResponse(
+        challengeId = id.toString(),
+        codeLength = AuthRules.CODE_LENGTH,
+        expiresInSeconds = AuthRules.CODE_LIFETIME.inWholeSeconds,
+        resendInSeconds = AuthRules.RESEND_COOLDOWN.inWholeSeconds,
+    )
+
+    private fun UserRecord.toProfile() = ProfileResponse(id = id.toString(), name = name, email = email)
+
+    companion object {
+        const val DEMO_EMAIL = "demo@plaza.dev"
+        const val DEMO_PASSWORD = "plaza-demo"
+        private const val DEMO_NAME = "Demo"
+        private const val CODE_BOUND = 1_000_000
+    }
+}
+
+private operator fun Instant.minus(duration: Duration): Instant = minus(duration.toJavaDuration())
+
+private fun wrongCredentials(status: HttpStatusCode) =
+    ApiException(status, AuthApiErrorCodes.CREDENTIALS_INVALID, "Wrong email or password")
+
+private fun wrongCode() = ApiException(HttpStatusCode.BadRequest, AuthApiErrorCodes.OTP_INVALID, "Wrong code")
+
+private fun codeExpired() =
+    ApiException(HttpStatusCode.BadRequest, AuthApiErrorCodes.OTP_EXPIRED, "The code has expired")
+
+private fun tooManyCodes() =
+    ApiException(HttpStatusCode.TooManyRequests, AuthApiErrorCodes.OTP_TOO_MANY_ATTEMPTS, "Too many wrong codes")
+
+private fun challengeNotFound() = notFound("This challenge")
+
+private fun sessionExpired() =
+    ApiException(HttpStatusCode.Unauthorized, AuthApiErrorCodes.SESSION_EXPIRED, "The session has expired")
+
+private fun sessionRevoked() =
+    ApiException(HttpStatusCode.Unauthorized, AuthApiErrorCodes.SESSION_REVOKED, "The session is over")

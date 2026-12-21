@@ -2,12 +2,20 @@ package io.github.patrikstar.plaza.server.app
 
 import io.github.patrikstar.plaza.server.app.health.HealthCheck
 import io.github.patrikstar.plaza.server.app.health.healthRoutes
+import io.github.patrikstar.plaza.server.auth.authFeature
+import io.github.patrikstar.plaza.server.common.problemDetails
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
+import io.ktor.server.plugins.callid.CallId
+import io.ktor.server.plugins.callid.callIdMdc
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.statuspages.StatusPages
+import io.ktor.server.resources.Resources
 import io.ktor.server.routing.routing
+import java.util.UUID
+import kotlinx.serialization.json.Json
 import org.koin.ktor.ext.get
 import org.koin.ktor.plugin.Koin
 import org.koin.logger.slf4jLogger
@@ -23,11 +31,24 @@ internal fun Application.plazaServer() {
 
 /** Everything after the Koin graph is loaded; tests load [serverModule] with their own [ServerConfig]. */
 internal fun Application.configureServer() {
-    install(CallLogging)
-    install(ContentNegotiation) { json() }
+    install(CallId) {
+        generate { UUID.randomUUID().toString() }
+    }
+    // The id is in every log line of a request and in its error response (ADR-009).
+    install(CallLogging) { callIdMdc(TRACE_ID) }
+    install(ContentNegotiation) {
+        // A newer app may send more than this server knows.
+        json(Json { ignoreUnknownKeys = true })
+    }
+    install(StatusPages) { problemDetails() }
+    install(Resources)
 
     val healthCheck = get<HealthCheck>()
     routing {
         healthRoutes(healthCheck)
     }
+    authFeature()
 }
+
+/** The same name as in `logback.xml`. */
+private const val TRACE_ID = "traceId"

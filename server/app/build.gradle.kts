@@ -13,10 +13,15 @@ application {
 }
 
 dependencies {
+    implementation(projects.server.auth)
+    implementation(projects.server.common)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
+    implementation(libs.ktor.server.callId)
     implementation(libs.ktor.server.callLogging)
     implementation(libs.ktor.server.contentNegotiation)
+    implementation(libs.ktor.server.resources)
+    implementation(libs.ktor.server.statusPages)
     implementation(libs.ktor.serialization.kotlinxJson)
     implementation(libs.koin.ktor)
     implementation(libs.koin.loggerSlf4j)
@@ -29,5 +34,6 @@ dependencies {
     runtimeOnly(libs.logback.classic)
 
     testImplementation(libs.ktor.server.testHost)
+    testImplementation(projects.feature.auth.contract)
     testImplementation(libs.testcontainers.postgresql)
 }

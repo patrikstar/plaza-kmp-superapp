@@ -3,6 +3,7 @@ import io.github.patrikstar.plaza.buildlogic.intVersion
 import io.github.patrikstar.plaza.buildlogic.libs
 import io.github.patrikstar.plaza.buildlogic.pluginId
 import io.github.patrikstar.plaza.buildlogic.quietKoinNotices
+import io.github.patrikstar.plaza.buildlogic.uniqueJarNames
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.kotlin.dsl.configure
@@ -57,6 +58,8 @@ class KmpLibraryConventionPlugin : Plugin<Project> {
                     }
                 }
             }
+
+            uniqueJarNames()
 
             tasks.withType<KotlinJvmCompile>().configureEach {
                 compilerOptions.jvmTarget.set(JvmTarget.JVM_17)

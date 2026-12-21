@@ -1,6 +1,7 @@
 import io.github.patrikstar.plaza.buildlogic.libs
 import io.github.patrikstar.plaza.buildlogic.pluginId
 import io.github.patrikstar.plaza.buildlogic.quietKoinNotices
+import io.github.patrikstar.plaza.buildlogic.uniqueJarNames
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -34,6 +35,8 @@ class ServerConventionPlugin : Plugin<Project> {
                 compilerOptions.jvmTarget.set(JvmTarget.JVM_17)
                 compilerOptions.allWarningsAsErrors.set(true)
             }
+
+            uniqueJarNames()
 
             dependencies {
                 add("testImplementation", kotlin("test"))

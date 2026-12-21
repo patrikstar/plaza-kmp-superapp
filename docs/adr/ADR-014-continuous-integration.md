@@ -61,7 +61,7 @@ Build logic lives once; entry-point workflows only parse their trigger. Usage: [
   in `pull_request` workflows — switch to `pull_request_target` there (safe: it only builds code already on `main`).
 
 ### Server job (added 2026-12-21, ADR-032)
-`Server — build & test` on `ubuntu-latest`: `:server:app:check` (tests start PostgreSQL in Docker), the architecture
+`Server — build & test` on `ubuntu-latest`: `check` of every server module (tests start PostgreSQL in Docker), the architecture
 tests and the container image. `server/**` and `compose.yaml` run only this job; shared code runs all of them.
 
 ## Alternatives

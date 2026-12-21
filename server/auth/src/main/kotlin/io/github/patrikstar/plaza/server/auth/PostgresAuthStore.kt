@@ -1,0 +1,212 @@
+package io.github.patrikstar.plaza.server.auth
+
+import java.time.Instant
+import java.time.OffsetDateTime
+import java.time.ZoneOffset
+import java.util.UUID
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
+import org.jetbrains.exposed.v1.core.ResultRow
+import org.jetbrains.exposed.v1.core.Table
+import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.java.javaUUID
+import org.jetbrains.exposed.v1.core.less
+import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
+import org.jetbrains.exposed.v1.javatime.timestampWithTimeZone
+import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
+import org.jetbrains.exposed.v1.jdbc.insertIgnore
+import org.jetbrains.exposed.v1.jdbc.selectAll
+import org.jetbrains.exposed.v1.jdbc.transactions.transaction
+import org.jetbrains.exposed.v1.jdbc.update
+
+internal class PostgresAuthStore(private val database: Database) : AuthStore {
+
+    /** JDBC blocks its thread, so it runs on the IO dispatcher and not on Ktor's threads. */
+    override suspend fun <R> transaction(block: AuthRecords.() -> R): R = withContext(Dispatchers.IO) {
+        transaction(database) { PostgresAuthRecords.block() }
+    }
+}
+
+/** Works inside an Exposed transaction only. The tables are created by `db/migration`, not from these objects. */
+private object PostgresAuthRecords : AuthRecords {
+
+    override fun findUser(email: String): UserRecord? =
+        Users.selectAll().where { Users.email eq email }.singleOrNull()?.toUser()
+
+    override fun findUser(id: UUID): UserRecord? =
+        Users.selectAll().where { Users.id eq id }.singleOrNull()?.toUser()
+
+    override fun addUser(user: UserRecord): Boolean = Users.insertIgnore {
+        it[id] = user.id
+        it[email] = user.email
+        it[name] = user.name
+        it[passwordHash] = user.passwordHash
+        it[createdAt] = user.createdAt.toColumn()
+    }.insertedCount > 0
+
+    override fun deleteUser(id: UUID) {
+        Users.deleteWhere { Users.id eq id }
+    }
+
+    override fun findChallenge(id: UUID): ChallengeRecord? =
+        Challenges.selectAll().where { Challenges.id eq id }.forUpdate().singleOrNull()?.toChallenge()
+
+    override fun addChallenge(challenge: ChallengeRecord) {
+        Challenges.insert {
+            it[id] = challenge.id
+            it.set(challenge)
+        }
+    }
+
+    override fun updateChallenge(challenge: ChallengeRecord) {
+        Challenges.update({ Challenges.id eq challenge.id }) { it.set(challenge) }
+    }
+
+    override fun deleteChallenge(id: UUID) {
+        Challenges.deleteWhere { Challenges.id eq id }
+    }
+
+    override fun findSession(id: UUID): SessionRecord? =
+        Sessions.selectAll().where { Sessions.id eq id }.forUpdate().singleOrNull()?.toSession()
+
+    override fun addSession(session: SessionRecord) {
+        Sessions.insert {
+            it[id] = session.id
+            it.set(session)
+        }
+    }
+
+    override fun updateSession(session: SessionRecord) {
+        Sessions.update({ Sessions.id eq session.id }) { it.set(session) }
+    }
+
+    override fun attempts(email: String, now: Instant): AttemptsRecord {
+        // Insert first, then lock: two first attempts at once would otherwise both find nothing to lock.
+        Attempts.insertIgnore {
+            it[Attempts.email] = email
+            it[startedAt] = now.toColumn()
+            it[count] = 0
+        }
+        return Attempts.selectAll().where { Attempts.email eq email }.forUpdate().single().let {
+            AttemptsRecord(
+                email = it[Attempts.email],
+                startedAt = it[Attempts.startedAt].toInstant(),
+                count = it[Attempts.count],
+            )
+        }
+    }
+
+    override fun updateAttempts(attempts: AttemptsRecord) {
+        Attempts.update({ Attempts.email eq attempts.email }) {
+            it[startedAt] = attempts.startedAt.toColumn()
+            it[count] = attempts.count
+        }
+    }
+
+    override fun deleteChallengesIssuedBefore(time: Instant) {
+        Challenges.deleteWhere { issuedAt less time.toColumn() }
+    }
+
+    override fun deleteSessionsRefreshedBefore(time: Instant) {
+        Sessions.deleteWhere { refreshedAt less time.toColumn() }
+    }
+
+    override fun deleteAttemptsStartedBefore(time: Instant) {
+        Attempts.deleteWhere { startedAt less time.toColumn() }
+    }
+
+    private fun UpdateBuilder<*>.set(challenge: ChallengeRecord) {
+        this[Challenges.purpose] = challenge.purpose
+        this[Challenges.email] = challenge.email
+        this[Challenges.name] = challenge.newAccount?.name
+        this[Challenges.passwordHash] = challenge.newAccount?.passwordHash
+        this[Challenges.codeHash] = challenge.codeHash
+        this[Challenges.issuedAt] = challenge.issuedAt.toColumn()
+        this[Challenges.failedAttempts] = challenge.failedAttempts
+    }
+
+    private fun UpdateBuilder<*>.set(session: SessionRecord) {
+        this[Sessions.userId] = session.userId
+        this[Sessions.deviceName] = session.deviceName
+        this[Sessions.refreshHash] = session.refreshHash
+        this[Sessions.previousRefreshHash] = session.previousRefreshHash
+        this[Sessions.refreshedAt] = session.refreshedAt.toColumn()
+        this[Sessions.revokedAt] = session.revokedAt?.toColumn()
+    }
+
+    private fun ResultRow.toUser() = UserRecord(
+        id = this[Users.id],
+        email = this[Users.email],
+        name = this[Users.name],
+        passwordHash = this[Users.passwordHash],
+        createdAt = this[Users.createdAt].toInstant(),
+    )
+
+    private fun ResultRow.toChallenge(): ChallengeRecord {
+        val name = this[Challenges.name]
+        val passwordHash = this[Challenges.passwordHash]
+        return ChallengeRecord(
+            id = this[Challenges.id],
+            purpose = this[Challenges.purpose],
+            email = this[Challenges.email],
+            newAccount = if (name != null && passwordHash != null) {
+                ChallengeRecord.NewAccount(name, passwordHash)
+            } else {
+                null
+            },
+            codeHash = this[Challenges.codeHash],
+            issuedAt = this[Challenges.issuedAt].toInstant(),
+            failedAttempts = this[Challenges.failedAttempts],
+        )
+    }
+
+    private fun ResultRow.toSession() = SessionRecord(
+        id = this[Sessions.id],
+        userId = this[Sessions.userId],
+        deviceName = this[Sessions.deviceName],
+        refreshHash = this[Sessions.refreshHash],
+        previousRefreshHash = this[Sessions.previousRefreshHash],
+        refreshedAt = this[Sessions.refreshedAt].toInstant(),
+        revokedAt = this[Sessions.revokedAt]?.toInstant(),
+    )
+}
+
+/** `timestamptz` with an explicit offset: the time zone of the server's machine never matters. */
+private fun Instant.toColumn(): OffsetDateTime = atOffset(ZoneOffset.UTC)
+
+private object Users : Table("auth_user") {
+    val id = javaUUID("id")
+    val email = text("email")
+    val name = text("name")
+    val passwordHash = text("password_hash")
+    val createdAt = timestampWithTimeZone("created_at")
+}
+
+private object Challenges : Table("auth_challenge") {
+    val id = javaUUID("id")
+    val purpose = enumerationByName<ChallengePurpose>("purpose", length = 10)
+    val email = text("email")
+    val name = text("name").nullable()
+    val passwordHash = text("password_hash").nullable()
+    val codeHash = text("code_hash")
+    val issuedAt = timestampWithTimeZone("issued_at")
+    val failedAttempts = integer("failed_attempts")
+}
+
+private object Sessions : Table("auth_session") {
+    val id = javaUUID("id")
+    val userId = javaUUID("user_id")
+    val deviceName = text("device_name")
+    val refreshHash = text("refresh_hash")
+    val previousRefreshHash = text("previous_refresh_hash").nullable()
+    val refreshedAt = timestampWithTimeZone("refreshed_at")
+    val revokedAt = timestampWithTimeZone("revoked_at").nullable()
+}
+
+private object Attempts : Table("auth_attempts") {
+    val email = text("email")
+    val startedAt = timestampWithTimeZone("started_at")
+    val count = integer("count")
+}

@@ -1,0 +1,76 @@
+package io.github.patrikstar.plaza.server.auth
+
+import java.time.Instant
+import java.util.UUID
+
+/** The auth tables. A separate interface, so the rules in [AuthService] are tested without a database too. */
+internal interface AuthStore {
+    /** Runs [block] as one transaction: if it throws, nothing it wrote is kept. */
+    suspend fun <R> transaction(block: AuthRecords.() -> R): R
+}
+
+/** Reads marked "locks" hold the row until the transaction ends, so two requests can't both act on the same state. */
+internal interface AuthRecords {
+    fun findUser(email: String): UserRecord?
+    fun findUser(id: UUID): UserRecord?
+
+    /** `false` if the email is taken. */
+    fun addUser(user: UserRecord): Boolean
+
+    /** With all of the user's sessions. */
+    fun deleteUser(id: UUID)
+
+    /** Locks. */
+    fun findChallenge(id: UUID): ChallengeRecord?
+    fun addChallenge(challenge: ChallengeRecord)
+    fun updateChallenge(challenge: ChallengeRecord)
+    fun deleteChallenge(id: UUID)
+
+    /** Locks. */
+    fun findSession(id: UUID): SessionRecord?
+    fun addSession(session: SessionRecord)
+    fun updateSession(session: SessionRecord)
+
+    /** Locks; a new record starting at [now] if there is none. */
+    fun attempts(email: String, now: Instant): AttemptsRecord
+    fun updateAttempts(attempts: AttemptsRecord)
+
+    fun deleteChallengesIssuedBefore(time: Instant)
+    fun deleteSessionsRefreshedBefore(time: Instant)
+    fun deleteAttemptsStartedBefore(time: Instant)
+}
+
+internal class UserRecord(
+    val id: UUID,
+    val email: String,
+    val name: String,
+    val passwordHash: String,
+    val createdAt: Instant,
+)
+
+internal enum class ChallengePurpose { SIGN_IN, SIGN_UP }
+
+/** @property newAccount what a sign-up creates; `null` for a sign-in, and for a sign-up with an email that is taken. */
+internal data class ChallengeRecord(
+    val id: UUID,
+    val purpose: ChallengePurpose,
+    val email: String,
+    val newAccount: NewAccount?,
+    val codeHash: String,
+    val issuedAt: Instant,
+    val failedAttempts: Int = 0,
+) {
+    data class NewAccount(val name: String, val passwordHash: String)
+}
+
+internal data class SessionRecord(
+    val id: UUID,
+    val userId: UUID,
+    val deviceName: String,
+    val refreshHash: String,
+    val previousRefreshHash: String?,
+    val refreshedAt: Instant,
+    val revokedAt: Instant?,
+)
+
+internal data class AttemptsRecord(val email: String, val startedAt: Instant, val count: Int)
