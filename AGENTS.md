@@ -27,6 +27,7 @@ you touch; if a change contradicts one, propose an ADR amendment first. Director
 ./gradlew assembleDebug testAndroidHostTest jvmTest   # Android build + all commonTest on JVM
 ./gradlew :<module>:testAndroidHostTest               # one module
 ./gradlew :tests:architecture:test                    # layer rules as Konsist tests (ADR-003/004/007)
+./gradlew :server:app:check                            # server tests; needs Docker (docs/guides/run-server.md)
 ./gradlew ktlintFormat ktlintCheck :app:android:lintDebug   # code style (.editorconfig) + Android Lint
 ./gradlew iosSimulatorArm64Test                       # commonTest on iOS simulator
 scripts/ci/build-ios-app.sh PlazaSwiftUI Debug        # also PlazaCompose; same as CI
@@ -35,5 +36,6 @@ scripts/ci/build-ios-app.sh PlazaSwiftUI Debug        # also PlazaCompose; same 
 ## Layers (ADR-003/004)
 UI → presentation → domain → kernel; data → domain, contract, kernel. Presentation never sees data/contract.
 These rules are tests in `tests/architecture` (Konsist); a new rule goes there too.
-Only assemblers (`app/android`, `umbrella/*`) know implementations and list Koin modules. Use cases only if they
+Server (`server/*`, ADR-032) sees only kernel and `contract` modules; apps never see the server.
+Only assemblers (`app/android`, `umbrella/*`, `server/app`) know implementations and list Koin modules. Use cases only if they
 contain logic. Before handing over: run touched modules' tests, update ADRs/docs, say which clients are covered.

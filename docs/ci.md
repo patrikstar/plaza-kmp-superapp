@@ -123,6 +123,7 @@ To rotate (same for both tokens):
   `iOS — build & test` on a PR; with the label it blocks merging like any other check. Without it only Android runs;
   `main` always runs iOS too, so an iOS break shows up right after merge at the latest. A quick look without
   blocking: `/build ios`.
+- The server has its own job, `Server — build & test`; a PR that touches only `server/` runs nothing else.
 - Checks skip platforms a PR doesn't touch (see `scripts/ci/detect-changes.sh`); try it locally:
   `git diff --name-only origin/main | scripts/ci/detect-changes.sh`.
 - Need a build of a draft? Comment `/build …` — it works on drafts too.

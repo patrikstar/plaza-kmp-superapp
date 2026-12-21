@@ -45,6 +45,14 @@ kotlinx-datetime = "0.9.0"            # latest stable; LocalDate, YearMonth
 # --- Networking (ADR-023, checked 2026-12-19) ---
 ktor = "3.6.3"                        # latest stable; built with Kotlin 2.3.21 and coroutines 1.11.0 (ours)
 
+# --- Server (ADR-032, checked 2026-12-21) ---
+exposed = "1.6.2"                     # latest stable; SQL as Kotlin code over JDBC
+flyway = "13.15.0"                    # latest stable; runs the SQL migrations at start
+hikari = "7.1.0"                      # latest stable; JDBC connection pool
+postgresql = "42.7.15"                # latest stable JDBC driver
+logback = "1.6.10"                    # latest stable; the SLF4J backend Ktor logs to
+testcontainers = "2.0.5"              # latest stable; a real PostgreSQL in tests
+
 # --- DI (ADR-007) ---
 koin = "4.2.2"                        # LTS line for Kotlin 2.x
 skie = "0.10.15"                      # Swift-friendly Kotlin API (ADR-006); gates Kotlin upgrades
@@ -121,6 +129,22 @@ ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "kto
 # MockEngine for tests: canned responses and failures without a network.
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 
+# --- Server (ADR-032) ---
+ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
+ktor-server-netty = { module = "io.ktor:ktor-server-netty", version.ref = "ktor" }
+ktor-server-callLogging = { module = "io.ktor:ktor-server-call-logging", version.ref = "ktor" }
+ktor-server-contentNegotiation = { module = "io.ktor:ktor-server-content-negotiation", version.ref = "ktor" }
+# testApplication { }: calls the server's routes without opening a port.
+ktor-server-testHost = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
+exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }
+flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
+# Flyway's PostgreSQL support is a separate artifact, found at runtime.
+flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
+hikari = { module = "com.zaxxer:HikariCP", version.ref = "hikari" }
+postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+logback-classic = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
+testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
+
 # --- DI ---
 koin-core = { module = "io.insert-koin:koin-core", version.ref = "koin" }
 # viewModel<T>() definitions (multiplatform androidx ViewModel). camelCase: "koin-core-viewmodel" would clash with koin-core.
@@ -128,6 +152,9 @@ koin-coreViewmodel = { module = "io.insert-koin:koin-core-viewmodel", version.re
 # @InjectedParam and friends: annotations read by the Koin Compiler Plugin (also in DSL style).
 koin-annotations = { module = "io.insert-koin:koin-annotations", version.ref = "koin" }
 koin-android = { module = "io.insert-koin:koin-android", version.ref = "koin" }
+# install(Koin) for the Ktor server.
+koin-ktor = { module = "io.insert-koin:koin-ktor", version.ref = "koin" }
+koin-loggerSlf4j = { module = "io.insert-koin:koin-logger-slf4j", version.ref = "koin" }
 # koinViewModel() for Compose Multiplatform (Android + iOS-Compose).
 # koinInject() in composables.
 koin-compose = { module = "io.insert-koin:koin-compose", version.ref = "koin" }
@@ -183,4 +210,5 @@ plaza-design-tokens = { id = "plaza.design.tokens" }
 plaza-kmp-library = { id = "plaza.kmp.library" }
 plaza-kmp-compose = { id = "plaza.kmp.compose" }
 plaza-ktlint = { id = "plaza.ktlint" }
+plaza-server = { id = "plaza.server" }
 plaza-screen-generator = { id = "plaza.screen.generator" }

@@ -5,6 +5,7 @@
 #                                       (Konsist), ktlint + Android Lint
 #   iOS — build & test       (macOS)  — Kotlin tests on the iOS simulator + both Xcode apps;
 #                                       on PRs only with the label `ios-checks` (slow macOS runner), always on main
+#   Server — build & test    (Linux)  — server tests on a real PostgreSQL (Testcontainers), code style, container image
 #   Checks passed  — the ONLY required check in the main ruleset: green when every job above succeeded or was
 #                    skipped. Jobs can be added, split or renamed without touching the ruleset.
 #
@@ -40,6 +41,7 @@ jobs:
     outputs:
       android: ${{ steps.detect.outputs.android }}
       ios: ${{ steps.detect.outputs.ios }}
+      server: ${{ steps.detect.outputs.server }}
     steps:
       - name: Check out code
         uses: actions/checkout@v7
@@ -58,7 +60,7 @@ jobs:
         run: |
           if [ "$EVENT" = "push" ]; then
             # main: always check everything — it's the state everyone builds on.
-            printf 'android=true\nios=true\n' >> "$GITHUB_OUTPUT"
+            printf 'android=true\nios=true\nserver=true\n' >> "$GITHUB_OUTPUT"
           else
             gh pr diff "$PR" --name-only | GITHUB_OUTPUT=changes.txt scripts/ci/detect-changes.sh
             # The iOS job takes a macOS runner (slow to get, minutes to run): on PRs it's opt-in.
@@ -106,6 +108,33 @@ jobs:
         if: ${{ !cancelled() }}
         run: ./gradlew ktlintCheck :app:android:lintDebug --continue -Pplaza.buildNumber=1
 
+  server:
+    name: Server — build & test
+    needs: changes
+    if: needs.changes.outputs.server == 'true'
+    # Docker is preinstalled: the tests start their own PostgreSQL in it.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out code
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Validate Gradle wrapper
+        uses: gradle/actions/wrapper-validation@v6
+
+      # The Android job writes the shared Gradle cache; this one only reads it.
+      - name: Set up KMP build
+        uses: ./.github/actions/setup-kmp
+
+      # check = tests + ktlint. The architecture tests run here too: a server-only PR skips the Android job.
+      - name: Test the server, make its distribution
+        run: ./gradlew :server:app:check :server:app:installDist :tests:architecture:test --continue
+
+      - name: Build the container image
+        run: docker build -t plaza-server server
+
   ios:
     name: iOS — build & test
     needs: changes
@@ -140,7 +169,7 @@ jobs:
 
   result:
     name: Checks passed
-    needs: [changes, android, ios]
+    needs: [changes, android, server, ios]
     # always(): must report even when a job failed or was skipped — otherwise it would be skipped too,
     # and a skipped required check counts as passed.
     if: always()

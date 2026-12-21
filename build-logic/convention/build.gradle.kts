@@ -64,6 +64,10 @@ gradlePlugin {
             id = libs.plugins.plaza.kmp.compose.get().pluginId
             implementationClass = "KmpComposeConventionPlugin"
         }
+        register("server") {
+            id = libs.plugins.plaza.server.get().pluginId
+            implementationClass = "ServerConventionPlugin"
+        }
         register("ktlint") {
             id = libs.plugins.plaza.ktlint.get().pluginId
             implementationClass = "KtlintConventionPlugin"

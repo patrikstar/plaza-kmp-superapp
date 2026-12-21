@@ -31,7 +31,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
 | Super app | Home with mini-app tiles from a shared `MiniApp` registry; Exchange rates: central-bank rates over Ktor with a converter (decimal math, half-even rounding) and an in-memory cache; Settings (theme, English / Ukrainian at runtime, default currency, sign-out) stored in a Protocol Buffers DataStore | Tabs, deep links ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
-| Backend | — | Ktor server sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
+| Backend | Ktor server skeleton: PostgreSQL and a development mailbox in Docker Compose, migrations at start, `/health`, tests on a real database | Accounts and sign-in, then sync, sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 
 ## Roadmap
 
@@ -72,6 +72,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [029](docs/adr/ADR-029-banking-ledger-cards-and-paging.md) | Banking mini-app: a ledger, cards, paged history |
 | [030](docs/adr/ADR-030-banking-payments-to-other-people.md) | Banking payments to other people, Split debts paid through Banking |
 | [031](docs/adr/ADR-031-chat-outbox-and-simulated-people.md) | Chat mini-app: an outbox, simulated people, Split group chats |
+| [032](docs/adr/ADR-032-server-foundation.md) | Server foundation: Ktor, PostgreSQL, Exposed |
 
 ## Getting started
 
@@ -87,6 +88,9 @@ Xcode 27 (see [`docs/ios-setup.md`](docs/ios-setup.md)).
 
 iOS: open `iosApp/Plaza/Plaza.xcodeproj`, pick the `PlazaCompose` (or `PlazaSwiftUI`) scheme and run. Xcode builds
 the Kotlin framework through Gradle in a build phase.
+
+Server: `docker compose up -d`, then `./gradlew :server:app:run`; step by step in
+[`docs/guides/run-server.md`](docs/guides/run-server.md).
 
 New screens: [`docs/guides/new-screen.md`](docs/guides/new-screen.md). CI: [`docs/ci.md`](docs/ci.md).
 

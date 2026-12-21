@@ -1,0 +1,33 @@
+# What the server needs on a developer's machine (docs/guides/run-server.md):
+#   docker compose up -d     start    docker compose down      stop, keep the data
+#   docker compose ps        status   docker compose down -v   stop and delete the data
+# Ports are open to this machine only. The passwords are for local use; a deployed server gets its own (ADR-032).
+name: plaza
+
+services:
+  postgres:
+    image: postgres:18.7-alpine
+    environment:
+      POSTGRES_DB: plaza
+      POSTGRES_USER: plaza
+      POSTGRES_PASSWORD: plaza
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      # Since PostgreSQL 18 the image keeps its data in a versioned folder below this one.
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U plaza -d plaza"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  # A mailbox for development: accepts every email the server sends and shows it at http://localhost:8025.
+  mailpit:
+    image: axllent/mailpit:v1.35.1
+    ports:
+      - "127.0.0.1:1025:1025"
+      - "127.0.0.1:8025:8025"
+
+volumes:
+  postgres-data:
