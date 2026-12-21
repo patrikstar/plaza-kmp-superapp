@@ -22,7 +22,7 @@ internal object Argon2Hasher : SecretHasher {
         Argon2.ID,
     )
 
-    override fun hash(secret: String): String = Password.hash(secret).addRandomSalt().with(argon2).result
+    override fun hash(secret: String): String = Password.hash(secret).addRandomSalt(SALT_BYTES).with(argon2).result
 
     /** The hash carries its own parameters, so raising ours keeps old hashes valid. */
     override fun matches(secret: String, hash: String): Boolean =
@@ -32,4 +32,5 @@ internal object Argon2Hasher : SecretHasher {
     private const val ITERATIONS = 2
     private const val PARALLELISM = 1
     private const val HASH_BYTES = 32
+    private const val SALT_BYTES = 16
 }

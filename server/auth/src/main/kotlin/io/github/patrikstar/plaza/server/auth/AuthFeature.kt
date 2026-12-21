@@ -7,7 +7,7 @@ import io.ktor.server.plugins.ratelimit.RateLimit
 import io.ktor.server.routing.routing
 import java.security.SecureRandom
 import java.time.Clock
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -44,10 +44,11 @@ val authModule: Module = module {
 fun Application.authFeature() {
     val tokens = get<AccessTokens>()
     val service = get<AuthService>()
+    // Before the first request, like the migrations: a sign-in must not find the account missing.
+    if (get<AuthConfig>().addDemoAccount) runBlocking { service.addDemoAccount() }
     install(Authentication) { accessToken(tokens) }
     install(RateLimit) { authLimit() }
     routing { authRoutes(service) }
-    if (get<AuthConfig>().addDemoAccount) launch { service.addDemoAccount() }
 }
 
 private fun systemClock(): Clock = Clock.systemUTC()
