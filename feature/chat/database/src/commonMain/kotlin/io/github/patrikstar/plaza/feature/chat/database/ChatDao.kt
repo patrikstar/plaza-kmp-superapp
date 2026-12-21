@@ -89,6 +89,9 @@ public interface ChatDao {
     )
     public fun observeParticipants(conversationId: String): Flow<List<ChatContactEntity>>
 
+    @Query("SELECT name FROM chat_contact WHERE id = :id")
+    public suspend fun contactName(id: String): String?
+
     @Query("SELECT contact_id FROM chat_participant WHERE conversation_id = :conversationId AND is_removed = 0")
     public suspend fun participantIds(conversationId: String): List<String>
 
@@ -109,7 +112,11 @@ public interface ChatDao {
     @Query(
         """
         SELECT m.*, s.name AS sender_name,
-            q.id AS q_id, q.text AS q_text, q.is_deleted AS q_is_deleted, qs.name AS q_sender_name
+            q.id AS q_id, q.text AS q_text, q.is_deleted AS q_is_deleted, qs.name AS q_sender_name,
+            q.money_kind AS q_money_kind, q.money_amount_minor AS q_money_amount_minor,
+            q.money_currency_code AS q_money_currency_code,
+            q.money_currency_fraction_digits AS q_money_currency_fraction_digits,
+            q.money_status AS q_money_status
         FROM chat_message m
         LEFT JOIN chat_contact s ON s.id = m.sender_id
         LEFT JOIN chat_message q ON q.id = m.reply_to_id
@@ -174,6 +181,15 @@ public interface ChatDao {
     @Query("UPDATE chat_message SET text = :text, is_edited = :isEdited WHERE id = :id")
     public suspend fun updateText(id: String, text: String, isEdited: Boolean)
 
+    /** `0` when it already has that status. */
+    @Query(
+        """
+        UPDATE chat_message SET money_status = :status
+        WHERE id = :id AND money_kind IS NOT NULL AND money_status != :status
+        """,
+    )
+    public suspend fun updateMoneyStatus(id: String, status: String): Int
+
     /** The text goes, the place in the conversation stays. */
     @Query("UPDATE chat_message SET text = '', is_deleted = 1 WHERE id = :id")
     public suspend fun markDeleted(id: String)
@@ -196,11 +212,14 @@ public interface ChatDao {
     @Query("SELECT COUNT(*) FROM chat_outbox")
     public fun observeOutboxSize(): Flow<Int>
 
-    /** Messages waiting to be sent since [queuedUntil] or longer; deleted ones only wait for their deletion. */
+    /**
+     * Messages waiting to be sent since [queuedUntil] or longer. Not the deleted ones, which only wait for their
+     * deletion, and not money: "not sent" on a payment that was made would be wrong.
+     */
     @Query(
         """
         SELECT o.message_id FROM chat_outbox o JOIN chat_message m ON m.id = o.message_id
-        WHERE o.kind = :kind AND o.queued_at <= :queuedUntil AND m.is_deleted = 0
+        WHERE o.kind = :kind AND o.queued_at <= :queuedUntil AND m.is_deleted = 0 AND m.money_kind IS NULL
         """,
     )
     public suspend fun messagesQueuedUntil(kind: String, queuedUntil: Long): List<String>

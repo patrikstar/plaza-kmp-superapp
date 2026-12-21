@@ -104,6 +104,7 @@ public enum class TransactionKindUi {
     TransferIn,
     TransferOut,
     PaymentOut,
+    PaymentIn,
     Refund,
 }
 

@@ -5,7 +5,7 @@ import kotlinx.datetime.LocalDateTime
 public data class MessageId(val value: String)
 
 /**
- * @property text empty once deleted.
+ * @property text empty once deleted, and with [money].
  * @property sentAt in the device's time zone.
  * @property quote the message this one answers.
  */
@@ -18,6 +18,7 @@ public data class Message(
     val isDeleted: Boolean = false,
     val quote: Quote? = null,
     val reactions: List<Reaction> = emptyList(),
+    val money: MoneyCard? = null,
 ) {
     private val myStatus: MessageStatus? get() = (author as? MessageAuthor.Me)?.status
 
@@ -28,8 +29,13 @@ public data class Message(
     val canReply: Boolean get() = isDelivered && !isDeleted
     val canReact: Boolean get() = isDelivered && !isDeleted
 
-    /** Mine only, however far it got. */
-    val canChange: Boolean get() = author is MessageAuthor.Me && !isDeleted
+    /** Mine only, however far it got. Never money: that has moved, or somebody was asked for it. */
+    val canChange: Boolean get() = author is MessageAuthor.Me && !isDeleted && money == null
+
+    /** Someone asks me for money, and it isn't paid or on its way. */
+    val canPay: Boolean
+        get() = author is MessageAuthor.Other && money?.kind == MoneyCardKind.Request &&
+            (money.status == MoneyCardStatus.Open || money.status == MoneyCardStatus.Rejected)
 }
 
 /** A quoted message as it is now, not as it was when quoted. [authorName] `null`: me. */
@@ -38,6 +44,7 @@ public data class Quote(
     val authorName: String?,
     val text: String,
     val isDeleted: Boolean,
+    val money: MoneyCard? = null,
 )
 
 /** Everyone who reacted with [emoji]; a person has at most one reaction to a message. */

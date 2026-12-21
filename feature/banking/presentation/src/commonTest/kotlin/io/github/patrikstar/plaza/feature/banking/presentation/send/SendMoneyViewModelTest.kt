@@ -245,7 +245,7 @@ class SendMoneyViewModelTest : MainDispatcherTest() {
         val viewModel = viewModel(route)
 
         val state = viewModel.state.value
-        assertTrue(state.isFromSplit)
+        assertTrue(state.isAmountFixed)
         assertEquals("EUR 3050", state.fixedAmount)
         assertEquals(listOf(TRAVEL.id.value), state.accounts.map { it.id })
         assertEquals(OLENA.id.value, state.selectedRecipientId)

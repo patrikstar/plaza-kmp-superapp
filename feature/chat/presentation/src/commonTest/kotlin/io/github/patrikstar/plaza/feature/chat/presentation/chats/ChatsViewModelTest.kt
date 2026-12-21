@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeConnection
+import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.ME
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.OLENA
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.TODAY
@@ -26,7 +27,7 @@ class ChatsViewModelTest : MainDispatcherTest() {
     private val connection = FakeConnection()
     private val navigator = Navigator(ChatRoute.Chats)
 
-    private fun viewModel() = ChatsViewModel(repository, connection, { TODAY }, navigator)
+    private fun viewModel() = ChatsViewModel(repository, connection, { TODAY }, FakeMoneyFormatter, navigator)
 
     private fun summary(id: String, isGroup: Boolean, author: MessageAuthor?) = ConversationSummary(
         id = ConversationId(id),

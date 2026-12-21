@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.chat.database
 
 import androidx.room3.ColumnInfo
+import androidx.room3.Embedded
 import androidx.room3.Entity
 import androidx.room3.ForeignKey
 import androidx.room3.Index
@@ -12,6 +13,8 @@ public data class ChatContactEntity(
     @PrimaryKey val id: String,
     val name: String,
     @ColumnInfo(name = "split_member_id") val splitMemberId: String?,
+    /** An IBAN or a card number to send money to, if known. */
+    val account: String? = null,
 )
 
 /** A group chat has a [groupTitle]; a direct one has a [contactId] and is called by that person's name. */
@@ -78,6 +81,16 @@ public data class ChatMessageEntity(
     @ColumnInfo(name = "reply_to_id") val replyToId: String? = null,
     @ColumnInfo(name = "is_edited") val isEdited: Boolean = false,
     @ColumnInfo(name = "is_deleted") val isDeleted: Boolean = false,
+    @Embedded val money: MoneyColumns? = null,
+)
+
+/** Money in a message: what [kind] of card (`transfer`, `request`) and how far the payment got ([status]). */
+public data class MoneyColumns(
+    @ColumnInfo(name = "money_kind") val kind: String,
+    @ColumnInfo(name = "money_amount_minor") val amountMinor: Long,
+    @ColumnInfo(name = "money_currency_code") val currencyCode: String,
+    @ColumnInfo(name = "money_currency_fraction_digits") val currencyFractionDigits: Int,
+    @ColumnInfo(name = "money_status") val status: String,
 )
 
 /** Someone's one reaction to a message. [reactorId]: a contact, or [ME]. */

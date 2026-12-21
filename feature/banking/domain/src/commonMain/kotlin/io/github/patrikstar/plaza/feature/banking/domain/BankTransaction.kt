@@ -42,6 +42,9 @@ public enum class TransactionKind(public val key: String, public val isIncoming:
     /** Money sent to another person (ADR-030). */
     PaymentOut("payment_out", isIncoming = false),
 
+    /** Money from another person (ADR-031). */
+    PaymentIn("payment_in", isIncoming = true),
+
     /** A rejected payment coming back. */
     Refund("refund", isIncoming = true),
     ;

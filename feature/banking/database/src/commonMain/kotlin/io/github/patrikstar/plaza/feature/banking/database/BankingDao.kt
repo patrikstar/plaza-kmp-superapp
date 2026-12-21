@@ -166,6 +166,32 @@ public interface BankingDao {
     @Query("SELECT * FROM banking_payment WHERE id = :id")
     public suspend fun payment(id: String): BankingPaymentEntity?
 
+    @Query(
+        """
+        SELECT p.*, a.currency_code, a.currency_fraction_digits FROM banking_payment p
+        JOIN banking_account a ON a.id = p.account_id
+        WHERE substr(p.reference, 1, length(:prefix)) = :prefix
+        ORDER BY p.sent_at, p.id
+        """,
+    )
+    public fun observePaymentsByReference(prefix: String): Flow<List<PaymentRow>>
+
+    @Query("SELECT id FROM banking_transaction WHERE kind = :kind AND substr(id, 1, length(:prefix)) = :prefix")
+    public fun observeTransactionIds(kind: String, prefix: String): Flow<List<String>>
+
+    @Query(
+        """
+        SELECT * FROM banking_account
+        WHERE currency_code = :currencyCode AND currency_fraction_digits = :fractionDigits
+        ORDER BY position, id LIMIT 1
+        """,
+    )
+    public suspend fun firstAccountIn(currencyCode: String, fractionDigits: Int): BankingAccountEntity?
+
+    /** `-1` when a line with this id is already there. */
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    public suspend fun insertTransactionIfNew(transaction: BankingTransactionEntity): Long
+
     @Insert
     public suspend fun insertPayment(payment: BankingPaymentEntity)
 

@@ -40,6 +40,7 @@ import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationIntent
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationUiState
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.Draft
+import io.github.patrikstar.plaza.feature.chat.ui.moneySummary
 import io.github.patrikstar.plaza.feature.chat.ui.resources.Res
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_input
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_save
@@ -48,15 +49,17 @@ import io.github.patrikstar.plaza.feature.chat.ui.resources.draft_cancel
 import io.github.patrikstar.plaza.feature.chat.ui.resources.draft_edit
 import io.github.patrikstar.plaza.feature.chat.ui.resources.draft_reply
 import io.github.patrikstar.plaza.feature.chat.ui.resources.draft_reply_me
+import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_add
 import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_cancel
 import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_save
 import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_send
+import io.github.patrikstar.plaza.feature.chat.ui.resources.money_open
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * Where I write; stays above the keyboard. Enter makes a new line, as in a message it should. Above it, the message I
- * answer or change.
+ * answer or change; next to it, money, when I write with one person.
  */
 @Composable
 internal fun MessageField(state: ConversationUiState, onIntent: (ConversationIntent) -> Unit) {
@@ -86,7 +89,7 @@ private fun DraftRow(draft: Draft, onCancel: () -> Unit) {
                 color = PlazaTheme.colors.textPrimary,
             )
             Text(
-                text = draft.text,
+                text = (draft as? Draft.Reply)?.money?.let { moneySummary(it) } ?: draft.text,
                 style = PlazaTheme.typography.caption,
                 color = PlazaTheme.colors.textSecondary,
                 maxLines = 1,
@@ -117,6 +120,14 @@ private fun InputRow(state: ConversationUiState, onIntent: (ConversationIntent) 
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
+        if (state.canUseMoney) {
+            IconButton(
+                onClick = { onIntent(ConversationIntent.MoneyClicked) },
+                modifier = Modifier.padding(bottom = PlazaSpacing.xxs),
+            ) {
+                Icon(painterResource(Res.drawable.ic_add), stringResource(Res.string.money_open))
+            }
+        }
         OutlinedTextField(
             value = field.copy(text = state.input),
             onValueChange = {

@@ -102,8 +102,8 @@
 - [x] Banking payments to other people: IBAN / card, kept recipients, pending status from a simulated recipient's
       bank with refunds, a one-time code above a threshold, Split debts paid through Banking (ADR-030).
 - [x] Search in an account's history: text without case or accents, a period and an amount range (ADR-029).
-- [~] Fifth mini-app: Chat. Done: direct and Split group chats with text, quotes, edits, deletion and
-      reactions, an outbox with retry, statuses, unread counts, simulated people (ADR-031). Left: money through Banking.
+- [x] Fifth mini-app: Chat: direct and Split group chats with text, quotes, edits, deletion and reactions, an
+      outbox with retry, statuses, unread counts, money through Banking, simulated people (ADR-031).
 
 ## M4. Build variants and distribution
 
@@ -159,8 +159,8 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
 - [ ] Banking payments: send money (form, review, code), payment details, statuses in history, "Pay from Plaza
       Banking" in settle-up (ADR-030).
 - [ ] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
-- [ ] Chat: chat list, new chat, conversation with the message menu (`ChatRoute`, three ViewModels), "Group chat" in group details, badges on
-      Home tiles (ADR-031).
+- [ ] Chat: chat list, new chat, conversation with the message menu and money cards (`ChatRoute`, three
+      ViewModels), "Group chat" in group details, badges on Home tiles (ADR-031).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

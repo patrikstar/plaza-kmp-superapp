@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.chat.domain
 
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 
 /**
@@ -36,6 +37,15 @@ public interface ChatRepository {
 
     /** Adds my message as [MessageStatus.Sending] and queues it. [text] must pass [MessageText.normalize]. */
     public suspend fun sendMessage(id: ConversationId, text: String, replyTo: MessageId? = null): Outcome<Unit>
+
+    /** What the message [id] asks me for right now; `null` once that is paid or on its way ([Message.canPay]). */
+    public suspend fun amountToPay(id: MessageId): Outcome<Money?>
+
+    /**
+     * Asks the other person of a direct chat for [amount]. Sending money has no call here: it is a payment in Banking
+     * with a [PaymentReference], and its message appears by itself.
+     */
+    public suspend fun requestMoney(id: ConversationId, amount: Money): Outcome<Unit>
 
     /** Changes my message for everyone. Nothing happens if it was deleted meanwhile, or the text is the same. */
     public suspend fun editMessage(id: MessageId, text: String): Outcome<Unit>

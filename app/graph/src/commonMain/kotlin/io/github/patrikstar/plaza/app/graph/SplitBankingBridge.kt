@@ -12,6 +12,7 @@ import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.SettlementId
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitDebtPayment
+import io.github.patrikstar.plaza.shared.kernel.Money
 
 /**
  * A Split debt paid through Banking (ADR-030). Neither feature knows the other: Split asks for a payment, Banking
@@ -28,11 +29,7 @@ internal object SplitBankingBridge {
         navigator.navigate(
             BankingRoute.SendMoney(
                 recipientName = payment.toName,
-                amount = FixedAmount(
-                    minor = payment.amount.amountMinor,
-                    currencyCode = payment.amount.currency.code,
-                    fractionDigits = payment.amount.currency.fractionDigits,
-                ),
+                amount = payment.amount.toFixedAmount(),
                 purpose = "Split · ${payment.groupName}",
                 reference = reference(payment),
             ),
@@ -63,3 +60,5 @@ internal object SplitBankingBridge {
 
     private const val PARTS = 4
 }
+
+internal fun Money.toFixedAmount(): FixedAmount = FixedAmount(amountMinor, currency.code, currency.fractionDigits)

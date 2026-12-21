@@ -129,6 +129,7 @@ internal fun ConversationScreen(
         }
     }
     state.menu?.let { MessageMenuSheet(it, onIntent) }
+    state.moneyForm?.let { MoneySheet(it, onIntent) }
 }
 
 /** What matters most right now: no connection, someone writing, or who is in the group. */
@@ -169,6 +170,7 @@ private fun Messages(
                     authorName = item.authorName?.takeIf { isGroup && messages.startsRun(index, item) },
                     onRetry = { onIntent(ConversationIntent.RetryClicked(item.id)) },
                     onMenu = { onIntent(ConversationIntent.MessageMenuOpened(item)) },
+                    onPay = { onIntent(ConversationIntent.PayClicked(item.id)) },
                     onReaction = { emoji -> onIntent(ConversationIntent.ReactionClicked(item, emoji)) },
                 )
                 null -> Unit

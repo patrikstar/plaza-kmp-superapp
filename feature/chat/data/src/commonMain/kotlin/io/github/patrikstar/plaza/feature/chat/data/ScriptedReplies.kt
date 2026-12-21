@@ -11,9 +11,38 @@ internal object ScriptedReplies {
         return reactions.firstOrNull { (stems, _) -> words.any { word -> stems.any(word::startsWith) } }?.second
     }
 
+    enum class Language { English, Ukrainian }
+
+    fun languageOf(text: String): Language =
+        if (text.any { it in '\u0400'..'\u04FF' }) Language.Ukrainian else Language.English
+
+    /** "How much do I owe you?", "Скільки я тобі винен?" */
+    fun asksWhatIOwe(text: String): Boolean {
+        val words = text.lowercase().split(notALetter)
+        return text.trimEnd().endsWith('?') && words.any { word -> debtStems.any(word::startsWith) }
+    }
+
+    /** They paid what I asked for. */
+    fun paid(language: Language): String = when (language) {
+        Language.English -> "Sent it, have a look 🙂"
+        Language.Ukrainian -> "Надсилаю, перевір 🙂"
+    }
+
+    /** My money got to them. */
+    fun received(language: Language): String = when (language) {
+        Language.English -> "It’s here, thank you!"
+        Language.Ukrainian -> "Гроші прийшли, дякую!"
+    }
+
+    /** My money came back to me. */
+    fun cameBack(language: Language): String = when (language) {
+        Language.English -> "Nothing has arrived. Did it come back to you?"
+        Language.Ukrainian -> "Нічого не прийшло. Може, повернулося тобі?"
+    }
+
     fun replyTo(text: String, random: Random): String {
         val lower = text.lowercase()
-        val script = if (lower.any { it in CYRILLIC }) ukrainian else english
+        val script = if (languageOf(text) == Language.Ukrainian) ukrainian else english
         val words = lower.split(notALetter)
         val topic = script.topics.firstOrNull { topic -> words.any { word -> topic.stems.any(word::startsWith) } }
         val lines = topic?.lines ?: if (lower.trimEnd().endsWith('?')) script.toQuestion else script.toAnything
@@ -24,8 +53,9 @@ internal object ScriptedReplies {
 
     private class Script(val topics: List<Topic>, val toQuestion: List<String>, val toAnything: List<String>)
 
-    private val CYRILLIC = '\u0400'..'\u04FF'
     private val notALetter = Regex("[^\\p{L}]+")
+
+    private val debtStems = listOf("owe", "debt", "винен", "винна", "борг")
 
     private val reactions = listOf(
         listOf("thank", "thx", "дяку", "спасиб") to "❤️",

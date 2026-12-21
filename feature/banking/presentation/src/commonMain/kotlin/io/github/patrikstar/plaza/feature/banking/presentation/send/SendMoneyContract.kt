@@ -8,7 +8,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.transfer.AccountO
  * account, how much), the [SendStep.Review] of what will happen, and the [SendStep.Code] a large amount needs.
  *
  * The recipient is a kept one ([selectedRecipientId]) or typed in ([name], [account]); [people] from my Split groups
- * fill the name in. A payment that comes from Split ([isFromSplit]) has its amount and currency fixed: only the
+ * fill the name in. A payment that comes from Split or Chat ([isAmountFixed]) has its amount and currency fixed: only the
  * account and the recipient's details can change. Errors appear after the user touched a field or pressed Continue.
  */
 public data class SendMoneyUiState(
@@ -28,8 +28,8 @@ public data class SendMoneyUiState(
     val amountError: AmountInputError? = null,
     val currencyCode: String = "",
     val purpose: String? = null,
-    val isFromSplit: Boolean = false,
-    /** The fixed amount from Split, formatted; [amount] holds it as typed input. */
+    val isAmountFixed: Boolean = false,
+    /** The fixed amount, formatted; [amount] holds it as typed input. */
     val fixedAmount: String? = null,
     val formError: SendError? = null,
     val review: PaymentReview? = null,
@@ -75,7 +75,7 @@ public enum class AccountInputError {
 public enum class SendError {
     InsufficientFunds,
 
-    /** A payment from Split in a currency none of my accounts holds. */
+    /** A fixed amount in a currency none of my accounts holds. */
     NoAccountInCurrency,
 }
 

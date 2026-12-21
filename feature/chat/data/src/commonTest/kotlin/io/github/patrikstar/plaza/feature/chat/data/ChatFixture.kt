@@ -3,6 +3,10 @@ package io.github.patrikstar.plaza.feature.chat.data
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.database.transactions
+import io.github.patrikstar.plaza.feature.banking.api.IncomingPayment
+import io.github.patrikstar.plaza.feature.banking.api.IncomingPayments
+import io.github.patrikstar.plaza.feature.banking.api.ReferencedPayment
+import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
 import io.github.patrikstar.plaza.feature.chat.domain.ContactId
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
 import io.github.patrikstar.plaza.feature.chat.domain.Message
@@ -17,6 +21,7 @@ import kotlin.time.Instant
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.datetime.TimeZone
 
@@ -36,6 +41,7 @@ internal class ChatFixture {
     val groupChats = SplitGroupChats(SplitMembersSource { split }, dao, transactions, newId)
     val outbox = OutboxSender(dao, transactions, remote, clock)
     val receiver = EventReceiver(dao, transactions, remote, typing, clock)
+    val moneyCards = MoneyCards(FakePayments, FakePayments, dao, transactions, clock)
     val repository = repository()
 
     /** Another one on the same database stands in for a restart. */
@@ -83,4 +89,13 @@ internal class FakeRemote : ChatRemote {
         actions += action
         return answer(action)
     }
+}
+
+/** The tests hand the payments over themselves. */
+private object FakePayments : ReferencedPaymentsSource, IncomingPayments {
+    override fun observePayments(referencePrefix: String): Flow<List<ReferencedPayment>> = emptyFlow()
+
+    override suspend fun receive(payment: IncomingPayment): Boolean = true
+
+    override fun observeReceived(idPrefix: String): Flow<Set<String>> = emptyFlow()
 }

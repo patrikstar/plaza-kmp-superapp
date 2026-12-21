@@ -53,6 +53,7 @@ import io.github.patrikstar.plaza.feature.chat.presentation.chats.ChatsViewModel
 import io.github.patrikstar.plaza.feature.chat.presentation.chats.LastMessage
 import io.github.patrikstar.plaza.feature.chat.ui.StatusIcon
 import io.github.patrikstar.plaza.feature.chat.ui.lastMessageTime
+import io.github.patrikstar.plaza.feature.chat.ui.moneySummary
 import io.github.patrikstar.plaza.feature.chat.ui.resources.Res
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_empty_body
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_empty_title
@@ -229,7 +230,10 @@ private fun TimeAndStatus(message: LastMessage) {
 private fun previewText(chat: ChatItem): String {
     typingText(chat.typing, chat.isGroup)?.let { return it }
     val message = chat.lastMessage ?: return stringResource(Res.string.chats_no_messages)
-    val text = if (message.isDeleted) stringResource(Res.string.message_deleted) else message.text
+    val text = when {
+        message.isDeleted -> stringResource(Res.string.message_deleted)
+        else -> message.money?.let { moneySummary(it) } ?: message.text
+    }
     val author = if (message.myStatus != null) stringResource(Res.string.you) else message.authorName
     return if (author == null) text else stringResource(Res.string.chats_last_message, author, text)
 }

@@ -39,15 +39,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
+import io.github.patrikstar.plaza.feature.chat.presentation.MoneyKindUi
+import io.github.patrikstar.plaza.feature.chat.presentation.MoneyStatusUi
+import io.github.patrikstar.plaza.feature.chat.presentation.MoneyUi
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationItem
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.QuoteUi
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ReactionUi
 import io.github.patrikstar.plaza.feature.chat.ui.StatusIcon
 import io.github.patrikstar.plaza.feature.chat.ui.clockTime
+import io.github.patrikstar.plaza.feature.chat.ui.moneyKindText
+import io.github.patrikstar.plaza.feature.chat.ui.moneyStatusText
+import io.github.patrikstar.plaza.feature.chat.ui.moneySummary
 import io.github.patrikstar.plaza.feature.chat.ui.resources.Res
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_retry_action
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_retry_hint
@@ -56,6 +63,7 @@ import io.github.patrikstar.plaza.feature.chat.ui.resources.message_deleted
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_edited
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_menu
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_reactions
+import io.github.patrikstar.plaza.feature.chat.ui.resources.money_pay
 import io.github.patrikstar.plaza.feature.chat.ui.resources.you
 import io.github.patrikstar.plaza.feature.chat.ui.statusText
 import org.jetbrains.compose.resources.stringResource
@@ -70,11 +78,13 @@ internal fun MessageBubble(
     authorName: String?,
     onRetry: () -> Unit,
     onMenu: () -> Unit,
+    onPay: () -> Unit,
     onReaction: (String) -> Unit,
 ) {
     val isFailed = message.myStatus == MessageStatusUi.Failed
     val description = descriptionOf(message)
     val retryLabel = stringResource(Res.string.conversation_retry_action)
+    val payLabel = stringResource(Res.string.money_pay)
     val menuLabel = stringResource(Res.string.message_menu)
     val haptics = LocalHapticFeedback.current
     val currentOnRetry by rememberUpdatedState(onRetry)
@@ -106,6 +116,12 @@ internal fun MessageBubble(
                         true
                     }
                 }
+                if (message.canPay) {
+                    onClick(payLabel) {
+                        onPay()
+                        true
+                    }
+                }
                 if (message.hasMenu) {
                     onLongClick(menuLabel) {
                         onMenu()
@@ -117,7 +133,7 @@ internal fun MessageBubble(
         if (authorName != null) {
             Text(authorName, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
         }
-        Bubble(message)
+        Bubble(message, onPay)
         if (message.reactions.isNotEmpty()) Reactions(message.reactions, onReaction)
         if (isFailed) {
             Text(
@@ -137,10 +153,11 @@ private fun descriptionOf(message: ConversationItem.Message): String {
     return listOfNotNull(
         if (message.isMine) you else message.authorName,
         message.quote?.takeUnless { message.isDeleted }?.let { quote ->
-            val text = if (quote.isDeleted) deleted else quote.text
+            val text = if (quote.isDeleted) deleted else quote.money?.let { moneySummary(it) } ?: quote.text
             stringResource(Res.string.message_answers, quote.authorName ?: you, text)
         },
-        if (message.isDeleted) deleted else message.text,
+        if (message.isDeleted) deleted else message.money?.let { moneySummary(it) } ?: message.text,
+        message.money?.let { moneyStatusText(it) },
         if (message.isEdited && !message.isDeleted) stringResource(Res.string.message_edited) else null,
         clockTime(message.hour, message.minute),
         message.myStatus?.let { statusText(it) },
@@ -193,7 +210,10 @@ private fun QuoteBlock(quote: QuoteUi, color: Color) {
                 color = color,
             )
             Text(
-                text = if (quote.isDeleted) stringResource(Res.string.message_deleted) else quote.text,
+                text = when {
+                    quote.isDeleted -> stringResource(Res.string.message_deleted)
+                    else -> quote.money?.let { moneySummary(it) } ?: quote.text
+                },
                 style = PlazaTheme.typography.caption,
                 fontStyle = if (quote.isDeleted) FontStyle.Italic else null,
                 color = color,
@@ -205,7 +225,7 @@ private fun QuoteBlock(quote: QuoteUi, color: Color) {
 }
 
 @Composable
-private fun Bubble(message: ConversationItem.Message) {
+private fun Bubble(message: ConversationItem.Message, onPay: () -> Unit) {
     val colors = PlazaTheme.colors
     val content = if (message.isMine) colors.onBrand else colors.textPrimary
     val details = if (message.isMine) colors.onBrand else colors.textSecondary
@@ -223,12 +243,17 @@ private fun Bubble(message: ConversationItem.Message) {
             message.quote?.takeUnless { message.isDeleted }?.let { quote ->
                 Box(Modifier.align(Alignment.Start)) { QuoteBlock(quote, details) }
             }
-            Text(
-                text = if (message.isDeleted) stringResource(Res.string.message_deleted) else message.text,
-                style = PlazaTheme.typography.body,
-                fontStyle = if (message.isDeleted) FontStyle.Italic else null,
-                modifier = Modifier.align(Alignment.Start),
-            )
+            val money = message.money
+            if (money != null) {
+                Money(money, details, onPay.takeIf { message.canPay }, Modifier.align(Alignment.Start))
+            } else {
+                Text(
+                    text = if (message.isDeleted) stringResource(Res.string.message_deleted) else message.text,
+                    style = PlazaTheme.typography.body,
+                    fontStyle = if (message.isDeleted) FontStyle.Italic else null,
+                    modifier = Modifier.align(Alignment.Start),
+                )
+            }
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs),
@@ -251,6 +276,23 @@ private fun Bubble(message: ConversationItem.Message) {
     }
 }
 
+/** What it is, how much, and how far it got; [onPay] when I am the one to pay. */
+@Composable
+private fun Money(money: MoneyUi, details: Color, onPay: (() -> Unit)?, modifier: Modifier = Modifier) {
+    Column(modifier) {
+        Text(moneyKindText(money.kind), style = PlazaTheme.typography.caption, color = details)
+        Text(money.amount, style = PlazaTheme.typography.title)
+        Text(moneyStatusText(money), style = PlazaTheme.typography.caption, color = details)
+        if (onPay != null) {
+            PlazaButton(
+                text = stringResource(Res.string.money_pay),
+                onClick = onPay,
+                modifier = Modifier.padding(top = PlazaSpacing.xs),
+            )
+        }
+    }
+}
+
 /** Leaves room on the other side, so whose message it is shows at a glance; a comfortable line on a tablet. */
 private val BubbleMaxWidth = 300.dp
 
@@ -266,9 +308,12 @@ private fun PreviewBubbles() {
         mine("Tickets are cheaper today", MessageStatusUi.Sending),
         mine("Hello?", MessageStatusUi.Failed),
         hi.copy(text = "", isDeleted = true),
+        hi.copy(money = MoneyUi(MoneyKindUi.Request, "₴ 350,00", MoneyStatusUi.Open), canPay = true),
+        mine("", MessageStatusUi.Read)
+            .copy(money = MoneyUi(MoneyKindUi.Transfer, "₴ 350,00", MoneyStatusUi.Pending)),
     )
     Column(verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
-        messages.forEach { MessageBubble(it, it.authorName, onRetry = {}, onMenu = {}, onReaction = {}) }
+        messages.forEach { MessageBubble(it, it.authorName, onRetry = {}, onMenu = {}, onPay = {}, onReaction = {}) }
     }
 }
 

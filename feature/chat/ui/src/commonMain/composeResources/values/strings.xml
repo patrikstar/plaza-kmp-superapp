@@ -64,4 +64,21 @@
     <string name="draft_edit">Editing</string>
     <string name="draft_cancel">Cancel</string>
     <string name="conversation_save">Save</string>
+
+    <string name="money_open">Send or ask for money</string>
+    <string name="money_title">Money</string>
+    <string name="money_amount">Amount</string>
+    <string name="money_send">Send</string>
+    <string name="money_request">Ask for it</string>
+    <string name="money_note">You send money in Banking. The other person sees a request here.</string>
+    <string name="money_transfer">Payment</string>
+    <string name="money_asked">Request for money</string>
+    <string name="money_pay">Pay</string>
+    <string name="money_status_open">Not paid yet</string>
+    <string name="money_status_pending">On its way</string>
+    <string name="money_status_received">Received</string>
+    <string name="money_status_paid">Paid</string>
+    <string name="money_status_rejected">Came back</string>
+    <!-- "Payment", then the amount. -->
+    <string name="money_summary">%1$s: %2$s</string>
 </resources>

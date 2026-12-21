@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.feature.banking.data.di
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.banking.api.CompletedPaymentHandler
+import io.github.patrikstar.plaza.feature.banking.api.IncomingPayments
+import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
 import io.github.patrikstar.plaza.feature.banking.data.DemoBankingData
 import io.github.patrikstar.plaza.feature.banking.data.PaymentCodes
 import io.github.patrikstar.plaza.feature.banking.data.RoomBankingRepository
@@ -25,13 +27,18 @@ import org.koin.plugin.module.dsl.create
 /**
  * Needs `BankingDao` and `DatabaseTransactions` from the app database (`app:database`, ADR-027), and a
  * `CompletedPaymentHandler` from the app graph (ADR-030). One repository is also Banking's `CardPaymentsSource` for
- * other mini-apps (ADR-029). The simulated recipient's bank starts with the app: payments left pending when it was
+ * other mini-apps (ADR-029), and Chat's `ReferencedPaymentsSource` and `IncomingPayments` (ADR-031). The simulated recipient's bank starts with the app: payments left pending when it was
  * closed settle without opening Banking.
  */
 public val bankingDataModule: Module = module {
     single<PaymentCodes> { create(::paymentCodes) }
     single<RoomBankingRepository> { create(::roomBankingRepository) } binds
-        arrayOf(BankingRepository::class, CardPaymentsSource::class)
+        arrayOf(
+            BankingRepository::class,
+            CardPaymentsSource::class,
+            ReferencedPaymentsSource::class,
+            IncomingPayments::class,
+        )
     single<SimulatedRecipientBank>(createdAtStart = true) { create(::simulatedRecipientBank) }
 }
 

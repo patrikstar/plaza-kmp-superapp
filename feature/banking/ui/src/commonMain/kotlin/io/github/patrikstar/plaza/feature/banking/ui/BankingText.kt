@@ -22,6 +22,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.history_row_statu
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_row_subtitle
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_card_payment
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_income
+import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_payment_in
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_payment_out
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_refund
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_transfer_in
@@ -95,6 +96,7 @@ internal fun transactionSubtitle(item: HistoryItem.Transaction): String {
         TransactionKindUi.TransferIn -> stringResource(Res.string.kind_transfer_in)
         TransactionKindUi.TransferOut -> stringResource(Res.string.kind_transfer_out)
         TransactionKindUi.PaymentOut -> stringResource(Res.string.kind_payment_out)
+        TransactionKindUi.PaymentIn -> stringResource(Res.string.kind_payment_in)
         TransactionKindUi.Refund -> stringResource(Res.string.kind_refund)
     }
     val time = clockTime(item.hour, item.minute)

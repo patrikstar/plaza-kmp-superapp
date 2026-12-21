@@ -61,4 +61,20 @@
     <string name="draft_edit">Редагування</string>
     <string name="draft_cancel">Скасувати</string>
     <string name="conversation_save">Зберегти</string>
+
+    <string name="money_open">Надіслати або попросити гроші</string>
+    <string name="money_title">Гроші</string>
+    <string name="money_amount">Сума</string>
+    <string name="money_send">Надіслати</string>
+    <string name="money_request">Попросити</string>
+    <string name="money_note">Гроші надсилаються в Банкінгу. Запит співрозмовник побачить тут.</string>
+    <string name="money_transfer">Платіж</string>
+    <string name="money_asked">Запит на гроші</string>
+    <string name="money_pay">Сплатити</string>
+    <string name="money_status_open">Ще не сплачено</string>
+    <string name="money_status_pending">У дорозі</string>
+    <string name="money_status_received">Отримано</string>
+    <string name="money_status_paid">Сплачено</string>
+    <string name="money_status_rejected">Повернулося</string>
+    <string name="money_summary">%1$s: %2$s</string>
 </resources>

@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.feature.chat.data
 import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.random.Random
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -13,8 +15,19 @@ import kotlinx.coroutines.test.runTest
 
 class SimulatedPeopleTest {
 
-    private fun TestScope.people(participants: List<String> = listOf("olena")) =
-        SimulatedPeople(backgroundScope, { participants }, newId = { "reply" }, Random(1))
+    private val paid = mutableListOf<PersonPayment>()
+    private var paymentArrives = true
+
+    private fun TestScope.people(participants: List<String> = listOf("olena")) = SimulatedPeople(
+        scope = backgroundScope,
+        participants = { participants },
+        pay = { payment ->
+            paid += payment
+            paymentArrives
+        },
+        newId = { "reply" },
+        random = Random(1),
+    )
 
     private fun message(id: String, text: String = "Hi") = OutgoingAction.Message("chat", id, text)
 
@@ -107,6 +120,67 @@ class SimulatedPeopleTest {
             people.send(OutgoingAction.React("chat", "m1", "👍"))
             people.send(OutgoingAction.Delete("chat", "m1"))
             expectNoEvents()
+        }
+    }
+
+    @Test
+    fun aRequestIsPaidEvenWhenIWriteOn() = runTest {
+        val people = people()
+        people.events.test {
+            people.send(message("m1", "").copy(money = SentMoney(Money(100_00, Currency.UAH), isRequest = true)))
+            people.send(message("m2", "Hi"))
+            val texts = mutableListOf<String>()
+            while (texts.size < 2) (awaitItem() as? ChatEvent.MessageReceived)?.let { texts += it.text }
+
+            assertEquals(listOf(PersonPayment("olena", "m1", Money(100_00, Currency.UAH))), paid)
+            assertTrue(ScriptedReplies.paid(ScriptedReplies.Language.English) in texts)
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun aPaymentThatDidNotArriveIsNotAnnounced() = runTest {
+        paymentArrives = false
+        val people = people()
+        people.events.test {
+            people.send(message("m1", "").copy(money = SentMoney(Money(100_00, Currency.UAH), isRequest = true)))
+
+            assertEquals(ChatEvent.MessagesRead("chat", "m1"), awaitItem())
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun moneyIsThankedForOnceItArrives() = runTest {
+        val people = people()
+        people.events.test {
+            people.send(message("m1", "").copy(money = SentMoney(Money(100_00, Currency.UAH), isRequest = false)))
+            assertEquals(ChatEvent.MessagesRead("chat", "m1"), awaitItem())
+            expectNoEvents()
+
+            repeat(2) { people.send(OutgoingAction.PaymentSettled("chat", "m1", isCompleted = true)) }
+            awaitItem()
+
+            assertEquals(
+                ScriptedReplies.received(ScriptedReplies.Language.English),
+                assertIs<ChatEvent.MessageReceived>(awaitItem()).text,
+            )
+            awaitItem()
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun askedWhatIOweTheyAskForMoney() = runTest {
+        val people = people()
+        people.events.test {
+            people.send(message("m1", "How much do I owe you?"))
+            repeat(2) { awaitItem() }
+
+            val answer = assertIs<ChatEvent.MessageReceived>(awaitItem())
+            assertEquals("", answer.text)
+            assertTrue(answer.requestedAmount!!.isPositive)
+            cancelAndIgnoreRemainingEvents()
         }
     }
 

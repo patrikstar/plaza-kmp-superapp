@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.chat.presentation.testing
 
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.Contact
 import io.github.patrikstar.plaza.feature.chat.domain.ContactId
@@ -15,6 +16,7 @@ import io.github.patrikstar.plaza.feature.chat.domain.MessageCursor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
 import io.github.patrikstar.plaza.feature.chat.domain.MessagesPage
+import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
@@ -23,6 +25,8 @@ import kotlinx.datetime.LocalDateTime
 
 internal val TODAY = LocalDate(2026, 12, 21)
 internal val LVIV = Conversation(ConversationId("group:lviv"), "Weekend in Lviv", true, listOf("Olena", "Taras"))
+internal val MARTA =
+    Conversation(ConversationId("direct:marta"), "Marta", false, listOf("Marta"), account = "4149620011223344")
 internal val OLENA = MessageAuthor.Other(ContactId("olena"), "Olena")
 internal val ME = MessageAuthor.Me(MessageStatus.Read)
 
@@ -35,6 +39,11 @@ internal class FakeConnection : DemoConnection {
     override fun setOnline(isOnline: Boolean) {
         this.isOnline.value = isOnline
     }
+}
+
+/** "UAH 35000": real output depends on the platform's locale data. */
+internal object FakeMoneyFormatter : MoneyFormatter {
+    override fun formatAbsolute(money: Money): String = "${money.currency.code} ${money.amountMinor}"
 }
 
 /** [messages] newest first; the cursor's `sentAt` isn't used, its id is enough. */
@@ -52,6 +61,7 @@ internal class FakeChatRepository : ChatRepository {
     val deleted = mutableListOf<String>()
     val reacted = mutableListOf<Pair<String, String?>>()
     val retried = mutableListOf<String>()
+    val requested = mutableListOf<Money>()
     val pageSizes = mutableListOf<Int>()
     var markReadCalls = 0
     var failure: AppError? = null
@@ -86,6 +96,13 @@ internal class FakeChatRepository : ChatRepository {
     override suspend fun sendMessage(id: ConversationId, text: String, replyTo: MessageId?): Outcome<Unit> = outcome {
         sent += text
         repliedTo = replyTo?.value
+    }
+
+    override suspend fun amountToPay(id: MessageId): Outcome<Money?> =
+        outcome { messages.value.first { it.id == id }.takeIf { it.canPay }?.money?.amount }
+
+    override suspend fun requestMoney(id: ConversationId, amount: Money): Outcome<Unit> = outcome {
+        requested += amount
     }
 
     override suspend fun editMessage(id: MessageId, text: String): Outcome<Unit> = outcome {

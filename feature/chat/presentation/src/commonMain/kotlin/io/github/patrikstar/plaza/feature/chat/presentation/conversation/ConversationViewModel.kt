@@ -8,10 +8,14 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import io.github.patrikstar.plaza.core.presentation.format.AmountParseResult
+import io.github.patrikstar.plaza.core.presentation.format.AmountParser
+import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.Conversation
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
@@ -20,9 +24,15 @@ import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageText
+import io.github.patrikstar.plaza.feature.chat.domain.MoneyCard
+import io.github.patrikstar.plaza.feature.chat.domain.PaymentReference
 import io.github.patrikstar.plaza.feature.chat.domain.Reaction
+import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatPayment
+import io.github.patrikstar.plaza.feature.chat.presentation.navigation.PayFromChat
 import io.github.patrikstar.plaza.feature.chat.presentation.toChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.toUi
+import io.github.patrikstar.plaza.shared.kernel.Money
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -43,11 +53,16 @@ public class ConversationViewModel internal constructor(
     private val repository: ChatRepository,
     connection: DemoConnection,
     private val today: Today,
+    private val moneyFormatter: MoneyFormatter,
+    private val payFromChat: PayFromChat,
     private val navigator: Navigator,
 ) : MviViewModel<ConversationUiState, ConversationIntent, ConversationEffect>(ConversationUiState()) {
 
     private val id = ConversationId(conversationId)
     private val isVisible = MutableStateFlow(false)
+
+    /** Of the other person, for Banking; not something this screen shows. */
+    private var account: String? = null
     private val pagingSources = InvalidatingPagingSourceFactory { MessagesPagingSource(repository, id) }
 
     /** Newest first. Collect once per screen; survives configuration changes (cached in the ViewModel's scope). */
@@ -98,9 +113,56 @@ public class ConversationViewModel internal constructor(
             }
             is ConversationIntent.DeleteConfirmed -> delete(intent.messageId)
             ConversationIntent.DraftCancelled -> reduce { withoutDraft() }
+            ConversationIntent.MoneyClicked -> if (currentState.canUseMoney) {
+                val currencies = MoneyCard.Currencies.map { it.code }
+                reduce { copy(moneyForm = MoneyForm(currencyCode = currencies.first(), currencies = currencies)) }
+            }
+            ConversationIntent.MoneyFormDismissed -> reduce { copy(moneyForm = null) }
+            is ConversationIntent.MoneyAmountChanged ->
+                changeMoneyForm { copy(amount = intent.text, error = null) }
+            is ConversationIntent.MoneyCurrencySelected ->
+                changeMoneyForm { copy(currencyCode = intent.code, error = null) }
+            ConversationIntent.SendMoneyClicked -> withTypedAmount { amount ->
+                pay(amount, PaymentReference.Transfer(id, MessageId(Uuid.random().toString())))
+            }
+            ConversationIntent.RequestMoneyClicked -> withTypedAmount(::requestMoney)
+            is ConversationIntent.PayClicked -> payRequest(MessageId(intent.messageId))
             ConversationIntent.BackClicked -> navigator.back()
         }
     }
+
+    private fun changeMoneyForm(change: MoneyForm.() -> MoneyForm) =
+        reduce { copy(moneyForm = moneyForm?.change()) }
+
+    /** Closes the form and goes on with its amount, or shows what is wrong with it. */
+    private fun withTypedAmount(action: (Money) -> Unit) {
+        val form = currentState.moneyForm ?: return
+        val currency = MoneyCard.Currencies.first { it.code == form.currencyCode }
+        when (val amount = AmountParser.parse(form.amount, currency)) {
+            is AmountParseResult.Invalid -> changeMoneyForm { copy(error = amount.error) }
+            is AmountParseResult.Valid -> {
+                reduce { copy(moneyForm = null) }
+                action(amount.money)
+            }
+        }
+    }
+
+    private fun requestMoney(amount: Money) {
+        viewModelScope.launch { repository.requestMoney(id, amount).onError(::showError) }
+    }
+
+    /** By the stored message, not the one on screen: it may have been paid since that was drawn. */
+    private fun payRequest(messageId: MessageId) {
+        viewModelScope.launch {
+            when (val amount = repository.amountToPay(messageId)) {
+                is Outcome.Success -> amount.value?.let { pay(it, PaymentReference.PaidRequest(messageId)) }
+                is Outcome.Failure -> showError(amount.error)
+            }
+        }
+    }
+
+    private fun pay(amount: Money, reference: PaymentReference) =
+        payFromChat.open(ChatPayment(currentState.title, account, amount, reference.value))
 
     private fun openMenu(message: ConversationItem.Message) {
         if (!message.hasMenu) return
@@ -126,7 +188,10 @@ public class ConversationViewModel internal constructor(
     private fun ConversationItem.Message.myReaction(): String? = reactions.firstOrNull { it.isMine }?.emoji
 
     private fun reply(message: ConversationItem.Message) = reduce {
-        withoutDraft().copy(menu = null, draft = Draft.Reply(message.id, message.authorName, message.text))
+        withoutDraft().copy(
+            menu = null,
+            draft = Draft.Reply(message.id, message.authorName, message.text, message.money),
+        )
     }
 
     private fun edit(message: ConversationItem.Message) = reduce {
@@ -149,15 +214,18 @@ public class ConversationViewModel internal constructor(
         input = (draft as? Draft.Edit)?.inputBefore ?: input,
     )
 
-    private fun show(conversation: Conversation, typing: List<String>, isOnline: Boolean) = reduce {
-        copy(
-            isLoading = false,
-            title = conversation.title,
-            isGroup = conversation.isGroup,
-            participants = conversation.participants,
-            typing = typing,
-            isOnline = isOnline,
-        )
+    private fun show(conversation: Conversation, typing: List<String>, isOnline: Boolean) {
+        account = conversation.account
+        reduce {
+            copy(
+                isLoading = false,
+                title = conversation.title,
+                isGroup = conversation.isGroup,
+                participants = conversation.participants,
+                typing = typing,
+                isOnline = isOnline,
+            )
+        }
     }
 
     /** The field empties at once, so a second tap has nothing to send; a failure puts the text back. */
@@ -191,11 +259,13 @@ public class ConversationViewModel internal constructor(
             minute = sentAt.minute,
             isEdited = isEdited,
             isDeleted = isDeleted,
-            quote = quote?.let { QuoteUi(it.authorName, it.text, it.isDeleted) },
+            quote = quote?.let { QuoteUi(it.authorName, it.text, it.isDeleted, it.money?.toUi(moneyFormatter)) },
             reactions = reactions.map { ReactionUi(it.emoji, it.count, it.isMine) },
             canReply = canReply,
             canReact = canReact,
             canChange = canChange,
+            money = money?.toUi(moneyFormatter),
+            canPay = canPay,
         ),
     )
 

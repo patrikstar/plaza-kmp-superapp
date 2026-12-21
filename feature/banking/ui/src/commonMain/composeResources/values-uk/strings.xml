@@ -73,6 +73,7 @@
     <!-- Payments to other people (ADR-030) -->
     <string name="overview_send">Надіслати</string>
     <string name="kind_payment_out">Платіж</string>
+    <string name="kind_payment_in">Отримано</string>
     <string name="kind_refund">Повернення</string>
     <string name="history_row_status_subtitle">%1$s · %2$s · %3$s</string>
     <string name="history_open_payment">Відкрити платіж</string>

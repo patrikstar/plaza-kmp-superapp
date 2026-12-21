@@ -25,10 +25,15 @@ public data class ConversationSummary(
     val unreadCount: Int,
 )
 
-/** [participants]: everyone but me who can still write, by name. A group's are the members of its Split group. */
+/**
+ * @property participants everyone but me who can still write, by name. A group's are the members of its Split group.
+ * @property account where to send money to the other person of a direct chat, as an IBAN or a card number; `null` when
+ *   not known, and for a group.
+ */
 public data class Conversation(
     val id: ConversationId,
     val title: String,
     val isGroup: Boolean,
     val participants: List<String>,
+    val account: String? = null,
 )

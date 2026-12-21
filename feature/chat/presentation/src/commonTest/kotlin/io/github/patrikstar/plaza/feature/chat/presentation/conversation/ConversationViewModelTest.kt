@@ -16,6 +16,7 @@ import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeConnection
+import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.LVIV
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.ME
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.OLENA
@@ -40,7 +41,7 @@ class ConversationViewModelTest : MainDispatcherTest() {
         Navigator(ChatRoute.Chats).apply { navigate(ChatRoute.Conversation(LVIV.id.value)) }
 
     private fun viewModel(id: String = LVIV.id.value) =
-        ConversationViewModel(id, repository, connection, { TODAY }, navigator)
+        ConversationViewModel(id, repository, connection, { TODAY }, FakeMoneyFormatter, {}, navigator)
 
     @Test
     fun showsWhoIsInTheGroupAndWhoIsWriting() {

@@ -1,8 +1,10 @@
 package io.github.patrikstar.plaza.feature.chat.presentation.conversation
 
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.feature.chat.presentation.ChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
+import io.github.patrikstar.plaza.feature.chat.presentation.MoneyUi
 
 /**
  * The messages are paged separately (`ConversationViewModel.messages`).
@@ -11,6 +13,7 @@ import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
  * @property typing names of the people writing right now.
  * @property draft what the text in the field is for; `null`: a plain new message.
  * @property menu open for one message; `null`: closed.
+ * @property moneyForm the sheet to send or ask for money; `null`: closed.
  */
 public data class ConversationUiState(
     val isLoading: Boolean = true,
@@ -22,9 +25,21 @@ public data class ConversationUiState(
     val input: String = "",
     val draft: Draft? = null,
     val menu: MessageMenu? = null,
+    val moneyForm: MoneyForm? = null,
 ) {
     val canSend: Boolean get() = !isLoading && input.isNotBlank()
+
+    /** Between two people only: in a group it wouldn't be clear who pays. */
+    val canUseMoney: Boolean get() = !isLoading && !isGroup
 }
+
+/** @property currencies codes to choose from. */
+public data class MoneyForm(
+    val amount: String = "",
+    val currencyCode: String,
+    val currencies: List<String>,
+    val error: AmountInputError? = null,
+)
 
 /** The message shown above the field while I answer or change it. */
 public sealed interface Draft {
@@ -36,6 +51,7 @@ public sealed interface Draft {
         override val messageId: String,
         val authorName: String?,
         override val text: String,
+        val money: MoneyUi? = null,
     ) : Draft
 
     /** @property inputBefore what was being written; it comes back once the change is saved or dropped. */
@@ -55,7 +71,12 @@ public data class MessageMenu(
 public data class ReactionChoice(val emoji: String, val isMine: Boolean)
 
 /** @property authorName `null` for me. */
-public data class QuoteUi(val authorName: String?, val text: String, val isDeleted: Boolean)
+public data class QuoteUi(
+    val authorName: String?,
+    val text: String,
+    val isDeleted: Boolean,
+    val money: MoneyUi? = null,
+)
 
 public data class ReactionUi(val emoji: String, val count: Int, val isMine: Boolean)
 
@@ -70,6 +91,7 @@ public sealed interface ConversationItem {
     /**
      * @property myStatus `null` when somebody else wrote it.
      * @property authorName `null` for me.
+     * @property money shown instead of [text].
      */
     public data class Message(
         val id: String,
@@ -85,6 +107,8 @@ public sealed interface ConversationItem {
         val canReply: Boolean = false,
         val canReact: Boolean = false,
         val canChange: Boolean = false,
+        val money: MoneyUi? = null,
+        val canPay: Boolean = false,
     ) : ConversationItem {
         override val key: String get() = id
 
@@ -125,6 +149,23 @@ public sealed interface ConversationIntent {
 
     /** The answer becomes a plain message; a change is dropped. */
     public data object DraftCancelled : ConversationIntent
+
+    /** The "+" next to the field: opens [ConversationUiState.moneyForm]. */
+    public data object MoneyClicked : ConversationIntent
+
+    public data object MoneyFormDismissed : ConversationIntent
+
+    public data class MoneyAmountChanged(val text: String) : ConversationIntent
+
+    public data class MoneyCurrencySelected(val code: String) : ConversationIntent
+
+    /** Goes on in Banking. */
+    public data object SendMoneyClicked : ConversationIntent
+
+    public data object RequestMoneyClicked : ConversationIntent
+
+    /** Pays what a message asks me for; goes on in Banking. */
+    public data class PayClicked(val messageId: String) : ConversationIntent
 
     public data object BackClicked : ConversationIntent
 }

@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.chat.presentation.chats
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationSummary
 import io.github.patrikstar.plaza.feature.chat.domain.DemoConnection
@@ -18,6 +19,7 @@ public class ChatsViewModel internal constructor(
     repository: ChatRepository,
     private val connection: DemoConnection,
     private val today: Today,
+    private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
 ) : MviViewModel<ChatsUiState, ChatsIntent, ChatsEffect>(ChatsUiState()) {
 
@@ -64,5 +66,6 @@ public class ChatsViewModel internal constructor(
         hour = sentAt.hour,
         minute = sentAt.minute,
         isDeleted = isDeleted,
+        money = money?.toUi(moneyFormatter),
     )
 }

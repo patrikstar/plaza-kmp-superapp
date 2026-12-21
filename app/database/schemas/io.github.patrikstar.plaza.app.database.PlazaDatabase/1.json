@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "75a3030b113a458fc60b23c6e96a5567",
+    "identityHash": "d5896bb615e2aed4363e4faf092fccdc",
     "entities": [
       {
         "tableName": "banking_account",
@@ -834,7 +834,7 @@
       },
       {
         "tableName": "chat_contact",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `split_member_id` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `split_member_id` TEXT, `account` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -851,6 +851,11 @@
           {
             "fieldPath": "splitMemberId",
             "columnName": "split_member_id",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "account",
+            "columnName": "account",
             "affinity": "TEXT"
           }
         ],
@@ -992,7 +997,7 @@
       },
       {
         "tableName": "chat_message",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `conversation_id` TEXT NOT NULL, `sender_id` TEXT, `text` TEXT NOT NULL, `sent_at` INTEGER NOT NULL, `status` TEXT, `is_unread` INTEGER NOT NULL, `reply_to_id` TEXT, `is_edited` INTEGER NOT NULL, `is_deleted` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`conversation_id`) REFERENCES `chat_conversation`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`sender_id`) REFERENCES `chat_contact`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `conversation_id` TEXT NOT NULL, `sender_id` TEXT, `text` TEXT NOT NULL, `sent_at` INTEGER NOT NULL, `status` TEXT, `is_unread` INTEGER NOT NULL, `reply_to_id` TEXT, `is_edited` INTEGER NOT NULL, `is_deleted` INTEGER NOT NULL, `money_kind` TEXT, `money_amount_minor` INTEGER, `money_currency_code` TEXT, `money_currency_fraction_digits` INTEGER, `money_status` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`conversation_id`) REFERENCES `chat_conversation`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`sender_id`) REFERENCES `chat_contact`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -1050,6 +1055,31 @@
             "columnName": "is_deleted",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "money.kind",
+            "columnName": "money_kind",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "money.amountMinor",
+            "columnName": "money_amount_minor",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "money.currencyCode",
+            "columnName": "money_currency_code",
+            "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "money.currencyFractionDigits",
+            "columnName": "money_currency_fraction_digits",
+            "affinity": "INTEGER"
+          },
+          {
+            "fieldPath": "money.status",
+            "columnName": "money_status",
+            "affinity": "TEXT"
           }
         ],
         "primaryKey": {
@@ -1602,7 +1632,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '75a3030b113a458fc60b23c6e96a5567')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd5896bb615e2aed4363e4faf092fccdc')"
     ]
   }
 }

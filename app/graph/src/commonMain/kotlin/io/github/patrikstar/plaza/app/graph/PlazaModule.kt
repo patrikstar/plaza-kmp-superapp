@@ -14,11 +14,13 @@ import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignI
 import io.github.patrikstar.plaza.feature.banking.api.CompletedPaymentHandler
 import io.github.patrikstar.plaza.feature.banking.data.di.bankingDataModule
 import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresentationModule
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.budget.data.di.budgetDataModule
 import io.github.patrikstar.plaza.feature.budget.presentation.di.budgetPresentationModule
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.chat.data.di.chatDataModule
 import io.github.patrikstar.plaza.feature.chat.presentation.di.chatPresentationModule
+import io.github.patrikstar.plaza.feature.chat.presentation.navigation.PayFromChat
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.splitGroupChatRoute
 import io.github.patrikstar.plaza.feature.home.presentation.di.homePresentationModule
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
@@ -75,6 +77,7 @@ public val plazaFeaturesModule: Module = module {
     single<SignOut> { create(::signOutToSignIn) }
     single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
     single<OpenGroupChat> { create(::openGroupChat) }
+    single<PayFromChat> { create(::payFromChat) }
     single<PayThroughBanking> { create(::payThroughBanking) }
     single<CompletedPaymentHandler> { create(::settleSplitDebts) }
 }
@@ -110,6 +113,18 @@ private fun moveExpensesToBudget(navigator: Navigator): MoveExpensesToBudget =
 /** The group's chat opens over the group, so Back returns to it (ADR-031). */
 private fun openGroupChat(navigator: Navigator): OpenGroupChat =
     OpenGroupChat { groupId -> navigator.navigate(splitGroupChatRoute(groupId)) }
+
+/** Banking's send screen opens over the chat; Back from there, or from the sent payment, returns to it (ADR-031). */
+private fun payFromChat(navigator: Navigator): PayFromChat = PayFromChat { payment ->
+    navigator.navigate(
+        BankingRoute.SendMoney(
+            recipientName = payment.recipientName,
+            recipientAccount = payment.recipientAccount,
+            amount = payment.amount.toFixedAmount(),
+            reference = payment.reference,
+        ),
+    )
+}
 
 private fun payThroughBanking(navigator: Navigator): PayThroughBanking = SplitBankingBridge.payThroughBanking(navigator)
 

@@ -4,6 +4,8 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.database.transactions
 import io.github.patrikstar.plaza.feature.banking.api.CompletedPayment
+import io.github.patrikstar.plaza.feature.banking.api.IncomingPayment
+import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentStatus
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import io.github.patrikstar.plaza.feature.banking.domain.CardNumber
@@ -21,6 +23,7 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -98,6 +101,47 @@ class PaymentsTest {
         assertEquals(PaymentStatus.Completed, payment.status)
         assertEquals(PaymentStatus.Completed, latest(everyday).paymentStatus)
         assertEquals(everyday.balance - uah(500_00), account("Everyday").balance)
+    }
+
+    @Test
+    fun anotherMiniAppFollowsItsPaymentsByReference() = runTest {
+        val everyday = account("Everyday")
+        assertTrue(repository.observePayments("chat:").first().isEmpty())
+        repository.sendPayment(payment("p1", everyday, uah(500_00)).copy(reference = "chat:1")).getOrThrow()
+        repository.sendPayment(payment("p2", everyday, uah(10_00), to = CLOSED).copy(reference = "chat:2")).getOrThrow()
+        repository.sendPayment(payment("p3", everyday, uah(20_00)).copy(reference = "split:chat:")).getOrThrow()
+        repository.sendPayment(payment("p4", everyday, uah(30_00))).getOrThrow()
+
+        val sent = repository.observePayments("chat:").first()
+        assertEquals(setOf("chat:1", "chat:2"), sent.map { it.reference }.toSet())
+        assertTrue(sent.all { it.status == ReferencedPaymentStatus.Pending })
+
+        now += PROCESSING
+        bank.settleDue()
+
+        val settled = repository.observePayments("chat:").first().associate { it.id to it.status }
+        assertEquals(ReferencedPaymentStatus.Completed, settled["p1"])
+        assertEquals(ReferencedPaymentStatus.Rejected, settled["p2"])
+    }
+
+    @Test
+    fun moneyFromAnotherPersonArrivesOnce() = runTest {
+        val travel = account("Travel")
+        val payment = IncomingPayment("chat:in:1", "Marta", Money(12_50, Currency.EUR))
+
+        assertTrue(repository.receive(payment))
+        assertTrue(repository.receive(payment))
+
+        assertEquals(travel.balance + payment.amount, account("Travel").balance)
+        assertEquals(TransactionKind.PaymentIn, latest(travel).kind)
+        assertEquals("Marta", latest(travel).title)
+        assertEquals(setOf("chat:in:1"), repository.observeReceived("chat:").first())
+        assertTrue(repository.observeReceived("other:").first().isEmpty())
+    }
+
+    @Test
+    fun moneyInACurrencyWithoutAnAccountIsNotReceived() = runTest {
+        assertFalse(repository.receive(IncomingPayment("chat:in:1", "Marta", Money(5_00, Currency.USD))))
     }
 
     @Test

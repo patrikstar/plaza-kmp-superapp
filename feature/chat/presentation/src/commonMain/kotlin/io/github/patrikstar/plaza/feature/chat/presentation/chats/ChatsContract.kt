@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.chat.presentation.chats
 
 import io.github.patrikstar.plaza.feature.chat.presentation.ChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
+import io.github.patrikstar.plaza.feature.chat.presentation.MoneyUi
 
 /** @property isOnline the demo switch: off, messages wait in the outbox. */
 public data class ChatsUiState(
@@ -26,7 +27,7 @@ public data class ChatItem(
 )
 
 /**
- * @property text empty when [isDeleted].
+ * @property text empty when [isDeleted], and with [money].
  * @property myStatus `null` when somebody else wrote it.
  * @property authorName who wrote it; in groups only, `null` for me.
  */
@@ -38,6 +39,7 @@ public data class LastMessage(
     val hour: Int,
     val minute: Int,
     val isDeleted: Boolean = false,
+    val money: MoneyUi? = null,
 )
 
 public sealed interface ChatsIntent {

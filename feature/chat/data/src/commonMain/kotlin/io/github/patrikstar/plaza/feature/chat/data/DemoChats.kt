@@ -5,16 +5,33 @@ import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
 import io.github.patrikstar.plaza.feature.chat.domain.ContactId
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
+import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
-/** The chats a new install starts with: a long one (more than a page), a short one, and one with unread messages. */
+/** The chats a new install starts with: a long one (more than a page), a short one with a request for
+ * money, and one with unread messages. */
 internal object DemoChats {
-    private val marta = ChatContactEntity(id = "demo-marta", name = "Marta Shevchenko", splitMemberId = null)
-    private val danylo = ChatContactEntity(id = "demo-danylo", name = "Danylo Koval", splitMemberId = null)
-    private val kateryna = ChatContactEntity(id = "demo-kateryna", name = "Kateryna Moroz", splitMemberId = null)
+    // Card numbers, made up: a card takes any currency, an IBAN only its country's.
+    private val marta =
+        ChatContactEntity(
+            id = "demo-marta",
+            name = "Marta Shevchenko",
+            splitMemberId = null,
+            account = "4149620011223343",
+        )
+    private val danylo =
+        ChatContactEntity(id = "demo-danylo", name = "Danylo Koval", splitMemberId = null, account = "5168750099887769")
+    private val kateryna =
+        ChatContactEntity(
+            id = "demo-kateryna",
+            name = "Kateryna Moroz",
+            splitMemberId = null,
+            account = "4441110066554433",
+        )
 
     val contacts: List<ChatContactEntity> = listOf(marta, danylo, kateryna)
 
@@ -42,11 +59,12 @@ internal object DemoChats {
                     sentAt = sentAt.toEpochMilliseconds(),
                     status = MessageStatus.Read.key.takeIf { line.isMine },
                     isUnread = false,
+                    money = line.asksFor?.let { openRequest(it).toColumns() },
                 )
             }
         }
 
-    private class Line(val text: String, val isMine: Boolean)
+    private class Line(val text: String, val isMine: Boolean, val asksFor: Money? = null)
 
     private fun me(text: String) = Line(text, isMine = true)
 
@@ -148,6 +166,8 @@ internal object DemoChats {
             them("Good game! My legs disagree"),
             me("Same time next week?"),
             them("If I can walk by then"),
+            Line("", isMine = false, asksFor = Money(350_00, Currency.UAH)),
+            them("Your half of the court"),
         ),
     )
 

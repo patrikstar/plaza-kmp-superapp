@@ -46,7 +46,7 @@ public class SendMoneyViewModel internal constructor(
     )
 
     private val key = TransferKey(Uuid.random().toString())
-    private val debtAmount: Money? = route.amount?.let {
+    private val fixedMoney: Money? = route.amount?.let {
         Money(it.minor, Currency(it.currencyCode, it.fractionDigits))
     }
     private var accounts: List<BankAccount> = emptyList()
@@ -87,7 +87,7 @@ public class SendMoneyViewModel internal constructor(
             is SendMoneyIntent.FromSelected -> if (currentState.accounts.any { it.id == intent.accountId }) {
                 updateForm { copy(fromId = intent.accountId) }
             }
-            is SendMoneyIntent.AmountChanged -> if (!currentState.isFromSplit) {
+            is SendMoneyIntent.AmountChanged -> if (!currentState.isAmountFixed) {
                 amountTouched = true
                 updateForm { copy(amount = intent.amount) }
             }
@@ -102,7 +102,7 @@ public class SendMoneyViewModel internal constructor(
     private fun show(sources: Sources) {
         accounts = sources.accounts
         recipients = sources.recipients
-        val currency = debtAmount?.currency
+        val currency = fixedMoney?.currency
         val usable = sources.accounts.filter { currency == null || it.currency == currency }
         reduce {
             copy(
@@ -121,19 +121,26 @@ public class SendMoneyViewModel internal constructor(
         updateForm { this }
     }
 
-    /** Once: what the route brings, from Split or another screen. */
+    /**
+     * Once: what the route brings, from another mini-app or screen. A kept recipient is picked by the account when the
+     * route has one: the same name may be another person.
+     */
     private fun prefill(usable: List<BankAccount>) {
         isPrefilled = true
         val name = route.recipientName
-        val kept = name?.let { wanted -> recipients.firstOrNull { it.name.equals(wanted, ignoreCase = true) } }
+        val account = route.recipientAccount?.let(RecipientAccount::parse)
+        val kept = recipients.firstOrNull {
+            if (account != null) it.account == account else it.name.equals(name, ignoreCase = true)
+        }
         reduce {
             copy(
                 selectedRecipientId = kept?.id?.value,
                 name = if (kept == null) name.orEmpty() else "",
-                amount = debtAmount?.let(AmountParser::toInput).orEmpty(),
+                account = if (kept == null) route.recipientAccount.orEmpty() else "",
+                amount = fixedMoney?.let(AmountParser::toInput).orEmpty(),
                 purpose = route.purpose,
-                isFromSplit = debtAmount != null,
-                fixedAmount = debtAmount?.let(moneyFormatter::formatAbsolute),
+                isAmountFixed = fixedMoney != null,
+                fixedAmount = fixedMoney?.let(moneyFormatter::formatAbsolute),
                 fromId = route.fromAccountId?.takeIf { id -> usable.any { it.id.value == id } } ?: fromId,
             )
         }
@@ -149,9 +156,9 @@ public class SendMoneyViewModel internal constructor(
                 nameError = nameTouched && isNewRecipient && RecipientName.normalize(name) == null,
                 accountError = accountError(state, from).takeIf { accountTouched },
                 amountError = (amount as? AmountParseResult.Invalid)?.error?.takeIf { amountTouched },
-                currencyCode = from?.currency?.code ?: debtAmount?.currency?.code.orEmpty(),
+                currencyCode = from?.currency?.code ?: fixedMoney?.currency?.code.orEmpty(),
                 formError = when {
-                    debtAmount != null && this.accounts.isEmpty() -> SendError.NoAccountInCurrency
+                    fixedMoney != null && this.accounts.isEmpty() -> SendError.NoAccountInCurrency
                     from != null && amount is AmountParseResult.Valid && amount.money > from.balance ->
                         SendError.InsufficientFunds
                     else -> null

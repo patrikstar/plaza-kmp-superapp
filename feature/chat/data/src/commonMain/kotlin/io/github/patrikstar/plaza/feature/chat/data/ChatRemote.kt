@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.chat.data
 
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 
@@ -31,6 +32,7 @@ internal sealed interface OutgoingAction {
         override val messageId: String,
         val text: String,
         val replyToId: String? = null,
+        val money: SentMoney? = null,
     ) : OutgoingAction
 
     data class Edit(
@@ -48,7 +50,17 @@ internal sealed interface OutgoingAction {
         override val messageId: String,
         val emoji: String?,
     ) : OutgoingAction
+
+    /** My payment got to them, or came back: the one [messageId] is about, or the one it asked for. */
+    data class PaymentSettled(
+        override val conversationId: String,
+        override val messageId: String,
+        val isCompleted: Boolean,
+    ) : OutgoingAction
 }
+
+/** [isRequest]: I ask for the money; otherwise I am sending it. */
+internal data class SentMoney(val amount: Money, val isRequest: Boolean)
 
 internal sealed interface ChatEvent {
     val conversationId: String
@@ -59,6 +71,8 @@ internal sealed interface ChatEvent {
         val senderId: String,
         val text: String,
         val replyToId: String? = null,
+        /** They ask me for this much. */
+        val requestedAmount: Money? = null,
     ) : ChatEvent
 
     /** Their only reaction to the message from now on; `null`: none. */

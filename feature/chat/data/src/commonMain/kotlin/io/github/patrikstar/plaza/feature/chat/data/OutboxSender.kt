@@ -6,9 +6,12 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
+import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatReactionEntity
 import io.github.patrikstar.plaza.feature.chat.database.OutgoingRow
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
+import io.github.patrikstar.plaza.feature.chat.domain.MoneyCardKind
+import io.github.patrikstar.plaza.feature.chat.domain.MoneyCardStatus
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -22,6 +25,7 @@ internal enum class OutboxKind(val key: String) {
     Edit("edit"),
     Delete("delete"),
     Reaction("reaction"),
+    Payment("payment"),
     ;
 
     companion object {
@@ -36,7 +40,7 @@ internal enum class OutboxKind(val key: String) {
  * While the other side can't be reached the queue is tried every [RETRY_DELAY], and at once when the connection comes
  * back. A message that can't be sent for [GIVE_UP_AFTER] becomes [MessageStatus.Failed], and so does one the other side
  * refuses: trying again wouldn't change its answer. Whatever else was queued for such a message goes with it, as the other
- * side doesn't have the message. An edit, a deletion or a reaction waits as long as it takes.
+ * side doesn't have the message. Money, an edit, a deletion or a reaction waits as long as it takes.
  */
 internal class OutboxSender(
     private val dao: ChatDao,
@@ -70,7 +74,7 @@ internal class OutboxSender(
         }
     }
 
-    /** `null` when there is nothing left to tell: the message was deleted, and only its deletion matters. */
+    /** `null` when there is nothing left to tell: for a deleted message only its deletion matters. */
     private suspend fun OutgoingRow.toAction(): OutgoingAction? {
         val kind = checkNotNull(OutboxKind.byKey(entry.kind)) { "Outbox entry ${entry.position}: kind '${entry.kind}'" }
         val conversationId = message.conversationId
@@ -78,11 +82,22 @@ internal class OutboxSender(
             kind == OutboxKind.Delete -> OutgoingAction.Delete(conversationId, message.id)
             message.isDeleted -> null
             kind == OutboxKind.Message ->
-                OutgoingAction.Message(conversationId, message.id, message.text, message.replyToId)
+                OutgoingAction.Message(conversationId, message.id, message.text, message.replyToId, message.sentMoney())
             kind == OutboxKind.Edit -> OutgoingAction.Edit(conversationId, message.id, message.text)
+            kind == OutboxKind.Payment -> when (message.money?.status) {
+                MoneyCardStatus.Completed.key ->
+                    OutgoingAction.PaymentSettled(conversationId, message.id, isCompleted = true)
+                MoneyCardStatus.Rejected.key ->
+                    OutgoingAction.PaymentSettled(conversationId, message.id, isCompleted = false)
+                // Being paid again already: that payment will have its own news.
+                else -> null
+            }
             else -> OutgoingAction.React(conversationId, message.id, dao.reaction(message.id, ChatReactionEntity.ME))
         }
     }
+
+    private fun ChatMessageEntity.sentMoney(): SentMoney? =
+        money?.let { SentMoney(it.amount(), isRequest = it.kind == MoneyCardKind.Request.key) }
 
     private suspend fun giveUpOnOld() = transactions.write {
         val queuedUntil = (clock.now() - GIVE_UP_AFTER).toEpochMilliseconds()

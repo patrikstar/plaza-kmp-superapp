@@ -12,6 +12,8 @@ kotlin {
             implementation(projects.feature.chat.database)
             // Every Split group has a chat with the same people.
             implementation(projects.feature.split.api)
+            // Money goes through Banking; a card in a chat follows its payment.
+            implementation(projects.feature.banking.api)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {

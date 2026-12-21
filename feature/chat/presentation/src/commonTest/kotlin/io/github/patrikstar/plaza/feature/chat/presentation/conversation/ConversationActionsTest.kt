@@ -13,6 +13,7 @@ import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeConnection
+import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.LVIV
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.ME
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.OLENA
@@ -41,7 +42,9 @@ class ConversationActionsTest : MainDispatcherTest() {
             repository,
             FakeConnection(),
             { TODAY },
-            Navigator(ChatRoute.Conversation(LVIV.id.value)),
+            FakeMoneyFormatter,
+            payFromChat = {},
+            navigator = Navigator(ChatRoute.Conversation(LVIV.id.value)),
         )
     }
     private val state get() = viewModel.state.value

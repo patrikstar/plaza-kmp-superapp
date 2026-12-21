@@ -1,9 +1,13 @@
 package io.github.patrikstar.plaza.feature.chat.data.di
 
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
+import io.github.patrikstar.plaza.feature.banking.api.IncomingPayment
+import io.github.patrikstar.plaza.feature.banking.api.IncomingPayments
+import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
 import io.github.patrikstar.plaza.feature.chat.data.ChatBackground
 import io.github.patrikstar.plaza.feature.chat.data.ChatRemote
 import io.github.patrikstar.plaza.feature.chat.data.EventReceiver
+import io.github.patrikstar.plaza.feature.chat.data.MoneyCards
 import io.github.patrikstar.plaza.feature.chat.data.OutboxSender
 import io.github.patrikstar.plaza.feature.chat.data.RoomChatRepository
 import io.github.patrikstar.plaza.feature.chat.data.SimulatedPeople
@@ -12,6 +16,8 @@ import io.github.patrikstar.plaza.feature.chat.data.TypingPeople
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.DemoConnection
+import io.github.patrikstar.plaza.feature.chat.domain.MessageId
+import io.github.patrikstar.plaza.feature.chat.domain.PaymentReference
 import io.github.patrikstar.plaza.feature.split.api.SplitMembersSource
 import kotlin.time.Clock
 import kotlin.uuid.Uuid
@@ -27,7 +33,8 @@ import org.koin.plugin.module.dsl.single
 
 /**
  * Needs `ChatDao` and `DatabaseTransactions` from the app database (`app:database`, ADR-027) and Split's
- * `SplitMembersSource`. [ChatBackground] starts with the app: messages left in the outbox go out without opening Chat.
+ * `SplitMembersSource` and Banking's `ReferencedPaymentsSource` and `IncomingPayments`. [ChatBackground] starts with the app:
+ * messages left in the outbox go out without opening Chat.
  * With a server, its connection takes [SimulatedPeople]'s place here and nowhere else (ADR-031).
  */
 public val chatDataModule: Module = module {
@@ -44,8 +51,20 @@ private fun splitGroupChats(
     transactions: DatabaseTransactions,
 ): SplitGroupChats = SplitGroupChats(source, dao, transactions, newId = ::randomId)
 
-private fun simulatedPeople(dao: ChatDao): SimulatedPeople =
-    SimulatedPeople(scope = appLongScope(), participants = dao::participantIds, newId = ::randomId)
+private fun simulatedPeople(dao: ChatDao, incoming: IncomingPayments): SimulatedPeople = SimulatedPeople(
+    scope = appLongScope(),
+    participants = dao::participantIds,
+    pay = { payment ->
+        incoming.receive(
+            IncomingPayment(
+                id = PaymentReference.PaidToMe(MessageId(payment.requestId)).value,
+                senderName = dao.contactName(payment.senderId).orEmpty(),
+                amount = payment.amount,
+            ),
+        )
+    },
+    newId = ::randomId,
+)
 
 /** The device's time zone is read on every use: it changes when the user travels. */
 private fun roomChatRepository(
@@ -69,10 +88,13 @@ private fun chatBackground(
     remote: ChatRemote,
     typing: TypingPeople,
     groupChats: SplitGroupChats,
+    payments: ReferencedPaymentsSource,
+    incoming: IncomingPayments,
 ): ChatBackground = ChatBackground(
     outbox = OutboxSender(dao, transactions, remote, Clock.System),
     receiver = EventReceiver(dao, transactions, remote, typing, Clock.System),
     groupChats = groupChats,
+    moneyCards = MoneyCards(payments, incoming, dao, transactions, Clock.System),
 ).apply { start(appLongScope()) }
 
 /** Never cancelled: lives as long as the app, on a background dispatcher. */

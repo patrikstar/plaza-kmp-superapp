@@ -39,6 +39,7 @@ internal class EventReceiver(
                             status = null,
                             isUnread = true,
                             replyToId = event.replyToId,
+                            money = event.requestedAmount?.let { openRequest(it).toColumns() },
                         ),
                     )
                 }
