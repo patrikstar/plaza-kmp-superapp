@@ -21,6 +21,7 @@ import io.github.patrikstar.plaza.feature.split.domain.SettlementId
 import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.OpenGroupChat
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -39,9 +40,11 @@ class GroupDetailsViewModelTest : MainDispatcherTest() {
     private val navigator = Navigator(SplitRoute.Groups)
     private val movedToBudget = mutableListOf<String>()
     private val moveExpensesToBudget = MoveExpensesToBudget { movedToBudget += it }
+    private val openedChats = mutableListOf<String>()
+    private val openGroupChat = OpenGroupChat { openedChats += it }
 
     private fun createViewModel(groupId: String = "lviv") =
-        GroupDetailsViewModel(groupId, repository, FakeMoneyFormatter, navigator, moveExpensesToBudget)
+        GroupDetailsViewModel(groupId, repository, FakeMoneyFormatter, navigator, moveExpensesToBudget, openGroupChat)
 
     @Test
     fun isLoadingUntilRepositoryEmits() {
@@ -144,6 +147,16 @@ class GroupDetailsViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(GroupDetailsIntent.MoveToBudgetClicked)
 
         assertEquals(listOf("lviv"), movedToBudget)
+    }
+
+    @Test
+    fun chatOpensTheChatOfThisGroup() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+
+        viewModel.onIntent(GroupDetailsIntent.ChatClicked)
+
+        assertEquals(listOf("lviv"), openedChats)
     }
 
     @Test

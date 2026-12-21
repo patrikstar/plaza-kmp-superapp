@@ -1,0 +1,99 @@
+package io.github.patrikstar.plaza.feature.chat.data
+
+import app.cash.turbine.test
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import kotlin.random.Random
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertIs
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.TestScope
+import kotlinx.coroutines.test.runTest
+
+class SimulatedPeopleTest {
+
+    private fun TestScope.people(participants: List<String> = listOf("olena")) =
+        SimulatedPeople(backgroundScope, { participants }, newId = { "reply" }, Random(1))
+
+    private fun message(id: String, text: String = "Hi") = OutgoingMessage(id, "chat", text)
+
+    @Test
+    fun readsWritesAndAnswers() = runTest {
+        val people = people()
+        people.events.test {
+            people.send(message("m1"))
+
+            assertEquals(ChatEvent.MessagesRead("chat", "m1"), awaitItem())
+            assertEquals(ChatEvent.TypingChanged("chat", "olena", isTyping = true), awaitItem())
+            assertEquals("olena", assertIs<ChatEvent.MessageReceived>(awaitItem()).senderId)
+            assertEquals(ChatEvent.TypingChanged("chat", "olena", isTyping = false), awaitItem())
+        }
+    }
+
+    @Test
+    fun severalMessagesInARowGetOneAnswer() = runTest {
+        val people = people()
+        people.events.test {
+            people.send(message("m1"))
+            people.send(message("m2"))
+
+            assertEquals(ChatEvent.MessagesRead("chat", "m2"), awaitItem())
+            awaitItem()
+            assertIs<ChatEvent.MessageReceived>(awaitItem())
+            awaitItem()
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun theSameMessageTwiceIsAnsweredOnce() = runTest {
+        val people = people()
+        people.events.test {
+            people.send(message("m1"))
+            repeat(4) { awaitItem() }
+
+            assertEquals(Outcome.Success(Unit), people.send(message("m1")))
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun offlineNothingIsSentAndNothingArrives() = runTest {
+        val people = people()
+        people.events.test {
+            people.send(message("m1"))
+            people.setOnline(false)
+
+            val outcome = people.send(message("m2"))
+
+            assertEquals(ClientErrorCodes.NO_CONNECTION, assertIs<Outcome.Failure>(outcome).error.code)
+            expectNoEvents()
+            people.setOnline(true)
+            assertEquals(ChatEvent.MessagesRead("chat", "m1"), awaitItem())
+            cancelAndIgnoreRemainingEvents()
+        }
+    }
+
+    @Test
+    fun nobodyAnswersInAnEmptyGroup() = runTest {
+        val people = people(participants = emptyList())
+        people.events.test {
+            assertEquals(Outcome.Success(Unit), people.send(message("m1")))
+            expectNoEvents()
+        }
+    }
+
+    @Test
+    fun answersInTheLanguageAndTopicOfTheMessage() {
+        val reply = { text: String -> ScriptedReplies.replyTo(text, Random(1)) }
+
+        assertTrue(reply("Дякую!").any { it in '\u0400'..'\u04FF' })
+        assertTrue(reply("Thanks a lot") in listOf("Any time!", "You’re welcome 🙂", "No problem"))
+        // "hi" is a topic, "this" isn't.
+        assertTrue(
+            reply("this") in
+                listOf("Got it 👍", "Sounds good", "Okay, let’s do that", "Ha, true", "I’ll write you a bit later"),
+        )
+    }
+}

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chat, Ukrainian. Same keys as values/ (ADR-025). -->
+<resources>
+    <string name="chat_mini_app_title">Чат</string>
+
+    <string name="day_today">Сьогодні</string>
+    <string name="day_yesterday">Учора</string>
+    <string name="day_long">%1$d %2$s %3$d</string>
+    <string name="day_short">%1$d %2$s</string>
+
+    <string name="status_sending">Надсилається</string>
+    <string name="status_sent">Надіслано</string>
+    <string name="status_read">Прочитано</string>
+    <string name="status_failed">Не надіслано</string>
+
+    <string name="typing_direct">пише…</string>
+    <string name="typing_one">%1$s пише…</string>
+    <string name="typing_many">%1$s пишуть…</string>
+
+    <string name="chats_title">Чати</string>
+    <string name="chats_loading">Завантаження чатів</string>
+    <string name="chats_new">Новий чат</string>
+    <string name="chats_open">відкрити чат</string>
+    <string name="chats_menu">Більше</string>
+    <string name="chats_go_offline">Вимкнути зв’язок (демо)</string>
+    <string name="chats_go_online">Увімкнути зв’язок (демо)</string>
+    <string name="chats_offline">Немає зв’язку. Зараз повідомлення не надсилаються.</string>
+    <string name="chats_no_messages">Повідомлень ще немає</string>
+    <string name="chats_empty_title">Чатів ще немає</string>
+    <string name="chats_empty_body">Напишіть комусь, і чат з’явиться тут.</string>
+    <string name="chats_last_message">%1$s: %2$s</string>
+    <string name="you">Ви</string>
+
+    <string name="new_chat_title">Новий чат</string>
+    <string name="new_chat_loading">Завантаження контактів</string>
+
+    <string name="conversation_loading">Завантаження чату</string>
+    <string name="conversation_offline">Очікування зв’язку…</string>
+    <string name="conversation_input">Повідомлення</string>
+    <string name="conversation_send">Надіслати</string>
+    <string name="conversation_empty_title">Повідомлень ще немає</string>
+    <string name="conversation_empty_body">Напишіть перше.</string>
+    <string name="conversation_error">Не вдалося завантажити повідомлення.</string>
+    <string name="conversation_retry_hint">Не надіслано. Торкніться, щоб повторити</string>
+    <string name="conversation_retry_action">надіслати ще раз</string>
+</resources>

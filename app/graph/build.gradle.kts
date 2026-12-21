@@ -25,6 +25,8 @@ kotlin {
             implementation(projects.feature.banking.presentation)
             implementation(projects.feature.budget.data)
             implementation(projects.feature.budget.presentation)
+            implementation(projects.feature.chat.data)
+            implementation(projects.feature.chat.presentation)
             implementation(projects.feature.home.presentation)
             implementation(projects.feature.rates.data)
             implementation(projects.feature.rates.presentation)

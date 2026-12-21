@@ -14,6 +14,8 @@ import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingEntries
 import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingMiniAppAppearance
 import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetEntries
 import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetMiniAppAppearance
+import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatEntries
+import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatMiniAppAppearance
 import io.github.patrikstar.plaza.feature.home.ui.navigation.homeEntries
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesEntries
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesMiniAppAppearance
@@ -50,6 +52,7 @@ class MainActivity : ComponentActivity() {
                             ratesMiniAppAppearance,
                             budgetMiniAppAppearance,
                             bankingMiniAppAppearance,
+                            chatMiniAppAppearance,
                         ),
                     )
                     settingsEntries()
@@ -57,6 +60,7 @@ class MainActivity : ComponentActivity() {
                     ratesEntries()
                     budgetEntries()
                     bankingEntries()
+                    chatEntries()
                 },
                 onDarkThemeChanged = ::matchSystemBarsTo,
             )

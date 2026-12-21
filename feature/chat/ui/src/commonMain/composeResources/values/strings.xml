@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chat. Every string also in values-uk (ADR-025). -->
+<resources>
+    <string name="chat_mini_app_title">Chat</string>
+
+    <string name="day_today">Today</string>
+    <string name="day_yesterday">Yesterday</string>
+    <!-- Day, month in a date, year. -->
+    <string name="day_long">%2$s %1$d, %3$d</string>
+    <!-- Day, month in a date. -->
+    <string name="day_short">%2$s %1$d</string>
+
+    <string name="status_sending">Sending</string>
+    <string name="status_sent">Sent</string>
+    <string name="status_read">Read</string>
+    <string name="status_failed">Not sent</string>
+
+    <string name="typing_direct">typing…</string>
+    <string name="typing_one">%1$s is typing…</string>
+    <string name="typing_many">%1$s are typing…</string>
+
+    <string name="chats_title">Chats</string>
+    <string name="chats_loading">Loading your chats</string>
+    <string name="chats_new">New chat</string>
+    <string name="chats_open">open the chat</string>
+    <string name="chats_menu">More</string>
+    <string name="chats_go_offline">Turn the connection off (demo)</string>
+    <string name="chats_go_online">Turn the connection on (demo)</string>
+    <string name="chats_offline">No connection. Messages can’t be sent right now.</string>
+    <string name="chats_no_messages">No messages yet</string>
+    <string name="chats_empty_title">No chats yet</string>
+    <string name="chats_empty_body">Write to someone: your chats appear here.</string>
+    <!-- Who wrote the last message, then its text. -->
+    <string name="chats_last_message">%1$s: %2$s</string>
+    <string name="you">You</string>
+
+    <string name="new_chat_title">New chat</string>
+    <string name="new_chat_loading">Loading the people you can write to</string>
+
+    <string name="conversation_loading">Loading the chat</string>
+    <string name="conversation_offline">Waiting for the connection…</string>
+    <string name="conversation_input">Message</string>
+    <string name="conversation_send">Send</string>
+    <string name="conversation_empty_title">No messages yet</string>
+    <string name="conversation_empty_body">Write the first one.</string>
+    <string name="conversation_error">The messages didn’t load.</string>
+    <string name="conversation_retry_hint">Not sent. Tap to try again</string>
+    <string name="conversation_retry_action">send again</string>
+</resources>

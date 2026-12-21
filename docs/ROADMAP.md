@@ -1,6 +1,6 @@
 # Plaza roadmap
 
-> Updated 2026-12-18. Ordering: "portfolio slice first" (a complete, demoable app before the backend).
+> Updated 2026-12-21. Ordering: "portfolio slice first" (a complete, demoable app before the backend).
 > Long-term vision and product scope: [ADR-001](adr/ADR-001-product-scope.md). This file is the
 > working plan: what is done, what is next, in which order.
 
@@ -102,6 +102,8 @@
 - [x] Banking payments to other people: IBAN / card, kept recipients, pending status from a simulated recipient's
       bank with refunds, a one-time code above a threshold, Split debts paid through Banking (ADR-030).
 - [x] Search in an account's history: text without case or accents, a period and an amount range (ADR-029).
+- [~] Fifth mini-app: Chat. Done: direct and Split group chats with text, an outbox with retry, statuses, unread
+      counts, simulated people (ADR-031). Left: quotes, edits, deletion and reactions; money through Banking.
 
 ## M4. Build variants and distribution
 
@@ -127,6 +129,7 @@
 - [~] `core:network` (Ktor client): done with M3 (ADR-023); left: Problem Details errors mapped per ADR-009.
 - [ ] Auth server: email + password + one-time code, JWT + refresh rotation (ADR-001 Amendment 1, ADR-021);
       replaces `InMemoryAuthRepository`.
+- [ ] Chat over a WebSocket: a `ChatRemote` in place of `SimulatedPeople`, push notifications (ADR-031).
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
 
 ## SwiftUI catch-up (deferred)
@@ -156,6 +159,8 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
 - [ ] Banking payments: send money (form, review, code), payment details, statuses in history, "Pay from Plaza
       Banking" in settle-up (ADR-030).
 - [ ] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
+- [ ] Chat: chat list, new chat, conversation (`ChatRoute`, three ViewModels), "Group chat" in group details, badges on
+      Home tiles (ADR-031).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

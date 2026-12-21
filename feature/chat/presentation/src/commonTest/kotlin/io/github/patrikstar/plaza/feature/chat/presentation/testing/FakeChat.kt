@@ -1,0 +1,93 @@
+package io.github.patrikstar.plaza.feature.chat.presentation.testing
+
+import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
+import io.github.patrikstar.plaza.feature.chat.domain.Contact
+import io.github.patrikstar.plaza.feature.chat.domain.ContactId
+import io.github.patrikstar.plaza.feature.chat.domain.Conversation
+import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
+import io.github.patrikstar.plaza.feature.chat.domain.ConversationSummary
+import io.github.patrikstar.plaza.feature.chat.domain.DemoConnection
+import io.github.patrikstar.plaza.feature.chat.domain.Message
+import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
+import io.github.patrikstar.plaza.feature.chat.domain.MessageCursor
+import io.github.patrikstar.plaza.feature.chat.domain.MessageId
+import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
+import io.github.patrikstar.plaza.feature.chat.domain.MessagesPage
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+
+internal val TODAY = LocalDate(2026, 12, 21)
+internal val LVIV = Conversation(ConversationId("group:lviv"), "Weekend in Lviv", true, listOf("Olena", "Taras"))
+internal val OLENA = MessageAuthor.Other(ContactId("olena"), "Olena")
+internal val ME = MessageAuthor.Me(MessageStatus.Read)
+
+internal fun message(id: String, author: MessageAuthor, sentAt: LocalDateTime, text: String = "text $id") =
+    Message(MessageId(id), author, text, sentAt)
+
+internal class FakeConnection : DemoConnection {
+    override val isOnline = MutableStateFlow(true)
+
+    override fun setOnline(isOnline: Boolean) {
+        this.isOnline.value = isOnline
+    }
+}
+
+/** [messages] newest first; the cursor's `sentAt` isn't used, its id is enough. */
+internal class FakeChatRepository : ChatRepository {
+    val conversations = MutableStateFlow(emptyList<ConversationSummary>())
+    val conversation = MutableStateFlow<Conversation?>(LVIV)
+    val contacts = MutableStateFlow(emptyList<Contact>())
+    val typing = MutableStateFlow(emptyMap<ConversationId, List<String>>())
+    val unread = MutableStateFlow(0)
+    val messages = MutableStateFlow(emptyList<Message>())
+
+    val sent = mutableListOf<String>()
+    val retried = mutableListOf<String>()
+    val pageSizes = mutableListOf<Int>()
+    var markReadCalls = 0
+    var failure: AppError? = null
+
+    override fun observeConversations(): Flow<List<ConversationSummary>> = conversations
+
+    override fun observeConversation(id: ConversationId): Flow<Conversation?> = conversation.map { found ->
+        found?.takeIf { it.id == id }
+    }
+
+    override fun observeContacts(): Flow<List<Contact>> = contacts
+
+    override fun observeTyping(): Flow<Map<ConversationId, List<String>>> = typing
+
+    override fun observeUnreadCount(): Flow<Int> = unread
+
+    override fun observeUnreadCount(id: ConversationId): Flow<Int> = unread
+
+    override suspend fun openDirectChat(contact: ContactId): Outcome<ConversationId> =
+        outcome { ConversationId.direct(contact) }
+
+    override suspend fun messagesPage(id: ConversationId, after: MessageCursor?, limit: Int): Outcome<MessagesPage> {
+        pageSizes += limit
+        val from = after?.let { cursor -> messages.value.indexOfFirst { it.id == cursor.id } + 1 } ?: 0
+        val page = messages.value.drop(from).take(limit)
+        val next = page.lastOrNull()?.takeIf { page.size == limit }?.let { MessageCursor(0, it.id) }
+        return Outcome.Success(MessagesPage(page, next))
+    }
+
+    override fun observeMessageChanges(): Flow<Unit> = messages.map { }
+
+    override suspend fun sendMessage(id: ConversationId, text: String): Outcome<Unit> = outcome { sent += text }
+
+    override suspend fun retryMessage(id: MessageId): Outcome<Unit> = outcome { retried += id.value }
+
+    override suspend fun markRead(id: ConversationId): Outcome<Unit> = outcome {
+        markReadCalls++
+        unread.value = 0
+    }
+
+    private inline fun <T> outcome(block: () -> T): Outcome<T> =
+        failure?.let { Outcome.Failure(it) } ?: Outcome.Success(block())
+}
