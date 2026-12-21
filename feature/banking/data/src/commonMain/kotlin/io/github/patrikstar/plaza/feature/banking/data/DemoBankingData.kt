@@ -148,6 +148,7 @@ internal class DemoBankingData private constructor(
                 amountMinor = amountMinor,
                 kind = kind.key,
                 title = title,
+                searchText = SearchText.of(title),
                 categoryKey = categoryKey,
                 cardId = cardId,
                 transferId = null,

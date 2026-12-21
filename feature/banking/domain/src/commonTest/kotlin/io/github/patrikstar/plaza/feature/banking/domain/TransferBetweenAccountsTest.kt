@@ -94,7 +94,7 @@ class TransferBetweenAccountsTest {
 
         override suspend fun transactionsPage(
             accountId: AccountId,
-            filter: TransactionFilter,
+            query: TransactionQuery,
             after: TransactionCursor?,
             limit: Int,
         ): Outcome<TransactionPage> = error("Not used")

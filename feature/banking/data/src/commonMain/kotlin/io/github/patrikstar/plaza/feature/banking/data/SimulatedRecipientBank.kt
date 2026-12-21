@@ -88,6 +88,7 @@ internal class SimulatedRecipientBank(
                         amountMinor = payment.amountMinor,
                         kind = TransactionKind.Refund.key,
                         title = payment.recipientName,
+                        searchText = SearchText.of(payment.recipientName, payment.purpose),
                         categoryKey = null,
                         cardId = null,
                         transferId = null,

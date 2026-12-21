@@ -22,12 +22,13 @@ public interface BankingRepository {
     public suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit>
 
     /**
-     * Up to [limit] transactions of the account matching [filter], newest first, after [after] (`null`: from the
-     * newest).
+     * Up to [limit] transactions of the account matching [query], newest first, after [after] (`null`: from the
+     * newest). Fails with [BankingErrorCodes.CURRENCY_MISMATCH] when the query's amounts aren't in the account's
+     * currency.
      */
     public suspend fun transactionsPage(
         accountId: AccountId,
-        filter: TransactionFilter,
+        query: TransactionQuery,
         after: TransactionCursor?,
         limit: Int,
     ): Outcome<TransactionPage>

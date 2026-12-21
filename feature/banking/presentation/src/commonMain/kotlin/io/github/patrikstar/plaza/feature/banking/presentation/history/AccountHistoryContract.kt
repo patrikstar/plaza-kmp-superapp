@@ -1,10 +1,16 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.history
 
+import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
 
 /**
  * One account's header; its transactions come as paged [HistoryItem]s from `AccountHistoryViewModel.history`
  * (ADR-029), not in this state: a page list doesn't fit a data class compared on every update.
+ *
+ * While [isSearching] the history is also narrowed by [searchText], [period] and [amountRange]; closing the search
+ * clears them. [filter] belongs to the history itself and stays.
+ *
+ * @property amountForm the open "Amount" sheet, `null` while it is closed.
  */
 public data class AccountHistoryUiState(
     val isLoading: Boolean = true,
@@ -13,7 +19,40 @@ public data class AccountHistoryUiState(
     val balance: String = "",
     val filter: HistoryFilter = HistoryFilter.All,
     val canTransfer: Boolean = false,
-)
+    val isSearching: Boolean = false,
+    val searchText: String = "",
+    val period: PeriodUi? = null,
+    val amountRange: AmountRangeUi? = null,
+    val amountForm: AmountFormUi? = null,
+) {
+    /** The list may be empty because of what was asked for, not because the account has no history. */
+    val isNarrowed: Boolean
+        get() = filter != HistoryFilter.All || searchText.isNotBlank() || period != null || amountRange != null
+}
+
+/** The days a search covers, both included. */
+public data class PeriodUi(val from: DayUi, val to: DayUi)
+
+/** [month] `1..12`; [epochDay] (days since 1970-01-01) is what date pickers count in. */
+public data class DayUi(val epochDay: Long, val year: Int, val month: Int, val day: Int)
+
+/** Formatted amounts; `null` for an open end, never both. */
+public data class AmountRangeUi(val from: String?, val to: String?)
+
+/**
+ * The "Amount" sheet: [from] and [to] as typed, either may stay empty. [isReversed] when both are valid but "from" is
+ * more than "to".
+ */
+public data class AmountFormUi(
+    val from: String,
+    val to: String,
+    val currencyCode: String,
+    val fromError: AmountInputError? = null,
+    val toError: AmountInputError? = null,
+    val isReversed: Boolean = false,
+) {
+    val canApply: Boolean get() = fromError == null && toError == null && !isReversed
+}
 
 public enum class HistoryFilter {
     All,
@@ -71,10 +110,33 @@ public enum class TransactionKindUi {
 public sealed interface AccountHistoryIntent {
     public data class FilterSelected(val filter: HistoryFilter) : AccountHistoryIntent
 
+    public data object SearchClicked : AccountHistoryIntent
+
+    public data class SearchTextChanged(val text: String) : AccountHistoryIntent
+
+    /** Days since 1970-01-01, both included. */
+    public data class PeriodSelected(val fromEpochDay: Long, val toEpochDay: Long) : AccountHistoryIntent
+
+    public data object PeriodCleared : AccountHistoryIntent
+
+    public data object AmountClicked : AccountHistoryIntent
+
+    public data class AmountFromChanged(val text: String) : AccountHistoryIntent
+
+    public data class AmountToChanged(val text: String) : AccountHistoryIntent
+
+    /** Both fields empty: any amount. */
+    public data object AmountApplied : AccountHistoryIntent
+
+    public data object AmountCleared : AccountHistoryIntent
+
+    public data object AmountDismissed : AccountHistoryIntent
+
     public data object TransferClicked : AccountHistoryIntent
 
     public data class PaymentClicked(val paymentId: String) : AccountHistoryIntent
 
+    /** Closes the search first, then the screen. */
     public data object BackClicked : AccountHistoryIntent
 }
 

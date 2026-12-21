@@ -31,6 +31,7 @@ import io.github.patrikstar.plaza.feature.banking.domain.TransactionCursor
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionPage
+import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
 import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
 import kotlin.time.Clock
@@ -93,24 +94,34 @@ internal class RoomBankingRepository(
 
     override suspend fun transactionsPage(
         accountId: AccountId,
-        filter: TransactionFilter,
+        query: TransactionQuery,
         after: TransactionCursor?,
         limit: Int,
     ): Outcome<TransactionPage> = outcomeOf {
         require(limit > 0) { "A page holds at least one transaction" }
         seedIfNeeded()
+        val account = dao.account(accountId.value) ?: throw NotFound("account ${accountId.value}")
+        val currency = account.currency()
+        val amount = query.amount
+        if (listOfNotNull(amount?.from, amount?.to).any { it.currency != currency }) {
+            throw Coded(BankingErrorCodes.CURRENCY_MISMATCH)
+        }
+        val zone = timeZone()
         val rows: List<TransactionRow> = dao.transactionsPage(
             accountId = accountId.value,
-            direction = filter.direction(),
+            direction = query.filter.direction(),
+            text = SearchText.fold(query.text),
+            fromOccurredAt = query.period?.from?.startIn(zone),
+            untilOccurredAt = query.period?.to?.dayAfter()?.startIn(zone),
+            minAmount = amount?.from?.amountMinor,
+            maxAmount = amount?.to?.amountMinor,
             beforeOccurredAt = after?.occurredAtEpochMillis,
             beforeId = after?.id,
             limit = limit,
         )
-        val account = dao.account(accountId.value) ?: throw NotFound("account ${accountId.value}")
-        val zone = timeZone()
         val cardNumbers = if (rows.any { it.transaction.cardId != null }) cardNumbers() else emptyMap()
         TransactionPage(
-            transactions = rows.map { it.toDomain(account.currency(), cardNumbers[it.transaction.cardId], zone) },
+            transactions = rows.map { it.toDomain(currency, cardNumbers[it.transaction.cardId], zone) },
             // A short page is the last one: no need to ask for an empty page to find out.
             next = rows.takeIf {
                 it.size == limit
@@ -223,6 +234,7 @@ internal class RoomBankingRepository(
                         amountMinor = -amount.amountMinor,
                         kind = TransactionKind.PaymentOut.key,
                         title = name,
+                        searchText = SearchText.of(name, request.purpose),
                         categoryKey = null,
                         cardId = null,
                         transferId = null,
@@ -252,8 +264,8 @@ internal class RoomBankingRepository(
         val zone = timeZone()
         dao.observeCardPayments(
             kind = TransactionKind.CardPayment.key,
-            fromOccurredAt = from.atStartOfDayIn(zone).toEpochMilliseconds(),
-            untilOccurredAt = to.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone).toEpochMilliseconds(),
+            fromOccurredAt = from.startIn(zone),
+            untilOccurredAt = to.dayAfter().startIn(zone),
         ).map { rows -> rows.map { it.toCardPayment(zone) } }.distinctUntilChanged()
     }
 
@@ -271,6 +283,7 @@ internal class RoomBankingRepository(
         amountMinor = amountMinor,
         kind = kind.key,
         title = counterpart,
+        searchText = SearchText.of(counterpart),
         categoryKey = null,
         cardId = null,
         transferId = request.key.value,
@@ -299,6 +312,10 @@ internal class RoomBankingRepository(
 
     private class Coded(override val code: String) : Exception(code), CodedError
 }
+
+private fun LocalDate.startIn(zone: TimeZone): Long = atStartOfDayIn(zone).toEpochMilliseconds()
+
+private fun LocalDate.dayAfter(): LocalDate = plus(1, DateTimeUnit.DAY)
 
 private fun TransactionFilter.direction(): Int = when (this) {
     TransactionFilter.All -> 0

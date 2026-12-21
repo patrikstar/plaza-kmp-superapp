@@ -4,6 +4,7 @@
     <string name="plaza_loading">Завантаження</string>
     <string name="plaza_ok">OK</string>
     <string name="plaza_cancel">Скасувати</string>
+    <string name="plaza_search_clear">Очистити пошук</string>
     <string name="plaza_error_general_title">Щось пішло не так</string>
     <string name="plaza_error_general_body">Спробуйте ще раз.</string>
     <string name="plaza_error_no_internet_title">Немає з’єднання з інтернетом</string>

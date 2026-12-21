@@ -132,4 +132,20 @@
     <string name="payment_settled_at">Settled</string>
     <string name="payment_done">Done</string>
     <string name="date_time">%1$s, %2$s</string>
+    <!-- Search in the history -->
+    <string name="search_open">Search the history</string>
+    <string name="search_placeholder">Name or purpose</string>
+    <string name="search_empty_title">Nothing found</string>
+    <string name="search_empty_body">Try other words, a longer period or another amount.</string>
+    <string name="search_clear">Clear</string>
+    <string name="search_apply">Apply</string>
+    <string name="search_period">Period</string>
+    <string name="search_amount">Amount</string>
+    <!-- Both ends of a period or of an amount range, already formatted. -->
+    <string name="search_range">%1$s – %2$s</string>
+    <string name="search_range_from">From %1$s</string>
+    <string name="search_range_to">Up to %1$s</string>
+    <string name="search_amount_from">From</string>
+    <string name="search_amount_to">To</string>
+    <string name="search_amount_reversed">“From” is more than “To”</string>
 </resources>

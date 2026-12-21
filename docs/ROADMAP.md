@@ -101,6 +101,7 @@
       idempotency key), card payments imported into Budget (ADR-029).
 - [x] Banking payments to other people: IBAN / card, kept recipients, pending status from a simulated recipient's
       bank with refunds, a one-time code above a threshold, Split debts paid through Banking (ADR-030).
+- [x] Search in an account's history: text without case or accents, a period and an amount range (ADR-029).
 
 ## M4. Build variants and distribution
 
@@ -154,6 +155,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
       "From a card" import (ADR-029).
 - [ ] Banking payments: send money (form, review, code), payment details, statuses in history, "Pay from Plaza
       Banking" in settle-up (ADR-030).
+- [ ] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

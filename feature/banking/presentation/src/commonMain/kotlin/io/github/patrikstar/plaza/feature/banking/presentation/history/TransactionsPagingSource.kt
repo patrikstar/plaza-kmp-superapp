@@ -8,7 +8,7 @@ import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.BankTransaction
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionCursor
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
+import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
 
 /**
  * Paging 3 over the repository's keyset pages (ADR-029): the key is the cursor where the previous page ended, `null`
@@ -18,11 +18,11 @@ import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 internal class TransactionsPagingSource(
     private val repository: BankingRepository,
     private val accountId: AccountId,
-    private val filter: TransactionFilter,
+    private val query: TransactionQuery,
 ) : PagingSource<TransactionCursor, BankTransaction>() {
 
     override suspend fun load(params: LoadParams<TransactionCursor>): LoadResult<TransactionCursor, BankTransaction> =
-        when (val page = repository.transactionsPage(accountId, filter, params.key, params.loadSize)) {
+        when (val page = repository.transactionsPage(accountId, query, params.key, params.loadSize)) {
             is Outcome.Success -> LoadResult.Page(
                 data = page.value.transactions,
                 prevKey = null,

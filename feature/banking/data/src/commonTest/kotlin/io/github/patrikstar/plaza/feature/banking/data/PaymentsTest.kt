@@ -13,8 +13,8 @@ import io.github.patrikstar.plaza.feature.banking.domain.PaymentRejection
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentRequest
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentStatus
 import io.github.patrikstar.plaza.feature.banking.domain.RecipientAccount
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
+import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
 import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
@@ -233,11 +233,26 @@ class PaymentsTest {
         assertNull(repository.observePayment(PaymentId("p1")).first())
     }
 
+    @Test
+    fun aPaymentAndItsRefundAreFoundByTheirPurpose() = runTest {
+        val everyday = account("Everyday")
+        repository.sendPayment(payment("p1", everyday, uah(500_00), to = CLOSED, purpose = "Вечеря у Львові"))
+            .getOrThrow()
+        now += PROCESSING
+        bank.settleDue()
+
+        val found = repository.transactionsPage(everyday.id, TransactionQuery(text = "львов"), null, limit = 10)
+            .getOrThrow().transactions
+        val kinds = found.map { it.kind }
+
+        assertEquals(listOf(TransactionKind.Refund, TransactionKind.PaymentOut), kinds)
+    }
+
     private suspend fun account(name: String): BankAccount =
         repository.observeAccounts().first().first { it.name == name }
 
     private suspend fun latest(account: BankAccount) =
-        repository.transactionsPage(account.id, TransactionFilter.All, after = null, limit = 1).getOrThrow()
+        repository.transactionsPage(account.id, TransactionQuery(), after = null, limit = 1).getOrThrow()
             .transactions.single()
 
     private fun payment(
@@ -247,6 +262,7 @@ class PaymentsTest {
         to: RecipientAccount = OLENA,
         name: String = "Olena Kovalenko",
         reference: String? = null,
+        purpose: String? = null,
         keep: Boolean = false,
     ) = PaymentRequest(
         key = TransferKey(key),
@@ -254,6 +270,7 @@ class PaymentsTest {
         recipientName = name,
         recipientAccount = to,
         amount = amount,
+        purpose = purpose,
         reference = reference,
         saveRecipient = keep,
     )

@@ -53,7 +53,8 @@ public data class BankingCardEntity(
 /**
  * One line of an account's ledger: positive money in, negative money out, in the account's currency. [kind] is a
  * stable key (`card_payment`, `income`, `transfer_in`, `transfer_out`, `payment_out`, `refund`). Both sides of a
- * transfer point to their [transferId]; a payment to another person and its refund point to their [paymentId]. History pages are read newest first by `(occurred_at, id)`, which the index covers.
+ * transfer point to their [transferId]; a payment to another person and its refund point to their [paymentId]. History
+ * pages are read newest first by `(occurred_at, id)`, which the index covers.
  */
 @Entity(
     tableName = "banking_transaction",
@@ -97,6 +98,11 @@ public data class BankingTransactionEntity(
     @ColumnInfo(name = "amount_minor") val amountMinor: Long,
     val kind: String,
     val title: String,
+    /**
+     * What the history search looks in: the title and a payment's purpose, already folded (case, accents) by the data
+     * layer, because SQLite itself only ignores the case of ASCII letters.
+     */
+    @ColumnInfo(name = "search_text") val searchText: String,
     @ColumnInfo(name = "category_key") val categoryKey: String?,
     @ColumnInfo(name = "card_id") val cardId: String?,
     @ColumnInfo(name = "transfer_id") val transferId: String?,

@@ -10,6 +10,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
+import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
@@ -36,6 +37,9 @@ import org.jetbrains.compose.resources.stringResource
  * [floatingActionButton]: the screen's main action, floating at the bottom end (e.g. "Add expense"). The content
  * padding does not include it: give lists extra bottom padding so the last item can scroll above it.
  *
+ * [searchField]: while a screen searches, a [PlazaSearchField] here takes the title's place in a small app bar;
+ * [onBack] then closes the search.
+ *
  * [snackbarHostState]: for a screen that confirms an action with a snackbar ("3 expenses moved"); `null` for none.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -48,33 +52,41 @@ public fun PlazaScreenScaffold(
     actions: @Composable RowScope.() -> Unit = {},
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHostState: SnackbarHostState? = null,
+    searchField: (@Composable () -> Unit)? = null,
     content: @Composable (contentPadding: PaddingValues) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val canvas = PlazaTheme.colors.bgCanvas
 
     Scaffold(
-        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        // The search bar has one height: nothing to collapse, so the list keeps the whole scroll.
+        modifier = if (searchField == null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier,
         containerColor = canvas,
         floatingActionButton = floatingActionButton,
         snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
         topBar = {
-            LargeTopAppBar(
-                title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-                navigationIcon = {
-                    if (onBack != null) {
-                        IconButton(onClick = onBack) {
-                            Icon(
-                                painter = painterResource(Res.drawable.ic_arrow_back),
-                                contentDescription = backContentDescription,
-                            )
-                        }
+            val colors = TopAppBarDefaults.topAppBarColors(containerColor = canvas, scrolledContainerColor = canvas)
+            val navigationIcon = @Composable {
+                if (onBack != null) {
+                    IconButton(onClick = onBack) {
+                        Icon(
+                            painter = painterResource(Res.drawable.ic_arrow_back),
+                            contentDescription = backContentDescription,
+                        )
                     }
-                },
-                actions = actions,
-                scrollBehavior = scrollBehavior,
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = canvas, scrolledContainerColor = canvas),
-            )
+                }
+            }
+            if (searchField != null) {
+                TopAppBar(title = searchField, navigationIcon = navigationIcon, actions = actions, colors = colors)
+            } else {
+                LargeTopAppBar(
+                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                    scrollBehavior = scrollBehavior,
+                    colors = colors,
+                )
+            }
         },
     ) { innerPadding ->
         content(

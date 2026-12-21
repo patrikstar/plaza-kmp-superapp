@@ -41,6 +41,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCodeField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaSearchField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -117,6 +118,8 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             errorText = "Must be greater than zero",
         )
         PlazaPasswordField(value = "plaza-demo", onValueChange = {}, label = "Password")
+        PlazaSearchField(value = "", onValueChange = {}, placeholder = "Name or purpose", focusOnOpen = false)
+        PlazaSearchField(value = "Café", onValueChange = {}, placeholder = "Name or purpose", focusOnOpen = false)
         PlazaCodeField(value = "1234", length = 6, onValueChange = {}, accessibilityLabel = "One-time code")
         PlazaCodeField(
             value = "000000",
