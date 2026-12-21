@@ -27,6 +27,7 @@ import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionId
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionPage
+import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
 import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -88,6 +89,9 @@ internal class FakeBankingRepository : BankingRepository {
     val transfers = mutableListOf<TransferRequest>()
     var transferOutcome: Outcome<Unit>? = null
     var pageRequests = 0
+
+    /** What each page was asked with; only [TransactionQuery.filter] and the text narrow the fake's answer. */
+    val queries = mutableListOf<TransactionQuery>()
     val recipients = MutableStateFlow(listOf(OLENA))
     val payments = MutableStateFlow<List<Payment>>(emptyList())
     val payRequests = mutableListOf<PaymentRequest>()
@@ -110,18 +114,20 @@ internal class FakeBankingRepository : BankingRepository {
 
     override suspend fun transactionsPage(
         accountId: AccountId,
-        filter: TransactionFilter,
+        query: TransactionQuery,
         after: TransactionCursor?,
         limit: Int,
     ): Outcome<TransactionPage> {
         pageRequests++
+        queries += query
         val matching = transactions.value.filter { transaction ->
             transaction.accountId == accountId &&
-                when (filter) {
+                when (query.filter) {
                     TransactionFilter.All -> true
                     TransactionFilter.MoneyIn -> transaction.amount.isPositive
                     TransactionFilter.MoneyOut -> transaction.amount.isNegative
-                }
+                } &&
+                transaction.title.contains(query.text)
         }
         val start = after?.let { cursor -> matching.indexOfFirst { it.id.value == cursor.id } + 1 } ?: 0
         val page = matching.drop(start).take(limit)

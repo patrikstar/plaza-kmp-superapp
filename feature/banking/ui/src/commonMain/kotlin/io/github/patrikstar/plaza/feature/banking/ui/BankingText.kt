@@ -3,7 +3,9 @@ package io.github.patrikstar.plaza.feature.banking.ui
 import androidx.compose.runtime.Composable
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
+import io.github.patrikstar.plaza.feature.banking.presentation.history.AmountRangeUi
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
+import io.github.patrikstar.plaza.feature.banking.presentation.history.PeriodUi
 import io.github.patrikstar.plaza.feature.banking.presentation.history.TransactionKindUi
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.LocalTimeUi
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
@@ -27,6 +29,9 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_transfer_out
 import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_completed
 import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_pending
 import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_rejected
+import io.github.patrikstar.plaza.feature.banking.ui.resources.search_range
+import io.github.patrikstar.plaza.feature.banking.ui.resources.search_range_from
+import io.github.patrikstar.plaza.feature.banking.ui.resources.search_range_to
 import org.jetbrains.compose.resources.stringResource
 
 /** The network's name as printed on the card; a network from a newer app version shows its key. */
@@ -53,12 +58,32 @@ private const val LAST_DIGITS = 4
 internal fun dayHeaderText(header: HistoryItem.DayHeader): String = when {
     header.isToday -> stringResource(Res.string.date_today)
     header.isYesterday -> stringResource(Res.string.date_yesterday)
-    else -> stringResource(
-        Res.string.date_long,
-        header.day,
-        PlazaStrings.monthInDate(header.month),
-        header.year,
-    )
+    else -> longDate(header.day, header.month, header.year)
+}
+
+/** "18 December 2026" in the user's language. */
+@Composable
+private fun longDate(day: Int, month: Int, year: Int): String =
+    stringResource(Res.string.date_long, day, PlazaStrings.monthInDate(month), year)
+
+/** "1 December 2026 – 5 December 2026", or the one day it covers. */
+@Composable
+internal fun periodText(period: PeriodUi): String {
+    val from = longDate(period.from.day, period.from.month, period.from.year)
+    if (period.from == period.to) return from
+    return stringResource(Res.string.search_range, from, longDate(period.to.day, period.to.month, period.to.year))
+}
+
+/** "₴ 200,00 – ₴ 300,00", "From ₴ 200,00", "Up to ₴ 300,00". */
+@Composable
+internal fun amountRangeText(range: AmountRangeUi): String {
+    val from = range.from
+    val to = range.to
+    return when {
+        from != null && to != null -> stringResource(Res.string.search_range, from, to)
+        from != null -> stringResource(Res.string.search_range_from, from)
+        else -> stringResource(Res.string.search_range_to, to.orEmpty())
+    }
 }
 
 /** "Card 4821 · 14:05", "Income · 09:00", "Payment · Processing · 14:05". */
@@ -92,12 +117,7 @@ internal fun paymentStatusText(status: PaymentStatusUi): String = stringResource
 @Composable
 internal fun dateTimeText(time: LocalTimeUi): String = stringResource(
     Res.string.date_time,
-    stringResource(
-        Res.string.date_long,
-        time.day,
-        PlazaStrings.monthInDate(time.month),
-        time.year,
-    ),
+    longDate(time.day, time.month, time.year),
     clockTime(time.hour, time.minute),
 )
 

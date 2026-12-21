@@ -5,13 +5,16 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.database.transactions
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
+import io.github.patrikstar.plaza.feature.banking.domain.AmountRange
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankTransaction
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
+import io.github.patrikstar.plaza.feature.banking.domain.DayRange
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionCursor
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
+import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
 import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
 import io.github.patrikstar.plaza.feature.banking.domain.TransferQuote
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
@@ -89,7 +92,7 @@ class RoomBankingRepositoryTest {
     fun aBalanceIsTheSumOfItsLedger() = runTest {
         val everyday = account("Everyday")
 
-        val history = allPages(everyday.id, TransactionFilter.All)
+        val history = allPages(everyday.id)
 
         assertEquals(everyday.balance, history.fold(Money.zero(Currency.UAH)) { sum, it -> sum + it.amount })
         assertTrue(history.size > 150, "Only ${history.size} transactions")
@@ -98,10 +101,10 @@ class RoomBankingRepositoryTest {
     @Test
     fun pagesFollowEachOtherNewestFirstWithoutGapsOrRepeats() = runTest {
         val everyday = account("Everyday")
-        val all = repository.transactionsPage(everyday.id, TransactionFilter.All, after = null, limit = 10_000)
+        val all = repository.transactionsPage(everyday.id, TransactionQuery(), after = null, limit = 10_000)
             .getOrThrow().transactions
 
-        val paged = allPages(everyday.id, TransactionFilter.All, pageSize = 7)
+        val paged = allPages(everyday.id, pageSize = 7)
 
         assertEquals(all, paged)
         assertEquals(paged.sortedByDescending { it.occurredAt }.map { it.occurredAt }, paged.map { it.occurredAt })
@@ -110,9 +113,9 @@ class RoomBankingRepositoryTest {
     @Test
     fun theLastPageHasNoNextCursor() = runTest {
         val savings = account("Savings")
-        val count = allPages(savings.id, TransactionFilter.All).size
+        val count = allPages(savings.id).size
 
-        val page = repository.transactionsPage(savings.id, TransactionFilter.All, after = null, limit = count + 1)
+        val page = repository.transactionsPage(savings.id, TransactionQuery(), after = null, limit = count + 1)
             .getOrThrow()
 
         assertEquals(count, page.transactions.size)
@@ -123,13 +126,98 @@ class RoomBankingRepositoryTest {
     fun filtersKeepOneSideOfTheLedger() = runTest {
         val everyday = account("Everyday")
 
-        val moneyIn = allPages(everyday.id, TransactionFilter.MoneyIn)
-        val moneyOut = allPages(everyday.id, TransactionFilter.MoneyOut)
+        val moneyIn = allPages(everyday.id, TransactionQuery(TransactionFilter.MoneyIn))
+        val moneyOut = allPages(everyday.id, TransactionQuery(TransactionFilter.MoneyOut))
 
         assertTrue(moneyIn.isNotEmpty() && moneyIn.all { it.amount.isPositive })
         assertTrue(moneyOut.isNotEmpty() && moneyOut.all { it.amount.isNegative })
-        assertEquals(allPages(everyday.id, TransactionFilter.All).size, moneyIn.size + moneyOut.size)
+        assertEquals(allPages(everyday.id).size, moneyIn.size + moneyOut.size)
         assertTrue(moneyOut.all { it.kind == TransactionKind.CardPayment && it.cardLast4 != null })
+    }
+
+    @Test
+    fun textFindsAnyPartOfTheTitleWithoutCaseOrAccents() = runTest {
+        val everyday = account("Everyday")
+        val cafe = allPages(everyday.id).filter { it.title == "Bean & Leaf Café" }
+
+        assertTrue(cafe.isNotEmpty())
+        assertEquals(cafe, allPages(everyday.id, TransactionQuery(text = "CAFE")))
+        assertEquals(cafe, allPages(everyday.id, TransactionQuery(text = " leaf  café ")))
+        assertEquals(cafe, allPages(everyday.id, TransactionQuery(text = "ean & l"), pageSize = 3))
+    }
+
+    @Test
+    fun likeWildcardsArePlainText() = runTest {
+        val everyday = account("Everyday")
+
+        assertEquals(emptyList(), allPages(everyday.id, TransactionQuery(text = "%")))
+        assertEquals(emptyList(), allPages(everyday.id, TransactionQuery(text = "_")))
+    }
+
+    @Test
+    fun aPeriodIncludesBothOfItsDays() = runTest {
+        val everyday = account("Everyday")
+        val today = now.toLocalDateTime(TimeZone.UTC).date
+        val period = DayRange(today.minus(9, DateTimeUnit.DAY), today.minus(3, DateTimeUnit.DAY))
+
+        val found = allPages(everyday.id, TransactionQuery(period = period))
+
+        assertEquals(allPages(everyday.id).filter { it.occurredAt.date in period.from..period.to }, found)
+        assertEquals(period.to, found.first().occurredAt.date)
+        assertEquals(period.from, found.last().occurredAt.date)
+    }
+
+    @Test
+    fun anAmountRangeIncludesItsEndsAndIgnoresTheSign() = runTest {
+        val everyday = account("Everyday")
+        val salary = Money(62_000_00, Currency.UAH)
+        val streaming = Money(199_00, Currency.UAH)
+        fun size(
+            transaction: BankTransaction,
+        ) = if (transaction.amount.isNegative) -transaction.amount else transaction.amount
+        val all = allPages(everyday.id)
+
+        val exact = allPages(everyday.id, TransactionQuery(amount = AmountRange(streaming, streaming)))
+        val between = allPages(everyday.id, TransactionQuery(amount = AmountRange(streaming, salary)))
+        val atLeast = allPages(everyday.id, TransactionQuery(amount = AmountRange(salary, null)))
+        val atMost = allPages(everyday.id, TransactionQuery(amount = AmountRange(null, streaming)))
+
+        assertTrue(exact.isNotEmpty() && exact.all { it.amount == -streaming })
+        assertEquals(all.filter { size(it) in streaming..salary }, between)
+        assertTrue(between.any { it.amount.isPositive } && between.any { it.amount.isNegative })
+        assertEquals(all.filter { size(it) >= salary }, atLeast)
+        assertEquals(all.filter { size(it) <= streaming }, atMost)
+    }
+
+    @Test
+    fun everyConditionHasToHold() = runTest {
+        val everyday = account("Everyday")
+        val today = now.toLocalDateTime(TimeZone.UTC).date
+        val period = DayRange(today.minus(60, DateTimeUnit.DAY), today)
+
+        val query = TransactionQuery(
+            filter = TransactionFilter.MoneyOut,
+            text = "basket",
+            period = period,
+            amount = AmountRange(Money(500_00, Currency.UAH), null),
+        )
+        val found = allPages(everyday.id, query, pageSize = 2)
+
+        val expected = allPages(everyday.id).filter {
+            it.title == "Green Basket" && it.occurredAt.date in period.from..period.to &&
+                it.amount <= Money(-500_00, Currency.UAH)
+        }
+        assertTrue(expected.isNotEmpty())
+        assertEquals(expected, found)
+    }
+
+    @Test
+    fun anAmountInAnotherCurrencyIsRefused() = runTest {
+        val query = TransactionQuery(amount = AmountRange(Money(1_00, Currency.EUR), null))
+
+        val outcome = repository.transactionsPage(account("Everyday").id, query, after = null, limit = 10)
+
+        assertEquals(BankingErrorCodes.CURRENCY_MISMATCH, (outcome as Outcome.Failure).error.code)
     }
 
     @Test
@@ -144,7 +232,7 @@ class RoomBankingRepositoryTest {
 
         assertEquals(everyday.balance - debit, account("Everyday").balance)
         assertEquals(travel.balance + Money(20_60, Currency.EUR), account("Travel").balance)
-        val latest = repository.transactionsPage(travel.id, TransactionFilter.All, null, 1).getOrThrow()
+        val latest = repository.transactionsPage(travel.id, TransactionQuery(), null, 1).getOrThrow()
         assertEquals(TransactionKind.TransferIn, latest.transactions.single().kind)
         assertEquals("Everyday", latest.transactions.single().title)
         assertEquals(rate.unscaled, database.bankingDao().transfer("t1")?.rateUnscaled)
@@ -282,13 +370,13 @@ class RoomBankingRepositoryTest {
 
     private suspend fun allPages(
         accountId: AccountId,
-        filter: TransactionFilter,
+        query: TransactionQuery = TransactionQuery(),
         pageSize: Int = 50,
     ): List<BankTransaction> {
         val result = mutableListOf<BankTransaction>()
         var cursor: TransactionCursor? = null
         do {
-            val page = repository.transactionsPage(accountId, filter, cursor, pageSize).getOrThrow()
+            val page = repository.transactionsPage(accountId, query, cursor, pageSize).getOrThrow()
             result += page.transactions
             cursor = page.next
         } while (cursor != null)

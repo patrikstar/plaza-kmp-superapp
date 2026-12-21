@@ -10,21 +10,29 @@ import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.navigationevent.NavigationEventInfo
+import androidx.navigationevent.compose.NavigationBackHandler
+import androidx.navigationevent.compose.rememberNavigationEventState
 import androidx.paging.LoadState
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
@@ -52,6 +60,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryFi
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
 import io.github.patrikstar.plaza.feature.banking.presentation.history.TransactionKindUi
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
+import io.github.patrikstar.plaza.feature.banking.ui.ChipRow
 import io.github.patrikstar.plaza.feature.banking.ui.dayHeaderText
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_balance
@@ -64,7 +73,12 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.history_filter_ou
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_open_payment
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_transfer
+import io.github.patrikstar.plaza.feature.banking.ui.resources.ic_search
+import io.github.patrikstar.plaza.feature.banking.ui.resources.search_empty_body
+import io.github.patrikstar.plaza.feature.banking.ui.resources.search_empty_title
+import io.github.patrikstar.plaza.feature.banking.ui.resources.search_open
 import io.github.patrikstar.plaza.feature.banking.ui.transactionSubtitle
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -94,8 +108,16 @@ internal fun AccountHistoryScreen(
         title = state.accountName,
         modifier = modifier,
         onBack = { onIntent(AccountHistoryIntent.BackClicked) },
+        actions = {
+            if (!state.isSearching && !state.isLoading) {
+                IconButton(onClick = { onIntent(AccountHistoryIntent.SearchClicked) }) {
+                    Icon(painterResource(Res.drawable.ic_search), stringResource(Res.string.search_open))
+                }
+            }
+        },
+        searchField = if (state.isSearching) ({ HistorySearchField(state, onIntent) }) else null,
         floatingActionButton = {
-            if (state.canTransfer) {
+            if (state.canTransfer && !state.isSearching) {
                 PlazaButton(
                     text = stringResource(Res.string.history_transfer),
                     onClick = { onIntent(AccountHistoryIntent.TransferClicked) },
@@ -108,8 +130,53 @@ internal fun AccountHistoryScreen(
                 SkeletonCard(SkeletonRowLines, Modifier.height(120.dp))
                 repeat(4) { SkeletonCard(SkeletonRowLines) }
             }
+        } else if (state.isSearching) {
+            SearchContent(state, history, onIntent, contentPadding)
         } else {
             HistoryContent(state, history, onIntent, contentPadding)
+        }
+    }
+    state.amountForm?.let { AmountSheet(it, canClear = state.amountRange != null, onIntent) }
+    // The system's back does what the arrow does: the search closes first.
+    NavigationBackHandler(
+        state = rememberNavigationEventState(NavigationEventInfo.None),
+        isBackEnabled = state.isSearching,
+        onBackCompleted = { onIntent(AccountHistoryIntent.BackClicked) },
+    )
+}
+
+/** The chips stay in place above the results. Every new query starts from its newest result. */
+@Composable
+private fun SearchContent(
+    state: AccountHistoryUiState,
+    history: LazyPagingItems<HistoryItem>,
+    onIntent: (AccountHistoryIntent) -> Unit,
+    contentPadding: PaddingValues,
+) {
+    val start = contentPadding.calculateStartPadding(LayoutDirection.Ltr)
+    val end = contentPadding.calculateEndPadding(LayoutDirection.Ltr)
+    val listState = rememberSaveable(
+        state.searchText,
+        state.filter,
+        state.period,
+        state.amountRange,
+        saver = LazyListState.Saver,
+    ) { LazyListState() }
+    Column(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding()).imePadding()) {
+        Box(Modifier.padding(start = start, end = end, bottom = PlazaSpacing.xs)) {
+            ChipRow {
+                FilterChips(state.filter) { onIntent(AccountHistoryIntent.FilterSelected(it)) }
+                PeriodChip(state.period, onIntent)
+                AmountChip(state, onIntent)
+            }
+        }
+        LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            state = listState,
+            contentPadding = PaddingValues(start = start, end = end, bottom = contentPadding.calculateBottomPadding()),
+            verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+        ) {
+            transactions(history, onIntent, isSearch = state.isNarrowed)
         }
     }
 }
@@ -141,8 +208,9 @@ private fun HistoryContent(
 private fun LazyListScope.transactions(
     history: LazyPagingItems<HistoryItem>,
     onIntent: (AccountHistoryIntent) -> Unit,
+    isSearch: Boolean = false,
 ) {
-    when (val refresh = history.loadState.refresh) {
+    when (history.loadState.refresh) {
         is LoadState.Loading -> if (history.itemCount == 0) {
             items(count = SKELETON_ROWS, key = { "skeleton-$it" }) { SkeletonCard(SkeletonRowLines) }
             return
@@ -151,8 +219,9 @@ private fun LazyListScope.transactions(
             item(key = "refresh-error") { LoadError(onRetry = history::retry) }
             return
         }
-        is LoadState.NotLoading -> if (refresh.endOfPaginationReached && history.itemCount == 0) {
-            item(key = "empty") { Empty() }
+        // Paging reports the end of the list on `append` only, never on `refresh`.
+        is LoadState.NotLoading -> if (history.loadState.append.endOfPaginationReached && history.itemCount == 0) {
+            item(key = "empty") { if (isSearch) NothingFound() else Empty() }
             return
         }
     }
@@ -199,24 +268,27 @@ private fun BalanceCard(state: AccountHistoryUiState) {
 
 @Composable
 private fun Filters(selected: HistoryFilter, onSelect: (HistoryFilter) -> Unit) {
-    Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
-        HistoryFilter.entries.forEach { filter ->
-            FilterChip(
-                selected = filter == selected,
-                onClick = { onSelect(filter) },
-                label = {
-                    Text(
-                        stringResource(
-                            when (filter) {
-                                HistoryFilter.All -> Res.string.history_filter_all
-                                HistoryFilter.MoneyIn -> Res.string.history_filter_in
-                                HistoryFilter.MoneyOut -> Res.string.history_filter_out
-                            },
-                        ),
-                    )
-                },
-            )
-        }
+    Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) { FilterChips(selected, onSelect) }
+}
+
+@Composable
+private fun FilterChips(selected: HistoryFilter, onSelect: (HistoryFilter) -> Unit) {
+    HistoryFilter.entries.forEach { filter ->
+        FilterChip(
+            selected = filter == selected,
+            onClick = { onSelect(filter) },
+            label = {
+                Text(
+                    stringResource(
+                        when (filter) {
+                            HistoryFilter.All -> Res.string.history_filter_all
+                            HistoryFilter.MoneyIn -> Res.string.history_filter_in
+                            HistoryFilter.MoneyOut -> Res.string.history_filter_out
+                        },
+                    ),
+                )
+            },
+        )
     }
 }
 
@@ -250,10 +322,20 @@ private fun LoadError(onRetry: () -> Unit) {
 
 @Composable
 private fun Empty() {
+    EmptyMessage(stringResource(Res.string.history_empty_title), stringResource(Res.string.history_empty_body))
+}
+
+@Composable
+private fun NothingFound() {
+    EmptyMessage(stringResource(Res.string.search_empty_title), stringResource(Res.string.search_empty_body))
+}
+
+@Composable
+private fun EmptyMessage(title: String, body: String) {
     Column(Modifier.fillMaxWidth().padding(vertical = PlazaSpacing.lg)) {
-        Text(stringResource(Res.string.history_empty_title), style = PlazaTheme.typography.title)
+        Text(title, style = PlazaTheme.typography.title)
         Text(
-            stringResource(Res.string.history_empty_body),
+            body,
             style = PlazaTheme.typography.body,
             color = PlazaTheme.colors.textSecondary,
         )

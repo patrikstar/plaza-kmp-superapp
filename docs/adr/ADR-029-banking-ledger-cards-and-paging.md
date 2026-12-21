@@ -1,7 +1,7 @@
 # ADR-029: Banking mini-app: a ledger on Room, cards, paged history
 
 - **Status:** Accepted
-- **Date:** 2026-12-20
+- **Date:** 2026-12-20; search in the history added 2026-12-21
 - **Refines:** [ADR-004](ADR-004-module-map.md) (`feature:banking:api`, a fourth feature `database` module),
   [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (a fourth mini-app),
   [ADR-026](ADR-026-budget-and-room-database.md) (Budget imports from a second source),
@@ -43,6 +43,25 @@ and a currency other than the account's are errors too (`BankingErrorCodes`).
 `paging-compose` brings `androidx.compose.runtime` 1.9.0 on iOS; iOS-Compose isn't built while iOS builds are paused
 (2026-12-18), so that combination is unverified until then. Versions checked 2026-12-20.
 
+### Search in the history (2026-12-21)
+Where:
+1. **Inside one account's history** — chosen. The app bar's title turns into a search field; the list, its paging and
+   its rows stay the same, only the query gets narrower.
+2. A separate screen over all accounts — finds a payment without knowing its account, but needs its own screen, a
+   query across currencies and the account's name in every row. Can still be added on top of the same query.
+
+How text is matched. SQLite's `LIKE` ignores the case of ASCII letters only: "тарас" doesn't find "Тарас", "cafe"
+doesn't find "Café".
+1. **A `search_text` column folded in Kotlin** (`SearchText`: lower case, no accents, one kind of apostrophe) — chosen.
+   It holds the title and the payment's purpose; the typed text is folded the same way and looked up with `instr`, so
+   any part of a word matches and `%` or `_` mean nothing special. It reads every line of the account, which is
+   nothing for thousands of them.
+2. FTS4 — a real index, but it matches from the start of a word only and needs a second table kept in step.
+3. FTS5 — not in Android's own SQLite as far as we know; it would mean shipping SQLite in the APK.
+
+Amounts are a range, "from" and "to", not text: people remember roughly what they paid, not the exact sum. Either end
+may be open, both are included, and the sign doesn't matter (the money in / out filter is for that).
+
 ### Card details
 1. **Masked number, a "Show" button, auto-hide after 30 seconds** — chosen for v1. No biometric prompt and no
    `FLAG_SECURE` yet: both are platform work listed under Security in the roadmap.
@@ -63,6 +82,10 @@ and a currency other than the account's are errors too (`BankingErrorCodes`).
 - **Demo data**: on first open, 120 days of history from a fixed seed (salary, interest, bills, card payments in UAH
   and EUR), three accounts and two cards with Luhn-valid demo numbers. `banking_demo_seed` records it, so the seed
   runs once, inside the same transaction as its rows.
+- **Search**: `TransactionQuery` (money in / out, text, `DayRange`, `AmountRange`) replaces the bare filter in
+  `transactionsPage`; every condition has to hold. Typed text waits 300 ms for a pause, the rest applies at once.
+  Closing the search clears text, period and amount and keeps the money in / out filter. The "Amount" sheet and the
+  date picker belong to the screen and aren't `ModalRoute`s (ADR-018): they edit its own filter and return nothing.
 - **Budget**: "From a card" imports card payments of the last 30 days, each into the preset category of the merchant
   (`CardPayment.categoryKey`, falling back to Other), dated the day it was paid, converted at today's rate when in
   another currency. `budget_expense.bank_transaction_id` with a unique index makes a second import a no-op, like
@@ -74,5 +97,7 @@ and a currency other than the account's are errors too (`BankingErrorCodes`).
 - Balances are a `SUM` per account on every change; with thousands of rows per account this would want a cached
   balance updated in the same transaction.
 - The rate used by a Budget import isn't stored with the expense (as in ADR-026).
+- `search_text` repeats the title and the purpose: whoever writes a ledger line fills it through `SearchText.of`, and a
+  change of the folding rules needs the stored column folded again.
 - iOS-SwiftUI gets Banking in the SwiftUI catch-up; the iOS-Compose app shows it through the shared UI (not run
   while iOS builds are paused).

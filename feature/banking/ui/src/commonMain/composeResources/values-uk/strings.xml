@@ -129,4 +129,20 @@
     <string name="payment_settled_at">Завершено</string>
     <string name="payment_done">Готово</string>
     <string name="date_time">%1$s, %2$s</string>
+    <!-- Search in the history -->
+    <string name="search_open">Пошук в історії</string>
+    <string name="search_placeholder">Назва або призначення</string>
+    <string name="search_empty_title">Нічого не знайдено</string>
+    <string name="search_empty_body">Спробуйте інші слова, довший період або іншу суму.</string>
+    <string name="search_clear">Очистити</string>
+    <string name="search_apply">Застосувати</string>
+    <string name="search_period">Період</string>
+    <string name="search_amount">Сума</string>
+    <!-- Both ends of a period or of an amount range, already formatted. -->
+    <string name="search_range">%1$s – %2$s</string>
+    <string name="search_range_from">Від %1$s</string>
+    <string name="search_range_to">До %1$s</string>
+    <string name="search_amount_from">Від</string>
+    <string name="search_amount_to">До</string>
+    <string name="search_amount_reversed">«Від» більше за «До»</string>
 </resources>

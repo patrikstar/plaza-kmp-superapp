@@ -2,9 +2,14 @@ package io.github.patrikstar.plaza.feature.banking.presentation.history
 
 import androidx.paging.testing.asSnapshot
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.banking.domain.AmountRange
+import io.github.patrikstar.plaza.feature.banking.domain.DayRange
+import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
+import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
@@ -14,10 +19,17 @@ import io.github.patrikstar.plaza.feature.banking.presentation.testing.transacti
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.uah
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class AccountHistoryViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeBankingRepository()
@@ -95,5 +107,124 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
         viewModel().onIntent(AccountHistoryIntent.TransferClicked)
 
         assertEquals(BankingRoute.Transfer(fromAccountId = EVERYDAY.id.value), navigator.current)
+    }
+
+    @Test
+    fun typedTextIsSearchedOnceTheUserPauses() = runTest {
+        repository.transactions.value = listOf(
+            transaction("12", uah(-90_00), LocalDateTime(2026, 12, 20, 10, 0)),
+            transaction("3", uah(-90_00), LocalDateTime(2026, 12, 20, 9, 0)),
+        )
+        val viewModel = searching()
+
+        viewModel.onIntent(AccountHistoryIntent.SearchTextChanged("Title 1"))
+        advanceTimeBy(200)
+        viewModel.onIntent(AccountHistoryIntent.SearchTextChanged("Title 12 "))
+        advanceTimeBy(AccountHistoryViewModel.SEARCH_DELAY)
+        runCurrent()
+
+        assertEquals("Title 12 ", viewModel.state.value.searchText)
+        assertEquals(listOf("12"), viewModel.transactionIds())
+        assertEquals(setOf("Title 12"), repository.queries.map { it.text }.toSet())
+    }
+
+    @Test
+    fun aPeriodCoversTheDaysPicked() = runTest {
+        val from = LocalDate(2026, 12, 1)
+        val to = LocalDate(2026, 12, 5)
+        val viewModel = searching()
+
+        viewModel.onIntent(AccountHistoryIntent.PeriodSelected(from.toEpochDays(), to.toEpochDays()))
+
+        assertEquals(DayUi(to.toEpochDays(), 2026, 12, 5), viewModel.state.value.period?.to)
+        assertEquals(TransactionQuery(period = DayRange(from, to)), viewModel.lastQuery())
+
+        viewModel.onIntent(AccountHistoryIntent.PeriodCleared)
+
+        assertNull(viewModel.state.value.period)
+        assertEquals(TransactionQuery(), viewModel.lastQuery())
+    }
+
+    @Test
+    fun anAmountRangeMayHaveOneOpenEnd() = runTest {
+        val viewModel = searching()
+
+        viewModel.onIntent(AccountHistoryIntent.AmountClicked)
+        viewModel.onIntent(AccountHistoryIntent.AmountFromChanged("500"))
+        viewModel.onIntent(AccountHistoryIntent.AmountApplied)
+
+        assertNull(viewModel.state.value.amountForm)
+        assertEquals(AmountRangeUi(from = "UAH 50000", to = null), viewModel.state.value.amountRange)
+        assertEquals(TransactionQuery(amount = AmountRange(uah(500_00), null)), viewModel.lastQuery())
+    }
+
+    @Test
+    fun theAmountFormOpensWithTheRangeInUseAndEmptyingItClearsTheRange() = runTest {
+        val viewModel = searching()
+        viewModel.onIntent(AccountHistoryIntent.AmountClicked)
+        viewModel.onIntent(AccountHistoryIntent.AmountFromChanged("200"))
+        viewModel.onIntent(AccountHistoryIntent.AmountToChanged("300,50"))
+        viewModel.onIntent(AccountHistoryIntent.AmountApplied)
+
+        viewModel.onIntent(AccountHistoryIntent.AmountClicked)
+        val form = viewModel.state.value.amountForm!!
+        assertEquals(listOf("200", "300.50", "UAH"), listOf(form.from, form.to, form.currencyCode))
+        viewModel.onIntent(AccountHistoryIntent.AmountFromChanged(""))
+        viewModel.onIntent(AccountHistoryIntent.AmountToChanged(" "))
+        viewModel.onIntent(AccountHistoryIntent.AmountApplied)
+
+        assertNull(viewModel.state.value.amountRange)
+        assertEquals(TransactionQuery(), viewModel.lastQuery())
+    }
+
+    @Test
+    fun aWrongAmountRangeIsNotApplied() = runTest {
+        val viewModel = searching()
+        viewModel.onIntent(AccountHistoryIntent.AmountClicked)
+
+        viewModel.onIntent(AccountHistoryIntent.AmountFromChanged("300"))
+        viewModel.onIntent(AccountHistoryIntent.AmountToChanged("200"))
+        assertTrue(viewModel.state.value.amountForm!!.isReversed)
+        viewModel.onIntent(AccountHistoryIntent.AmountApplied)
+        assertNull(viewModel.state.value.amountRange)
+
+        viewModel.onIntent(AccountHistoryIntent.AmountToChanged("abc"))
+        val form = viewModel.state.value.amountForm!!
+        assertEquals(AmountInputError.InvalidFormat, form.toError)
+        assertFalse(form.isReversed || form.canApply)
+        assertEquals(TransactionQuery(), viewModel.lastQuery())
+    }
+
+    @Test
+    fun backClosesTheSearchFirstAndKeepsTheFilter() = runTest {
+        val viewModel = searching()
+        viewModel.onIntent(AccountHistoryIntent.FilterSelected(HistoryFilter.MoneyOut))
+        viewModel.onIntent(AccountHistoryIntent.PeriodSelected(20_000, 20_001))
+        viewModel.onIntent(AccountHistoryIntent.SearchTextChanged("Title"))
+
+        viewModel.onIntent(AccountHistoryIntent.BackClicked)
+        advanceTimeBy(AccountHistoryViewModel.SEARCH_DELAY * 2)
+
+        val state = viewModel.state.value
+        assertEquals(BankingRoute.AccountHistory(EVERYDAY.id.value), navigator.current)
+        assertFalse(state.isSearching)
+        assertEquals("", state.searchText)
+        assertNull(state.period)
+        assertEquals(HistoryFilter.MoneyOut, state.filter)
+        assertEquals(TransactionQuery(filter = TransactionFilter.MoneyOut), viewModel.lastQuery())
+
+        viewModel.onIntent(AccountHistoryIntent.BackClicked)
+        assertEquals(Home, navigator.current)
+    }
+
+    private fun searching() = viewModel().apply { onIntent(AccountHistoryIntent.SearchClicked) }
+
+    private suspend fun AccountHistoryViewModel.transactionIds(): List<String> =
+        history.asSnapshot().filterIsInstance<HistoryItem.Transaction>().map { it.id }
+
+    /** What the list is loaded with now. */
+    private suspend fun AccountHistoryViewModel.lastQuery(): TransactionQuery {
+        history.asSnapshot()
+        return repository.queries.last()
     }
 }

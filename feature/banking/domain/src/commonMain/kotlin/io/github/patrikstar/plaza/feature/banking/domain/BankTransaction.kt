@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.banking.domain
 
 import io.github.patrikstar.plaza.shared.kernel.Money
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
 public data class TransactionId(val value: String)
@@ -56,6 +57,32 @@ public enum class TransactionFilter {
     All,
     MoneyIn,
     MoneyOut,
+}
+
+/**
+ * What a history shows (ADR-029); a transaction has to meet every condition. The default is the whole history.
+ *
+ * @property text a part of the title or of a payment's purpose, in any case, with or without accents; blank for any.
+ */
+public data class TransactionQuery(
+    val filter: TransactionFilter = TransactionFilter.All,
+    val text: String = "",
+    val period: DayRange? = null,
+    val amount: AmountRange? = null,
+)
+
+/** Whole days in the device's time zone, both included. */
+public data class DayRange(val from: LocalDate, val to: LocalDate) {
+    init {
+        require(from <= to) { "$from is after $to" }
+    }
+}
+
+/** An amount without its sign, both ends included, in the account's currency; `null` leaves that end open. */
+public data class AmountRange(val from: Money?, val to: Money?) {
+    init {
+        require(from == null || to == null || from <= to) { "$from is more than $to" }
+    }
 }
 
 /**
