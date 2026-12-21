@@ -1,6 +1,8 @@
 package io.github.patrikstar.plaza.feature.banking.data
 
 import io.github.patrikstar.plaza.feature.banking.api.CardPayment
+import io.github.patrikstar.plaza.feature.banking.api.ReferencedPayment
+import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentStatus
 import io.github.patrikstar.plaza.feature.banking.database.AccountWithBalance
 import io.github.patrikstar.plaza.feature.banking.database.BankingAccountEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingCardEntity
@@ -124,6 +126,21 @@ internal fun PaymentRow.toDomain(timeZone: TimeZone): Payment? = with(payment) {
         sentAt = Instant.fromEpochMilliseconds(sentAt).toLocalDateTime(timeZone),
         settledAt = settledAt?.takeIf { status != PaymentStatus.Pending }
             ?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(timeZone) },
+    )
+}
+
+/** `null` for a payment without a reference. */
+internal fun PaymentRow.toReferencedPayment(): ReferencedPayment? = payment.reference?.let { reference ->
+    ReferencedPayment(
+        id = payment.id,
+        reference = reference,
+        amount = Money(payment.amountMinor, Currency(currencyCode, currencyFractionDigits)),
+        status = when (PaymentStatus.byKey(payment.status)) {
+            PaymentStatus.Completed -> ReferencedPaymentStatus.Completed
+            PaymentStatus.Rejected -> ReferencedPaymentStatus.Rejected
+            // `null`, from a newer app version: shown as still on its way, like in Banking itself.
+            PaymentStatus.Pending, null -> ReferencedPaymentStatus.Pending
+        },
     )
 }
 

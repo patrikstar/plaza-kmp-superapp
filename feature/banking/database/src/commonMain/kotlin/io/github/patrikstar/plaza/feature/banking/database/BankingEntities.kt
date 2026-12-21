@@ -52,7 +52,8 @@ public data class BankingCardEntity(
 
 /**
  * One line of an account's ledger: positive money in, negative money out, in the account's currency. [kind] is a
- * stable key (`card_payment`, `income`, `transfer_in`, `transfer_out`, `payment_out`, `refund`). Both sides of a
+ * stable key (`card_payment`, `income`, `transfer_in`, `transfer_out`, `payment_out`, `payment_in`,
+ * `refund`). Both sides of a
  * transfer point to their [transferId]; a payment to another person and its refund point to their [paymentId]. History
  * pages are read newest first by `(occurred_at, id)`, which the index covers.
  */

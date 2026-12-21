@@ -75,6 +75,7 @@ internal fun HomeScreen(
                 MiniAppTile(
                     appearance = appearanceById.requireAppearance(tile),
                     onClick = { onIntent(HomeIntent.TileClicked(tile.id)) },
+                    badge = tile.badge,
                 )
             }
         }

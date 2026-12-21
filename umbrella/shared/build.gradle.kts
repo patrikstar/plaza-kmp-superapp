@@ -49,6 +49,9 @@ kotlin {
             // Banking: Android-first (ADR-029); uses the same app database.
             implementation(projects.feature.banking.data)
             implementation(projects.feature.banking.presentation)
+            // Chat: Android-first (ADR-031); uses the same app database.
+            implementation(projects.feature.chat.data)
+            implementation(projects.feature.chat.presentation)
             implementation(libs.koin.core)
         }
     }

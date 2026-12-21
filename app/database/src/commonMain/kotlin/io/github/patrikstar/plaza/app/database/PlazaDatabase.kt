@@ -21,6 +21,14 @@ import io.github.patrikstar.plaza.feature.budget.database.BudgetDao
 import io.github.patrikstar.plaza.feature.budget.database.BudgetEntity
 import io.github.patrikstar.plaza.feature.budget.database.CategoryEntity
 import io.github.patrikstar.plaza.feature.budget.database.ExpenseEntity
+import io.github.patrikstar.plaza.feature.chat.database.ChatContactEntity
+import io.github.patrikstar.plaza.feature.chat.database.ChatConversationEntity
+import io.github.patrikstar.plaza.feature.chat.database.ChatDao
+import io.github.patrikstar.plaza.feature.chat.database.ChatDemoSeedEntity
+import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
+import io.github.patrikstar.plaza.feature.chat.database.ChatOutboxEntity
+import io.github.patrikstar.plaza.feature.chat.database.ChatParticipantEntity
+import io.github.patrikstar.plaza.feature.chat.database.ChatReactionEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitDao
 import io.github.patrikstar.plaza.feature.split.database.SplitDemoSeedEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitExpenseEntity
@@ -48,6 +56,13 @@ import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
         BudgetEntity::class,
         CategoryEntity::class,
         ExpenseEntity::class,
+        ChatContactEntity::class,
+        ChatConversationEntity::class,
+        ChatParticipantEntity::class,
+        ChatMessageEntity::class,
+        ChatReactionEntity::class,
+        ChatOutboxEntity::class,
+        ChatDemoSeedEntity::class,
         SplitGroupEntity::class,
         SplitMemberEntity::class,
         SplitExpenseEntity::class,
@@ -63,6 +78,8 @@ public abstract class PlazaDatabase : RoomDatabase() {
     public abstract fun bankingDao(): BankingDao
 
     public abstract fun budgetDao(): BudgetDao
+
+    public abstract fun chatDao(): ChatDao
 
     public abstract fun splitDao(): SplitDao
 

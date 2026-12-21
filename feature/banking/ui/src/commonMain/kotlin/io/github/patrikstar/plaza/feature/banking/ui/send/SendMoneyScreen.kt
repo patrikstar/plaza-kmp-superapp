@@ -172,7 +172,7 @@ private fun Form(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Unit) {
     Recipient(state, onIntent)
     SectionHeader(stringResource(Res.string.send_from))
     AccountChips(state.accounts, state.fromId) { onIntent(SendMoneyIntent.FromSelected(it)) }
-    if (state.isFromSplit) {
+    if (state.isAmountFixed) {
         PlazaCard(Modifier.fillMaxWidth().padding(top = PlazaSpacing.sm)) {
             ReviewLine(stringResource(Res.string.send_amount_fixed), state.fixedAmount.orEmpty())
         }

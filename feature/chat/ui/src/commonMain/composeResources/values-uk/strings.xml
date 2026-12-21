@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Chat, Ukrainian. Same keys as values/ (ADR-025). -->
+<resources>
+    <string name="chat_mini_app_title">Чат</string>
+
+    <string name="day_today">Сьогодні</string>
+    <string name="day_yesterday">Учора</string>
+    <string name="day_long">%1$d %2$s %3$d</string>
+    <string name="day_short">%1$d %2$s</string>
+
+    <string name="status_sending">Надсилається</string>
+    <string name="status_sent">Надіслано</string>
+    <string name="status_read">Прочитано</string>
+    <string name="status_failed">Не надіслано</string>
+
+    <string name="typing_direct">пише…</string>
+    <string name="typing_one">%1$s пише…</string>
+    <string name="typing_many">%1$s пишуть…</string>
+
+    <string name="chats_title">Чати</string>
+    <string name="chats_loading">Завантаження чатів</string>
+    <string name="chats_new">Новий чат</string>
+    <string name="chats_open">відкрити чат</string>
+    <string name="chats_menu">Більше</string>
+    <string name="chats_go_offline">Вимкнути зв’язок (демо)</string>
+    <string name="chats_go_online">Увімкнути зв’язок (демо)</string>
+    <string name="chats_offline">Немає зв’язку. Зараз повідомлення не надсилаються.</string>
+    <string name="chats_no_messages">Повідомлень ще немає</string>
+    <string name="chats_empty_title">Чатів ще немає</string>
+    <string name="chats_empty_body">Напишіть комусь, і чат з’явиться тут.</string>
+    <string name="chats_last_message">%1$s: %2$s</string>
+    <string name="you">Ви</string>
+
+    <string name="new_chat_title">Новий чат</string>
+    <string name="new_chat_loading">Завантаження контактів</string>
+
+    <string name="conversation_loading">Завантаження чату</string>
+    <string name="conversation_offline">Очікування зв’язку…</string>
+    <string name="conversation_input">Повідомлення</string>
+    <string name="conversation_send">Надіслати</string>
+    <string name="conversation_empty_title">Повідомлень ще немає</string>
+    <string name="conversation_empty_body">Напишіть перше.</string>
+    <string name="conversation_error">Не вдалося завантажити повідомлення.</string>
+    <string name="conversation_retry_hint">Не надіслано. Торкніться, щоб повторити</string>
+    <string name="conversation_retry_action">надіслати ще раз</string>
+
+    <string name="message_deleted">Повідомлення видалено</string>
+    <string name="message_edited">змінено</string>
+    <string name="message_answers">у відповідь на %1$s: %2$s</string>
+    <string name="message_reactions">реакції: %1$s</string>
+    <string name="message_menu">що з ним можна зробити</string>
+    <string name="message_reply">Відповісти</string>
+    <string name="message_edit">Змінити</string>
+    <string name="message_delete">Видалити</string>
+    <string name="message_delete_title">Видалити повідомлення?</string>
+    <string name="message_delete_body">Воно зникне для всіх у чаті.</string>
+    <string name="message_react">Реакція %1$s</string>
+    <string name="message_unreact">Прибрати свою реакцію %1$s</string>
+    <string name="draft_reply">Відповідь: %1$s</string>
+    <string name="draft_reply_me">Відповідь собі</string>
+    <string name="draft_edit">Редагування</string>
+    <string name="draft_cancel">Скасувати</string>
+    <string name="conversation_save">Зберегти</string>
+
+    <string name="money_open">Надіслати або попросити гроші</string>
+    <string name="money_title">Гроші</string>
+    <string name="money_amount">Сума</string>
+    <string name="money_send">Надіслати</string>
+    <string name="money_request">Попросити</string>
+    <string name="money_note">Гроші надсилаються в Банкінгу. Запит співрозмовник побачить тут.</string>
+    <string name="money_transfer">Платіж</string>
+    <string name="money_asked">Запит на гроші</string>
+    <string name="money_pay">Сплатити</string>
+    <string name="money_status_open">Ще не сплачено</string>
+    <string name="money_status_pending">У дорозі</string>
+    <string name="money_status_received">Отримано</string>
+    <string name="money_status_paid">Сплачено</string>
+    <string name="money_status_rejected">Повернулося</string>
+    <string name="money_summary">%1$s: %2$s</string>
+</resources>

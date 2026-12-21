@@ -14,9 +14,14 @@ import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignI
 import io.github.patrikstar.plaza.feature.banking.api.CompletedPaymentHandler
 import io.github.patrikstar.plaza.feature.banking.data.di.bankingDataModule
 import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresentationModule
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.budget.data.di.budgetDataModule
 import io.github.patrikstar.plaza.feature.budget.presentation.di.budgetPresentationModule
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
+import io.github.patrikstar.plaza.feature.chat.data.di.chatDataModule
+import io.github.patrikstar.plaza.feature.chat.presentation.di.chatPresentationModule
+import io.github.patrikstar.plaza.feature.chat.presentation.navigation.PayFromChat
+import io.github.patrikstar.plaza.feature.chat.presentation.navigation.splitGroupChatRoute
 import io.github.patrikstar.plaza.feature.home.presentation.di.homePresentationModule
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.OpenSettings
@@ -30,6 +35,7 @@ import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.OpenGroupChat
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -54,6 +60,8 @@ public val plazaFeaturesModule: Module = module {
         bankingPresentationModule,
         budgetDataModule,
         budgetPresentationModule,
+        chatDataModule,
+        chatPresentationModule,
         homePresentationModule,
         ratesDataModule,
         ratesPresentationModule,
@@ -62,12 +70,14 @@ public val plazaFeaturesModule: Module = module {
         splitDataModule,
         splitPresentationModule,
     )
-    // Budget and Banking group by the user's day.
+    // Budget, Banking and Chat group by the user's day.
     single<Today> { Today.Device }
     single<PostSignInNavigation> { create(::openHomeAfterSignIn) }
     single<OpenSettings> { create(::openSettings) }
     single<SignOut> { create(::signOutToSignIn) }
     single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
+    single<OpenGroupChat> { create(::openGroupChat) }
+    single<PayFromChat> { create(::payFromChat) }
     single<PayThroughBanking> { create(::payThroughBanking) }
     single<CompletedPaymentHandler> { create(::settleSplitDebts) }
 }
@@ -99,6 +109,22 @@ private fun openSettings(
 /** Split's "Move to Budget" opens Budget's import over the group, so Back returns to the group (ADR-026). */
 private fun moveExpensesToBudget(navigator: Navigator): MoveExpensesToBudget =
     MoveExpensesToBudget { groupId -> navigator.navigate(BudgetRoute.ImportFromSplit(groupId)) }
+
+/** The group's chat opens over the group, so Back returns to it (ADR-031). */
+private fun openGroupChat(navigator: Navigator): OpenGroupChat =
+    OpenGroupChat { groupId -> navigator.navigate(splitGroupChatRoute(groupId)) }
+
+/** Banking's send screen opens over the chat; Back from there, or from the sent payment, returns to it (ADR-031). */
+private fun payFromChat(navigator: Navigator): PayFromChat = PayFromChat { payment ->
+    navigator.navigate(
+        BankingRoute.SendMoney(
+            recipientName = payment.recipientName,
+            recipientAccount = payment.recipientAccount,
+            amount = payment.amount.toFixedAmount(),
+            reference = payment.reference,
+        ),
+    )
+}
 
 private fun payThroughBanking(navigator: Navigator): PayThroughBanking = SplitBankingBridge.payThroughBanking(navigator)
 

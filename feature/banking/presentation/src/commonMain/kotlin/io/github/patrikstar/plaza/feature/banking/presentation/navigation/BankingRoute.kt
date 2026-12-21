@@ -21,10 +21,12 @@ public sealed interface BankingRoute : Route {
 
     /**
      * Money to another person (ADR-030). Empty from Banking itself; another mini-app fills it in: Split pays a debt
-     * with [recipientName], a fixed [amount], a [purpose] to show and a [reference] it is told about on completion.
+     * with [recipientName], a fixed [amount], a [purpose] to show and a [reference] it is told about on completion; Chat
+     * also knows the [recipientAccount] of some people (an IBAN or a card number, ADR-031).
      */
     public data class SendMoney(
         val recipientName: String? = null,
+        val recipientAccount: String? = null,
         val amount: FixedAmount? = null,
         val purpose: String? = null,
         val reference: String? = null,

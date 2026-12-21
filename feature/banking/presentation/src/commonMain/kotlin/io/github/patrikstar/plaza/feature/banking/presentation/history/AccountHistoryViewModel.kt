@@ -284,6 +284,7 @@ private fun TransactionKind.toUi(): TransactionKindUi = when (this) {
     TransactionKind.TransferIn -> TransactionKindUi.TransferIn
     TransactionKind.TransferOut -> TransactionKindUi.TransferOut
     TransactionKind.PaymentOut -> TransactionKindUi.PaymentOut
+    TransactionKind.PaymentIn -> TransactionKindUi.PaymentIn
     TransactionKind.Refund -> TransactionKindUi.Refund
 }
 

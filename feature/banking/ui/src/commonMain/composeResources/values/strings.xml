@@ -76,6 +76,7 @@
     <!-- Payments to other people (ADR-030) -->
     <string name="overview_send">Send</string>
     <string name="kind_payment_out">Payment</string>
+    <string name="kind_payment_in">Received</string>
     <string name="kind_refund">Refund</string>
     <string name="history_row_status_subtitle">%1$s · %2$s · %3$s</string>
     <string name="history_open_payment">Open the payment</string>

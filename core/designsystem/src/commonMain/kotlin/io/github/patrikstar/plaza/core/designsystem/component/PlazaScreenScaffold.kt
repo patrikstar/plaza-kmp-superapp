@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.core.designsystem.component
 
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -40,6 +41,12 @@ import org.jetbrains.compose.resources.stringResource
  * [searchField]: while a screen searches, a [PlazaSearchField] here takes the title's place in a small app bar;
  * [onBack] then closes the search.
  *
+ * [isTitleLarge] `false`: a small app bar that stays as it is, with an optional [subtitle] under the title. For a
+ * screen that is read from its end, such as a conversation: its scroll says nothing about how much room the title needs.
+ *
+ * [bottomBar]: stays at the bottom edge, e.g. a message field; it handles the system bars and the keyboard itself, and
+ * the content padding includes it.
+ *
  * [snackbarHostState]: for a screen that confirms an action with a snackbar ("3 expenses moved"); `null` for none.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -53,16 +60,24 @@ public fun PlazaScreenScaffold(
     floatingActionButton: @Composable () -> Unit = {},
     snackbarHostState: SnackbarHostState? = null,
     searchField: (@Composable () -> Unit)? = null,
+    isTitleLarge: Boolean = true,
+    subtitle: String? = null,
+    bottomBar: @Composable () -> Unit = {},
     content: @Composable (contentPadding: PaddingValues) -> Unit,
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val canvas = PlazaTheme.colors.bgCanvas
 
     Scaffold(
-        // The search bar has one height: nothing to collapse, so the list keeps the whole scroll.
-        modifier = if (searchField == null) modifier.nestedScroll(scrollBehavior.nestedScrollConnection) else modifier,
+        // A small bar has one height: nothing to collapse, so the list keeps the whole scroll.
+        modifier = if (searchField == null && isTitleLarge) {
+            modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
+        } else {
+            modifier
+        },
         containerColor = canvas,
         floatingActionButton = floatingActionButton,
+        bottomBar = bottomBar,
         snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
         topBar = {
             val colors = TopAppBarDefaults.topAppBarColors(containerColor = canvas, scrolledContainerColor = canvas)
@@ -78,6 +93,13 @@ public fun PlazaScreenScaffold(
             }
             if (searchField != null) {
                 TopAppBar(title = searchField, navigationIcon = navigationIcon, actions = actions, colors = colors)
+            } else if (!isTitleLarge) {
+                TopAppBar(
+                    title = { SmallTitle(title, subtitle) },
+                    navigationIcon = navigationIcon,
+                    actions = actions,
+                    colors = colors,
+                )
             } else {
                 LargeTopAppBar(
                     title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
@@ -97,6 +119,22 @@ public fun PlazaScreenScaffold(
                 bottom = innerPadding.calculateBottomPadding() + PlazaSpacing.md,
             ),
         )
+    }
+}
+
+@Composable
+private fun SmallTitle(title: String, subtitle: String?) {
+    Column {
+        Text(title, style = PlazaTheme.typography.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        if (subtitle != null) {
+            Text(
+                text = subtitle,
+                style = PlazaTheme.typography.caption,
+                color = PlazaTheme.colors.textSecondary,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
     }
 }
 

@@ -7,6 +7,10 @@ import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.feature.banking.api.CardPayment
 import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource
+import io.github.patrikstar.plaza.feature.banking.api.IncomingPayment
+import io.github.patrikstar.plaza.feature.banking.api.IncomingPayments
+import io.github.patrikstar.plaza.feature.banking.api.ReferencedPayment
+import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
 import io.github.patrikstar.plaza.feature.banking.database.BankingDao
 import io.github.patrikstar.plaza.feature.banking.database.BankingPaymentEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingRecipientEntity
@@ -57,7 +61,8 @@ import kotlinx.datetime.plus
  * A payment to another person (ADR-030) is taken from the account at once and left pending; [SimulatedRecipientBank]
  * settles it later. Its one-time code, when the amount needs one, is checked here, not only by the screen.
  *
- * Also the [CardPaymentsSource] other mini-apps read (ADR-029).
+ * Also what other mini-apps read and use: [CardPaymentsSource] (ADR-029), [ReferencedPaymentsSource] and
+ * [IncomingPayments] (ADR-031).
  *
  * @param timeZone read on every call: it changes when the user travels.
  * @param processingTime how long the recipient's bank takes with a new payment.
@@ -70,7 +75,7 @@ internal class RoomBankingRepository(
     private val newId: () -> String,
     private val codes: PaymentCodes,
     private val processingTime: () -> Duration,
-) : BankingRepository, CardPaymentsSource {
+) : BankingRepository, CardPaymentsSource, ReferencedPaymentsSource, IncomingPayments {
 
     // A flag in a StateFlow (ADR-024), no lock: two first calls may both try to seed, and the DAO's transaction
     // makes the second one a no-op.
@@ -268,6 +273,36 @@ internal class RoomBankingRepository(
             untilOccurredAt = to.dayAfter().startIn(zone),
         ).map { rows -> rows.map { it.toCardPayment(zone) } }.distinctUntilChanged()
     }
+
+    /** Adds no demo data: without any there are no such payments either, and Chat reads this from the app's start. */
+    override fun observePayments(referencePrefix: String): Flow<List<ReferencedPayment>> =
+        dao.observePaymentsByReference(referencePrefix)
+            .map { rows -> rows.mapNotNull { it.toReferencedPayment() } }
+            .distinctUntilChanged()
+
+    override fun observeReceived(idPrefix: String): Flow<Set<String>> =
+        dao.observeTransactionIds(TransactionKind.PaymentIn.key, idPrefix).map { it.toSet() }.distinctUntilChanged()
+
+    override suspend fun receive(payment: IncomingPayment): Boolean = outcomeOf {
+        seedIfNeeded()
+        val currency = payment.amount.currency
+        val account = dao.firstAccountIn(currency.code, currency.fractionDigits)
+            ?: throw NotFound("account in ${currency.code}")
+        dao.insertTransactionIfNew(
+            BankingTransactionEntity(
+                id = payment.id,
+                accountId = account.id,
+                amountMinor = payment.amount.amountMinor,
+                kind = TransactionKind.PaymentIn.key,
+                title = payment.senderName,
+                searchText = SearchText.of(payment.senderName),
+                categoryKey = null,
+                cardId = null,
+                transferId = null,
+                occurredAt = clock.now().toEpochMilliseconds(),
+            ),
+        )
+    } is Outcome.Success
 
     /** [counterpart]: the other account's name, as it was then. */
     private fun transferLine(
