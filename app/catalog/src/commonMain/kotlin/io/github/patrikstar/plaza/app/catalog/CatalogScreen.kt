@@ -146,7 +146,7 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm)) {
             val icon = painterResource(Res.drawable.ic_catalog_tile)
             MiniAppTile(title = "Split", icon = icon, onClick = {}, modifier = Modifier.weight(1f))
-            MiniAppTile(title = "Exchange rates", icon = icon, onClick = {}, modifier = Modifier.weight(1f))
+            MiniAppTile(title = "Chat", icon = icon, onClick = {}, modifier = Modifier.weight(1f), badge = 3)
         }
 
         SectionHeader("Loading skeleton")

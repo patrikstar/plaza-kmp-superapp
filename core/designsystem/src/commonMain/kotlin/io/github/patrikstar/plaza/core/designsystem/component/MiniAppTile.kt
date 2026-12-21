@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,24 +40,32 @@ public class MiniAppAppearance(
     public val icon: DrawableResource,
 )
 
-/** A mini-app's tile on Home: a square card with the icon on a brand badge and the title under it. */
+/** A mini-app's tile on Home: a square card with the icon on a brand badge, the title under it, and a [badge]. */
 @Composable
 public fun MiniAppTile(
     appearance: MiniAppAppearance,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    badge: Int = 0,
 ) {
     MiniAppTile(
         title = stringResource(appearance.title),
         icon = painterResource(appearance.icon),
         onClick = onClick,
         modifier = modifier,
+        badge = badge,
     )
 }
 
 /** For previews and the catalog, where an icon isn't a [DrawableResource] of this module. */
 @Composable
-public fun MiniAppTile(title: String, icon: Painter, onClick: () -> Unit, modifier: Modifier = Modifier) {
+public fun MiniAppTile(
+    title: String,
+    icon: Painter,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    badge: Int = 0,
+) {
     Surface(
         onClick = onClick,
         modifier = modifier.fillMaxWidth(),
@@ -69,14 +78,17 @@ public fun MiniAppTile(title: String, icon: Painter, onClick: () -> Unit, modifi
             modifier = Modifier.padding(PlazaSpacing.md),
             verticalArrangement = Arrangement.spacedBy(PlazaSpacing.sm),
         ) {
-            Box(
-                modifier = Modifier
-                    .size(IconBadgeSize)
-                    .background(PlazaTheme.colors.brandPrimary, RoundedCornerShape(PlazaRadius.md)),
-                contentAlignment = Alignment.Center,
-            ) {
-                // The title says what the tile is; the icon is decoration.
-                Icon(painter = icon, contentDescription = null, tint = PlazaTheme.colors.onBrand)
+            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    modifier = Modifier
+                        .size(IconBadgeSize)
+                        .background(PlazaTheme.colors.brandPrimary, RoundedCornerShape(PlazaRadius.md)),
+                    contentAlignment = Alignment.Center,
+                ) {
+                    // The title says what the tile is; the icon is decoration.
+                    Icon(painter = icon, contentDescription = null, tint = PlazaTheme.colors.onBrand)
+                }
+                CountBadge(badge)
             }
             Text(
                 text = title,
@@ -94,6 +106,6 @@ private val IconBadgeSize = 48.dp
 @Composable
 private fun MiniAppTilePreview() {
     PlazaTheme(darkTheme = true) {
-        MiniAppTile(title = "Split", icon = painterResource(Res.drawable.ic_arrow_back), onClick = {})
+        MiniAppTile(title = "Split", icon = painterResource(Res.drawable.ic_arrow_back), onClick = {}, badge = 3)
     }
 }
