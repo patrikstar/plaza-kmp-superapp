@@ -17,15 +17,17 @@ import kotlin.uuid.Uuid
 public class OpenAccountViewModel internal constructor(
     private val repository: BankingRepository,
     private val navigator: Navigator,
-) : MviViewModel<OpenAccountUiState, OpenAccountIntent, OpenAccountEffect>(
-    OpenAccountUiState(
-        currencies = AccountRules.CURRENCIES.map { it.code },
-        currencyCode = AccountRules.CURRENCIES.first().code,
-    ),
-) {
+) : MviViewModel<OpenAccountUiState, OpenAccountIntent, OpenAccountEffect>(OpenAccountUiState()) {
     private val id = AccountId(Uuid.random().toString())
     private var isOpening = false
     private var isOpened = false
+
+    init {
+        repository.observeAccounts().observeScreenContent(
+            onBack = { navigator.back() },
+            onValue = { accounts -> showCurrencies(AccountRules.currenciesLeft(accounts).map { it.code }) },
+        )
+    }
 
     override fun onIntent(intent: OpenAccountIntent) {
         when (intent) {
@@ -33,14 +35,21 @@ public class OpenAccountViewModel internal constructor(
                 copy(
                     name = intent.name,
                     isNameTooLong = intent.name.trim().length > AccountRules.MAX_NAME_LENGTH,
-                    canOpen = AccountRules.normalizeName(intent.name) != null && !isLimitReached,
                 )
             }
             is OpenAccountIntent.CurrencySelected -> if (intent.currencyCode in currentState.currencies) {
-                reduce { copy(currencyCode = intent.currencyCode) }
+                reduce { copy(currencyCode = intent.currencyCode, isCurrencyTaken = false) }
             }
             OpenAccountIntent.OpenClicked -> open()
             OpenAccountIntent.CloseClicked -> navigator.back()
+        }
+    }
+
+    /** The account this sheet opens takes its currency, too: that is no reason to offer another one while it closes. */
+    private fun showCurrencies(left: List<String>) {
+        if (isOpening || isOpened) return
+        reduce {
+            copy(currencies = left, currencyCode = currencyCode.takeIf { it in left } ?: left.firstOrNull().orEmpty())
         }
     }
 
@@ -58,8 +67,8 @@ public class OpenAccountViewModel internal constructor(
                         navigator.back()
                     }
                     .onError { error ->
-                        if (error.code == BankingErrorCodes.TOO_MANY_ACCOUNTS) {
-                            reduce { copy(isLimitReached = true, canOpen = false) }
+                        if (error.code == BankingErrorCodes.CURRENCY_TAKEN) {
+                            reduce { copy(isCurrencyTaken = true) }
                         } else {
                             showError(error)
                         }

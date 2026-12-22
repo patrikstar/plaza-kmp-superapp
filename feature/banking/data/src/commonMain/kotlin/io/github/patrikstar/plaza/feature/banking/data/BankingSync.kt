@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.retryingForever
+import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentResponse
 import io.github.patrikstar.plaza.feature.banking.contract.TransactionResponse
@@ -61,12 +62,17 @@ internal class BankingSync(
     }
 
     private suspend fun save(changes: ChangesResponse) {
-        dao.saveAccounts(changes.accounts.mapIndexed { index, account -> account.toEntity(position = index) })
-        dao.saveCards(changes.cards.mapIndexed { index, card -> card.toEntity(position = index) })
+        // Of a kind from a newer version of the bank: this app can't show it (ADR-038).
+        val accounts = changes.accounts.filter { it.kind == AccountKinds.CURRENT }
+        val accountIds = accounts.map { it.id }.toSet()
+        val transactions = changes.transactions.filter { it.accountId in accountIds }
+        val cards = changes.cards.filter { it.accountId in accountIds }
+        dao.saveAccounts(accounts.mapIndexed { index, account -> account.toEntity(position = index) })
+        dao.saveCards(cards.mapIndexed { index, card -> card.toEntity(position = index) })
         dao.deleteRecipients()
         dao.insertRecipients(changes.recipients.map { it.toEntity() })
-        changes.transactions.forEach { line -> line.payment?.let { save(it, line) } }
-        dao.saveTransactions(changes.transactions.map { it.toEntity() })
+        transactions.forEach { line -> line.payment?.let { save(it, line) } }
+        dao.saveTransactions(transactions.map { it.toEntity() })
         dao.saveSync(BankingSyncEntity(if (changes.hasMore) changes.transactions.last().version else changes.version))
     }
 

@@ -38,7 +38,7 @@ that people have accounts, their money should exist once, on the server, and one
 - **API** (`feature/banking/contract`, `/v1/banking`): `changes?after=`, `rate`, and `PUT` for accounts, transfers, payments
   and a card's freeze. The app makes the ids, so a request can be repeated after a lost answer; the same id with other
   details is an idempotency conflict. `banking_changed` in the live connection tells every device of the person to ask.
-- **Accounts**: UAH, EUR or USD, at most five, each with a virtual card. Bonus: 50 000 UAH, 1 000 EUR or 1 000 USD. IBANs are
+- **Accounts**: UAH, EUR or USD, one in each (ADR-038), each with a virtual card. Bonus: 50 000 UAH, 1 000 EUR or 1 000 USD. IBANs are
   Ukrainian with a bank code that no real bank has (`999999`), card numbers start with `400099`.
 - **Payments inside Plaza**, to an IBAN or card of this bank, arrive at once. Currencies must match: no conversion on the way
   to somebody else. A number of this bank that nobody has is refused before money moves.

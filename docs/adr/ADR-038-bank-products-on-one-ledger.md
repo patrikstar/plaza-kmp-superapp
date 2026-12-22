@@ -30,8 +30,10 @@ room for the others before more data and screens depend on it.
 - `banking_account.kind` says what an account is. Only `current` exists.
 - **Whether a card is debit or credit follows from its account's kind** and isn't stored: they can't disagree.
 - Terms get tables of their own together with their product. Their rules aren't decided, so nothing is prepared for them.
-- An app leaves out accounts of a kind it doesn't know: an old one keeps working when a new product appears.
+- An app leaves out accounts of a kind it doesn't know: an old one keeps working when a new product appears. An
+  update that knows the kind has to load them again.
 
 ## Consequences
-- Accounts that are open already stay, also several in one currency. The rule is for new ones, and comes with the app that knows it.
+- Accounts that are open already stay, also several in one currency. The rule is for new ones
+  (409 `banking.account.currency_taken`).
 - `requireFunds` in `BankingService` is the one place that knows how much can be spent; credit limits go there.

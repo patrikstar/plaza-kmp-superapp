@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.app
 
 import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
+import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
 import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
 import io.github.patrikstar.plaza.feature.banking.contract.OpenAccountRequest
@@ -133,16 +134,19 @@ class KycServerTest {
     }
 
     @Test
-    fun whoHasAnAccountAlreadyGetsNoOther() = kyc { olena ->
-        val request = OpenAccountRequest("Main", "UAH")
-        olena.call(HttpMethod.Put, "/v1/banking/accounts/${UUID.randomUUID()}", request)
-            .expect(HttpStatusCode.NoContent)
-
+    fun theBankOpensAccountsOnlyForPeopleItKnows() = kyc { olena ->
+        assertProblem(olena.openAccount("UAH"), HttpStatusCode.Forbidden, BankingApiErrorCodes.IDENTITY_REQUIRED)
         olena.save(details()).expect(HttpStatusCode.NoContent)
         olena.submit().expect(HttpStatusCode.NoContent)
-
+        assertProblem(olena.openAccount("UAH"), HttpStatusCode.Forbidden, BankingApiErrorCodes.IDENTITY_REQUIRED)
         assertEquals(ApplicationStatuses.APPROVED, olena.answer().status)
-        assertEquals(listOf("Main"), olena.bank().accounts.map { it.name })
+
+        olena.openAccount("UAH").expect(HttpStatusCode.NoContent)
+        assertProblem(olena.openAccount("EUR"), HttpStatusCode.Conflict, BankingApiErrorCodes.CURRENCY_TAKEN)
+
+        val bank = olena.bank()
+        assertEquals(listOf("EUR", "UAH"), bank.accounts.map { it.currency })
+        assertEquals(setOf("OLENA KOVAL"), bank.cards.map { it.holder }.toSet())
     }
 
     @Test
@@ -180,6 +184,9 @@ class KycServerTest {
     private suspend fun Person.save(details: ApplicationDetails) = call(HttpMethod.Put, "$KYC/draft", details)
 
     private suspend fun Person.submit() = call(HttpMethod.Post, "$KYC/submit")
+
+    private suspend fun Person.openAccount(currency: String): HttpResponse =
+        call(HttpMethod.Put, "/v1/banking/accounts/${UUID.randomUUID()}", OpenAccountRequest("More", currency))
 
     private suspend fun Person.bank(): ChangesResponse =
         call(HttpMethod.Get, "/v1/banking/changes?after=0").read()

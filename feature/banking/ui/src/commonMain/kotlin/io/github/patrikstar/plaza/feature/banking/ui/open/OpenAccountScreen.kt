@@ -36,7 +36,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.ChipRow
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.open_account_confirm
 import io.github.patrikstar.plaza.feature.banking.ui.resources.open_account_currency
-import io.github.patrikstar.plaza.feature.banking.ui.resources.open_account_limit
+import io.github.patrikstar.plaza.feature.banking.ui.resources.open_account_currency_taken
 import io.github.patrikstar.plaza.feature.banking.ui.resources.open_account_name
 import io.github.patrikstar.plaza.feature.banking.ui.resources.open_account_name_too_long
 import io.github.patrikstar.plaza.feature.banking.ui.resources.open_account_title
@@ -107,9 +107,9 @@ internal fun OpenAccountScreen(
                     )
                 }
             }
-            if (state.isLimitReached) {
+            if (state.isCurrencyTaken) {
                 Text(
-                    text = stringResource(Res.string.open_account_limit, state.maxAccounts),
+                    text = stringResource(Res.string.open_account_currency_taken),
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     style = PlazaTheme.typography.body,
                     color = PlazaTheme.colors.amountNegative,
@@ -123,7 +123,6 @@ private val previewState = OpenAccountUiState(
     name = "Everyday",
     currencies = listOf("UAH", "EUR", "USD"),
     currencyCode = "UAH",
-    canOpen = true,
 )
 
 @Preview
@@ -134,8 +133,8 @@ private fun OpenAccountDarkPreview() {
 
 @Preview
 @Composable
-private fun OpenAccountLimitLightPreview() {
+private fun OpenAccountTakenLightPreview() {
     PlazaTheme(darkTheme = false) {
-        OpenAccountScreen(state = previewState.copy(isLimitReached = true, canOpen = false), onIntent = {})
+        OpenAccountScreen(state = previewState.copy(isCurrencyTaken = true), onIntent = {})
     }
 }

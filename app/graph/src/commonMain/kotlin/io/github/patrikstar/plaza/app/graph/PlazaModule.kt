@@ -17,6 +17,7 @@ import io.github.patrikstar.plaza.feature.banking.api.CompletedPaymentHandler
 import io.github.patrikstar.plaza.feature.banking.data.di.bankingDataModule
 import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresentationModule
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
 import io.github.patrikstar.plaza.feature.budget.data.di.budgetDataModule
 import io.github.patrikstar.plaza.feature.budget.presentation.di.budgetPresentationModule
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
@@ -26,6 +27,10 @@ import io.github.patrikstar.plaza.feature.chat.presentation.navigation.PayFromCh
 import io.github.patrikstar.plaza.feature.home.presentation.di.homePresentationModule
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.OpenSettings
+import io.github.patrikstar.plaza.feature.kyc.data.di.kycDataModule
+import io.github.patrikstar.plaza.feature.kyc.presentation.di.kycPresentationModule
+import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.KycRoute
+import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.OpenBank
 import io.github.patrikstar.plaza.feature.rates.data.di.ratesDataModule
 import io.github.patrikstar.plaza.feature.rates.presentation.di.ratesPresentationModule
 import io.github.patrikstar.plaza.feature.settings.data.di.settingsDataModule
@@ -68,6 +73,8 @@ public val plazaFeaturesModule: Module = module {
         chatDataModule,
         chatPresentationModule,
         homePresentationModule,
+        kycDataModule,
+        kycPresentationModule,
         ratesDataModule,
         ratesPresentationModule,
         settingsDataModule,
@@ -75,7 +82,7 @@ public val plazaFeaturesModule: Module = module {
         splitDataModule,
         splitPresentationModule,
     )
-    // Budget, Banking and Chat group by the user's day.
+    // Budget, Banking and Chat group by the user's day; the identity check needs it for ages.
     single<Today> { Today.Device }
     single<PostSignInNavigation> { create(::openHomeAfterSignIn) }
     single<OpenSettings> { create(::openSettings) }
@@ -83,6 +90,8 @@ public val plazaFeaturesModule: Module = module {
     single<OpenDeleteAccount> { create(::openDeleteAccount) }
     single<LocalUserData> { create(::localUserData) }
     single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
+    single<OpenIdentityCheck> { create(::openIdentityCheck) }
+    single<OpenBank> { create(::openBank) }
     single<PayFromChat> { create(::payFromChat) }
     single<PayThroughBanking> { create(::payThroughBanking) }
     single<CompletedPaymentHandler> { create(::settleSplitDebts) }
@@ -134,6 +143,14 @@ private fun payFromChat(navigator: Navigator): PayFromChat = PayFromChat { payme
         ),
     )
 }
+
+/** Banking has no account to show yet: the identity check opens over it, so Back returns there (ADR-037). */
+private fun openIdentityCheck(navigator: Navigator): OpenIdentityCheck =
+    OpenIdentityCheck { navigator.navigate(KycRoute.Status) }
+
+/** The check is done: Back from the bank leads Home, wherever the check was opened from. */
+private fun openBank(navigator: Navigator): OpenBank =
+    OpenBank { navigator.replaceAll(listOf(HomeRoute.Home, BankingRoute.Overview)) }
 
 private fun payThroughBanking(navigator: Navigator): PayThroughBanking = SplitBankingBridge.payThroughBanking(navigator)
 

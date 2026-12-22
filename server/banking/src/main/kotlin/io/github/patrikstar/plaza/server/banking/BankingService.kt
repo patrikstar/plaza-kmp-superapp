@@ -3,7 +3,6 @@ package io.github.patrikstar.plaza.server.banking
 import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.banking.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
-import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
 import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
 import io.github.patrikstar.plaza.feature.banking.contract.CardResponse
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
@@ -25,6 +24,7 @@ import io.github.patrikstar.plaza.server.common.Mailer
 import io.github.patrikstar.plaza.server.common.SecretHasher
 import io.github.patrikstar.plaza.server.common.User
 import io.github.patrikstar.plaza.server.common.UserDirectory
+import io.github.patrikstar.plaza.server.common.VerifiedIdentities
 import io.github.patrikstar.plaza.server.common.notFound
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
@@ -45,6 +45,7 @@ import java.util.random.RandomGenerator
 internal class BankingService(
     private val store: BankingStore,
     private val users: UserDirectory,
+    private val identities: VerifiedIdentities,
     private val rates: ExchangeRates,
     private val mailer: Mailer,
     private val hasher: SecretHasher,
@@ -77,10 +78,11 @@ internal class BankingService(
     suspend fun rate(from: String, to: String): RateResponse =
         RateResponse(rates.rate(requireCurrency("from", from), requireCurrency("to", to)).toPlainString())
 
+    /** One in each currency (ADR-038), for someone the bank knows (ADR-037). */
     suspend fun openAccount(userId: UUID, accountId: String, request: OpenAccountRequest) {
         val id = uuid(accountId)
         val account = request.validated()
-        val holderName = requireUser(userId).name
+        val holderName = identities.nameOf(userId) ?: throw identityRequired()
         change {
             addCustomer(userId)
             val customer = lock(userId)
@@ -89,7 +91,7 @@ internal class BankingService(
                 if (existing.currency != account.currency) throw idempotencyConflict()
                 return@change listOf(customer)
             }
-            if (mine.size >= BankingRules.MAX_ACCOUNTS) throw tooManyAccounts()
+            if (mine.any { it.currency == account.currency }) throw currencyTaken()
             openCurrentAccount(customer, id, account, holderName, isFirst = mine.isEmpty())
             listOf(customer)
         }
@@ -484,8 +486,14 @@ private fun recipientNotFound() = refused(BankingApiErrorCodes.RECIPIENT_NOT_FOU
 
 private fun codeExpired() = refused(BankingApiErrorCodes.CODE_EXPIRED, "The code is too old or spent")
 
-private fun tooManyAccounts() =
-    conflict(BankingApiErrorCodes.TOO_MANY_ACCOUNTS, "${BankingRules.MAX_ACCOUNTS} accounts are open")
+private fun currencyTaken() =
+    conflict(BankingApiErrorCodes.CURRENCY_TAKEN, "There is an account in this currency")
+
+private fun identityRequired() = ApiException(
+    HttpStatusCode.Forbidden,
+    BankingApiErrorCodes.IDENTITY_REQUIRED,
+    "The identity isn't confirmed",
+)
 
 private fun idempotencyConflict() =
     conflict(BankingApiErrorCodes.IDEMPOTENCY_CONFLICT, "This id was used for something else")

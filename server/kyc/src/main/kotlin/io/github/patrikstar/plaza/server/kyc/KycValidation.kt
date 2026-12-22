@@ -26,6 +26,8 @@ internal fun ApplicationDetails.trimmed() = ApplicationDetails(
     currency = currency.filled(),
 )
 
+internal val ApplicationDetails.fullName: String get() = "$firstName $lastName"
+
 internal fun ApplicationDetails.withNumbers(change: (String?) -> String?) = ApplicationDetails(
     firstName = firstName,
     lastName = lastName,

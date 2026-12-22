@@ -68,7 +68,7 @@ internal class KycService(
         userId = userId,
         id = id,
         currency = checkNotNull(details.currency),
-        holderName = "${details.firstName} ${details.lastName}",
+        holderName = details.fullName,
     )
 
     private fun ApplicationRecord.toResponse() = ApplicationResponse(status, rejection, details)

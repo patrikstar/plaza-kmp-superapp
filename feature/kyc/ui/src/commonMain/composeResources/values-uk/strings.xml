@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="kyc_mini_app_title">Верифікація</string>
+
+    <string name="status_title">Верифікація</string>
+    <string name="status_loading">Завантажуємо вашу анкету</string>
+    <string name="status_new_title">Відкрийте перший рахунок</string>
+    <string name="status_new_body">Спершу банк має дізнатися, хто ви. Знадобляться ваші дані, документ і адреса. Це займе близько трьох хвилин.</string>
+    <string name="status_new_action">Почати</string>
+    <string name="status_started_title">Анкету не завершено</string>
+    <string name="status_started_body">Усе, що ви заповнили, збережено. Продовжуйте з того місця, де зупинилися.</string>
+    <string name="status_started_action">Продовжити</string>
+    <string name="status_review_title">Перевіряємо ваші дані</string>
+    <string name="status_review_body">Зазвичай це займає кілька секунд. Відповідь з’явиться тут.</string>
+    <string name="status_approved_title">Вашу особу підтверджено</string>
+    <string name="status_approved_body">%1$s, документ •••• %2$s. Ваш перший рахунок відкрито.</string>
+    <string name="status_approved_action">Перейти до Банкінгу</string>
+    <string name="status_rejected_title">Не вдалося підтвердити документ</string>
+    <string name="status_rejected_body">Перевірте дані та надішліть їх ще раз. Податковий номер і номер документа ми стерли, тож введіть їх знову.</string>
+    <string name="status_rejected_action">Виправити й надіслати знову</string>
+    <string name="sandbox_note">Plaza — демонстраційний застосунок: не вводьте справжніх даних. Номер документа, що закінчується на 0000, буде відхилено.</string>
+
+    <string name="form_loading">Завантажуємо вашу анкету</string>
+    <string name="form_step">Крок %1$d з %2$d</string>
+    <string name="form_continue">Далі</string>
+    <string name="form_send">Надіслати на перевірку</string>
+    <string name="form_edit">Змінити</string>
+    <string name="form_edit_step">Змінити: %1$s</string>
+
+    <string name="step_personal">Про вас</string>
+    <string name="step_document">Документ</string>
+    <string name="step_address">Адреса</string>
+    <string name="step_currency">Перший рахунок</string>
+    <string name="step_review">Перевірте дані</string>
+
+    <string name="field_first_name">Ім’я</string>
+    <string name="field_last_name">Прізвище</string>
+    <string name="field_birth_date">Дата народження</string>
+    <string name="field_tax_number">Податковий номер</string>
+    <string name="field_document_type">Тип документа</string>
+    <string name="field_document_number">Номер документа</string>
+    <string name="field_document_expires_on">Дійсний до</string>
+    <string name="field_country">Країна</string>
+    <string name="field_city">Місто</string>
+    <string name="field_street">Вулиця та будинок</string>
+    <string name="field_postal_code">Поштовий індекс</string>
+    <string name="field_currency">Валюта</string>
+
+    <string name="personal_note">Латиницею, як у документі.</string>
+    <string name="document_id_card">ID-картка</string>
+    <string name="document_passport">Закордонний паспорт</string>
+    <string name="currency_note">У цій валюті буде ваш перший рахунок. Рахунки в інших валютах можна відкрити пізніше.</string>
+    <string name="consent">Мої дані правильні, і я погоджуюся на їх перевірку банком.</string>
+
+    <string name="date_long">%1$d %2$s %3$d</string>
+    <string name="date_select">Вибрати</string>
+    <string name="date_cancel">Скасувати</string>
+    <string name="date_pick">вибрати дату</string>
+
+    <string name="error_required">Заповніть це поле</string>
+    <string name="error_too_long">Занадто довго</string>
+    <string name="error_not_latin">Лише латинські літери</string>
+    <string name="error_tax_number">10 цифр</string>
+    <string name="error_id_card_number">9 цифр</string>
+    <string name="error_passport_number">2 латинські літери та 6 цифр</string>
+    <string name="error_too_young">Вам має бути щонайменше 18 років</string>
+    <string name="error_document_expired">Термін дії документа минув</string>
+</resources>

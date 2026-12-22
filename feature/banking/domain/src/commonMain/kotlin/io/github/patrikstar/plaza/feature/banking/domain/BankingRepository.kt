@@ -28,7 +28,7 @@ public interface BankingRepository {
 
     /**
      * Opens an account with a card. [id] is a new UUID, the same one for a retry. Fails with
-     * [BankingErrorCodes.TOO_MANY_ACCOUNTS].
+     * [BankingErrorCodes.CURRENCY_TAKEN] or [BankingErrorCodes.IDENTITY_REQUIRED].
      */
     public suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit>
 

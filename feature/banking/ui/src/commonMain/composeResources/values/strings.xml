@@ -22,7 +22,11 @@
     <string name="overview_cards">Cards</string>
     <string name="overview_accounts">Accounts</string>
     <string name="overview_empty_title">No accounts yet</string>
-    <string name="overview_empty_body">Open your first account: it comes with a card and a welcome bonus.</string>
+    <string name="overview_empty_body">Tell the bank who you are, and it opens your first account: with a card and a welcome bonus.</string>
+    <string name="overview_empty_review_body">The bank is checking your details. Your first account will show up here.</string>
+    <string name="overview_empty_confirmed_body">The bank knows who you are: you can open an account.</string>
+    <string name="overview_confirm_identity">Confirm your identity</string>
+    <string name="overview_show_review">Show the status</string>
     <string name="overview_open_account">Open an account</string>
     <string name="overview_open_another_account">Open another account</string>
     <string name="overview_transfer">Transfer</string>
@@ -39,7 +43,7 @@
     <string name="open_account_name">Name</string>
     <string name="open_account_name_too_long">At most %1$d characters</string>
     <string name="open_account_currency">Currency</string>
-    <string name="open_account_limit">You can have at most %1$d accounts.</string>
+    <string name="open_account_currency_taken">You already have an account in this currency.</string>
 
     <string name="card_title">Card</string>
     <string name="card_loading">Loading the card</string>
