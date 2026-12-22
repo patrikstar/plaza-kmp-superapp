@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.core.network
 
 import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
 import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
@@ -8,12 +9,15 @@ import io.ktor.serialization.kotlinx.json.json
 import kotlinx.serialization.json.Json
 
 /**
- * The app's one [HttpClient] (ADR-023): JSON via kotlinx.serialization, timeouts, and non-2xx responses thrown as
- * exceptions, so [networkCall] sees every failure in one place.
+ * An [HttpClient] with the app's defaults (ADR-023): JSON via kotlinx.serialization, timeouts, and non-2xx responses
+ * thrown as exceptions, so [networkCall] sees every failure in one place. For third-party APIs; our server has
+ * [serverHttpClient].
  *
  * @param engine the platform engine in the app ([platformHttpEngine]), `MockEngine` in tests.
  */
-public fun plazaHttpClient(engine: HttpClientEngine): HttpClient = HttpClient(engine) {
+public fun plazaHttpClient(engine: HttpClientEngine): HttpClient = HttpClient(engine) { plazaDefaults() }
+
+internal fun HttpClientConfig<*>.plazaDefaults() {
     // A 4xx/5xx becomes a ResponseException instead of a body that fails to parse.
     expectSuccess = true
     install(ContentNegotiation) {

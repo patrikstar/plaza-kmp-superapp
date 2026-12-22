@@ -23,7 +23,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 
 | Area | Done | Planned |
 |---|---|---|
-| Sign-in | Email + password, then a one-time code, against an in-memory fake backend with a demo account; the session is kept on the device, so a restart opens Home | Encrypted session with tokens, real auth server ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
+| Sign-in | Email + password, then a one-time code by email, through the server; the session with its tokens is kept in an encrypted file, refreshed by itself, and works offline | Registration and account deletion in the app ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 | Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; stored in Room 3 with client-made UUIDs | Offline-first sync with a server ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Budget | Categories with monthly limits, expenses, a month donut drawn on Compose Canvas; my shares of Split expenses moved in (converted at today's rate); stored in Room 3 (one app database with Split) | Migrations from the first release ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Banking | Accounts in several currencies with balances from a ledger, cards with a masked number, freeze and a flip to show the details, paged history (Paging 3) with filters and search by text, period and amount range, transfers between own accounts with conversion and an idempotency key; payments to other people by IBAN or card with a pending status, refunds and a one-time code for large amounts; Split debts paid through Banking; card payments imported into Budget | Biometric unlock for card details, screenshot protection |
@@ -31,7 +31,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
 | Super app | Home with mini-app tiles from a shared `MiniApp` registry; Exchange rates: central-bank rates over Ktor with a converter (decimal math, half-even rounding) and an in-memory cache; Settings (theme, English / Ukrainian at runtime, default currency, sign-out) stored in a Protocol Buffers DataStore | Tabs, deep links ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
-| Backend | Ktor server with PostgreSQL: registration and sign-in with a code by email, JWT with rotating refresh tokens, account deletion; tests on a real database | The app signing in through it, then sync, sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
+| Backend | Ktor server with PostgreSQL: registration and sign-in with a code by email, JWT with rotating refresh tokens, account deletion; tests on a real database | Sync of the mini-apps, sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 
 ## Roadmap
 
@@ -74,6 +74,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [031](docs/adr/ADR-031-chat-outbox-and-simulated-people.md) | Chat mini-app: an outbox, simulated people, Split group chats |
 | [032](docs/adr/ADR-032-server-foundation.md) | Server foundation: Ktor, PostgreSQL, Exposed |
 | [033](docs/adr/ADR-033-accounts-and-sessions.md) | Accounts, sign-in and sessions on the server |
+| [034](docs/adr/ADR-034-app-session-with-the-server.md) | The app's session with the server |
 
 ## Getting started
 
@@ -90,7 +91,7 @@ Xcode 27 (see [`docs/ios-setup.md`](docs/ios-setup.md)).
 iOS: open `iosApp/Plaza/Plaza.xcodeproj`, pick the `PlazaCompose` (or `PlazaSwiftUI`) scheme and run. Xcode builds
 the Kotlin framework through Gradle in a build phase.
 
-Server: `docker compose up -d`, then `./gradlew :server:app:run`; step by step in
+The app signs in through the server. Run it: `docker compose up -d`, then `./gradlew :server:app:run`; step by step in
 [`docs/guides/run-server.md`](docs/guides/run-server.md).
 
 New screens: [`docs/guides/new-screen.md`](docs/guides/new-screen.md). CI: [`docs/ci.md`](docs/ci.md).

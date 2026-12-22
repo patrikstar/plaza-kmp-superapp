@@ -12,9 +12,7 @@ import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 public class SignInViewModel internal constructor(
     private val repository: AuthRepository,
     private val navigator: Navigator,
-) : MviViewModel<SignInUiState, SignInIntent, SignInEffect>(
-    SignInUiState(demoAccount = repository.demoAccount?.let { DemoAccountUi(it.email, it.password) }),
-) {
+) : MviViewModel<SignInUiState, SignInIntent, SignInEffect>(SignInUiState()) {
 
     private var password = ""
     private var submitAttempted = false

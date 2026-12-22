@@ -7,7 +7,6 @@ import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
  * typed. A locked challenge ([CodeError.TooManyAttempts]) takes no more input: the way out is Back, to sign in again.
  *
  * @property resendSecondsLeft counts down to `0`; then [canResend] turns on.
- * @property demoCode the code itself when the local fake backend sent it (ADR-021), shown as a hint.
  */
 public data class VerifyCodeUiState(
     /** No challenge yet: the UI shows a skeleton. */
@@ -18,7 +17,6 @@ public data class VerifyCodeUiState(
     val codeError: CodeError? = null,
     val resendSecondsLeft: Int = 0,
     val canResend: Boolean = false,
-    val demoCode: String? = null,
     val canSubmit: Boolean = false,
 ) {
     val isLocked: Boolean get() = codeError == CodeError.TooManyAttempts

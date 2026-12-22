@@ -52,14 +52,11 @@ class VerifyCodeViewModelTest {
 
     @Test
     fun showsChallengeWithResendCountdown() {
-        repository.challenge.value = repository.challenge.value?.copy(demoCode = "123456")
-
         val state = createViewModel().state.value
 
         assertFalse(state.isLoading)
         assertEquals("demo@plaza.dev", state.email)
         assertEquals(6, state.codeLength)
-        assertEquals("123456", state.demoCode)
         assertEquals(30, state.resendSecondsLeft)
         assertFalse(state.canResend)
         assertFalse(state.canSubmit)
@@ -174,7 +171,6 @@ class VerifyCodeViewModelTest {
         assertEquals(1, repository.resendCount)
         assertEquals("", viewModel.state.value.code)
         assertNull(viewModel.state.value.codeError)
-        assertEquals("new-1", viewModel.state.value.demoCode)
         assertEquals(30, viewModel.state.value.resendSecondsLeft)
         assertFalse(viewModel.state.value.canResend)
     }

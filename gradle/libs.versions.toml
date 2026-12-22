@@ -123,11 +123,13 @@ kotlinx-datetime = { module = "org.jetbrains.kotlinx:kotlinx-datetime", version.
 # --- Networking (ADR-023) ---
 ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 # ContentNegotiation + kotlinx.serialization JSON.
+ktor-client-auth = { module = "io.ktor:ktor-client-auth", version.ref = "ktor" }
 ktor-client-contentNegotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-serialization-kotlinxJson = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
 # @Resource: typed routes, declared once in a contract module for the server and the apps.
 ktor-resources = { module = "io.ktor:ktor-resources", version.ref = "ktor" }
 # Engines: OkHttp on Android, NSURLSession (Darwin) on iOS.
+ktor-client-resources = { module = "io.ktor:ktor-client-resources", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 # MockEngine for tests: canned responses and failures without a network.

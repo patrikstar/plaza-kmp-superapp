@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.app.graph
 
+import io.github.patrikstar.plaza.app.database.PlazaDatabase
 import io.github.patrikstar.plaza.app.database.di.plazaDatabaseModule
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.AppStart
@@ -8,6 +9,7 @@ import io.github.patrikstar.plaza.core.network.di.networkModule
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
 import io.github.patrikstar.plaza.feature.auth.data.di.authDataModule
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
+import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
@@ -37,12 +39,16 @@ import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentatio
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.OpenGroupChat
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 /**
- * [plazaModule] without the [Navigator]. Assemblers add what only the platform knows: `AppInfo`,
+ * [plazaModule] without the [Navigator]. Assemblers add what only the platform knows: `AppInfo`, `ServerAddress`,
  * `DataStoreDirectory` and `DatabaseDirectory`. Declared first: top-level properties initialize in file order, and
  * [plazaModule] reads this one.
  *
@@ -74,7 +80,8 @@ public val plazaFeaturesModule: Module = module {
     single<Today> { Today.Device }
     single<PostSignInNavigation> { create(::openHomeAfterSignIn) }
     single<OpenSettings> { create(::openSettings) }
-    single<SignOut> { create(::signOutToSignIn) }
+    single<SignOut> { create(::signOut) }
+    single<LocalUserData> { create(::localUserData) }
     single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
     single<OpenGroupChat> { create(::openGroupChat) }
     single<PayFromChat> { create(::payFromChat) }
@@ -85,17 +92,24 @@ public val plazaFeaturesModule: Module = module {
 /**
  * Everything except what only an assembler knows (ADR-007 Amendment 2): a new feature module goes here once.
  * The back stack starts on sign-in; [AppStart] moves it to Home before the first frame if a session is stored on the
- * device (ADR-028).
+ * device (ADR-028), and [SessionWatch] back to sign-in when the session ends.
  */
 public val plazaModule: Module = module {
     includes(plazaFeaturesModule)
     single<Navigator> { create(::signInFirstNavigator) }
     single<AppStart> { create(::sessionAppStart) }
+    single<SessionWatch>(createdAtStart = true) { create(::sessionWatch) }
 }
 
 private fun signInFirstNavigator(): Navigator = Navigator(startRoute = AuthRoute.SignIn)
 
 private fun sessionAppStart(auth: AuthRepository, navigator: Navigator): AppStart = SessionAppStart(auth, navigator)
+
+/** Never cancelled: lives as long as the app. */
+private fun sessionWatch(auth: AuthRepository, navigator: Navigator): SessionWatch =
+    SessionWatch(auth, navigator).also { watch ->
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { watch.run() }
+    }
 
 /** Sign-in leads to Home, the grid of mini-apps (ADR-022). */
 private fun openHomeAfterSignIn(navigator: Navigator): PostSignInNavigation =
@@ -130,8 +144,8 @@ private fun payThroughBanking(navigator: Navigator): PayThroughBanking = SplitBa
 
 private fun settleSplitDebts(groups: GroupRepository): CompletedPaymentHandler = SplitBankingBridge.settleDebts(groups)
 
-/** Back never returns into the signed-in app (ADR-021). */
-private fun signOutToSignIn(auth: AuthRepository, navigator: Navigator): SignOut = SignOut {
-    auth.signOut()
-    navigator.replaceAll(listOf(AuthRoute.SignIn))
-}
+/** [SessionWatch] then opens sign-in. */
+private fun signOut(auth: AuthRepository): SignOut = SignOut { auth.signOut() }
+
+/** Every mini-app's tables are in the one database (ADR-027). Theme and language are the device's, not the user's. */
+private fun localUserData(database: PlazaDatabase): LocalUserData = LocalUserData { database.clearAllTables() }

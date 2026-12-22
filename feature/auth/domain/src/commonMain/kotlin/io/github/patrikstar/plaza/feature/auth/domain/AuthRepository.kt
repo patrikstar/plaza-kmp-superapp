@@ -9,13 +9,11 @@ import kotlinx.coroutines.flow.Flow
  */
 public interface AuthRepository {
     /**
-     * The session kept on the device (ADR-028); `null` while signed out. The first value comes once the device's
-     * storage is read: the app waits for it to choose its first screen.
+     * The session kept on the device (ADR-028); `null` while signed out. It works offline, and becomes `null` by itself
+     * when the server ends the session. The first value comes once the device's storage is read: the app waits for it
+     * to choose its first screen.
      */
     public val session: Flow<Session?>
-
-    /** A shared account anyone can try the app with; only the local fake backend has one. */
-    public val demoAccount: DemoAccount?
 
     /** Wrong email or password is one error, [AuthErrorCodes.CREDENTIALS_INVALID]: it never tells which one. */
     public suspend fun signIn(email: String, password: String): Outcome<ChallengeId>
@@ -23,14 +21,18 @@ public interface AuthRepository {
     /** `null` once the challenge is gone: used, or unknown (the app restarted). */
     public fun observeChallenge(id: ChallengeId): Flow<CodeChallenge?>
 
+    /** Starts the [session]. The data of another user, or of nobody known, is erased first ([LocalUserData]). */
     public suspend fun verifyCode(id: ChallengeId, code: String): Outcome<Unit>
 
     /** A new code replaces the old one; allowed after [CodeChallenge.resendAvailableIn]. */
     public suspend fun resendCode(id: ChallengeId): Outcome<Unit>
 
+    /** Asks the server who the user is, and so whether the session is still good there. Offline it only fails. */
+    public suspend fun refreshProfile(): Outcome<Unit>
+
     /**
-     * Ends the [session]. Never fails: the device forgets the session even if the server can't be told (it will
-     * expire there).
+     * Ends the [session] and erases [LocalUserData]. The server isn't told: the session expires there by itself
+     * (ADR-033).
      */
     public suspend fun signOut()
 }

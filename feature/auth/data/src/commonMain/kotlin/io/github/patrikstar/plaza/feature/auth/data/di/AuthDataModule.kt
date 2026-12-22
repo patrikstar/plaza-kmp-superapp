@@ -1,12 +1,22 @@
 package io.github.patrikstar.plaza.feature.auth.data.di
 
-import androidx.datastore.core.DataStore
+import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import io.github.patrikstar.plaza.core.datastore.ProtoBufSerializer
+import io.github.patrikstar.plaza.core.datastore.deviceFileCipher
+import io.github.patrikstar.plaza.core.datastore.encrypted
 import io.github.patrikstar.plaza.core.datastore.protoDataStore
-import io.github.patrikstar.plaza.feature.auth.data.DemoAuthRepository
+import io.github.patrikstar.plaza.core.network.ServerAddress
+import io.github.patrikstar.plaza.core.network.ServerClient
+import io.github.patrikstar.plaza.core.network.serverHttpClient
+import io.github.patrikstar.plaza.core.network.signedInServerClient
+import io.github.patrikstar.plaza.feature.auth.data.AuthServer
+import io.github.patrikstar.plaza.feature.auth.data.ServerAuthRepository
+import io.github.patrikstar.plaza.feature.auth.data.SessionStore
 import io.github.patrikstar.plaza.feature.auth.data.StoredSession
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
+import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
+import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -16,22 +26,41 @@ import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 /**
- * Needs a `DataStoreDirectory` from the assembler. One repository, so one DataStore on the session file (a second
- * one would fail).
+ * Needs `AppInfo`, `DataStoreDirectory` and `ServerAddress` from the assembler, the HTTP engine from `networkModule` and
+ * [LocalUserData] from the app graph. Gives every feature the [ServerClient]: the server as the signed-in user.
  */
 public val authDataModule: Module = module {
+    single<AuthServer> { create(::authServer) }
+    // One, so one DataStore on the session file: a second one would fail.
+    single<SessionStore> { create(::sessionStore) }
+    single<ServerClient> { create(::serverClient) }
     single<AuthRepository> { create(::authRepository) }
 }
 
 internal const val SESSION_FILE = "session.pb"
+private const val SESSION_KEY = "plaza.session"
 
-private fun authRepository(directory: DataStoreDirectory): AuthRepository = DemoAuthRepository(
-    sessionStore = sessionStore(directory),
+private fun authServer(engine: HttpClientEngine, address: ServerAddress): AuthServer =
+    AuthServer(serverHttpClient(engine, address))
+
+private fun sessionStore(directory: DataStoreDirectory, server: AuthServer): SessionStore = SessionStore(
+    file = directory.protoDataStore(
+        fileName = SESSION_FILE,
+        serializer = ProtoBufSerializer(StoredSession.serializer(), StoredSession.SignedOut)
+            .encrypted(deviceFileCipher(SESSION_KEY)),
+        // Lives as long as the app: DataStore runs its writes in it.
+        scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
+    ),
+    server = server,
 )
 
-private fun sessionStore(directory: DataStoreDirectory): DataStore<StoredSession> = directory.protoDataStore(
-    fileName = SESSION_FILE,
-    serializer = ProtoBufSerializer(StoredSession.serializer(), defaultValue = StoredSession.SignedOut),
-    // Lives as long as the app, like the repository: DataStore runs its writes in it.
-    scope = CoroutineScope(Dispatchers.IO + SupervisorJob()),
-)
+private fun serverClient(engine: HttpClientEngine, address: ServerAddress, store: SessionStore): ServerClient =
+    signedInServerClient(engine, address, store)
+
+private fun authRepository(
+    server: AuthServer,
+    client: ServerClient,
+    store: SessionStore,
+    localData: LocalUserData,
+    appInfo: AppInfo,
+): AuthRepository = ServerAuthRepository(server, client, store, localData, deviceName = appInfo.deviceName)

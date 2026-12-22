@@ -26,7 +26,6 @@ import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emitAll
@@ -45,10 +44,6 @@ internal class RoomBudgetRepository(
     private val dao: BudgetDao,
     private val settings: AppSettingsSource,
 ) : BudgetRepository {
-
-    // A flag in a StateFlow (ADR-024), no lock: two first calls may both try to create the budget, and the DAO's
-    // transaction makes the second one a no-op.
-    private val isCreated = MutableStateFlow(false)
 
     override fun observeCurrency(): Flow<Currency> = afterCreated {
         budget().map { it.currency() }.distinctUntilChanged()
@@ -147,8 +142,11 @@ internal class RoomBudgetRepository(
         emitAll(observe())
     }
 
+    /**
+     * Asked every time, not remembered: a sign-out empties the database while the app runs (ADR-034). Two first calls
+     * may both try to create the budget; the DAO's transaction makes the second one a no-op.
+     */
     private suspend fun createBudgetIfMissing() {
-        if (isCreated.value) return
         if (dao.budget() == null) {
             val currency = settings.settings.first().defaultCurrency
             dao.createBudget(
@@ -156,7 +154,6 @@ internal class RoomBudgetRepository(
                 presetCategories(),
             )
         }
-        isCreated.value = true
     }
 
     private fun budget(): Flow<BudgetEntity> = dao.observeBudget().filterNotNull()

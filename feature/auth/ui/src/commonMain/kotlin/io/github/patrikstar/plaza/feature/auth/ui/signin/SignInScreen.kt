@@ -29,15 +29,12 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
-import io.github.patrikstar.plaza.feature.auth.presentation.signin.DemoAccountUi
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.EmailError
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.PasswordError
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInIntent
@@ -45,9 +42,6 @@ import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInViewModel
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_credentials_rejected
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_demo_body
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_demo_title
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_demo_use
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_invalid
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_required
@@ -141,36 +135,7 @@ internal fun SignInScreen(
                 enabled = state.canSubmit,
                 modifier = Modifier.fillMaxWidth(),
             )
-            state.demoAccount?.let { demo ->
-                DemoAccountCard(
-                    demo = demo,
-                    onUse = {
-                        email = demo.email
-                        password = demo.password
-                        onIntent(SignInIntent.EmailChanged(demo.email))
-                        onIntent(SignInIntent.PasswordChanged(demo.password))
-                    },
-                )
-            }
         }
-    }
-}
-
-@Composable
-private fun DemoAccountCard(demo: DemoAccountUi, onUse: () -> Unit) {
-    PlazaCard(modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.md)) {
-        Text(stringResource(Res.string.sign_in_demo_title), style = PlazaTheme.typography.label)
-        Text(
-            text = stringResource(Res.string.sign_in_demo_body, demo.email, demo.password),
-            style = PlazaTheme.typography.caption,
-            color = PlazaTheme.colors.textSecondary,
-        )
-        PlazaButton(
-            text = stringResource(Res.string.sign_in_demo_use),
-            onClick = onUse,
-            style = PlazaButtonStyle.Secondary,
-            modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.xs),
-        )
     }
 }
 
@@ -185,7 +150,7 @@ private fun passwordErrorText(error: PasswordError): String = when (error) {
     PasswordError.Required -> stringResource(Res.string.sign_in_password_required)
 }
 
-private val previewState = SignInUiState(demoAccount = DemoAccountUi("demo@plaza.dev", "plaza-demo"))
+private val previewState = SignInUiState()
 
 @Preview
 @Composable

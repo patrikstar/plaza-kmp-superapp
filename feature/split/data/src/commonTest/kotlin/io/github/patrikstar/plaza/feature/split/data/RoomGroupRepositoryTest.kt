@@ -71,6 +71,16 @@ class RoomGroupRepositoryTest {
     }
 
     @Test
+    fun demoGroupsComeBackAfterTheDatabaseIsEmptied() = runTest {
+        val repository = repository()
+        repository.observeGroups().first()
+
+        database.clearAllTables()
+
+        assertEquals(SampleGroups.all, repository.observeGroups().first())
+    }
+
+    @Test
     fun emitsGivenGroups() = runTest {
         val details = SampleGroups.details.take(1)
 

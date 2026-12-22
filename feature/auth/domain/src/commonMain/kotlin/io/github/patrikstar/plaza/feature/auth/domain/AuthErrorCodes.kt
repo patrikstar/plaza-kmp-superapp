@@ -1,8 +1,8 @@
 package io.github.patrikstar.plaza.feature.auth.domain
 
 /**
- * Auth's ADR-009 codes the client needs before `feature/auth/contract` exists; they move there (same values) with
- * the first server contract. An unknown challenge is `CommonErrorCodes.NOT_FOUND`.
+ * Auth's ADR-009 codes that a screen has a text for: the same values as in `feature/auth/contract`, which only the data
+ * layer sees (ADR-033). An unknown challenge is `CommonErrorCodes.NOT_FOUND`.
  */
 public object AuthErrorCodes {
     /** Wrong email or password, deliberately not saying which (ADR-021). */

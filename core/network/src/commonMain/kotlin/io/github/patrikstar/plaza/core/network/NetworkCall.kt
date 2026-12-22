@@ -4,11 +4,16 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.shared.contract.ProblemDetails
 import io.ktor.client.network.sockets.ConnectTimeoutException
 import io.ktor.client.network.sockets.SocketTimeoutException
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.ResponseException
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.serialization.ContentConvertException
 import kotlin.coroutines.cancellation.CancellationException
 import kotlinx.io.IOException
@@ -28,20 +33,29 @@ public suspend fun <T> networkCall(block: suspend () -> T): Outcome<T> = try {
 }
 
 /** The order matters: timeouts and TLS failures are IOExceptions too, and must keep their own code. */
-internal fun Throwable.networkErrorCode(): String = when {
+internal suspend fun Throwable.networkErrorCode(): String = when {
     this is HttpRequestTimeoutException || this is ConnectTimeoutException || this is SocketTimeoutException ->
         ClientErrorCodes.TIMEOUT
     isTlsFailure() -> ClientErrorCodes.TLS_FAILURE
-    this is ResponseException -> response.status.toErrorCode()
+    this is ResponseException -> response.problemCode() ?: response.status.toErrorCode()
     this is SerializationException || this is ContentConvertException -> ClientErrorCodes.RESPONSE_MALFORMED
     this is IOException -> ClientErrorCodes.NO_CONNECTION
     else -> CommonErrorCodes.UNKNOWN
 }
 
-/**
- * Third-party APIs send no ADR-009 codes, so the status is all there is. Our server will send Problem Details with a
- * `code` (M6); parsing them goes here.
- */
+/** The code in our server's Problem Details; `null` when the answer isn't one (a third-party API, a proxy). */
+private suspend fun HttpResponse.problemCode(): String? {
+    if (contentType()?.match(ContentType.Application.ProblemJson) != true) return null
+    return try {
+        PlazaJson.decodeFromString<ProblemDetails>(bodyAsText()).code
+    } catch (_: SerializationException) {
+        null
+    } catch (_: IOException) {
+        null
+    }
+}
+
+/** For answers without an ADR-009 code: the status is all there is. */
 private fun HttpStatusCode.toErrorCode(): String = when {
     this == HttpStatusCode.NotFound -> CommonErrorCodes.NOT_FOUND
     this == HttpStatusCode.TooManyRequests -> CommonErrorCodes.RATE_LIMITED

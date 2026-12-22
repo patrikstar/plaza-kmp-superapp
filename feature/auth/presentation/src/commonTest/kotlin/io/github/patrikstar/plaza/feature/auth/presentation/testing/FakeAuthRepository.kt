@@ -5,8 +5,8 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
-import io.github.patrikstar.plaza.feature.auth.domain.DemoAccount
 import io.github.patrikstar.plaza.feature.auth.domain.Session
+import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -14,9 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
 /** A fake, not a mock: the test sets the answers and reads the calls. */
-internal class FakeAuthRepository(
-    override val demoAccount: DemoAccount? = DemoAccount("demo@plaza.dev", "plaza-demo"),
-) : AuthRepository {
+internal class FakeAuthRepository : AuthRepository {
 
     private val mutableSession = MutableStateFlow<Session?>(null)
     override val session: StateFlow<Session?> = mutableSession.asStateFlow()
@@ -47,7 +45,7 @@ internal class FakeAuthRepository(
         verifyError?.let { return Outcome.Failure(it) }
         // Like the real backend: an accepted code uses the challenge up, before the call returns.
         challenge.value = null
-        mutableSession.value = Session("demo@plaza.dev")
+        mutableSession.value = Session("user-1", "Demo User", "demo@plaza.dev")
         return Outcome.Success(Unit)
     }
 
@@ -59,9 +57,12 @@ internal class FakeAuthRepository(
     override suspend fun resendCode(id: ChallengeId): Outcome<Unit> {
         resendCount++
         resendError?.let { return Outcome.Failure(it) }
-        challenge.value = challenge.value?.copy(resendAvailableIn = 30.seconds, demoCode = "new-$resendCount")
+        // A bit less than the first one: a StateFlow keeps an equal value to itself.
+        challenge.value = challenge.value?.copy(resendAvailableIn = 30.seconds - resendCount.milliseconds)
         return Outcome.Success(Unit)
     }
+
+    override suspend fun refreshProfile(): Outcome<Unit> = Outcome.Success(Unit)
 
     override suspend fun signOut() {
         mutableSession.value = null

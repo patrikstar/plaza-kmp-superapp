@@ -35,7 +35,6 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -58,9 +57,6 @@ internal class RoomChatRepository(
     private val timeZone: () -> TimeZone,
     private val newId: () -> String,
 ) : ChatRepository {
-
-    /** Only saves a write per call once the demo chats are known to be there; a race just repeats a no-op insert. */
-    private val demoChatsAdded = MutableStateFlow(false)
 
     override fun observeConversations(): Flow<List<ConversationSummary>> =
         dao.observeConversations()
@@ -259,14 +255,14 @@ internal class RoomChatRepository(
     }
 
     private suspend fun addDemoChatsOnce() {
-        if (demoChatsAdded.value) return
+        // Asked every time, not remembered: a sign-out empties the database while the app runs (ADR-034).
+        if (dao.hasDemoSeed()) return
         transactions.write {
             if (dao.insertDemoSeed(ChatDemoSeedEntity()) == ALREADY_ADDED) return@write
             dao.saveContacts(DemoChats.contacts)
             DemoChats.contacts.map { ContactId(it.id) }.forEach { addDirectChat(ConversationId.direct(it), it) }
             dao.insertMessages(DemoChats.messages(clock.now()))
         }
-        demoChatsAdded.value = true
     }
 
     /** An unknown status (written by a newer version) fails the read loudly. */

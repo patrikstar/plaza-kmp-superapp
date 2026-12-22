@@ -15,6 +15,9 @@ public interface ChatDao {
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     public suspend fun insertDemoSeed(seed: ChatDemoSeedEntity): Long
 
+    @Query("SELECT EXISTS(SELECT 1 FROM chat_demo_seed)")
+    public suspend fun hasDemoSeed(): Boolean
+
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     public suspend fun insertNewContacts(contacts: List<ChatContactEntity>)
 

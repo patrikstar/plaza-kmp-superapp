@@ -24,7 +24,6 @@ import io.github.patrikstar.plaza.feature.split.domain.SettlementId
 import io.github.patrikstar.plaza.feature.split.domain.SplitErrorCodes
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
@@ -47,9 +46,6 @@ internal class RoomGroupRepository(
     private val demoGroups: List<GroupDetails> = SampleGroups.details,
     private val currentUser: Member = SampleGroups.currentUser,
 ) : GroupRepository {
-
-    /** Only saves a write per call once the demo groups are known to be there; a race just repeats a no-op insert. */
-    private val demoGroupsAdded = MutableStateFlow(false)
 
     override fun observeGroups(): Flow<List<Group>> =
         dao.observeGroups()
@@ -179,7 +175,8 @@ internal class RoomGroupRepository(
     }
 
     private suspend fun addDemoGroupsOnce() {
-        if (demoGroupsAdded.value) return
+        // Asked every time, not remembered: a sign-out empties the database while the app runs (ADR-034).
+        if (dao.hasDemoSeed()) return
         transactions.write {
             if (dao.insertDemoSeed(SplitDemoSeedEntity()) == ALREADY_ADDED) return@write
             // The first demo group is the newest: it gets the highest position.
@@ -187,7 +184,6 @@ internal class RoomGroupRepository(
                 insertGroup(details, position = (demoGroups.size - index).toLong())
             }
         }
-        demoGroupsAdded.value = true
     }
 
     private suspend fun insertGroup(details: GroupDetails, position: Long) {

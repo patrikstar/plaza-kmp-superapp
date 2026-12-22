@@ -1,10 +1,12 @@
 package io.github.patrikstar.plaza.di
 
 import android.content.Context
+import android.os.Build
 import io.github.patrikstar.plaza.BuildConfig
 import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.database.DatabaseDirectory
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
+import io.github.patrikstar.plaza.core.network.ServerAddress
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
@@ -17,6 +19,7 @@ internal val androidAppModule: Module = module {
     single<AppInfo> { create(::androidAppInfo) }
     single<DataStoreDirectory> { create(::androidDataStoreDirectory) }
     single<DatabaseDirectory> { create(::androidDatabaseDirectory) }
+    single<ServerAddress> { create(::serverAddress) }
 }
 
 /** App-private storage, removed with the app; `allowBackup=false` keeps it out of device backups. */
@@ -32,8 +35,11 @@ private fun androidDatabaseDirectory(context: Context): DatabaseDirectory {
     return DatabaseDirectory(directory.absolutePath)
 }
 
+private fun serverAddress(): ServerAddress = ServerAddress(BuildConfig.SERVER_URL)
+
 private fun androidAppInfo(): AppInfo = AppInfo(
     platform = AppInfo.Platform.Android,
     versionName = BuildConfig.VERSION_NAME,
     isDebug = BuildConfig.DEBUG,
+    deviceName = "${Build.MANUFACTURER} ${Build.MODEL}",
 )

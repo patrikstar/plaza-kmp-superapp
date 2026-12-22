@@ -12,6 +12,10 @@ kotlin {
             // `api`: data modules call the HttpClient and get Outcome back.
             api(libs.ktor.client.core)
             api(projects.core.common)
+            // `api`: typed calls (`post(AuthApi.SignIn())`) are inline functions, compiled into the caller.
+            api(libs.ktor.client.resources)
+            implementation(projects.shared.contract)
+            implementation(libs.ktor.client.auth)
             implementation(libs.ktor.client.contentNegotiation)
             implementation(libs.ktor.serialization.kotlinxJson)
             implementation(libs.kotlinx.serialization.json)

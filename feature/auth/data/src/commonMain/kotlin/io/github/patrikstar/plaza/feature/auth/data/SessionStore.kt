@@ -1,0 +1,73 @@
+package io.github.patrikstar.plaza.feature.auth.data
+
+import androidx.datastore.core.DataStore
+import io.github.patrikstar.plaza.core.common.outcome.AppErrorException
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.network.SessionTokens
+import io.github.patrikstar.plaza.core.network.networkCall
+import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
+import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
+import io.github.patrikstar.plaza.feature.auth.domain.Session
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+
+/**
+ * The session on the device, and its tokens for every request to the server. Two requests that both need a refresh are
+ * no problem: Ktor runs one refresh at a time, and the second finds the new token here.
+ */
+internal class SessionStore(
+    private val file: DataStore<StoredSession>,
+    private val server: AuthServer,
+) : SessionTokens {
+
+    val session: Flow<Session?> = file.data.map { it.toSession() }.distinctUntilChanged()
+
+    suspend fun dataOwnerId(): String = file.data.first().dataOwnerId
+
+    suspend fun start(session: SessionResponse) {
+        file.updateData { StoredSession.of(session.profile, session.tokens) }
+    }
+
+    suspend fun updateProfile(profile: ProfileResponse) {
+        // Signed out, or in as someone else, while the request was on its way: nothing to update.
+        file.updateData { if (it.userId == profile.id) it.withProfile(profile) else it }
+    }
+
+    suspend fun signOut() {
+        file.updateData { StoredSession.SignedOut }
+    }
+
+    override suspend fun accessToken(): String? = file.data.first().accessToken.ifEmpty { null }
+
+    override suspend fun refresh(rejected: String?): String? {
+        val stored = file.data.first()
+        if (stored.accessToken != rejected) return stored.accessToken.ifEmpty { null }
+        if (stored.refreshToken.isEmpty()) return null
+
+        val updated = when (val result = networkCall { server.refresh(RefreshRequest(stored.refreshToken)) }) {
+            is Outcome.Success -> stored.replaceWith { withTokens(result.value) }
+            is Outcome.Failure -> {
+                val error = result.error
+                if (error.code !in sessionOverCodes) throw error.cause ?: AppErrorException(error)
+                stored.replaceWith { ended() }
+            }
+        }
+        return updated.accessToken.ifEmpty { null }
+    }
+
+    /** Only if it is still the stored one: the user may have signed out meanwhile. */
+    private suspend fun StoredSession.replaceWith(change: StoredSession.() -> StoredSession): StoredSession =
+        file.updateData { current -> if (current.refreshToken == refreshToken) current.change() else current }
+
+    private companion object {
+        val sessionOverCodes = setOf(
+            AuthApiErrorCodes.SESSION_EXPIRED,
+            AuthApiErrorCodes.SESSION_REVOKED,
+            AuthApiErrorCodes.TOKEN_INVALID,
+        )
+    }
+}

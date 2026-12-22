@@ -67,4 +67,4 @@ Versions (latest stable, checked 2026-12-22): Password4j 1.8.4, Angus Mail 2.0.5
 - The limit per address sees the proxy's address once the server runs behind one; deployment must configure that.
 - Emails are English only: the server doesn't know the app's language yet.
 - `params` of Problem Details (ADR-009) come with the first error that has any.
-- The app still uses its fake until the next step.
+- The app's side is [ADR-034](ADR-034-app-session-with-the-server.md).

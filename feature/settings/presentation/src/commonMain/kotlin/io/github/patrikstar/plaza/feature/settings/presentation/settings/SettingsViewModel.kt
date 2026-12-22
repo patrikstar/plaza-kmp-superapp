@@ -40,7 +40,11 @@ public class SettingsViewModel internal constructor(
             is SettingsIntent.CurrencySelected ->
                 AppSettings.defaultCurrencyChoices.firstOrNull { it.code == intent.code }
                     ?.let { currency -> save { repository.setDefaultCurrency(currency) } }
-            SettingsIntent.SignOutClicked -> launchWithLoading { signOut.signOut() }
+            SettingsIntent.SignOutClicked -> showDialog(SettingsDialog.ConfirmSignOut)
+            SettingsIntent.SignOutConfirmed -> {
+                dismiss<SettingsDialog.ConfirmSignOut>()
+                launchWithLoading { signOut.signOut() }
+            }
             SettingsIntent.BackClicked -> navigator.back()
         }
     }

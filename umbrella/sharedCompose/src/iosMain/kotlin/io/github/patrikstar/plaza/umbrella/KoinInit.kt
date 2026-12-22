@@ -7,6 +7,8 @@ import io.github.patrikstar.plaza.core.database.DatabaseDirectory
 import io.github.patrikstar.plaza.core.database.iosDatabaseDirectory
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import io.github.patrikstar.plaza.core.datastore.iosDataStoreDirectory
+import io.github.patrikstar.plaza.core.network.ServerAddress
+import io.github.patrikstar.plaza.core.network.iosServerAddress
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -33,6 +35,7 @@ private val iosComposeAppModule: Module = module {
     single<AppInfo> { create(::iosComposeAppInfo) }
     single<DataStoreDirectory> { create(::iosDataStoreDirectory) }
     single<DatabaseDirectory> { create(::iosDatabaseDirectory) }
+    single<ServerAddress> { create(::iosServerAddress) }
 }
 
 private fun iosComposeAppInfo(): AppInfo = iosAppInfo(AppInfo.Platform.IosCompose)
