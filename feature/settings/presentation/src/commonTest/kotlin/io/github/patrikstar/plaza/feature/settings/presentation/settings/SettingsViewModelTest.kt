@@ -11,11 +11,13 @@ import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
 import io.github.patrikstar.plaza.feature.settings.domain.SettingsRepository
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -30,7 +32,10 @@ class SettingsViewModelTest : MainDispatcherTest() {
     private var signOutCount = 0
     private var deleteAccountOpened = 0
 
-    private fun viewModel() = SettingsViewModel(repository, { signOutCount++ }, { deleteAccountOpened++ }, navigator)
+    private val account = MutableStateFlow(AccountKind.Own)
+
+    private fun viewModel() =
+        SettingsViewModel(repository, { account }, { signOutCount++ }, { deleteAccountOpened++ }, navigator)
 
     @Test
     fun showsStoredSettings() {
@@ -43,6 +48,25 @@ class SettingsViewModelTest : MainDispatcherTest() {
         assertEquals(AppLanguage.Ukrainian, state.language)
         assertEquals("UAH", state.currencyCode)
         assertEquals(listOf("UAH", "EUR", "USD"), state.currencyCodes)
+    }
+
+    @Test
+    fun followsWhoseAppItIs() {
+        val viewModel = viewModel()
+        assertEquals(AccountKind.Own, viewModel.state.value.account)
+
+        account.value = AccountKind.None
+        assertEquals(AccountKind.None, viewModel.state.value.account)
+    }
+
+    @Test
+    fun leavingADemoIsAskedDifferently() {
+        account.value = AccountKind.Demo
+        val viewModel = viewModel()
+
+        viewModel.onIntent(SettingsIntent.SignOutClicked)
+
+        assertEquals(SettingsDialog.ConfirmSignOut(isDemo = true), viewModel.overlays.value.dialog)
     }
 
     @Test
@@ -82,7 +106,7 @@ class SettingsViewModelTest : MainDispatcherTest() {
         val viewModel = viewModel()
 
         viewModel.onIntent(SettingsIntent.SignOutClicked)
-        assertEquals(SettingsDialog.ConfirmSignOut, viewModel.overlays.value.dialog)
+        assertEquals(SettingsDialog.ConfirmSignOut(isDemo = false), viewModel.overlays.value.dialog)
         assertEquals(0, signOutCount)
 
         viewModel.onIntent(SettingsIntent.SignOutConfirmed)

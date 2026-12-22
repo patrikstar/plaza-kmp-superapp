@@ -135,6 +135,8 @@
   - [x] Server: registration, sign-in with a one-time code by email, JWT + refresh rotation, profile, account deletion.
   - [x] App: sign in through the server, encrypted tokens, refresh on 401, sign-out wipes local data (ADR-034).
   - [x] App: registration, delete account in Settings (ADR-034).
+  - [x] Intro with log in, sign up and a demo without a server; sign-up asks for the person and leads to the identity
+        check (ADR-040).
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.
   - [ ] Money cards in direct chats.
@@ -165,7 +167,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
   - [ ] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
   - [ ] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
   - [ ] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
-  - [ ] Sign-in: `SignInView`, `SignUpView`, `VerifyCodeView`, `DeleteAccountView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
+  - [ ] Sign-in: `IntroView` with the demo (ADR-040), `SignInView`, `SignUpView`, `VerifyCodeView`, `DeleteAccountView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
         twins, `ViewModels` factories; then the SwiftUI assembler uses `plazaModule` instead of its Split-first
         `Navigator` (ADR-021).
 - [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,

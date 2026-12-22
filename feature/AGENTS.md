@@ -7,7 +7,7 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
 `kyc:api`: `IdentityStatusSource`, ADR-037); `database` for a Room schema (ADR-026, seen only by its `data`);
 `contract` for the API shared with the server (ADR-032; `auth`, `banking`, `chat`, `kyc`), seen only by its `data`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
-  (`PostSignInNavigation`, `OpenSettings`, `OpenDeleteAccount`, `SignOut`, `MoveExpensesToBudget`, `PayThroughBanking`,
+  (`PostSignInNavigation`, `OpenSettings`, `OpenAppSettings`, `CurrentAccount`, `OpenDeleteAccount`, `SignOut`, `MoveExpensesToBudget`, `PayThroughBanking`,
   `PayFromChat`, `OpenIdentityCheck`, `OpenBank`).
 - A mini-app (ADR-022): `object XxxMiniApp : MiniApp` next to its routes, bound in its presentation module
   (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` in `ui` that the assemblers pass to

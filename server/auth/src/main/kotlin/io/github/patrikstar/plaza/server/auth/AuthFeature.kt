@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.server.auth
 import io.github.patrikstar.plaza.server.common.Argon2Hasher
 import io.github.patrikstar.plaza.server.common.MailConfig
 import io.github.patrikstar.plaza.server.common.Mailer
+import io.github.patrikstar.plaza.server.common.RegisteredPerson
+import io.github.patrikstar.plaza.server.common.RegisteredPersons
 import io.github.patrikstar.plaza.server.common.SmtpMailer
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.ktor.server.application.Application
@@ -31,7 +33,7 @@ class AuthConfig(val tokenSecret: String) {
     }
 }
 
-/** Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler. Gives every feature the [UserDirectory]. */
+/** Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler. Gives every feature the [UserDirectory] and [RegisteredPersons]. */
 val authModule: Module = module {
     single<Clock> { create(::systemClock) }
     single<AccessTokens> { create(::accessTokens) }
@@ -39,6 +41,7 @@ val authModule: Module = module {
     single<AuthStore> { create(::authStore) }
     single<AuthService> { create(::authService) }
     single<UserDirectory> { create(::userDirectory) }
+    single<RegisteredPersons> { create(::registeredPersons) }
 }
 
 /** Access tokens for the whole server, and the routes of accounts and sign-in. Needs [authLimit] installed. */
@@ -58,6 +61,10 @@ private fun smtpMailer(config: MailConfig): Mailer = SmtpMailer(config)
 private fun authStore(database: Database): AuthStore = PostgresAuthStore(database)
 
 private fun userDirectory(store: AuthStore): UserDirectory = AuthUserDirectory(store)
+
+private fun registeredPersons(store: AuthStore) = RegisteredPersons { userId ->
+    store.transaction { findUser(userId) }?.person?.let { RegisteredPerson(it.firstName, it.lastName, it.birthDate) }
+}
 
 private fun authService(store: AuthStore, tokens: AccessTokens, mailer: Mailer, clock: Clock) =
     AuthService(store, Argon2Hasher, tokens, mailer, clock, SecureRandom())

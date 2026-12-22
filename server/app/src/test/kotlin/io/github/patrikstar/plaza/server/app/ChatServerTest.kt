@@ -35,14 +35,14 @@ class ChatServerTest {
     fun aPersonIsAddedByEmailAndTheOtherSideHearsWithTheFirstMessage() = chat { olena, taras ->
         val conversation = olena.add(" TARAS@example.com ")
 
-        assertEquals("Taras" to "taras@example.com", conversation.person.name to conversation.person.email)
+        assertEquals("Taras Koval" to "taras@example.com", conversation.person.name to conversation.person.email)
         assertEquals(listOf(conversation), olena.conversations())
         assertEquals(emptyList(), taras.conversations())
 
         olena.send(conversation, "Hi")
 
         val seenByTaras = taras.conversations().single()
-        assertEquals(conversation.id to "Olena", seenByTaras.id to seenByTaras.person.name)
+        assertEquals(conversation.id to "Olena Koval", seenByTaras.id to seenByTaras.person.name)
         assertEquals(conversation.id, taras.add("olena@example.com").id)
     }
 

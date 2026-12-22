@@ -2,5 +2,4 @@
 <!-- Home. Every string also in values-uk (ADR-025). -->
 <resources>
     <string name="home_title">Plaza</string>
-    <string name="home_settings">Settings</string>
 </resources>

@@ -1,8 +1,16 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Sign-in screens. Every string also in values-uk (ADR-025). -->
 <resources>
-    <string name="sign_in_title">Welcome to Plaza</string>
-    <string name="sign_in_subtitle">Sign in to split bills with friends.</string>
+    <string name="intro_title">Plaza</string>
+    <string name="intro_tagline">Banking, budget and bills with friends in one app.</string>
+    <string name="intro_log_in">Log in</string>
+    <string name="intro_sign_up">Sign up</string>
+    <string name="intro_demo">View demo</string>
+    <string name="intro_demo_confirm_title">Replace the saved data?</string>
+    <string name="intro_demo_confirm_body">The last account’s groups, budget and unsent messages are still on this phone. The demo erases them. To keep them, log in to that account instead.</string>
+    <string name="intro_demo_confirm">Erase and open the demo</string>
+    <string name="sign_in_title">Log in</string>
+    <string name="sign_in_subtitle">Enter the email and password of your account.</string>
     <string name="sign_in_email_label">Email</string>
     <string name="sign_in_password_label">Password</string>
     <string name="sign_in_submit">Continue</string>
@@ -24,8 +32,17 @@
     <string name="sign_in_sign_up">Create an account</string>
     <string name="sign_up_title">Create an account</string>
     <string name="sign_up_subtitle">We’ll email you a code to confirm the address.</string>
-    <string name="sign_up_name_label">Name</string>
-    <string name="sign_up_name_required">Enter your name</string>
+    <string name="sign_up_first_name_label">First name</string>
+    <string name="sign_up_first_name_required">Enter your first name</string>
+    <string name="sign_up_last_name_label">Last name</string>
+    <string name="sign_up_last_name_required">Enter your last name</string>
+    <string name="sign_up_birth_date_label">Date of birth</string>
+    <string name="sign_up_birth_date_required">Pick your date of birth</string>
+    <string name="sign_up_birth_date_future">This date is in the future</string>
+    <string name="sign_up_birth_date_too_young">You have to be at least %1$d years old</string>
+    <string name="sign_up_phone_label">Phone number</string>
+    <string name="sign_up_phone_required">Enter your phone number</string>
+    <string name="sign_up_phone_invalid">Start with + and the country code, like +380 50 123 45 67</string>
     <string name="sign_up_name_too_long">At most %1$d characters</string>
     <string name="sign_up_password_too_short">At least %1$d characters</string>
     <string name="sign_up_password_too_long">At most %1$d characters</string>

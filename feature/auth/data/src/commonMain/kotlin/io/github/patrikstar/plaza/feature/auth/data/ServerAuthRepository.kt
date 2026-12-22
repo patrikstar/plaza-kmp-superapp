@@ -1,6 +1,8 @@
 package io.github.patrikstar.plaza.feature.auth.data
 
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
+import io.github.patrikstar.plaza.core.network.DemoServer
 import io.github.patrikstar.plaza.core.network.ServerClient
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
@@ -13,7 +15,9 @@ import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
+import io.github.patrikstar.plaza.feature.auth.domain.DemoData
 import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
+import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
 import io.github.patrikstar.plaza.feature.auth.domain.Session
 import io.ktor.client.call.body
 import io.ktor.client.plugins.resources.get
@@ -42,6 +46,8 @@ internal class ServerAuthRepository(
     private val client: ServerClient,
     private val store: SessionStore,
     private val localData: LocalUserData,
+    private val demoServer: DemoServer,
+    private val demoData: DemoData,
     private val deviceName: String,
     private val timeSource: TimeSource.WithComparableMarks = TimeSource.Monotonic,
 ) : AuthRepository {
@@ -50,8 +56,8 @@ internal class ServerAuthRepository(
 
     private val challenges = MutableStateFlow(emptyMap<ChallengeId, SentCode>())
 
-    override suspend fun signUp(name: String, email: String, password: String): Outcome<ChallengeId> =
-        openChallenge(email) { server.signUp(SignUpRequest(name, email, password)) }
+    override suspend fun signUp(account: NewAccount): Outcome<ChallengeId> =
+        openChallenge(account.email) { server.signUp(account.toRequest()) }
 
     override suspend fun signIn(email: String, password: String): Outcome<ChallengeId> =
         openChallenge(email) { server.signIn(SignInRequest(email, password)) }
@@ -86,7 +92,21 @@ internal class ServerAuthRepository(
         }
     }
 
+    override suspend fun hasWaitingData(): Boolean = store.dataOwnerId().isNotEmpty()
+
+    /** The session comes last: Home opens with everything in place. Not cancellable, like [signOut]. */
+    override suspend fun startDemo(): Outcome<Unit> = withContext(NonCancellable) {
+        outcomeOf {
+            signOut()
+            demoServer.restart()
+            demoData.fill()
+            store.startDemo()
+        }
+    }
+
     override suspend fun refreshProfile(): Outcome<Unit> = networkCall {
+        // There is no profile on any server that could have changed.
+        if (store.isDemo) return@networkCall
         store.updateProfile(client.http.get(ProfileApi()).body())
     }
 
@@ -123,3 +143,12 @@ internal class ServerAuthRepository(
         )
     }
 }
+
+private fun NewAccount.toRequest() = SignUpRequest(
+    firstName = firstName,
+    lastName = lastName,
+    birthDate = birthDate.toString(),
+    phone = phone,
+    email = email,
+    password = password,
+)

@@ -8,10 +8,15 @@ import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
 import io.github.patrikstar.plaza.feature.auth.domain.AccountRules
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
+import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
 import io.github.patrikstar.plaza.feature.auth.domain.Session
+import io.ktor.client.request.get
+import io.ktor.client.statement.bodyAsText
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
+import kotlin.test.assertTrue
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -21,6 +26,7 @@ import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.plus
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 
 class ServerAuthRepositoryTest {
 
@@ -170,10 +176,22 @@ class ServerAuthRepositoryTest {
 
     @Test
     fun signUpOpensAChallengeLikeSignIn() = runTest {
-        assertEquals(Outcome.Success(id), repository.signUp("Olena", "olena@plaza.dev", "long enough"))
+        val account = NewAccount(
+            firstName = "Olena",
+            lastName = "Koval",
+            birthDate = LocalDate(1990, 12, 31),
+            phone = "+380501234567",
+            email = "olena@plaza.dev",
+            password = "long enough",
+        )
+
+        assertEquals(Outcome.Success(id), repository.signUp(account))
 
         assertEquals(
-            listOf("""POST /v1/auth/sign-up {"name":"Olena","email":"olena@plaza.dev","password":"long enough"}"""),
+            listOf(
+                """POST /v1/auth/sign-up {"firstName":"Olena","lastName":"Koval","birthDate":"1990-12-31",""" +
+                    """"phone":"+380501234567","email":"olena@plaza.dev","password":"long enough"}""",
+            ),
             server.requests,
         )
         assertEquals("olena@plaza.dev", repository.observeChallenge(id).first()?.email)
@@ -208,6 +226,9 @@ class ServerAuthRepositoryTest {
     @Test
     fun accountRulesAreTheServers() {
         assertEquals(SignUpRules.MAX_NAME_LENGTH, AccountRules.MAX_NAME_LENGTH)
+        assertEquals(SignUpRules.MIN_AGE_YEARS, AccountRules.MIN_AGE_YEARS)
+        assertEquals(SignUpRules.MIN_PHONE_DIGITS, AccountRules.MIN_PHONE_DIGITS)
+        assertEquals(SignUpRules.MAX_PHONE_DIGITS, AccountRules.MAX_PHONE_DIGITS)
         assertEquals(SignUpRules.MAX_EMAIL_LENGTH, AccountRules.MAX_EMAIL_LENGTH)
         assertEquals(SignUpRules.MIN_PASSWORD_LENGTH, AccountRules.MIN_PASSWORD_LENGTH)
         assertEquals(SignUpRules.MAX_PASSWORD_LENGTH, AccountRules.MAX_PASSWORD_LENGTH)
@@ -229,5 +250,39 @@ class ServerAuthRepositoryTest {
         server.expireAccessToken()
         repository.refreshProfile()
         assertNull(repository.session.first())
+    }
+
+    @Test
+    fun aDemoIsASessionWithoutTheServerAndIsNotKept() = runTest {
+        val fixture = AuthFixture()
+
+        assertEquals(Outcome.Success(Unit), fixture.repository.startDemo())
+
+        assertEquals(listOf("restart", "fill"), fixture.demoSteps)
+        assertEquals(1, fixture.erasedCount)
+        assertEquals(true, fixture.repository.session.first()?.isDemo)
+        assertEquals("demo", fixture.client.http.get("/v1/profile").bodyAsText())
+        assertEquals(Outcome.Success(Unit), fixture.repository.refreshProfile())
+        assertEquals(emptyList(), fixture.server.requests)
+        // A new process reads only the file.
+        assertNull(AuthFixture(fixture.file).repository.session.first())
+
+        fixture.repository.signOut()
+        assertNull(fixture.repository.session.first())
+        assertEquals(2, fixture.erasedCount)
+        assertFalse(fixture.repository.hasWaitingData())
+    }
+
+    @Test
+    fun dataWaitsForItsOwnerAfterTheServerEndsTheSession() = runTest {
+        val fixture = AuthFixture()
+        assertFalse(fixture.repository.hasWaitingData())
+        fixture.signIn()
+        fixture.server.expireAccessToken()
+        fixture.server.refreshToken = null
+        fixture.repository.refreshProfile()
+
+        assertNull(fixture.repository.session.first())
+        assertTrue(fixture.repository.hasWaitingData())
     }
 }

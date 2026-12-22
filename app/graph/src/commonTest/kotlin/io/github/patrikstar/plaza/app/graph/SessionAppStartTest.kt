@@ -18,7 +18,7 @@ import kotlinx.coroutines.test.runTest
 @OptIn(ExperimentalCoroutinesApi::class) // runCurrent: step the test scheduler to see the state between read and start.
 class SessionAppStartTest {
 
-    private val navigator = Navigator(startRoute = AuthRoute.SignIn)
+    private val navigator = Navigator(startRoute = AuthRoute.Intro)
 
     @Test
     fun aStoredSessionStartsOnHome() = runTest {
@@ -31,12 +31,12 @@ class SessionAppStartTest {
     }
 
     @Test
-    fun noSessionStartsOnSignIn() = runTest {
+    fun noSessionStartsOnTheIntro() = runTest {
         val start = SessionAppStart(StoredAuth(session = null), navigator)
 
         start.start()
 
-        assertEquals(listOf(AuthRoute.SignIn), navigator.backStack.value)
+        assertEquals(listOf(AuthRoute.Intro), navigator.backStack.value)
         assertTrue(start.isReady.value)
     }
 

@@ -117,7 +117,9 @@ private fun storageError(value: String?): String? = when {
     else -> null
 }
 
-private fun nameProblem(name: String): String? = invalidUnless(LATIN_NAME.matches(name))
+private fun nameProblem(name: String): String? = invalidUnless(isLatinName(name))
+
+internal fun isLatinName(name: String): Boolean = LATIN_NAME.matches(name)
 
 private fun dateProblem(text: String, check: (LocalDate) -> String?): String? {
     val date = try {

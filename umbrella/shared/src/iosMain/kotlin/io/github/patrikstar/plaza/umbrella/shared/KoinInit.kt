@@ -37,7 +37,7 @@ private val iosSwiftUIAppModule: Module = module {
     single<DatabaseDirectory> { create(::iosDatabaseDirectory) }
     single<ServerAddress> { create(::iosServerAddress) }
 
-    // No sign-in screens in SwiftUI yet (deferred, ROADMAP): it starts in Split, not on `AuthRoute.SignIn`.
+    // No sign-in screens in SwiftUI yet (deferred, ROADMAP): it starts in Split, not on `AuthRoute.Intro`.
     single<Navigator> { create(::splitFirstNavigator) }
 }
 

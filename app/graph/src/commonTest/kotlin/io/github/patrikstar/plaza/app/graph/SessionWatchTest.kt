@@ -19,7 +19,7 @@ class SessionWatchTest {
 
     private val session = MutableStateFlow<Session?>(null)
     private val auth = StoredAuth(sessionFlow = session)
-    private val navigator = Navigator(startRoute = AuthRoute.SignIn)
+    private val navigator = Navigator(startRoute = AuthRoute.Intro)
 
     private fun TestScope.startWatch() {
         backgroundScope.launch { SessionWatch(auth, navigator).run() }
@@ -27,7 +27,7 @@ class SessionWatchTest {
     }
 
     @Test
-    fun theEndOfASessionOpensSignInFromAnyScreen() = runTest {
+    fun theEndOfASessionOpensTheIntroFromAnyScreen() = runTest {
         session.value = DEMO_SESSION
         startWatch()
         navigator.replaceAll(listOf(HomeRoute.Home, SettingsRoute.Settings))
@@ -35,7 +35,7 @@ class SessionWatchTest {
         session.value = null
         runCurrent()
 
-        assertEquals(listOf(AuthRoute.SignIn), navigator.backStack.value)
+        assertEquals(listOf(AuthRoute.Intro), navigator.backStack.value)
     }
 
     @Test
@@ -44,7 +44,7 @@ class SessionWatchTest {
 
         startWatch()
 
-        assertEquals(listOf(AuthRoute.SignIn, AuthRoute.VerifyCode("challenge-1")), navigator.backStack.value)
+        assertEquals(listOf(AuthRoute.Intro, AuthRoute.VerifyCode("challenge-1")), navigator.backStack.value)
         assertEquals(0, auth.profileRefreshes)
     }
 

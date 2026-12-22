@@ -6,8 +6,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -18,6 +16,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppAppearance
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppTile
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.SettingsButton
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.home.presentation.home.HomeIntent
@@ -25,10 +24,7 @@ import io.github.patrikstar.plaza.feature.home.presentation.home.HomeUiState
 import io.github.patrikstar.plaza.feature.home.presentation.home.HomeViewModel
 import io.github.patrikstar.plaza.feature.home.presentation.home.MiniAppTile
 import io.github.patrikstar.plaza.feature.home.ui.resources.Res
-import io.github.patrikstar.plaza.feature.home.ui.resources.home_settings
 import io.github.patrikstar.plaza.feature.home.ui.resources.home_title
-import io.github.patrikstar.plaza.feature.home.ui.resources.ic_settings
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -56,12 +52,7 @@ internal fun HomeScreen(
         title = stringResource(Res.string.home_title),
         modifier = modifier,
         actions = {
-            IconButton(onClick = { onIntent(HomeIntent.SettingsClicked) }) {
-                Icon(
-                    painter = painterResource(Res.drawable.ic_settings),
-                    contentDescription = stringResource(Res.string.home_settings),
-                )
-            }
+            SettingsButton(onClick = { onIntent(HomeIntent.SettingsClicked) })
         },
     ) { contentPadding ->
         LazyVerticalGrid(

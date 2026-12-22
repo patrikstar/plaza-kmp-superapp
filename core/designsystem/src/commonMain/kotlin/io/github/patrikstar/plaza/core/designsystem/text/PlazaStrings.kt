@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_not_positive
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_required
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_too_large
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_long
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_months_in_date
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_retry
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
@@ -31,6 +32,11 @@ public object PlazaStrings {
     /** [month] `1..12` as it reads inside a date ("19 December", Ukrainian "19 грудня"). */
     @Composable
     public fun monthInDate(month: Int): String = stringArrayResource(Res.array.plaza_months_in_date)[month - 1]
+
+    /** "December 31, 1990" in the user's language. [month] is `1..12`. */
+    @Composable
+    public fun longDate(day: Int, month: Int, year: Int): String =
+        stringResource(Res.string.plaza_date_long, day, monthInDate(month), year)
 
     @Composable
     public fun retry(): String = stringResource(Res.string.plaza_retry)

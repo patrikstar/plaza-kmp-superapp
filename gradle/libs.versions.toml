@@ -138,7 +138,7 @@ ktor-resources = { module = "io.ktor:ktor-resources", version.ref = "ktor" }
 ktor-client-resources = { module = "io.ktor:ktor-client-resources", version.ref = "ktor" }
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
-# MockEngine for tests: canned responses and failures without a network.
+# MockEngine: answers without a network, in tests and in the demo (ADR-040).
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 
 # --- Server (ADR-032) ---

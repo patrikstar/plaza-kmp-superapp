@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
+import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
 import io.github.patrikstar.plaza.feature.auth.domain.Session
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -29,11 +30,11 @@ internal class FakeAuthRepository : AuthRepository {
         return signInResult
     }
 
-    val signUpCalls = mutableListOf<Triple<String, String, String>>()
+    val signUpCalls = mutableListOf<NewAccount>()
     var signUpResult: Outcome<ChallengeId> = Outcome.Success(ChallengeId("challenge-1"))
 
-    override suspend fun signUp(name: String, email: String, password: String): Outcome<ChallengeId> {
-        signUpCalls += Triple(name, email, password)
+    override suspend fun signUp(account: NewAccount): Outcome<ChallengeId> {
+        signUpCalls += account
         return signUpResult
     }
 
@@ -82,5 +83,17 @@ internal class FakeAuthRepository : AuthRepository {
 
     override suspend fun signOut() {
         mutableSession.value = null
+    }
+
+    var hasWaitingData = false
+    var demosStarted = 0
+    var demoError: AppError? = null
+
+    override suspend fun hasWaitingData(): Boolean = hasWaitingData
+
+    override suspend fun startDemo(): Outcome<Unit> {
+        demoError?.let { return Outcome.Failure(it) }
+        demosStarted++
+        return Outcome.Success(Unit)
     }
 }

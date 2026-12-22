@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
 
 /**
- * Signed in on this device: Home; otherwise sign-in (ADR-028). Only the stored session is read, nothing else, so
+ * Signed in on this device: Home; otherwise the intro (ADR-028). Only the stored session is read, nothing else, so
  * the splash screen lasts as little as possible.
  *
  * Decides once per process: the [Navigator] lives as long as the process, so a second [start] (a rotated Activity)
@@ -31,7 +31,7 @@ internal class SessionAppStart(
         if (ready.value) return
         val signedIn = auth.session.first() != null
         if (!claimed.compareAndSet(expect = false, update = true)) return
-        navigator.replaceAll(listOf(if (signedIn) HomeRoute.Home else AuthRoute.SignIn))
+        navigator.replaceAll(listOf(if (signedIn) HomeRoute.Home else AuthRoute.Intro))
         // After the back stack: the first frame drawn is already the right screen.
         ready.value = true
     }

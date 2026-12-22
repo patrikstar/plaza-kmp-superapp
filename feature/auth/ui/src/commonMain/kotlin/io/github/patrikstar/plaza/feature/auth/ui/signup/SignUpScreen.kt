@@ -28,15 +28,19 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.EmailError
+import io.github.patrikstar.plaza.feature.auth.presentation.signup.BirthDateError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.NameError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.NewPasswordError
+import io.github.patrikstar.plaza.feature.auth.presentation.signup.PhoneError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpIntent
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpViewModel
@@ -46,14 +50,24 @@ import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_password_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_password_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_submit
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_future
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_label
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_required
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_too_young
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_first_name_label
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_first_name_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_have_account
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_name_label
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_name_required
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_last_name_label
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_last_name_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_name_too_long
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_password_too_long
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_password_too_short
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_phone_invalid
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_phone_label
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_phone_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_subtitle
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_title
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -86,7 +100,9 @@ internal fun SignUpScreen(
 
 @Composable
 private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, modifier: Modifier) {
-    var name by rememberSaveable { mutableStateOf(state.name) }
+    var firstName by rememberSaveable { mutableStateOf(state.firstName) }
+    var lastName by rememberSaveable { mutableStateOf(state.lastName) }
+    var phone by rememberSaveable { mutableStateOf(state.phone) }
     var email by rememberSaveable { mutableStateOf(state.email) }
     var password by rememberSaveable { mutableStateOf("") }
     val focusManager = LocalFocusManager.current
@@ -104,19 +120,41 @@ private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, m
             style = PlazaTheme.typography.body,
             color = PlazaTheme.colors.textSecondary,
         )
-        PlazaTextField(
-            value = name,
+        NameField(
+            value = firstName,
             onValueChange = {
-                name = it
-                onIntent(SignUpIntent.NameChanged(it))
+                firstName = it
+                onIntent(SignUpIntent.FirstNameChanged(it))
             },
-            label = stringResource(Res.string.sign_up_name_label),
-            modifier = Modifier.semantics { contentType = ContentType.PersonFullName },
-            errorText = state.nameError?.let { nameErrorText(it, state) },
-            keyboardOptions = KeyboardOptions(
-                capitalization = KeyboardCapitalization.Words,
-                imeAction = ImeAction.Next,
-            ),
+            label = stringResource(Res.string.sign_up_first_name_label),
+            autofill = ContentType.PersonFirstName,
+            errorText = state.firstNameError?.let {
+                nameErrorText(it, Res.string.sign_up_first_name_required, state.maxNameLength)
+            },
+        )
+        NameField(
+            value = lastName,
+            onValueChange = {
+                lastName = it
+                onIntent(SignUpIntent.LastNameChanged(it))
+            },
+            label = stringResource(Res.string.sign_up_last_name_label),
+            autofill = ContentType.PersonLastName,
+            errorText = state.lastNameError?.let {
+                nameErrorText(it, Res.string.sign_up_last_name_required, state.maxNameLength)
+            },
+        )
+        BirthDateField(state, onIntent)
+        PlazaTextField(
+            value = phone,
+            onValueChange = {
+                phone = it
+                onIntent(SignUpIntent.PhoneChanged(it))
+            },
+            label = stringResource(Res.string.sign_up_phone_label),
+            modifier = Modifier.semantics { contentType = ContentType.PhoneNumber },
+            errorText = state.phoneError?.let { phoneErrorText(it) },
+            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
         )
         PlazaTextField(
             value = email,
@@ -152,7 +190,7 @@ private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, m
         )
         PlazaButton(
             text = stringResource(Res.string.sign_up_have_account),
-            onClick = { onIntent(SignUpIntent.BackClicked) },
+            onClick = { onIntent(SignUpIntent.LogInClicked) },
             style = PlazaButtonStyle.Secondary,
             modifier = Modifier.fillMaxWidth(),
         )
@@ -160,9 +198,55 @@ private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, m
 }
 
 @Composable
-private fun nameErrorText(error: NameError, state: SignUpUiState): String = when (error) {
-    NameError.Required -> stringResource(Res.string.sign_up_name_required)
-    NameError.TooLong -> stringResource(Res.string.sign_up_name_too_long, state.maxNameLength)
+private fun NameField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    autofill: ContentType,
+    errorText: String?,
+) {
+    PlazaTextField(
+        value = value,
+        onValueChange = onValueChange,
+        label = label,
+        modifier = Modifier.semantics { contentType = autofill },
+        errorText = errorText,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Words,
+            imeAction = ImeAction.Next,
+        ),
+    )
+}
+
+@Composable
+private fun BirthDateField(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit) {
+    val date = state.birthDate
+    PlazaDateField(
+        epochDay = date?.epochDay,
+        text = date?.let { PlazaStrings.longDate(it.day, it.month, it.year) }.orEmpty(),
+        label = stringResource(Res.string.sign_up_birth_date_label),
+        onSelect = { onIntent(SignUpIntent.BirthDateSelected(it)) },
+        errorText = state.birthDateError?.let { birthDateErrorText(it, state.minAge) },
+    )
+}
+
+@Composable
+private fun nameErrorText(error: NameError, required: StringResource, maxLength: Int): String = when (error) {
+    NameError.Required -> stringResource(required)
+    NameError.TooLong -> stringResource(Res.string.sign_up_name_too_long, maxLength)
+}
+
+@Composable
+private fun birthDateErrorText(error: BirthDateError, minAge: Int): String = when (error) {
+    BirthDateError.Required -> stringResource(Res.string.sign_up_birth_date_required)
+    BirthDateError.InTheFuture -> stringResource(Res.string.sign_up_birth_date_future)
+    BirthDateError.TooYoung -> stringResource(Res.string.sign_up_birth_date_too_young, minAge)
+}
+
+@Composable
+private fun phoneErrorText(error: PhoneError): String = when (error) {
+    PhoneError.Required -> stringResource(Res.string.sign_up_phone_required)
+    PhoneError.InvalidFormat -> stringResource(Res.string.sign_up_phone_invalid)
 }
 
 @Composable
@@ -184,7 +268,10 @@ private fun SignUpErrorsPreview() {
     PlazaTheme(darkTheme = false) {
         SignUpScreen(
             SignUpUiState(
-                nameError = NameError.Required,
+                firstName = "Olena",
+                lastNameError = NameError.Required,
+                birthDateError = BirthDateError.TooYoung,
+                phoneError = PhoneError.InvalidFormat,
                 emailError = EmailError.InvalidFormat,
                 passwordError = NewPasswordError.TooShort,
             ),

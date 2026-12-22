@@ -28,6 +28,11 @@ public class Navigator(startRoute: Route) {
         }
     }
 
+    /** For screens that lead to each other, so that Back from either returns to where the first one was opened. */
+    public fun replaceCurrent(route: Route) {
+        mutableBackStack.update { stack -> stack.dropLast(1) - route + route }
+    }
+
     /** `false` at the root: the caller decides what Back means there. */
     public fun back(): Boolean {
         var popped = false

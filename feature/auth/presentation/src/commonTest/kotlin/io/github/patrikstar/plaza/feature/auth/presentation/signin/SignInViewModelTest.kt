@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
@@ -20,7 +21,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 class SignInViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeAuthRepository()
-    private val navigator = Navigator(AuthRoute.SignIn)
+    private val navigator = Navigator(AuthRoute.Intro).apply { navigate(AuthRoute.SignIn) }
 
     private fun createViewModel() = SignInViewModel(repository, navigator)
 
@@ -66,7 +67,10 @@ class SignInViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(SignInIntent.SubmitClicked)
 
         assertEquals(listOf("demo@plaza.dev" to " pass with spaces "), repository.signInCalls)
-        assertEquals(listOf(AuthRoute.SignIn, AuthRoute.VerifyCode("challenge-1")), navigator.backStack.value)
+        assertEquals(
+            listOf(AuthRoute.Intro, AuthRoute.SignIn, AuthRoute.VerifyCode("challenge-1")),
+            navigator.backStack.value,
+        )
         assertTrue(viewModel.state.value.canSubmit)
     }
 
@@ -80,7 +84,7 @@ class SignInViewModelTest : MainDispatcherTest() {
 
         assertTrue(viewModel.state.value.isCredentialsRejected)
         assertNull(viewModel.overlays.value.dialog)
-        assertEquals(listOf(AuthRoute.SignIn), navigator.backStack.value)
+        assertEquals(listOf(AuthRoute.Intro, AuthRoute.SignIn), navigator.backStack.value)
 
         viewModel.onIntent(SignInIntent.PasswordChanged("wrong2"))
         assertFalse(viewModel.state.value.isCredentialsRejected)
@@ -99,10 +103,17 @@ class SignInViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun createAccountOpensSignUp() {
+    fun createAccountOpensSignUpInsteadOfSignIn() {
         createViewModel().onIntent(SignInIntent.SignUpClicked)
 
-        assertEquals(listOf(AuthRoute.SignIn, AuthRoute.SignUp), navigator.backStack.value)
+        assertEquals(listOf(AuthRoute.Intro, AuthRoute.SignUp), navigator.backStack.value)
+    }
+
+    @Test
+    fun backReturnsToTheIntro() {
+        createViewModel().onIntent(SignInIntent.BackClicked)
+
+        assertEquals(listOf<Route>(AuthRoute.Intro), navigator.backStack.value)
     }
 
     @Test

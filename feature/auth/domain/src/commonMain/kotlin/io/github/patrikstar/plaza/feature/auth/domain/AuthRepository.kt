@@ -19,7 +19,7 @@ public interface AuthRepository {
      * The account exists once the code is accepted. A taken email looks like any other here; its owner gets an email that
      * says so instead of a code.
      */
-    public suspend fun signUp(name: String, email: String, password: String): Outcome<ChallengeId>
+    public suspend fun signUp(account: NewAccount): Outcome<ChallengeId>
 
     /** Wrong email or password is one error, [AuthErrorCodes.CREDENTIALS_INVALID]: it never tells which one. */
     public suspend fun signIn(email: String, password: String): Outcome<ChallengeId>
@@ -35,6 +35,18 @@ public interface AuthRepository {
 
     /** Asks the server who the user is, and so whether the session is still good there. Offline it only fails. */
     public suspend fun refreshProfile(): Outcome<Unit>
+
+    /**
+     * Whether the data of someone whose session the server ended is waiting on the device for them to sign in again.
+     * [startDemo] would erase it.
+     */
+    public suspend fun hasWaitingData(): Boolean
+
+    /**
+     * Starts a [Session.isDemo] session with made-up data and no server (ADR-040). Erases what is on the device first;
+     * [signOut] ends it and erases everything again. It isn't kept: after a restart nobody is signed in.
+     */
+    public suspend fun startDemo(): Outcome<Unit>
 
     /**
      * Deletes the account on the server for good, then does what [signOut] does. A wrong password is

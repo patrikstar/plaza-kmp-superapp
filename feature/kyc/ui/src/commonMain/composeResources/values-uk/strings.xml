@@ -77,10 +77,6 @@
     <string name="camera_unavailable_title">Тут немає камери</string>
     <string name="camera_unavailable_body">Продовжте на телефоні з камерою: анкету збережено.</string>
 
-    <string name="date_long">%1$d %2$s %3$d</string>
-    <string name="date_select">Вибрати</string>
-    <string name="date_cancel">Скасувати</string>
-    <string name="date_pick">вибрати дату</string>
 
     <string name="error_required">Заповніть це поле</string>
     <string name="error_too_long">Занадто довго</string>

@@ -33,6 +33,7 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsDialog
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsIntent
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsUiState
@@ -43,6 +44,9 @@ import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_default
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_delete_account
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_language
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_language_system
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_leave_demo
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_leave_demo_body
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_leave_demo_title
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_loading
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_sign_out
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_sign_out_body
@@ -70,10 +74,14 @@ public fun SettingsRoute(
         onAction = viewModel::onDialogAction,
         featureDialog = { dialog, onDismiss ->
             when (dialog) {
-                SettingsDialog.ConfirmSignOut -> ConfirmDialog(
-                    title = stringResource(Res.string.settings_sign_out_title),
-                    body = stringResource(Res.string.settings_sign_out_body),
-                    confirmText = stringResource(Res.string.settings_sign_out),
+                is SettingsDialog.ConfirmSignOut -> ConfirmDialog(
+                    title = stringResource(
+                        if (dialog.isDemo) Res.string.settings_leave_demo_title else Res.string.settings_sign_out_title,
+                    ),
+                    body = stringResource(
+                        if (dialog.isDemo) Res.string.settings_leave_demo_body else Res.string.settings_sign_out_body,
+                    ),
+                    confirmText = signOutText(dialog.isDemo),
                     onConfirm = { viewModel.onIntent(SettingsIntent.SignOutConfirmed) },
                     onDismiss = onDismiss,
                     isDestructive = true,
@@ -123,23 +131,33 @@ internal fun SettingsScreen(
                 label = { it },
                 onSelect = { onIntent(SettingsIntent.CurrencySelected(it)) },
             )
-            item(key = "sign_out") {
-                PlazaButton(
-                    text = stringResource(Res.string.settings_sign_out),
-                    onClick = { onIntent(SettingsIntent.SignOutClicked) },
-                    style = PlazaButtonStyle.Secondary,
-                    modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.lg),
-                )
-            }
-            item(key = "delete_account") {
-                PlazaButton(
-                    text = stringResource(Res.string.settings_delete_account),
-                    onClick = { onIntent(SettingsIntent.DeleteAccountClicked) },
-                    style = PlazaButtonStyle.Secondary,
-                    modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.sm),
-                )
-            }
+            accountActions(state.account, onIntent)
         }
+    }
+}
+
+@Composable
+private fun signOutText(isDemo: Boolean): String =
+    stringResource(if (isDemo) Res.string.settings_leave_demo else Res.string.settings_sign_out)
+
+private fun LazyListScope.accountActions(account: AccountKind, onIntent: (SettingsIntent) -> Unit) {
+    if (account == AccountKind.None) return
+    item(key = "sign_out") {
+        PlazaButton(
+            text = signOutText(isDemo = account == AccountKind.Demo),
+            onClick = { onIntent(SettingsIntent.SignOutClicked) },
+            style = PlazaButtonStyle.Secondary,
+            modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.lg),
+        )
+    }
+    if (account == AccountKind.Demo) return
+    item(key = "delete_account") {
+        PlazaButton(
+            text = stringResource(Res.string.settings_delete_account),
+            onClick = { onIntent(SettingsIntent.DeleteAccountClicked) },
+            style = PlazaButtonStyle.Secondary,
+            modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.sm),
+        )
     }
 }
 
@@ -221,6 +239,7 @@ private fun SettingsPreview() {
                 language = AppLanguage.Ukrainian,
                 currencyCode = "UAH",
                 currencyCodes = listOf("UAH", "EUR", "USD"),
+                account = AccountKind.Own,
             ),
             onIntent = {},
         )

@@ -181,7 +181,7 @@ class BankingServerTest {
         assertEquals(BankingSignal.CHANGED, live.nextText())
         live.close()
         val received = taras.changes().transactions.last()
-        assertEquals(TransactionKinds.PAYMENT_IN to "Olena", received.kind to received.title)
+        assertEquals(TransactionKinds.PAYMENT_IN to "Olena Koval", received.kind to received.title)
         assertEquals(100_00L to null, received.amountMinor to received.payment)
         val bank = olena.changes()
         assertEquals(49_900_00, bank.accounts.single().balanceMinor)

@@ -46,9 +46,9 @@ A new server has no accounts.
 
 1. **Register.** Any address works, it needn't exist. The answer has a `challengeId`:
    ```sh
-   curl -s localhost:8080/v1/auth/sign-up -H 'Content-Type: application/json' -d '{"name":"Olena","email":"olena@example.com","password":"olena-olena"}'
+   curl -s localhost:8080/v1/auth/sign-up -H 'Content-Type: application/json' -d '{"firstName":"Olena","lastName":"Koval","birthDate":"1990-12-31","phone":"+380501234567","email":"olena@example.com","password":"olena-olena"}'
    ```
-   The next time, the same with `sign-in` instead of `sign-up`, and without the name.
+   The next time, the same with `sign-in` instead of `sign-up`, and with only the email and password.
 2. **Get the code** from the email at <http://localhost:8025>.
 3. **Send the code**, with your `challengeId` in the address. The answer has an `accessToken`:
    ```sh
@@ -70,7 +70,7 @@ The debug app looks for the server at `localhost:8080`, but on a phone or emulat
    ```sh
    adb reverse tcp:8080 tcp:8080
    ```
-2. **Open the app** and tap "Create an account". Any address works: every email of the local server ends up in Mailpit.
+2. **Open the app** and tap "Sign up". Any address works: every email of the local server ends up in Mailpit.
 3. **Type the code** from the email at <http://localhost:8025>.
 
 **Two people:** start a second emulator, connect its port too (`adb -s emulator-5556 reverse tcp:8080 tcp:8080`; `adb devices`

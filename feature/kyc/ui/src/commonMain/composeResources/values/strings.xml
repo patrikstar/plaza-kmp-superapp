@@ -80,10 +80,6 @@
     <string name="camera_unavailable_title">There is no camera here</string>
     <string name="camera_unavailable_body">Continue on a phone with a camera: your application is saved.</string>
 
-    <string name="date_long">%2$s %1$d, %3$d</string>
-    <string name="date_select">Select</string>
-    <string name="date_cancel">Cancel</string>
-    <string name="date_pick">pick a date</string>
 
     <string name="error_required">Fill in this field</string>
     <string name="error_too_long">This is too long</string>

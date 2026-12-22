@@ -35,7 +35,7 @@ internal class Person(
     private val token: String,
 ) {
     /** Another person on the same server. */
-    suspend fun signUp(name: String): Person = server.signUp(mailpit, name)
+    suspend fun signUp(name: String, email: String = emailOf(name)): Person = server.signUp(mailpit, name, email)
 
     suspend fun call(method: HttpMethod, path: String, body: Any? = null): HttpResponse = server.client.request(path) {
         this.method = method
@@ -60,12 +60,26 @@ internal class Person(
     }
 }
 
-internal suspend fun ApplicationTestBuilder.signUp(mailpit: GenericContainer<*>, name: String): Person {
-    val email = "${name.lowercase()}@example.com"
-    val challenge = post<ChallengeResponse>("/v1/auth/sign-up", SignUpRequest(name, email, Person.PASSWORD))
+internal suspend fun ApplicationTestBuilder.signUp(
+    mailpit: GenericContainer<*>,
+    name: String,
+    email: String = emailOf(name),
+): Person {
+    val challenge = post<ChallengeResponse>("/v1/auth/sign-up", signUpRequest(name, email))
     val session = post<SessionResponse>(verify(challenge), VerifyCodeRequest(mailpit.lastCode(), "Pixel"))
     return Person(this, mailpit, session.profile.id, session.tokens.accessToken)
 }
+
+private fun emailOf(name: String) = "${name.lowercase()}@example.com"
+
+internal fun signUpRequest(firstName: String, email: String) = SignUpRequest(
+    firstName = firstName,
+    lastName = "Koval",
+    birthDate = "1990-12-31",
+    phone = "+380501234567",
+    email = email,
+    password = Person.PASSWORD,
+)
 
 internal suspend fun HttpResponse.expect(status: HttpStatusCode) = assertEquals(status, this.status, bodyAsText())
 

@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.server.kyc
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
 import io.github.patrikstar.plaza.server.common.FirstAccount
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.RegisteredPersons
 import io.github.patrikstar.plaza.server.common.VerifiedIdentities
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationStopping
@@ -16,7 +17,7 @@ import org.koin.ktor.ext.get
 import org.koin.plugin.module.dsl.create
 
 /**
- * Needs a [Database] and [LiveConnections] from the assembler, [Clock] from `server:auth` and [FirstAccount] from
+ * Needs a [Database] and [LiveConnections] from the assembler, [Clock] and [RegisteredPersons] from `server:auth` and [FirstAccount] from
  * `server:banking`. Gives [VerifiedIdentities] to the bank.
  */
 val kycModule: Module = module {
@@ -41,5 +42,10 @@ private fun verifiedIdentities(store: KycStore) = VerifiedIdentities { userId ->
     store.transaction { find(userId) }?.takeIf { it.status == ApplicationStatuses.APPROVED }?.details?.fullName
 }
 
-private fun kycService(store: KycStore, firstAccount: FirstAccount, live: LiveConnections, clock: Clock) =
-    KycService(store, firstAccount, live, clock)
+private fun kycService(
+    store: KycStore,
+    firstAccount: FirstAccount,
+    registered: RegisteredPersons,
+    live: LiveConnections,
+    clock: Clock,
+) = KycService(store, firstAccount, registered, live, clock)
