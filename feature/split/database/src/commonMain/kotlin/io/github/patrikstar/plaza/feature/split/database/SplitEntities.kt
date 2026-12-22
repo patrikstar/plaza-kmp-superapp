@@ -134,19 +134,6 @@ public data class SplitSettlementEntity(
     val position: Long,
 )
 
-/**
- * One row once the demo groups were added: they are added once per install, so a group the user changed or that
- * a later version removes doesn't come back.
- */
-@Entity(tableName = "split_demo_seed")
-public data class SplitDemoSeedEntity(
-    @PrimaryKey val id: Int = SINGLE_ROW_ID,
-) {
-    public companion object {
-        public const val SINGLE_ROW_ID: Int = 1
-    }
-}
-
 /** How an expense is split, as stored in [SplitExpenseEntity.splitKind]: the codes are the format, never renamed. */
 public object SplitKind {
     public const val EQUAL: String = "equal"

@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.split.data
 
+import io.github.patrikstar.plaza.feature.split.database.SplitDao
 import io.github.patrikstar.plaza.feature.split.domain.Expense
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
 import io.github.patrikstar.plaza.feature.split.domain.Group
@@ -12,15 +13,14 @@ import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 
 /**
- * Demo data covering every balance case: owed to me, I owe, settled, another currency.
+ * Groups covering every balance case: owed to me, I owe, settled, another currency.
  * Every expense is shared by all members; balances match `myBalance` (checked by `SampleGroupsTest`).
  */
 internal object SampleGroups {
 
     private const val ME = "me"
 
-    /** Until sign-in exists, the user of this device. */
-    val currentUser: Member = Member(MemberId(ME), "Dmytro", isMe = true)
+    private val currentUser = Member(MemberId(ME), "Me", isMe = true)
 
     val details: List<GroupDetails> = listOf(
         details(
@@ -116,3 +116,15 @@ private data class SampleMember(val id: String, val name: String)
 
 /** [paidBy] is a member id; every expense is shared by all members of the group. */
 private data class SampleExpense(val title: String, val amountMinor: Long, val paidBy: String)
+
+/** Stores the groups as they are, the first one as the newest. */
+internal suspend fun SplitDao.insertSampleGroups(groups: List<GroupDetails> = SampleGroups.details) =
+    groups.asReversed().forEachIndexed { groupIndex, details ->
+        val groupId = details.group.id
+        insertGroup(details.group.toEntity(position = groupIndex + 1L))
+        insertMembers(details.members.mapIndexed { index, member -> member.toEntity(groupId, position = index + 1) })
+        details.expenses.asReversed().forEachIndexed { index, expense ->
+            insertExpense(expense.toEntity(groupId, position = index + 1L))
+            insertParticipants(expense.participantEntities())
+        }
+    }

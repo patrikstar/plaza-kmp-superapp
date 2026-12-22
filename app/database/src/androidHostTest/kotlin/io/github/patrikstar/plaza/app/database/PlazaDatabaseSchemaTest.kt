@@ -58,7 +58,6 @@ class PlazaDatabaseSchemaTest {
                     "split_expense",
                     "split_expense_participant",
                     "split_settlement",
-                    "split_demo_seed",
                 ),
             ),
             "Tables: $tables",

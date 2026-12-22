@@ -47,7 +47,7 @@ and host tests get the Android build, so the schema is checked by a plain host t
   `budget.db` is no longer opened.
 - **`core:database`** gets `DatabaseTransactions.write { }`: an `IMMEDIATE` transaction that the DAO calls inside it
   join. A repository sees only its DAO and this interface, never the database class.
-- **`feature:split:database`**: the five tables above plus `split_demo_seed`. Members are keyed by
+- **`feature:split:database`**: the five tables above. Members are keyed by
   `(group_id, id)`: the current user has the same id in every group. Lists are ordered by a `position` column (higher is
   newer for groups, expenses and settlements; join order for members and participants). Amounts are minor units in
   the group's currency, stored with the group. The balance is never stored: it is computed from expenses and
@@ -55,8 +55,8 @@ and host tests get the Android build, so the schema is checked by a plain host t
 - **`RoomGroupRepository`** replaces `InMemoryGroupRepository`. Every write reads the group, builds the changed
   `GroupDetails` (its `init` checks the change, as before) and writes only what changed, all in one
   `DatabaseTransactions.write`: no lock, no compare-and-set, and a failed check writes nothing. Reads are Room Flows
-  with `distinctUntilChanged`. The demo groups are added once per install, on first use (`split_demo_seed`), with
-  their fixed ids, so a demo group the user changed stays changed.
+  with `distinctUntilChanged`. Split starts empty: the demo groups were removed on 2026-12-22, when accounts became real
+  (ADR-035).
 - **Tests**: repository tests run on the real database in memory (bundled SQLite on the JVM), including concurrent
   writes from real threads, every split kind round-tripping, and a second repository on the same database standing in
   for a restart. `PlazaDatabaseSchemaTest` creates the database on a file and checks the tables, that foreign keys are

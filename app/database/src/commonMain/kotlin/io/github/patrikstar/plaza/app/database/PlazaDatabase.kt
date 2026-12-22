@@ -29,7 +29,6 @@ import io.github.patrikstar.plaza.feature.chat.database.ChatOutboxEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatParticipantEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatReactionEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitDao
-import io.github.patrikstar.plaza.feature.split.database.SplitDemoSeedEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitExpenseEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitGroupEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitMemberEntity
@@ -66,7 +65,6 @@ import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
         SplitExpenseEntity::class,
         SplitParticipantEntity::class,
         SplitSettlementEntity::class,
-        SplitDemoSeedEntity::class,
     ],
     version = PlazaDatabase.VERSION,
     exportSchema = true,

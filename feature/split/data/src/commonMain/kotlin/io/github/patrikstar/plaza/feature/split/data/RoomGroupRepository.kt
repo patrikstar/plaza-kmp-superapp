@@ -7,7 +7,6 @@ import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.feature.split.database.GroupWithChildren
 import io.github.patrikstar.plaza.feature.split.database.SplitDao
-import io.github.patrikstar.plaza.feature.split.database.SplitDemoSeedEntity
 import io.github.patrikstar.plaza.feature.split.domain.Expense
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
@@ -26,7 +25,6 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 
 /**
  * Split's groups in the app database (ADR-027) until a server exists; then this becomes its offline cache.
@@ -37,26 +35,21 @@ import kotlinx.coroutines.flow.onStart
  * nothing. The balance is never stored: it is computed from expenses and settlements on every read.
  *
  * Ids come from [newId] (random UUIDs in the app): stable across restarts, and the server can accept them later.
- * [demoGroups] are added once per install, on first use.
  */
 internal class RoomGroupRepository(
     private val dao: SplitDao,
     private val transactions: DatabaseTransactions,
     private val newId: () -> String,
-    private val demoGroups: List<GroupDetails> = SampleGroups.details,
-    private val currentUser: Member = SampleGroups.currentUser,
 ) : GroupRepository {
 
     override fun observeGroups(): Flow<List<Group>> =
         dao.observeGroups()
-            .onStart { addDemoGroupsOnce() }
             .map { groups -> groups.map { it.toDomain().group } }
             .distinctUntilChanged()
 
     // distinctUntilChanged: Room re-emits on any change of the tables; another group's change must not re-render.
     override fun observeGroupDetails(id: GroupId): Flow<GroupDetails?> =
         dao.observeGroup(id.value)
-            .onStart { addDemoGroupsOnce() }
             .map { it?.toDomain() }
             .distinctUntilChanged()
 
@@ -84,7 +77,6 @@ internal class RoomGroupRepository(
         changeGroup(groupId) { _, _ -> dao.deleteExpense(groupId.value, expenseId.value) }
 
     override suspend fun createGroup(group: NewGroup): Outcome<GroupId> = outcomeOf {
-        addDemoGroupsOnce()
         transactions.write {
             val id = GroupId(newId())
             val members = listOf(currentUser) +
@@ -100,7 +92,8 @@ internal class RoomGroupRepository(
                 members = members,
                 expenses = emptyList(),
             )
-            insertGroup(created, position = dao.nextGroupPosition())
+            dao.insertGroup(created.group.toEntity(position = dao.nextGroupPosition()))
+            dao.insertMembers(members.mapIndexed { index, member -> member.toEntity(id, position = index + 1) })
             id
         }
     }
@@ -167,40 +160,9 @@ internal class RoomGroupRepository(
         groupId: GroupId,
         change: suspend (GroupDetails, GroupWithChildren) -> Unit,
     ): Outcome<Unit> = outcomeOf {
-        addDemoGroupsOnce()
         transactions.write {
             val stored = dao.group(groupId.value) ?: throw NotFound("group ${groupId.value}")
             change(stored.toDomain(), stored)
-        }
-    }
-
-    private suspend fun addDemoGroupsOnce() {
-        // Asked every time, not remembered: a sign-out empties the database while the app runs (ADR-034).
-        if (dao.hasDemoSeed()) return
-        transactions.write {
-            if (dao.insertDemoSeed(SplitDemoSeedEntity()) == ALREADY_ADDED) return@write
-            // The first demo group is the newest: it gets the highest position.
-            demoGroups.forEachIndexed { index, details ->
-                insertGroup(details, position = (demoGroups.size - index).toLong())
-            }
-        }
-    }
-
-    private suspend fun insertGroup(details: GroupDetails, position: Long) {
-        val groupId = details.group.id
-        dao.insertGroup(details.group.toEntity(position))
-        dao.insertMembers(
-            details.members.mapIndexed { index, member ->
-                member.toEntity(groupId, position = index + 1)
-            },
-        )
-        // Lists are newest first; the newest gets the highest position.
-        details.expenses.forEachIndexed { index, expense ->
-            dao.insertExpense(expense.toEntity(groupId, position = (details.expenses.size - index).toLong()))
-            dao.insertParticipants(expense.participantEntities())
-        }
-        details.settlements.forEachIndexed { index, settlement ->
-            dao.insertSettlement(settlement.toEntity(groupId, position = (details.settlements.size - index).toLong()))
         }
     }
 
@@ -239,6 +201,7 @@ internal class RoomGroupRepository(
     }
 
     private companion object {
-        const val ALREADY_ADDED = -1L
+        /** The same in every group. The name is never shown (the UI says "You"); others need a real one once Split syncs. */
+        val currentUser = Member(MemberId("me"), "Me", isMe = true)
     }
 }
