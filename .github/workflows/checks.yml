@@ -124,9 +124,12 @@ jobs:
       - name: Validate Gradle wrapper
         uses: gradle/actions/wrapper-validation@v6
 
-      # The Android job writes the shared Gradle cache; this one only reads it.
+      # Writes a cache of its own on main: the Android job's has no server libraries, and downloading them in every run
+      # makes Maven Central answer 429 (Too Many Requests).
       - name: Set up KMP build
         uses: ./.github/actions/setup-kmp
+        with:
+          write-cache: ${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}
 
       # check = tests + ktlint. The architecture tests run here too: a server-only PR skips the Android job.
       - name: Test the server, make its distribution
