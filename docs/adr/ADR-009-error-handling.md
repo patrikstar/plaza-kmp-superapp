@@ -45,6 +45,7 @@ RFC 9457 Problem Details with extensions:
 |---|---|---|
 | `common.unknown` | 500 | Unexpected error |
 | `common.server.unavailable` | 503 | Maintenance / overload |
+| `common.request.malformed` | 400, 405, 415 | The request can't be read (ADR-033) |
 | `common.request.validation_failed` | 422 | See `fieldErrors` |
 | `common.request.rate_limited` | 429 | Too many requests |
 | `common.resource.not_found` | 404 | Generic not found |
@@ -61,14 +62,14 @@ RFC 9457 Problem Details with extensions:
 ### Auth (`feature/auth`)
 | Code | HTTP | Meaning |
 |---|---|---|
-| `auth.credentials.invalid` | 401 | Wrong email or password, not saying which (ADR-021) |
+| `auth.credentials.invalid` | 401; 403 at account deletion | Wrong email or password, not saying which (ADR-021) |
 | `auth.otp.invalid` | 400 | Wrong code |
 | `auth.otp.expired` | 400 | Code expired |
 | `auth.otp.too_many_attempts` | 429 | Locked for a period |
 | `auth.otp.resend_too_soon` | 429 | Resend cooldown |
 | `auth.session.expired` | 401 | Refresh token expired |
-| `auth.session.revoked` | 401 | Logged out from another device |
-| `auth.token.invalid` | 401 | Malformed/invalid access token |
+| `auth.session.revoked` | 401 | The session was ended, or its account deleted (ADR-033) |
+| `auth.token.invalid` | 401 | Missing, invalid or expired access token; not a refresh token |
 
 ### Split (`feature/split`)
 | Code | HTTP | Meaning |

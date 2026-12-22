@@ -37,7 +37,27 @@ Stop the server with Ctrl+C (or the Stop button), the containers with `docker co
 | `localhost:8080` | the server |
 | `localhost:5432` | PostgreSQL: database, user and password are all `plaza` |
 | `localhost:8025` | Mailpit: every email the server sends, in the browser |
-| `localhost:1025` | Mailpit's SMTP port, where the server will send emails |
+| `localhost:1025` | Mailpit's SMTP port, where the server sends emails |
+
+## Try the API
+
+A local server has a demo account, `demo@plaza.dev` with the password `plaza-demo`.
+
+1. **Sign in.** The answer has a `challengeId`:
+   ```sh
+   curl -s localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' -d '{"email":"demo@plaza.dev","password":"plaza-demo"}'
+   ```
+2. **Get the code** from the email at <http://localhost:8025>.
+3. **Send the code**, with your `challengeId` in the address. The answer has an `accessToken`:
+   ```sh
+   curl -s localhost:8080/v1/auth/challenges/CHALLENGE_ID/verify -H 'Content-Type: application/json' -d '{"code":"123456","deviceName":"Terminal"}'
+   ```
+4. **Ask who you are:**
+   ```sh
+   curl -s localhost:8080/v1/profile -H 'Authorization: Bearer ACCESS_TOKEN'
+   ```
+
+An error answer has a `traceId`; the same id is in the server's log lines of that request.
 
 ## Good to know
 
@@ -47,6 +67,8 @@ Stop the server with Ctrl+C (or the Stop button), the containers with `docker co
 - **"Address already in use"**: another server is still running on 8080. Stop it, or pick another port:
   `PLAZA_PORT=8081 ./gradlew :server:app:run`.
 - **Settings** are environment variables: `PLAZA_HOST`, `PLAZA_PORT`, `PLAZA_DB_URL`, `PLAZA_DB_USER`,
-  `PLAZA_DB_PASSWORD`. Unset ones use the local setup above.
-- **Tests** (`./gradlew :server:app:check`) need Docker too, but not `docker compose up`: they start a PostgreSQL of
-  their own and remove it afterwards.
+  `PLAZA_DB_PASSWORD`, `PLAZA_SMTP_HOST`, `PLAZA_SMTP_PORT`, `PLAZA_SMTP_USER`, `PLAZA_SMTP_PASSWORD`,
+  `PLAZA_MAIL_FROM`, `PLAZA_TOKEN_SECRET`, `PLAZA_DEMO_ACCOUNT` (`false` turns it off). Unset ones use the local setup
+  above; without a token secret the server makes one up at every start.
+- **Tests** (`./gradlew :server:app:check`) need Docker too, but not `docker compose up`: they start a PostgreSQL
+  and a mailbox of their own and remove them afterwards.

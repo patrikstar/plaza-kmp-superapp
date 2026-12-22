@@ -51,6 +51,8 @@ flyway = "13.15.0"                    # latest stable; runs the SQL migrations a
 hikari = "7.1.0"                      # latest stable; JDBC connection pool
 postgresql = "42.7.15"                # latest stable JDBC driver
 logback = "1.6.10"                    # latest stable; the SLF4J backend Ktor logs to
+angusMail = "2.0.5"                   # latest stable; Jakarta Mail, sends emails over SMTP
+password4j = "1.8.4"                  # latest stable; Argon2id password hashes in pure Java
 testcontainers = "2.0.5"              # latest stable; a real PostgreSQL in tests
 
 # --- DI (ADR-007) ---
@@ -123,6 +125,8 @@ ktor-client-core = { module = "io.ktor:ktor-client-core", version.ref = "ktor" }
 # ContentNegotiation + kotlinx.serialization JSON.
 ktor-client-contentNegotiation = { module = "io.ktor:ktor-client-content-negotiation", version.ref = "ktor" }
 ktor-serialization-kotlinxJson = { module = "io.ktor:ktor-serialization-kotlinx-json", version.ref = "ktor" }
+# @Resource: typed routes, declared once in a contract module for the server and the apps.
+ktor-resources = { module = "io.ktor:ktor-resources", version.ref = "ktor" }
 # Engines: OkHttp on Android, NSURLSession (Darwin) on iOS.
 ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "ktor" }
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
@@ -132,11 +136,20 @@ ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
 # --- Server (ADR-032) ---
 ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
 ktor-server-netty = { module = "io.ktor:ktor-server-netty", version.ref = "ktor" }
+ktor-server-auth = { module = "io.ktor:ktor-server-auth", version.ref = "ktor" }
+ktor-server-authJwt = { module = "io.ktor:ktor-server-auth-jwt", version.ref = "ktor" }
+ktor-server-callId = { module = "io.ktor:ktor-server-call-id", version.ref = "ktor" }
 ktor-server-callLogging = { module = "io.ktor:ktor-server-call-logging", version.ref = "ktor" }
 ktor-server-contentNegotiation = { module = "io.ktor:ktor-server-content-negotiation", version.ref = "ktor" }
+ktor-server-rateLimit = { module = "io.ktor:ktor-server-rate-limit", version.ref = "ktor" }
+ktor-server-resources = { module = "io.ktor:ktor-server-resources", version.ref = "ktor" }
+ktor-server-statusPages = { module = "io.ktor:ktor-server-status-pages", version.ref = "ktor" }
 # testApplication { }: calls the server's routes without opening a port.
 ktor-server-testHost = { module = "io.ktor:ktor-server-test-host", version.ref = "ktor" }
 exposed-jdbc = { module = "org.jetbrains.exposed:exposed-jdbc", version.ref = "exposed" }
+exposed-javaTime = { module = "org.jetbrains.exposed:exposed-java-time", version.ref = "exposed" }
+angus-mail = { module = "org.eclipse.angus:angus-mail", version.ref = "angusMail" }
+password4j = { module = "com.password4j:password4j", version.ref = "password4j" }
 flyway-core = { module = "org.flywaydb:flyway-core", version.ref = "flyway" }
 # Flyway's PostgreSQL support is a separate artifact, found at runtime.
 flyway-postgresql = { module = "org.flywaydb:flyway-database-postgresql", version.ref = "flyway" }
