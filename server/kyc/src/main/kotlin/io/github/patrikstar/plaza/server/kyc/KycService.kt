@@ -4,10 +4,13 @@ import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationDetails
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
 import io.github.patrikstar.plaza.feature.kyc.contract.KycApiErrorCodes
+import io.github.patrikstar.plaza.feature.kyc.contract.KycRules
 import io.github.patrikstar.plaza.feature.kyc.contract.KycSignal
+import io.github.patrikstar.plaza.feature.kyc.contract.PhotoKinds
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.FirstAccount
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.notFound
 import io.ktor.http.HttpStatusCode
 import java.time.Clock
 import java.time.LocalDate
@@ -22,15 +25,31 @@ internal class KycService(
     private val live: LiveConnections,
     private val clock: Clock,
 ) {
-    suspend fun application(userId: UUID): ApplicationResponse = store.transaction { find(userId) }?.toResponse()
-        ?: ApplicationResponse(ApplicationStatuses.DRAFT, details = ApplicationDetails())
+    suspend fun application(userId: UUID): ApplicationResponse = store.transaction {
+        find(userId)?.run { ApplicationResponse(status, rejection, details, photoKinds(userId)) }
+            ?: ApplicationResponse(ApplicationStatuses.DRAFT, details = ApplicationDetails())
+    }
 
     suspend fun saveDraft(userId: UUID, details: ApplicationDetails) {
         val draft = details.trimmed().also { it.requireStorable() }
         store.transaction {
             addDraft(userId)
             val saved = lock(userId)?.takeIf { it.isEditable } ?: throw notEditable()
+            if (draft.documentType != saved.details.documentType) deletePhotos(userId, PhotoKinds.OF_DOCUMENT)
             update(saved.copy(status = ApplicationStatuses.DRAFT, details = draft, rejection = null))
+        }
+        live.send(userId, KycSignal.CHANGED)
+    }
+
+    /** Doesn't look at what is on the photo: the check is simulated. */
+    suspend fun savePhoto(userId: UUID, kind: String, jpeg: ByteArray) {
+        if (kind !in PhotoKinds.ALL) throw notFound("This kind of photo")
+        if (jpeg.size > KycRules.MAX_PHOTO_BYTES) throw photoTooLarge()
+        if (!jpeg.isJpeg) throw photoUnreadable()
+        store.transaction {
+            addDraft(userId)
+            lock(userId)?.takeIf { it.isEditable } ?: throw notEditable()
+            replacePhoto(userId, kind, jpeg)
         }
         live.send(userId, KycSignal.CHANGED)
     }
@@ -58,6 +77,7 @@ internal class KycService(
                 // Another server may have been faster, or the person deleted their account.
                 lock(application.userId)?.takeIf { it.status == ApplicationStatuses.IN_REVIEW }?.let { current ->
                     update(if (isApproved) current.approved() else current.rejected())
+                    deletePhotos(current.userId, PhotoKinds.ALL)
                 }
             }
             live.send(application.userId, KycSignal.CHANGED)
@@ -70,8 +90,6 @@ internal class KycService(
         currency = checkNotNull(details.currency),
         holderName = details.fullName,
     )
-
-    private fun ApplicationRecord.toResponse() = ApplicationResponse(status, rejection, details)
 
     private fun ApplicationRecord.approved() = copy(
         status = ApplicationStatuses.APPROVED,
@@ -94,6 +112,21 @@ internal class KycService(
  * document isn't confirmed.
  */
 private val ApplicationDetails.isRejectedInSandbox: Boolean get() = documentNumber.orEmpty().endsWith("0000")
+
+private val ByteArray.isJpeg: Boolean
+    get() = size > JPEG_START.size && JPEG_START.indices.all { this[it] == JPEG_START[it] }
+
+/** The marker every JPEG begins with. */
+private val JPEG_START = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())
+
+private fun photoTooLarge() = ApiException(
+    HttpStatusCode.PayloadTooLarge,
+    KycApiErrorCodes.PHOTO_TOO_LARGE,
+    "A photo has more than ${KycRules.MAX_PHOTO_BYTES} bytes",
+)
+
+private fun photoUnreadable() =
+    ApiException(HttpStatusCode.UnprocessableEntity, KycApiErrorCodes.PHOTO_UNREADABLE, "The photo isn't a JPEG")
 
 private fun notEditable() = ApiException(
     HttpStatusCode.Conflict,

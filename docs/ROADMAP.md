@@ -147,7 +147,8 @@
 - [~] Identity check (KYC) and bank products (ADR-037, ADR-038):
   - [x] Server: the application, its review, the first account; accounts have a kind.
   - [x] KYC mini-app: the form and its status; accounts are opened only after the check, one per currency.
-  - [ ] Photos of the document and a selfie.
+  - [~] Photos of the document and a selfie (ADR-039): the server takes them and deletes them with the answer; the camera in the
+    app comes next.
   - [ ] More accounts in other currencies, closing an empty one.
   - [ ] Navigation and look of the app, reworked. **ADR**
   - [ ] Deposits.

@@ -79,6 +79,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [036](docs/adr/ADR-036-banking-on-the-server.md) | Banking on the server: accounts, payments between people, sync by version |
 | [037](docs/adr/ADR-037-identity-check-and-first-account.md) | Identity check (KYC) and the first account |
 | [038](docs/adr/ADR-038-bank-products-on-one-ledger.md) | Bank products (deposits, loans, credit cards) on one ledger |
+| [039](docs/adr/ADR-039-identity-check-photos.md) | Photos in the identity check |
 
 ## Getting started
 

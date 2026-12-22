@@ -9,10 +9,14 @@ import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
@@ -39,7 +43,7 @@ internal class KycStore(private val database: Database) {
     }
 }
 
-/** Works inside a [KycStore.transaction] only. The table is created by `db/migration`, not from [Applications]. */
+/** Works inside a [KycStore.transaction] only. The tables are created by `db/migration`, not from these objects. */
 internal object KycRecords {
 
     fun find(userId: UUID): ApplicationRecord? =
@@ -84,6 +88,22 @@ internal object KycRecords {
         }
     }
 
+    fun photoKinds(userId: UUID): List<String> =
+        Photos.select(Photos.kind).where { Photos.userId eq userId }.orderBy(Photos.kind).map { it[Photos.kind] }
+
+    fun replacePhoto(userId: UUID, kind: String, jpeg: ByteArray) {
+        deletePhotos(userId, listOf(kind))
+        Photos.insert {
+            it[Photos.userId] = userId
+            it[Photos.kind] = kind
+            it[Photos.jpeg] = jpeg
+        }
+    }
+
+    fun deletePhotos(userId: UUID, kinds: List<String>) {
+        Photos.deleteWhere { (Photos.userId eq userId) and (kind inList kinds) }
+    }
+
     private fun ResultRow.toApplication() = ApplicationRecord(
         userId = this[Applications.userId],
         id = this[Applications.id],
@@ -125,4 +145,10 @@ private object Applications : Table("kyc_application") {
     val postalCode = text("postal_code").nullable()
     val currencyCode = text("currency_code").nullable()
     val reviewEndsAt = long("review_ends_at").nullable()
+}
+
+private object Photos : Table("kyc_photo") {
+    val userId = javaUUID("user_id")
+    val kind = text("kind")
+    val jpeg = binary("jpeg")
 }
