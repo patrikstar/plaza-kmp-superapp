@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.server.auth
+package io.github.patrikstar.plaza.server.common
 
 import jakarta.mail.Authenticator
 import jakarta.mail.Message
@@ -11,9 +11,10 @@ import java.util.Properties
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
-internal class Mail(val to: String, val subject: String, val text: String)
+class Mail(val to: String, val subject: String, val text: String)
 
-internal fun interface Mailer {
+/** Sends emails; `server:auth` provides it to the whole server. */
+fun interface Mailer {
     /** Throws if the mail server doesn't accept [mail]. */
     suspend fun send(mail: Mail)
 }
@@ -25,7 +26,7 @@ internal fun interface Mailer {
  */
 class MailConfig(val host: String, val port: Int, val from: String, val user: String?, val password: String?)
 
-internal class SmtpMailer(private val config: MailConfig) : Mailer {
+class SmtpMailer(private val config: MailConfig) : Mailer {
 
     private val session: Session = Session.getInstance(properties(), authenticator())
 

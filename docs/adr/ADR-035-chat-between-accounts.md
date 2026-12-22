@@ -5,6 +5,7 @@
 - **Refines:** [ADR-031](ADR-031-chat-outbox-and-simulated-people.md) (the other side is real, the simulated people are gone),
   [ADR-034](ADR-034-app-session-with-the-server.md) (the first data that comes back after a sign-out),
   [ADR-032](ADR-032-server-foundation.md) (a second feature module, `server/chat`)
+- **Amended by:** [ADR-036](ADR-036-banking-on-the-server.md): the live connection also carries other features' signals
 
 ## Context
 Accounts exist (ADR-033), so two people can write to each other. The app must keep what ADR-031 gave it: screens read only

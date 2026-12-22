@@ -1,0 +1,71 @@
+package io.github.patrikstar.plaza.server.app
+
+import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
+import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
+import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
+import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
+import io.github.patrikstar.plaza.feature.chat.contract.ChatApi
+import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
+import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.plugins.websocket.webSocketSession
+import io.ktor.client.request.bearerAuth
+import io.ktor.client.request.request
+import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
+import io.ktor.server.testing.ApplicationTestBuilder
+import io.ktor.websocket.Frame
+import io.ktor.websocket.readText
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
+import org.testcontainers.containers.GenericContainer
+
+/** Someone with an account and the app signed in to it. */
+internal class Person(
+    private val server: ApplicationTestBuilder,
+    private val mailpit: GenericContainer<*>,
+    val id: String,
+    private val token: String,
+) {
+    /** Another person on the same server. */
+    suspend fun signUp(name: String): Person = server.signUp(mailpit, name)
+
+    suspend fun call(method: HttpMethod, path: String, body: Any? = null): HttpResponse = server.client.request(path) {
+        this.method = method
+        bearerAuth(token)
+        if (body != null) {
+            contentType(ContentType.Application.Json)
+            setBody(encodeBody(body))
+        }
+    }
+
+    suspend fun connect(): DefaultClientWebSocketSession = server.createClient { install(WebSockets) }
+        .webSocketSession(ChatApi.LIVE_PATH) { bearerAuth(token) }
+
+    companion object {
+        const val PASSWORD = "correct horse"
+    }
+}
+
+internal suspend fun ApplicationTestBuilder.signUp(mailpit: GenericContainer<*>, name: String): Person {
+    val email = "${name.lowercase()}@example.com"
+    val challenge = post<ChallengeResponse>("/v1/auth/sign-up", SignUpRequest(name, email, Person.PASSWORD))
+    val session = post<SessionResponse>(verify(challenge), VerifyCodeRequest(mailpit.lastCode(), "Pixel"))
+    return Person(this, mailpit, session.profile.id, session.tokens.accessToken)
+}
+
+internal suspend fun HttpResponse.expect(status: HttpStatusCode) = assertEquals(status, this.status, bodyAsText())
+
+internal suspend inline fun <reified T> HttpResponse.read(): T {
+    expect(HttpStatusCode.OK)
+    return Json.decodeFromString(bodyAsText())
+}
+
+internal suspend fun DefaultClientWebSocketSession.nextText(): String =
+    withTimeout(5.seconds) { (incoming.receive() as Frame.Text).readText() }

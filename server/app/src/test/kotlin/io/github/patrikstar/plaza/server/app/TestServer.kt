@@ -84,12 +84,17 @@ internal fun withPostgres(test: (PostgreSQLContainer) -> Unit) {
     }
 }
 
-internal fun ApplicationTestBuilder.serverOn(postgres: PostgreSQLContainer, mailpit: GenericContainer<*>? = null) {
+internal fun ApplicationTestBuilder.serverOn(
+    postgres: PostgreSQLContainer,
+    mailpit: GenericContainer<*>? = null,
+    ratesUrl: String? = null,
+) {
     val config = ServerConfig.from(
         buildMap {
             put("PLAZA_DB_URL", postgres.jdbcUrl)
             put("PLAZA_DB_USER", postgres.username)
             put("PLAZA_DB_PASSWORD", postgres.password)
+            if (ratesUrl != null) put("PLAZA_RATES_URL", ratesUrl)
             if (mailpit != null) {
                 put("PLAZA_SMTP_HOST", mailpit.host)
                 put("PLAZA_SMTP_PORT", mailpit.getMappedPort(SMTP_PORT).toString())

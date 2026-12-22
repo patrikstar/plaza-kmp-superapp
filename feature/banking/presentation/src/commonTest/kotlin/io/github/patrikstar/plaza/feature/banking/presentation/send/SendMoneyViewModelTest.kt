@@ -7,7 +7,6 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
-import io.github.patrikstar.plaza.feature.banking.domain.Iban
 import io.github.patrikstar.plaza.feature.banking.domain.RecipientAccount
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.FixedAmount
@@ -21,6 +20,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.testing.eur
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.uah
 import io.github.patrikstar.plaza.feature.split.api.SplitPeopleSource
 import io.github.patrikstar.plaza.feature.split.api.SplitPerson
+import io.github.patrikstar.plaza.shared.kernel.Iban
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -88,14 +88,17 @@ class SendMoneyViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun aUkrainianIbanCantReceiveEuros() {
+    fun aGermanIbanCanReceiveEurosButNotHryvnias() {
         val viewModel = viewModel()
         viewModel.typeNewRecipient()
 
-        viewModel.onIntent(SendMoneyIntent.FromSelected(TRAVEL.id.value))
-
+        viewModel.onIntent(SendMoneyIntent.AccountChanged("DE89 3704 0044 0532 0130 00"))
+        assertEquals("UAH", viewModel.state.value.currencyCode)
         assertEquals(AccountInputError.WrongCurrency, viewModel.state.value.accountError)
+
+        viewModel.onIntent(SendMoneyIntent.FromSelected(TRAVEL.id.value))
         assertEquals("EUR", viewModel.state.value.currencyCode)
+        assertNull(viewModel.state.value.accountError)
     }
 
     @Test

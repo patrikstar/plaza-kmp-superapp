@@ -127,7 +127,8 @@
 - [~] `server/` Ktor modular monolith, PostgreSQL via Docker (ADR-032): `server/app` starts, migrates and answers
       `/health`.
 - [~] Feature `contract` modules shared by client and server (ADR-004): `shared/contract` and
-      `feature/auth/contract` (ADR-033), `feature/chat/contract` (ADR-035); the other mini-apps' come with their sync.
+      `feature/auth/contract` (ADR-033), `feature/chat/contract` (ADR-035), `feature/banking/contract` (ADR-036); the other
+      mini-apps' come with their sync.
 - [x] `core:network` (Ktor client): done with M3 (ADR-023); Problem Details errors and `ServerClient` (ADR-034).
 - [x] Accounts and sign-in (ADR-033):
   - [x] Server: registration, sign-in with a one-time code by email, JWT + refresh rotation, profile, account deletion.
@@ -137,6 +138,10 @@
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.
   - [ ] Split group chats and money cards, after Split and Banking sync.
   - [ ] Push notifications.
+- [~] Banking on the server (ADR-036):
+  - [x] Server: accounts with a welcome bonus, cards, transfers, payments between people and to a simulated bank, codes
+        by email, sync by version.
+  - [ ] App: "Open account", history from the server and readable offline, no demo accounts.
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
 
 ## SwiftUI catch-up (deferred)

@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.server.auth
 
 import com.auth0.jwt.exceptions.JWTVerificationException
 import com.auth0.jwt.exceptions.TokenExpiredException
+import io.github.patrikstar.plaza.server.common.Argon2Hasher
 import java.security.SecureRandom
 import java.time.Clock
 import java.time.Instant

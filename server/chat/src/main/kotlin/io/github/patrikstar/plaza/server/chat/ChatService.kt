@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.chat.contract.PersonResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ReactionResponse
 import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.User
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.github.patrikstar.plaza.server.common.notFound
@@ -151,7 +152,7 @@ internal class ChatService(
     suspend fun typing(userId: UUID, conversationId: String) {
         val id = parseUuid(conversationId) ?: return
         val other = store.transaction { findConversation(id, userId) }?.other(userId) ?: return
-        if (other.isListed) live.send(other.userId, LiveSignal.Typing(conversationId))
+        if (other.isListed) live.send(other.userId, LiveSignal.Typing(conversationId).encode())
     }
 
     /** Whether anything was changed: if not, the version stays and nobody is told. */
@@ -170,7 +171,7 @@ internal class ChatService(
             Triple(change, LiveSignal.Changed(conversation.id.toString(), version), conversation.members)
         }
         // After the transaction: whoever hears of the change must find it. Also to the sender's other devices.
-        if (change.isMade) members.forEach { live.send(it.userId, signal) }
+        if (change.isMade) members.forEach { live.send(it.userId, signal.encode()) }
         return change.result
     }
 

@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.feature.chat.contract.MessageRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ReactionRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ReadRequest
 import io.github.patrikstar.plaza.server.common.ACCESS_TOKEN
+import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.signedInUser
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
@@ -71,7 +72,7 @@ private fun Route.liveRoute(chat: ChatService, live: LiveConnections) = webSocke
             signals.cancel()
         }
         send(Frame.Text(LiveSignal.Connected.encode()))
-        for (signal in signals) send(Frame.Text(signal.encode()))
+        for (signal in signals) send(Frame.Text(signal))
         receiving.cancelAndJoin()
     }
 }

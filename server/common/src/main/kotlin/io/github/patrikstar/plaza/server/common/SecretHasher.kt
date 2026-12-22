@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.server.auth
+package io.github.patrikstar.plaza.server.common
 
 import com.password4j.Argon2Function
 import com.password4j.Password
@@ -8,12 +8,12 @@ import com.password4j.types.Argon2
  * Hashes for secrets people type: passwords and codes. Slow on purpose (Argon2id, the minimum OWASP recommends), so a
  * stolen database doesn't give them away.
  */
-internal interface SecretHasher {
+interface SecretHasher {
     fun hash(secret: String): String
     fun matches(secret: String, hash: String): Boolean
 }
 
-internal object Argon2Hasher : SecretHasher {
+object Argon2Hasher : SecretHasher {
     private val argon2 = Argon2Function.getInstance(
         MEMORY_KIB,
         ITERATIONS,

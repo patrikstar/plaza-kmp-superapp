@@ -18,8 +18,6 @@ import io.github.patrikstar.plaza.feature.banking.domain.BankTransaction
 import io.github.patrikstar.plaza.feature.banking.domain.CardExpiry
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
 import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
-import io.github.patrikstar.plaza.feature.banking.domain.CardNumber
-import io.github.patrikstar.plaza.feature.banking.domain.Iban
 import io.github.patrikstar.plaza.feature.banking.domain.Payment
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentRejection
@@ -29,7 +27,9 @@ import io.github.patrikstar.plaza.feature.banking.domain.RecipientAccount
 import io.github.patrikstar.plaza.feature.banking.domain.RecipientId
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionId
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
+import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.Iban
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone

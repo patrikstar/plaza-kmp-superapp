@@ -1,7 +1,8 @@
 # Run the server locally
 
 The server is one JVM process. What it needs, PostgreSQL and a mailbox for development, runs in Docker, so nothing
-else is installed on the machine. It's free and works offline once the images are downloaded.
+else is installed on the machine. It's free and works offline once the images are downloaded; only
+exchange rates come from the internet.
 
 ## Once: install Docker
 
@@ -75,7 +76,7 @@ The debug app looks for the server at `localhost:8080`, but on a phone or emulat
 **Two people:** start a second emulator, connect its port too (`adb -s emulator-5556 reverse tcp:8080 tcp:8080`; `adb devices`
 lists the names) and register another account there. In Chat, tap "New chat" and add the other one by email.
 
-After that the app works without the server. "No internet" on sign-in means that it can't reach it: check
+After that the app works without the server. "Something went wrong" on sign-in means that it can't reach it: check
 <http://localhost:8080/health>, then step 1. Another address: `plaza.serverUrl` in `gradle.properties`.
 
 An app installed before this had an older database: if it crashes at the start, clear its data
@@ -90,6 +91,6 @@ An app installed before this had an older database: if it crashes at the start, 
   `PLAZA_PORT=8081 ./gradlew :server:app:run`.
 - **Settings** are environment variables: `PLAZA_HOST`, `PLAZA_PORT`, `PLAZA_DB_URL`, `PLAZA_DB_USER`,
   `PLAZA_DB_PASSWORD`, `PLAZA_SMTP_HOST`, `PLAZA_SMTP_PORT`, `PLAZA_SMTP_USER`, `PLAZA_SMTP_PASSWORD`,
-  `PLAZA_MAIL_FROM`, `PLAZA_TOKEN_SECRET`. Unset ones use the local setup above; without a token secret the server makes one up at every start.
+  `PLAZA_MAIL_FROM`, `PLAZA_TOKEN_SECRET`, `PLAZA_RATES_URL`. Unset ones use the local setup above; without a token secret the server makes one up at every start.
 - **Tests** (`./gradlew :server:app:check`) need Docker too, but not `docker compose up`: they start a PostgreSQL
   and a mailbox of their own and remove them afterwards.

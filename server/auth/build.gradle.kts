@@ -13,8 +13,6 @@ dependencies {
     implementation(libs.koin.ktor)
     implementation(libs.exposed.jdbc)
     implementation(libs.exposed.javaTime)
-    implementation(libs.password4j)
-    implementation(libs.angus.mail)
 
     testImplementation(libs.kotlinx.coroutines.test)
 }
