@@ -147,8 +147,7 @@
 - [~] Identity check (KYC) and bank products (ADR-037, ADR-038):
   - [x] Server: the application, its review, the first account; accounts have a kind.
   - [x] KYC mini-app: the form and its status; accounts are opened only after the check, one per currency.
-  - [~] Photos of the document and a selfie (ADR-039): the server takes them and deletes them with the answer; the camera in the
-    app comes next.
+  - [x] Photos of the document and a selfie (ADR-039), with CameraX on Android.
   - [ ] More accounts in other currencies, closing an empty one.
   - [ ] Navigation and look of the app, reworked. **ADR**
   - [ ] Deposits.
@@ -184,7 +183,8 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
 - [ ] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
 - [ ] Chat: chat list, new chat, conversation with the message menu and money cards (`ChatRoute`, three
       ViewModels), "Group chat" in group details, badges on Home tiles (ADR-031).
-- [ ] Identity check: status and the five-step form (`KycRoute`, two ViewModels), Banking's empty state (ADR-037).
+- [ ] Identity check: status and the six-step form (`KycRoute`, two ViewModels), Banking's empty state (ADR-037). The camera
+      for both iOS apps (ADR-039).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.

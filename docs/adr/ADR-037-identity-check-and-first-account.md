@@ -44,7 +44,7 @@ made up, so the check is simulated, but its states and rules should be the ones 
 
 - **Banking opens accounts only for people it knows**: it asks `VerifiedIdentities` (`server/common`), which KYC implements, and
   takes the card holder's name from there. Otherwise 403 `banking.account.identity_required`.
-- **App**: a mini-app of its own (`feature/kyc`). The form has five steps and saves the draft after each; it opens at the first
+- **App**: a mini-app of its own (`feature/kyc`). The form has six steps (ADR-039 added the photos) and saves the draft after each; it opens at the first
   one that isn't finished. The application is kept in memory only, no personal data in the database or the saved
   instance state. Banking sees the status through `feature:kyc:api` and opens the check through `OpenIdentityCheck`.
 

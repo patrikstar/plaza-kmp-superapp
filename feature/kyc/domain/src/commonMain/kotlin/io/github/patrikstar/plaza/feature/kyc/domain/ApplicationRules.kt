@@ -26,6 +26,12 @@ public object ApplicationRules {
     public fun isOldEnough(birthDate: LocalDate, today: LocalDate): Boolean =
         birthDate.plus(MIN_AGE_YEARS, DateTimeUnit.YEAR) <= today
 
+    /** A passport has one page to show. */
+    public fun photosWith(type: DocumentType): Set<PhotoKind> = when (type) {
+        DocumentType.IdCard -> setOf(PhotoKind.DocumentFront, PhotoKind.DocumentBack, PhotoKind.Selfie)
+        DocumentType.Passport -> setOf(PhotoKind.DocumentFront, PhotoKind.Selfie)
+    }
+
     /** A document is valid on its last day, too. */
     public fun isDocumentValid(expiresOn: LocalDate, today: LocalDate): Boolean = expiresOn >= today
 

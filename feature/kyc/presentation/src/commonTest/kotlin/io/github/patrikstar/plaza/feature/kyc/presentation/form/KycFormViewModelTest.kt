@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.feature.kyc.domain.DocumentType
 import io.github.patrikstar.plaza.feature.kyc.domain.IdentityApplication
 import io.github.patrikstar.plaza.feature.kyc.domain.KycErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
+import io.github.patrikstar.plaza.feature.kyc.domain.PhotoKind
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.KycRoute
 import io.github.patrikstar.plaza.feature.kyc.presentation.testing.COMPLETE
 import io.github.patrikstar.plaza.feature.kyc.presentation.testing.FakeKycRepository
@@ -28,14 +29,17 @@ class KycFormViewModelTest : MainDispatcherTest() {
         navigate(KycRoute.Form)
     }
 
-    private fun viewModel(draft: PersonDetails = PersonDetails()): KycFormViewModel {
-        repository.application.value = IdentityApplication(ApplicationStatus.Draft, draft)
+    private fun viewModel(
+        draft: PersonDetails = PersonDetails(),
+        photos: Set<PhotoKind> = PhotoKind.entries.toSet(),
+    ): KycFormViewModel {
+        repository.application.value = IdentityApplication(ApplicationStatus.Draft, draft, photos)
         return KycFormViewModel(repository, { TODAY }, navigator)
     }
 
     @Test
     fun walksThroughEveryStepAndSends() {
-        val viewModel = viewModel()
+        val viewModel = viewModel(photos = emptySet())
         assertEquals(KycStep.Personal, viewModel.step)
 
         viewModel.type(KycField.FirstName, " Olena ")
@@ -49,6 +53,9 @@ class KycFormViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(KycFormIntent.DocumentTypeSelected(KycDocumentType.Passport))
         viewModel.type(KycField.DocumentNumber, "ab 123456")
         viewModel.pick(KycField.DocumentExpiresOn, TODAY)
+        viewModel.goOn()
+        viewModel.photograph(KycPhotoKind.DocumentFront)
+        viewModel.photograph(KycPhotoKind.Selfie)
         viewModel.goOn()
         viewModel.type(KycField.Country, "Ukraine")
         viewModel.type(KycField.City, "Lviv")
@@ -71,7 +78,8 @@ class KycFormViewModelTest : MainDispatcherTest() {
             documentNumber = "AB123456",
             documentExpiresOn = TODAY,
         )
-        assertEquals(IdentityApplication(ApplicationStatus.InReview, expected), repository.application.value)
+        val photos = setOf(PhotoKind.DocumentFront, PhotoKind.Selfie)
+        assertEquals(IdentityApplication(ApplicationStatus.InReview, expected, photos), repository.application.value)
     }
 
     @Test
@@ -106,6 +114,66 @@ class KycFormViewModelTest : MainDispatcherTest() {
         val withoutCurrency = viewModel(COMPLETE.copy(currency = null))
         assertEquals(KycStep.Currency to "UAH", withoutCurrency.step to withoutCurrency.state.value.currencyCode)
         assertEquals(KycStep.Review, viewModel(COMPLETE).step)
+    }
+
+    @Test
+    fun doesNotGoOnWithoutThePhotos() {
+        val viewModel = viewModel(COMPLETE, photos = setOf(PhotoKind.Selfie))
+        assertEquals(KycStep.Photos, viewModel.step)
+        assertEquals(KycPhotoKind.entries, viewModel.state.value.photos.map { it.kind })
+
+        viewModel.goOn()
+        assertEquals(KycStep.Photos, viewModel.step)
+        assertEquals(listOf(true, true, false), viewModel.state.value.photos.map { it.isMissing })
+
+        viewModel.photograph(KycPhotoKind.DocumentFront)
+        viewModel.photograph(KycPhotoKind.DocumentBack)
+        viewModel.goOn()
+        assertEquals(KycStep.Address, viewModel.step)
+    }
+
+    @Test
+    fun thePictureStaysInTheCameraWhenItIsNotSent() {
+        val viewModel = viewModel(COMPLETE, photos = emptySet())
+        viewModel.onIntent(KycFormIntent.PhotoClicked(KycPhotoKind.Selfie))
+        repository.failure = AppError(ClientErrorCodes.NO_CONNECTION)
+
+        viewModel.onIntent(KycFormIntent.PhotoConfirmed(PHOTO))
+        assertEquals(KycPhotoKind.Selfie, viewModel.state.value.camera)
+
+        viewModel.onIntent(KycFormIntent.PhotoConfirmed(PHOTO))
+        assertEquals(null, viewModel.state.value.camera)
+        assertEquals(setOf(PhotoKind.Selfie), repository.application.value.photos)
+    }
+
+    @Test
+    fun backClosesTheCameraFirst() {
+        val viewModel = viewModel(COMPLETE, photos = emptySet())
+        viewModel.onIntent(KycFormIntent.PhotoClicked(KycPhotoKind.Selfie))
+
+        viewModel.onIntent(KycFormIntent.BackClicked)
+
+        assertEquals(null to KycStep.Photos, viewModel.state.value.camera to viewModel.step)
+    }
+
+    @Test
+    fun anotherDocumentNeedsNewPhotosOfIt() {
+        val viewModel = viewModel(COMPLETE)
+        viewModel.onIntent(KycFormIntent.EditClicked(KycStep.Document))
+        viewModel.onIntent(KycFormIntent.DocumentTypeSelected(KycDocumentType.Passport))
+        viewModel.type(KycField.DocumentNumber, "AB123456")
+        // Not saved yet: the server still thinks of the other document.
+        viewModel.onIntent(KycFormIntent.BackClicked)
+        viewModel.onIntent(KycFormIntent.ConsentChanged(true))
+
+        viewModel.goOn()
+        assertEquals(KycStep.Photos, viewModel.step)
+        viewModel.photograph(KycPhotoKind.DocumentFront)
+        viewModel.goOn()
+        viewModel.goOn()
+
+        assertEquals(KycRoute.Status, navigator.current)
+        assertEquals(setOf(PhotoKind.DocumentFront, PhotoKind.Selfie), repository.application.value.photos)
     }
 
     @Test
@@ -168,5 +236,12 @@ class KycFormViewModelTest : MainDispatcherTest() {
     private fun KycFormViewModel.pick(field: KycField, date: LocalDate) =
         onIntent(KycFormIntent.DateSelected(field, date.toEpochDays()))
 
+    private fun KycFormViewModel.photograph(kind: KycPhotoKind) {
+        onIntent(KycFormIntent.PhotoClicked(kind))
+        onIntent(KycFormIntent.PhotoConfirmed(PHOTO))
+    }
+
     private fun KycFormViewModel.goOn() = onIntent(KycFormIntent.ContinueClicked)
 }
+
+private val PHOTO = byteArrayOf(1)

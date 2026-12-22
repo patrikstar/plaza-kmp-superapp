@@ -12,7 +12,7 @@ import io.github.patrikstar.plaza.feature.kyc.domain.DocumentType
 import io.github.patrikstar.plaza.feature.kyc.domain.KycErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.domain.KycRepository
 import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
-import kotlinx.coroutines.flow.take
+import io.github.patrikstar.plaza.feature.kyc.domain.PhotoKind
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
 
@@ -24,15 +24,20 @@ public class KycFormViewModel internal constructor(
 ) : MviViewModel<KycFormUiState, KycFormIntent, KycFormEffect>(KycFormUiState()) {
 
     private var details = PersonDetails()
+    private var takenPhotos = emptySet<PhotoKind>()
+    private var isStarted = false
     private var showsErrors = false
     private var isCorrecting = false
     private var isWorking = false
 
     init {
-        // Only the first one: what the user types here is newer than any draft.
-        repository.observeApplication().take(1).observeScreenContent(
+        repository.observeApplication().observeScreenContent(
             onBack = { navigator.back() },
-            onValue = { application -> start(application.details) },
+            onValue = { application ->
+                takenPhotos = application.photos
+                // Only the first draft: what the user types here is newer than any other.
+                if (isStarted) show() else start(application.details)
+            },
         )
     }
 
@@ -49,7 +54,14 @@ public class KycFormViewModel internal constructor(
                     }
                 }
             }
-            is KycFormIntent.DocumentTypeSelected -> change { copy(documentType = intent.type.toDomain()) }
+            is KycFormIntent.DocumentTypeSelected -> {
+                val type = intent.type.toDomain()
+                // The server deletes them, too, when it gets the new type.
+                if (type != details.documentType) takenPhotos = takenPhotos intersect setOf(PhotoKind.Selfie)
+                change { copy(documentType = type) }
+            }
+            is KycFormIntent.PhotoClicked -> reduce { copy(camera = intent.kind) }
+            is KycFormIntent.PhotoConfirmed -> savePhoto(intent.jpeg)
             is KycFormIntent.CurrencySelected -> change {
                 copy(currency = ApplicationRules.CURRENCIES.firstOrNull { it.code == intent.currencyCode } ?: currency)
             }
@@ -64,6 +76,7 @@ public class KycFormViewModel internal constructor(
     }
 
     private fun start(draft: PersonDetails) {
+        isStarted = true
         details = draft.copy(
             documentType = draft.documentType ?: DocumentType.IdCard,
             currency = draft.currency ?: ApplicationRules.CURRENCIES.first(),
@@ -77,10 +90,25 @@ public class KycFormViewModel internal constructor(
         val step = currentState.step
         showsErrors = true
         show()
-        if (currentState.errors.isNotEmpty()) return
+        if (currentState.errors.isNotEmpty() || currentState.photos.any { it.isMissing }) return
         work {
             repository.saveDraft(details.trimmed())
                 .onSuccess { open(if (isCorrecting) KycStep.Review else KycStep.entries[step.ordinal + 1]) }
+                .onError(::onFailure)
+        }
+    }
+
+    private fun savePhoto(jpeg: ByteArray) {
+        val kind = currentState.camera?.toDomain() ?: return
+        work {
+            // The draft first: if the server still had another type of document, the photo would be deleted with it later.
+            repository.saveDraft(details.trimmed())
+                .flatMap { repository.savePhoto(kind, jpeg) }
+                .onSuccess {
+                    takenPhotos += kind
+                    reduce { copy(camera = null) }
+                    show()
+                }
                 .onError(::onFailure)
         }
     }
@@ -104,6 +132,7 @@ public class KycFormViewModel internal constructor(
     private fun back() {
         val step = currentState.step
         when {
+            currentState.camera != null -> reduce { copy(camera = null) }
             isCorrecting && step != KycStep.Review -> open(KycStep.Review)
             step == KycStep.Personal || currentState.isLoading -> navigator.back()
             else -> open(KycStep.entries[step.ordinal - 1])
@@ -149,6 +178,10 @@ public class KycFormViewModel internal constructor(
                     shown.documentExpiresOn?.let { put(KycField.DocumentExpiresOn, it.toUi()) }
                 },
                 documentType = shown.documentType.toUi(),
+                photos = shown.neededPhotos.map { kind ->
+                    val isTaken = kind in takenPhotos
+                    KycPhotoUi(kind.toUi(), isTaken, isMissing = showsErrors && step == KycStep.Photos && !isTaken)
+                },
                 currencyCode = shown.currency?.code.orEmpty(),
                 errors = if (showsErrors) {
                     shown.trimmed().errors(today()).filterKeys { it.step == step }
@@ -160,8 +193,14 @@ public class KycFormViewModel internal constructor(
     }
 
     private fun firstUnfinishedStep(details: PersonDetails): KycStep? =
-        details.errors(today()).keys.minOfOrNull { it.step }
+        (details.errors(today()).keys.map { it.step } + listOfNotNull(KycStep.Photos.takeIf { lacksPhotos(details) }))
+            .minOrNull()
+
+    private fun lacksPhotos(details: PersonDetails): Boolean = !takenPhotos.containsAll(details.neededPhotos)
 }
+
+private val PersonDetails.neededPhotos: Set<PhotoKind>
+    get() = ApplicationRules.photosWith(documentType ?: DocumentType.IdCard)
 
 private fun PersonDetails.with(field: KycField, text: String): PersonDetails = when (field) {
     KycField.FirstName -> copy(firstName = text)
@@ -207,6 +246,18 @@ private fun KycDocumentType.toDomain() = when (this) {
 private fun DocumentType?.toUi() = when (this) {
     DocumentType.Passport -> KycDocumentType.Passport
     DocumentType.IdCard, null -> KycDocumentType.IdCard
+}
+
+private fun KycPhotoKind.toDomain() = when (this) {
+    KycPhotoKind.DocumentFront -> PhotoKind.DocumentFront
+    KycPhotoKind.DocumentBack -> PhotoKind.DocumentBack
+    KycPhotoKind.Selfie -> PhotoKind.Selfie
+}
+
+private fun PhotoKind.toUi() = when (this) {
+    PhotoKind.DocumentFront -> KycPhotoKind.DocumentFront
+    PhotoKind.DocumentBack -> KycPhotoKind.DocumentBack
+    PhotoKind.Selfie -> KycPhotoKind.Selfie
 }
 
 private fun LocalDate.toUi() = KycDateUi(epochDay = toEpochDays(), year = year, month = month.number, day = day)

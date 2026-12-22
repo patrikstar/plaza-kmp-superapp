@@ -13,12 +13,17 @@ import io.ktor.client.plugins.resources.get
 import io.ktor.client.plugins.resources.post
 import io.ktor.client.plugins.resources.put
 import io.ktor.client.request.setBody
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 
 /** The identity check on the server (ADR-037), as the signed-in user. Its error codes are `KycErrorCodes`. */
 internal interface KycServer {
     suspend fun application(): Outcome<ApplicationResponse>
 
     suspend fun saveDraft(details: ApplicationDetails): Outcome<Unit>
+
+    /** @param kind one of `PhotoKinds`. */
+    suspend fun savePhoto(kind: String, jpeg: ByteArray): Outcome<Unit>
 
     suspend fun submit(): Outcome<Unit>
 
@@ -39,6 +44,13 @@ internal class KtorKycServer(
 
     override suspend fun saveDraft(details: ApplicationDetails): Outcome<Unit> = networkCall {
         http.put(KycApi.Draft()) { setBody(details) }
+    }
+
+    override suspend fun savePhoto(kind: String, jpeg: ByteArray): Outcome<Unit> = networkCall {
+        http.put(KycApi.Photo(kind)) {
+            contentType(ContentType.Image.JPEG)
+            setBody(jpeg)
+        }
     }
 
     override suspend fun submit(): Outcome<Unit> = networkCall { http.post(KycApi.Submit()) }

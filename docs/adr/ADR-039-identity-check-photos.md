@@ -14,6 +14,11 @@ data Plaza has, and they are needed only until the answer, which comes seconds a
 2. In object storage (S3, MinIO locally): right for many large files that stay. Another container, and a deletion that can
    fail after the database has already changed.
 
+### How the app takes them
+1. The phone's own camera app: little code and no permission, but no frame to aim with, and it may leave a copy in the gallery.
+2. **A screen of our own on CameraX** — chosen. A frame for the document and the face, a look at the picture before it is sent, and
+   nothing written to storage. It costs a dependency and the camera permission.
+
 ## Decision
 - **API**: `PUT /v1/kyc/application/photos/{kind}` with the JPEG as the body, not multipart: one file, and nothing else to say
   about it. It can be repeated; a new photo replaces the old one. `ApplicationResponse.photos` says which ones the server has.
@@ -23,7 +28,14 @@ data Plaza has, and they are needed only until the answer, which comes seconds a
 - **Deleted** with the answer, whichever it is, and with the account. A rejected person takes them again, as they type the numbers
   again. Photos of a document are also deleted when the draft gets a document of another type.
 
+- **Required**: an application without them can't be sent (`photos.<kind>` in the field errors). A passport has no back.
+- **App**: a step of the form after the document, because its type decides which photos are needed. Each photo is sent as soon as it is
+  confirmed, after the draft, so that the server knows the type of document it belongs to.
+- **The picture** is turned upright, reduced to 1600 pixels and encoded anew, which drops the metadata, such as the place. It is in
+  memory only; after a rotation the camera opens again.
+- **Platform code** is small: `rememberCameraAccess` and `CameraView` in `feature/kyc/ui`; the screen around them is shared.
+
 ## Consequences
-- An application can still be sent without photos: the app that is installed doesn't take them. They become required together
-  with the camera in the app.
+- iOS-Compose has no camera yet, so nobody can finish the identity check there. It comes with the rest of iOS.
+- An app from before the camera can't send an application any more.
 - Photos of a draft that is never sent stay until the account is deleted.

@@ -6,7 +6,7 @@
     <string name="status_title">Identity check</string>
     <string name="status_loading">Loading your application</string>
     <string name="status_new_title">Open your first account</string>
-    <string name="status_new_body">The bank first has to know who you are. You will need your details, a document and an address. It takes about three minutes.</string>
+    <string name="status_new_body">The bank first has to know who you are. You will need your details, an address, and a document to photograph. It takes about three minutes.</string>
     <string name="status_new_action">Start</string>
     <string name="status_started_title">Your application isn’t finished</string>
     <string name="status_started_body">What you have filled in is saved. Continue where you stopped.</string>
@@ -18,7 +18,7 @@
     <string name="status_approved_body">%1$s, document •••• %2$s. Your first account is open.</string>
     <string name="status_approved_action">Go to Banking</string>
     <string name="status_rejected_title">We couldn’t confirm your document</string>
-    <string name="status_rejected_body">Check your details and send them again. We have erased your tax number and document number, so please type them once more.</string>
+    <string name="status_rejected_body">Check your details and send them again. We have erased your tax number, document number and photos, so please add them once more.</string>
     <string name="status_rejected_action">Correct and send again</string>
     <string name="sandbox_note">Plaza is a demo: please don’t enter real data. A document number that ends with 0000 is rejected.</string>
 
@@ -32,6 +32,7 @@
 
     <string name="step_personal">About you</string>
     <string name="step_document">Document</string>
+    <string name="step_photos">Photos</string>
     <string name="step_address">Address</string>
     <string name="step_currency">First account</string>
     <string name="step_review">Check your details</string>
@@ -54,6 +55,30 @@
     <string name="document_passport">Passport</string>
     <string name="currency_note">Your first account will be in this currency. You can open accounts in the others later.</string>
     <string name="consent">My details are correct, and I agree that the bank checks them.</string>
+
+    <string name="photos_note">The bank deletes the photos as soon as it has answered. You don’t need a real document: any card will do.</string>
+    <string name="photo_front">Front of the document</string>
+    <string name="photo_back">Back of the document</string>
+    <string name="photo_selfie">Selfie</string>
+    <string name="photo_take">Take a photo</string>
+    <string name="photo_taken">Added</string>
+    <string name="photo_missing">This photo is missing</string>
+
+    <string name="camera_hint_front">Fit the front of your document into the frame.</string>
+    <string name="camera_hint_back">Now the back of your document.</string>
+    <string name="camera_hint_selfie">Look into the camera and keep your face in the oval.</string>
+    <string name="camera_take">Take the photo</string>
+    <string name="camera_check">Is everything sharp and readable?</string>
+    <string name="camera_check_selfie">Is your face clear and sharp?</string>
+    <string name="camera_use">Use this photo</string>
+    <string name="camera_retake">Take it again</string>
+    <string name="camera_picture">The photo you took</string>
+    <string name="camera_failed">That didn’t work. Try again.</string>
+    <string name="camera_denied_title">Plaza can’t use the camera</string>
+    <string name="camera_denied_body">Allow it to photograph your document and take a selfie.</string>
+    <string name="camera_allow">Allow the camera</string>
+    <string name="camera_unavailable_title">There is no camera here</string>
+    <string name="camera_unavailable_body">Continue on a phone with a camera: your application is saved.</string>
 
     <string name="date_long">%2$s %1$d, %3$d</string>
     <string name="date_select">Select</string>

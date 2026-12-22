@@ -14,6 +14,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -54,8 +55,12 @@ import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFieldError
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormIntent
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormUiState
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormViewModel
+import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycPhotoKind
+import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycPhotoUi
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycStep
+import io.github.patrikstar.plaza.feature.kyc.ui.camera.PhotoCameraScreen
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.Res
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.camera_retake
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.consent
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.currency_note
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.document_id_card
@@ -87,11 +92,19 @@ import io.github.patrikstar.plaza.feature.kyc.ui.resources.form_loading
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.form_send
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.form_step
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.personal_note
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.photo_back
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.photo_front
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.photo_missing
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.photo_selfie
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.photo_take
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.photo_taken
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.photos_note
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.sandbox_note
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.step_address
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.step_currency
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.step_document
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.step_personal
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.step_photos
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.step_review
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -118,9 +131,18 @@ internal fun KycFormScreen(
 ) {
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
-        isBackEnabled = state.step != KycStep.Personal,
+        isBackEnabled = state.step != KycStep.Personal || state.camera != null,
         onBackCompleted = { onIntent(KycFormIntent.BackClicked) },
     )
+    state.camera?.let { kind ->
+        PhotoCameraScreen(
+            kind = kind,
+            onConfirm = { onIntent(KycFormIntent.PhotoConfirmed(it)) },
+            onBack = { onIntent(KycFormIntent.BackClicked) },
+            modifier = modifier,
+        )
+        return
+    }
     PlazaScreenScaffold(
         title = stringResource(state.step.title),
         modifier = modifier,
@@ -145,6 +167,7 @@ internal fun KycFormScreen(
                     when (state.step) {
                         KycStep.Personal -> PersonalStep(state, onIntent)
                         KycStep.Document -> DocumentStep(state, onIntent)
+                        KycStep.Photos -> PhotosStep(state, onIntent)
                         KycStep.Address -> AddressStep(state, onIntent)
                         KycStep.Currency -> CurrencyStep(state, onIntent)
                         KycStep.Review -> ReviewStep(state, onIntent)
@@ -209,6 +232,38 @@ private fun DocumentStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Uni
 }
 
 @Composable
+private fun PhotosStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Unit) {
+    Caption(stringResource(Res.string.photos_note))
+    state.photos.forEach { photo -> PhotoCard(photo, onClick = { onIntent(KycFormIntent.PhotoClicked(photo.kind)) }) }
+}
+
+@Composable
+private fun PhotoCard(photo: KycPhotoUi, onClick: () -> Unit) {
+    val title = stringResource(photo.kind.title)
+    val action = stringResource(if (photo.isTaken) Res.string.camera_retake else Res.string.photo_take)
+    PlazaCard(Modifier.fillMaxWidth()) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Column(Modifier.weight(1f)) {
+                Text(title, style = PlazaTheme.typography.title)
+                when {
+                    photo.isTaken -> Caption(stringResource(Res.string.photo_taken))
+                    photo.isMissing -> Text(
+                        stringResource(Res.string.photo_missing),
+                        style = PlazaTheme.typography.caption,
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+            }
+            TextButton(
+                onClick = onClick,
+                // Every card has the same button: a screen reader says which photo it is for.
+                modifier = Modifier.semantics { contentDescription = "$action: $title" },
+            ) { Text(action) }
+        }
+    }
+}
+
+@Composable
 private fun AddressStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Unit) {
     FormField(KycField.Country, state, onIntent, capitalization = KeyboardCapitalization.Words)
     FormField(KycField.City, state, onIntent, capitalization = KeyboardCapitalization.Words)
@@ -243,6 +298,9 @@ private fun ReviewStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Unit)
         ReviewLine(KycField.DocumentType, documentTypeText(state.documentType))
         TextLine(KycField.DocumentNumber, state)
         DateLine(KycField.DocumentExpiresOn, state)
+    }
+    ReviewCard(KycStep.Photos, onIntent) {
+        state.photos.forEach { ReviewLine(stringResource(it.kind.title), stringResource(Res.string.photo_taken)) }
     }
     ReviewCard(KycStep.Address, onIntent) {
         TextLine(KycField.Country, state)
@@ -332,10 +390,13 @@ private fun DateLine(field: KycField, state: KycFormUiState) =
     ReviewLine(field, state.dates[field]?.let { dateText(it) }.orEmpty())
 
 @Composable
-private fun ReviewLine(field: KycField, value: String) {
+private fun ReviewLine(field: KycField, value: String) = ReviewLine(stringResource(field.label), value)
+
+@Composable
+private fun ReviewLine(label: String, value: String) {
     Column(Modifier.padding(vertical = PlazaSpacing.xxs)) {
         Text(
-            stringResource(field.label),
+            label,
             style = PlazaTheme.typography.caption,
             color = PlazaTheme.colors.textSecondary,
         )
@@ -374,9 +435,17 @@ private val KycStep.title: StringResource
     get() = when (this) {
         KycStep.Personal -> Res.string.step_personal
         KycStep.Document -> Res.string.step_document
+        KycStep.Photos -> Res.string.step_photos
         KycStep.Address -> Res.string.step_address
         KycStep.Currency -> Res.string.step_currency
         KycStep.Review -> Res.string.step_review
+    }
+
+internal val KycPhotoKind.title: StringResource
+    get() = when (this) {
+        KycPhotoKind.DocumentFront -> Res.string.photo_front
+        KycPhotoKind.DocumentBack -> Res.string.photo_back
+        KycPhotoKind.Selfie -> Res.string.photo_selfie
     }
 
 private val KycField.label: StringResource
@@ -408,6 +477,7 @@ private val previewState = KycFormUiState(
         KycField.PostalCode to "79000",
     ),
     dates = mapOf(KycField.BirthDate to KycDateUi(7_669, 1990, 12, 31)),
+    photos = KycPhotoKind.entries.map { KycPhotoUi(it, isTaken = it != KycPhotoKind.Selfie) },
     currencyCode = "EUR",
 )
 
@@ -420,6 +490,12 @@ private fun KycFormPersonalPreview() {
             onIntent = {},
         )
     }
+}
+
+@Preview
+@Composable
+private fun KycFormPhotosPreview() {
+    PlazaTheme(darkTheme = false) { KycFormScreen(previewState.copy(step = KycStep.Photos), onIntent = {}) }
 }
 
 @Preview
