@@ -5,7 +5,7 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.viewModel
 
-/** Lives in this module because the ViewModel constructor is `internal`. `SignOut` comes from the app graph. */
+/** Lives in this module because the ViewModel constructor is `internal`. `SignOut` and `OpenDeleteAccount` come from the app graph. */
 public val settingsPresentationModule: Module = module {
     viewModel<SettingsViewModel>()
 }

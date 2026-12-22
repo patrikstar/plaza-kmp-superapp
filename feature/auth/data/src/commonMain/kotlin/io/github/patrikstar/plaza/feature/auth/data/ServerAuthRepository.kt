@@ -4,9 +4,11 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.ServerClient
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
+import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
 import io.github.patrikstar.plaza.feature.auth.contract.ProfileApi
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
+import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
@@ -15,6 +17,8 @@ import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
 import io.github.patrikstar.plaza.feature.auth.domain.Session
 import io.ktor.client.call.body
 import io.ktor.client.plugins.resources.get
+import io.ktor.client.plugins.resources.post
+import io.ktor.client.request.setBody
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -46,8 +50,17 @@ internal class ServerAuthRepository(
 
     private val challenges = MutableStateFlow(emptyMap<ChallengeId, SentCode>())
 
-    override suspend fun signIn(email: String, password: String): Outcome<ChallengeId> = networkCall {
-        val response = server.signIn(SignInRequest(email, password))
+    override suspend fun signUp(name: String, email: String, password: String): Outcome<ChallengeId> =
+        openChallenge(email) { server.signUp(SignUpRequest(name, email, password)) }
+
+    override suspend fun signIn(email: String, password: String): Outcome<ChallengeId> =
+        openChallenge(email) { server.signIn(SignInRequest(email, password)) }
+
+    private suspend fun openChallenge(
+        email: String,
+        request: suspend () -> ChallengeResponse,
+    ): Outcome<ChallengeId> = networkCall {
+        val response = request()
         val id = ChallengeId(response.challengeId)
         val sentCode = response.toSentCode(email)
         challenges.update { it + (id to sentCode) }
@@ -75,6 +88,11 @@ internal class ServerAuthRepository(
 
     override suspend fun refreshProfile(): Outcome<Unit> = networkCall {
         store.updateProfile(client.http.get(ProfileApi()).body())
+    }
+
+    override suspend fun deleteAccount(password: String): Outcome<Unit> = networkCall {
+        client.http.post(ProfileApi.Delete()) { setBody(DeleteAccountRequest(password)) }
+        signOut()
     }
 
     /**

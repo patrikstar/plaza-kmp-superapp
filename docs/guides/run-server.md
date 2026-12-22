@@ -71,6 +71,8 @@ The debug app looks for the server at `localhost:8080`, but on a phone or emulat
 2. **Open the app** and sign in as `demo@plaza.dev` with `plaza-demo`.
 3. **Type the code** from the email at <http://localhost:8025>.
 
+"Create an account" works with any address: every email of the local server ends up in Mailpit.
+
 After that the app works without the server. "No internet" on sign-in means that it can't reach it: check
 <http://localhost:8080/health>, then step 1. Another address: `plaza.serverUrl` in `gradle.properties`.
 

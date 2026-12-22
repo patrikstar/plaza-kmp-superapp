@@ -1,5 +1,7 @@
 package io.github.patrikstar.plaza.feature.auth.presentation.signin
 
+import io.github.patrikstar.plaza.feature.auth.domain.AccountRules
+
 /** [code]: ADR-009 field validation code. */
 public enum class EmailError(public val code: String) {
     Required("validation.required"),
@@ -14,17 +16,16 @@ public enum class PasswordError(public val code: String) {
     Required("validation.required"),
 }
 
-/** RFC 5321 limit for a whole address. */
-private const val EMAIL_MAX_LENGTH = 254
-
-/** Something@something.something: catches typos; whether the mailbox exists only the code email can tell. */
-private val emailShape = Regex("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")
+/**
+ * `something@something.tld`, as on the server: catches typos; whether the mailbox exists only the code email can tell.
+ */
+private val emailShape = Regex("""[^\s@<>,;:"()\[\]\\]+@[^\s@<>,;:"()\[\]\\]+\.[^\s@<>,;:"()\[\]\\.]+""")
 
 internal fun validateEmail(email: String): EmailError? {
     val trimmed = email.trim()
     return when {
         trimmed.isEmpty() -> EmailError.Required
-        trimmed.length > EMAIL_MAX_LENGTH || !emailShape.matches(trimmed) -> EmailError.InvalidFormat
+        trimmed.length > AccountRules.MAX_EMAIL_LENGTH || !emailShape.matches(trimmed) -> EmailError.InvalidFormat
         else -> null
     }
 }

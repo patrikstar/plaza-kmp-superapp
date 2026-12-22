@@ -6,7 +6,7 @@
   each mini-app's `ui` exposes a `MiniAppAppearance`, the assemblers (`MainActivity`, `MainViewController`) list them.
 - `graph/`: `plazaModule`, the Koin graph shared by all three assemblers (start route `AuthRoute.SignIn` + every
   core/feature module; `plazaFeaturesModule` is the same without the `Navigator`). A new feature module is added
-  here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Home (ADR-021, ADR-022), `OpenSettings` and `SignOut`
+  here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Home (ADR-021, ADR-022), `OpenSettings`, `OpenDeleteAccount` and `SignOut`
   (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), `AppStart`: the stored session picks Home or
   sign-in before the first frame (ADR-028), `SessionWatch`: the end of a session opens sign-in, and `LocalUserData`:
   sign-out empties the database (ADR-034). So no repository may remember what is in the database.

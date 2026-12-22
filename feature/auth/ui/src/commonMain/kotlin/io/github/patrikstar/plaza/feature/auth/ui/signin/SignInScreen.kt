@@ -29,6 +29,7 @@ import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
@@ -40,13 +41,13 @@ import io.github.patrikstar.plaza.feature.auth.presentation.signin.PasswordError
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInIntent
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInViewModel
+import io.github.patrikstar.plaza.feature.auth.ui.form.emailErrorText
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_credentials_rejected
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_invalid
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_label
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_password_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_password_required
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_sign_up
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_submit
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_subtitle
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_title
@@ -135,14 +136,14 @@ internal fun SignInScreen(
                 enabled = state.canSubmit,
                 modifier = Modifier.fillMaxWidth(),
             )
+            PlazaButton(
+                text = stringResource(Res.string.sign_in_sign_up),
+                onClick = { onIntent(SignInIntent.SignUpClicked) },
+                style = PlazaButtonStyle.Secondary,
+                modifier = Modifier.fillMaxWidth(),
+            )
         }
     }
-}
-
-@Composable
-private fun emailErrorText(error: EmailError): String = when (error) {
-    EmailError.Required -> stringResource(Res.string.sign_in_email_required)
-    EmailError.InvalidFormat -> stringResource(Res.string.sign_in_email_invalid)
 }
 
 @Composable

@@ -9,5 +9,10 @@ import io.github.patrikstar.plaza.core.navigation.Route
 public sealed interface AuthRoute : Route {
     public data object SignIn : AuthRoute
 
+    public data object SignUp : AuthRoute
+
     public data class VerifyCode(val challengeId: String) : AuthRoute
+
+    /** The only one for a signed-in user: Settings opens it. */
+    public data object DeleteAccount : AuthRoute
 }

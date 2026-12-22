@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
+import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.server.common.ApiException
@@ -58,7 +59,7 @@ internal class AuthService(
     suspend fun signIn(request: SignInRequest): ChallengeResponse {
         val email = normalizeEmail(request.email)
         // Too long for any account: not worth a row or a hash.
-        if (email.length > AuthRules.MAX_EMAIL_LENGTH) throw wrongCredentials(HttpStatusCode.Unauthorized)
+        if (email.length > SignUpRules.MAX_EMAIL_LENGTH) throw wrongCredentials(HttpStatusCode.Unauthorized)
         countAttempt(email)
         val user = store.transaction { findUser(email) }
         if (!passwordMatches(request.password, user)) throw wrongCredentials(HttpStatusCode.Unauthorized)
@@ -268,7 +269,7 @@ internal class AuthService(
     }
 
     private suspend fun passwordMatches(password: String, user: UserRecord?): Boolean {
-        if (password.length > AuthRules.MAX_PASSWORD_LENGTH) return false
+        if (password.length > SignUpRules.MAX_PASSWORD_LENGTH) return false
         val matches = withContext(Dispatchers.Default) {
             hasher.matches(password, user?.passwordHash ?: nobodysHash)
         }

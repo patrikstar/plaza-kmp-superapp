@@ -40,6 +40,7 @@ import io.github.patrikstar.plaza.feature.settings.presentation.settings.Setting
 import io.github.patrikstar.plaza.feature.settings.ui.resources.Res
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_default_currency
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_default_currency_hint
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_delete_account
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_language
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_language_system
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_loading
@@ -128,6 +129,14 @@ internal fun SettingsScreen(
                     onClick = { onIntent(SettingsIntent.SignOutClicked) },
                     style = PlazaButtonStyle.Secondary,
                     modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.lg),
+                )
+            }
+            item(key = "delete_account") {
+                PlazaButton(
+                    text = stringResource(Res.string.settings_delete_account),
+                    onClick = { onIntent(SettingsIntent.DeleteAccountClicked) },
+                    style = PlazaButtonStyle.Secondary,
+                    modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.sm),
                 )
             }
         }

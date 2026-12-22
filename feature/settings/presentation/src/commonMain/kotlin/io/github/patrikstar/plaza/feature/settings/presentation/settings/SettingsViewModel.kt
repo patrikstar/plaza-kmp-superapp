@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.domain.SettingsRepository
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenDeleteAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
 import kotlinx.coroutines.launch
 
@@ -17,6 +18,7 @@ import kotlinx.coroutines.launch
 public class SettingsViewModel internal constructor(
     private val repository: SettingsRepository,
     private val signOut: SignOut,
+    private val openDeleteAccount: OpenDeleteAccount,
     private val navigator: Navigator,
 ) : MviViewModel<SettingsUiState, SettingsIntent, SettingsEffect>(SettingsUiState()) {
 
@@ -45,6 +47,7 @@ public class SettingsViewModel internal constructor(
                 dismiss<SettingsDialog.ConfirmSignOut>()
                 launchWithLoading { signOut.signOut() }
             }
+            SettingsIntent.DeleteAccountClicked -> openDeleteAccount.open()
             SettingsIntent.BackClicked -> navigator.back()
         }
     }

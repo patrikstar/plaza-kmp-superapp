@@ -29,6 +29,8 @@ public sealed interface SettingsIntent {
     /** The confirm button of [SettingsDialog.ConfirmSignOut]; closes the dialog. */
     public data object SignOutConfirmed : SettingsIntent
 
+    public data object DeleteAccountClicked : SettingsIntent
+
     public data object BackClicked : SettingsIntent
 }
 

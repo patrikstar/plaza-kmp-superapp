@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
+import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
 import io.github.patrikstar.plaza.server.common.validationFailed
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
@@ -25,22 +26,22 @@ internal fun normalizeEmail(email: String): String = email.trim().lowercase()
 
 private fun nameError(name: String): String? = when {
     name.isEmpty() -> ValidationCodes.REQUIRED
-    name.length > AuthRules.MAX_NAME_LENGTH -> ValidationCodes.TOO_LONG
+    name.length > SignUpRules.MAX_NAME_LENGTH -> ValidationCodes.TOO_LONG
     name.any(Char::isISOControl) -> ValidationCodes.INVALID_FORMAT
     else -> null
 }
 
 private fun emailError(email: String): String? = when {
     email.isEmpty() -> ValidationCodes.REQUIRED
-    email.length > AuthRules.MAX_EMAIL_LENGTH -> ValidationCodes.TOO_LONG
+    email.length > SignUpRules.MAX_EMAIL_LENGTH -> ValidationCodes.TOO_LONG
     !email.matches(EMAIL) -> ValidationCodes.INVALID_FORMAT
     else -> null
 }
 
 private fun passwordError(password: String): String? = when {
     password.isEmpty() -> ValidationCodes.REQUIRED
-    password.length < AuthRules.MIN_PASSWORD_LENGTH -> ValidationCodes.TOO_SHORT
-    password.length > AuthRules.MAX_PASSWORD_LENGTH -> ValidationCodes.TOO_LONG
+    password.length < SignUpRules.MIN_PASSWORD_LENGTH -> ValidationCodes.TOO_SHORT
+    password.length > SignUpRules.MAX_PASSWORD_LENGTH -> ValidationCodes.TOO_LONG
     else -> null
 }
 

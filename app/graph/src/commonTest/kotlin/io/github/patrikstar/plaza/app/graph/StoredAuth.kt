@@ -19,6 +19,9 @@ internal class StoredAuth(
 
     override val session: Flow<Session?> get() = sessionFlow
 
+    override suspend fun signUp(name: String, email: String, password: String): Outcome<ChallengeId> =
+        error("unused")
+
     override suspend fun signIn(email: String, password: String): Outcome<ChallengeId> = error("unused")
 
     override fun observeChallenge(id: ChallengeId): Flow<CodeChallenge?> = error("unused")
@@ -31,6 +34,8 @@ internal class StoredAuth(
         profileRefreshes++
         return Outcome.Success(Unit)
     }
+
+    override suspend fun deleteAccount(password: String): Outcome<Unit> = error("unused")
 
     override suspend fun signOut(): Unit = error("unused")
 }

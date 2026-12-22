@@ -99,6 +99,13 @@ class SignInViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun createAccountOpensSignUp() {
+        createViewModel().onIntent(SignInIntent.SignUpClicked)
+
+        assertEquals(listOf(AuthRoute.SignIn, AuthRoute.SignUp), navigator.backStack.value)
+    }
+
+    @Test
     fun passwordStaysOutOfState() {
         val viewModel = createViewModel()
 

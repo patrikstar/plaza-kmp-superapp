@@ -28,8 +28,9 @@ class SettingsViewModelTest : MainDispatcherTest() {
     private val repository = FakeSettingsRepository()
     private val navigator = Navigator(Home).apply { navigate(SettingsRoute.Settings) }
     private var signOutCount = 0
+    private var deleteAccountOpened = 0
 
-    private fun viewModel() = SettingsViewModel(repository, { signOutCount++ }, navigator)
+    private fun viewModel() = SettingsViewModel(repository, { signOutCount++ }, { deleteAccountOpened++ }, navigator)
 
     @Test
     fun showsStoredSettings() {
@@ -87,6 +88,13 @@ class SettingsViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(SettingsIntent.SignOutConfirmed)
         assertEquals(null, viewModel.overlays.value.dialog)
         assertEquals(1, signOutCount)
+    }
+
+    @Test
+    fun deleteAccountOpensItsScreen() {
+        viewModel().onIntent(SettingsIntent.DeleteAccountClicked)
+
+        assertEquals(1, deleteAccountOpened)
     }
 
     @Test
