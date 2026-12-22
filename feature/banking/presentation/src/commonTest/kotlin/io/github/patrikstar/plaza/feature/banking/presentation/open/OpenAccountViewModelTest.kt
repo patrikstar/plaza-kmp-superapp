@@ -7,8 +7,10 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.Home
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.TRAVEL
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -17,25 +19,27 @@ import kotlin.test.assertTrue
 
 class OpenAccountViewModelTest : MainDispatcherTest() {
 
-    private val repository = FakeBankingRepository()
+    private val repository = FakeBankingRepository().apply { accounts.value = listOf(EVERYDAY) }
     private val navigator = Navigator(Home).apply {
         navigate(BankingRoute.Overview)
         navigate(BankingRoute.OpenAccount)
     }
-    private val viewModel = OpenAccountViewModel(repository, navigator)
+
+    // Not before the main dispatcher is replaced: it loads at once.
+    private val viewModel by lazy { OpenAccountViewModel(repository, navigator) }
     private val state get() = viewModel.state.value
 
     @Test
     fun opensTheAccountOnceAndCloses() {
         viewModel.onIntent(OpenAccountIntent.NameChanged("  Travel "))
-        viewModel.onIntent(OpenAccountIntent.CurrencySelected("EUR"))
+        viewModel.onIntent(OpenAccountIntent.CurrencySelected("USD"))
 
         viewModel.onIntent(OpenAccountIntent.OpenClicked)
         viewModel.onIntent(OpenAccountIntent.OpenClicked)
 
         val opened = repository.opened.single()
         assertEquals("Travel", opened.name)
-        assertEquals(Currency.EUR, opened.currency)
+        assertEquals(Currency.USD, opened.currency)
         assertEquals(BankingRoute.Overview, navigator.current)
     }
 
@@ -71,13 +75,27 @@ class OpenAccountViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun theLimitIsSaidInTheForm() {
-        repository.openOutcomes += Outcome.Failure(AppError(BankingErrorCodes.TOO_MANY_ACCOUNTS))
+    fun offersOnlyCurrenciesWithoutAnAccount() {
+        assertEquals(listOf("EUR", "USD") to "EUR", state.currencies to state.currencyCode)
+
+        viewModel.onIntent(OpenAccountIntent.CurrencySelected("UAH"))
+        assertEquals("EUR", state.currencyCode)
+
+        repository.accounts.value = listOf(EVERYDAY, TRAVEL)
+        assertEquals(listOf("USD") to "USD", state.currencies to state.currencyCode)
+    }
+
+    @Test
+    fun aTakenCurrencyIsSaidInTheForm() {
+        repository.openOutcomes += Outcome.Failure(AppError(BankingErrorCodes.CURRENCY_TAKEN))
         viewModel.onIntent(OpenAccountIntent.NameChanged("Travel"))
 
         viewModel.onIntent(OpenAccountIntent.OpenClicked)
 
-        assertTrue(state.isLimitReached)
+        assertTrue(state.isCurrencyTaken)
         assertFalse(state.canOpen)
+
+        viewModel.onIntent(OpenAccountIntent.CurrencySelected("USD"))
+        assertTrue(state.canOpen)
     }
 }

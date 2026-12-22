@@ -1,14 +1,17 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
 import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
+import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 
 /** My cards and accounts. Balances are formatted. */
 public data class OverviewUiState(
     val isLoading: Boolean = true,
     val cards: List<OverviewCard> = emptyList(),
     val accounts: List<AccountRow> = emptyList(),
-    /** Fewer than the bank allows. */
+    /** There is a currency without an account. */
     val canOpenAccount: Boolean = false,
+    /** The bank opens accounts only for people it knows (ADR-037). `null` while that isn't known. */
+    val identity: IdentityStatus? = null,
 ) {
     val canTransfer: Boolean get() = accounts.size > 1
 
@@ -38,6 +41,7 @@ public sealed interface OverviewIntent {
 
     public data class AccountClicked(val accountId: String) : OverviewIntent
 
+    /** Leads to the identity check first, as long as it isn't passed. */
     public data object OpenAccountClicked : OverviewIntent
 
     public data object TransferClicked : OverviewIntent

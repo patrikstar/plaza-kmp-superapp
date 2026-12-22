@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.server.common.FirstAccount
 import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.Mailer
 import io.github.patrikstar.plaza.server.common.UserDirectory
+import io.github.patrikstar.plaza.server.common.VerifiedIdentities
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationStopping
 import io.ktor.server.routing.routing
@@ -22,7 +23,7 @@ class BankingConfig(val ratesUrl: String)
 
 /**
  * Needs a [Database], [LiveConnections] and a [BankingConfig] from the assembler; [UserDirectory], [Mailer] and [Clock]
- * from `server:auth`. Gives [FirstAccount] to the identity check.
+ * from `server:auth`; [VerifiedIdentities] from `server:kyc`, which gets [FirstAccount] from here.
  */
 val bankingModule: Module = module {
     single<BankingStore> { create(::bankingStore) }
@@ -50,8 +51,9 @@ private fun exchangeRates(config: BankingConfig, clock: Clock): ExchangeRates = 
 private fun bankingService(
     store: BankingStore,
     users: UserDirectory,
+    identities: VerifiedIdentities,
     rates: ExchangeRates,
     mailer: Mailer,
     live: LiveConnections,
     clock: Clock,
-) = BankingService(store, users, rates, mailer, Argon2Hasher, live, clock, SecureRandom())
+) = BankingService(store, users, identities, rates, mailer, Argon2Hasher, live, clock, SecureRandom())

@@ -123,8 +123,8 @@ internal class FakeBankingServer : BankingServer {
         throw IOException("The connection is lost")
     }
 
-    fun account(id: String, name: String, currency: String) {
-        accounts += AccountResponse(id, AccountKinds.CURRENT, name, "UA21$id", currency, balanceMinor = 0)
+    fun account(id: String, name: String, currency: String, kind: String = AccountKinds.CURRENT) {
+        accounts += AccountResponse(id, kind, name, "UA21$id", currency, balanceMinor = 0)
         cards += card("card-$id", id, isFrozen = false)
         version++
     }

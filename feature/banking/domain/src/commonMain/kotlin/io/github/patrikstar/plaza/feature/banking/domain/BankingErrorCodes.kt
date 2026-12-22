@@ -35,6 +35,9 @@ public object BankingErrorCodes {
     /** The code is too old, tried too often, or made for another payment: ask for a new one. */
     public const val CODE_EXPIRED: String = "banking.payment.code_expired"
 
-    /** [AccountRules.MAX_ACCOUNTS] are open. */
-    public const val TOO_MANY_ACCOUNTS: String = "banking.account.too_many"
+    /** There is an account in this currency already. */
+    public const val CURRENCY_TAKEN: String = "banking.account.currency_taken"
+
+    /** The bank doesn't know yet who the user is (ADR-037). */
+    public const val IDENTITY_REQUIRED: String = "banking.account.identity_required"
 }

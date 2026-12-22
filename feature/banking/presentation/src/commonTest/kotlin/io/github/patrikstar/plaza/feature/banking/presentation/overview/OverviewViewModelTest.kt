@@ -5,21 +5,40 @@ import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.SAVINGS
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.TRAVEL
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.VISA
+import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
+import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
+import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 class OverviewViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeBankingRepository()
     private val navigator = Navigator(Home).apply { navigate(BankingRoute.Overview) }
 
-    private fun viewModel() = OverviewViewModel(repository, FakeMoneyFormatter, navigator)
+    private val identity = MutableStateFlow(IdentityStatus.Confirmed)
+    private var checksOpened = 0
+
+    private fun viewModel(status: Flow<IdentityStatus> = identity) = OverviewViewModel(
+        repository,
+        object : IdentityStatusSource {
+            override val status = status
+        },
+        FakeMoneyFormatter,
+        navigator,
+    ) { checksOpened++ }
 
     @Test
     fun showsCardsMaskedWithTheirAccountAndEveryAccount() {
@@ -73,7 +92,7 @@ class OverviewViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun anAccountCanBeOpenedUntilThereAreFive() {
+    fun anAccountCanBeOpenedInEveryCurrencyOnce() {
         val viewModel = viewModel()
         repository.accounts.value = emptyList()
         assertTrue(viewModel.state.value.canOpenAccount)
@@ -82,10 +101,32 @@ class OverviewViewModelTest : MainDispatcherTest() {
         assertEquals(BankingRoute.OpenAccount, navigator.current)
         navigator.back()
 
-        repository.accounts.value = List(5) { SAVINGS.copy(id = AccountId("$it")) }
+        repository.accounts.value = listOf(EVERYDAY, TRAVEL, DOLLARS)
         assertFalse(viewModel.state.value.canOpenAccount)
         viewModel.onIntent(OverviewIntent.OpenAccountClicked)
         assertEquals(BankingRoute.Overview, navigator.current)
+    }
+
+    @Test
+    fun theIdentityCheckComesBeforeAnAccount() {
+        repository.accounts.value = emptyList()
+        identity.value = IdentityStatus.Unconfirmed
+        val viewModel = viewModel()
+        assertEquals(IdentityStatus.Unconfirmed, viewModel.state.value.identity)
+
+        viewModel.onIntent(OverviewIntent.OpenAccountClicked)
+        assertEquals(1 to BankingRoute.Overview, checksOpened to navigator.current)
+
+        identity.value = IdentityStatus.Confirmed
+        viewModel.onIntent(OverviewIntent.OpenAccountClicked)
+        assertEquals(1 to BankingRoute.OpenAccount, checksOpened to navigator.current)
+    }
+
+    @Test
+    fun accountsShowBeforeTheIdentityIsKnown() {
+        val state = viewModel(status = emptyFlow()).state.value
+
+        assertEquals(3 to null, state.accounts.size to state.identity)
     }
 
     @Test
@@ -97,3 +138,5 @@ class OverviewViewModelTest : MainDispatcherTest() {
         assertEquals(BankingRoute.Overview, navigator.current)
     }
 }
+
+private val DOLLARS = SAVINGS.copy(id = AccountId("dollars"), balance = Money(0, Currency.USD))

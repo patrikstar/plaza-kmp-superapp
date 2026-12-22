@@ -7,13 +7,15 @@ public data class OpenAccountUiState(
     val name: String = "",
     val isNameTooLong: Boolean = false,
     val maxNameLength: Int = AccountRules.MAX_NAME_LENGTH,
+    /** Those without an account; empty while loading. */
     val currencies: List<String> = emptyList(),
     val currencyCode: String = "",
-    /** As many accounts are open as there can be: another device opened the last one. */
-    val isLimitReached: Boolean = false,
-    val maxAccounts: Int = AccountRules.MAX_ACCOUNTS,
-    val canOpen: Boolean = false,
-)
+    /** Another device has just opened an account in this currency. */
+    val isCurrencyTaken: Boolean = false,
+) {
+    val canOpen: Boolean get() = currencyCode in currencies && !isCurrencyTaken &&
+        AccountRules.normalizeName(name) != null
+}
 
 public sealed interface OpenAccountIntent {
     public data class NameChanged(val name: String) : OpenAccountIntent

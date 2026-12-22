@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The identity check (KYC). Every string also in values-uk (ADR-025). -->
+<resources>
+    <string name="kyc_mini_app_title">Identity check</string>
+
+    <string name="status_title">Identity check</string>
+    <string name="status_loading">Loading your application</string>
+    <string name="status_new_title">Open your first account</string>
+    <string name="status_new_body">The bank first has to know who you are. You will need your details, a document and an address. It takes about three minutes.</string>
+    <string name="status_new_action">Start</string>
+    <string name="status_started_title">Your application isn’t finished</string>
+    <string name="status_started_body">What you have filled in is saved. Continue where you stopped.</string>
+    <string name="status_started_action">Continue</string>
+    <string name="status_review_title">We are checking your details</string>
+    <string name="status_review_body">It usually takes a few seconds. The answer will show up here.</string>
+    <string name="status_approved_title">Your identity is confirmed</string>
+    <!-- Name, last digits of the document. -->
+    <string name="status_approved_body">%1$s, document •••• %2$s. Your first account is open.</string>
+    <string name="status_approved_action">Go to Banking</string>
+    <string name="status_rejected_title">We couldn’t confirm your document</string>
+    <string name="status_rejected_body">Check your details and send them again. We have erased your tax number and document number, so please type them once more.</string>
+    <string name="status_rejected_action">Correct and send again</string>
+    <string name="sandbox_note">Plaza is a demo: please don’t enter real data. A document number that ends with 0000 is rejected.</string>
+
+    <string name="form_loading">Loading your application</string>
+    <string name="form_step">Step %1$d of %2$d</string>
+    <string name="form_continue">Continue</string>
+    <string name="form_send">Send for review</string>
+    <string name="form_edit">Edit</string>
+    <!-- Screen reader: the step it changes. -->
+    <string name="form_edit_step">Edit: %1$s</string>
+
+    <string name="step_personal">About you</string>
+    <string name="step_document">Document</string>
+    <string name="step_address">Address</string>
+    <string name="step_currency">First account</string>
+    <string name="step_review">Check your details</string>
+
+    <string name="field_first_name">First name</string>
+    <string name="field_last_name">Last name</string>
+    <string name="field_birth_date">Date of birth</string>
+    <string name="field_tax_number">Tax number</string>
+    <string name="field_document_type">Type of document</string>
+    <string name="field_document_number">Document number</string>
+    <string name="field_document_expires_on">Valid until</string>
+    <string name="field_country">Country</string>
+    <string name="field_city">City</string>
+    <string name="field_street">Street and house</string>
+    <string name="field_postal_code">Postal code</string>
+    <string name="field_currency">Currency</string>
+
+    <string name="personal_note">In Latin letters, as in your document.</string>
+    <string name="document_id_card">ID card</string>
+    <string name="document_passport">Passport</string>
+    <string name="currency_note">Your first account will be in this currency. You can open accounts in the others later.</string>
+    <string name="consent">My details are correct, and I agree that the bank checks them.</string>
+
+    <string name="date_long">%2$s %1$d, %3$d</string>
+    <string name="date_select">Select</string>
+    <string name="date_cancel">Cancel</string>
+    <string name="date_pick">pick a date</string>
+
+    <string name="error_required">Fill in this field</string>
+    <string name="error_too_long">This is too long</string>
+    <string name="error_not_latin">Only Latin letters</string>
+    <string name="error_tax_number">10 digits</string>
+    <string name="error_id_card_number">9 digits</string>
+    <string name="error_passport_number">2 Latin letters and 6 digits</string>
+    <string name="error_too_young">You have to be at least 18</string>
+    <string name="error_document_expired">This document has expired</string>
+</resources>

@@ -8,22 +8,30 @@ import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankCard
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
 import io.github.patrikstar.plaza.feature.banking.presentation.shortIban
 import io.github.patrikstar.plaza.feature.banking.presentation.toFace
+import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
+import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.onStart
 
 /** My cards and accounts (ADR-029); follows every change, a transfer or a frozen card shows at once. */
 public class OverviewViewModel internal constructor(
     repository: BankingRepository,
+    identity: IdentityStatusSource,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
+    private val openIdentityCheck: OpenIdentityCheck,
 ) : MviViewModel<OverviewUiState, OverviewIntent, OverviewEffect>(OverviewUiState()) {
 
     init {
-        combine(repository.observeAccounts(), repository.observeCards(), ::Pair)
+        // Accounts are here offline, too: they don't wait for the identity.
+        val identityStatus = identity.status.onStart<IdentityStatus?> { emit(null) }
+        combine(repository.observeAccounts(), repository.observeCards(), identityStatus, ::toState)
             .observeScreenContent(
                 onBack = { navigator.back() },
-                onValue = { (accounts, cards) -> reduce { toState(accounts, cards) } },
+                onValue = { state -> reduce { state } },
             )
     }
 
@@ -36,7 +44,11 @@ public class OverviewViewModel internal constructor(
                 navigator.navigate(BankingRoute.AccountHistory(intent.accountId))
             }
             OverviewIntent.OpenAccountClicked -> if (currentState.canOpenAccount) {
-                navigator.navigate(BankingRoute.OpenAccount)
+                if (currentState.identity == IdentityStatus.Confirmed) {
+                    navigator.navigate(BankingRoute.OpenAccount)
+                } else {
+                    openIdentityCheck.open()
+                }
             }
             OverviewIntent.TransferClicked -> if (currentState.canTransfer) navigator.navigate(BankingRoute.Transfer())
             OverviewIntent.SendClicked -> navigator.navigate(BankingRoute.SendMoney())
@@ -44,7 +56,11 @@ public class OverviewViewModel internal constructor(
         }
     }
 
-    private fun toState(accounts: List<BankAccount>, cards: List<BankCard>): OverviewUiState {
+    private fun toState(
+        accounts: List<BankAccount>,
+        cards: List<BankCard>,
+        identity: IdentityStatus?,
+    ): OverviewUiState {
         val byId = accounts.associateBy { it.id }
         return OverviewUiState(
             isLoading = false,
@@ -62,7 +78,8 @@ public class OverviewViewModel internal constructor(
                     cardCount = cards.count { it.accountId == account.id },
                 )
             },
-            canOpenAccount = accounts.size < AccountRules.MAX_ACCOUNTS,
+            canOpenAccount = AccountRules.currenciesLeft(accounts).isNotEmpty(),
+            identity = identity,
         )
     }
 }

@@ -42,9 +42,15 @@ made up, so the check is simulated, but its states and rules should be the ones 
 - **Personal data**: a rejection erases the tax and the document number, an approval leaves their last four digits. Deleting the
   account deletes the application. Contract classes with personal data are plain classes, so they can't get into a log.
 
+- **Banking opens accounts only for people it knows**: it asks `VerifiedIdentities` (`server/common`), which KYC implements, and
+  takes the card holder's name from there. Otherwise 403 `banking.account.identity_required`.
+- **App**: a mini-app of its own (`feature/kyc`). The form has five steps and saves the draft after each; it opens at the first
+  one that isn't finished. The application is kept in memory only, no personal data in the database or the saved
+  instance state. Banking sees the status through `feature:kyc:api` and opens the check through `OpenIdentityCheck`.
+
 ## Consequences
-- Banking still opens accounts without the check: the app that is installed now depends on it. The rule comes together with the
-  mini-app.
+- Whoever opened an account before this keeps it and can use it, but passes the check before opening another.
+- The form needs the network at every step.
 - A real bank has to keep the documents for years, encrypted. This one forgets them on purpose.
 - Until an answer the numbers are in the database in clear text.
 - One person can pass the check with several Plaza accounts: the numbers aren't kept, so they can't be compared.

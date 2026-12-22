@@ -19,7 +19,11 @@
     <string name="overview_cards">Картки</string>
     <string name="overview_accounts">Рахунки</string>
     <string name="overview_empty_title">Рахунків ще немає</string>
-    <string name="overview_empty_body">Відкрийте перший рахунок: разом із ним ви отримаєте картку й вітальний бонус.</string>
+    <string name="overview_empty_body">Розкажіть банку, хто ви, і він відкриє ваш перший рахунок: з карткою та вітальним бонусом.</string>
+    <string name="overview_empty_review_body">Банк перевіряє ваші дані. Перший рахунок з’явиться тут.</string>
+    <string name="overview_empty_confirmed_body">Банк знає, хто ви: можна відкрити рахунок.</string>
+    <string name="overview_confirm_identity">Підтвердити особу</string>
+    <string name="overview_show_review">Показати статус</string>
     <string name="overview_open_account">Відкрити рахунок</string>
     <string name="overview_open_another_account">Відкрити ще один рахунок</string>
     <string name="overview_transfer">Переказ</string>
@@ -38,7 +42,7 @@
     <string name="open_account_name">Назва</string>
     <string name="open_account_name_too_long">Не більше %1$d символів</string>
     <string name="open_account_currency">Валюта</string>
-    <string name="open_account_limit">Можна мати не більше %1$d рахунків.</string>
+    <string name="open_account_currency_taken">У вас уже є рахунок у цій валюті.</string>
 
     <string name="card_title">Картка</string>
     <string name="card_loading">Завантажуємо картку</string>

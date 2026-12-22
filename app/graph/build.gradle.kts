@@ -28,6 +28,8 @@ kotlin {
             implementation(projects.feature.chat.data)
             implementation(projects.feature.chat.presentation)
             implementation(projects.feature.home.presentation)
+            implementation(projects.feature.kyc.data)
+            implementation(projects.feature.kyc.presentation)
             implementation(projects.feature.rates.data)
             implementation(projects.feature.rates.presentation)
             implementation(projects.feature.settings.data)

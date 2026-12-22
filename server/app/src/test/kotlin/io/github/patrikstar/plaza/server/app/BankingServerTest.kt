@@ -4,7 +4,6 @@ import com.sun.net.httpserver.HttpServer
 import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
 import io.github.patrikstar.plaza.feature.banking.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
-import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
 import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
 import io.github.patrikstar.plaza.feature.banking.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
@@ -25,6 +24,7 @@ import io.ktor.server.testing.testApplication
 import io.ktor.websocket.close
 import java.net.InetAddress
 import java.net.InetSocketAddress
+import java.sql.DriverManager
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,6 +36,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import org.testcontainers.containers.GenericContainer
+import org.testcontainers.postgresql.PostgreSQLContainer
 
 /** Two people and their money on the real server and PostgreSQL; only the exchange rates are made up. Needs Docker. */
 class BankingServerTest {
@@ -51,14 +52,14 @@ class BankingServerTest {
         val bank = olena.changes()
         assertEquals(listOf("Main" to 50_000_00L, "Euro" to 0L), bank.accounts.map { it.name to it.balanceMinor })
         assertEquals(listOf(id, euro.id), bank.cards.map { it.accountId })
-        assertEquals("OLENA", bank.cards.first().holder)
+        assertEquals("OLENA KOVAL", bank.cards.first().holder)
         val bonus = bank.transactions.single()
         assertEquals(TransactionKinds.WELCOME_BONUS to 50_000_00L, bonus.kind to bonus.amountMinor)
         assertEquals(emptyList(), olena.changes(after = bank.version).transactions)
     }
 
     @Test
-    fun anAccountMustBeValidAndThereAreOnlySoMany() = bank { olena, taras ->
+    fun anAccountMustBeValidAndTheOnlyOneInItsCurrency() = bank { olena, taras ->
         val first = olena.opened("Main", "UAH")
         for ((name, currency) in listOf(" " to "UAH", "a".repeat(41) to "UAH", "Main" to "GBP")) {
             assertProblem(
@@ -78,12 +79,7 @@ class BankingServerTest {
             BankingApiErrorCodes.IDEMPOTENCY_CONFLICT,
         )
         assertEquals(emptyList(), taras.changes().accounts)
-        repeat(BankingRules.MAX_ACCOUNTS - 1) { olena.opened("More $it", "UAH") }
-        assertProblem(
-            olena.open("Extra", "UAH"),
-            HttpStatusCode.Conflict,
-            BankingApiErrorCodes.TOO_MANY_ACCOUNTS,
-        )
+        assertProblem(olena.open("Extra", "UAH"), HttpStatusCode.Conflict, BankingApiErrorCodes.CURRENCY_TAKEN)
     }
 
     @Test
@@ -363,21 +359,40 @@ class BankingServerTest {
 
     private fun iban(value: String) = RecipientAccountDto(RecipientAccountDto.KIND_IBAN, value)
 
-    private fun bank(test: suspend (olena: Person, taras: Person) -> Unit) = bankWithMail { olena, _ ->
-        test(olena, olena.signUp("Taras"))
+    private fun bank(test: suspend (olena: Person, taras: Person) -> Unit) = withServer { olena, _, postgres ->
+        test(olena, olena.signUp("Taras").also { postgres.confirmIdentity(it, "Taras") })
     }
 
     private fun bankWithMail(test: suspend (olena: Person, mailpit: GenericContainer<*>) -> Unit) =
+        withServer { olena, mailpit, _ -> test(olena, mailpit) }
+
+    private fun withServer(
+        test: suspend (olena: Person, mailpit: GenericContainer<*>, postgres: PostgreSQLContainer) -> Unit,
+    ) =
         withPostgres { postgres ->
             withMailpit { mailpit ->
                 withRates { ratesUrl ->
                     testApplication {
                         serverOn(postgres, mailpit, ratesUrl)
-                        test(signUp(mailpit, "Olena"), mailpit)
+                        val olena = signUp(mailpit, "Olena").also { postgres.confirmIdentity(it, "Olena") }
+                        test(olena, mailpit, postgres)
                     }
                 }
             }
         }
+
+    /** As after a passed check, which takes a while and is tested in [KycServerTest]. */
+    private fun PostgreSQLContainer.confirmIdentity(person: Person, firstName: String) {
+        DriverManager.getConnection(jdbcUrl, username, password).use { connection ->
+            val sql = "INSERT INTO kyc_application (user_id, id, status, first_name, last_name) " +
+                "VALUES (?::uuid, gen_random_uuid(), 'approved', ?, 'Koval')"
+            connection.prepareStatement(sql).use { statement ->
+                statement.setString(1, person.id)
+                statement.setString(2, firstName)
+                statement.executeUpdate()
+            }
+        }
+    }
 
     /** Answers like Frankfurter: a hryvnia is always two cents. */
     private fun withRates(test: (url: String) -> Unit) {

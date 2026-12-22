@@ -23,7 +23,10 @@ public class BankingApi {
     @Resource("rate")
     public class Rate(public val from: String, public val to: String, public val parent: BankingApi = BankingApi())
 
-    /** `PUT` [OpenAccountRequest] → 204: an account with a card. The first one starts with a welcome bonus. */
+    /**
+     * `PUT` [OpenAccountRequest] → 204: an account with a card, one in each currency, for someone whose identity is
+     * confirmed.
+     */
     @Resource("accounts/{id}")
     public class Account(public val id: String, public val parent: BankingApi = BankingApi())
 
@@ -80,8 +83,11 @@ public object BankingApiErrorCodes {
     /** 422: too old, tried too often, or made for another amount or recipient. */
     public const val CODE_EXPIRED: String = "banking.payment.code_expired"
 
-    /** 409: [BankingRules.MAX_ACCOUNTS] are open. */
-    public const val TOO_MANY_ACCOUNTS: String = "banking.account.too_many"
+    /** 409: there is an account in this currency already. */
+    public const val CURRENCY_TAKEN: String = "banking.account.currency_taken"
+
+    /** 403: only someone whose identity is confirmed can open an account. */
+    public const val IDENTITY_REQUIRED: String = "banking.account.identity_required"
 }
 
 /** What the server accepts. */
@@ -89,7 +95,6 @@ public object BankingRules {
     /** ISO 4217 codes an account can be opened in; each has two fraction digits. */
     public val CURRENCIES: List<String> = listOf("UAH", "EUR", "USD")
 
-    public const val MAX_ACCOUNTS: Int = 5
     public const val MAX_ACCOUNT_NAME_LENGTH: Int = 40
     public const val MAX_RECIPIENT_NAME_LENGTH: Int = 70
     public const val MAX_PURPOSE_LENGTH: Int = 140

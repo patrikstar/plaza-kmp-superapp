@@ -3,8 +3,10 @@ package io.github.patrikstar.plaza.feature.banking.data
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.network.MAX_RETRY_DELAY
+import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
 import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
 import io.github.patrikstar.plaza.feature.banking.domain.AccountRules
+import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -128,9 +130,22 @@ class BankingSyncTest {
     }
 
     @Test
+    fun anAccountOfAKindThisAppDoesNotKnowIsLeftOut() = runTest {
+        bank.openAccounts()
+        bank.server.account("house", "House", "UAH", kind = "loan")
+        bank.server.line("house", -1_00, "Plaza")
+
+        bank.sync.refresh().getOrThrow()
+
+        assertEquals(listOf("Everyday", "Travel"), bank.repository.observeAccounts().first().map { it.name })
+        assertEquals(2, bank.repository.observeCards().first().size)
+    }
+
+    @Test
     fun theAppOffersWhatTheServerAccepts() {
         assertEquals(BankingRules.CURRENCIES, AccountRules.CURRENCIES.map { it.code })
-        assertEquals(BankingRules.MAX_ACCOUNTS, AccountRules.MAX_ACCOUNTS)
+        assertEquals(BankingApiErrorCodes.CURRENCY_TAKEN, BankingErrorCodes.CURRENCY_TAKEN)
+        assertEquals(BankingApiErrorCodes.IDENTITY_REQUIRED, BankingErrorCodes.IDENTITY_REQUIRED)
         assertEquals(BankingRules.MAX_ACCOUNT_NAME_LENGTH, AccountRules.MAX_NAME_LENGTH)
     }
 

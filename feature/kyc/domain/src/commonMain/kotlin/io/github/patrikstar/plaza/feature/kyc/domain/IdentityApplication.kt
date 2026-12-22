@@ -1,0 +1,51 @@
+package io.github.patrikstar.plaza.feature.kyc.domain
+
+import io.github.patrikstar.plaza.shared.kernel.Currency
+import kotlinx.datetime.LocalDate
+
+/** What I told the bank about myself, and what it answered (ADR-037). A person has one. */
+public data class IdentityApplication(
+    val status: ApplicationStatus,
+    val details: PersonDetails,
+)
+
+public enum class ApplicationStatus {
+    Draft,
+    InReview,
+
+    /** [PersonDetails.taxNumber] and [PersonDetails.documentNumber] are only their last digits now. */
+    Approved,
+
+    /** The document couldn't be confirmed. Both numbers are erased; the rest can be corrected and sent again. */
+    Rejected,
+}
+
+/** In a draft anything can be missing: an empty text or `null`. */
+public data class PersonDetails(
+    /** In Latin letters, as in the document; so is [lastName]. */
+    val firstName: String = "",
+    val lastName: String = "",
+    val birthDate: LocalDate? = null,
+    val taxNumber: String = "",
+    val documentType: DocumentType? = null,
+    /** Without spaces. */
+    val documentNumber: String = "",
+    val documentExpiresOn: LocalDate? = null,
+    val country: String = "",
+    val city: String = "",
+    val street: String = "",
+    val postalCode: String = "",
+    /** Of the first account. */
+    val currency: Currency? = null,
+) {
+    /** Personal data must not get into a log. */
+    override fun toString(): String = "PersonDetails"
+}
+
+public enum class DocumentType {
+    /** Nine digits. */
+    IdCard,
+
+    /** Two letters and six digits. */
+    Passport,
+}

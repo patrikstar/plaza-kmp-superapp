@@ -10,6 +10,8 @@ import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetMiniAppAppe
 import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatEntries
 import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatMiniAppAppearance
 import io.github.patrikstar.plaza.feature.home.ui.navigation.homeEntries
+import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycEntries
+import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycMiniAppAppearance
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesEntries
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesMiniAppAppearance
 import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsEntries
@@ -38,6 +40,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
                             budgetMiniAppAppearance,
                             bankingMiniAppAppearance,
                             chatMiniAppAppearance,
+                            kycMiniAppAppearance,
                         ),
             )
             settingsEntries()
@@ -46,6 +49,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
             budgetEntries()
             bankingEntries()
             chatEntries()
+            kycEntries()
         },
     )
 }
