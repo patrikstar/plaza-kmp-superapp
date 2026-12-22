@@ -24,7 +24,7 @@ public data class BankingAccountEntity(
 )
 
 /**
- * A payment card of an account. The money is simulated, and so is the card: its number, expiry and CVV are made up
+ * A payment card of an account. The money is simulated, and so is the card: its number, expiry and CVV are made up, and
  * stored in plain text (a real app never keeps a CVV). [network] is a stable key (`visa`, `mastercard`).
  */
 @Entity(
