@@ -9,12 +9,14 @@ import kotlinx.serialization.Serializable
  * @property rejection why, when it was rejected: [REJECTION_DOCUMENT].
  * @property details without the tax and the document number after a rejection, and with only their last
  *   [VISIBLE_DIGITS] digits after an approval: the server forgets what it no longer needs.
+ * @property photos which of [PhotoKinds] the server has. None after an answer.
  */
 @Serializable
 public class ApplicationResponse(
     public val status: String,
     public val rejection: String? = null,
     public val details: ApplicationDetails,
+    public val photos: List<String> = emptyList(),
 ) {
     public companion object {
         /** The document couldn't be confirmed. */
@@ -64,4 +66,18 @@ public object DocumentTypes {
 
     /** For travelling abroad: two letters and six digits. */
     public const val PASSPORT: String = "passport"
+}
+
+/** What is photographed; the values of [KycApi.Photo.kind]. */
+public object PhotoKinds {
+    /** The page with the photo, when the document is a passport. */
+    public const val DOCUMENT_FRONT: String = "document_front"
+
+    /** Only an ID card has one. */
+    public const val DOCUMENT_BACK: String = "document_back"
+    public const val SELFIE: String = "selfie"
+
+    /** Of the document: they are deleted when the draft gets a document of another type. */
+    public val OF_DOCUMENT: List<String> = listOf(DOCUMENT_FRONT, DOCUMENT_BACK)
+    public val ALL: List<String> = OF_DOCUMENT + SELFIE
 }

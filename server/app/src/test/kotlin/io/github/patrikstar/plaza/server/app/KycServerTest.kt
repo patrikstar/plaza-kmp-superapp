@@ -12,15 +12,18 @@ import io.github.patrikstar.plaza.feature.kyc.contract.DocumentTypes
 import io.github.patrikstar.plaza.feature.kyc.contract.KycApiErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.contract.KycRules
 import io.github.patrikstar.plaza.feature.kyc.contract.KycSignal
+import io.github.patrikstar.plaza.feature.kyc.contract.PhotoKinds
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.ProblemDetails
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.testing.testApplication
 import io.ktor.websocket.close
+import java.sql.DriverManager
 import java.time.LocalDate
 import java.util.UUID
 import kotlin.test.Test
@@ -32,6 +35,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
+import org.testcontainers.postgresql.PostgreSQLContainer
 
 /** The identity check on the real server and PostgreSQL, up to the first account. Needs Docker. */
 class KycServerTest {
@@ -134,6 +138,64 @@ class KycServerTest {
     }
 
     @Test
+    fun photosStayOnlyUntilTheAnswer() = kycWithDatabase { olena, postgres ->
+        olena.save(details(documentNumber = "123450000")).expect(HttpStatusCode.NoContent)
+        PhotoKinds.ALL.forEach { olena.photograph(it).expect(HttpStatusCode.NoContent) }
+        olena.photograph(PhotoKinds.SELFIE, JPEG + 1).expect(HttpStatusCode.NoContent)
+        assertEquals(PhotoKinds.ALL.toSet() to 3, olena.application().photos.toSet() to postgres.photos())
+
+        olena.submit().expect(HttpStatusCode.NoContent)
+        assertProblem(olena.photograph(PhotoKinds.SELFIE), HttpStatusCode.Conflict, KycApiErrorCodes.NOT_EDITABLE)
+        val rejected = olena.answer()
+        assertEquals(ApplicationStatuses.REJECTED to emptyList(), rejected.status to rejected.photos)
+        assertEquals(0, postgres.photos())
+
+        olena.save(details()).expect(HttpStatusCode.NoContent)
+        olena.photograph(PhotoKinds.SELFIE).expect(HttpStatusCode.NoContent)
+        olena.submit().expect(HttpStatusCode.NoContent)
+        val approved = olena.answer()
+        assertEquals(ApplicationStatuses.APPROVED to emptyList(), approved.status to approved.photos)
+        assertEquals(0, postgres.photos())
+    }
+
+    @Test
+    fun anotherDocumentNeedsNewPhotosOfIt() = kyc { olena ->
+        olena.save(details()).expect(HttpStatusCode.NoContent)
+        PhotoKinds.ALL.forEach { olena.photograph(it).expect(HttpStatusCode.NoContent) }
+
+        olena.save(details(firstName = "Olha")).expect(HttpStatusCode.NoContent)
+        assertEquals(PhotoKinds.ALL.toSet(), olena.application().photos.toSet())
+
+        olena.save(ApplicationDetails(documentType = DocumentTypes.PASSPORT)).expect(HttpStatusCode.NoContent)
+        assertEquals(listOf(PhotoKinds.SELFIE), olena.application().photos)
+    }
+
+    @Test
+    fun onlyAJpegOfAModestSizeIsAPhoto() = kyc { olena ->
+        val largest = JPEG.copyOf(KycRules.MAX_PHOTO_BYTES)
+        olena.photograph(PhotoKinds.SELFIE, largest).expect(HttpStatusCode.NoContent)
+        assertProblem(
+            olena.photograph(PhotoKinds.SELFIE, largest + 0),
+            HttpStatusCode.PayloadTooLarge,
+            KycApiErrorCodes.PHOTO_TOO_LARGE,
+        )
+        for (body in listOf("GIF89a".encodeToByteArray(), ByteArray(0))) {
+            assertProblem(
+                olena.photograph(PhotoKinds.SELFIE, body),
+                HttpStatusCode.UnprocessableEntity,
+                KycApiErrorCodes.PHOTO_UNREADABLE,
+            )
+        }
+        assertProblem(
+            olena.upload("$KYC/photos/selfie", JPEG, ContentType.Image.PNG),
+            HttpStatusCode.UnsupportedMediaType,
+            ApiErrorCodes.REQUEST_MALFORMED,
+        )
+        assertProblem(olena.photograph("cat"), HttpStatusCode.NotFound, ApiErrorCodes.NOT_FOUND)
+        assertEquals(emptyList(), olena.signUp("Taras").application().photos)
+    }
+
+    @Test
     fun theBankOpensAccountsOnlyForPeopleItKnows() = kyc { olena ->
         assertProblem(olena.openAccount("UAH"), HttpStatusCode.Forbidden, BankingApiErrorCodes.IDENTITY_REQUIRED)
         olena.save(details()).expect(HttpStatusCode.NoContent)
@@ -170,11 +232,15 @@ class KycServerTest {
         assertTrue(BankingRules.CURRENCIES.containsAll(KycRules.CURRENCIES))
     }
 
-    private fun kyc(test: suspend (olena: Person) -> Unit) = withPostgres { postgres ->
+    private fun kyc(test: suspend (olena: Person) -> Unit) = kycWithDatabase { olena, _ -> test(olena) }
+
+    private fun kycWithDatabase(
+        test: suspend (olena: Person, postgres: PostgreSQLContainer) -> Unit,
+    ) = withPostgres { postgres ->
         withMailpit { mailpit ->
             testApplication {
                 serverOn(postgres, mailpit)
-                test(signUp(mailpit, "Olena"))
+                test(signUp(mailpit, "Olena"), postgres)
             }
         }
     }
@@ -182,6 +248,18 @@ class KycServerTest {
     private suspend fun Person.application(): ApplicationResponse = call(HttpMethod.Get, KYC).read()
 
     private suspend fun Person.save(details: ApplicationDetails) = call(HttpMethod.Put, "$KYC/draft", details)
+
+    private suspend fun Person.photograph(kind: String, jpeg: ByteArray = JPEG): HttpResponse =
+        upload("$KYC/photos/$kind", jpeg, ContentType.Image.JPEG)
+
+    /** How many are in the database, whoever they belong to. */
+    private fun PostgreSQLContainer.photos(): Int =
+        DriverManager.getConnection(jdbcUrl, username, password).use { connection ->
+            connection.createStatement().executeQuery("SELECT count(*) FROM kyc_photo").use { rows ->
+                rows.next()
+                rows.getInt(1)
+            }
+        }
 
     private suspend fun Person.submit() = call(HttpMethod.Post, "$KYC/submit")
 
@@ -224,5 +302,8 @@ class KycServerTest {
 
     private companion object {
         const val KYC = "/v1/kyc/application"
+
+        /** Its first bytes: the server doesn't look further. */
+        val JPEG = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte(), 0xE0.toByte())
     }
 }

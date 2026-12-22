@@ -16,6 +16,7 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.content.ByteArrayContent
 import io.ktor.http.contentType
 import io.ktor.server.testing.ApplicationTestBuilder
 import io.ktor.websocket.Frame
@@ -43,6 +44,12 @@ internal class Person(
             contentType(ContentType.Application.Json)
             setBody(encodeBody(body))
         }
+    }
+
+    suspend fun upload(path: String, body: ByteArray, type: ContentType): HttpResponse = server.client.request(path) {
+        method = HttpMethod.Put
+        bearerAuth(token)
+        setBody(ByteArrayContent(body, type))
     }
 
     suspend fun connect(): DefaultClientWebSocketSession = server.createClient { install(WebSockets) }
