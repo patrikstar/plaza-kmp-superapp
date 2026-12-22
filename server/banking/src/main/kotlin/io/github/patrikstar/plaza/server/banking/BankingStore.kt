@@ -38,6 +38,7 @@ internal class Customer(val userId: UUID, private val savedVersion: Long) {
 internal class AccountRecord(
     val id: UUID,
     val userId: UUID,
+    val kind: String,
     val name: String,
     val iban: String,
     val currency: Currency,
@@ -161,6 +162,7 @@ internal object BankingRecords {
     fun addAccount(account: AccountRecord): Boolean = Accounts.insertIgnore {
         it[id] = account.id
         it[userId] = account.userId
+        it[kind] = account.kind
         it[name] = account.name
         it[iban] = account.iban
         it[currencyCode] = account.currency.code
@@ -318,6 +320,7 @@ internal object BankingRecords {
     private fun ResultRow.toAccount() = AccountRecord(
         id = this[Accounts.id],
         userId = this[Accounts.userId],
+        kind = this[Accounts.kind],
         name = this[Accounts.name],
         iban = this[Accounts.iban],
         currency = bankCurrency(this[Accounts.currencyCode]),
@@ -394,6 +397,7 @@ private object Customers : Table("banking_customer") {
 private object Accounts : Table("banking_account") {
     val id = javaUUID("id")
     val userId = javaUUID("user_id")
+    val kind = text("kind")
     val name = text("name")
     val iban = text("iban")
     val currencyCode = text("currency_code")

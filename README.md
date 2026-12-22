@@ -77,6 +77,8 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [034](docs/adr/ADR-034-app-session-with-the-server.md) | The app's session with the server |
 | [035](docs/adr/ADR-035-chat-between-accounts.md) | Chat between real accounts: WebSocket signals, versions, adding by email |
 | [036](docs/adr/ADR-036-banking-on-the-server.md) | Banking on the server: accounts, payments between people, sync by version |
+| [037](docs/adr/ADR-037-identity-check-and-first-account.md) | Identity check (KYC) and the first account |
+| [038](docs/adr/ADR-038-bank-products-on-one-ledger.md) | Bank products (deposits, loans, credit cards) on one ledger |
 
 ## Getting started
 

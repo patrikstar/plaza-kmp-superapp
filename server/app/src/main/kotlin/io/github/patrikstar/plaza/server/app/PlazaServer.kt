@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.server.banking.bankingLimit
 import io.github.patrikstar.plaza.server.chat.chatFeature
 import io.github.patrikstar.plaza.server.chat.chatLimit
 import io.github.patrikstar.plaza.server.common.problemDetails
+import io.github.patrikstar.plaza.server.kyc.kycFeature
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -62,6 +63,7 @@ internal fun Application.configureServer() {
     authFeature()
     bankingFeature()
     chatFeature()
+    kycFeature()
 }
 
 /** The same name as in `logback.xml`. */

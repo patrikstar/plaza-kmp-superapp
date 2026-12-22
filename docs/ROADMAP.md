@@ -127,7 +127,8 @@
 - [~] `server/` Ktor modular monolith, PostgreSQL via Docker (ADR-032): `server/app` starts, migrates and answers
       `/health`.
 - [~] Feature `contract` modules shared by client and server (ADR-004): `shared/contract` and
-      `feature/auth/contract` (ADR-033), `feature/chat/contract` (ADR-035), `feature/banking/contract` (ADR-036); the other
+      `feature/auth/contract` (ADR-033), `feature/chat/contract` (ADR-035), `feature/banking/contract` (ADR-036),
+      `feature/kyc/contract` (ADR-037); the other
       mini-apps' come with their sync.
 - [x] `core:network` (Ktor client): done with M3 (ADR-023); Problem Details errors and `ServerClient` (ADR-034).
 - [x] Accounts and sign-in (ADR-033):
@@ -143,6 +144,14 @@
   - [x] Server: accounts with a welcome bonus, cards, transfers, payments between people and to a simulated bank, codes
         by email, sync by version.
   - [x] App: "Open account", history from the server and readable offline, no demo accounts.
+- [~] Identity check (KYC) and bank products (ADR-037, ADR-038):
+  - [x] Server: the application, its review, the first account; accounts have a kind.
+  - [ ] KYC mini-app: the form and its status; accounts are opened only after the check, one per currency.
+  - [ ] Photos of the document and a selfie.
+  - [ ] More accounts in other currencies, closing an empty one.
+  - [ ] Navigation and look of the app, reworked. **ADR**
+  - [ ] Deposits.
+  - [ ] Credit card, then loans.
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
 
 ## SwiftUI catch-up (deferred)
