@@ -26,6 +26,7 @@ public class SignInViewModel internal constructor(
                 updateForm { copy(isCredentialsRejected = false) }
             }
             SignInIntent.SubmitClicked -> submit()
+            SignInIntent.SignUpClicked -> navigator.navigate(AuthRoute.SignUp)
         }
     }
 

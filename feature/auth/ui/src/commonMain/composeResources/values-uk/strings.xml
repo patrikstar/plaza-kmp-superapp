@@ -18,6 +18,19 @@
     <string name="verify_code_resend_in">Новий код можна надіслати через %1$s</string>
     <string name="verify_code_error_invalid">Неправильний код. Перевірте лист і спробуйте ще раз.</string>
     <string name="verify_code_error_expired">Термін дії коду минув. Надішліть новий.</string>
-    <string name="verify_code_error_too_many_attempts">Забагато неправильних кодів. Поверніться і увійдіть знову.</string>
-    <string name="verify_code_back_to_sign_in">Назад до входу</string>
+    <string name="verify_code_error_too_many_attempts">Забагато неправильних кодів. Поверніться і почніть знову.</string>
+    <string name="verify_code_back">Назад</string>
+    <string name="sign_in_sign_up">Створити акаунт</string>
+    <string name="sign_up_title">Створення акаунта</string>
+    <string name="sign_up_subtitle">Ми надішлемо код на email, щоб підтвердити адресу.</string>
+    <string name="sign_up_name_label">Ім’я</string>
+    <string name="sign_up_name_required">Введіть ім’я</string>
+    <string name="sign_up_name_too_long">Максимальна кількість символів: %1$d</string>
+    <string name="sign_up_password_too_short">Мінімальна кількість символів: %1$d</string>
+    <string name="sign_up_password_too_long">Максимальна кількість символів: %1$d</string>
+    <string name="sign_up_have_account">У мене вже є акаунт</string>
+    <string name="delete_account_title">Видалення акаунта</string>
+    <string name="delete_account_body">Ваш акаунт і все, що Plaza зберігає на цьому телефоні, буде видалено. Скасувати це неможливо. Щоб підтвердити, введіть пароль.</string>
+    <string name="delete_account_password_wrong">Неправильний пароль</string>
+    <string name="delete_account_submit">Видалити акаунт назавжди</string>
 </resources>

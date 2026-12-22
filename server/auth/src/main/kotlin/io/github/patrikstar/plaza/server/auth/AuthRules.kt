@@ -4,7 +4,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
-/** The numbers of ADR-021 and ADR-033 in one place. */
+/** The numbers of ADR-021 and ADR-033 in one place; what a sign-up may contain is in `SignUpRules`. */
 internal object AuthRules {
     const val CODE_LENGTH = 6
     val CODE_LIFETIME = 5.minutes
@@ -26,11 +26,5 @@ internal object AuthRules {
     const val MAX_ATTEMPTS = 10
     val ATTEMPTS_WINDOW = 15.minutes
 
-    const val MAX_NAME_LENGTH = 50
-    const val MAX_EMAIL_LENGTH = 254
-    const val MIN_PASSWORD_LENGTH = 8
-
-    /** Hashing is slow on purpose; without a limit a huge password is an attack. */
-    const val MAX_PASSWORD_LENGTH = 128
     const val MAX_DEVICE_NAME_LENGTH = 100
 }

@@ -7,7 +7,7 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
 `rates:api`: `ExchangeRateSource`, ADR-026; `banking:api`: `CardPaymentsSource`, ADR-029, `CompletedPaymentHandler`, ADR-030, `ReferencedPaymentsSource` and `IncomingPayments`, ADR-031); `database` for a Room schema (ADR-026, seen only by its `data`);
 later `contract`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
-  (`PostSignInNavigation`, `OpenSettings`, `SignOut`, `MoveExpensesToBudget`, `PayThroughBanking`,
+  (`PostSignInNavigation`, `OpenSettings`, `OpenDeleteAccount`, `SignOut`, `MoveExpensesToBudget`, `PayThroughBanking`,
   `OpenGroupChat`, `PayFromChat`).
 - A mini-app (ADR-022): `object XxxMiniApp : MiniApp` next to its routes, bound in its presentation module
   (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` in `ui` that the assemblers pass to

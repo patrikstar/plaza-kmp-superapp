@@ -29,6 +29,14 @@ internal class FakeAuthRepository : AuthRepository {
         return signInResult
     }
 
+    val signUpCalls = mutableListOf<Triple<String, String, String>>()
+    var signUpResult: Outcome<ChallengeId> = Outcome.Success(ChallengeId("challenge-1"))
+
+    override suspend fun signUp(name: String, email: String, password: String): Outcome<ChallengeId> {
+        signUpCalls += Triple(name, email, password)
+        return signUpResult
+    }
+
     val challenge = MutableStateFlow<CodeChallenge?>(
         CodeChallenge(ChallengeId("challenge-1"), "demo@plaza.dev", codeLength = 6, resendAvailableIn = 30.seconds),
     )
@@ -63,6 +71,14 @@ internal class FakeAuthRepository : AuthRepository {
     }
 
     override suspend fun refreshProfile(): Outcome<Unit> = Outcome.Success(Unit)
+
+    val deletePasswords = mutableListOf<String>()
+    var deleteResult: Outcome<Unit> = Outcome.Success(Unit)
+
+    override suspend fun deleteAccount(password: String): Outcome<Unit> {
+        deletePasswords += password
+        return deleteResult
+    }
 
     override suspend fun signOut() {
         mutableSession.value = null

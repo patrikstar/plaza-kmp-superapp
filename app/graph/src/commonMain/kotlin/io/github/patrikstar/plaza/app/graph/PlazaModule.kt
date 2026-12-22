@@ -31,6 +31,7 @@ import io.github.patrikstar.plaza.feature.rates.data.di.ratesDataModule
 import io.github.patrikstar.plaza.feature.rates.presentation.di.ratesPresentationModule
 import io.github.patrikstar.plaza.feature.settings.data.di.settingsDataModule
 import io.github.patrikstar.plaza.feature.settings.presentation.di.settingsPresentationModule
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenDeleteAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
@@ -81,6 +82,7 @@ public val plazaFeaturesModule: Module = module {
     single<PostSignInNavigation> { create(::openHomeAfterSignIn) }
     single<OpenSettings> { create(::openSettings) }
     single<SignOut> { create(::signOut) }
+    single<OpenDeleteAccount> { create(::openDeleteAccount) }
     single<LocalUserData> { create(::localUserData) }
     single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
     single<OpenGroupChat> { create(::openGroupChat) }
@@ -146,6 +148,10 @@ private fun settleSplitDebts(groups: GroupRepository): CompletedPaymentHandler =
 
 /** [SessionWatch] then opens sign-in. */
 private fun signOut(auth: AuthRepository): SignOut = SignOut { auth.signOut() }
+
+/** Auth's screen over Settings, so Back returns there. */
+private fun openDeleteAccount(navigator: Navigator): OpenDeleteAccount =
+    OpenDeleteAccount { navigator.navigate(AuthRoute.DeleteAccount) }
 
 /** Every mini-app's tables are in the one database (ADR-027). Theme and language are the device's, not the user's. */
 private fun localUserData(database: PlazaDatabase): LocalUserData = LocalUserData { database.clearAllTables() }

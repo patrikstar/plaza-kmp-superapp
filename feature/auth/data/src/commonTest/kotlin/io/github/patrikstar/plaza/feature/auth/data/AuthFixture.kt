@@ -70,7 +70,7 @@ internal class FakeServer {
                 } else {
                     problem(HttpStatusCode.Unauthorized, "auth.credentials.invalid")
                 }
-            "/v1/auth/challenges/$CHALLENGE/resend" -> challenge()
+            "/v1/auth/sign-up", "/v1/auth/challenges/$CHALLENGE/resend" -> challenge()
             "/v1/auth/challenges/$CHALLENGE/verify" -> if (CODE in body) {
                 json("""{"profile":${profile()},"tokens":${tokens()}}""")
             } else {
@@ -81,6 +81,12 @@ internal class FakeServer {
                 json(profile())
             } else {
                 problem(HttpStatusCode.Unauthorized, "auth.token.invalid")
+            }
+            "/v1/profile/delete" -> when {
+                request.headers[HttpHeaders.Authorization] != "Bearer $accessToken" ->
+                    problem(HttpStatusCode.Unauthorized, "auth.token.invalid")
+                "plaza-demo" !in body -> problem(HttpStatusCode.Forbidden, "auth.credentials.invalid")
+                else -> respond("", HttpStatusCode.NoContent)
             }
             else -> problem(HttpStatusCode.NotFound, "common.resource.not_found")
         }

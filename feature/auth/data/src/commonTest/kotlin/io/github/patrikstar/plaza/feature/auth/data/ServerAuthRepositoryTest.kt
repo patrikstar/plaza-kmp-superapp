@@ -5,6 +5,8 @@ import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
+import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
+import io.github.patrikstar.plaza.feature.auth.domain.AccountRules
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.Session
@@ -165,6 +167,51 @@ class ServerAuthRepositoryTest {
         assertNull(auth.store.accessToken())
         assertEquals(before + 1, auth.erasedCount)
         assertEquals("", auth.store.dataOwnerId())
+    }
+
+    @Test
+    fun signUpOpensAChallengeLikeSignIn() = runTest {
+        assertEquals(Outcome.Success(id), repository.signUp("Olena", "olena@plaza.dev", "long enough"))
+
+        assertEquals(
+            listOf("""POST /v1/auth/sign-up {"name":"Olena","email":"olena@plaza.dev","password":"long enough"}"""),
+            server.requests,
+        )
+        assertEquals("olena@plaza.dev", repository.observeChallenge(id).first()?.email)
+    }
+
+    @Test
+    fun deletingTheAccountSignsOutAndErasesTheData() = runTest {
+        auth.signIn()
+        server.expireAccessToken()
+        val before = auth.erasedCount
+
+        assertEquals(Outcome.Success(Unit), repository.deleteAccount("plaza-demo"))
+
+        assertEquals("""POST /v1/profile/delete {"password":"plaza-demo"}""", server.requests.last())
+        assertNull(repository.session.first())
+        assertEquals(before + 1, auth.erasedCount)
+    }
+
+    @Test
+    fun aFailedDeletionKeepsEverything() = runTest {
+        auth.signIn()
+        val before = auth.erasedCount
+
+        assertEquals(failure(AuthErrorCodes.CREDENTIALS_INVALID), repository.deleteAccount("wrong"))
+        server.isOffline = true
+        assertEquals(failure(ClientErrorCodes.NO_CONNECTION), repository.deleteAccount("plaza-demo"))
+
+        assertEquals(demoSession, repository.session.first())
+        assertEquals(before, auth.erasedCount)
+    }
+
+    @Test
+    fun accountRulesAreTheServers() {
+        assertEquals(SignUpRules.MAX_NAME_LENGTH, AccountRules.MAX_NAME_LENGTH)
+        assertEquals(SignUpRules.MAX_EMAIL_LENGTH, AccountRules.MAX_EMAIL_LENGTH)
+        assertEquals(SignUpRules.MIN_PASSWORD_LENGTH, AccountRules.MIN_PASSWORD_LENGTH)
+        assertEquals(SignUpRules.MAX_PASSWORD_LENGTH, AccountRules.MAX_PASSWORD_LENGTH)
     }
 
     /** Presentation can't see the contract, so its codes are a copy (ADR-033). */

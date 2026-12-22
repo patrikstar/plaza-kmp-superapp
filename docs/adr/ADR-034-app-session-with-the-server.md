@@ -44,6 +44,10 @@ the account stays on the phone and works offline. The server is the source of tr
   starts signed in: that is how it learns that the session ended while it was closed.
 - **Demo data** of a mini-app is added when its table says it is missing, not once per process: the database can be
   emptied while the app runs.
+- **Registration** is a form of its own (`AuthRoute.SignUp`) in front of the same code screen. The app checks the server's
+  limits before sending (`SignUpRules`; `AccountRules` is the domain's copy, compared by a test).
+- **Deleting the account** is Auth's screen, opened from Settings (`OpenDeleteAccount`). Typing the password is the
+  confirmation. After the server's answer the app does what sign-out does.
 - **Address:** `plaza.serverUrl` on Android, `http://localhost:8080` by default. Plain HTTP is allowed in debug builds
   only, and only to `localhost`.
 

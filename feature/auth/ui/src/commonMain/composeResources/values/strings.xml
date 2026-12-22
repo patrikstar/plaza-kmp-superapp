@@ -19,6 +19,19 @@
     <string name="verify_code_resend_in">Send a new code in %1$s</string>
     <string name="verify_code_error_invalid">Wrong code. Check the email and try again.</string>
     <string name="verify_code_error_expired">This code has expired. Send a new one.</string>
-    <string name="verify_code_error_too_many_attempts">Too many wrong codes. Go back and sign in again.</string>
-    <string name="verify_code_back_to_sign_in">Back to sign in</string>
+    <string name="verify_code_error_too_many_attempts">Too many wrong codes. Go back and start again.</string>
+    <string name="verify_code_back">Back</string>
+    <string name="sign_in_sign_up">Create an account</string>
+    <string name="sign_up_title">Create an account</string>
+    <string name="sign_up_subtitle">We’ll email you a code to confirm the address.</string>
+    <string name="sign_up_name_label">Name</string>
+    <string name="sign_up_name_required">Enter your name</string>
+    <string name="sign_up_name_too_long">At most %1$d characters</string>
+    <string name="sign_up_password_too_short">At least %1$d characters</string>
+    <string name="sign_up_password_too_long">At most %1$d characters</string>
+    <string name="sign_up_have_account">I already have an account</string>
+    <string name="delete_account_title">Delete account</string>
+    <string name="delete_account_body">Your account and everything Plaza keeps on this phone will be deleted. This can’t be undone. Enter your password to confirm.</string>
+    <string name="delete_account_password_wrong">Wrong password</string>
+    <string name="delete_account_submit">Delete account for good</string>
 </resources>

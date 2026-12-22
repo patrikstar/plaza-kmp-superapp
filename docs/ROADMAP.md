@@ -129,10 +129,10 @@
 - [~] Feature `contract` modules shared by client and server (ADR-004): `shared/contract` and
       `feature/auth/contract` (ADR-033); the mini-apps' come with their sync.
 - [x] `core:network` (Ktor client): done with M3 (ADR-023); Problem Details errors and `ServerClient` (ADR-034).
-- [~] Accounts and sign-in (ADR-033):
+- [x] Accounts and sign-in (ADR-033):
   - [x] Server: registration, sign-in with a one-time code by email, JWT + refresh rotation, profile, account deletion.
   - [x] App: sign in through the server, encrypted tokens, refresh on 401, sign-out wipes local data (ADR-034).
-  - [ ] App: registration, delete account in Settings.
+  - [x] App: registration, delete account in Settings (ADR-034).
 - [ ] Chat over a WebSocket: a `ChatRemote` in place of `SimulatedPeople`, push notifications (ADR-031).
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
 
@@ -147,7 +147,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
   - [ ] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
   - [ ] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
   - [ ] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
-  - [ ] Sign-in: `SignInView`, `VerifyCodeView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
+  - [ ] Sign-in: `SignInView`, `SignUpView`, `VerifyCodeView`, `DeleteAccountView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
         twins, `ViewModels` factories; then the SwiftUI assembler uses `plazaModule` instead of its Split-first
         `Navigator` (ADR-021).
 - [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,

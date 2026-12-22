@@ -35,7 +35,7 @@ app's copy is wiped at sign-out and loaded again at the next sign-in.
 | `GET /v1/profile` | id, name, email |
 | `POST /v1/profile/delete` | 204; needs the password again |
 
-### Rules (`AuthRules`)
+### Rules (`AuthRules`; what a sign-up may contain: `SignUpRules` in the contract)
 - **Codes** keep ADR-021's rules: 6 digits, 5 minutes, a new one after 30 s, locked after 5 wrong ones. The row is
   locked while a code is checked, so guesses sent at once are all counted.
 - **An account appears with the right code**, not before: until then its data waits in the challenge.

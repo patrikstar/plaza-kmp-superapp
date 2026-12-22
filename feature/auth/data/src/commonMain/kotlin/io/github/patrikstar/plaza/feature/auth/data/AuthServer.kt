@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
+import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.ktor.client.HttpClient
@@ -18,6 +19,9 @@ import io.ktor.client.request.setBody
  * @param http `serverHttpClient`, not the signed-in one: that one needs a session, and this is where sessions start.
  */
 internal class AuthServer(private val http: HttpClient) {
+
+    suspend fun signUp(request: SignUpRequest): ChallengeResponse =
+        http.post(AuthApi.SignUp()) { setBody(request) }.body()
 
     suspend fun signIn(request: SignInRequest): ChallengeResponse =
         http.post(AuthApi.SignIn()) { setBody(request) }.body()

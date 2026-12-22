@@ -36,7 +36,7 @@ import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCod
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeViewModel
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
-import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_back_to_sign_in
+import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_back
 import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_error_expired
 import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_error_invalid
 import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_error_too_many_attempts
@@ -111,7 +111,7 @@ private fun CodeForm(state: VerifyCodeUiState, onIntent: (VerifyCodeIntent) -> U
         )
         if (state.isLocked) {
             PlazaButton(
-                text = stringResource(Res.string.verify_code_back_to_sign_in),
+                text = stringResource(Res.string.verify_code_back),
                 onClick = { onIntent(VerifyCodeIntent.BackClicked) },
                 modifier = Modifier.fillMaxWidth(),
             )

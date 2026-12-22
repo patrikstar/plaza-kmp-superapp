@@ -23,7 +23,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 
 | Area | Done | Planned |
 |---|---|---|
-| Sign-in | Email + password, then a one-time code by email, through the server; the session with its tokens is kept in an encrypted file, refreshed by itself, and works offline | Registration and account deletion in the app ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
+| Sign-in | Registration and sign-in with email + password, then a one-time code by email, through the server; account deletion; the session with its tokens is kept in an encrypted file, refreshed by itself, and works offline | Biometric unlock |
 | Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; stored in Room 3 with client-made UUIDs | Offline-first sync with a server ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Budget | Categories with monthly limits, expenses, a month donut drawn on Compose Canvas; my shares of Split expenses moved in (converted at today's rate); stored in Room 3 (one app database with Split) | Migrations from the first release ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Banking | Accounts in several currencies with balances from a ledger, cards with a masked number, freeze and a flip to show the details, paged history (Paging 3) with filters and search by text, period and amount range, transfers between own accounts with conversion and an idempotency key; payments to other people by IBAN or card with a pending status, refunds and a one-time code for large amounts; Split debts paid through Banking; card payments imported into Budget | Biometric unlock for card details, screenshot protection |

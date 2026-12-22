@@ -14,4 +14,5 @@
     <string name="settings_sign_out">Sign out</string>
     <string name="settings_sign_out_title">Sign out?</string>
     <string name="settings_sign_out_body">Everything Plaza keeps on this phone will be erased: groups, budget, payments and chats. They aren’t saved on the server yet, so they can’t be brought back.</string>
+    <string name="settings_delete_account">Delete account</string>
 </resources>
