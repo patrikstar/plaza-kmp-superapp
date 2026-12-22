@@ -159,6 +159,7 @@
 Since 2026-12-18 features ship Android-first (iOS-Compose shares the UI and keeps building). The native
 SwiftUI client catches up here, on the same shared core, when it is picked up again.
 
+- [ ] Animated splash after the launch screen (ADR-013 Amendment 1).
 - [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
   - [ ] Create group, add member, remove member with the shares choice (M1).
   - [ ] Expense form: split modes (equally, exact, shares, percent) with per-person values (M1).
