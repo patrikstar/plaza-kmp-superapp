@@ -76,4 +76,7 @@ public interface SplitDao {
     /** `-1` when the demo groups were already added. */
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     public suspend fun insertDemoSeed(seed: SplitDemoSeedEntity): Long
+
+    @Query("SELECT EXISTS(SELECT 1 FROM split_demo_seed)")
+    public suspend fun hasDemoSeed(): Boolean
 }

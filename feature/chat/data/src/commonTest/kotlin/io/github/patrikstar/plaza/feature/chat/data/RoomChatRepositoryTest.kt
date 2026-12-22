@@ -48,6 +48,15 @@ class RoomChatRepositoryTest {
     }
 
     @Test
+    fun demoChatsComeBackAfterTheDatabaseIsEmptied() = runTest {
+        val before = repository.observeConversations().first()
+
+        chat.database.clearAllTables()
+
+        assertEquals(before, repository.observeConversations().first())
+    }
+
+    @Test
     fun aGroupWithoutMessagesComesLast() = runTest {
         chat.groupChats.update()
 

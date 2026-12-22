@@ -9,6 +9,8 @@ import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import io.github.patrikstar.plaza.core.datastore.iosDataStoreDirectory
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
+import io.github.patrikstar.plaza.core.network.ServerAddress
+import io.github.patrikstar.plaza.core.network.iosServerAddress
 import org.koin.core.context.startKoin
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -33,6 +35,7 @@ private val iosSwiftUIAppModule: Module = module {
     single<AppInfo> { create(::iosSwiftUIAppInfo) }
     single<DataStoreDirectory> { create(::iosDataStoreDirectory) }
     single<DatabaseDirectory> { create(::iosDatabaseDirectory) }
+    single<ServerAddress> { create(::iosServerAddress) }
 
     // No sign-in screens in SwiftUI yet (deferred, ROADMAP): it starts in Split, not on `AuthRoute.SignIn`.
     single<Navigator> { create(::splitFirstNavigator) }

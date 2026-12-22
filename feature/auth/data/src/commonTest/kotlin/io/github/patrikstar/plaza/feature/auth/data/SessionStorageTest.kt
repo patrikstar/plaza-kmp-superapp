@@ -1,12 +1,9 @@
 package io.github.patrikstar.plaza.feature.auth.data
 
-import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import io.github.patrikstar.plaza.core.datastore.ProtoBufSerializer
 import io.github.patrikstar.plaza.core.datastore.protoDataStore
-import io.github.patrikstar.plaza.feature.auth.data.DemoAuthRepository.Companion.DEMO_ACCOUNT
 import io.github.patrikstar.plaza.feature.auth.data.di.SESSION_FILE
-import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.Session
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
@@ -22,16 +19,16 @@ import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.protobuf.ProtoBuf
 import okio.fakefilesystem.FakeFileSystem
 
-/** The session on a real DataStore file (ADR-028): what the next app start reads. */
+/** The session on a real DataStore file (ADR-028): what the next app start reads. Encryption is `core:datastore`'s. */
 @OptIn(ExperimentalSerializationApi::class)
 class SessionStorageTest {
 
     private val fileSystem = FakeFileSystem()
     private val directory = DataStoreDirectory("/app/datastore")
 
-    /** A new repository on the same file is the app after a restart. */
-    private fun repository(scope: CoroutineScope) = DemoAuthRepository(
-        sessionStore = directory.protoDataStore(
+    /** A new data layer on the same file is the app after a restart. */
+    private fun auth(scope: CoroutineScope) = AuthFixture(
+        file = directory.protoDataStore(
             fileName = SESSION_FILE,
             serializer = ProtoBufSerializer(StoredSession.serializer(), StoredSession.SignedOut),
             scope = scope,
@@ -41,47 +38,47 @@ class SessionStorageTest {
 
     @Test
     fun freshInstallIsSignedOut() = runTest {
-        assertNull(repository(backgroundScope).session.first())
+        assertNull(auth(backgroundScope).repository.session.first())
     }
 
     @Test
     fun aRestartKeepsTheSession() = runTest {
-        firstRun { signInToDemo() }
+        firstRun { signIn() }
 
-        assertEquals(Session(DEMO_ACCOUNT.email), repository(backgroundScope).session.first())
+        val session = auth(backgroundScope).repository.session.first()
+
+        assertEquals(Session("user-1", "Demo User", "demo@plaza.dev"), session)
     }
 
     @Test
     fun signOutIsKeptToo() = runTest {
         firstRun {
-            signInToDemo()
-            signOut()
+            signIn()
+            repository.signOut()
         }
 
-        assertNull(repository(backgroundScope).session.first())
+        assertNull(auth(backgroundScope).repository.session.first())
     }
 
     /** The bytes are the format: changing them breaks every stored session. */
     @Test
     fun theFileFormatIsPinned() {
-        val bytes = ProtoBuf.encodeToByteArray(StoredSession.serializer(), StoredSession(email = "a@b.c"))
+        val stored = StoredSession("a@b.c", userId = "u", name = "n", accessToken = "a", refreshToken = "r", "o")
 
-        assertContentEquals(byteArrayOf(0x0A, 0x05) + "a@b.c".encodeToByteArray(), bytes)
-        assertEquals(StoredSession(email = "a@b.c"), ProtoBuf.decodeFromByteArray(StoredSession.serializer(), bytes))
+        val bytes = ProtoBuf.encodeToByteArray(StoredSession.serializer(), stored)
+
+        val oneLetterFields = listOf(2 to 'u', 3 to 'n', 4 to 'a', 5 to 'r', 6 to 'o')
+            .flatMap { (number, letter) -> listOf((number shl 3 or 2).toByte(), 1, letter.code.toByte()) }
+        assertContentEquals(byteArrayOf(0x0A, 0x05) + "a@b.c".encodeToByteArray() + oneLetterFields, bytes)
     }
 
     /**
-     * Runs [block] on a repository whose DataStore is then closed, like the app's process ending: DataStore refuses
+     * Runs [block] on a data layer whose DataStore is then closed, like the app's process ending: DataStore refuses
      * a second instance on a file while the first one is active.
      */
-    private suspend fun TestScope.firstRun(block: suspend DemoAuthRepository.() -> Unit) {
+    private suspend fun TestScope.firstRun(block: suspend AuthFixture.() -> Unit) {
         val run = CoroutineScope(backgroundScope.coroutineContext + Job(backgroundScope.coroutineContext[Job]))
-        repository(run).block()
+        auth(run).block()
         run.coroutineContext[Job]!!.cancelAndJoin()
-    }
-
-    private suspend fun DemoAuthRepository.signInToDemo() {
-        val challenge = (signIn(DEMO_ACCOUNT.email, DEMO_ACCOUNT.password) as Outcome.Success<ChallengeId>).value
-        verifyCode(challenge, observeChallenge(challenge).first()!!.demoCode!!)
     }
 }

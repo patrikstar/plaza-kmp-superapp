@@ -14,10 +14,11 @@ android {
         // iosApp/Plaza/Version.xcconfig). versionCode: set per variant below.
         versionName = providers.gradleProperty("plaza.version").get()
         versionCode = 1
+        buildConfigField("String", "SERVER_URL", "\"${providers.gradleProperty("plaza.serverUrl").get()}\"")
     }
 
     buildFeatures {
-        // Off by default since AGP 8; needed for AppInfo (version, debug flag).
+        // Off by default since AGP 8; needed for AppInfo (version, debug flag) and the server's address.
         buildConfig = true
     }
 }

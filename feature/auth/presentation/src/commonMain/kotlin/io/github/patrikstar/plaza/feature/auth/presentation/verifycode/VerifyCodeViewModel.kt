@@ -61,7 +61,6 @@ public class VerifyCodeViewModel internal constructor(
                 isLoading = false,
                 email = challenge.email,
                 codeLength = challenge.codeLength,
-                demoCode = challenge.demoCode,
             )
         }
         startResendCountdown(challenge.resendAvailableIn)

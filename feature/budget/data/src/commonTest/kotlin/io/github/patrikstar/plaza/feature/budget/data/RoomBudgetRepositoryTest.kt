@@ -53,6 +53,17 @@ class RoomBudgetRepositoryTest {
     }
 
     @Test
+    fun aNewBudgetIsCreatedAfterTheDatabaseIsEmptied() = runTest {
+        repository.observeCurrency().first()
+        settings.value = AppSettings(defaultCurrency = Currency.EUR)
+
+        database.clearAllTables()
+
+        assertEquals(Currency.EUR, repository.observeCurrency().first())
+        assertEquals(CategoryPreset.entries, repository.observeCategories().first().map { it.preset })
+    }
+
+    @Test
     fun theCurrencyStaysWhenTheDefaultChangesLater() = runTest {
         repository.observeCurrency().first()
 

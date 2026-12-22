@@ -10,9 +10,6 @@
     <string name="sign_in_email_invalid">This doesn’t look like an email address</string>
     <string name="sign_in_password_required">Enter your password</string>
     <string name="sign_in_credentials_rejected">Wrong email or password</string>
-    <string name="sign_in_demo_title">Demo account</string>
-    <string name="sign_in_demo_body">Money in Plaza is simulated. Sign in with %1$s, password %2$s.</string>
-    <string name="sign_in_demo_use">Use demo account</string>
     <string name="verify_code_title">Enter code</string>
     <string name="verify_code_loading">Loading the code step</string>
     <string name="verify_code_sent_to">We sent a %1$d-digit code to %2$s.</string>
@@ -24,5 +21,4 @@
     <string name="verify_code_error_expired">This code has expired. Send a new one.</string>
     <string name="verify_code_error_too_many_attempts">Too many wrong codes. Go back and sign in again.</string>
     <string name="verify_code_back_to_sign_in">Back to sign in</string>
-    <string name="verify_code_demo">Demo: no email is sent. Your code is %1$s.</string>
 </resources>

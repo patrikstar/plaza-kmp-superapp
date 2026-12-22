@@ -1,7 +1,4 @@
 package io.github.patrikstar.plaza.feature.auth.domain
 
-/** A signed-in user. Tokens join it with the server (M6, ADR-001); the session model is shaped for them. */
-public data class Session(val email: String)
-
-/** Credentials shown on the sign-in screen so anyone can try the app without an account. */
-public data class DemoAccount(val email: String, val password: String)
+/** The signed-in user. Their tokens stay in the data layer: no screen needs them. */
+public data class Session(val userId: String, val name: String, val email: String)

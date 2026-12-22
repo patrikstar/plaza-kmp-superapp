@@ -11,4 +11,6 @@
     <string name="settings_default_currency">Валюта за замовчуванням</string>
     <string name="settings_default_currency_hint">Вибрана одразу в Курсах валют і для нових груп у Split.</string>
     <string name="settings_sign_out">Вийти</string>
+    <string name="settings_sign_out_title">Вийти з акаунта?</string>
+    <string name="settings_sign_out_body">Усе, що Plaza зберігає на цьому телефоні, буде стерто: групи, бюджет, платежі й чати. На сервері їх поки немає, тож повернути їх не вийде.</string>
 </resources>

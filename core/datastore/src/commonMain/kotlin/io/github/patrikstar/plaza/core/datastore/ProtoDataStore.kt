@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.core.datastore
 import androidx.datastore.core.DataStore
 import androidx.datastore.core.DataStoreFactory
 import androidx.datastore.core.handlers.ReplaceFileCorruptionHandler
+import androidx.datastore.core.okio.OkioSerializer
 import androidx.datastore.core.okio.OkioStorage
 import kotlinx.coroutines.CoroutineScope
 import okio.FileSystem
@@ -15,7 +16,7 @@ import okio.Path.Companion.toPath
  */
 public fun <T> DataStoreDirectory.protoDataStore(
     fileName: String,
-    serializer: ProtoBufSerializer<T>,
+    serializer: OkioSerializer<T>,
     scope: CoroutineScope,
     fileSystem: FileSystem = FileSystem.SYSTEM,
 ): DataStore<T> = DataStoreFactory.create(

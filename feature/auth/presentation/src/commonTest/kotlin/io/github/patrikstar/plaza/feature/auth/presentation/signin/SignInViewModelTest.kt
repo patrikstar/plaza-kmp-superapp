@@ -30,20 +30,12 @@ class SignInViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun startsWithoutErrorsAndShowsDemoAccount() {
+    fun startsWithoutErrors() {
         val state = createViewModel().state.value
 
-        assertEquals(DemoAccountUi("demo@plaza.dev", "plaza-demo"), state.demoAccount)
         assertNull(state.emailError)
         assertNull(state.passwordError)
         assertTrue(state.canSubmit)
-    }
-
-    @Test
-    fun noDemoAccountWithoutOneInBackend() {
-        val viewModel = SignInViewModel(FakeAuthRepository(demoAccount = null), navigator)
-
-        assertNull(viewModel.state.value.demoAccount)
     }
 
     @Test

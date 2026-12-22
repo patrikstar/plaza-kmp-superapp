@@ -1,0 +1,124 @@
+package io.github.patrikstar.plaza.feature.auth.data
+
+import androidx.datastore.core.DataStore
+import io.github.patrikstar.plaza.core.network.ServerAddress
+import io.github.patrikstar.plaza.core.network.serverHttpClient
+import io.github.patrikstar.plaza.core.network.signedInServerClient
+import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.MockRequestHandleScope
+import io.ktor.client.engine.mock.respond
+import io.ktor.client.engine.mock.toByteArray
+import io.ktor.client.request.HttpResponseData
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import kotlin.time.TestTimeSource
+import kotlinx.io.IOException
+
+/** The whole data layer against [FakeServer], with what the app keeps on the device in memory. */
+internal class AuthFixture(
+    val file: DataStore<StoredSession> = InMemoryDataStore(StoredSession.SignedOut),
+) {
+    val server = FakeServer()
+    val time = TestTimeSource()
+    var erasedCount = 0
+
+    private val address = ServerAddress("http://localhost:8080")
+    private val authServer = AuthServer(serverHttpClient(server.engine, address))
+    val store = SessionStore(file, authServer)
+
+    val repository = ServerAuthRepository(
+        server = authServer,
+        client = signedInServerClient(server.engine, address, store),
+        store = store,
+        localData = { erasedCount++ },
+        deviceName = "Test phone",
+        timeSource = time,
+    )
+
+    suspend fun signIn() {
+        repository.signIn("demo@plaza.dev", "plaza-demo")
+        repository.verifyCode(ChallengeId(FakeServer.CHALLENGE), FakeServer.CODE)
+    }
+}
+
+/** Answers like the real one (`server/auth`), as far as the app can tell: exact JSON, statuses and codes. */
+internal class FakeServer {
+    /** `POST /v1/auth/sign-in {"email":…}`, in order. */
+    val requests = mutableListOf<String>()
+
+    var userId = "user-1"
+    var isOffline = false
+
+    /** The only access and refresh tokens it takes. `null`: the session is over. */
+    var accessToken = "access-1"
+    var refreshToken: String? = "refresh-1"
+    private var refreshCount = 1
+
+    val engine = MockEngine { request ->
+        if (isOffline) throw IOException("offline")
+        val path = request.url.encodedPath
+        val body = request.body.toByteArray().decodeToString()
+        requests += "${request.method.value} $path $body".trim()
+        when (path) {
+            "/v1/auth/sign-in" ->
+                if ("plaza-demo" in
+                    body
+                ) {
+                    challenge()
+                } else {
+                    problem(HttpStatusCode.Unauthorized, "auth.credentials.invalid")
+                }
+            "/v1/auth/challenges/$CHALLENGE/resend" -> challenge()
+            "/v1/auth/challenges/$CHALLENGE/verify" -> if (CODE in body) {
+                json("""{"profile":${profile()},"tokens":${tokens()}}""")
+            } else {
+                problem(HttpStatusCode.UnprocessableEntity, "auth.otp.invalid")
+            }
+            "/v1/auth/refresh" -> refresh(body)
+            "/v1/profile" -> if (request.headers[HttpHeaders.Authorization] == "Bearer $accessToken") {
+                json(profile())
+            } else {
+                problem(HttpStatusCode.Unauthorized, "auth.token.invalid")
+            }
+            else -> problem(HttpStatusCode.NotFound, "common.resource.not_found")
+        }
+    }
+
+    /** What 15 minutes do. */
+    fun expireAccessToken() {
+        accessToken = "nobody has this one"
+    }
+
+    private fun MockRequestHandleScope.refresh(body: String): HttpResponseData {
+        val isKnown = refreshToken?.let { "\"$it\"" in body } ?: false
+        if (!isKnown) return problem(HttpStatusCode.Unauthorized, "auth.session.revoked")
+        refreshCount++
+        accessToken = "access-$refreshCount"
+        refreshToken = "refresh-$refreshCount"
+        return json(tokens())
+    }
+
+    private fun profile() = """{"id":"$userId","name":"Demo User","email":"demo@plaza.dev"}"""
+
+    private fun tokens() =
+        """{"accessToken":"$accessToken","accessExpiresInSeconds":900,"refreshToken":"$refreshToken"}"""
+
+    private fun MockRequestHandleScope.challenge() =
+        json("""{"challengeId":"$CHALLENGE","codeLength":6,"expiresInSeconds":300,"resendInSeconds":30}""")
+
+    private fun MockRequestHandleScope.json(body: String) =
+        respond(body, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+
+    private fun MockRequestHandleScope.problem(status: HttpStatusCode, code: String) = respond(
+        """{"type":"about:blank","title":"","status":${status.value},"code":"$code"}""",
+        status,
+        headersOf(HttpHeaders.ContentType, "application/problem+json"),
+    )
+
+    companion object {
+        const val CHALLENGE = "challenge-1"
+        const val CODE = "123456"
+    }
+}

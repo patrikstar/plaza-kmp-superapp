@@ -64,6 +64,33 @@ class NetworkCallTest {
     }
 
     @Test
+    fun ourServersErrorKeepsItsCode() = runTest {
+        val problem = """{"type":"about:blank","title":"Wrong code","status":422,"code":"auth.otp.invalid"}"""
+        val outcome = fetch {
+            respond(
+                problem,
+                HttpStatusCode.UnprocessableEntity,
+                headersOf(HttpHeaders.ContentType, "application/problem+json"),
+            )
+        }
+
+        assertEquals("auth.otp.invalid", outcome.code())
+    }
+
+    @Test
+    fun problemWithoutACodeFallsBackToTheStatus() = runTest {
+        val outcome = fetch {
+            respond(
+                """{"title":"?"}""",
+                HttpStatusCode.NotFound,
+                headersOf(HttpHeaders.ContentType, "application/problem+json"),
+            )
+        }
+
+        assertEquals(CommonErrorCodes.NOT_FOUND, outcome.code())
+    }
+
+    @Test
     fun unexpectedBodyIsMalformedResponse() = runTest {
         val outcome = fetch { respond("""{"quote":42}""", headers = jsonHeaders) }
 

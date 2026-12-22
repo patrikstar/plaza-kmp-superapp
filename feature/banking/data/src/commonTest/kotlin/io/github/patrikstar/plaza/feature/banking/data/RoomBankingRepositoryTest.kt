@@ -80,6 +80,15 @@ class RoomBankingRepositoryTest {
     }
 
     @Test
+    fun theDemoBankComesBackAfterTheDatabaseIsEmptied() = runTest {
+        val before = repository.observeAccounts().first().map { it.name }
+
+        database.clearAllTables()
+
+        assertEquals(before, repository.observeAccounts().first().map { it.name })
+    }
+
+    @Test
     fun theDemoBankIsAddedOnceEvenFromTwoRepositories() = runTest {
         val first = repository.observeAccounts().first()
 

@@ -77,9 +77,15 @@ class SettingsViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun signOutRunsOnce() {
-        viewModel().onIntent(SettingsIntent.SignOutClicked)
+    fun signOutAsksFirst() {
+        val viewModel = viewModel()
 
+        viewModel.onIntent(SettingsIntent.SignOutClicked)
+        assertEquals(SettingsDialog.ConfirmSignOut, viewModel.overlays.value.dialog)
+        assertEquals(0, signOutCount)
+
+        viewModel.onIntent(SettingsIntent.SignOutConfirmed)
+        assertEquals(null, viewModel.overlays.value.dialog)
         assertEquals(1, signOutCount)
     }
 

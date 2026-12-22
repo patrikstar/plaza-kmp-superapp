@@ -41,7 +41,6 @@ import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
@@ -76,10 +75,6 @@ internal class RoomBankingRepository(
     private val codes: PaymentCodes,
     private val processingTime: () -> Duration,
 ) : BankingRepository, CardPaymentsSource, ReferencedPaymentsSource, IncomingPayments {
-
-    // A flag in a StateFlow (ADR-024), no lock: two first calls may both try to seed, and the DAO's transaction
-    // makes the second one a no-op.
-    private val isSeeded = MutableStateFlow(false)
 
     override fun observeAccounts(): Flow<List<BankAccount>> = afterSeeded {
         dao.observeAccounts().map { rows -> rows.map { it.toDomain() } }.distinctUntilChanged()
@@ -332,13 +327,15 @@ internal class RoomBankingRepository(
         emitAll(observe())
     }
 
+    /**
+     * Asked every time, not remembered: a sign-out empties the database while the app runs (ADR-034). Two first calls
+     * may both try to seed; the DAO's transaction makes the second one a no-op.
+     */
     private suspend fun seedIfNeeded() {
-        if (isSeeded.value) return
         if (dao.seedCount() == 0) {
             val demo = DemoBankingData.create(now = clock.now(), timeZone = timeZone(), newId = newId)
             dao.seedIfEmpty(demo.accounts, demo.cards, demo.transactions, demo.recipients)
         }
-        isSeeded.value = true
     }
 
     private class NotFound(what: String) : Exception("No $what"), CodedError {

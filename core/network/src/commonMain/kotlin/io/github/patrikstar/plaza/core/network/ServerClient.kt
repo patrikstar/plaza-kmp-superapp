@@ -1,0 +1,90 @@
+package io.github.patrikstar.plaza.core.network
+
+import io.ktor.client.HttpClient
+import io.ktor.client.HttpClientConfig
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.plugins.auth.Auth
+import io.ktor.client.plugins.auth.providers.BearerTokens
+import io.ktor.client.plugins.auth.providers.bearer
+import io.ktor.client.plugins.defaultRequest
+import io.ktor.client.plugins.resources.Resources
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.request
+import io.ktor.http.ContentType
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.Url
+import io.ktor.http.contentType
+
+/** Where our server is, e.g. `http://localhost:8080`. Each assembler binds one: it differs by build. */
+public class ServerAddress(public val url: String)
+
+/**
+ * Our server as the signed-in user (ADR-034): every request carries their access token. A type of its own, so nobody
+ * gets it by asking for an [HttpClient], and the token can't go to a third-party API.
+ */
+public class ServerClient(public val http: HttpClient)
+
+/** The signed-in user's tokens, for [signedInServerClient]. */
+public interface SessionTokens {
+    /** `null` while signed out. */
+    public suspend fun accessToken(): String?
+
+    /**
+     * The server refused [rejected]: the access token to try again with, or `null` when the session is over. Throws
+     * what the call to the server threw when it can't be known (no connection).
+     */
+    public suspend fun refresh(rejected: String?): String?
+}
+
+/** Our server without a user: signing in and refreshing tokens. */
+public fun serverHttpClient(engine: HttpClientEngine, address: ServerAddress): HttpClient =
+    HttpClient(engine) { serverDefaults(address) }
+
+/**
+ * Our server with [tokens]: an expired access token is refreshed and the request sent again, unseen by the caller.
+ * Requests that fail together share one refresh.
+ */
+public fun signedInServerClient(
+    engine: HttpClientEngine,
+    address: ServerAddress,
+    tokens: SessionTokens,
+): ServerClient {
+    val serverHost = Url(address.url).host
+    val client = HttpClient(engine) {
+        serverDefaults(address)
+        install(Auth) {
+            // By default another host's 401 would be answered with the token.
+            reAuthorizeOnResponse { response ->
+                response.status == HttpStatusCode.Unauthorized && response.request.url.host == serverHost
+            }
+            bearer {
+                // The session's storage is the one place that knows them: a copy here would outlive a sign-out.
+                cacheTokens = false
+                // The server has already replaced the refresh token when its answer arrives: the new one must be saved.
+                nonCancellableRefresh = true
+                loadTokens { tokens.accessToken()?.toBearer() }
+                refreshTokens { tokens.refresh(rejected = response.sentAccessToken())?.toBearer() }
+                sendWithoutRequest { request -> request.url.host == serverHost }
+            }
+        }
+    }
+    return ServerClient(client)
+}
+
+private fun HttpClientConfig<*>.serverDefaults(address: ServerAddress) {
+    plazaDefaults()
+    install(Resources)
+    defaultRequest {
+        url(address.url)
+        contentType(ContentType.Application.Json)
+    }
+}
+
+/** Not `oldTokens`: without a cache those are the stored tokens, which another request may have refreshed already. */
+private fun HttpResponse.sentAccessToken(): String? = request.headers[HttpHeaders.Authorization]?.removePrefix(
+    "Bearer ",
+)
+
+/** Without the refresh token: [SessionTokens] keeps it to itself. */
+private fun String.toBearer() = BearerTokens(accessToken = this, refreshToken = null)

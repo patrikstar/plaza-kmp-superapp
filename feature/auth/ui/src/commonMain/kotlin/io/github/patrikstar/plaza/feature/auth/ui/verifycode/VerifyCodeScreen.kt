@@ -24,7 +24,6 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCodeField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
@@ -38,7 +37,6 @@ import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCod
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeViewModel
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_back_to_sign_in
-import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_demo
 import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_error_expired
 import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_error_invalid
 import io.github.patrikstar.plaza.feature.auth.ui.resources.verify_code_error_too_many_attempts
@@ -132,15 +130,6 @@ private fun CodeForm(state: VerifyCodeUiState, onIntent: (VerifyCodeIntent) -> U
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        state.demoCode?.let { code ->
-            PlazaCard(modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    text = stringResource(Res.string.verify_code_demo, code),
-                    style = PlazaTheme.typography.caption,
-                    color = PlazaTheme.colors.textSecondary,
-                )
-            }
-        }
     }
 }
 
@@ -167,7 +156,6 @@ private val previewState = VerifyCodeUiState(
     codeLength = 6,
     code = "123",
     resendSecondsLeft = 27,
-    demoCode = "123456",
 )
 
 @Composable

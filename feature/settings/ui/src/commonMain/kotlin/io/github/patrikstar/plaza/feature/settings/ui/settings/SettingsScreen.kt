@@ -27,11 +27,13 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
+import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsDialog
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsIntent
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsUiState
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
@@ -42,6 +44,8 @@ import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_languag
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_language_system
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_loading
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_sign_out
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_sign_out_body
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_sign_out_title
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_theme
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_theme_dark
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_theme_light
@@ -59,7 +63,23 @@ public fun SettingsRoute(
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
     SettingsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
+    ScreenOverlays(
+        overlays,
+        onDismiss = viewModel::onDialogDismissed,
+        onAction = viewModel::onDialogAction,
+        featureDialog = { dialog, onDismiss ->
+            when (dialog) {
+                SettingsDialog.ConfirmSignOut -> ConfirmDialog(
+                    title = stringResource(Res.string.settings_sign_out_title),
+                    body = stringResource(Res.string.settings_sign_out_body),
+                    confirmText = stringResource(Res.string.settings_sign_out),
+                    onConfirm = { viewModel.onIntent(SettingsIntent.SignOutConfirmed) },
+                    onDismiss = onDismiss,
+                    isDestructive = true,
+                )
+            }
+        },
+    )
 }
 
 @Composable

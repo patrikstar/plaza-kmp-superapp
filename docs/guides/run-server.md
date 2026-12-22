@@ -59,6 +59,24 @@ A local server has a demo account, `demo@plaza.dev` with the password `plaza-dem
 
 An error answer has a `traceId`; the same id is in the server's log lines of that request.
 
+## Sign in from the app
+
+The debug app looks for the server at `localhost:8080`, but on a phone or emulator `localhost` is the device itself.
+`adb` can lead it to your machine:
+
+1. **Connect the port.** Again after every reconnect or emulator restart:
+   ```sh
+   adb reverse tcp:8080 tcp:8080
+   ```
+2. **Open the app** and sign in as `demo@plaza.dev` with `plaza-demo`.
+3. **Type the code** from the email at <http://localhost:8025>.
+
+After that the app works without the server. "No internet" on sign-in means that it can't reach it: check
+<http://localhost:8080/health>, then step 1. Another address: `plaza.serverUrl` in `gradle.properties`.
+
+An app installed before this had an older database: if it crashes at the start, clear its data
+(`adb shell pm clear io.github.patrikstar.plaza`).
+
 ## Good to know
 
 - **Look into the database:** `docker compose exec postgres psql -U plaza` (`\dt` lists tables, `\q` leaves).
