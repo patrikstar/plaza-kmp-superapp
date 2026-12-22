@@ -27,7 +27,7 @@ public class KycApi {
 
     /**
      * `POST` → 204: sends the draft, which must be complete, and agrees to the check. The answer comes later;
-     * [KycSignal] tells when. Sending again changes nothing.
+     * [KycSignal] tells when. Sending again changes nothing. A missing photo is an error of the field `photos.<kind>`.
      */
     @Resource("submit")
     public class Submit(public val parent: KycApi = KycApi())

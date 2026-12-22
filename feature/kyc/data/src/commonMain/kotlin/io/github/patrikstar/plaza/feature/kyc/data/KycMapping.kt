@@ -4,11 +4,13 @@ import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationDetails
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
 import io.github.patrikstar.plaza.feature.kyc.contract.DocumentTypes
+import io.github.patrikstar.plaza.feature.kyc.contract.PhotoKinds
 import io.github.patrikstar.plaza.feature.kyc.domain.ApplicationRules
 import io.github.patrikstar.plaza.feature.kyc.domain.ApplicationStatus
 import io.github.patrikstar.plaza.feature.kyc.domain.DocumentType
 import io.github.patrikstar.plaza.feature.kyc.domain.IdentityApplication
 import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
+import io.github.patrikstar.plaza.feature.kyc.domain.PhotoKind
 import kotlinx.datetime.LocalDate
 
 internal fun ApplicationResponse.toDomain() = IdentityApplication(
@@ -20,7 +22,10 @@ internal fun ApplicationResponse.toDomain() = IdentityApplication(
         else -> error("Unknown status of an application: $status")
     },
     details = details.toDomain(),
+    photos = PHOTO_KINDS.filterValues { it in photos }.keys,
 )
+
+internal fun PhotoKind.toDto(): String = PHOTO_KINDS.getValue(this)
 
 /** A draft may hold anything: what this app can't show counts as not filled in. */
 private fun ApplicationDetails.toDomain() = PersonDetails(
@@ -51,6 +56,12 @@ internal fun PersonDetails.toDto() = ApplicationDetails(
     street = street.ifEmpty { null },
     postalCode = postalCode.ifEmpty { null },
     currency = currency?.code,
+)
+
+private val PHOTO_KINDS = mapOf(
+    PhotoKind.DocumentFront to PhotoKinds.DOCUMENT_FRONT,
+    PhotoKind.DocumentBack to PhotoKinds.DOCUMENT_BACK,
+    PhotoKind.Selfie to PhotoKinds.SELFIE,
 )
 
 private val DOCUMENT_TYPES = mapOf(

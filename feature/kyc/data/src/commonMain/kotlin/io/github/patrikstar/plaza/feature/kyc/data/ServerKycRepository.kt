@@ -12,6 +12,7 @@ import io.github.patrikstar.plaza.feature.kyc.domain.ApplicationStatus
 import io.github.patrikstar.plaza.feature.kyc.domain.IdentityApplication
 import io.github.patrikstar.plaza.feature.kyc.domain.KycRepository
 import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
+import io.github.patrikstar.plaza.feature.kyc.domain.PhotoKind
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -78,6 +79,9 @@ internal class ServerKycRepository(
 
     override suspend fun saveDraft(details: PersonDetails): Outcome<Unit> =
         server.saveDraft(details.toDto()).thenShown()
+
+    override suspend fun savePhoto(kind: PhotoKind, jpeg: ByteArray): Outcome<Unit> =
+        server.savePhoto(kind.toDto(), jpeg).thenShown()
 
     override suspend fun submit(): Outcome<Unit> = server.submit().thenShown()
 

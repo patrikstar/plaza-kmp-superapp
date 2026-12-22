@@ -5,7 +5,7 @@
     <string name="status_title">Верифікація</string>
     <string name="status_loading">Завантажуємо вашу анкету</string>
     <string name="status_new_title">Відкрийте перший рахунок</string>
-    <string name="status_new_body">Спершу банк має дізнатися, хто ви. Знадобляться ваші дані, документ і адреса. Це займе близько трьох хвилин.</string>
+    <string name="status_new_body">Спершу банк має дізнатися, хто ви. Знадобляться ваші дані, адреса й документ, який треба сфотографувати. Це займе близько трьох хвилин.</string>
     <string name="status_new_action">Почати</string>
     <string name="status_started_title">Анкету не завершено</string>
     <string name="status_started_body">Усе, що ви заповнили, збережено. Продовжуйте з того місця, де зупинилися.</string>
@@ -16,7 +16,7 @@
     <string name="status_approved_body">%1$s, документ •••• %2$s. Ваш перший рахунок відкрито.</string>
     <string name="status_approved_action">Перейти до Банкінгу</string>
     <string name="status_rejected_title">Не вдалося підтвердити документ</string>
-    <string name="status_rejected_body">Перевірте дані та надішліть їх ще раз. Податковий номер і номер документа ми стерли, тож введіть їх знову.</string>
+    <string name="status_rejected_body">Перевірте дані та надішліть їх ще раз. Податковий номер, номер документа й фото ми стерли, тож додайте їх знову.</string>
     <string name="status_rejected_action">Виправити й надіслати знову</string>
     <string name="sandbox_note">Plaza — демонстраційний застосунок: не вводьте справжніх даних. Номер документа, що закінчується на 0000, буде відхилено.</string>
 
@@ -29,6 +29,7 @@
 
     <string name="step_personal">Про вас</string>
     <string name="step_document">Документ</string>
+    <string name="step_photos">Фото</string>
     <string name="step_address">Адреса</string>
     <string name="step_currency">Перший рахунок</string>
     <string name="step_review">Перевірте дані</string>
@@ -51,6 +52,30 @@
     <string name="document_passport">Закордонний паспорт</string>
     <string name="currency_note">У цій валюті буде ваш перший рахунок. Рахунки в інших валютах можна відкрити пізніше.</string>
     <string name="consent">Мої дані правильні, і я погоджуюся на їх перевірку банком.</string>
+
+    <string name="photos_note">Банк видаляє фото, щойно дасть відповідь. Справжній документ не потрібен: підійде будь-яка картка.</string>
+    <string name="photo_front">Лицьовий бік документа</string>
+    <string name="photo_back">Зворотний бік документа</string>
+    <string name="photo_selfie">Селфі</string>
+    <string name="photo_take">Сфотографувати</string>
+    <string name="photo_taken">Додано</string>
+    <string name="photo_missing">Цього фото бракує</string>
+
+    <string name="camera_hint_front">Розмістіть лицьовий бік документа в рамці.</string>
+    <string name="camera_hint_back">Тепер зворотний бік документа.</string>
+    <string name="camera_hint_selfie">Дивіться в камеру й тримайте обличчя в овалі.</string>
+    <string name="camera_take">Зробити фото</string>
+    <string name="camera_check">Усе чітко й можна прочитати?</string>
+    <string name="camera_check_selfie">Обличчя добре видно?</string>
+    <string name="camera_use">Використати це фото</string>
+    <string name="camera_retake">Перезняти</string>
+    <string name="camera_picture">Зроблене фото</string>
+    <string name="camera_failed">Не вийшло. Спробуйте ще раз.</string>
+    <string name="camera_denied_title">Plaza не має доступу до камери</string>
+    <string name="camera_denied_body">Дозвольте доступ, щоб сфотографувати документ і зробити селфі.</string>
+    <string name="camera_allow">Дозволити камеру</string>
+    <string name="camera_unavailable_title">Тут немає камери</string>
+    <string name="camera_unavailable_body">Продовжте на телефоні з камерою: анкету збережено.</string>
 
     <string name="date_long">%1$d %2$s %3$d</string>
     <string name="date_select">Вибрати</string>

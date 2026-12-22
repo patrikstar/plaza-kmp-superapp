@@ -17,6 +17,12 @@ public interface KycRepository {
      */
     public suspend fun saveDraft(details: PersonDetails): Outcome<Unit>
 
+    /**
+     * Adds a photo to the application, or replaces it. Photos of a document are lost when [saveDraft] changes its type.
+     * Fails with [KycErrorCodes.NOT_EDITABLE].
+     */
+    public suspend fun savePhoto(kind: PhotoKind, jpeg: ByteArray): Outcome<Unit>
+
     /** Sends the saved draft; the answer comes to [observeApplication]. Sending again changes nothing. */
     public suspend fun submit(): Outcome<Unit>
 }

@@ -7,6 +7,8 @@ import kotlinx.datetime.LocalDate
 public data class IdentityApplication(
     val status: ApplicationStatus,
     val details: PersonDetails,
+    /** Those the bank has. It deletes them when it answers, and shows them to nobody, not even to me. */
+    val photos: Set<PhotoKind> = emptySet(),
 )
 
 public enum class ApplicationStatus {
@@ -48,4 +50,11 @@ public enum class DocumentType {
 
     /** Two letters and six digits. */
     Passport,
+}
+
+public enum class PhotoKind {
+    /** The page with the photo, when the document is a passport. */
+    DocumentFront,
+    DocumentBack,
+    Selfie,
 }

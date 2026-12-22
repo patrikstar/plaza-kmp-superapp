@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationDetails
 import io.github.patrikstar.plaza.feature.kyc.contract.DocumentTypes
 import io.github.patrikstar.plaza.feature.kyc.contract.KycApiErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.contract.KycRules
+import io.github.patrikstar.plaza.feature.kyc.contract.PhotoKinds
 import io.github.patrikstar.plaza.server.common.validationFailed
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
@@ -48,7 +49,12 @@ internal fun ApplicationDetails.requireStorable() {
     refuse(fields().mapNotNull { (name, value) -> storageError(value)?.let { FieldError(name, it) } })
 }
 
-internal fun ApplicationDetails.requireComplete(today: LocalDate) {
+internal fun requireComplete(details: ApplicationDetails, photos: List<String>, today: LocalDate) {
+    val missingPhotos = PhotoKinds.neededFor(details.documentType) - photos.toSet()
+    refuse(details.problems(today) + missingPhotos.map { FieldError("photos.$it", ValidationCodes.REQUIRED) })
+}
+
+private fun ApplicationDetails.problems(today: LocalDate): List<FieldError> {
     val problems = mapOf(
         "firstName" to firstName.problem { nameProblem(it) },
         "lastName" to lastName.problem { nameProblem(it) },
@@ -77,7 +83,7 @@ internal fun ApplicationDetails.requireComplete(today: LocalDate) {
         },
         "currency" to currency.problem { invalidUnless(it in KycRules.CURRENCIES) },
     )
-    refuse(problems.mapNotNull { (name, code) -> code?.let { FieldError(name, it) } })
+    return problems.mapNotNull { (name, code) -> code?.let { FieldError(name, it) } }
 }
 
 private fun ApplicationDetails.fields(): Map<String, String?> = mapOf(

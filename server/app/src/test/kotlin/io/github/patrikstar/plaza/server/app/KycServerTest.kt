@@ -45,7 +45,7 @@ class KycServerTest {
         val empty = olena.application()
         assertEquals(ApplicationStatuses.DRAFT to null, empty.status to empty.details.firstName)
 
-        olena.save(details(firstName = " Olena ")).expect(HttpStatusCode.NoContent)
+        olena.fillIn(details(firstName = " Olena "))
         val draft = olena.application()
         assertEquals(ApplicationStatuses.DRAFT to "Olena", draft.status to draft.details.firstName)
 
@@ -71,7 +71,7 @@ class KycServerTest {
 
     @Test
     fun aRejectedApplicationIsCorrectedAndSentAgain() = kyc { olena ->
-        olena.save(details(documentNumber = "123450000")).expect(HttpStatusCode.NoContent)
+        olena.fillIn(details(documentNumber = "123450000"))
         olena.submit().expect(HttpStatusCode.NoContent)
 
         val rejected = olena.answer()
@@ -84,9 +84,10 @@ class KycServerTest {
         assertNull(rejected.details.documentNumber)
         assertEquals(emptyList(), olena.bank().accounts)
         // The numbers are erased, so it can't be sent as it is.
-        assertEquals(setOf("taxNumber", "documentNumber"), olena.submit().fieldErrors().keys)
+        val photos = PhotoKinds.ALL.map { "photos.$it" }
+        assertEquals(setOf("taxNumber", "documentNumber") + photos, olena.submit().fieldErrors().keys)
 
-        olena.save(details()).expect(HttpStatusCode.NoContent)
+        olena.fillIn(details())
         val draft = olena.application()
         assertEquals(ApplicationStatuses.DRAFT to null, draft.status to draft.rejection)
         olena.submit().expect(HttpStatusCode.NoContent)
@@ -98,7 +99,7 @@ class KycServerTest {
     fun onlyACompleteAndValidDraftCanBeSent() = kyc { olena ->
         val missing = olena.submit().fieldErrors()
         assertEquals(setOf(ValidationCodes.REQUIRED), missing.values.toSet())
-        assertEquals(12, missing.size)
+        assertEquals(12 + PhotoKinds.ALL.size, missing.size)
 
         val today = LocalDate.now()
         val wrong = ApplicationDetails(
@@ -128,7 +129,7 @@ class KycServerTest {
                 "postalCode" to ValidationCodes.TOO_LONG,
                 "currency" to ValidationCodes.INVALID_FORMAT,
             ),
-            olena.submit().fieldErrors(),
+            olena.submit().fieldErrors().filterKeys { !it.startsWith("photos.") },
         )
         assertEquals(
             mapOf("city" to ValidationCodes.TOO_LONG, "street" to ValidationCodes.INVALID_FORMAT),
@@ -150,8 +151,7 @@ class KycServerTest {
         assertEquals(ApplicationStatuses.REJECTED to emptyList(), rejected.status to rejected.photos)
         assertEquals(0, postgres.photos())
 
-        olena.save(details()).expect(HttpStatusCode.NoContent)
-        olena.photograph(PhotoKinds.SELFIE).expect(HttpStatusCode.NoContent)
+        olena.fillIn(details())
         olena.submit().expect(HttpStatusCode.NoContent)
         val approved = olena.answer()
         assertEquals(ApplicationStatuses.APPROVED to emptyList(), approved.status to approved.photos)
@@ -168,6 +168,8 @@ class KycServerTest {
 
         olena.save(ApplicationDetails(documentType = DocumentTypes.PASSPORT)).expect(HttpStatusCode.NoContent)
         assertEquals(listOf(PhotoKinds.SELFIE), olena.application().photos)
+        val missing = olena.submit().fieldErrors().keys.filter { it.startsWith("photos.") }
+        assertEquals(listOf("photos.document_front"), missing)
     }
 
     @Test
@@ -198,7 +200,7 @@ class KycServerTest {
     @Test
     fun theBankOpensAccountsOnlyForPeopleItKnows() = kyc { olena ->
         assertProblem(olena.openAccount("UAH"), HttpStatusCode.Forbidden, BankingApiErrorCodes.IDENTITY_REQUIRED)
-        olena.save(details()).expect(HttpStatusCode.NoContent)
+        olena.fillIn(details())
         olena.submit().expect(HttpStatusCode.NoContent)
         assertProblem(olena.openAccount("UAH"), HttpStatusCode.Forbidden, BankingApiErrorCodes.IDENTITY_REQUIRED)
         assertEquals(ApplicationStatuses.APPROVED, olena.answer().status)
@@ -214,7 +216,7 @@ class KycServerTest {
     @Test
     fun theAppHearsOfTheAnswerAndOthersSeeNothing() = kyc { olena ->
         val taras = olena.signUp("Taras")
-        olena.save(details()).expect(HttpStatusCode.NoContent)
+        olena.fillIn(details())
         assertNull(taras.application().details.firstName)
 
         val socket = olena.connect()
@@ -248,6 +250,12 @@ class KycServerTest {
     private suspend fun Person.application(): ApplicationResponse = call(HttpMethod.Get, KYC).read()
 
     private suspend fun Person.save(details: ApplicationDetails) = call(HttpMethod.Put, "$KYC/draft", details)
+
+    /** Everything an application needs to be sent. */
+    private suspend fun Person.fillIn(details: ApplicationDetails) {
+        save(details).expect(HttpStatusCode.NoContent)
+        PhotoKinds.ALL.forEach { photograph(it).expect(HttpStatusCode.NoContent) }
+    }
 
     private suspend fun Person.photograph(kind: String, jpeg: ByteArray = JPEG): HttpResponse =
         upload("$KYC/photos/$kind", jpeg, ContentType.Image.JPEG)

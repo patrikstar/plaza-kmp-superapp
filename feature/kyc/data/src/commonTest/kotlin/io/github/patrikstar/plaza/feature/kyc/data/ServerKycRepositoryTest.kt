@@ -4,18 +4,22 @@ import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationDetails
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
+import io.github.patrikstar.plaza.feature.kyc.contract.DocumentTypes
 import io.github.patrikstar.plaza.feature.kyc.contract.KycApiErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.contract.KycRules
+import io.github.patrikstar.plaza.feature.kyc.contract.PhotoKinds
 import io.github.patrikstar.plaza.feature.kyc.domain.ApplicationRules
 import io.github.patrikstar.plaza.feature.kyc.domain.ApplicationStatus
 import io.github.patrikstar.plaza.feature.kyc.domain.DocumentType
 import io.github.patrikstar.plaza.feature.kyc.domain.KycErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
+import io.github.patrikstar.plaza.feature.kyc.domain.PhotoKind
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -125,6 +129,18 @@ class ServerKycRepositoryTest {
     }
 
     @Test
+    fun aPhotoThatWasSentShowsUpInTheApplication() = runTest {
+        repository.observeApplication().test {
+            assertEquals(emptySet(), awaitItem().photos)
+            server.photos += "something newer"
+
+            repository.savePhoto(PhotoKind.Selfie, byteArrayOf(1)).getOrThrow()
+
+            assertEquals(setOf(PhotoKind.Selfie), awaitItem().photos)
+        }
+    }
+
+    @Test
     fun theRulesAreTheServersRules() {
         assertEquals(KycRules.MIN_AGE_YEARS, ApplicationRules.MIN_AGE_YEARS)
         assertEquals(KycRules.MAX_TEXT_LENGTH, ApplicationRules.MAX_TEXT_LENGTH)
@@ -132,6 +148,16 @@ class ServerKycRepositoryTest {
         assertEquals(KycRules.TAX_NUMBER_LENGTH, ApplicationRules.TAX_NUMBER_LENGTH)
         assertEquals(KycRules.CURRENCIES, ApplicationRules.CURRENCIES.map { it.code })
         assertEquals(KycApiErrorCodes.NOT_EDITABLE, KycErrorCodes.NOT_EDITABLE)
+        val photos =
+            mapOf(DocumentType.IdCard to DocumentTypes.ID_CARD, DocumentType.Passport to DocumentTypes.PASSPORT)
+        photos.forEach { (type, sent) ->
+            assertEquals(
+                PhotoKinds.neededFor(sent).toSet(),
+                ApplicationRules.photosWith(type).map {
+                    it.toDto()
+                }.toSet(),
+            )
+        }
     }
 }
 
@@ -139,13 +165,14 @@ private class FakeKycServer : KycServer {
     var status = ApplicationStatuses.DRAFT
     var details = ApplicationDetails()
     var failure: AppError? = null
+    val photos = mutableListOf<String>()
 
     /** Runs once, after the next answer was made and before it arrives. */
     var beforeNextAnswer: suspend () -> Unit = {}
     private var onChange: suspend () -> Unit = {}
 
     override suspend fun application(): Outcome<ApplicationResponse> {
-        val answer = ApplicationResponse(status, details = details)
+        val answer = ApplicationResponse(status, details = details, photos = photos.toList())
         val hook = beforeNextAnswer
         beforeNextAnswer = {}
         hook()
@@ -154,6 +181,11 @@ private class FakeKycServer : KycServer {
 
     override suspend fun saveDraft(details: ApplicationDetails): Outcome<Unit> {
         this.details = details
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun savePhoto(kind: String, jpeg: ByteArray): Outcome<Unit> {
+        photos += kind
         return Outcome.Success(Unit)
     }
 

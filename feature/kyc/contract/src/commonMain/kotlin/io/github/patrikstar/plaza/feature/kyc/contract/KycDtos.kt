@@ -80,4 +80,8 @@ public object PhotoKinds {
     /** Of the document: they are deleted when the draft gets a document of another type. */
     public val OF_DOCUMENT: List<String> = listOf(DOCUMENT_FRONT, DOCUMENT_BACK)
     public val ALL: List<String> = OF_DOCUMENT + SELFIE
+
+    /** Those an application with this [documentType] can't be sent without. */
+    public fun neededFor(documentType: String?): List<String> =
+        if (documentType == DocumentTypes.PASSPORT) ALL - DOCUMENT_BACK else ALL
 }

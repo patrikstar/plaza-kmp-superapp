@@ -58,7 +58,8 @@ internal class KycService(
         val isSent = store.transaction {
             addDraft(userId)
             val saved = lock(userId)?.takeIf { it.isEditable } ?: return@transaction false
-            saved.details.requireComplete(today = LocalDate.now(clock.withZone(ZoneOffset.UTC)))
+            val today = LocalDate.now(clock.withZone(ZoneOffset.UTC))
+            requireComplete(saved.details, photoKinds(userId), today)
             val reviewEndsAt = clock.millis() + REVIEW_TIME.inWholeMilliseconds
             update(saved.copy(status = ApplicationStatuses.IN_REVIEW, rejection = null, reviewEndsAt = reviewEndsAt))
             true
