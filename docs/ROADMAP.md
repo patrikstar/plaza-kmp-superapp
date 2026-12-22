@@ -124,7 +124,8 @@
 
 ## M6. Backend and networking
 
-- [ ] `server/` Ktor modular monolith, PostgreSQL via Docker, seeded data. **ADR**
+- [~] `server/` Ktor modular monolith, PostgreSQL via Docker (ADR-032): `server/app` starts, migrates and answers
+      `/health`; left: seeded data.
 - [ ] Feature `contract` modules shared by client and server (ADR-004).
 - [~] `core:network` (Ktor client): done with M3 (ADR-023); left: Problem Details errors mapped per ADR-009.
 - [ ] Auth server: email + password + one-time code, JWT + refresh rotation (ADR-001 Amendment 1, ADR-021);
