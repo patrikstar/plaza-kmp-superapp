@@ -1,7 +1,7 @@
 package io.github.patrikstar.plaza.core.network
 
 import io.github.patrikstar.plaza.core.common.error.AppError
-import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
+import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
@@ -90,12 +90,12 @@ class ServerClientTest {
     }
 
     @Test
-    fun noConnectionWhileRefreshingIsNoConnection() = runTest {
-        val tokens = FakeTokens("old") { throw IOException("offline") }
+    fun aServerThatStopsAnsweringWhileRefreshingIsServerUnavailable() = runTest {
+        val tokens = FakeTokens("old") { throw IOException("Connection refused") }
         val client = client("new", tokens)
 
         assertEquals(
-            Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION)),
+            Outcome.Failure(AppError(CommonErrorCodes.SERVER_UNAVAILABLE)),
             networkCall {
                 client.get("/v1/profile")
             },

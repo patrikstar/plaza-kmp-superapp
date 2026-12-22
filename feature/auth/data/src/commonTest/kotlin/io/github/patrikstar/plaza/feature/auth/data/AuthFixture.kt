@@ -49,7 +49,7 @@ internal class FakeServer {
     val requests = mutableListOf<String>()
 
     var userId = "user-1"
-    var isOffline = false
+    var isDown = false
 
     /** The only access and refresh tokens it takes. `null`: the session is over. */
     var accessToken = "access-1"
@@ -57,7 +57,7 @@ internal class FakeServer {
     private var refreshCount = 1
 
     val engine = MockEngine { request ->
-        if (isOffline) throw IOException("offline")
+        if (isDown) throw IOException("Connection refused")
         val path = request.url.encodedPath
         val body = request.body.toByteArray().decodeToString()
         requests += "${request.method.value} $path $body".trim()

@@ -32,14 +32,18 @@ public suspend fun <T> networkCall(block: suspend () -> T): Outcome<T> = try {
     Outcome.Failure(AppError(code = exception.networkErrorCode(), cause = exception))
 }
 
-/** The order matters: timeouts and TLS failures are IOExceptions too, and must keep their own code. */
+/**
+ * The order matters: timeouts, TLS failures and a missing network are IOExceptions too, and must keep their own code.
+ * Any other I/O failure means that the device is online, but the server didn't answer.
+ */
 internal suspend fun Throwable.networkErrorCode(): String = when {
     this is HttpRequestTimeoutException || this is ConnectTimeoutException || this is SocketTimeoutException ->
         ClientErrorCodes.TIMEOUT
     isTlsFailure() -> ClientErrorCodes.TLS_FAILURE
     this is ResponseException -> response.problemCode() ?: response.status.toErrorCode()
     this is SerializationException || this is ContentConvertException -> ClientErrorCodes.RESPONSE_MALFORMED
-    this is IOException -> ClientErrorCodes.NO_CONNECTION
+    isNoInternet() -> ClientErrorCodes.NO_CONNECTION
+    this is IOException -> CommonErrorCodes.SERVER_UNAVAILABLE
     else -> CommonErrorCodes.UNKNOWN
 }
 
@@ -65,3 +69,6 @@ private fun HttpStatusCode.toErrorCode(): String = when {
 
 /** TLS failures are platform exceptions: `SSLException` on Android, an NSURLError code on iOS. */
 internal expect fun Throwable.isTlsFailure(): Boolean
+
+/** The device itself has no way to the internet; a server that is down or refuses the connection doesn't count. */
+internal expect fun Throwable.isNoInternet(): Boolean

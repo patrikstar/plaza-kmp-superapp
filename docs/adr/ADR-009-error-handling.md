@@ -107,6 +107,13 @@ bodies, no connection (table in [ADR-023](ADR-023-exchange-rates-and-network-cli
 `common.server.unavailable` and `common.request.rate_limited` (same values as the catalog above).
 `Outcome.getOrThrow()` throws an `AppErrorException` that keeps the code, for flows built from one-shot calls.
 
+## Amendment 3 (2026-12-22): "no connection" means no internet
+`client.network.no_connection` used to stand for any I/O failure, so a server that was down told people to check their
+internet. Now it is only for a device without internet; a server that refuses the connection or drops it is
+`common.server.unavailable`, like HTTP 5xx, and shows the general error. The failed call itself tells which one it is, so
+the app needs no connectivity permission. The price: a connection lost in the middle of a call shows the general error
+once, and the next try says that there is no internet.
+
 ## Consequences
 - Language switching works without server round-trips.
 - Catalog grows with features; each feature owns and documents its codes.

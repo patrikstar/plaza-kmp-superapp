@@ -1,7 +1,6 @@
 package io.github.patrikstar.plaza.feature.auth.data
 
 import io.github.patrikstar.plaza.core.common.error.AppError
-import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
@@ -55,8 +54,8 @@ class ServerAuthRepositoryTest {
         assertEquals(failure(AuthErrorCodes.OTP_INVALID), repository.verifyCode(id, "000000"))
         assertEquals(failure(CommonErrorCodes.NOT_FOUND), repository.verifyCode(ChallengeId("unknown"), "123456"))
 
-        server.isOffline = true
-        assertEquals(failure(ClientErrorCodes.NO_CONNECTION), repository.signIn("demo@plaza.dev", "plaza-demo"))
+        server.isDown = true
+        assertEquals(failure(CommonErrorCodes.SERVER_UNAVAILABLE), repository.signIn("demo@plaza.dev", "plaza-demo"))
     }
 
     @Test
@@ -90,10 +89,10 @@ class ServerAuthRepositoryTest {
     @Test
     fun theSessionWorksOffline() = runTest {
         auth.signIn()
-        server.isOffline = true
+        server.isDown = true
         server.expireAccessToken()
 
-        assertEquals(failure(ClientErrorCodes.NO_CONNECTION), repository.refreshProfile())
+        assertEquals(failure(CommonErrorCodes.SERVER_UNAVAILABLE), repository.refreshProfile())
 
         assertEquals(demoSession, repository.session.first())
     }
@@ -158,7 +157,7 @@ class ServerAuthRepositoryTest {
     @Test
     fun signOutForgetsTheSessionAndErasesTheDataWithoutTheServer() = runTest {
         auth.signIn()
-        server.isOffline = true
+        server.isDown = true
         val before = auth.erasedCount
 
         repository.signOut()
@@ -199,8 +198,8 @@ class ServerAuthRepositoryTest {
         val before = auth.erasedCount
 
         assertEquals(failure(AuthErrorCodes.CREDENTIALS_INVALID), repository.deleteAccount("wrong"))
-        server.isOffline = true
-        assertEquals(failure(ClientErrorCodes.NO_CONNECTION), repository.deleteAccount("plaza-demo"))
+        server.isDown = true
+        assertEquals(failure(CommonErrorCodes.SERVER_UNAVAILABLE), repository.deleteAccount("plaza-demo"))
 
         assertEquals(demoSession, repository.session.first())
         assertEquals(before, auth.erasedCount)
