@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.datastore.ProtoBufSerializer
 import io.github.patrikstar.plaza.core.datastore.deviceFileCipher
 import io.github.patrikstar.plaza.core.datastore.encrypted
 import io.github.patrikstar.plaza.core.datastore.protoDataStore
+import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.ServerAddress
 import io.github.patrikstar.plaza.core.network.ServerClient
 import io.github.patrikstar.plaza.core.network.serverHttpClient
@@ -22,17 +23,19 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import org.koin.core.module.Module
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 /**
  * Needs `AppInfo`, `DataStoreDirectory` and `ServerAddress` from the assembler, the HTTP engine from `networkModule` and
- * [LocalUserData] from the app graph. Gives every feature the [ServerClient]: the server as the signed-in user.
+ * [LocalUserData] from the app graph. Gives every feature the [ServerClient], the server as the signed-in user,
+ * and the [CurrentUser].
  */
 public val authDataModule: Module = module {
     single<AuthServer> { create(::authServer) }
     // One, so one DataStore on the session file: a second one would fail.
-    single<SessionStore> { create(::sessionStore) }
+    single<SessionStore> { create(::sessionStore) } bind CurrentUser::class
     single<ServerClient> { create(::serverClient) }
     single<AuthRepository> { create(::authRepository) }
 }

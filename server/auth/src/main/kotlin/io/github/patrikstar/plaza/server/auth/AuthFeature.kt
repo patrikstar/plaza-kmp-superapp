@@ -1,24 +1,20 @@
 package io.github.patrikstar.plaza.server.auth
 
+import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.auth.Authentication
-import io.ktor.server.plugins.ratelimit.RateLimit
 import io.ktor.server.routing.routing
 import java.security.SecureRandom
 import java.time.Clock
-import kotlinx.coroutines.runBlocking
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.ktor.ext.get
 import org.koin.plugin.module.dsl.create
 
-/**
- * @property tokenSecret signs access tokens; whoever knows it can be anybody.
- * @property addDemoAccount adds `demo@plaza.dev` / `plaza-demo`, whose codes only a local mailbox can receive.
- */
-class AuthConfig(val tokenSecret: String, val addDemoAccount: Boolean) {
+/** @property tokenSecret signs access tokens; whoever knows it can be anybody. */
+class AuthConfig(val tokenSecret: String) {
     init {
         require(tokenSecret.length >= MIN_SECRET_LENGTH) {
             "The token secret must have at least $MIN_SECRET_LENGTH characters"
@@ -31,23 +27,21 @@ class AuthConfig(val tokenSecret: String, val addDemoAccount: Boolean) {
     }
 }
 
-/** Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler. */
+/** Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler. Gives every feature the [UserDirectory]. */
 val authModule: Module = module {
     single<Clock> { create(::systemClock) }
     single<AccessTokens> { create(::accessTokens) }
     single<Mailer> { create(::smtpMailer) }
     single<AuthStore> { create(::authStore) }
     single<AuthService> { create(::authService) }
+    single<UserDirectory> { create(::userDirectory) }
 }
 
-/** Access tokens for the whole server, and the routes of accounts and sign-in. */
+/** Access tokens for the whole server, and the routes of accounts and sign-in. Needs [authLimit] installed. */
 fun Application.authFeature() {
     val tokens = get<AccessTokens>()
     val service = get<AuthService>()
-    // Before the first request, like the migrations: a sign-in must not find the account missing.
-    if (get<AuthConfig>().addDemoAccount) runBlocking { service.addDemoAccount() }
     install(Authentication) { accessToken(tokens) }
-    install(RateLimit) { authLimit() }
     routing { authRoutes(service) }
 }
 
@@ -58,6 +52,8 @@ private fun accessTokens(config: AuthConfig, clock: Clock) = AccessTokens(config
 private fun smtpMailer(config: MailConfig): Mailer = SmtpMailer(config)
 
 private fun authStore(database: Database): AuthStore = PostgresAuthStore(database)
+
+private fun userDirectory(store: AuthStore): UserDirectory = AuthUserDirectory(store)
 
 private fun authService(store: AuthStore, tokens: AccessTokens, mailer: Mailer, clock: Clock) =
     AuthService(store, Argon2Hasher, tokens, mailer, clock, SecureRandom())

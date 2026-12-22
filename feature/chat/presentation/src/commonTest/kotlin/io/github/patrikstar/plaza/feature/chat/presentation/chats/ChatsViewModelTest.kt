@@ -8,7 +8,6 @@ import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
-import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeConnection
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.ME
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.OLENA
@@ -24,10 +23,9 @@ import kotlinx.datetime.LocalDateTime
 class ChatsViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeChatRepository()
-    private val connection = FakeConnection()
     private val navigator = Navigator(ChatRoute.Chats)
 
-    private fun viewModel() = ChatsViewModel(repository, connection, { TODAY }, FakeMoneyFormatter, navigator)
+    private fun viewModel() = ChatsViewModel(repository, { TODAY }, FakeMoneyFormatter, navigator)
 
     private fun summary(id: String, isGroup: Boolean, author: MessageAuthor?) = ConversationSummary(
         id = ConversationId(id),
@@ -65,12 +63,12 @@ class ChatsViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun theDemoSwitchTurnsTheConnectionOff() {
+    fun saysWhenTheServerCantBeReached() {
         val viewModel = viewModel()
+        assertTrue(viewModel.state.value.isOnline)
 
-        viewModel.onIntent(ChatsIntent.OnlineChanged(false))
+        repository.isOnline.value = false
 
-        assertFalse(connection.isOnline.value)
         assertFalse(viewModel.state.value.isOnline)
     }
 

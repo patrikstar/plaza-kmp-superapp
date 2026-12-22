@@ -23,19 +23,24 @@
     <string name="chats_loading">Loading your chats</string>
     <string name="chats_new">New chat</string>
     <string name="chats_open">open the chat</string>
-    <string name="chats_menu">More</string>
-    <string name="chats_go_offline">Turn the connection off (demo)</string>
-    <string name="chats_go_online">Turn the connection on (demo)</string>
     <string name="chats_offline">No connection. Messages can’t be sent right now.</string>
     <string name="chats_no_messages">No messages yet</string>
     <string name="chats_empty_title">No chats yet</string>
-    <string name="chats_empty_body">Write to someone: your chats appear here.</string>
+    <string name="chats_empty_body">Add someone by their email and write to them: your chats appear here.</string>
     <!-- Who wrote the last message, then its text. -->
     <string name="chats_last_message">%1$s: %2$s</string>
     <string name="you">You</string>
 
     <string name="new_chat_title">New chat</string>
     <string name="new_chat_loading">Loading the people you can write to</string>
+    <string name="new_chat_email">Email of a person with Plaza</string>
+    <string name="new_chat_add">Add and write</string>
+    <string name="new_chat_email_required">Enter an email</string>
+    <string name="new_chat_email_invalid">This doesn’t look like an email address</string>
+    <string name="new_chat_email_no_account">Nobody has a Plaza account with this email</string>
+    <string name="new_chat_email_me">This is your own email</string>
+    <string name="new_chat_contacts">Your contacts</string>
+    <string name="new_chat_no_contacts">Nobody here yet. Add the first person by their email.</string>
 
     <string name="conversation_loading">Loading the chat</string>
     <string name="conversation_offline">Waiting for the connection…</string>

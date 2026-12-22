@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.server.app.storage.openDataSource
 import io.github.patrikstar.plaza.server.auth.AuthConfig
 import io.github.patrikstar.plaza.server.auth.MailConfig
 import io.github.patrikstar.plaza.server.auth.authModule
+import io.github.patrikstar.plaza.server.chat.chatModule
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -16,7 +17,7 @@ import org.koin.plugin.module.dsl.create
 
 /** The server's Koin graph (ADR-007). A new feature module of the server is added here once. */
 internal val serverModule: Module = module {
-    includes(authModule)
+    includes(authModule, chatModule)
     single<ServerConfig> { create(::serverConfig) }
     single<MailConfig> { create(::mailConfig) }
     single<AuthConfig> { create(::authConfig) }

@@ -4,7 +4,7 @@ import io.github.patrikstar.plaza.feature.chat.presentation.ChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.MoneyUi
 
-/** @property isOnline the demo switch: off, messages wait in the outbox. */
+/** @property isOnline `false` while the server can't be reached: messages wait. */
 public data class ChatsUiState(
     val isLoading: Boolean = true,
     val chats: List<ChatItem> = emptyList(),
@@ -46,8 +46,6 @@ public sealed interface ChatsIntent {
     public data class ChatClicked(val id: String) : ChatsIntent
 
     public data object NewChatClicked : ChatsIntent
-
-    public data class OnlineChanged(val isOnline: Boolean) : ChatsIntent
 
     public data object BackClicked : ChatsIntent
 }

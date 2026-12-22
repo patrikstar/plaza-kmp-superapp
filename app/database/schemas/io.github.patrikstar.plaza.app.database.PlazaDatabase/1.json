@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "d5896bb615e2aed4363e4faf092fccdc",
+    "identityHash": "8df0b5f97e98c7168249f2889ac12cce",
     "entities": [
       {
         "tableName": "banking_account",
@@ -834,7 +834,7 @@
       },
       {
         "tableName": "chat_contact",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `split_member_id` TEXT, `account` TEXT, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `email` TEXT NOT NULL, `account` TEXT, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -849,9 +849,10 @@
             "notNull": true
           },
           {
-            "fieldPath": "splitMemberId",
-            "columnName": "split_member_id",
-            "affinity": "TEXT"
+            "fieldPath": "email",
+            "columnName": "email",
+            "affinity": "TEXT",
+            "notNull": true
           },
           {
             "fieldPath": "account",
@@ -864,22 +865,11 @@
           "columnNames": [
             "id"
           ]
-        },
-        "indices": [
-          {
-            "name": "index_chat_contact_split_member_id",
-            "unique": true,
-            "columnNames": [
-              "split_member_id"
-            ],
-            "orders": [],
-            "createSql": "CREATE UNIQUE INDEX IF NOT EXISTS `index_chat_contact_split_member_id` ON `${TABLE_NAME}` (`split_member_id`)"
-          }
-        ]
+        }
       },
       {
         "tableName": "chat_conversation",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `group_title` TEXT, `contact_id` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`contact_id`) REFERENCES `chat_contact`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `group_title` TEXT, `contact_id` TEXT, `synced_version` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`contact_id`) REFERENCES `chat_contact`(`id`) ON UPDATE NO ACTION ON DELETE NO ACTION )",
         "fields": [
           {
             "fieldPath": "id",
@@ -896,6 +886,12 @@
             "fieldPath": "contactId",
             "columnName": "contact_id",
             "affinity": "TEXT"
+          },
+          {
+            "fieldPath": "syncedVersion",
+            "columnName": "synced_version",
+            "affinity": "INTEGER",
+            "notNull": true
           }
         ],
         "primaryKey": {
@@ -1181,7 +1177,7 @@
       },
       {
         "tableName": "chat_outbox",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`position` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `message_id` TEXT NOT NULL, `kind` TEXT NOT NULL, `queued_at` INTEGER NOT NULL, FOREIGN KEY(`message_id`) REFERENCES `chat_message`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`position` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `message_id` TEXT NOT NULL, `kind` TEXT NOT NULL, FOREIGN KEY(`message_id`) REFERENCES `chat_message`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "position",
@@ -1199,12 +1195,6 @@
             "fieldPath": "kind",
             "columnName": "kind",
             "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "queuedAt",
-            "columnName": "queued_at",
-            "affinity": "INTEGER",
             "notNull": true
           }
         ],
@@ -1238,24 +1228,6 @@
             ]
           }
         ]
-      },
-      {
-        "tableName": "chat_demo_seed",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, PRIMARY KEY(`id`))",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "INTEGER",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": false,
-          "columnNames": [
-            "id"
-          ]
-        }
       },
       {
         "tableName": "split_group",
@@ -1632,7 +1604,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'd5896bb615e2aed4363e4faf092fccdc')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '8df0b5f97e98c7168249f2889ac12cce')"
     ]
   }
 }

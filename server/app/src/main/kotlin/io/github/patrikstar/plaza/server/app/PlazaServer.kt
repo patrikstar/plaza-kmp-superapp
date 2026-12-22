@@ -3,6 +3,9 @@ package io.github.patrikstar.plaza.server.app
 import io.github.patrikstar.plaza.server.app.health.HealthCheck
 import io.github.patrikstar.plaza.server.app.health.healthRoutes
 import io.github.patrikstar.plaza.server.auth.authFeature
+import io.github.patrikstar.plaza.server.auth.authLimit
+import io.github.patrikstar.plaza.server.chat.chatFeature
+import io.github.patrikstar.plaza.server.chat.chatLimit
 import io.github.patrikstar.plaza.server.common.problemDetails
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
@@ -11,6 +14,7 @@ import io.ktor.server.plugins.callid.CallId
 import io.ktor.server.plugins.callid.callIdMdc
 import io.ktor.server.plugins.calllogging.CallLogging
 import io.ktor.server.plugins.contentnegotiation.ContentNegotiation
+import io.ktor.server.plugins.ratelimit.RateLimit
 import io.ktor.server.plugins.statuspages.StatusPages
 import io.ktor.server.resources.Resources
 import io.ktor.server.routing.routing
@@ -42,12 +46,18 @@ internal fun Application.configureServer() {
     }
     install(StatusPages) { problemDetails() }
     install(Resources)
+    // Installed once for the whole server; each feature has limits of its own.
+    install(RateLimit) {
+        authLimit()
+        chatLimit()
+    }
 
     val healthCheck = get<HealthCheck>()
     routing {
         healthRoutes(healthCheck)
     }
     authFeature()
+    chatFeature()
 }
 
 /** The same name as in `logback.xml`. */

@@ -34,10 +34,7 @@ internal class ServerConfig(
                 user = environment["PLAZA_SMTP_USER"],
                 password = environment["PLAZA_SMTP_PASSWORD"],
             ),
-            auth = AuthConfig(
-                tokenSecret = environment["PLAZA_TOKEN_SECRET"] ?: randomSecret(),
-                addDemoAccount = environment["PLAZA_DEMO_ACCOUNT"] != "false",
-            ),
+            auth = AuthConfig(tokenSecret = environment["PLAZA_TOKEN_SECRET"] ?: randomSecret()),
         )
 
         private fun Map<String, String>.port(variable: String, default: Int): Int {

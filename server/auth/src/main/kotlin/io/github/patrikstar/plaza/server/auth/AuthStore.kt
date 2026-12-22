@@ -13,6 +13,7 @@ internal interface AuthStore {
 internal interface AuthRecords {
     fun findUser(email: String): UserRecord?
     fun findUser(id: UUID): UserRecord?
+    fun findUsers(ids: Collection<UUID>): List<UserRecord>
 
     /** `false` if the email is taken. */
     fun addUser(user: UserRecord): Boolean

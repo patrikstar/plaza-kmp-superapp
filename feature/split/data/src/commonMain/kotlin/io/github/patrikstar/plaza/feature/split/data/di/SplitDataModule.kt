@@ -2,7 +2,6 @@ package io.github.patrikstar.plaza.feature.split.data.di
 
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.feature.split.api.SplitExpensesSource
-import io.github.patrikstar.plaza.feature.split.api.SplitMembersSource
 import io.github.patrikstar.plaza.feature.split.api.SplitPeopleSource
 import io.github.patrikstar.plaza.feature.split.data.GroupRepositoryExpensesSource
 import io.github.patrikstar.plaza.feature.split.data.RoomGroupRepository
@@ -22,7 +21,7 @@ import org.koin.plugin.module.dsl.single
 public val splitDataModule: Module = module {
     single<GroupRepository> { create(::roomGroupRepository) }
     single<GroupRepositoryExpensesSource>() binds
-        arrayOf(SplitExpensesSource::class, SplitPeopleSource::class, SplitMembersSource::class)
+        arrayOf(SplitExpensesSource::class, SplitPeopleSource::class)
 }
 
 /** Ids are random UUIDs (ADR-027): made offline, unique without asking anyone, kept by the server later. */

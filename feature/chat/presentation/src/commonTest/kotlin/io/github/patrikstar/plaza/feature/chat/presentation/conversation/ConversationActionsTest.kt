@@ -12,7 +12,6 @@ import io.github.patrikstar.plaza.feature.chat.domain.Reaction
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
-import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeConnection
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.LVIV
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.ME
@@ -40,7 +39,6 @@ class ConversationActionsTest : MainDispatcherTest() {
         ConversationViewModel(
             LVIV.id.value,
             repository,
-            FakeConnection(),
             { TODAY },
             FakeMoneyFormatter,
             payFromChat = {},

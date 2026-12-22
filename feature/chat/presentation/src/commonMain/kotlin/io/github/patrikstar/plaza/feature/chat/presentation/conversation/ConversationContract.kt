@@ -14,6 +14,7 @@ import io.github.patrikstar.plaza.feature.chat.presentation.MoneyUi
  * @property draft what the text in the field is for; `null`: a plain new message.
  * @property menu open for one message; `null`: closed.
  * @property moneyForm the sheet to send or ask for money; `null`: closed.
+ * @property canUseMoney whether money can be sent and asked for here at all.
  */
 public data class ConversationUiState(
     val isLoading: Boolean = true,
@@ -26,11 +27,9 @@ public data class ConversationUiState(
     val draft: Draft? = null,
     val menu: MessageMenu? = null,
     val moneyForm: MoneyForm? = null,
+    val canUseMoney: Boolean = false,
 ) {
     val canSend: Boolean get() = !isLoading && input.isNotBlank()
-
-    /** Between two people only: in a group it wouldn't be clear who pays. */
-    val canUseMoney: Boolean get() = !isLoading && !isGroup
 }
 
 /** @property currencies codes to choose from. */

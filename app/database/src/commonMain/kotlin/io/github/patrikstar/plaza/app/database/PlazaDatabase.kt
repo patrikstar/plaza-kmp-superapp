@@ -24,7 +24,6 @@ import io.github.patrikstar.plaza.feature.budget.database.ExpenseEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatContactEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatConversationEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
-import io.github.patrikstar.plaza.feature.chat.database.ChatDemoSeedEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatOutboxEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatParticipantEntity
@@ -62,7 +61,6 @@ import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
         ChatMessageEntity::class,
         ChatReactionEntity::class,
         ChatOutboxEntity::class,
-        ChatDemoSeedEntity::class,
         SplitGroupEntity::class,
         SplitMemberEntity::class,
         SplitExpenseEntity::class,

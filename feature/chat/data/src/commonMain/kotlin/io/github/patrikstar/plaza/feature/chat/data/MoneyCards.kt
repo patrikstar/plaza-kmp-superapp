@@ -85,9 +85,8 @@ internal class MoneyCards(
         if (isChanged && status != MoneyCardStatus.Pending) enqueue(messageId, OutboxKind.Payment)
     }
 
-    private suspend fun enqueue(messageId: String, kind: OutboxKind) = dao.enqueue(
-        ChatOutboxEntity(messageId = messageId, kind = kind.key, queuedAt = clock.now().toEpochMilliseconds()),
-    )
+    private suspend fun enqueue(messageId: String, kind: OutboxKind) =
+        dao.enqueue(ChatOutboxEntity(messageId = messageId, kind = kind.key))
 
     /** A request can be paid again after a payment came back; one that got through settles it. */
     private fun List<ReferencedPayment>.furthest(): MoneyCardStatus {

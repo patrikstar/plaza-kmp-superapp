@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.server.auth
 import com.auth0.jwt.JWT
 import com.auth0.jwt.JWTVerifier
 import com.auth0.jwt.algorithms.Algorithm
+import io.github.patrikstar.plaza.server.common.parseUuid
 import java.security.MessageDigest
 import java.security.SecureRandom
 import java.time.Clock
@@ -58,10 +59,4 @@ internal class RefreshToken private constructor(val sessionId: UUID, private val
             return RefreshToken(sessionId, value.substringAfter(SEPARATOR))
         }
     }
-}
-
-internal fun parseUuid(value: String): UUID? = try {
-    UUID.fromString(value)
-} catch (_: IllegalArgumentException) {
-    null
 }

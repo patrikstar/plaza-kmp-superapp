@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.auth.data
 import androidx.datastore.core.DataStore
 import io.github.patrikstar.plaza.core.common.outcome.AppErrorException
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.SessionTokens
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
@@ -22,9 +23,11 @@ import kotlinx.coroutines.flow.map
 internal class SessionStore(
     private val file: DataStore<StoredSession>,
     private val server: AuthServer,
-) : SessionTokens {
+) : SessionTokens, CurrentUser {
 
     val session: Flow<Session?> = file.data.map { it.toSession() }.distinctUntilChanged()
+
+    override val id: Flow<String?> = session.map { it?.userId }.distinctUntilChanged()
 
     suspend fun dataOwnerId(): String = file.data.first().dataOwnerId
 

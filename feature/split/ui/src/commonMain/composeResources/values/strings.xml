@@ -28,7 +28,6 @@
     <string name="group_details_no_expenses">No expenses yet</string>
     <string name="group_details_add_expense">Add expense</string>
     <string name="group_details_add_member">Add member</string>
-    <string name="group_details_chat">Group chat</string>
     <string name="group_details_who_pays_whom">Who pays whom</string>
     <string name="group_details_all_settled">Everyone is settled up</string>
     <string name="group_details_transfer">%1$s → %2$s</string>

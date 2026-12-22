@@ -83,9 +83,6 @@ public sealed interface GroupDetailsIntent {
     /** A choice in [GroupDetailsDialog.ConfirmRemoveMember]; closes the dialog. */
     public data class RemoveMemberConfirmed(val memberId: String, val shares: RemovedMemberShares) : GroupDetailsIntent
 
-    /** Opens the chat with the group's members. */
-    public data object ChatClicked : GroupDetailsIntent
-
     /** Opens Budget's import for this group; ignored while [GroupDetailsUiState.canMoveToBudget] is false. */
     public data object MoveToBudgetClicked : GroupDetailsIntent
 }

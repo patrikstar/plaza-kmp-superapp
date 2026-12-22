@@ -5,8 +5,8 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 
 /**
- * My chats (ADR-031). Everything shown comes from the device's database; sending only queues a message, so it works
- * offline and survives a restart.
+ * My chats (ADR-031, ADR-035). Everything shown comes from the device's database, which follows the server; sending only
+ * queues a message, so it works offline and survives a restart.
  */
 public interface ChatRepository {
     /** The chat list, the latest message first; groups nobody wrote in yet come last, by name. */
@@ -18,6 +18,9 @@ public interface ChatRepository {
     /** Everyone I can write to, by name. */
     public fun observeContacts(): Flow<List<Contact>>
 
+    /** `false` while the server can't be reached: messages wait. */
+    public fun observeIsOnline(): Flow<Boolean>
+
     /** Names of the people writing right now; a conversation nobody writes in is absent. */
     public fun observeTyping(): Flow<Map<ConversationId, List<String>>>
 
@@ -26,8 +29,17 @@ public interface ChatRepository {
 
     public fun observeUnreadCount(id: ConversationId): Flow<Int>
 
-    /** The conversation with this person, created on first use. */
+    /**
+     * Finds the account with this email and adds the person to my contacts; the result is our conversation. Needs the
+     * server. Fails with [ChatErrorCodes].
+     */
+    public suspend fun addPerson(email: String): Outcome<ConversationId>
+
+    /** The conversation with this person. */
     public suspend fun openDirectChat(contact: ContactId): Outcome<ConversationId>
+
+    /** I am writing in this conversation right now. Call as often as the text changes. */
+    public fun reportTyping(id: ConversationId)
 
     /** Up to [limit] messages older than [after], the newest ones when it is `null`. */
     public suspend fun messagesPage(id: ConversationId, after: MessageCursor?, limit: Int): Outcome<MessagesPage>

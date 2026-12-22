@@ -3,19 +3,15 @@ package io.github.patrikstar.plaza.feature.chat.data
 import io.github.patrikstar.plaza.core.common.error.CodedError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
-import io.github.patrikstar.plaza.feature.chat.database.ChatConversationEntity
+import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
-import io.github.patrikstar.plaza.feature.chat.database.ChatDemoSeedEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatOutboxEntity
-import io.github.patrikstar.plaza.feature.chat.database.ChatParticipantEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatReactionEntity
 import io.github.patrikstar.plaza.feature.chat.database.QuotedRow
-import io.github.patrikstar.plaza.feature.chat.database.saveContacts
-import io.github.patrikstar.plaza.feature.chat.database.saveConversations
-import io.github.patrikstar.plaza.feature.chat.database.saveParticipants
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.Contact
 import io.github.patrikstar.plaza.feature.chat.domain.ContactId
@@ -37,22 +33,23 @@ import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onStart
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 
 /**
- * Chats in the app database (ADR-031). The only thing it does with the other side is queue messages for
- * [OutboxSender]; what comes back is written by [EventReceiver] and shows up through the same Flows.
- *
- * The demo chats are added once per install, on first use.
+ * Chats in the app database (ADR-031). What I do is queued for [OutboxSender]; what comes from the server is written by
+ * [ChatSync] and shows up through the same Flows. Only adding a person asks the server directly.
  */
 internal class RoomChatRepository(
     private val dao: ChatDao,
     private val transactions: DatabaseTransactions,
     private val typing: TypingPeople,
-    private val groupChats: SplitGroupChats,
+    private val server: ChatServer,
+    private val sync: ChatSync,
+    private val live: LiveUpdates,
+    private val currentUser: CurrentUser,
     private val clock: Clock,
     private val timeZone: () -> TimeZone,
     private val newId: () -> String,
@@ -60,7 +57,6 @@ internal class RoomChatRepository(
 
     override fun observeConversations(): Flow<List<ConversationSummary>> =
         dao.observeConversations()
-            .onStart { addDemoChatsOnce() }
             .map { rows ->
                 rows.map { row ->
                     ConversationSummary(
@@ -74,7 +70,6 @@ internal class RoomChatRepository(
             }
             .distinctUntilChanged()
 
-    /** Catches up with Split first: a group made a moment ago must not look like a missing chat. */
     override fun observeConversation(id: ConversationId): Flow<Conversation?> =
         combine(dao.observeConversation(id.value), dao.observeParticipants(id.value)) { row, participants ->
             row?.let {
@@ -86,18 +81,14 @@ internal class RoomChatRepository(
                     account = if (it.isGroup) null else participants.singleOrNull()?.account,
                 )
             }
-        }
-            .onStart {
-                addDemoChatsOnce()
-                if (!dao.hasConversation(id.value)) groupChats.update()
-            }
-            .distinctUntilChanged()
+        }.distinctUntilChanged()
 
     override fun observeContacts(): Flow<List<Contact>> =
         dao.observeContacts()
-            .onStart { addDemoChatsOnce() }
-            .map { rows -> rows.map { Contact(ContactId(it.id), it.name, it.groupName) } }
+            .map { rows -> rows.map { Contact(ContactId(it.id), it.name, it.email) } }
             .distinctUntilChanged()
+
+    override fun observeIsOnline(): Flow<Boolean> = live.isConnected
 
     override fun observeTyping(): Flow<Map<ConversationId, List<String>>> =
         combine(typing.byConversation, dao.observeContacts()) { byConversation, contacts ->
@@ -108,19 +99,23 @@ internal class RoomChatRepository(
         }.distinctUntilChanged()
 
     override fun observeUnreadCount(): Flow<Int> =
-        dao.observeUnreadCount().onStart { addDemoChatsOnce() }.distinctUntilChanged()
+        dao.observeUnreadCount().distinctUntilChanged()
 
     override fun observeUnreadCount(id: ConversationId): Flow<Int> =
         dao.observeUnreadCount(id.value).distinctUntilChanged()
 
     override suspend fun openDirectChat(contact: ContactId): Outcome<ConversationId> = outcomeOf {
-        val id = ConversationId.direct(contact)
-        transactions.write {
-            if (!dao.hasContact(contact.value)) throw NotFound("contact ${contact.value}")
-            addDirectChat(id, contact)
-        }
-        id
+        ConversationId(dao.directConversationId(contact.value) ?: throw NotFound("contact ${contact.value}"))
     }
+
+    override suspend fun addPerson(email: String): Outcome<ConversationId> = outcomeOf {
+        val userId = checkNotNull(currentUser.id.first()) { "Nobody is signed in" }
+        val conversation = server.addPerson(email.trim()).getOrThrow()
+        sync.add(userId, conversation)
+        ConversationId(conversation.id)
+    }
+
+    override fun reportTyping(id: ConversationId) = live.reportTyping(id.value)
 
     override suspend fun messagesPage(id: ConversationId, after: MessageCursor?, limit: Int): Outcome<MessagesPage> =
         outcomeOf {
@@ -236,34 +231,23 @@ internal class RoomChatRepository(
             val changed = dao.changeStatus(id.value, MessageStatus.Failed.key, MessageStatus.Sending.key)
             // A double tap: already on its way again.
             if (changed == 0) return@write
-            // The others get it after everything written meanwhile, so it moves to the end here too.
+            // The other person gets it after everything written meanwhile, so it moves to the end here too.
             dao.updateSentAt(id.value, dao.nextSentAt(message.conversationId, clock))
             enqueue(id.value, OutboxKind.Message)
         }
     }
 
-    override suspend fun markRead(id: ConversationId): Outcome<Unit> = outcomeOf { dao.markReceivedAsRead(id.value) }
-
-    private suspend fun enqueue(messageId: String, kind: OutboxKind) {
-        val now = clock.now().toEpochMilliseconds()
-        dao.enqueue(ChatOutboxEntity(messageId = messageId, kind = kind.key, queuedAt = now))
-    }
-
-    private suspend fun addDirectChat(id: ConversationId, contact: ContactId) {
-        dao.saveConversations(listOf(ChatConversationEntity(id.value, groupTitle = null, contact.value)))
-        dao.saveParticipants(listOf(ChatParticipantEntity(id.value, contact.value, isRemoved = false)))
-    }
-
-    private suspend fun addDemoChatsOnce() {
-        // Asked every time, not remembered: a sign-out empties the database while the app runs (ADR-034).
-        if (dao.hasDemoSeed()) return
+    override suspend fun markRead(id: ConversationId): Outcome<Unit> = outcomeOf {
         transactions.write {
-            if (dao.insertDemoSeed(ChatDemoSeedEntity()) == ALREADY_ADDED) return@write
-            dao.saveContacts(DemoChats.contacts)
-            DemoChats.contacts.map { ContactId(it.id) }.forEach { addDirectChat(ConversationId.direct(it), it) }
-            dao.insertMessages(DemoChats.messages(clock.now()))
+            if (dao.markReceivedAsRead(id.value) == 0) return@write
+            // Only the newest matters: it says that everything before it is read too.
+            dao.dequeueKind(id.value, OutboxKind.Read.key)
+            dao.newestReceivedId(id.value)?.let { enqueue(it, OutboxKind.Read) }
         }
     }
+
+    private suspend fun enqueue(messageId: String, kind: OutboxKind) =
+        dao.enqueue(ChatOutboxEntity(messageId = messageId, kind = kind.key))
 
     /** An unknown status (written by a newer version) fails the read loudly. */
     private fun ChatMessageEntity.toDomain(senderName: String?): Message {
@@ -295,9 +279,15 @@ internal class RoomChatRepository(
     }
 
     private companion object {
-        const val ALREADY_ADDED = -1L
-
         /** SQLite before 3.32 (Android 11 and older) takes at most 999 parameters in a query. */
         const val MAX_QUERY_IDS = 500
     }
 }
+
+/**
+ * Now, or just after the conversation's last message: two messages in one millisecond, or a clock set back, must not
+ * put a new message above an older one. Only until the server gives the message its own time. Call inside a write
+ * transaction.
+ */
+internal suspend fun ChatDao.nextSentAt(conversationId: String, clock: Clock): Long =
+    maxOf(clock.now().toEpochMilliseconds(), (lastSentAt(conversationId) ?: 0) + 1)

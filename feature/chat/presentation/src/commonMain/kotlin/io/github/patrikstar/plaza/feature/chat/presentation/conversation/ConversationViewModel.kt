@@ -19,7 +19,6 @@ import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.Conversation
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
-import io.github.patrikstar.plaza.feature.chat.domain.DemoConnection
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
@@ -51,7 +50,6 @@ import org.koin.core.annotation.InjectedParam
 public class ConversationViewModel internal constructor(
     @InjectedParam conversationId: String,
     private val repository: ChatRepository,
-    connection: DemoConnection,
     private val today: Today,
     private val moneyFormatter: MoneyFormatter,
     private val payFromChat: PayFromChat,
@@ -76,7 +74,7 @@ public class ConversationViewModel internal constructor(
         combine(
             repository.observeConversation(id),
             repository.observeTyping(),
-            connection.isOnline,
+            repository.observeIsOnline(),
         ) { conversation, typing, isOnline -> Triple(conversation, typing[id].orEmpty(), isOnline) }
             .observeScreenContent(
                 onBack = { navigator.back() },
@@ -97,7 +95,7 @@ public class ConversationViewModel internal constructor(
     override fun onIntent(intent: ConversationIntent) {
         when (intent) {
             is ConversationIntent.VisibilityChanged -> isVisible.value = intent.isVisible
-            is ConversationIntent.InputChanged -> reduce { copy(input = intent.text.take(MessageText.MAX_LENGTH)) }
+            is ConversationIntent.InputChanged -> changeInput(intent.text)
             ConversationIntent.SendClicked -> send()
             is ConversationIntent.RetryClicked -> viewModelScope.launch {
                 repository.retryMessage(MessageId(intent.messageId)).onError(::showError)
@@ -129,6 +127,12 @@ public class ConversationViewModel internal constructor(
             is ConversationIntent.PayClicked -> payRequest(MessageId(intent.messageId))
             ConversationIntent.BackClicked -> navigator.back()
         }
+    }
+
+    private fun changeInput(text: String) {
+        val isWriting = text.isNotBlank() && text != currentState.input
+        reduce { copy(input = text.take(MessageText.MAX_LENGTH)) }
+        if (isWriting) repository.reportTyping(id)
     }
 
     private fun changeMoneyForm(change: MoneyForm.() -> MoneyForm) =
@@ -224,6 +228,7 @@ public class ConversationViewModel internal constructor(
                 participants = conversation.participants,
                 typing = typing,
                 isOnline = isOnline,
+                canUseMoney = conversation.canUseMoney,
             )
         }
     }

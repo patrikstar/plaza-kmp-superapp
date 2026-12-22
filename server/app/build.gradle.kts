@@ -14,12 +14,14 @@ application {
 
 dependencies {
     implementation(projects.server.auth)
+    implementation(projects.server.chat)
     implementation(projects.server.common)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.callId)
     implementation(libs.ktor.server.callLogging)
     implementation(libs.ktor.server.contentNegotiation)
+    implementation(libs.ktor.server.rateLimit)
     implementation(libs.ktor.server.resources)
     implementation(libs.ktor.server.statusPages)
     implementation(libs.ktor.serialization.kotlinxJson)
@@ -35,5 +37,6 @@ dependencies {
 
     testImplementation(libs.ktor.server.testHost)
     testImplementation(projects.feature.auth.contract)
+    testImplementation(projects.feature.chat.contract)
     testImplementation(libs.testcontainers.postgresql)
 }

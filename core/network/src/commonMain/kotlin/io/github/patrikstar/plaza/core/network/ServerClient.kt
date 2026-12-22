@@ -8,13 +8,24 @@ import io.ktor.client.plugins.auth.providers.BearerTokens
 import io.ktor.client.plugins.auth.providers.bearer
 import io.ktor.client.plugins.defaultRequest
 import io.ktor.client.plugins.resources.Resources
+import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
+import io.ktor.client.plugins.websocket.WebSockets
+import io.ktor.client.plugins.websocket.pingInterval
+import io.ktor.client.plugins.websocket.webSocket
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.request
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
+import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import io.ktor.http.contentType
+import io.ktor.http.encodedPath
+import io.ktor.http.isSecure
+import io.ktor.http.takeFrom
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.flow.Flow
 
 /** Where our server is, e.g. `http://localhost:8080`. Each assembler binds one: it differs by build. */
 public class ServerAddress(public val url: String)
@@ -23,7 +34,31 @@ public class ServerAddress(public val url: String)
  * Our server as the signed-in user (ADR-034): every request carries their access token. A type of its own, so nobody
  * gets it by asking for an [HttpClient], and the token can't go to a third-party API.
  */
-public class ServerClient(public val http: HttpClient)
+public class ServerClient(public val http: HttpClient, private val address: ServerAddress) {
+
+    /**
+     * Opens a WebSocket at [path], as the signed-in user, for as long as [block] runs. It ends when the connection does;
+     * throws what a request would when there is no connection to begin with.
+     */
+    public suspend fun webSocket(path: String, block: suspend DefaultClientWebSocketSession.() -> Unit) {
+        http.webSocket(
+            request = {
+                url {
+                    takeFrom(address.url)
+                    protocol = if (protocol.isSecure()) URLProtocol.WSS else URLProtocol.WS
+                    encodedPath = path
+                }
+            },
+            block = block,
+        )
+    }
+}
+
+/** Who is signed in, for data that belongs to them. Auth's data layer implements it. */
+public interface CurrentUser {
+    /** `null` while signed out. */
+    public val id: Flow<String?>
+}
 
 /** The signed-in user's tokens, for [signedInServerClient]. */
 public interface SessionTokens {
@@ -53,6 +88,8 @@ public fun signedInServerClient(
     val serverHost = Url(address.url).host
     val client = HttpClient(engine) {
         serverDefaults(address)
+        // Notices a connection that is gone without a word. OkHttp has its own (`platformHttpEngine`).
+        install(WebSockets) { pingInterval = WEB_SOCKET_PING_INTERVAL }
         install(Auth) {
             // By default another host's 401 would be answered with the token.
             reAuthorizeOnResponse { response ->
@@ -69,7 +106,7 @@ public fun signedInServerClient(
             }
         }
     }
-    return ServerClient(client)
+    return ServerClient(client, address)
 }
 
 private fun HttpClientConfig<*>.serverDefaults(address: ServerAddress) {
@@ -85,6 +122,8 @@ private fun HttpClientConfig<*>.serverDefaults(address: ServerAddress) {
 private fun HttpResponse.sentAccessToken(): String? = request.headers[HttpHeaders.Authorization]?.removePrefix(
     "Bearer ",
 )
+
+internal val WEB_SOCKET_PING_INTERVAL: Duration = 20.seconds
 
 /** Without the refresh token: [SessionTokens] keeps it to itself. */
 private fun String.toBearer() = BearerTokens(accessToken = this, refreshToken = null)

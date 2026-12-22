@@ -3,12 +3,11 @@
 Features: `auth`, `home`, `settings` (platform), `split`, `rates`, `budget`, `banking`, `chat` (mini-apps). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
 read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030),
-`SplitMembersSource` (ADR-031),
 `rates:api`: `ExchangeRateSource`, ADR-026; `banking:api`: `CardPaymentsSource`, ADR-029, `CompletedPaymentHandler`, ADR-030, `ReferencedPaymentsSource` and `IncomingPayments`, ADR-031); `database` for a Room schema (ADR-026, seen only by its `data`);
-later `contract`.
+`contract` for the API shared with the server (ADR-032; `auth`, `chat`), seen only by its `data`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
   (`PostSignInNavigation`, `OpenSettings`, `OpenDeleteAccount`, `SignOut`, `MoveExpensesToBudget`, `PayThroughBanking`,
-  `OpenGroupChat`, `PayFromChat`).
+  `PayFromChat`).
 - A mini-app (ADR-022): `object XxxMiniApp : MiniApp` next to its routes, bound in its presentation module
   (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` in `ui` that the assemblers pass to
   `homeEntries()`. A number on its tile: bind a `MiniAppBadge` too (ADR-031). A platform feature (`auth`, `home`, `settings`) has neither.

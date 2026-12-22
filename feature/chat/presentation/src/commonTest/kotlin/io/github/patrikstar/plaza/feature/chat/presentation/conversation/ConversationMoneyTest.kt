@@ -17,7 +17,6 @@ import io.github.patrikstar.plaza.feature.chat.presentation.MoneyUi
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatPayment
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
-import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeConnection
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.LVIV
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.MARTA
@@ -45,7 +44,6 @@ class ConversationMoneyTest : MainDispatcherTest() {
     private fun viewModel(conversation: String = MARTA.id.value) = ConversationViewModel(
         conversation,
         repository,
-        FakeConnection(),
         { TODAY },
         FakeMoneyFormatter,
         payFromChat = { payments += it },
@@ -62,6 +60,16 @@ class ConversationMoneyTest : MainDispatcherTest() {
     @Test
     fun aGroupHasNoMoney() {
         val viewModel = viewModel(LVIV.id.value)
+
+        viewModel.onIntent(ConversationIntent.MoneyClicked)
+
+        assertNull(viewModel.state.value.moneyForm)
+    }
+
+    @Test
+    fun aDirectChatHasNoMoneyWhileItCantReachTheOther() {
+        repository.conversation.value = MARTA.copy(canUseMoney = false)
+        val viewModel = viewModel()
 
         viewModel.onIntent(ConversationIntent.MoneyClicked)
 

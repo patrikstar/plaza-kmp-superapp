@@ -33,6 +33,8 @@ private class InMemoryAuthRecords(
 
     override fun findUser(id: UUID): UserRecord? = users[id]
 
+    override fun findUsers(ids: Collection<UUID>): List<UserRecord> = ids.mapNotNull(users::get)
+
     override fun addUser(user: UserRecord): Boolean {
         if (findUser(user.email) != null) return false
         users[user.id] = user

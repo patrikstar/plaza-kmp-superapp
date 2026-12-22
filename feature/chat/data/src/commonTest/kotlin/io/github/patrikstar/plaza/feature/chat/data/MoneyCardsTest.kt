@@ -1,10 +1,9 @@
 package io.github.patrikstar.plaza.feature.chat.data
 
-import io.github.patrikstar.plaza.core.common.error.AppError
-import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPayment
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentStatus
+import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
@@ -20,7 +19,6 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
-import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.first
@@ -37,8 +35,7 @@ class MoneyCardsTest {
     fun close() = chat.database.close()
 
     private suspend fun openChat() {
-        repository.observeConversations().first()
-        id = chat.openDirectChat("demo-marta")
+        id = chat.addPerson(FakeChatServer.MARTA)
     }
 
     private suspend fun newest(): Message = chat.messages(id).first()
@@ -51,7 +48,7 @@ class MoneyCardsTest {
     @Test
     fun referencesAreReadBack() {
         val all = listOf(
-            PaymentReference.Transfer(ConversationId("direct:demo-marta"), MessageId("m1")),
+            PaymentReference.Transfer(ConversationId("marta-chat"), MessageId("m1")),
             PaymentReference.PaidRequest(MessageId("m1")),
             PaymentReference.PaidToMe(MessageId("m1")),
         )
@@ -71,7 +68,7 @@ class MoneyCardsTest {
         assertEquals(MoneyCard(MoneyCardKind.Transfer, amount, MoneyCardStatus.Pending), newest().money)
         assertEquals(1, chat.messages(id).count { it.money != null })
         chat.outbox.sendQueued()
-        assertEquals(SentMoney(amount, isRequest = false), chat.remote.sent.single().money)
+        assertEquals(SentMoney(amount, isRequest = false), chat.server.sent.single().money)
 
         repeat(2) { chat.moneyCards.show(listOf(payment(transfer, ReferencedPaymentStatus.Completed))) }
         chat.outbox.sendQueued()
@@ -79,7 +76,7 @@ class MoneyCardsTest {
         assertEquals(MoneyCardStatus.Completed, newest().money?.status)
         assertEquals(
             listOf(OutgoingAction.PaymentSettled(id.value, "m1", isCompleted = true)),
-            chat.remote.actions.drop(1),
+            chat.server.actions.drop(1),
         )
     }
 
@@ -91,16 +88,15 @@ class MoneyCardsTest {
         chat.outbox.sendQueued()
 
         assertEquals(MoneyCardStatus.Rejected, newest().money?.status)
-        assertIs<OutgoingAction.Message>(chat.remote.actions[0])
-        assertEquals(OutgoingAction.PaymentSettled(id.value, "m1", isCompleted = false), chat.remote.actions[1])
+        assertIs<OutgoingAction.Message>(chat.server.actions[0])
+        assertEquals(OutgoingAction.PaymentSettled(id.value, "m1", isCompleted = false), chat.server.actions[1])
     }
 
     @Test
-    fun offlineACardWaitsAndIsNeverNotSent() = runTest {
+    fun offlineACardWaits() = runTest {
         openChat()
-        chat.remote.answer = { Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION)) }
+        chat.server.errorFor = { offline }
         chat.moneyCards.show(listOf(payment(transfer, ReferencedPaymentStatus.Pending)))
-        chat.clock += OutboxSender.GIVE_UP_AFTER + OutboxSender.GIVE_UP_AFTER
 
         assertFalse(chat.outbox.sendQueued())
 
@@ -115,7 +111,7 @@ class MoneyCardsTest {
         val request = newest()
         assertEquals(MoneyCard(MoneyCardKind.Request, amount, MoneyCardStatus.Open), request.money)
         assertFalse(request.canPay)
-        assertEquals(SentMoney(amount, isRequest = true), chat.remote.sent.single().money)
+        assertEquals(SentMoney(amount, isRequest = true), chat.server.sent.single().money)
 
         chat.moneyCards.showReceived(setOf(PaymentReference.PaidToMe(request.id).value, "chat:other"))
 
@@ -126,9 +122,17 @@ class MoneyCardsTest {
     @Test
     fun aRequestToMeCanBePaidAgainAfterThePaymentCameBack() = runTest {
         openChat()
-        chat.receiver.receive(
-            ChatEvent.MessageReceived(id.value, "ask", "demo-marta", "", requestedAmount = amount),
+        val ask = ChatMessageEntity(
+            id = "ask",
+            conversationId = id.value,
+            senderId = FakeChatServer.MARTA.id,
+            text = "",
+            sentAt = chat.clock.now().toEpochMilliseconds(),
+            status = null,
+            isUnread = true,
+            money = openRequest(amount).toColumns(),
         )
+        chat.dao.insertMessages(listOf(ask))
         assertTrue(newest().canPay)
         val reference = PaymentReference.PaidRequest(MessageId("ask"))
 
@@ -157,20 +161,4 @@ class MoneyCardsTest {
         repository.sendMessage(id, "For lunch", replyTo = card.id)
         assertEquals(amount, newest().quote?.money?.amount)
     }
-
-    @Test
-    fun demoContactsHaveValidCardNumbersToSendMoneyTo() = runTest {
-        repository.observeConversations().first()
-        for (contact in DemoChats.contacts) {
-            val account =
-                assertNotNull(repository.observeConversation(chat.openDirectChat(contact.id)).first()?.account)
-            assertEquals(16, account.length)
-            assertEquals(0, luhnSum(account) % 10, account)
-        }
-    }
-
-    private fun luhnSum(digits: String) = digits.reversed().mapIndexed { index, digit ->
-        val value = digit.digitToInt() * if (index % 2 == 1) 2 else 1
-        if (value > 9) value - 9 else value
-    }.sum()
 }
