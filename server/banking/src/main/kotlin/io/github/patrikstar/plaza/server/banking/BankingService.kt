@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.server.banking
 
+import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.banking.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
 import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
@@ -79,7 +80,7 @@ internal class BankingService(
     suspend fun openAccount(userId: UUID, accountId: String, request: OpenAccountRequest) {
         val id = uuid(accountId)
         val account = request.validated()
-        val owner = requireUser(userId)
+        val holderName = requireUser(userId).name
         change {
             addCustomer(userId)
             val customer = lock(userId)
@@ -89,15 +90,18 @@ internal class BankingService(
                 return@change listOf(customer)
             }
             if (mine.size >= BankingRules.MAX_ACCOUNTS) throw tooManyAccounts()
-            val opened = AccountRecord(id, userId, account.name, newIban(), account.currency, clock.millis())
-            if (!addAccount(opened)) throw idempotencyConflict()
-            addCard(newCard(opened, owner))
-            if (mine.isEmpty()) {
-                val bonus = BankRules.welcomeBonus(account.currency).amountMinor
-                addLine(customer.line(opened, bonus, TransactionKinds.WELCOME_BONUS, BANK_NAME))
-            } else {
-                customer.nextVersion()
-            }
+            openCurrentAccount(customer, id, account, holderName, isFirst = mine.isEmpty())
+            listOf(customer)
+        }
+    }
+
+    /** See `FirstAccount`; it is named after its currency. */
+    suspend fun openFirstAccount(userId: UUID, id: UUID, currency: String, holderName: String) {
+        val account = ValidAccount(name = currency, requireCurrency("currency", currency))
+        change {
+            addCustomer(userId)
+            val customer = lock(userId)
+            if (accounts(userId).isEmpty()) openCurrentAccount(customer, id, account, holderName, isFirst = true)
             listOf(customer)
         }
     }
@@ -323,7 +327,33 @@ internal class BankingService(
     private fun BankingRecords.newIban(): String =
         generateSequence { numbers.iban() }.first { findAccountByIban(it) == null }
 
-    private fun BankingRecords.newCard(account: AccountRecord, owner: User): CardRecord {
+    private fun BankingRecords.openCurrentAccount(
+        customer: Customer,
+        id: UUID,
+        account: ValidAccount,
+        holderName: String,
+        isFirst: Boolean,
+    ) {
+        val opened = AccountRecord(
+            id = id,
+            userId = customer.userId,
+            kind = AccountKinds.CURRENT,
+            name = account.name,
+            iban = newIban(),
+            currency = account.currency,
+            openedAt = clock.millis(),
+        )
+        if (!addAccount(opened)) throw idempotencyConflict()
+        addCard(newCard(opened, holderName))
+        if (isFirst) {
+            val bonus = BankRules.welcomeBonus(account.currency).amountMinor
+            addLine(customer.line(opened, bonus, TransactionKinds.WELCOME_BONUS, BANK_NAME))
+        } else {
+            customer.nextVersion()
+        }
+    }
+
+    private fun BankingRecords.newCard(account: AccountRecord, holderName: String): CardRecord {
         val expiry = clock.instant().atZone(ZoneOffset.UTC).plusYears(BankRules.CARD_YEARS)
         return CardRecord(
             id = UUID.randomUUID(),
@@ -333,7 +363,7 @@ internal class BankingService(
             expiryMonth = expiry.monthValue,
             expiryYear = expiry.year,
             cvv = numbers.digits(CVV_LENGTH),
-            holder = owner.name.uppercase(),
+            holder = holderName.uppercase(),
             isFrozen = false,
         )
     }
@@ -406,7 +436,7 @@ private fun codeMail(email: String, code: String, payment: ValidPayment, currenc
 private fun RecipientNumber.toDto() = RecipientAccountDto(kind, value)
 
 private fun AccountRecord.toResponse(balanceMinor: Long) =
-    AccountResponse(id.toString(), name, iban, currency.code, balanceMinor)
+    AccountResponse(id.toString(), kind, name, iban, currency.code, balanceMinor)
 
 private fun CardRecord.toResponse() = CardResponse(
     id = id.toString(),

@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.server.banking)
     implementation(projects.server.chat)
     implementation(projects.server.common)
+    implementation(projects.server.kyc)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.callId)
@@ -40,5 +41,6 @@ dependencies {
     testImplementation(projects.feature.auth.contract)
     testImplementation(projects.feature.banking.contract)
     testImplementation(projects.feature.chat.contract)
+    testImplementation(projects.feature.kyc.contract)
     testImplementation(libs.testcontainers.postgresql)
 }

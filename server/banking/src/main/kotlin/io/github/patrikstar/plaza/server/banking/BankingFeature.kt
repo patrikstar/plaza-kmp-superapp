@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.banking
 
 import io.github.patrikstar.plaza.server.common.Argon2Hasher
+import io.github.patrikstar.plaza.server.common.FirstAccount
 import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.Mailer
 import io.github.patrikstar.plaza.server.common.UserDirectory
@@ -21,12 +22,13 @@ class BankingConfig(val ratesUrl: String)
 
 /**
  * Needs a [Database], [LiveConnections] and a [BankingConfig] from the assembler; [UserDirectory], [Mailer] and [Clock]
- * from `server:auth`.
+ * from `server:auth`. Gives [FirstAccount] to the identity check.
  */
 val bankingModule: Module = module {
     single<BankingStore> { create(::bankingStore) }
     single<ExchangeRates> { create(::exchangeRates) }
     single<BankingService> { create(::bankingService) }
+    single<FirstAccount> { create(::firstAccount) }
 }
 
 /** The routes of the bank, and the other banks it sends payments to. Needs [bankingLimit] installed. */
@@ -39,6 +41,8 @@ fun Application.bankingFeature() {
 }
 
 private fun bankingStore(database: Database) = BankingStore(database)
+
+private fun firstAccount(service: BankingService) = FirstAccount(service::openFirstAccount)
 
 private fun exchangeRates(config: BankingConfig, clock: Clock): ExchangeRates = FrankfurterRates(config.ratesUrl, clock)
 

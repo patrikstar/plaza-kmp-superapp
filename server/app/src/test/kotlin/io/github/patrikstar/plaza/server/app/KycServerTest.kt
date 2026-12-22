@@ -1,0 +1,221 @@
+package io.github.patrikstar.plaza.server.app
+
+import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
+import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
+import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
+import io.github.patrikstar.plaza.feature.banking.contract.OpenAccountRequest
+import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationDetails
+import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
+import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
+import io.github.patrikstar.plaza.feature.kyc.contract.DocumentTypes
+import io.github.patrikstar.plaza.feature.kyc.contract.KycApiErrorCodes
+import io.github.patrikstar.plaza.feature.kyc.contract.KycRules
+import io.github.patrikstar.plaza.feature.kyc.contract.KycSignal
+import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
+import io.github.patrikstar.plaza.shared.contract.ProblemDetails
+import io.github.patrikstar.plaza.shared.contract.ValidationCodes
+import io.ktor.client.statement.HttpResponse
+import io.ktor.client.statement.bodyAsText
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.testing.testApplication
+import io.ktor.websocket.close
+import java.time.LocalDate
+import java.util.UUID
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
+import kotlinx.serialization.json.Json
+
+/** The identity check on the real server and PostgreSQL, up to the first account. Needs Docker. */
+class KycServerTest {
+
+    @Test
+    fun anApprovedPersonGetsTheirFirstAccount() = kyc { olena ->
+        val empty = olena.application()
+        assertEquals(ApplicationStatuses.DRAFT to null, empty.status to empty.details.firstName)
+
+        olena.save(details(firstName = " Olena ")).expect(HttpStatusCode.NoContent)
+        val draft = olena.application()
+        assertEquals(ApplicationStatuses.DRAFT to "Olena", draft.status to draft.details.firstName)
+
+        repeat(2) { olena.submit().expect(HttpStatusCode.NoContent) }
+        assertEquals(ApplicationStatuses.IN_REVIEW, olena.application().status)
+        assertEquals(emptyList(), olena.bank().accounts)
+        assertProblem(olena.save(details()), HttpStatusCode.Conflict, KycApiErrorCodes.NOT_EDITABLE)
+
+        val approved = olena.answer()
+        assertEquals(ApplicationStatuses.APPROVED to null, approved.status to approved.rejection)
+        assertEquals("7890" to "6789", approved.details.taxNumber to approved.details.documentNumber)
+
+        val bank = olena.bank()
+        val account = bank.accounts.single()
+        assertEquals(listOf(AccountKinds.CURRENT, "EUR", "EUR"), listOf(account.kind, account.name, account.currency))
+        assertEquals(1_000_00, account.balanceMinor)
+        assertEquals("OLENA KOVAL", bank.cards.single().holder)
+
+        olena.submit().expect(HttpStatusCode.NoContent)
+        assertProblem(olena.save(details()), HttpStatusCode.Conflict, KycApiErrorCodes.NOT_EDITABLE)
+        assertEquals(1, olena.bank().accounts.size)
+    }
+
+    @Test
+    fun aRejectedApplicationIsCorrectedAndSentAgain() = kyc { olena ->
+        olena.save(details(documentNumber = "123450000")).expect(HttpStatusCode.NoContent)
+        olena.submit().expect(HttpStatusCode.NoContent)
+
+        val rejected = olena.answer()
+        assertEquals(
+            ApplicationStatuses.REJECTED to ApplicationResponse.REJECTION_DOCUMENT,
+            rejected.status to rejected.rejection,
+        )
+        assertEquals("Olena", rejected.details.firstName)
+        assertNull(rejected.details.taxNumber)
+        assertNull(rejected.details.documentNumber)
+        assertEquals(emptyList(), olena.bank().accounts)
+        // The numbers are erased, so it can't be sent as it is.
+        assertEquals(setOf("taxNumber", "documentNumber"), olena.submit().fieldErrors().keys)
+
+        olena.save(details()).expect(HttpStatusCode.NoContent)
+        val draft = olena.application()
+        assertEquals(ApplicationStatuses.DRAFT to null, draft.status to draft.rejection)
+        olena.submit().expect(HttpStatusCode.NoContent)
+        assertEquals(ApplicationStatuses.APPROVED, olena.answer().status)
+        assertEquals(1, olena.bank().accounts.size)
+    }
+
+    @Test
+    fun onlyACompleteAndValidDraftCanBeSent() = kyc { olena ->
+        val missing = olena.submit().fieldErrors()
+        assertEquals(setOf(ValidationCodes.REQUIRED), missing.values.toSet())
+        assertEquals(12, missing.size)
+
+        val today = LocalDate.now()
+        val wrong = ApplicationDetails(
+            firstName = "\u041e\u043b\u0435\u043d\u0430",
+            lastName = "K0val",
+            birthDate = today.minusYears(18).plusDays(2).toString(),
+            taxNumber = "123",
+            documentType = DocumentTypes.PASSPORT,
+            documentNumber = "123456789",
+            documentExpiresOn = today.minusDays(2).toString(),
+            country = "Ukraine",
+            city = "Lviv",
+            street = "Rynok 1",
+            postalCode = "1234567890123",
+            currency = "GBP",
+        )
+        // A draft may be wrong: the person isn't done.
+        olena.save(wrong).expect(HttpStatusCode.NoContent)
+        assertEquals(
+            mapOf(
+                "firstName" to ValidationCodes.INVALID_FORMAT,
+                "lastName" to ValidationCodes.INVALID_FORMAT,
+                "birthDate" to KycApiErrorCodes.TOO_YOUNG,
+                "taxNumber" to ValidationCodes.INVALID_FORMAT,
+                "documentNumber" to ValidationCodes.INVALID_FORMAT,
+                "documentExpiresOn" to KycApiErrorCodes.DOCUMENT_EXPIRED,
+                "postalCode" to ValidationCodes.TOO_LONG,
+                "currency" to ValidationCodes.INVALID_FORMAT,
+            ),
+            olena.submit().fieldErrors(),
+        )
+        assertEquals(
+            mapOf("city" to ValidationCodes.TOO_LONG, "street" to ValidationCodes.INVALID_FORMAT),
+            olena.save(ApplicationDetails(city = "a".repeat(71), street = "a\u0000b")).fieldErrors(),
+        )
+        assertEquals("K0val", olena.application().details.lastName)
+    }
+
+    @Test
+    fun whoHasAnAccountAlreadyGetsNoOther() = kyc { olena ->
+        val request = OpenAccountRequest("Main", "UAH")
+        olena.call(HttpMethod.Put, "/v1/banking/accounts/${UUID.randomUUID()}", request)
+            .expect(HttpStatusCode.NoContent)
+
+        olena.save(details()).expect(HttpStatusCode.NoContent)
+        olena.submit().expect(HttpStatusCode.NoContent)
+
+        assertEquals(ApplicationStatuses.APPROVED, olena.answer().status)
+        assertEquals(listOf("Main"), olena.bank().accounts.map { it.name })
+    }
+
+    @Test
+    fun theAppHearsOfTheAnswerAndOthersSeeNothing() = kyc { olena ->
+        val taras = olena.signUp("Taras")
+        olena.save(details()).expect(HttpStatusCode.NoContent)
+        assertNull(taras.application().details.firstName)
+
+        val socket = olena.connect()
+        socket.nextText() // Listening.
+        olena.submit().expect(HttpStatusCode.NoContent)
+        assertEquals(KycSignal.CHANGED, socket.nextText())
+        val signals = List(2) { socket.nextText() }
+        assertTrue(KycSignal.CHANGED in signals, "The answer after the account: $signals")
+        assertEquals(ApplicationStatuses.APPROVED, olena.application().status)
+        socket.close()
+    }
+
+    @Test
+    fun theBankHasEveryCurrencyOfTheApplication() {
+        assertTrue(BankingRules.CURRENCIES.containsAll(KycRules.CURRENCIES))
+    }
+
+    private fun kyc(test: suspend (olena: Person) -> Unit) = withPostgres { postgres ->
+        withMailpit { mailpit ->
+            testApplication {
+                serverOn(postgres, mailpit)
+                test(signUp(mailpit, "Olena"))
+            }
+        }
+    }
+
+    private suspend fun Person.application(): ApplicationResponse = call(HttpMethod.Get, KYC).read()
+
+    private suspend fun Person.save(details: ApplicationDetails) = call(HttpMethod.Put, "$KYC/draft", details)
+
+    private suspend fun Person.submit() = call(HttpMethod.Post, "$KYC/submit")
+
+    private suspend fun Person.bank(): ChangesResponse =
+        call(HttpMethod.Get, "/v1/banking/changes?after=0").read()
+
+    /** Waits for the end of the review. */
+    private suspend fun Person.answer(): ApplicationResponse = withTimeout(15.seconds) {
+        while (true) {
+            application().takeIf { it.status != ApplicationStatuses.IN_REVIEW }?.let { return@withTimeout it }
+            delay(200.milliseconds)
+        }
+        error("Unreachable")
+    }
+
+    private suspend fun HttpResponse.fieldErrors(): Map<String, String> {
+        expect(HttpStatusCode.UnprocessableEntity)
+        val problem = Json.decodeFromString<ProblemDetails>(bodyAsText())
+        assertEquals(ApiErrorCodes.VALIDATION_FAILED, problem.code)
+        return problem.fieldErrors.associate { it.field to it.code }
+    }
+
+    private fun details(firstName: String = "Olena", documentNumber: String = "123456789") = ApplicationDetails(
+        firstName = firstName,
+        lastName = "Koval",
+        birthDate = "1990-12-31",
+        taxNumber = "1234567890",
+        documentType = DocumentTypes.ID_CARD,
+        documentNumber = documentNumber,
+        documentExpiresOn = LocalDate.now().plusYears(5).toString(),
+        country = "Ukraine",
+        city = "Lviv",
+        street = "Rynok 1",
+        postalCode = "79000",
+        currency = "EUR",
+    )
+
+    private companion object {
+        const val KYC = "/v1/kyc/application"
+    }
+}

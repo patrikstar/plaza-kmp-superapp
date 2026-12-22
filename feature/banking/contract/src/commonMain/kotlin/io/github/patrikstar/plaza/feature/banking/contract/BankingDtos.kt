@@ -18,14 +18,22 @@ public data class ChangesResponse(
     val hasMore: Boolean,
 )
 
+/** @property kind one of [AccountKinds]. An app leaves out accounts of a kind it doesn't know. */
 @Serializable
 public data class AccountResponse(
     val id: String,
+    val kind: String,
     val name: String,
     val iban: String,
     val currency: String,
     val balanceMinor: Long,
 )
+
+/** Values of [AccountResponse.kind]; deposits, loans and credit accounts will be more of them (ADR-038). */
+public object AccountKinds {
+    /** For everyday money, with a debit card. */
+    public const val CURRENT: String = "current"
+}
 
 /** A plain class: its number must not get into a log through `toString()`. */
 @Serializable

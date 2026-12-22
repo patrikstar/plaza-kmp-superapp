@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.banking.data
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.banking.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.banking.contract.CardResponse
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
@@ -123,7 +124,7 @@ internal class FakeBankingServer : BankingServer {
     }
 
     fun account(id: String, name: String, currency: String) {
-        accounts += AccountResponse(id, name, "UA21$id", currency, balanceMinor = 0)
+        accounts += AccountResponse(id, AccountKinds.CURRENT, name, "UA21$id", currency, balanceMinor = 0)
         cards += card("card-$id", id, isFrozen = false)
         version++
     }

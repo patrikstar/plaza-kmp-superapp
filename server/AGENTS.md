@@ -4,13 +4,14 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
 - `app/`: assembler. `Main` starts Netty, `serverModule` is the Koin graph, `ServerConfig` reads `PLAZA_*` environment
   variables with defaults for `compose.yaml`. No settings anywhere else, no secrets in git.
 - A feature is a module next to `app` (`server/auth` ↔ `feature/auth`, `server/banking` ↔ `feature/banking`,
-  `server/chat` ↔ `feature/chat`): routes → service → store. It exposes a Koin
+  `server/chat` ↔ `feature/chat`, `server/kyc` ↔ `feature/kyc`): routes → service → store. It exposes a Koin
   module and an `Application.<name>Feature()`; everything else is `internal`.
-- `common/`: errors, the signed-in user, `UserDirectory` (Auth's users for other features), emails, hashing of codes and
+- `common/`: errors, the signed-in user, `UserDirectory` (Auth's users for other features), `FirstAccount` (Banking's, for
+  KYC), emails, hashing of codes and
   `LiveConnections` (signals to the connected apps). A service fails with `ApiException`, which becomes Problem Details
   (ADR-009). Routes behind `authenticate(ACCESS_TOKEN)` ask `call.signedInUser()` who is calling.
 - Requests and responses live in `feature/<name>/contract`. One that carries a password, code or token is a plain
-  class, so `toString()` can't put it into a log.
+  class (personal data, too), so `toString()` can't put it into a log.
 - Sees only `shared:kernel` and `contract` modules, never client code (`ServerRulesTest`).
 - Schema changes: a new SQL file in the owning module's `src/main/resources/db/migration`, named
   `V<yyyyMMddHHmm>__<what>.sql`. Never edit one that is on `main`: Flyway checks the checksums.
