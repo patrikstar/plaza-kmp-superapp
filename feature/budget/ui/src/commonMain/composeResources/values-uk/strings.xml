@@ -43,6 +43,7 @@
     <string name="month_categories">Категорії</string>
     <string name="month_expenses">Витрати</string>
     <string name="month_no_expenses">Цього місяця витрат немає</string>
+    <string name="month_no_expenses_body">Додайте витрату самі або перенесіть її зі Split чи з Банкінгу.</string>
     <string name="month_left">Лишилось %1$s</string>
     <string name="month_over">Перевищено на %1$s</string>
     <string name="month_spent_of_limit">%1$s з %2$s</string>

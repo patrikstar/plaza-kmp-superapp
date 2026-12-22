@@ -53,10 +53,12 @@ import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_empty_t
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_error
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_loading
 import io.github.patrikstar.plaza.feature.chat.ui.resources.conversation_offline
+import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_chat
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_delete
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_delete_body
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_delete_title
 import io.github.patrikstar.plaza.feature.chat.ui.typingText
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -124,6 +126,7 @@ internal fun ConversationScreen(
                 title = stringResource(Res.string.conversation_empty_title),
                 body = stringResource(Res.string.conversation_empty_body),
                 contentPadding = contentPadding,
+                icon = painterResource(Res.drawable.ic_chat),
             )
             else -> Messages(state.isGroup, messages, onIntent, contentPadding)
         }

@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.testing.SAVINGS
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.VISA
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
 class OverviewViewModelTest : MainDispatcherTest() {
@@ -56,6 +57,18 @@ class OverviewViewModelTest : MainDispatcherTest() {
 
         viewModel.onIntent(OverviewIntent.TransferClicked)
         assertEquals(BankingRoute.Transfer(), navigator.current)
+    }
+
+    @Test
+    fun isEmptyOnlyWithoutAccounts() {
+        val viewModel = viewModel()
+        assertFalse(viewModel.state.value.isEmpty)
+
+        repository.cards.value = emptyList()
+        repository.accounts.value = emptyList()
+
+        assertTrue(viewModel.state.value.isEmpty)
+        assertFalse(OverviewUiState().isEmpty, "still loading")
     }
 
     @Test

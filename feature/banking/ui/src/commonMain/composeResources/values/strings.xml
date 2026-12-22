@@ -21,6 +21,8 @@
     <string name="overview_loading">Loading your accounts</string>
     <string name="overview_cards">Cards</string>
     <string name="overview_accounts">Accounts</string>
+    <string name="overview_empty_title">No accounts yet</string>
+    <string name="overview_empty_body">Your accounts and cards appear here.</string>
     <string name="overview_transfer">Transfer</string>
     <string name="overview_open_card">open the card</string>
     <string name="overview_open_history">open the history</string>

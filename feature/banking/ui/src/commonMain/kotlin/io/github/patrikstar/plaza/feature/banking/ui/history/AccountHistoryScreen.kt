@@ -47,6 +47,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
+import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
@@ -322,24 +323,12 @@ private fun LoadError(onRetry: () -> Unit) {
 
 @Composable
 private fun Empty() {
-    EmptyMessage(stringResource(Res.string.history_empty_title), stringResource(Res.string.history_empty_body))
+    SectionMessage(stringResource(Res.string.history_empty_title), stringResource(Res.string.history_empty_body))
 }
 
 @Composable
 private fun NothingFound() {
-    EmptyMessage(stringResource(Res.string.search_empty_title), stringResource(Res.string.search_empty_body))
-}
-
-@Composable
-private fun EmptyMessage(title: String, body: String) {
-    Column(Modifier.fillMaxWidth().padding(vertical = PlazaSpacing.lg)) {
-        Text(title, style = PlazaTheme.typography.title)
-        Text(
-            body,
-            style = PlazaTheme.typography.body,
-            color = PlazaTheme.colors.textSecondary,
-        )
-    }
+    SectionMessage(stringResource(Res.string.search_empty_title), stringResource(Res.string.search_empty_body))
 }
 
 private const val SKELETON_ROWS = 6

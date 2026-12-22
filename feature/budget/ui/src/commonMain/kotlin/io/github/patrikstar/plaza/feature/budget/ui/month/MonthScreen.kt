@@ -42,6 +42,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
@@ -78,6 +79,7 @@ import io.github.patrikstar.plaza.feature.budget.ui.resources.month_left
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_loading
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_next
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_no_expenses
+import io.github.patrikstar.plaza.feature.budget.ui.resources.month_no_expenses_body
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_of_limit
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_over
 import io.github.patrikstar.plaza.feature.budget.ui.resources.month_previous
@@ -153,11 +155,9 @@ private fun MonthContent(state: MonthUiState, onIntent: (MonthIntent) -> Unit, c
         sectionHeader(key = "expenses-header") { stringResource(Res.string.month_expenses) }
         if (state.hasNoExpenses) {
             item(key = "no-expenses") {
-                Text(
-                    text = stringResource(Res.string.month_no_expenses),
-                    style = PlazaTheme.typography.body,
-                    color = PlazaTheme.colors.textSecondary,
-                    modifier = Modifier.padding(vertical = PlazaSpacing.sm),
+                SectionMessage(
+                    title = stringResource(Res.string.month_no_expenses),
+                    body = stringResource(Res.string.month_no_expenses_body),
                 )
             }
         } else {

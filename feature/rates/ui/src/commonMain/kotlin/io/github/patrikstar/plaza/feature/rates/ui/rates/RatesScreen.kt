@@ -32,6 +32,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
+import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
@@ -47,6 +48,8 @@ import io.github.patrikstar.plaza.feature.rates.ui.resources.Res
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_amount_label
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_base_action
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_converted_a11y
+import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_empty_body
+import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_empty_title
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_loading
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_rate
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_source
@@ -99,6 +102,14 @@ internal fun RatesScreen(
                 if (state.isStale) {
                     item(key = "stale") {
                         Note(stringResource(Res.string.rates_stale), PlazaTheme.colors.statusWarning)
+                    }
+                }
+                if (state.rows.isEmpty()) {
+                    item(key = "empty") {
+                        SectionMessage(
+                            title = stringResource(Res.string.rates_empty_title),
+                            body = stringResource(Res.string.rates_empty_body),
+                        )
                     }
                 }
                 items(state.rows, key = { it.code }) { row -> RateRowItem(state.baseCode, row) }
@@ -196,6 +207,12 @@ private fun RatesInvalidAmountPreview() {
             onIntent = {},
         )
     }
+}
+
+@Preview
+@Composable
+private fun RatesEmptyPreview() {
+    PlazaTheme(darkTheme = false) { RatesScreen(state = previewState.copy(rows = emptyList()), onIntent = {}) }
 }
 
 @Preview

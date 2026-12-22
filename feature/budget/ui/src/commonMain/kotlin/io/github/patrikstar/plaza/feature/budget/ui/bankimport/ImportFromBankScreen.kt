@@ -55,10 +55,12 @@ import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_nothin
 import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_nothing_title
 import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_payments
 import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_title
+import io.github.patrikstar.plaza.feature.budget.ui.resources.ic_budget
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_already_imported
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_button
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_done
 import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -117,6 +119,7 @@ internal fun ImportFromBankScreen(
                 title = stringResource(Res.string.bank_import_nothing_title),
                 body = stringResource(Res.string.bank_import_nothing_body),
                 contentPadding = contentPadding,
+                icon = painterResource(Res.drawable.ic_budget),
             )
             else -> ImportContent(state, onIntent, contentPadding)
         }

@@ -9,6 +9,9 @@ public data class OverviewUiState(
     val accounts: List<AccountRow> = emptyList(),
 ) {
     val canTransfer: Boolean get() = accounts.size > 1
+
+    /** A card needs an account, so without accounts there is nothing at all. */
+    val isEmpty: Boolean get() = !isLoading && accounts.isEmpty()
 }
 
 /** A card with the account it spends from. */

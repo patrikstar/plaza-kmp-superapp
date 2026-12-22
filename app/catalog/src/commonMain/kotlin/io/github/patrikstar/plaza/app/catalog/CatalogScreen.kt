@@ -45,6 +45,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaSearchField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
+import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
@@ -154,13 +155,15 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
         SkeletonCard(SkeletonRowLines)
 
         SectionHeader("State message")
-        PlazaCard(modifier = Modifier.fillMaxWidth().height(160.dp)) {
+        PlazaCard(modifier = Modifier.fillMaxWidth().height(260.dp)) {
             StateMessage(
                 title = "No groups yet",
                 body = "Create a group to start splitting expenses with friends.",
                 contentPadding = PaddingValues(0.dp),
+                icon = painterResource(Res.drawable.ic_catalog_tile),
             )
         }
+        SectionMessage(title = "No expenses yet", body = "Add the first one: who paid, and how to split it.")
 
         SectionHeader("Content error (root screen)")
         PlazaCard(modifier = Modifier.fillMaxWidth().height(220.dp)) {
