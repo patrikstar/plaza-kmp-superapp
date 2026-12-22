@@ -27,6 +27,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_payment_out
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_refund
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_transfer_in
 import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_transfer_out
+import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_welcome_bonus
 import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_completed
 import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_pending
 import io.github.patrikstar.plaza.feature.banking.ui.resources.payment_status_rejected
@@ -93,6 +94,7 @@ internal fun transactionSubtitle(item: HistoryItem.Transaction): String {
     val kind = when (item.kind) {
         TransactionKindUi.CardPayment -> stringResource(Res.string.kind_card_payment, item.cardLast4.orEmpty())
         TransactionKindUi.Income -> stringResource(Res.string.kind_income)
+        TransactionKindUi.WelcomeBonus -> stringResource(Res.string.kind_welcome_bonus)
         TransactionKindUi.TransferIn -> stringResource(Res.string.kind_transfer_in)
         TransactionKindUi.TransferOut -> stringResource(Res.string.kind_transfer_out)
         TransactionKindUi.PaymentOut -> stringResource(Res.string.kind_payment_out)

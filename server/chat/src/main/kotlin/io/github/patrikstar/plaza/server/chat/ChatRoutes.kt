@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.chat.contract.ReadRequest
 import io.github.patrikstar.plaza.server.common.ACCESS_TOKEN
 import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.signedInUser
+import io.github.patrikstar.plaza.shared.contract.LiveApi
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
 import io.ktor.server.plugins.ratelimit.RateLimitConfig
@@ -60,7 +61,7 @@ internal fun Route.chatRoutes(chat: ChatService, live: LiveConnections) {
     }
 }
 
-private fun Route.liveRoute(chat: ChatService, live: LiveConnections) = webSocket(ChatApi.LIVE_PATH) {
+private fun Route.liveRoute(chat: ChatService, live: LiveConnections) = webSocket(LiveApi.PATH) {
     val userId = call.signedInUser().id
     live.connect(userId) { signals ->
         val receiving = launch {

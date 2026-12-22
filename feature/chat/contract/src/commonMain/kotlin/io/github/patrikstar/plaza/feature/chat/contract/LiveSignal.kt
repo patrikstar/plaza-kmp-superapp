@@ -6,8 +6,8 @@ import kotlinx.serialization.SerializationException
 import kotlinx.serialization.json.Json
 
 /**
- * What goes through the WebSocket at [ChatApi.LIVE_PATH], one JSON object in a text frame. It carries no messages, only
- * that there is something to ask for: a lost signal loses nothing, the next request brings it all (ADR-035).
+ * Chat's frames in the live connection (`LiveApi` in `shared:contract`). They carry no messages, only that there is
+ * something to ask for: a lost signal loses nothing, the next request brings it all (ADR-035).
  */
 @Serializable
 public sealed interface LiveSignal {

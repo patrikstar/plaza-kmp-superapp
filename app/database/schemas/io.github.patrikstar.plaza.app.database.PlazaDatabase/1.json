@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "81316421171cb47c65bf548a1422557d",
+    "identityHash": "c75cfd51bb90c1adfc0fb076f1778652",
     "entities": [
       {
         "tableName": "banking_account",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `iban` TEXT NOT NULL, `currency_code` TEXT NOT NULL, `currency_fraction_digits` INTEGER NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `iban` TEXT NOT NULL, `currency_code` TEXT NOT NULL, `currency_fraction_digits` INTEGER NOT NULL, `balance_minor` INTEGER NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -35,6 +35,12 @@
           {
             "fieldPath": "currencyFractionDigits",
             "columnName": "currency_fraction_digits",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "balanceMinor",
+            "columnName": "balance_minor",
             "affinity": "INTEGER",
             "notNull": true
           },
@@ -150,7 +156,7 @@
       },
       {
         "tableName": "banking_transaction",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `account_id` TEXT NOT NULL, `amount_minor` INTEGER NOT NULL, `kind` TEXT NOT NULL, `title` TEXT NOT NULL, `search_text` TEXT NOT NULL, `category_key` TEXT, `card_id` TEXT, `transfer_id` TEXT, `occurred_at` INTEGER NOT NULL, `payment_id` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`account_id`) REFERENCES `banking_account`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`card_id`) REFERENCES `banking_card`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`transfer_id`) REFERENCES `banking_transfer`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`payment_id`) REFERENCES `banking_payment`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `account_id` TEXT NOT NULL, `amount_minor` INTEGER NOT NULL, `kind` TEXT NOT NULL, `title` TEXT NOT NULL, `search_text` TEXT NOT NULL, `category_key` TEXT, `card_id` TEXT, `occurred_at` INTEGER NOT NULL, `payment_id` TEXT, PRIMARY KEY(`id`), FOREIGN KEY(`account_id`) REFERENCES `banking_account`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`card_id`) REFERENCES `banking_card`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`payment_id`) REFERENCES `banking_payment`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
         "fields": [
           {
             "fieldPath": "id",
@@ -199,11 +205,6 @@
             "affinity": "TEXT"
           },
           {
-            "fieldPath": "transferId",
-            "columnName": "transfer_id",
-            "affinity": "TEXT"
-          },
-          {
             "fieldPath": "occurredAt",
             "columnName": "occurred_at",
             "affinity": "INTEGER",
@@ -241,15 +242,6 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_transaction_card_id` ON `${TABLE_NAME}` (`card_id`)"
-          },
-          {
-            "name": "index_banking_transaction_transfer_id",
-            "unique": false,
-            "columnNames": [
-              "transfer_id"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_transaction_transfer_id` ON `${TABLE_NAME}` (`transfer_id`)"
           },
           {
             "name": "index_banking_transaction_payment_id",
@@ -295,17 +287,6 @@
             ]
           },
           {
-            "table": "banking_transfer",
-            "onDelete": "RESTRICT",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "transfer_id"
-            ],
-            "referencedColumns": [
-              "id"
-            ]
-          },
-          {
             "table": "banking_payment",
             "onDelete": "RESTRICT",
             "onUpdate": "NO ACTION",
@@ -319,110 +300,8 @@
         ]
       },
       {
-        "tableName": "banking_transfer",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `from_account_id` TEXT NOT NULL, `to_account_id` TEXT NOT NULL, `debit_minor` INTEGER NOT NULL, `credit_minor` INTEGER NOT NULL, `rate_unscaled` INTEGER, `rate_scale` INTEGER, `occurred_at` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`from_account_id`) REFERENCES `banking_account`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT , FOREIGN KEY(`to_account_id`) REFERENCES `banking_account`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
-        "fields": [
-          {
-            "fieldPath": "id",
-            "columnName": "id",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "fromAccountId",
-            "columnName": "from_account_id",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "toAccountId",
-            "columnName": "to_account_id",
-            "affinity": "TEXT",
-            "notNull": true
-          },
-          {
-            "fieldPath": "debitMinor",
-            "columnName": "debit_minor",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "creditMinor",
-            "columnName": "credit_minor",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
-            "fieldPath": "rateUnscaled",
-            "columnName": "rate_unscaled",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "rateScale",
-            "columnName": "rate_scale",
-            "affinity": "INTEGER"
-          },
-          {
-            "fieldPath": "occurredAt",
-            "columnName": "occurred_at",
-            "affinity": "INTEGER",
-            "notNull": true
-          }
-        ],
-        "primaryKey": {
-          "autoGenerate": false,
-          "columnNames": [
-            "id"
-          ]
-        },
-        "indices": [
-          {
-            "name": "index_banking_transfer_from_account_id",
-            "unique": false,
-            "columnNames": [
-              "from_account_id"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_transfer_from_account_id` ON `${TABLE_NAME}` (`from_account_id`)"
-          },
-          {
-            "name": "index_banking_transfer_to_account_id",
-            "unique": false,
-            "columnNames": [
-              "to_account_id"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_transfer_to_account_id` ON `${TABLE_NAME}` (`to_account_id`)"
-          }
-        ],
-        "foreignKeys": [
-          {
-            "table": "banking_account",
-            "onDelete": "RESTRICT",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "from_account_id"
-            ],
-            "referencedColumns": [
-              "id"
-            ]
-          },
-          {
-            "table": "banking_account",
-            "onDelete": "RESTRICT",
-            "onUpdate": "NO ACTION",
-            "columns": [
-              "to_account_id"
-            ],
-            "referencedColumns": [
-              "id"
-            ]
-          }
-        ]
-      },
-      {
         "tableName": "banking_payment",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `account_id` TEXT NOT NULL, `recipient_name` TEXT NOT NULL, `account_kind` TEXT NOT NULL, `account_value` TEXT NOT NULL, `amount_minor` INTEGER NOT NULL, `status` TEXT NOT NULL, `rejection` TEXT, `purpose` TEXT, `reference` TEXT, `sent_at` INTEGER NOT NULL, `settles_at` INTEGER NOT NULL, `settled_at` INTEGER, `needs_delivery` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`account_id`) REFERENCES `banking_account`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `account_id` TEXT NOT NULL, `recipient_name` TEXT NOT NULL, `account_kind` TEXT NOT NULL, `account_value` TEXT NOT NULL, `amount_minor` INTEGER NOT NULL, `status` TEXT NOT NULL, `rejection` TEXT, `purpose` TEXT, `reference` TEXT, `sent_at` INTEGER NOT NULL, `settled_at` INTEGER, `needs_delivery` INTEGER NOT NULL, PRIMARY KEY(`id`), FOREIGN KEY(`account_id`) REFERENCES `banking_account`(`id`) ON UPDATE NO ACTION ON DELETE RESTRICT )",
         "fields": [
           {
             "fieldPath": "id",
@@ -488,12 +367,6 @@
             "notNull": true
           },
           {
-            "fieldPath": "settlesAt",
-            "columnName": "settles_at",
-            "affinity": "INTEGER",
-            "notNull": true
-          },
-          {
             "fieldPath": "settledAt",
             "columnName": "settled_at",
             "affinity": "INTEGER"
@@ -520,16 +393,6 @@
             ],
             "orders": [],
             "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_payment_account_id` ON `${TABLE_NAME}` (`account_id`)"
-          },
-          {
-            "name": "index_banking_payment_status_settles_at",
-            "unique": false,
-            "columnNames": [
-              "status",
-              "settles_at"
-            ],
-            "orders": [],
-            "createSql": "CREATE INDEX IF NOT EXISTS `index_banking_payment_status_settles_at` ON `${TABLE_NAME}` (`status`, `settles_at`)"
           },
           {
             "name": "index_banking_payment_needs_delivery",
@@ -619,9 +482,15 @@
         ]
       },
       {
-        "tableName": "banking_demo_seed",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "tableName": "banking_sync",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`version` INTEGER NOT NULL, `id` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
+          {
+            "fieldPath": "version",
+            "columnName": "version",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
           {
             "fieldPath": "id",
             "columnName": "id",
@@ -1586,7 +1455,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '81316421171cb47c65bf548a1422557d')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'c75cfd51bb90c1adfc0fb076f1778652')"
     ]
   }
 }

@@ -281,6 +281,7 @@ internal fun HistoryFilter.toDomain(): TransactionFilter = when (this) {
 private fun TransactionKind.toUi(): TransactionKindUi = when (this) {
     TransactionKind.CardPayment -> TransactionKindUi.CardPayment
     TransactionKind.Income -> TransactionKindUi.Income
+    TransactionKind.WelcomeBonus -> TransactionKindUi.WelcomeBonus
     TransactionKind.TransferIn -> TransactionKindUi.TransferIn
     TransactionKind.TransferOut -> TransactionKindUi.TransferOut
     TransactionKind.PaymentOut -> TransactionKindUi.PaymentOut

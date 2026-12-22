@@ -1,7 +1,7 @@
 package io.github.patrikstar.plaza.feature.chat.data
 
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
-import io.github.patrikstar.plaza.feature.banking.api.IncomingPayments
+import io.github.patrikstar.plaza.core.network.ignoringFailure
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPayment
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentStatus
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
@@ -22,7 +22,6 @@ import kotlin.time.Clock
  */
 internal class MoneyCards(
     private val payments: ReferencedPaymentsSource,
-    private val incoming: IncomingPayments,
     private val dao: ChatDao,
     private val transactions: DatabaseTransactions,
     private val clock: Clock,
@@ -32,26 +31,14 @@ internal class MoneyCards(
         payments.observePayments(PaymentReference.PREFIX).collect { payments -> ignoringFailure { show(payments) } }
     }
 
-    /** Follows what I am paid. */
-    suspend fun followReceived() = ignoringFailure {
-        incoming.observeReceived(PaymentReference.PREFIX).collect { ids -> ignoringFailure { showReceived(ids) } }
-    }
-
     suspend fun show(payments: List<ReferencedPayment>) = transactions.write {
         val byReference = payments.groupBy { PaymentReference.parse(it.reference) }
         for ((reference, all) in byReference) {
             when (reference) {
                 is PaymentReference.Transfer -> showTransfer(reference, all.first())
                 is PaymentReference.PaidRequest -> updateCard(reference.requestId.value, all.furthest())
-                is PaymentReference.PaidToMe, null -> Unit
+                null -> Unit
             }
-        }
-    }
-
-    suspend fun showReceived(ids: Set<String>) = transactions.write {
-        ids.map(PaymentReference::parse).filterIsInstance<PaymentReference.PaidToMe>().forEach { reference ->
-            // The payer knows they paid: nothing to tell them.
-            dao.updateMoneyStatus(reference.requestId.value, MoneyCardStatus.Completed.key)
         }
     }
 

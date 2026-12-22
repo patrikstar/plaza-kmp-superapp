@@ -7,7 +7,7 @@ import io.ktor.resources.Resource
  * doesn't exist for them: 404.
  *
  * Every change to a conversation gives it the next `version`. An app keeps the version it has seen and asks only for
- * what came after it ([Conversation.Changes]); [LIVE_PATH] tells it when to ask.
+ * what came after it ([Conversation.Changes]); a [LiveSignal] tells it when to ask.
  */
 @Resource("/v1/chat")
 public class ChatApi {
@@ -41,11 +41,6 @@ public class ChatApi {
             @Resource("reaction")
             public class Reaction(public val parent: Message)
         }
-    }
-
-    public companion object {
-        /** A WebSocket that speaks [LiveSignal]. */
-        public const val LIVE_PATH: String = "/v1/chat/live"
     }
 }
 

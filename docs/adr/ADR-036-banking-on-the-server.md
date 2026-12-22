@@ -51,10 +51,24 @@ that people have accounts, their money should exist once, on the server, and one
   account now takes EUR and USD too, as real ones do: Plaza's own are such accounts.
 - **Shared by server features**: emails, hashing of secrets and `LiveConnections` moved to `server/common`.
 
+### In the app
+- **Room keeps a copy** that only `BankingSync` writes, never a screen: nothing of ours can be there that the server
+  doesn't know, so there is nothing to merge. A write goes to the server, then the copy is refreshed before the screen
+  goes on. The balance is the server's number, not the sum of the lines here: some may still be on their way.
+- **`banking_sync`** holds the version the copy has. An answer is applied only if the version is still the one it was
+  asked with; otherwise it is thrown away and the question asked again. So a signal, a screen and a write can refresh at
+  the same time without a lock. No row means "never loaded", which a screen shows as an error with Retry, not as an
+  empty bank.
+- **One live connection** (`LiveConnection` in `core:network`) for every feature: the first one who listens opens it. The
+  server's first frame is the sign to ask for what was missed. Each feature reconnects by itself, with a growing pause.
+- **Gone**: demo accounts and their history, `SimulatedRecipientBank`, codes shown on the screen, `IncomingPayments` (nobody
+  simulates people who pay any more), Banking's use of `rates:api` (a transfer uses the bank's rate).
+- Payments another mini-app asked for are still told to it when they complete (ADR-030). After a new sign-in the history
+  comes back and they are told again; its handler ignores what it knows.
+
 ## Consequences
-- This is the server's half. The app still shows its demo accounts until its half lands: "Open account", the copy in Room, codes
-  from the email, no demo data, no simulated bank on the phone.
-- No card purchases happen on the server, so Budget will have nothing to import from cards.
+- No card purchases happen on the server, so Budget has nothing to import from cards.
+- The app needs a connection to open an account, move money or freeze a card. Without one it says so and changes nothing.
 - Card numbers and CVVs are in the database in clear text. Fine for made-up ones; a real bank keeps tokens.
 - Balances are summed on every request; an index covers it. Years of history would want a stored balance next to the lines.
 - Deleting an account deletes its money. What was sent to others stays theirs.

@@ -53,6 +53,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_from
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_quoting
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_rate
+import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_rate_changed
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_receive
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_send
 import io.github.patrikstar.plaza.feature.banking.ui.resources.transfer_title
@@ -151,6 +152,13 @@ private fun Quote(state: TransferUiState) {
             style = PlazaTheme.typography.body,
             color = if (error != null) PlazaTheme.colors.amountNegative else PlazaTheme.colors.textPrimary,
         )
+        if (state.isRateChanged && !state.isQuoting) {
+            Text(
+                text = stringResource(Res.string.transfer_rate_changed),
+                style = PlazaTheme.typography.body,
+                color = PlazaTheme.colors.amountNegative,
+            )
+        }
         state.rate?.takeIf { error == null && !state.isQuoting }?.let { rate ->
             Text(
                 text = stringResource(Res.string.transfer_rate, rate),

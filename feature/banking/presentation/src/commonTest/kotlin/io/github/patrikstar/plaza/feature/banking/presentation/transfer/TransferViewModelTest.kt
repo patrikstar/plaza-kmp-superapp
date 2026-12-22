@@ -17,7 +17,6 @@ import io.github.patrikstar.plaza.feature.banking.presentation.testing.SAVINGS
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.TRAVEL
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.eur
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.uah
-import io.github.patrikstar.plaza.feature.rates.api.ExchangeRateSource
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.ExchangeRate
 import kotlin.test.Test
@@ -34,13 +33,11 @@ class TransferViewModelTest : MainDispatcherTest() {
         navigate(BankingRoute.Overview)
         navigate(route)
     }
-    private var rate: Outcome<ExchangeRate> =
-        Outcome.Success(ExchangeRate.parse(Currency.UAH, Currency.EUR, "0.0206"))
 
     private fun viewModel(route: BankingRoute.Transfer = this.route) = TransferViewModel(
         route = route,
         repository = repository,
-        transfer = TransferBetweenAccounts(repository, ExchangeRateSource { _, _ -> rate }),
+        transfer = TransferBetweenAccounts(repository),
         moneyFormatter = FakeMoneyFormatter,
         navigator = navigator,
     )
@@ -96,7 +93,7 @@ class TransferViewModelTest : MainDispatcherTest() {
 
     @Test
     fun aRateThatCantBeLoadedIsSaid() {
-        rate = Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION))
+        repository.rate = Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION))
         val viewModel = viewModel()
 
         viewModel.onIntent(TransferIntent.AmountChanged("100"))
@@ -153,6 +150,27 @@ class TransferViewModelTest : MainDispatcherTest() {
 
         assertEquals(2, repository.transfers.size)
         assertEquals(repository.transfers[0].key, repository.transfers[1].key)
+        assertEquals(BankingRoute.Overview, navigator.current)
+    }
+
+    @Test
+    fun aNewRateIsShownAndSentOnlyWhenTheUserAgrees() {
+        val viewModel = viewModel()
+        viewModel.onIntent(TransferIntent.AmountChanged("1000"))
+        repository.transferOutcome = Outcome.Failure(AppError(BankingErrorCodes.RATE_CHANGED))
+        repository.rate = Outcome.Success(ExchangeRate.parse(Currency.UAH, Currency.EUR, "0.0200"))
+
+        viewModel.onIntent(TransferIntent.SendClicked)
+
+        assertTrue(viewModel.state.value.isRateChanged)
+        assertEquals("EUR 2000", viewModel.state.value.receive)
+        assertEquals(1, repository.transfers.size)
+        assertEquals(route, navigator.current)
+
+        repository.transferOutcome = null
+        viewModel.onIntent(TransferIntent.SendClicked)
+
+        assertEquals(eur(20_00), repository.transfers.last().quote.credit)
         assertEquals(BankingRoute.Overview, navigator.current)
     }
 

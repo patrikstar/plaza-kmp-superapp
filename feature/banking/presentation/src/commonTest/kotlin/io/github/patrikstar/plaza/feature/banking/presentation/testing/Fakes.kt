@@ -26,10 +26,10 @@ import io.github.patrikstar.plaza.feature.banking.domain.TransactionId
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionPage
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
-import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
 import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.ExchangeRate
 import io.github.patrikstar.plaza.shared.kernel.Iban
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
@@ -95,7 +95,13 @@ internal class FakeBankingRepository : BankingRepository {
     val recipients = MutableStateFlow(listOf(OLENA))
     val payments = MutableStateFlow<List<Payment>>(emptyList())
     val payRequests = mutableListOf<PaymentRequest>()
-    val codeRequests = mutableListOf<TransferKey>()
+    val codeRequests = mutableListOf<PaymentRequest>()
+    var codeOutcome: Outcome<PaymentCode> = Outcome.Success(PaymentCode(length = CODE.length))
+    val opened = mutableListOf<BankAccount>()
+
+    /** Answers the next openings in order; once empty, every one succeeds. */
+    val openOutcomes = ArrayDeque<Outcome<Unit>>()
+    var rate: Outcome<ExchangeRate> = Outcome.Success(ExchangeRate.parse(Currency.UAH, Currency.EUR, "0.0206"))
 
     /** Answers the next sends in order; once empty, every send succeeds with `p<n>`. */
     val sendOutcomes = ArrayDeque<Outcome<PaymentId>>()
@@ -150,10 +156,17 @@ internal class FakeBankingRepository : BankingRepository {
 
     override fun observePayment(id: PaymentId): Flow<Payment?> = payments.map { all -> all.firstOrNull { it.id == id } }
 
-    override suspend fun requestPaymentCode(key: TransferKey): Outcome<PaymentCode> {
-        codeRequests += key
-        return Outcome.Success(PaymentCode(length = DEMO_CODE.length, demoCode = DEMO_CODE))
+    override suspend fun requestPaymentCode(request: PaymentRequest): Outcome<PaymentCode> {
+        codeRequests += request
+        return codeOutcome
     }
+
+    override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> {
+        opened += BankAccount(id, name, "UA21", Money(0, currency))
+        return openOutcomes.removeFirstOrNull() ?: Outcome.Success(Unit)
+    }
+
+    override suspend fun rate(from: Currency, to: Currency): Outcome<ExchangeRate> = rate
 
     override suspend fun sendPayment(request: PaymentRequest): Outcome<PaymentId> {
         payRequests += request
@@ -161,7 +174,7 @@ internal class FakeBankingRepository : BankingRepository {
     }
 }
 
-internal const val DEMO_CODE = "123456"
+internal const val CODE = "123456"
 
 internal val OLENA = Recipient(
     id = RecipientId("olena"),

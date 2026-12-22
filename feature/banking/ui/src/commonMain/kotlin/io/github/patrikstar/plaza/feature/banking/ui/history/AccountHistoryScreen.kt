@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
@@ -263,7 +264,10 @@ private fun BalanceCard(state: AccountHistoryUiState) {
             accessibilityLabel = "${stringResource(Res.string.history_balance)} ${state.balance}",
             size = AmountSize.Hero,
         )
-        Text(state.iban, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
+        // To copy and give to whoever pays me.
+        SelectionContainer {
+            Text(state.iban, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
+        }
     }
 }
 

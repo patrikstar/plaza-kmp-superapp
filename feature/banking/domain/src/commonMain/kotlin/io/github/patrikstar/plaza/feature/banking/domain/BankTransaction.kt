@@ -36,6 +36,9 @@ public data class BankTransaction(
 public enum class TransactionKind(public val key: String, public val isIncoming: Boolean) {
     CardPayment("card_payment", isIncoming = false),
     Income("income", isIncoming = true),
+
+    /** What the first account starts with (ADR-036). */
+    WelcomeBonus("welcome_bonus", isIncoming = true),
     TransferIn("transfer_in", isIncoming = true),
     TransferOut("transfer_out", isIncoming = false),
 

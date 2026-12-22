@@ -136,12 +136,13 @@
   - [x] App: registration, delete account in Settings (ADR-034).
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.
-  - [ ] Split group chats and money cards, after Split and Banking sync.
+  - [ ] Money cards in direct chats.
+  - [ ] Split group chats, after Split sync.
   - [ ] Push notifications.
-- [~] Banking on the server (ADR-036):
+- [x] Banking on the server (ADR-036):
   - [x] Server: accounts with a welcome bonus, cards, transfers, payments between people and to a simulated bank, codes
         by email, sync by version.
-  - [ ] App: "Open account", history from the server and readable offline, no demo accounts.
+  - [x] App: "Open account", history from the server and readable offline, no demo accounts.
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
 
 ## SwiftUI catch-up (deferred)

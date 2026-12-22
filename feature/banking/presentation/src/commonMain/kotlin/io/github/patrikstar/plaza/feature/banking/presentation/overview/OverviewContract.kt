@@ -7,6 +7,8 @@ public data class OverviewUiState(
     val isLoading: Boolean = true,
     val cards: List<OverviewCard> = emptyList(),
     val accounts: List<AccountRow> = emptyList(),
+    /** Fewer than the bank allows. */
+    val canOpenAccount: Boolean = false,
 ) {
     val canTransfer: Boolean get() = accounts.size > 1
 
@@ -35,6 +37,8 @@ public sealed interface OverviewIntent {
     public data class CardClicked(val cardId: String) : OverviewIntent
 
     public data class AccountClicked(val accountId: String) : OverviewIntent
+
+    public data object OpenAccountClicked : OverviewIntent
 
     public data object TransferClicked : OverviewIntent
 

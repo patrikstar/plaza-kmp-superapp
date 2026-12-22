@@ -12,11 +12,10 @@ import io.github.patrikstar.plaza.core.database.databaseBuilder
 import io.github.patrikstar.plaza.feature.banking.database.BankingAccountEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingCardEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingDao
-import io.github.patrikstar.plaza.feature.banking.database.BankingDemoSeedEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingPaymentEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingRecipientEntity
+import io.github.patrikstar.plaza.feature.banking.database.BankingSyncEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingTransactionEntity
-import io.github.patrikstar.plaza.feature.banking.database.BankingTransferEntity
 import io.github.patrikstar.plaza.feature.budget.database.BudgetDao
 import io.github.patrikstar.plaza.feature.budget.database.BudgetEntity
 import io.github.patrikstar.plaza.feature.budget.database.CategoryEntity
@@ -47,10 +46,9 @@ import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
         BankingAccountEntity::class,
         BankingCardEntity::class,
         BankingTransactionEntity::class,
-        BankingTransferEntity::class,
         BankingPaymentEntity::class,
         BankingRecipientEntity::class,
-        BankingDemoSeedEntity::class,
+        BankingSyncEntity::class,
         BudgetEntity::class,
         CategoryEntity::class,
         ExpenseEntity::class,

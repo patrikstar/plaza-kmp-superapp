@@ -8,8 +8,9 @@ import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 /**
- * A bank account in one currency (ADR-029). Its balance is never stored: it is the sum of its transactions, so it
- * can't drift from the history. [position] orders the list.
+ * A bank account in one currency (ADR-029), as the server last described it, like everything here (ADR-036).
+ * [balanceMinor] is the server's sum of all transactions: a history still on its way must not show another one.
+ * [position] orders the list.
  */
 @Entity(tableName = "banking_account")
 public data class BankingAccountEntity(
@@ -18,11 +19,12 @@ public data class BankingAccountEntity(
     val iban: String,
     @ColumnInfo(name = "currency_code") val currencyCode: String,
     @ColumnInfo(name = "currency_fraction_digits") val currencyFractionDigits: Int,
+    @ColumnInfo(name = "balance_minor") val balanceMinor: Long,
     val position: Int,
 )
 
 /**
- * A payment card of an account. The money is simulated, and so is the card: its number, expiry and CVV are demo values
+ * A payment card of an account. The money is simulated, and so is the card: its number, expiry and CVV are made up, and
  * stored in plain text (a real app never keeps a CVV). [network] is a stable key (`visa`, `mastercard`).
  */
 @Entity(
@@ -52,10 +54,9 @@ public data class BankingCardEntity(
 
 /**
  * One line of an account's ledger: positive money in, negative money out, in the account's currency. [kind] is a
- * stable key (`card_payment`, `income`, `transfer_in`, `transfer_out`, `payment_out`, `payment_in`,
- * `refund`). Both sides of a
- * transfer point to their [transferId]; a payment to another person and its refund point to their [paymentId]. History
- * pages are read newest first by `(occurred_at, id)`, which the index covers.
+ * stable key (`welcome_bonus`, `transfer_in`, `transfer_out`, `payment_out`, `payment_in`, `refund`, `income`,
+ * `card_payment`). A payment to another person and its refund point to their [paymentId]. History pages are read newest
+ * first by `(occurred_at, id)`, which the index covers.
  */
 @Entity(
     tableName = "banking_transaction",
@@ -73,12 +74,6 @@ public data class BankingCardEntity(
             onDelete = ForeignKey.RESTRICT,
         ),
         ForeignKey(
-            entity = BankingTransferEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["transfer_id"],
-            onDelete = ForeignKey.RESTRICT,
-        ),
-        ForeignKey(
             entity = BankingPaymentEntity::class,
             parentColumns = ["id"],
             childColumns = ["payment_id"],
@@ -88,7 +83,6 @@ public data class BankingCardEntity(
     indices = [
         Index(value = ["account_id", "occurred_at", "id"]),
         Index(value = ["card_id"]),
-        Index(value = ["transfer_id"]),
         Index(value = ["payment_id"]),
         Index(value = ["kind", "occurred_at"]),
     ],
@@ -106,48 +100,14 @@ public data class BankingTransactionEntity(
     @ColumnInfo(name = "search_text") val searchText: String,
     @ColumnInfo(name = "category_key") val categoryKey: String?,
     @ColumnInfo(name = "card_id") val cardId: String?,
-    @ColumnInfo(name = "transfer_id") val transferId: String?,
     /** Epoch milliseconds (UTC): the device's time zone is applied when it is shown. */
     @ColumnInfo(name = "occurred_at") val occurredAt: Long,
     @ColumnInfo(name = "payment_id") val paymentId: String? = null,
 )
 
 /**
- * A transfer between my own accounts. [id] is the idempotency key the client made when the form opened: sending the
- * same transfer twice finds this row and writes nothing. A conversion keeps the rate it used.
- */
-@Entity(
-    tableName = "banking_transfer",
-    foreignKeys = [
-        ForeignKey(
-            entity = BankingAccountEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["from_account_id"],
-            onDelete = ForeignKey.RESTRICT,
-        ),
-        ForeignKey(
-            entity = BankingAccountEntity::class,
-            parentColumns = ["id"],
-            childColumns = ["to_account_id"],
-            onDelete = ForeignKey.RESTRICT,
-        ),
-    ],
-    indices = [Index(value = ["from_account_id"]), Index(value = ["to_account_id"])],
-)
-public data class BankingTransferEntity(
-    @PrimaryKey val id: String,
-    @ColumnInfo(name = "from_account_id") val fromAccountId: String,
-    @ColumnInfo(name = "to_account_id") val toAccountId: String,
-    @ColumnInfo(name = "debit_minor") val debitMinor: Long,
-    @ColumnInfo(name = "credit_minor") val creditMinor: Long,
-    @ColumnInfo(name = "rate_unscaled") val rateUnscaled: Long?,
-    @ColumnInfo(name = "rate_scale") val rateScale: Int?,
-    @ColumnInfo(name = "occurred_at") val occurredAt: Long,
-)
-
-/**
  * A payment to another person (ADR-030). [id] is the idempotency key. [status] is a stable key (`pending`,
- * `completed`, `rejected`); a pending payment settles at [settlesAt], which the simulated recipient's bank waits for.
+ * `completed`, `rejected`).
  * The recipient is copied: renaming or forgetting a kept recipient doesn't change a payment.
  *
  * @property accountKind `iban` or `card`, with [accountValue] (IBAN without spaces, or the card's digits).
@@ -166,7 +126,6 @@ public data class BankingTransferEntity(
     ],
     indices = [
         Index(value = ["account_id"]),
-        Index(value = ["status", "settles_at"]),
         Index(value = ["needs_delivery"]),
     ],
 )
@@ -182,7 +141,6 @@ public data class BankingPaymentEntity(
     val purpose: String?,
     val reference: String?,
     @ColumnInfo(name = "sent_at") val sentAt: Long,
-    @ColumnInfo(name = "settles_at") val settlesAt: Long,
     @ColumnInfo(name = "settled_at") val settledAt: Long?,
     @ColumnInfo(name = "needs_delivery") val needsDelivery: Boolean,
 )
@@ -200,21 +158,16 @@ public data class BankingRecipientEntity(
     @ColumnInfo(name = "last_used_at") val lastUsedAt: Long,
 )
 
-/** One row once the demo accounts are in: they are added once per install, like Split's demo groups. */
-@Entity(tableName = "banking_demo_seed")
-public data class BankingDemoSeedEntity(
+/** One row once the server has been asked; the next request asks for what changed after [version]. */
+@Entity(tableName = "banking_sync")
+public data class BankingSyncEntity(
+    val version: Long,
     @PrimaryKey val id: Int = SINGLE_ROW_ID,
 ) {
     public companion object {
         public const val SINGLE_ROW_ID: Int = 1
     }
 }
-
-/** An account with the sum of its ledger. */
-public data class AccountWithBalance(
-    @Embedded val account: BankingAccountEntity,
-    @ColumnInfo(name = "balance_minor") val balanceMinor: Long,
-)
 
 /** A card payment with the card's number, for other mini-apps. */
 public data class CardPaymentRow(

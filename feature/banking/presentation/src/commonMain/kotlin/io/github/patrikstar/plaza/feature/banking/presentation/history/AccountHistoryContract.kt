@@ -99,6 +99,7 @@ public sealed interface HistoryItem {
 
 /** What the UI labels a transaction with. */
 public enum class TransactionKindUi {
+    WelcomeBonus,
     CardPayment,
     Income,
     TransferIn,

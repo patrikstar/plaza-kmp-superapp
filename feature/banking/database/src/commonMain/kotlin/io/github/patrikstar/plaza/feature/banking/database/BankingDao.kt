@@ -4,61 +4,55 @@ import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
-import androidx.room3.Transaction
+import androidx.room3.Update
 import kotlinx.coroutines.flow.Flow
 
 /** Every query of Banking. Flows emit again whenever a table they read changes. */
 @Dao
 public interface BankingDao {
 
-    @Query("SELECT COUNT(*) FROM banking_demo_seed")
-    public suspend fun seedCount(): Int
+    /** `null` until the first answer of the server is here. */
+    @Query("SELECT version FROM banking_sync")
+    public suspend fun syncedVersion(): Long?
 
-    /** Adds the demo data once: a second call, or two first calls at once, write nothing. */
-    @Transaction
-    public suspend fun seedIfEmpty(
-        accounts: List<BankingAccountEntity>,
-        cards: List<BankingCardEntity>,
-        transactions: List<BankingTransactionEntity>,
-        recipients: List<BankingRecipientEntity>,
-    ) {
-        if (insertSeedMarker(BankingDemoSeedEntity()) == -1L) return
-        insertAccounts(accounts)
-        insertCards(cards)
-        insertTransactions(transactions)
-        insertRecipients(recipients)
-    }
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    public suspend fun saveSync(sync: BankingSyncEntity)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
-    public suspend fun insertSeedMarker(seed: BankingDemoSeedEntity): Long
+    public suspend fun insertNewAccounts(accounts: List<BankingAccountEntity>)
 
-    @Insert
-    public suspend fun insertAccounts(accounts: List<BankingAccountEntity>)
+    @Update
+    public suspend fun updateAccounts(accounts: List<BankingAccountEntity>)
 
-    @Insert
-    public suspend fun insertCards(cards: List<BankingCardEntity>)
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    public suspend fun insertNewCards(cards: List<BankingCardEntity>)
 
-    @Insert
-    public suspend fun insertTransactions(transactions: List<BankingTransactionEntity>)
+    @Update
+    public suspend fun updateCards(cards: List<BankingCardEntity>)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    public suspend fun insertNewPayment(payment: BankingPaymentEntity)
+
+    @Update
+    public suspend fun updatePayment(payment: BankingPaymentEntity)
+
+    @Insert(onConflict = OnConflictStrategy.IGNORE)
+    public suspend fun insertNewTransactions(transactions: List<BankingTransactionEntity>)
+
+    @Update
+    public suspend fun updateTransactions(transactions: List<BankingTransactionEntity>)
+
+    @Query("DELETE FROM banking_recipient")
+    public suspend fun deleteRecipients()
 
     @Insert
     public suspend fun insertRecipients(recipients: List<BankingRecipientEntity>)
 
-    @Query(
-        """
-        SELECT a.*, COALESCE((SELECT SUM(t.amount_minor) FROM banking_transaction t WHERE t.account_id = a.id), 0)
-            AS balance_minor
-        FROM banking_account a
-        ORDER BY a.position, a.id
-        """,
-    )
-    public fun observeAccounts(): Flow<List<AccountWithBalance>>
+    @Query("SELECT * FROM banking_account ORDER BY position, id")
+    public fun observeAccounts(): Flow<List<BankingAccountEntity>>
 
     @Query("SELECT * FROM banking_account WHERE id = :id")
     public suspend fun account(id: String): BankingAccountEntity?
-
-    @Query("SELECT COALESCE(SUM(amount_minor), 0) FROM banking_transaction WHERE account_id = :accountId")
-    public suspend fun balance(accountId: String): Long
 
     @Query("SELECT * FROM banking_card ORDER BY position, id")
     public fun observeCards(): Flow<List<BankingCardEntity>>
@@ -68,9 +62,6 @@ public interface BankingDao {
 
     @Query("SELECT id, number FROM banking_card")
     public suspend fun cardNumbers(): List<CardNumberRow>
-
-    @Query("UPDATE banking_card SET is_frozen = :isFrozen WHERE id = :id")
-    public suspend fun setFrozen(id: String, isFrozen: Boolean): Int
 
     /**
      * One page of an account's history, newest first, after the cursor `(beforeOccurredAt, beforeId)` (keyset
@@ -139,20 +130,8 @@ public interface BankingDao {
         untilOccurredAt: Long,
     ): Flow<List<CardPaymentRow>>
 
-    @Query("SELECT * FROM banking_transfer WHERE id = :id")
-    public suspend fun transfer(id: String): BankingTransferEntity?
-
-    @Insert
-    public suspend fun insertTransfer(transfer: BankingTransferEntity)
-
     @Query("SELECT * FROM banking_recipient ORDER BY last_used_at DESC, id")
     public fun observeRecipients(): Flow<List<BankingRecipientEntity>>
-
-    @Query("SELECT * FROM banking_recipient WHERE account_kind = :kind AND account_value = :value")
-    public suspend fun recipient(kind: String, value: String): BankingRecipientEntity?
-
-    @Query("UPDATE banking_recipient SET name = :name, last_used_at = :lastUsedAt WHERE id = :id")
-    public suspend fun touchRecipient(id: String, name: String, lastUsedAt: Long)
 
     @Query(
         """
@@ -176,48 +155,6 @@ public interface BankingDao {
     )
     public fun observePaymentsByReference(prefix: String): Flow<List<PaymentRow>>
 
-    @Query("SELECT id FROM banking_transaction WHERE kind = :kind AND substr(id, 1, length(:prefix)) = :prefix")
-    public fun observeTransactionIds(kind: String, prefix: String): Flow<List<String>>
-
-    @Query(
-        """
-        SELECT * FROM banking_account
-        WHERE currency_code = :currencyCode AND currency_fraction_digits = :fractionDigits
-        ORDER BY position, id LIMIT 1
-        """,
-    )
-    public suspend fun firstAccountIn(currencyCode: String, fractionDigits: Int): BankingAccountEntity?
-
-    /** `-1` when a line with this id is already there. */
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    public suspend fun insertTransactionIfNew(transaction: BankingTransactionEntity): Long
-
-    @Insert
-    public suspend fun insertPayment(payment: BankingPaymentEntity)
-
-    /** When the next pending payment settles; `null` when none is pending. Emits again on every change. */
-    @Query("SELECT MIN(settles_at) FROM banking_payment WHERE status = 'pending'")
-    public fun observeNextSettlement(): Flow<Long?>
-
-    @Query("SELECT * FROM banking_payment WHERE status = 'pending' AND settles_at <= :now ORDER BY settles_at, id")
-    public suspend fun duePayments(now: Long): List<BankingPaymentEntity>
-
-    /** `0` when another call settled it first: the status is only ever set once. */
-    @Query(
-        """
-        UPDATE banking_payment SET status = :status, rejection = :rejection, settled_at = :settledAt,
-            needs_delivery = :needsDelivery
-        WHERE id = :id AND status = 'pending'
-        """,
-    )
-    public suspend fun settlePayment(
-        id: String,
-        status: String,
-        rejection: String?,
-        settledAt: Long,
-        needsDelivery: Boolean,
-    ): Int
-
     @Query("SELECT COUNT(*) FROM banking_payment WHERE needs_delivery = 1")
     public fun observeUndeliveredCount(): Flow<Int>
 
@@ -232,4 +169,29 @@ public interface BankingDao {
 
     @Query("UPDATE banking_payment SET needs_delivery = 0 WHERE id = :id")
     public suspend fun markDelivered(id: String)
+}
+
+/*
+ * Insert or update. Not Room's `@Upsert`: it tells a conflict by the text of Android's SQLException, which host tests
+ * don't have; and SQLite's own upsert needs API 30.
+ */
+
+public suspend fun BankingDao.saveAccounts(accounts: List<BankingAccountEntity>) {
+    insertNewAccounts(accounts)
+    updateAccounts(accounts)
+}
+
+public suspend fun BankingDao.saveCards(cards: List<BankingCardEntity>) {
+    insertNewCards(cards)
+    updateCards(cards)
+}
+
+public suspend fun BankingDao.savePayment(payment: BankingPaymentEntity) {
+    insertNewPayment(payment)
+    updatePayment(payment)
+}
+
+public suspend fun BankingDao.saveTransactions(transactions: List<BankingTransactionEntity>) {
+    insertNewTransactions(transactions)
+    updateTransactions(transactions)
 }

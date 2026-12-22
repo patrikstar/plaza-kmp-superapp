@@ -25,7 +25,7 @@ import org.koin.core.annotation.InjectedParam
 
 /**
  * The transfer sheet (ADR-018, ADR-029). Accounts are a snapshot taken when the sheet opens. Every change of the
- * inputs asks for a new quote (converted at today's rate when the currencies differ); Send moves exactly the quote on
+ * inputs asks for a new quote (converted at the server's rate when the currencies differ); Send moves exactly the quote on
  * screen. The idempotency key is made once per sheet, so a double tap or a retry can't send twice.
  */
 public class TransferViewModel internal constructor(
@@ -115,6 +115,7 @@ public class TransferViewModel internal constructor(
                 amountError = (parsed as? AmountParseResult.Invalid)?.error?.takeIf { amountTouched },
                 receive = null,
                 rate = null,
+                isRateChanged = false,
                 error = null,
                 isQuoting = false,
                 canSend = false,
@@ -168,12 +169,22 @@ public class TransferViewModel internal constructor(
                     .onError { error ->
                         // The balance changed since the sheet opened (a transfer elsewhere): say so in the form.
                         val formError = error.toFormError()
-                        if (formError != null) reduce { copy(error = formError, canSend = false) } else showError(error)
+                        when {
+                            error.code == BankingErrorCodes.RATE_CHANGED -> showNewRate()
+                            formError != null -> reduce { copy(error = formError, canSend = false) }
+                            else -> showError(error)
+                        }
                     }
             } finally {
                 isSending = false
             }
         }
+    }
+
+    /** Never sends by itself: another amount would arrive than the one the user agreed to. */
+    private fun showNewRate() {
+        updateForm { this }
+        reduce { copy(isRateChanged = true) }
     }
 
     private fun AppError.toFormError(): TransferError? = when (code) {

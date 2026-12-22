@@ -71,7 +71,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.send_account_erro
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_account_error_required
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_amount
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_amount_fixed
-import io.github.patrikstar.plaza.feature.banking.ui.resources.send_code_demo
+import io.github.patrikstar.plaza.feature.banking.ui.resources.send_code_emailed
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_code_expired
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_code_invalid
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_code_label
@@ -80,6 +80,9 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.send_code_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_continue
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_error_insufficient
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_error_no_account
+import io.github.patrikstar.plaza.feature.banking.ui.resources.send_error_recipient_currency
+import io.github.patrikstar.plaza.feature.banking.ui.resources.send_error_recipient_not_found
+import io.github.patrikstar.plaza.feature.banking.ui.resources.send_error_same_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_from
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_get_code
 import io.github.patrikstar.plaza.feature.banking.ui.resources.send_loading
@@ -301,7 +304,7 @@ private fun Review(review: PaymentReview, isSending: Boolean, onIntent: (SendMon
 private fun Code(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Unit) {
     val focus = remember { FocusRequester() }
     LaunchedEffect(Unit) { focus.requestFocus() }
-    state.demoCode?.let { Caption(stringResource(Res.string.send_code_demo, it)) }
+    Caption(stringResource(Res.string.send_code_emailed))
     PlazaCodeField(
         value = state.code,
         length = state.codeLength,
@@ -340,6 +343,9 @@ private fun accountErrorText(error: AccountInputError, currencyCode: String): St
 private fun sendErrorText(error: SendError, currencyCode: String): String = when (error) {
     SendError.InsufficientFunds -> stringResource(Res.string.send_error_insufficient)
     SendError.NoAccountInCurrency -> stringResource(Res.string.send_error_no_account, currencyCode)
+    SendError.RecipientNotFound -> stringResource(Res.string.send_error_recipient_not_found)
+    SendError.RecipientCurrency -> stringResource(Res.string.send_error_recipient_currency, currencyCode)
+    SendError.SameAccount -> stringResource(Res.string.send_error_same_account)
 }
 
 @Composable

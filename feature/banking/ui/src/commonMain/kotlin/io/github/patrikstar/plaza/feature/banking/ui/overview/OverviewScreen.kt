@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
@@ -51,6 +52,8 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_cards
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loading
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_account
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_another_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_card
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_send
@@ -111,6 +114,12 @@ internal fun OverviewScreen(
                 body = stringResource(Res.string.overview_empty_body),
                 contentPadding = contentPadding,
                 icon = painterResource(Res.drawable.ic_banking),
+                action = {
+                    PlazaButton(
+                        text = stringResource(Res.string.overview_open_account),
+                        onClick = { onIntent(OverviewIntent.OpenAccountClicked) },
+                    )
+                },
             )
             else -> OverviewContent(state, onIntent, contentPadding)
         }
@@ -154,6 +163,16 @@ private fun OverviewContent(state: OverviewUiState, onIntent: (OverviewIntent) -
                 onClick = { onIntent(OverviewIntent.AccountClicked(account.id)) },
                 modifier = Modifier.padding(start = start, end = end),
             )
+        }
+        if (state.canOpenAccount) {
+            item(key = "open-account") {
+                TextButton(
+                    onClick = { onIntent(OverviewIntent.OpenAccountClicked) },
+                    modifier = Modifier.padding(start = start, end = end),
+                ) {
+                    Text(stringResource(Res.string.overview_open_another_account))
+                }
+            }
         }
     }
 }
@@ -211,6 +230,7 @@ private val previewState = OverviewUiState(
         AccountRow("b", "Travel", "UA37 … 4567", "€ 1 640,00", "EUR", cardCount = 1),
         AccountRow("c", "Savings", "UA21 … 6001", "₴ 155 000,00", "UAH", cardCount = 0),
     ),
+    canOpenAccount = true,
 )
 
 @Preview

@@ -5,7 +5,7 @@ import io.github.patrikstar.plaza.shared.kernel.CardNumber
 public data class CardId(val value: String)
 
 /**
- * A payment card of an account (ADR-029). Simulated: the number, expiry and [cvv] are demo values.
+ * A payment card of an account (ADR-029). Simulated: no real bank knows its number.
  *
  * @property isFrozen a frozen card declines payments until it is unfrozen; the account keeps working.
  */

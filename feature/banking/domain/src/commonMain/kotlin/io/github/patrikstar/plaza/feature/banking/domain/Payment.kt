@@ -7,8 +7,8 @@ import kotlinx.datetime.LocalDateTime
 public data class PaymentId(val value: String)
 
 /**
- * A payment to another person (ADR-030). Taken from the account when sent ([PaymentStatus.Pending]); the recipient's
- * bank then completes it or rejects it, and a rejected payment is refunded to the account.
+ * A payment to another person (ADR-030). To an account of Plaza it arrives at once. Another bank takes its time
+ * ([PaymentStatus.Pending]), then completes it or rejects it, and a rejected payment is refunded to the account.
  *
  * @property purpose what it is for, shown in the history (`Split · Weekend in Lviv`); `null` for none.
  * @property sentAt and [settledAt] in the device's time zone; [settledAt] is `null` while pending.
@@ -76,23 +76,22 @@ public data class PaymentRequest(
     val code: String? = null,
 )
 
-/** The one-time code a large payment needs (ADR-030). [demoCode] is shown on screen: no SMS is sent. */
-public data class PaymentCode(
-    val length: Int,
-    val demoCode: String,
-)
+/** The one-time code a large payment needs (ADR-030) is on its way to my email: [length] digits. */
+public data class PaymentCode(val length: Int)
 
 /**
- * Which payments need a one-time code: from [UAH_THRESHOLD] or [EUR_THRESHOLD] up; in any other currency, all of them.
- * The repository checks it too, so a screen can't skip it.
+ * Which payments need a one-time code: from [UAH_THRESHOLD], [EUR_THRESHOLD] or [USD_THRESHOLD] up; in any other
+ * currency, all of them. For the screens: it's the server that insists on a code.
  */
 public object PaymentConfirmation {
     public val UAH_THRESHOLD: Money = Money(10_000_00, Currency.UAH)
     public val EUR_THRESHOLD: Money = Money(250_00, Currency.EUR)
+    public val USD_THRESHOLD: Money = Money(250_00, Currency.USD)
 
     public fun needsCode(amount: Money): Boolean = when (amount.currency) {
         Currency.UAH -> amount >= UAH_THRESHOLD
         Currency.EUR -> amount >= EUR_THRESHOLD
+        Currency.USD -> amount >= USD_THRESHOLD
         else -> true
     }
 }

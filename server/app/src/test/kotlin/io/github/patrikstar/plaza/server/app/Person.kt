@@ -4,7 +4,7 @@ import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
-import io.github.patrikstar.plaza.feature.chat.contract.ChatApi
+import io.github.patrikstar.plaza.shared.contract.LiveApi
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.client.plugins.websocket.WebSockets
 import io.ktor.client.plugins.websocket.webSocketSession
@@ -46,7 +46,7 @@ internal class Person(
     }
 
     suspend fun connect(): DefaultClientWebSocketSession = server.createClient { install(WebSockets) }
-        .webSocketSession(ChatApi.LIVE_PATH) { bearerAuth(token) }
+        .webSocketSession(LiveApi.PATH) { bearerAuth(token) }
 
     companion object {
         const val PASSWORD = "correct horse"

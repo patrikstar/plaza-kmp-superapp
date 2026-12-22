@@ -33,7 +33,7 @@ public data class TransferQuote(
     }
 }
 
-/** A transfer as the repository stores it. */
+/** A transfer to send. */
 public data class TransferRequest(
     val key: TransferKey,
     val from: AccountId,

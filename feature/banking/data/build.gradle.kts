@@ -1,5 +1,5 @@
-// Banking data layer (ADR-029): the ledger over the app database (ADR-027) and the demo accounts. Banking's tables
-// are in `feature:banking:database`; a server comes later (M6), with this database as its offline cache.
+// Banking data layer (ADR-029, ADR-036): the bank is on the server; the app database (ADR-027) has a copy that can be read
+// offline. Its tables are in `feature:banking:database`.
 plugins {
     alias(libs.plugins.plaza.kmp.library)
     alias(libs.plugins.koin.compiler)
@@ -10,6 +10,8 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.banking.domain)
             implementation(projects.feature.banking.database)
+            implementation(projects.feature.banking.contract)
+            implementation(projects.core.network)
             // Implements CardPaymentsSource for other mini-apps (ADR-029).
             implementation(projects.feature.banking.api)
             implementation(libs.koin.core)

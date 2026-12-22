@@ -35,7 +35,6 @@ public data class SendMoneyUiState(
     val review: PaymentReview? = null,
     val code: String = "",
     val codeLength: Int = 0,
-    val demoCode: String? = null,
     val codeError: CodeError? = null,
     val isSending: Boolean = false,
 ) {
@@ -77,6 +76,15 @@ public enum class SendError {
 
     /** A fixed amount in a currency none of my accounts holds. */
     NoAccountInCurrency,
+
+    /** The number is of an account in Plaza, and nobody has it. */
+    RecipientNotFound,
+
+    /** The recipient's account in Plaza is in another currency. */
+    RecipientCurrency,
+
+    /** The recipient is the account it is sent from. */
+    SameAccount,
 }
 
 public enum class CodeError {
