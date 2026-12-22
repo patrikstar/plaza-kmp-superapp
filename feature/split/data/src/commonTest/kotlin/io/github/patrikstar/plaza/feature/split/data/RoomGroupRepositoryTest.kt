@@ -6,7 +6,6 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.database.transactions
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
-import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
@@ -16,6 +15,7 @@ import io.github.patrikstar.plaza.feature.split.domain.SplitErrorCodes
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -35,16 +35,18 @@ class RoomGroupRepositoryTest {
 
     private val database = inMemoryDatabase()
 
+    @BeforeTest
+    fun addSampleGroups() = runTest { database.splitDao().insertSampleGroups() }
+
     @AfterTest
     fun close() {
         database.close()
     }
 
-    private fun repository(demoGroups: List<GroupDetails> = SampleGroups.details) = RoomGroupRepository(
+    private fun repository() = RoomGroupRepository(
         dao = database.splitDao(),
         transactions = database.transactions(),
         newId = { Uuid.random().toString() },
-        demoGroups = demoGroups,
     )
 
     @Test
@@ -64,29 +66,17 @@ class RoomGroupRepositoryTest {
     }
 
     @Test
-    fun emitsSampleGroupsByDefault() = runTest {
+    fun emitsTheStoredGroupsNewestFirst() = runTest {
         repository().observeGroups().test {
             assertEquals(SampleGroups.all, awaitItem())
         }
     }
 
     @Test
-    fun demoGroupsComeBackAfterTheDatabaseIsEmptied() = runTest {
-        val repository = repository()
-        repository.observeGroups().first()
-
+    fun startsWithoutGroups() = runTest {
         database.clearAllTables()
 
-        assertEquals(SampleGroups.all, repository.observeGroups().first())
-    }
-
-    @Test
-    fun emitsGivenGroups() = runTest {
-        val details = SampleGroups.details.take(1)
-
-        repository(details).observeGroups().test {
-            assertEquals(details.map { it.group }, awaitItem())
-        }
+        assertTrue(repository().observeGroups().first().isEmpty())
     }
 
     @Test
@@ -100,20 +90,6 @@ class RoomGroupRepositoryTest {
     fun emitsNullForUnknownGroup() = runTest {
         repository().observeGroupDetails(GroupId("missing")).test {
             assertNull(awaitItem())
-        }
-    }
-
-    /** Equal split of the sample expenses must give the stored balance — the demo shouldn't show impossible numbers. */
-    @Test
-    fun sampleBalancesMatchEqualSplitOfExpenses() {
-        SampleGroups.details.forEach { details ->
-            val currency = details.group.currency
-            val memberCount = details.members.size
-            val myBalance = details.expenses.fold(Money.zero(currency)) { balance, expense ->
-                val share = Money(expense.amount.amountMinor / memberCount, currency)
-                if (details.member(expense.paidBy).isMe) balance + expense.amount - share else balance - share
-            }
-            assertEquals(details.group.myBalance, myBalance, "Balance of ${details.group.name}")
         }
     }
 
@@ -224,7 +200,7 @@ class RoomGroupRepositoryTest {
         }
         repository.observeGroupDetails(id).test {
             val details = awaitItem()!!
-            assertEquals(listOf("Dmytro", "Olena", "Taras"), details.members.map { it.name })
+            assertEquals(listOf("Me", "Olena", "Taras"), details.members.map { it.name })
             assertEquals(listOf(true, false, false), details.members.map { it.isMe })
         }
     }
@@ -426,19 +402,6 @@ class RoomGroupRepositoryTest {
             .settleUp(GroupId("berlin"), MemberId("anna"), MemberId("me"), Money(1_00, Currency.UAH))
 
         assertIs<Outcome.Failure>(outcome)
-    }
-
-    @Test
-    fun demoGroupsAreAddedOncePerInstall() = runTest {
-        val first = repository()
-        val berlin = GroupId("berlin")
-        first.deleteExpense(berlin, first.observeGroupDetails(berlin).first()!!.expenses.single().id)
-
-        // A second repository on the same database is the app after a restart.
-        val restarted = repository()
-
-        assertEquals(SampleGroups.all.size, restarted.observeGroups().first().size)
-        assertTrue(restarted.observeGroupDetails(berlin).first()!!.expenses.isEmpty())
     }
 
     @Test

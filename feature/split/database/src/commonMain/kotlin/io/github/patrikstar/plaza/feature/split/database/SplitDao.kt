@@ -2,7 +2,6 @@ package io.github.patrikstar.plaza.feature.split.database
 
 import androidx.room3.Dao
 import androidx.room3.Insert
-import androidx.room3.OnConflictStrategy
 import androidx.room3.Query
 import androidx.room3.Transaction
 import androidx.room3.Update
@@ -72,11 +71,4 @@ public interface SplitDao {
 
     @Insert
     public suspend fun insertSettlement(settlement: SplitSettlementEntity)
-
-    /** `-1` when the demo groups were already added. */
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    public suspend fun insertDemoSeed(seed: SplitDemoSeedEntity): Long
-
-    @Query("SELECT EXISTS(SELECT 1 FROM split_demo_seed)")
-    public suspend fun hasDemoSeed(): Boolean
 }

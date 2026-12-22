@@ -17,7 +17,6 @@ class GroupRepositoryExpensesSourceTest {
         dao = database.splitDao(),
         transactions = database.transactions(),
         newId = { error("Nothing new is made here") },
-        demoGroups = SampleGroups.details,
     )
     private val source = GroupRepositoryExpensesSource(repository)
 
@@ -26,6 +25,7 @@ class GroupRepositoryExpensesSourceTest {
 
     @Test
     fun aRemovedMemberIsGoneFromThePeople() = runTest {
+        database.splitDao().insertSampleGroups()
         assertTrue(source.observePeople().first().any { it.name == "Anna" })
 
         repository.removeMember(GroupId("berlin"), MemberId("anna"), MemberRemoval.KeepShares)
