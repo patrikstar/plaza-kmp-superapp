@@ -27,6 +27,5 @@ internal class ChatBackground(
             }
         }
         scope.launch { moneyCards.followMyPayments() }
-        scope.launch { moneyCards.followReceived() }
     }
 }

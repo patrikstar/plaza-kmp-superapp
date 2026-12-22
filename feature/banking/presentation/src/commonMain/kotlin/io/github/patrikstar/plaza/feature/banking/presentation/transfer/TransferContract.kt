@@ -19,6 +19,8 @@ public data class TransferUiState(
     val receive: String? = null,
     /** `1 UAH = 0.0206 EUR`, only when the currencies differ. */
     val rate: String? = null,
+    /** The bank refused the quote: its rate is out of date. The one shown now is new. */
+    val isRateChanged: Boolean = false,
     val error: TransferError? = null,
     val canSend: Boolean = false,
 ) {
@@ -38,7 +40,7 @@ public enum class TransferError {
     InsufficientFunds,
     AmountTooSmall,
 
-    /** Today's rate couldn't be loaded (offline with nothing cached). */
+    /** The rate couldn't be loaded: the server can't be reached. */
     RateUnavailable,
 }
 

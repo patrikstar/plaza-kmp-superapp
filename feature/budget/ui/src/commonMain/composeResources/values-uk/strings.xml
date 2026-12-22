@@ -98,7 +98,7 @@
     <string name="bank_import_payments">Останні 30 днів</string>
     <string name="bank_import_conversion_note">Платежі в іншій валюті конвертуються в %1$s за курсом на сьогодні.</string>
     <string name="bank_import_nothing_title">Нічого переносити</string>
-    <string name="bank_import_nothing_body">Усі платежі карткою за останні 30 днів уже в бюджеті.</string>
+    <string name="bank_import_nothing_body">Тут з’являться платежі карткою за останні 30 днів, яких ще немає в бюджеті.</string>
     <string name="bank_import_item_subtitle">%1$s · картка %2$s · %3$d %4$s</string>
     <string name="import_nothing_title">Нічого переносити</string>
     <string name="import_nothing_body">У цій групі немає ваших неперенесених часток.</string>

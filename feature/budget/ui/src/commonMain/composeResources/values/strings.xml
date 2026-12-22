@@ -104,7 +104,7 @@
     <string name="bank_import_payments">Last 30 days</string>
     <string name="bank_import_conversion_note">Payments in another currency are converted to %1$s at today’s rate.</string>
     <string name="bank_import_nothing_title">Nothing to move</string>
-    <string name="bank_import_nothing_body">Every card payment of the last 30 days is in the budget already.</string>
+    <string name="bank_import_nothing_body">Card payments of the last 30 days that aren’t in the budget yet appear here.</string>
     <!-- Category, card's last digits, day, month in a date. -->
     <string name="bank_import_item_subtitle">%1$s · card %2$s · %3$d %4$s</string>
     <string name="import_title">Move to Budget</string>

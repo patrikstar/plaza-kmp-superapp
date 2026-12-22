@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.banking.presentation.overview
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.feature.banking.domain.AccountRules
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankCard
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
@@ -34,6 +35,9 @@ public class OverviewViewModel internal constructor(
             is OverviewIntent.AccountClicked -> if (currentState.accounts.any { it.id == intent.accountId }) {
                 navigator.navigate(BankingRoute.AccountHistory(intent.accountId))
             }
+            OverviewIntent.OpenAccountClicked -> if (currentState.canOpenAccount) {
+                navigator.navigate(BankingRoute.OpenAccount)
+            }
             OverviewIntent.TransferClicked -> if (currentState.canTransfer) navigator.navigate(BankingRoute.Transfer())
             OverviewIntent.SendClicked -> navigator.navigate(BankingRoute.SendMoney())
             OverviewIntent.BackClicked -> navigator.back()
@@ -58,6 +62,7 @@ public class OverviewViewModel internal constructor(
                     cardCount = cards.count { it.accountId == account.id },
                 )
             },
+            canOpenAccount = accounts.size < AccountRules.MAX_ACCOUNTS,
         )
     }
 }

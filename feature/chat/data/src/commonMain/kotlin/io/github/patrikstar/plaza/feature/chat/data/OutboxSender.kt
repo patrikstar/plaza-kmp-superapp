@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
+import io.github.patrikstar.plaza.core.network.ignoringFailure
 import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
 import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity

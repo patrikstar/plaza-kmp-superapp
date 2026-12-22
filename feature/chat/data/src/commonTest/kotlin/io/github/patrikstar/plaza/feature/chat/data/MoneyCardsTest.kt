@@ -50,7 +50,6 @@ class MoneyCardsTest {
         val all = listOf(
             PaymentReference.Transfer(ConversationId("marta-chat"), MessageId("m1")),
             PaymentReference.PaidRequest(MessageId("m1")),
-            PaymentReference.PaidToMe(MessageId("m1")),
         )
 
         assertEquals(all, all.map { PaymentReference.parse(it.value) })
@@ -104,7 +103,7 @@ class MoneyCardsTest {
     }
 
     @Test
-    fun aRequestIsPaidWhenTheMoneyArrives() = runTest {
+    fun aRequestIsSentAsOne() = runTest {
         openChat()
         assertIs<Outcome.Success<Unit>>(repository.requestMoney(id, amount))
         chat.outbox.sendQueued()
@@ -112,11 +111,6 @@ class MoneyCardsTest {
         assertEquals(MoneyCard(MoneyCardKind.Request, amount, MoneyCardStatus.Open), request.money)
         assertFalse(request.canPay)
         assertEquals(SentMoney(amount, isRequest = true), chat.server.sent.single().money)
-
-        chat.moneyCards.showReceived(setOf(PaymentReference.PaidToMe(request.id).value, "chat:other"))
-
-        assertEquals(MoneyCardStatus.Completed, newest().money?.status)
-        assertEquals(0, chat.dao.observeOutboxSize().first())
     }
 
     @Test

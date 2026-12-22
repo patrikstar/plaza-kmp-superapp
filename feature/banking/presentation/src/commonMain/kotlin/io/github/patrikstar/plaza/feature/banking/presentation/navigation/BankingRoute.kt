@@ -11,6 +11,9 @@ public sealed interface BankingRoute : Route {
     /** Banking's start screen: my cards and accounts. */
     public data object Overview : BankingRoute
 
+    /** A new account of mine (ADR-036). */
+    public data object OpenAccount : BankingRoute, ModalRoute
+
     public data class CardDetails(val cardId: String) : BankingRoute
 
     /** One account's balance and its paged history (ADR-029). */

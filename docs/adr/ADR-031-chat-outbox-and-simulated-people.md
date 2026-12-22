@@ -3,7 +3,8 @@
 - **Status:** Accepted
 - **Date:** 2026-12-21
 - **Amended by:** [ADR-035](ADR-035-chat-between-accounts.md): real people instead of simulated ones, no giving up after
-  15 seconds; money and Split groups are hidden until their mini-apps sync
+  15 seconds; money and Split groups are hidden until their mini-apps sync. `IncomingPayments` is gone with
+  [ADR-036](ADR-036-banking-on-the-server.md)
 - **Refines:** [ADR-027](ADR-027-one-app-database-and-split-on-room.md) (seven more tables in `plaza.db`),
   [ADR-029](ADR-029-banking-ledger-cards-and-paging.md) (keyset paging, now for a list that changes while it is read),
   [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (a number on a tile),

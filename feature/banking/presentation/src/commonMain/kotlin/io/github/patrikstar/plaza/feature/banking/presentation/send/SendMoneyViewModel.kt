@@ -28,8 +28,8 @@ import org.koin.core.annotation.InjectedParam
 
 /**
  * Sends money to another person (ADR-030). Accounts, kept recipients and Split's people follow their sources; what
- * the user typed stays. The idempotency key is made once per screen, so a double tap or a retry sends once; it also
- * names the one-time code. Send leaves for the payment's details, where its status follows the recipient's bank.
+ * the user typed stays. The idempotency key is made once per screen, so a double tap or a retry sends once.
+ * Send leaves for the payment's details, where its status follows the recipient's bank.
  */
 public class SendMoneyViewModel internal constructor(
     @InjectedParam private val route: BankingRoute.SendMoney,
@@ -230,17 +230,16 @@ public class SendMoneyViewModel internal constructor(
     private fun requestCode() {
         val request = reviewed ?: return
         launchWithLoading {
-            when (val code = repository.requestPaymentCode(request.key)) {
+            when (val code = repository.requestPaymentCode(request)) {
                 is Outcome.Success -> reduce {
                     copy(
                         step = SendStep.Code,
                         code = "",
                         codeLength = code.value.length,
-                        demoCode = code.value.demoCode,
                         codeError = null,
                     )
                 }
-                is Outcome.Failure -> showError(code.error)
+                is Outcome.Failure -> showSendError(code.error)
             }
         }
     }
@@ -277,12 +276,19 @@ public class SendMoneyViewModel internal constructor(
         when (error.code) {
             BankingErrorCodes.CODE_INVALID -> reduce { copy(code = "", codeError = CodeError.Invalid) }
             BankingErrorCodes.CODE_EXPIRED -> reduce { copy(code = "", codeError = CodeError.Expired) }
+            // The bank asks for codes from a smaller amount than this version of the app knows.
+            BankingErrorCodes.CODE_REQUIRED -> requestCode()
             // The balance changed since the review (a transfer elsewhere): say so in the form.
-            BankingErrorCodes.INSUFFICIENT_FUNDS -> reduce {
-                copy(step = SendStep.Form, review = null, formError = SendError.InsufficientFunds)
-            }
+            BankingErrorCodes.INSUFFICIENT_FUNDS -> backToForm(SendError.InsufficientFunds)
+            BankingErrorCodes.RECIPIENT_NOT_FOUND -> backToForm(SendError.RecipientNotFound)
+            BankingErrorCodes.RECIPIENT_CURRENCY -> backToForm(SendError.RecipientCurrency)
+            BankingErrorCodes.SAME_ACCOUNT -> backToForm(SendError.SameAccount)
             else -> showError(error)
         }
+    }
+
+    private fun backToForm(error: SendError) {
+        reduce { copy(step = SendStep.Form, review = null, code = "", codeError = null, formError = error) }
     }
 
     private fun back() {

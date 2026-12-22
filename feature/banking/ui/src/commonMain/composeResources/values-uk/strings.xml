@@ -19,7 +19,9 @@
     <string name="overview_cards">Картки</string>
     <string name="overview_accounts">Рахунки</string>
     <string name="overview_empty_title">Рахунків ще немає</string>
-    <string name="overview_empty_body">Тут з’являться ваші рахунки й картки.</string>
+    <string name="overview_empty_body">Відкрийте перший рахунок: разом із ним ви отримаєте картку й вітальний бонус.</string>
+    <string name="overview_open_account">Відкрити рахунок</string>
+    <string name="overview_open_another_account">Відкрити ще один рахунок</string>
     <string name="overview_transfer">Переказ</string>
     <string name="overview_open_card">відкрити картку</string>
     <string name="overview_open_history">відкрити історію</string>
@@ -30,6 +32,13 @@
         <item quantity="other">%1$s · %2$d картки</item>
     </plurals>
     <string name="overview_account_no_cards">%1$s · без карток</string>
+
+    <string name="open_account_title">Новий рахунок</string>
+    <string name="open_account_confirm">Відкрити</string>
+    <string name="open_account_name">Назва</string>
+    <string name="open_account_name_too_long">Не більше %1$d символів</string>
+    <string name="open_account_currency">Валюта</string>
+    <string name="open_account_limit">Можна мати не більше %1$d рахунків.</string>
 
     <string name="card_title">Картка</string>
     <string name="card_loading">Завантажуємо картку</string>
@@ -54,6 +63,7 @@
     <string name="history_error">Історія не завантажилась.</string>
     <string name="history_transfer">Переказ з цього рахунку</string>
     <string name="kind_card_payment">Картка %1$s</string>
+    <string name="kind_welcome_bonus">Вітальний бонус</string>
     <string name="kind_income">Надходження</string>
     <string name="kind_transfer_in">Переказ з вашого рахунку</string>
     <string name="kind_transfer_out">Переказ на ваш рахунок</string>
@@ -68,6 +78,7 @@
     <string name="transfer_account_chip">%1$s · %2$s</string>
     <string name="transfer_receive">Надійде: %1$s</string>
     <string name="transfer_rate">Курс на сьогодні: %1$s</string>
+    <string name="transfer_rate_changed">Курс змінився. Перевірте суму й надішліть ще раз.</string>
     <string name="transfer_quoting">Перевіряємо курс…</string>
     <string name="transfer_error_insufficient_funds">На рахунку недостатньо коштів.</string>
     <string name="transfer_error_too_small">Замало для конвертації: надійде нуль.</string>
@@ -102,6 +113,9 @@
     <string name="send_purpose">Призначення: %1$s</string>
     <string name="send_error_insufficient">На рахунку недостатньо коштів</string>
     <string name="send_error_no_account">Жоден із ваших рахунків не в %1$s</string>
+    <string name="send_error_recipient_not_found">Такого рахунку в Plaza немає. Перевірте номер.</string>
+    <string name="send_error_recipient_currency">Рахунок отримувача не в %1$s</string>
+    <string name="send_error_same_account">Гроші повернулися б на той самий рахунок</string>
     <string name="send_continue">Далі</string>
     <string name="send_review_title">Перевірте платіж</string>
     <string name="send_review_to">Кому</string>
@@ -114,11 +128,11 @@
     <string name="send_get_code">Отримати код</string>
     <string name="send_code_title">Введіть код</string>
     <string name="send_code_label">Одноразовий код</string>
-    <string name="send_code_demo">Демо: SMS не надсилається. Ваш код %1$s.</string>
+    <string name="send_code_emailed">Ми надіслали вам код на пошту.</string>
     <string name="send_code_invalid">Невірний код</string>
     <string name="send_code_expired">Цей код більше не дійсний. Отримайте новий.</string>
     <string name="send_new_code">Надіслати новий код</string>
-    <string name="send_simulated">Справжні гроші не переказуються: банк отримувача симульований.</string>
+    <string name="send_simulated">Справжні гроші не переказуються. Люди в Plaza отримують їх одразу, інші банки симульовані.</string>
     <string name="payment_title">Платіж</string>
     <string name="payment_loading">Завантажуємо платіж</string>
     <string name="payment_pending_body">Банк отримувача обробляє платіж.</string>

@@ -6,7 +6,8 @@
   [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (a fourth mini-app),
   [ADR-026](ADR-026-budget-and-room-database.md) (Budget imports from a second source),
   [ADR-027](ADR-027-one-app-database-and-split-on-room.md) (more tables in `plaza.db`)
-- **Amended by:** [ADR-036](ADR-036-banking-on-the-server.md): the server keeps the ledger
+- **Amended by:** [ADR-036](ADR-036-banking-on-the-server.md): the server keeps the ledger and its
+  rates, the app a copy; no demo accounts
 
 ## Context
 The fourth mini-app is a bank: accounts in different currencies, payment cards, a long transaction history and

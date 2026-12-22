@@ -11,14 +11,17 @@ public object BankingErrorCodes {
     /** Converted to the other currency, the amount rounds to nothing. */
     public const val AMOUNT_TOO_SMALL: String = "banking.transfer.amount_too_small"
 
+    /** The rate isn't the one in the quote any more: nothing moved, ask for a new quote. */
+    public const val RATE_CHANGED: String = "banking.transfer.rate_changed"
+
     /** An amount in another currency than its account's. */
     public const val CURRENCY_MISMATCH: String = "banking.transfer.currency_mismatch"
 
     /** The transfer's key was already used for a different transfer. */
     public const val IDEMPOTENCY_CONFLICT: String = "banking.transfer.idempotency_conflict"
 
-    /** A payment's recipient needs a name (ADR-030). */
-    public const val RECIPIENT_NAME_REQUIRED: String = "banking.payment.recipient_name_required"
+    /** An account of Plaza by its number, but nobody has it (ADR-036). */
+    public const val RECIPIENT_NOT_FOUND: String = "banking.payment.recipient_not_found"
 
     /** The recipient's account can't take the payment's currency (a UAH payment to a German IBAN). */
     public const val RECIPIENT_CURRENCY: String = "banking.payment.recipient_currency"
@@ -26,11 +29,12 @@ public object BankingErrorCodes {
     /** The amount needs a one-time code ([PaymentConfirmation]) and none was given, or none was asked for. */
     public const val CODE_REQUIRED: String = "banking.payment.code_required"
 
-    /** A wrong one-time code; after [MAX_CODE_ATTEMPTS] the code is spent: [CODE_EXPIRED]. */
+    /** A wrong one-time code; it can still be tried again. */
     public const val CODE_INVALID: String = "banking.payment.code_invalid"
 
-    /** The code is too old or spent: ask for a new one. */
+    /** The code is too old, tried too often, or made for another payment: ask for a new one. */
     public const val CODE_EXPIRED: String = "banking.payment.code_expired"
 
-    public const val MAX_CODE_ATTEMPTS: Int = 3
+    /** [AccountRules.MAX_ACCOUNTS] are open. */
+    public const val TOO_MANY_ACCOUNTS: String = "banking.account.too_many"
 }

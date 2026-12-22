@@ -22,7 +22,9 @@
     <string name="overview_cards">Cards</string>
     <string name="overview_accounts">Accounts</string>
     <string name="overview_empty_title">No accounts yet</string>
-    <string name="overview_empty_body">Your accounts and cards appear here.</string>
+    <string name="overview_empty_body">Open your first account: it comes with a card and a welcome bonus.</string>
+    <string name="overview_open_account">Open an account</string>
+    <string name="overview_open_another_account">Open another account</string>
     <string name="overview_transfer">Transfer</string>
     <string name="overview_open_card">open the card</string>
     <string name="overview_open_history">open the history</string>
@@ -31,6 +33,13 @@
         <item quantity="other">%1$s · %2$d cards</item>
     </plurals>
     <string name="overview_account_no_cards">%1$s · no cards</string>
+
+    <string name="open_account_title">New account</string>
+    <string name="open_account_confirm">Open</string>
+    <string name="open_account_name">Name</string>
+    <string name="open_account_name_too_long">At most %1$d characters</string>
+    <string name="open_account_currency">Currency</string>
+    <string name="open_account_limit">You can have at most %1$d accounts.</string>
 
     <string name="card_title">Card</string>
     <string name="card_loading">Loading the card</string>
@@ -55,6 +64,7 @@
     <string name="history_error">The history didn’t load.</string>
     <string name="history_transfer">Transfer from this account</string>
     <string name="kind_card_payment">Card %1$s</string>
+    <string name="kind_welcome_bonus">Welcome bonus</string>
     <string name="kind_income">Income</string>
     <string name="kind_transfer_in">Transfer from your account</string>
     <string name="kind_transfer_out">Transfer to your account</string>
@@ -71,6 +81,7 @@
     <string name="transfer_account_chip">%1$s · %2$s</string>
     <string name="transfer_receive">Arrives: %1$s</string>
     <string name="transfer_rate">Today’s rate: %1$s</string>
+    <string name="transfer_rate_changed">The rate has changed. Check the amount and send again.</string>
     <string name="transfer_quoting">Checking the rate…</string>
     <string name="transfer_error_insufficient_funds">Not enough money on the account.</string>
     <string name="transfer_error_too_small">Too small to convert: it would arrive as nothing.</string>
@@ -105,6 +116,9 @@
     <string name="send_purpose">For: %1$s</string>
     <string name="send_error_insufficient">Not enough money on this account</string>
     <string name="send_error_no_account">None of your accounts is in %1$s</string>
+    <string name="send_error_recipient_not_found">Nobody in Plaza has this account. Check the number.</string>
+    <string name="send_error_recipient_currency">The recipient’s account isn’t in %1$s</string>
+    <string name="send_error_same_account">The money would go to the account it comes from</string>
     <string name="send_continue">Continue</string>
     <string name="send_review_title">Check the payment</string>
     <string name="send_review_to">To</string>
@@ -117,11 +131,11 @@
     <string name="send_get_code">Get a code</string>
     <string name="send_code_title">Enter the code</string>
     <string name="send_code_label">One-time code</string>
-    <string name="send_code_demo">Demo: no SMS is sent. Your code is %1$s.</string>
+    <string name="send_code_emailed">We’ve emailed you a code.</string>
     <string name="send_code_invalid">Wrong code</string>
     <string name="send_code_expired">This code no longer works. Get a new one.</string>
     <string name="send_new_code">Send a new code</string>
-    <string name="send_simulated">No real money moves: the recipient’s bank is simulated.</string>
+    <string name="send_simulated">No real money moves. People in Plaza get it at once; other banks are simulated.</string>
     <string name="payment_title">Payment</string>
     <string name="payment_loading">Loading the payment</string>
     <string name="payment_pending_body">The recipient’s bank is processing the payment.</string>

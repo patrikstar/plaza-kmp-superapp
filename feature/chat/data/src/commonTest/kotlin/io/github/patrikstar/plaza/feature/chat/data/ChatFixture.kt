@@ -5,8 +5,6 @@ import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.database.transactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
-import io.github.patrikstar.plaza.feature.banking.api.IncomingPayment
-import io.github.patrikstar.plaza.feature.banking.api.IncomingPayments
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPayment
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
 import io.github.patrikstar.plaza.feature.chat.contract.PersonResponse
@@ -38,7 +36,7 @@ internal class ChatFixture {
     val sync = ChatSync(dao, transactions, server, currentUser, typing)
     val live = LiveUpdates(server, sync, dao, typing)
     val outbox = OutboxSender(dao, transactions, server, isConnected, currentUser)
-    val moneyCards = MoneyCards(FakePayments, FakePayments, dao, transactions, clock)
+    val moneyCards = MoneyCards(FakePayments, dao, transactions, clock)
     val repository = RoomChatRepository(
         dao, transactions, typing, server, sync, live, currentUser, clock, { TimeZone.UTC }, { "id-${++ids}" },
     )
@@ -75,10 +73,6 @@ internal class FakeClock(var time: Instant = Instant.parse("2026-12-21T12:00:00Z
 }
 
 /** The tests hand the payments over themselves. */
-private object FakePayments : ReferencedPaymentsSource, IncomingPayments {
+private object FakePayments : ReferencedPaymentsSource {
     override fun observePayments(referencePrefix: String): Flow<List<ReferencedPayment>> = emptyFlow()
-
-    override suspend fun receive(payment: IncomingPayment): Boolean = true
-
-    override fun observeReceived(idPrefix: String): Flow<Set<String>> = emptyFlow()
 }

@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.chat.data
 
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.chat.contract.AddPersonRequest
@@ -21,10 +22,8 @@ import io.ktor.client.plugins.resources.get
 import io.ktor.client.plugins.resources.post
 import io.ktor.client.plugins.resources.put
 import io.ktor.client.request.setBody
-import io.ktor.websocket.Frame
-import io.ktor.websocket.readText
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.flow.map
 
 /** Chats on the server (ADR-035), as the signed-in user. */
 internal interface ChatServer {
@@ -91,7 +90,10 @@ internal sealed interface OutgoingAction {
 /** [isRequest]: I ask for the money; otherwise I am sending it. */
 internal data class SentMoney(val amount: Money, val isRequest: Boolean)
 
-internal class KtorChatServer(private val client: ServerClient) : ChatServer {
+internal class KtorChatServer(
+    private val client: ServerClient,
+    private val live: LiveConnection,
+) : ChatServer {
     private val http get() = client.http
 
     override suspend fun conversations(): Outcome<List<ConversationResponse>> =
@@ -133,16 +135,10 @@ internal class KtorChatServer(private val client: ServerClient) : ChatServer {
         networkCall { http.put(message) { setBody(request) }.body<MessageResponse>() }
 
     override suspend fun listen(outgoing: Flow<LiveSignal>, onSignal: suspend (LiveSignal) -> Unit) =
-        client.webSocket(ChatApi.LIVE_PATH) {
-            val sending = launch { outgoing.collect { send(Frame.Text(it.encode())) } }
-            for (frame in incoming) {
-                (frame as? Frame.Text)?.let { LiveSignal.decode(it.readText()) }?.let { onSignal(it) }
-            }
-            sending.cancel()
-        }
+        live.listen(outgoing.map { it.encode() }) { frame -> LiveSignal.decode(frame)?.let { onSignal(it) } }
 
     private companion object {
-        /** Until Banking is on the server; no screen offers it (`Conversation.canUseMoney`). */
+        /** Until money cards go through the server; no screen offers it (`Conversation.canUseMoney`). */
         val moneyNotSupported = Outcome.Failure(AppError("chat.money.not_supported"))
     }
 }

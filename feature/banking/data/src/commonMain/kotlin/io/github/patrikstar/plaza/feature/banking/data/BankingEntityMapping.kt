@@ -3,7 +3,6 @@ package io.github.patrikstar.plaza.feature.banking.data
 import io.github.patrikstar.plaza.feature.banking.api.CardPayment
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPayment
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentStatus
-import io.github.patrikstar.plaza.feature.banking.database.AccountWithBalance
 import io.github.patrikstar.plaza.feature.banking.database.BankingAccountEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingCardEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingRecipientEntity
@@ -37,11 +36,11 @@ import kotlinx.datetime.toLocalDateTime
 
 internal fun BankingAccountEntity.currency(): Currency = Currency(currencyCode, currencyFractionDigits)
 
-internal fun AccountWithBalance.toDomain(): BankAccount = BankAccount(
-    id = AccountId(account.id),
-    name = account.name,
-    iban = account.iban,
-    balance = Money(balanceMinor, account.currency()),
+internal fun BankingAccountEntity.toDomain(): BankAccount = BankAccount(
+    id = AccountId(id),
+    name = name,
+    iban = iban,
+    balance = Money(balanceMinor, currency()),
 )
 
 internal fun BankingCardEntity.toDomain(): BankCard = BankCard(

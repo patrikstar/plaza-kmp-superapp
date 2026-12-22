@@ -7,8 +7,11 @@ import io.github.patrikstar.plaza.core.datastore.deviceFileCipher
 import io.github.patrikstar.plaza.core.datastore.encrypted
 import io.github.patrikstar.plaza.core.datastore.protoDataStore
 import io.github.patrikstar.plaza.core.network.CurrentUser
+import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerAddress
 import io.github.patrikstar.plaza.core.network.ServerClient
+import io.github.patrikstar.plaza.core.network.SharedLiveConnection
+import io.github.patrikstar.plaza.core.network.liveSocket
 import io.github.patrikstar.plaza.core.network.serverHttpClient
 import io.github.patrikstar.plaza.core.network.signedInServerClient
 import io.github.patrikstar.plaza.feature.auth.data.AuthServer
@@ -22,6 +25,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.launch
 import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -29,14 +33,15 @@ import org.koin.plugin.module.dsl.create
 
 /**
  * Needs `AppInfo`, `DataStoreDirectory` and `ServerAddress` from the assembler, the HTTP engine from `networkModule` and
- * [LocalUserData] from the app graph. Gives every feature the [ServerClient], the server as the signed-in user,
- * and the [CurrentUser].
+ * [LocalUserData] from the app graph. Gives every feature the [ServerClient], the server as the signed-in user, its
+ * [LiveConnection] and the [CurrentUser].
  */
 public val authDataModule: Module = module {
     single<AuthServer> { create(::authServer) }
     // One, so one DataStore on the session file: a second one would fail.
     single<SessionStore> { create(::sessionStore) } bind CurrentUser::class
     single<ServerClient> { create(::serverClient) }
+    single<LiveConnection>(createdAtStart = true) { create(::liveConnection) }
     single<AuthRepository> { create(::authRepository) }
 }
 
@@ -59,6 +64,12 @@ private fun sessionStore(directory: DataStoreDirectory, server: AuthServer): Ses
 
 private fun serverClient(engine: HttpClientEngine, address: ServerAddress, store: SessionStore): ServerClient =
     signedInServerClient(engine, address, store)
+
+/** Never cancelled: lives as long as the app. */
+private fun liveConnection(client: ServerClient, store: SessionStore): LiveConnection =
+    SharedLiveConnection(client.liveSocket(), store).also { connection ->
+        CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { connection.run() }
+    }
 
 private fun authRepository(
     server: AuthServer,

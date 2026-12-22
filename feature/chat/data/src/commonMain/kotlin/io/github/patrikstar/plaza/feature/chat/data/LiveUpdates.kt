@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.chat.data
 
+import io.github.patrikstar.plaza.core.network.retryingForever
 import io.github.patrikstar.plaza.feature.chat.contract.LiveSignal
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
 import kotlin.time.Duration
@@ -17,7 +18,7 @@ import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.launch
 
 /**
- * Keeps the connection that says when something changed on the server (ADR-035), and has [sync] fetch it. A lost
+ * Listens to the connection that says when something changed on the server (ADR-035), and has [sync] fetch it. A lost
  * connection is opened again, and then everything missed is fetched, so nothing depends on a signal getting through.
  */
 internal class LiveUpdates(
@@ -40,33 +41,31 @@ internal class LiveUpdates(
 
     /** Never returns. */
     suspend fun run(userId: String) {
-        var retryDelay = MIN_RETRY_DELAY
         try {
-            while (true) {
-                ignoringFailure {
-                    // A request first: it renews an expired token, and works where WebSockets are blocked.
-                    sync.syncAll(userId)
-                    coroutineScope {
-                        val typingEnds = TypingEnds(this)
-                        server.listen(outgoing = typingSignals()) { signal ->
-                            if (signal == LiveSignal.Connected) {
-                                mutableIsConnected.value = true
-                                retryDelay = MIN_RETRY_DELAY
-                            }
-                            receive(userId, signal, typingEnds)
+            retryingForever(onEnd = ::disconnected) { works ->
+                // A request first: it renews an expired token, and works where WebSockets are blocked.
+                sync.syncAll(userId)
+                coroutineScope {
+                    val typingEnds = TypingEnds(this)
+                    server.listen(outgoing = typingSignals()) { signal ->
+                        if (signal == LiveSignal.Connected) {
+                            mutableIsConnected.value = true
+                            works()
                         }
-                        typingEnds.cancel()
+                        receive(userId, signal, typingEnds)
                     }
+                    typingEnds.cancel()
                 }
-                mutableIsConnected.value = false
-                typing.clear()
-                delay(retryDelay)
-                retryDelay = minOf(retryDelay * 2, MAX_RETRY_DELAY)
             }
         } finally {
             mutableIsConnected.value = true
             typing.clear()
         }
+    }
+
+    private fun disconnected() {
+        mutableIsConnected.value = false
+        typing.clear()
     }
 
     private suspend fun receive(userId: String, signal: LiveSignal, typingEnds: TypingEnds) {
@@ -103,8 +102,6 @@ internal class LiveUpdates(
     }
 
     internal companion object {
-        val MIN_RETRY_DELAY: Duration = 1.seconds
-        val MAX_RETRY_DELAY: Duration = 15.seconds
         val TYPING_REPORT_INTERVAL: Duration = 3.seconds
 
         /** Longer than [TYPING_REPORT_INTERVAL], so it doesn't blink while they go on. */

@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.banking.presentation.overview
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.Home
@@ -69,6 +70,22 @@ class OverviewViewModelTest : MainDispatcherTest() {
 
         assertTrue(viewModel.state.value.isEmpty)
         assertFalse(OverviewUiState().isEmpty, "still loading")
+    }
+
+    @Test
+    fun anAccountCanBeOpenedUntilThereAreFive() {
+        val viewModel = viewModel()
+        repository.accounts.value = emptyList()
+        assertTrue(viewModel.state.value.canOpenAccount)
+
+        viewModel.onIntent(OverviewIntent.OpenAccountClicked)
+        assertEquals(BankingRoute.OpenAccount, navigator.current)
+        navigator.back()
+
+        repository.accounts.value = List(5) { SAVINGS.copy(id = AccountId("$it")) }
+        assertFalse(viewModel.state.value.canOpenAccount)
+        viewModel.onIntent(OverviewIntent.OpenAccountClicked)
+        assertEquals(BankingRoute.Overview, navigator.current)
     }
 
     @Test

@@ -19,17 +19,11 @@ public sealed interface PaymentReference {
         override val value: String get() = "$PAID_REQUEST${requestId.value}"
     }
 
-    /** The other person paid what I asked for in [requestId]: the id of the incoming payment. */
-    public data class PaidToMe(val requestId: MessageId) : PaymentReference {
-        override val value: String get() = "$PAID_TO_ME${requestId.value}"
-    }
-
     public companion object {
         public const val PREFIX: String = "chat:"
         private const val SEPARATOR = ":"
         private const val TRANSFER = "${PREFIX}transfer:"
         private const val PAID_REQUEST = "${PREFIX}request:"
-        private const val PAID_TO_ME = "${PREFIX}incoming:"
 
         /** `null` when it isn't one of Chat's. */
         public fun parse(value: String): PaymentReference? = when {
@@ -43,7 +37,6 @@ public sealed interface PaymentReference {
                 }
             }
             value.startsWith(PAID_REQUEST) -> PaidRequest(MessageId(value.removePrefix(PAID_REQUEST)))
-            value.startsWith(PAID_TO_ME) -> PaidToMe(MessageId(value.removePrefix(PAID_TO_ME)))
             else -> null
         }
     }
