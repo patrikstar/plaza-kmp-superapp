@@ -98,10 +98,10 @@ class NetworkCallTest {
     }
 
     @Test
-    fun ioFailureIsNoConnection() = runTest {
-        val outcome = fetch { throw IOException("Unable to resolve host") }
+    fun aServerThatDoesNotAnswerIsServerUnavailable() = runTest {
+        val outcome = fetch { throw IOException("Connection refused") }
 
-        assertEquals(ClientErrorCodes.NO_CONNECTION, outcome.code())
+        assertEquals(CommonErrorCodes.SERVER_UNAVAILABLE, outcome.code())
     }
 
     @Test

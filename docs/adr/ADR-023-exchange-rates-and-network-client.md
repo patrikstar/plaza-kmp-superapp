@@ -45,7 +45,8 @@ the client then switches base URL, not code.
   | HTTP 5xx | `common.server.unavailable` |
   | other HTTP status | `common.unknown` |
   | body doesn't match the DTO | `client.response.malformed` |
-  | any other I/O error | `client.network.no_connection` |
+  | no internet (`UnknownHostException`, `ENETUNREACH`; NSURLError −1009, −1018…−1020) | `client.network.no_connection` |
+  | any other I/O error: the server doesn't answer | `common.server.unavailable` |
 
   Third-party APIs send no ADR-009 codes, so the HTTP status is all there is. Problem Details from our own server
   (M6) are parsed in the same place.

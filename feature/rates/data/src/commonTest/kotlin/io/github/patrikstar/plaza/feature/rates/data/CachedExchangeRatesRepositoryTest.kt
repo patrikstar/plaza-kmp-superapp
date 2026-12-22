@@ -1,6 +1,6 @@
 package io.github.patrikstar.plaza.feature.rates.data
 
-import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
+import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.plazaHttpClient
 import io.github.patrikstar.plaza.feature.rates.domain.RatesSnapshot
@@ -109,7 +109,7 @@ class CachedExchangeRatesRepositoryTest {
     @Test
     fun failedRefreshServesLastRatesAsStale() = runTest {
         val first = (repository.rates(Currency.EUR) as Outcome.Success).value
-        failWith = IOException("offline")
+        failWith = IOException("Connection refused")
 
         val outcome = repository.rates(Currency.EUR, forceRefresh = true)
 
@@ -118,11 +118,11 @@ class CachedExchangeRatesRepositoryTest {
 
     @Test
     fun failureWithoutCacheIsAnError() = runTest {
-        failWith = IOException("offline")
+        failWith = IOException("Connection refused")
 
         val outcome = repository.rates(Currency.EUR)
 
-        assertEquals(ClientErrorCodes.NO_CONNECTION, (outcome as Outcome.Failure).error.code)
+        assertEquals(CommonErrorCodes.SERVER_UNAVAILABLE, (outcome as Outcome.Failure).error.code)
     }
 
     @Test
