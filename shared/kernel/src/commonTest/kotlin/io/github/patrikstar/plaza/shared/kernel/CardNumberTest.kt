@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.feature.banking.domain
+package io.github.patrikstar.plaza.shared.kernel
 
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -36,5 +36,10 @@ class CardNumberTest {
     fun refusesWhatIsNotACardNumber() {
         assertFailsWith<IllegalArgumentException> { CardNumber("4111111111111112") }
         assertFailsWith<IllegalArgumentException> { CardNumber("411111111111") }
+    }
+
+    @Test
+    fun theCheckDigitCompletesANumber() {
+        assertEquals("4111111111111111", CardNumber.of("411111111111111").digits)
     }
 }

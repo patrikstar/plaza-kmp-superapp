@@ -12,6 +12,8 @@ import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.Mailer
+import io.github.patrikstar.plaza.server.common.SecretHasher
 import io.github.patrikstar.plaza.server.common.notFound
 import io.github.patrikstar.plaza.server.common.parseUuid
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes

@@ -1,23 +1,21 @@
 package io.github.patrikstar.plaza.feature.banking.domain
 
+import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.Iban
 
 /** Where money to another person goes (ADR-030): a bank account by its IBAN, or a card by its number. */
 public sealed interface RecipientAccount {
     /** `UA21 … 6001` or `•••• 4821`. */
     public val short: String
 
-    /** Whether this account can take [currency]: a card takes any; an IBAN its country's currency. */
+    /** Whether this account can take [currency]: a card takes any; an IBAN what its country's accounts hold. */
     public fun accepts(currency: Currency): Boolean
 
     public data class BankAccount(val iban: Iban) : RecipientAccount {
         override val short: String get() = iban.short
 
-        override fun accepts(currency: Currency): Boolean = when (currency) {
-            Currency.UAH -> iban.countryCode == UKRAINE
-            Currency.EUR -> iban.countryCode in EURO_AREA
-            else -> false
-        }
+        override fun accepts(currency: Currency): Boolean = iban.takes(currency)
     }
 
     public data class Card(val number: CardNumber) : RecipientAccount {
@@ -27,12 +25,6 @@ public sealed interface RecipientAccount {
     }
 
     public companion object {
-        private const val UKRAINE = "UA"
-        private val EURO_AREA = setOf(
-            "AT", "BE", "BG", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT",
-            "NL", "PT", "SI", "SK",
-        )
-
         /**
          * An IBAN when [input] starts with letters, a card number when it is digits; spaces don't matter. `null` when
          * it is neither, or fails its checksum (mod-97, Luhn).

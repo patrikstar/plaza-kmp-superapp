@@ -1,5 +1,7 @@
 package io.github.patrikstar.plaza.server.auth
 
+import io.github.patrikstar.plaza.server.common.Mail
+
 internal object AuthMails {
 
     fun signInCode(email: String, code: String) = Mail(

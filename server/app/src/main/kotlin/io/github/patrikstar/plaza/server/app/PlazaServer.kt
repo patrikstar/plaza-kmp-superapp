@@ -4,6 +4,8 @@ import io.github.patrikstar.plaza.server.app.health.HealthCheck
 import io.github.patrikstar.plaza.server.app.health.healthRoutes
 import io.github.patrikstar.plaza.server.auth.authFeature
 import io.github.patrikstar.plaza.server.auth.authLimit
+import io.github.patrikstar.plaza.server.banking.bankingFeature
+import io.github.patrikstar.plaza.server.banking.bankingLimit
 import io.github.patrikstar.plaza.server.chat.chatFeature
 import io.github.patrikstar.plaza.server.chat.chatLimit
 import io.github.patrikstar.plaza.server.common.problemDetails
@@ -49,6 +51,7 @@ internal fun Application.configureServer() {
     // Installed once for the whole server; each feature has limits of its own.
     install(RateLimit) {
         authLimit()
+        bankingLimit()
         chatLimit()
     }
 
@@ -57,6 +60,7 @@ internal fun Application.configureServer() {
         healthRoutes(healthCheck)
     }
     authFeature()
+    bankingFeature()
     chatFeature()
 }
 

@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.server.chat
 
+import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -14,11 +15,9 @@ import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.ktor.ext.get
 import org.koin.plugin.module.dsl.create
-import org.koin.plugin.module.dsl.single
 
-/** Needs a [Database] from the assembler, [UserDirectory] and [Clock] from `server:auth`. */
+/** Needs a [Database] and [LiveConnections] from the assembler, [UserDirectory] and [Clock] from `server:auth`. */
 val chatModule: Module = module {
-    single<LiveConnections>()
     single<ChatStore> { create(::chatStore) }
     single<ChatService> { create(::chatService) }
 }

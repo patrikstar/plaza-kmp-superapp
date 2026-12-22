@@ -5,10 +5,10 @@ import io.github.patrikstar.plaza.feature.banking.database.BankingCardEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingRecipientEntity
 import io.github.patrikstar.plaza.feature.banking.database.BankingTransactionEntity
 import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
-import io.github.patrikstar.plaza.feature.banking.domain.CardNumber
-import io.github.patrikstar.plaza.feature.banking.domain.Iban
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
+import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.Iban
 import kotlin.random.Random
 import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit

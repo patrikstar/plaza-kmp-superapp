@@ -1,4 +1,5 @@
-// What every feature module of the server needs (ADR-033): error responses and the signed-in user.
+// What every feature module of the server needs (ADR-033): error responses, the signed-in user, emails, secrets, live
+// connections.
 plugins {
     alias(libs.plugins.plaza.server)
 }
@@ -9,4 +10,6 @@ dependencies {
     api(libs.ktor.server.auth)
     implementation(libs.ktor.server.callId)
     implementation(libs.ktor.server.statusPages)
+    implementation(libs.angus.mail)
+    implementation(libs.password4j)
 }

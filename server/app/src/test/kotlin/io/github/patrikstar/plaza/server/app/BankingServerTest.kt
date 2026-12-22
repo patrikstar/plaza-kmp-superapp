@@ -1,0 +1,410 @@
+package io.github.patrikstar.plaza.server.app
+
+import com.sun.net.httpserver.HttpServer
+import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
+import io.github.patrikstar.plaza.feature.banking.contract.AccountResponse
+import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
+import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
+import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
+import io.github.patrikstar.plaza.feature.banking.contract.CardFrozenRequest
+import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
+import io.github.patrikstar.plaza.feature.banking.contract.OpenAccountRequest
+import io.github.patrikstar.plaza.feature.banking.contract.PaymentCodeResponse
+import io.github.patrikstar.plaza.feature.banking.contract.PaymentRequest
+import io.github.patrikstar.plaza.feature.banking.contract.PaymentResponse
+import io.github.patrikstar.plaza.feature.banking.contract.PaymentStatuses
+import io.github.patrikstar.plaza.feature.banking.contract.RateResponse
+import io.github.patrikstar.plaza.feature.banking.contract.RecipientAccountDto
+import io.github.patrikstar.plaza.feature.banking.contract.TransactionKinds
+import io.github.patrikstar.plaza.feature.banking.contract.TransferRequest
+import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
+import io.ktor.client.statement.HttpResponse
+import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import io.ktor.server.testing.testApplication
+import io.ktor.websocket.close
+import java.net.InetAddress
+import java.net.InetSocketAddress
+import java.util.UUID
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeout
+import org.testcontainers.containers.GenericContainer
+
+/** Two people and their money on the real server and PostgreSQL; only the exchange rates are made up. Needs Docker. */
+class BankingServerTest {
+
+    @Test
+    fun theFirstAccountComesWithACardAndAWelcomeBonusOnce() = bank { olena, _ ->
+        assertEquals(ChangesResponse(0, emptyList(), emptyList(), emptyList(), emptyList(), false), olena.changes())
+
+        val id = UUID.randomUUID().toString()
+        repeat(2) { olena.open("Main", "UAH", id).expect(HttpStatusCode.NoContent) }
+        val euro = olena.opened("Euro", "EUR")
+
+        val bank = olena.changes()
+        assertEquals(listOf("Main" to 50_000_00L, "Euro" to 0L), bank.accounts.map { it.name to it.balanceMinor })
+        assertEquals(listOf(id, euro.id), bank.cards.map { it.accountId })
+        assertEquals("OLENA", bank.cards.first().holder)
+        val bonus = bank.transactions.single()
+        assertEquals(TransactionKinds.WELCOME_BONUS to 50_000_00L, bonus.kind to bonus.amountMinor)
+        assertEquals(emptyList(), olena.changes(after = bank.version).transactions)
+    }
+
+    @Test
+    fun anAccountMustBeValidAndThereAreOnlySoMany() = bank { olena, taras ->
+        val first = olena.opened("Main", "UAH")
+        for ((name, currency) in listOf(" " to "UAH", "a".repeat(41) to "UAH", "Main" to "GBP")) {
+            assertProblem(
+                olena.open(name, currency),
+                HttpStatusCode.UnprocessableEntity,
+                ApiErrorCodes.VALIDATION_FAILED,
+            )
+        }
+        assertProblem(
+            olena.open("Main", "EUR", first.id),
+            HttpStatusCode.Conflict,
+            BankingApiErrorCodes.IDEMPOTENCY_CONFLICT,
+        )
+        assertProblem(
+            taras.open("Main", "UAH", first.id),
+            HttpStatusCode.Conflict,
+            BankingApiErrorCodes.IDEMPOTENCY_CONFLICT,
+        )
+        assertEquals(emptyList(), taras.changes().accounts)
+        repeat(BankingRules.MAX_ACCOUNTS - 1) { olena.opened("More $it", "UAH") }
+        assertProblem(
+            olena.open("Extra", "UAH"),
+            HttpStatusCode.Conflict,
+            BankingApiErrorCodes.TOO_MANY_ACCOUNTS,
+        )
+    }
+
+    @Test
+    fun aTransferConvertsAtTheRateTheUserSaw() = bank { olena, _ ->
+        val hryvnia = olena.opened("Main", "UAH")
+        val euro = olena.opened("Euro", "EUR")
+        val rate = olena.call(HttpMethod.Get, "$BANKING/rate?from=UAH&to=EUR").read<RateResponse>().rate
+        assertEquals("0.02", rate)
+        // Frankfurter knows no such rate here: no guess instead.
+        assertProblem(
+            olena.call(HttpMethod.Get, "$BANKING/rate?from=UAH&to=USD"),
+            HttpStatusCode.ServiceUnavailable,
+            ApiErrorCodes.SERVER_UNAVAILABLE,
+        )
+
+        val id = UUID.randomUUID().toString()
+        val request = TransferRequest(hryvnia.id, euro.id, 1_000_00, rate)
+        repeat(2) { olena.transfer(request, id).expect(HttpStatusCode.NoContent) }
+
+        assertEquals(listOf(49_000_00L, 20_00L), olena.changes().accounts.map { it.balanceMinor })
+        val lines = olena.changes().transactions.drop(1)
+        assertEquals(
+            listOf(TransactionKinds.TRANSFER_OUT to "Euro", TransactionKinds.TRANSFER_IN to "Main"),
+            lines.map { it.kind to it.title },
+        )
+        val refused = listOf(
+            olena.transfer(request.copy(amountMinor = 5), id) to BankingApiErrorCodes.IDEMPOTENCY_CONFLICT,
+            olena.transfer(request.copy(rate = "0.03")) to BankingApiErrorCodes.RATE_CHANGED,
+            olena.transfer(request.copy(amountMinor = 49_000_01)) to BankingApiErrorCodes.INSUFFICIENT_FUNDS,
+        )
+        refused.forEach { (answer, code) -> assertProblem(answer, HttpStatusCode.Conflict, code) }
+        assertProblem(
+            olena.transfer(request.copy(amountMinor = 1)),
+            HttpStatusCode.UnprocessableEntity,
+            BankingApiErrorCodes.AMOUNT_TOO_SMALL,
+        )
+        assertProblem(
+            olena.transfer(TransferRequest(euro.id, euro.id, 1)),
+            HttpStatusCode.UnprocessableEntity,
+            BankingApiErrorCodes.SAME_ACCOUNT,
+        )
+    }
+
+    @Test
+    fun paymentsAtOnceCannotSpendTheSameMoney() = bank { olena, taras ->
+        val from = olena.opened("Main", "UAH")
+        val to = taras.opened("Main", "UAH")
+
+        val statuses = coroutineScope {
+            List(10) { async { olena.pay(from, iban(to.iban), 9_000_00).status } }.awaitAll()
+        }
+
+        assertEquals(5, statuses.count { it == HttpStatusCode.NoContent })
+        assertEquals(5, statuses.count { it == HttpStatusCode.Conflict })
+        assertEquals(5_000_00, olena.changes().accounts.single().balanceMinor)
+        assertEquals(95_000_00, taras.changes().accounts.single().balanceMinor)
+    }
+
+    @Test
+    fun twoPeopleCanPayEachOtherAtOnce() = bank { olena, taras ->
+        val hers = olena.opened("Main", "UAH")
+        val his = taras.opened("Main", "UAH")
+
+        coroutineScope {
+            List(20) {
+                async {
+                    if (it % 2 ==
+                        0
+                    ) {
+                        olena.pay(hers, iban(his.iban), 1_00)
+                    } else {
+                        taras.pay(his, iban(hers.iban), 1_00)
+                    }
+                }
+            }.awaitAll().forEach { it.expect(HttpStatusCode.NoContent) }
+        }
+
+        for (person in listOf(olena, taras)) {
+            val bank = person.changes()
+            assertEquals(50_000_00, bank.accounts.single().balanceMinor)
+            assertEquals((1L..21L).toList(), bank.transactions.map { it.version })
+        }
+    }
+
+    @Test
+    fun moneyToAnotherPersonArrivesAtOnceAndIsSignalled() = bank { olena, taras ->
+        val from = olena.opened("Main", "UAH")
+        taras.opened("Main", "UAH")
+        val card = taras.changes().cards.single()
+        val live = taras.connect()
+        live.nextText() // Connected.
+
+        val id = UUID.randomUUID().toString()
+        repeat(2) {
+            olena.pay(from, RecipientAccountDto(RecipientAccountDto.KIND_CARD, card.number), 100_00, id = id)
+                .expect(HttpStatusCode.NoContent)
+        }
+
+        assertEquals(BankingSignal.CHANGED, live.nextText())
+        live.close()
+        val received = taras.changes().transactions.last()
+        assertEquals(TransactionKinds.PAYMENT_IN to "Olena", received.kind to received.title)
+        assertEquals(100_00L to null, received.amountMinor to received.payment)
+        val bank = olena.changes()
+        assertEquals(49_900_00, bank.accounts.single().balanceMinor)
+        assertEquals(PaymentStatuses.COMPLETED, bank.transactions.last().payment?.status)
+        assertEquals("Friend" to card.number, bank.recipients.single().let { it.name to it.account.value })
+    }
+
+    @Test
+    fun aRecipientMustExistAndTakeTheCurrency() = bank { olena, taras ->
+        val from = olena.opened("Main", "UAH")
+        val euro = taras.opened("Euro", "EUR")
+
+        val refused = listOf(
+            olena.pay(from, iban(euro.iban), 1_00) to BankingApiErrorCodes.RECIPIENT_CURRENCY,
+            olena.pay(from, iban(GERMAN_IBAN), 1_00) to BankingApiErrorCodes.RECIPIENT_CURRENCY,
+            olena.pay(from, iban(UNUSED_PLAZA_IBAN), 1_00) to BankingApiErrorCodes.RECIPIENT_NOT_FOUND,
+            olena.pay(from, iban(from.iban), 1_00) to BankingApiErrorCodes.SAME_ACCOUNT,
+            olena.pay(from, iban(euro.iban.dropLast(1)), 1_00) to ApiErrorCodes.VALIDATION_FAILED,
+            olena.pay(from, iban(UKRAINIAN_IBAN), -1) to ApiErrorCodes.VALIDATION_FAILED,
+        )
+        refused.forEach { (answer, code) -> assertProblem(answer, HttpStatusCode.UnprocessableEntity, code) }
+        assertEquals(1, olena.changes().transactions.size)
+    }
+
+    @Test
+    fun anotherBankAnswersLaterAndAClosedAccountGivesTheMoneyBack() = bank { olena, _ ->
+        val from = olena.opened("Main", "UAH")
+        olena.pay(from, iban(UKRAINIAN_IBAN), 100_00).expect(HttpStatusCode.NoContent)
+        val closed = RecipientAccountDto(RecipientAccountDto.KIND_CARD, CLOSED_CARD)
+        olena.pay(from, closed, 200_00).expect(HttpStatusCode.NoContent)
+
+        val sent = olena.changes()
+        assertEquals(listOf("pending", "pending"), sent.transactions.drop(1).map { it.payment?.status })
+        assertEquals(49_700_00, sent.accounts.single().balanceMinor)
+
+        val settled = withTimeout(15.seconds) {
+            var changes = olena.changes(after = sent.version)
+            while (changes.transactions.size < 3) {
+                delay(200.milliseconds)
+                changes = olena.changes(after = sent.version)
+            }
+            changes
+        }
+        val refund = settled.transactions.single { it.kind == TransactionKinds.REFUND }
+        assertEquals(200_00L to PaymentStatuses.REJECTED, refund.amountMinor to refund.payment?.status)
+        assertEquals(PaymentResponse.REJECTION_ACCOUNT_CLOSED, refund.payment?.rejection)
+        assertEquals(
+            listOf(PaymentStatuses.COMPLETED, PaymentStatuses.REJECTED),
+            settled.transactions.filter { it.kind == TransactionKinds.PAYMENT_OUT }
+                .sortedByDescending { it.amountMinor }
+                .map { it.payment?.status },
+        )
+        assertEquals(49_900_00, settled.accounts.single().balanceMinor)
+    }
+
+    @Test
+    fun aLargePaymentNeedsTheCodeFromTheEmail() = bankWithMail { olena, mailpit ->
+        val from = olena.opened("Main", "UAH")
+        val to = iban(UKRAINIAN_IBAN)
+        val id = UUID.randomUUID().toString()
+        assertProblem(
+            olena.pay(from, to, LARGE, id = id),
+            HttpStatusCode.UnprocessableEntity,
+            BankingApiErrorCodes.CODE_REQUIRED,
+        )
+        assertEquals(6, olena.requestCode(from, to, LARGE, id).codeLength)
+        val code = mailpit.lastCode()
+
+        val refused = listOf(
+            olena.pay(from, to, LARGE, id = id, code = wrong(code)) to BankingApiErrorCodes.CODE_INVALID,
+            olena.pay(from, to, LARGE + 1, id = id, code = code) to BankingApiErrorCodes.CODE_EXPIRED,
+        )
+        refused.forEach { (answer, problem) ->
+            assertProblem(answer, HttpStatusCode.UnprocessableEntity, problem)
+        }
+        repeat(2) { olena.pay(from, to, LARGE, id = id, code = code).expect(HttpStatusCode.NoContent) }
+        assertEquals(50_000_00 - LARGE, olena.changes().accounts.single().balanceMinor)
+    }
+
+    @Test
+    fun aCodeEndsAfterThreeWrongTries() = bankWithMail { olena, mailpit ->
+        val from = olena.opened("Main", "UAH")
+        val to = iban(UKRAINIAN_IBAN)
+        val id = UUID.randomUUID().toString()
+        olena.requestCode(from, to, LARGE, id)
+        val code = mailpit.lastCode()
+
+        val codes = List(3) { wrong(code) } + code
+        val answers = codes.map { olena.pay(from, to, LARGE, id = id, code = it) }
+
+        val expected = List(2) { BankingApiErrorCodes.CODE_INVALID } + List(2) { BankingApiErrorCodes.CODE_EXPIRED }
+        answers.zip(expected).forEach { (answer, problem) ->
+            assertProblem(answer, HttpStatusCode.UnprocessableEntity, problem)
+        }
+        olena.requestCode(from, to, LARGE, id)
+        olena.pay(from, to, LARGE, id = id, code = mailpit.lastCode()).expect(HttpStatusCode.NoContent)
+    }
+
+    @Test
+    fun aStrangersMoneyIsOutOfReach() = bank { olena, taras ->
+        val hers = olena.opened("Main", "UAH")
+        val his = taras.opened("Main", "UAH")
+        val card = olena.changes().cards.single()
+
+        val attempts = listOf(
+            taras.pay(hers, iban(his.iban), 1_00),
+            taras.transfer(TransferRequest(hers.id, his.id, 1_00)),
+            taras.call(HttpMethod.Put, "$BANKING/cards/${card.id}/frozen", CardFrozenRequest(true)),
+        )
+        attempts.forEach { assertProblem(it, HttpStatusCode.NotFound, ApiErrorCodes.NOT_FOUND) }
+
+        olena.call(HttpMethod.Put, "$BANKING/cards/${card.id}/frozen", CardFrozenRequest(true))
+            .expect(HttpStatusCode.NoContent)
+        val bank = olena.changes()
+        assertEquals(false to true, card.isFrozen to bank.cards.single().isFrozen)
+        assertEquals(50_000_00, bank.accounts.single().balanceMinor)
+    }
+
+    @Test
+    fun deletingTheUserDeletesTheirBankButNotWhatOthersReceived() = bank { olena, taras ->
+        val from = olena.opened("Main", "UAH")
+        val to = taras.opened("Main", "UAH")
+        olena.pay(from, iban(to.iban), 100_00).expect(HttpStatusCode.NoContent)
+
+        olena.call(HttpMethod.Post, "/v1/profile/delete", DeleteAccountRequest(Person.PASSWORD))
+            .expect(HttpStatusCode.NoContent)
+
+        assertEquals(50_100_00, taras.changes().accounts.single().balanceMinor)
+        assertProblem(
+            taras.pay(to, iban(from.iban), 1_00),
+            HttpStatusCode.UnprocessableEntity,
+            BankingApiErrorCodes.RECIPIENT_NOT_FOUND,
+        )
+    }
+
+    private suspend fun Person.changes(after: Long = 0): ChangesResponse =
+        call(HttpMethod.Get, "$BANKING/changes?after=$after").read()
+
+    private suspend fun Person.open(
+        name: String,
+        currency: String,
+        id: String = UUID.randomUUID().toString(),
+    ): HttpResponse = call(HttpMethod.Put, "$BANKING/accounts/$id", OpenAccountRequest(name, currency))
+
+    private suspend fun Person.opened(name: String, currency: String): AccountResponse {
+        open(name, currency).expect(HttpStatusCode.NoContent)
+        return changes().accounts.last()
+    }
+
+    private suspend fun Person.transfer(
+        request: TransferRequest,
+        id: String = UUID.randomUUID().toString(),
+    ): HttpResponse = call(HttpMethod.Put, "$BANKING/transfers/$id", request)
+
+    private suspend fun Person.pay(
+        from: AccountResponse,
+        to: RecipientAccountDto,
+        amountMinor: Long,
+        id: String = UUID.randomUUID().toString(),
+        code: String? = null,
+    ): HttpResponse = call(HttpMethod.Put, "$BANKING/payments/$id", payment(from, to, amountMinor, code))
+
+    private suspend fun Person.requestCode(
+        from: AccountResponse,
+        to: RecipientAccountDto,
+        amountMinor: Long,
+        id: String,
+    ): PaymentCodeResponse =
+        call(HttpMethod.Post, "$BANKING/payments/$id/code", payment(from, to, amountMinor, code = null)).read()
+
+    private fun payment(from: AccountResponse, to: RecipientAccountDto, amountMinor: Long, code: String?) =
+        PaymentRequest(from.id, "Friend", to, amountMinor, saveRecipient = true, code = code)
+
+    private fun wrong(code: String): String = if (code == "000000") "000001" else "000000"
+
+    private fun iban(value: String) = RecipientAccountDto(RecipientAccountDto.KIND_IBAN, value)
+
+    private fun bank(test: suspend (olena: Person, taras: Person) -> Unit) = bankWithMail { olena, _ ->
+        test(olena, olena.signUp("Taras"))
+    }
+
+    private fun bankWithMail(test: suspend (olena: Person, mailpit: GenericContainer<*>) -> Unit) =
+        withPostgres { postgres ->
+            withMailpit { mailpit ->
+                withRates { ratesUrl ->
+                    testApplication {
+                        serverOn(postgres, mailpit, ratesUrl)
+                        test(signUp(mailpit, "Olena"), mailpit)
+                    }
+                }
+            }
+        }
+
+    /** Answers like Frankfurter: a hryvnia is always two cents. */
+    private fun withRates(test: (url: String) -> Unit) {
+        val rates = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
+        rates.createContext("/v2/rates") { exchange ->
+            val body = """[{"date":"2026-12-22","base":"UAH","quote":"EUR","rate":0.02}]""".toByteArray()
+            exchange.sendResponseHeaders(HttpStatusCode.OK.value, body.size.toLong())
+            exchange.responseBody.use { it.write(body) }
+        }
+        rates.start()
+        try {
+            test("http://localhost:${rates.address.port}")
+        } finally {
+            rates.stop(0)
+        }
+    }
+
+    private companion object {
+        const val BANKING = "/v1/banking"
+
+        /** From this amount on a payment needs a code. */
+        const val LARGE = 10_000_00L
+        const val UKRAINIAN_IBAN = "UA213223130000026007233566001"
+        const val GERMAN_IBAN = "DE89370400440532013000"
+        const val UNUSED_PLAZA_IBAN = "UA869999990000000000000000000"
+
+        /** Another bank's card; four zeros at the end mean that its account is closed. */
+        const val CLOSED_CARD = "4111111000030000"
+    }
+}

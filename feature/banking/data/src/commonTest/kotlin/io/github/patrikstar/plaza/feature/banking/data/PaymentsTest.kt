@@ -8,8 +8,6 @@ import io.github.patrikstar.plaza.feature.banking.api.IncomingPayment
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentStatus
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
-import io.github.patrikstar.plaza.feature.banking.domain.CardNumber
-import io.github.patrikstar.plaza.feature.banking.domain.Iban
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentRejection
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentRequest
@@ -18,7 +16,9 @@ import io.github.patrikstar.plaza.feature.banking.domain.RecipientAccount
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
 import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
+import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.Iban
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.AfterTest
 import kotlin.test.Test

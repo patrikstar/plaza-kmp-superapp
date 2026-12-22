@@ -31,7 +31,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 | Clients | Android; iOS-Compose builds from the same Compose UI | iOS-SwiftUI catches up later: new features ship Android-first since 2026-12-18 |
 | Super app | Home with mini-app tiles from a shared `MiniApp` registry; Exchange rates: central-bank rates over Ktor with a converter (decimal math, half-even rounding) and an in-memory cache; Settings (theme, English / Ukrainian at runtime, default currency, sign-out) stored in a Protocol Buffers DataStore | Tabs, deep links ([M3](docs/ROADMAP.md#m3-super-app-shell-and-a-second-mini-app)) |
 | Architecture | Module map, MVI base, type-safe navigation with sheets, `Outcome` + error codes | Persistence and offline-first ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
-| Backend | Ktor server with PostgreSQL: registration and sign-in with a code by email, JWT with rotating refresh tokens, account deletion; Chat over REST and a WebSocket; tests on a real database | Sync of the other mini-apps, sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
+| Backend | Ktor server with PostgreSQL: registration and sign-in with a code by email, JWT with rotating refresh tokens, account deletion; Chat over REST and a WebSocket; Banking with a ledger, payments between people and codes by email (the app uses it next); tests on a real database | Sync of the other mini-apps, sharing the API contract and money rules with the apps ([M6](docs/ROADMAP.md#m6-backend-and-networking)) |
 
 ## Roadmap
 
@@ -76,6 +76,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [033](docs/adr/ADR-033-accounts-and-sessions.md) | Accounts, sign-in and sessions on the server |
 | [034](docs/adr/ADR-034-app-session-with-the-server.md) | The app's session with the server |
 | [035](docs/adr/ADR-035-chat-between-accounts.md) | Chat between real accounts: WebSocket signals, versions, adding by email |
+| [036](docs/adr/ADR-036-banking-on-the-server.md) | Banking on the server: accounts, payments between people, sync by version |
 
 ## Getting started
 

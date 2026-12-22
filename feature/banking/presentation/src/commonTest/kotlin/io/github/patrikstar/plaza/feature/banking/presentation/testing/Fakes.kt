@@ -13,8 +13,6 @@ import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
 import io.github.patrikstar.plaza.feature.banking.domain.CardExpiry
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
 import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
-import io.github.patrikstar.plaza.feature.banking.domain.CardNumber
-import io.github.patrikstar.plaza.feature.banking.domain.Iban
 import io.github.patrikstar.plaza.feature.banking.domain.Payment
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentCode
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
@@ -30,7 +28,9 @@ import io.github.patrikstar.plaza.feature.banking.domain.TransactionPage
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
 import io.github.patrikstar.plaza.feature.banking.domain.TransferKey
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
+import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.Iban
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow

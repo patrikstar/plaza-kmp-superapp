@@ -14,6 +14,7 @@ application {
 
 dependencies {
     implementation(projects.server.auth)
+    implementation(projects.server.banking)
     implementation(projects.server.chat)
     implementation(projects.server.common)
     implementation(libs.ktor.server.core)
@@ -37,6 +38,7 @@ dependencies {
 
     testImplementation(libs.ktor.server.testHost)
     testImplementation(projects.feature.auth.contract)
+    testImplementation(projects.feature.banking.contract)
     testImplementation(projects.feature.chat.contract)
     testImplementation(libs.testcontainers.postgresql)
 }

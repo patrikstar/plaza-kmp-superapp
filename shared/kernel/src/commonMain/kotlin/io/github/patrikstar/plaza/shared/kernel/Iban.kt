@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.feature.banking.domain
+package io.github.patrikstar.plaza.shared.kernel
 
 /**
  * An International Bank Account Number (ISO 13616), as stored: upper case, no spaces. Valid when its country's length
@@ -9,6 +9,13 @@ public data class Iban private constructor(val value: String) {
 
     /** `UA`, `DE`, …: the country of the bank that keeps the account. */
     public val countryCode: String get() = value.take(COUNTRY_LENGTH)
+
+    /** Whether accounts of this country hold [currency]: euro area ones the euro, Ukrainian ones also foreign money. */
+    public fun takes(currency: Currency): Boolean = when (countryCode) {
+        UKRAINE -> currency in UKRAINIAN_ACCOUNTS
+        in EURO_AREA -> currency == Currency.EUR
+        else -> false
+    }
 
     /** `UA21 3223 1300 …`: groups of four, as printed. */
     public val grouped: String get() = value.chunked(GROUP).joinToString(" ")
@@ -23,6 +30,13 @@ public data class Iban private constructor(val value: String) {
         private const val GROUP = 4
         private const val MOD = 97
         private const val VALID_REMAINDER = 1
+
+        private const val UKRAINE = "UA"
+        private val UKRAINIAN_ACCOUNTS = setOf(Currency.UAH, Currency.EUR, Currency.USD)
+        private val EURO_AREA = setOf(
+            "AT", "BE", "BG", "CY", "DE", "EE", "ES", "FI", "FR", "GR", "HR", "IE", "IT", "LT", "LU", "LV", "MT",
+            "NL", "PT", "SI", "SK",
+        )
 
         /**
          * The lengths of the countries Plaza sends to: Ukraine and the euro area for now (ADR-030), plus a few

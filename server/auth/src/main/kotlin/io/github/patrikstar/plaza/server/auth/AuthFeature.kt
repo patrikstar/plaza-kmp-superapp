@@ -1,5 +1,9 @@
 package io.github.patrikstar.plaza.server.auth
 
+import io.github.patrikstar.plaza.server.common.Argon2Hasher
+import io.github.patrikstar.plaza.server.common.MailConfig
+import io.github.patrikstar.plaza.server.common.Mailer
+import io.github.patrikstar.plaza.server.common.SmtpMailer
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
