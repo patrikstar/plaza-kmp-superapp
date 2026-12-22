@@ -1,5 +1,5 @@
-// Chat data layer (ADR-031): conversations over the app database, the outbox, and the simulated people behind
-// `ChatRemote`, which a server connection replaces later (M6).
+// Chat data layer (ADR-031, ADR-035): conversations over the app database, the outbox that sends to the server, and the
+// live connection that brings changes back.
 plugins {
     alias(libs.plugins.plaza.kmp.library)
     alias(libs.plugins.koin.compiler)
@@ -10,8 +10,8 @@ kotlin {
         commonMain.dependencies {
             implementation(projects.feature.chat.domain)
             implementation(projects.feature.chat.database)
-            // Every Split group has a chat with the same people.
-            implementation(projects.feature.split.api)
+            implementation(projects.feature.chat.contract)
+            implementation(projects.core.network)
             // Money goes through Banking; a card in a chat follows its payment.
             implementation(projects.feature.banking.api)
             implementation(libs.koin.core)

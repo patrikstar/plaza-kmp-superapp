@@ -15,7 +15,6 @@ import io.github.patrikstar.plaza.feature.chat.domain.MessageText
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
-import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeConnection
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.LVIV
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.ME
@@ -36,18 +35,17 @@ import kotlinx.datetime.LocalDateTime
 class ConversationViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeChatRepository()
-    private val connection = FakeConnection()
     private val navigator =
         Navigator(ChatRoute.Chats).apply { navigate(ChatRoute.Conversation(LVIV.id.value)) }
 
     private fun viewModel(id: String = LVIV.id.value) =
-        ConversationViewModel(id, repository, connection, { TODAY }, FakeMoneyFormatter, {}, navigator)
+        ConversationViewModel(id, repository, { TODAY }, FakeMoneyFormatter, {}, navigator)
 
     @Test
     fun showsWhoIsInTheGroupAndWhoIsWriting() {
         val viewModel = viewModel()
         repository.typing.value = mapOf(LVIV.id to listOf("Olena"))
-        connection.setOnline(false)
+        repository.isOnline.value = false
 
         val state = viewModel.state.value
         assertEquals("Weekend in Lviv", state.title)
@@ -149,6 +147,15 @@ class ConversationViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(ConversationIntent.InputChanged("a".repeat(MessageText.MAX_LENGTH + 10)))
 
         assertEquals(MessageText.MAX_LENGTH, viewModel.state.value.input.length)
+    }
+
+    @Test
+    fun writingIsReportedButNotEmptyingTheField() {
+        val viewModel = viewModel()
+
+        listOf("H", "Hi", "Hi", "").forEach { viewModel.onIntent(ConversationIntent.InputChanged(it)) }
+
+        assertEquals(2, repository.typingReports)
     }
 
     @Test

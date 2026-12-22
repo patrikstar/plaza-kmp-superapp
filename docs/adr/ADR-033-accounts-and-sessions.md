@@ -52,7 +52,7 @@ app's copy is wiped at sign-out and loaded again at the next sign-in.
 - The key that signs access tokens is `PLAZA_TOKEN_SECRET`. Without it the server makes one up at every start, so there
   is no default key to leave in a deployment; the apps then only refresh once.
 - Requests and responses with a secret have no generated `toString()`.
-- The demo account exists on local servers only: the container image turns it off.
+- No demo account (removed with [ADR-035](ADR-035-chat-between-accounts.md)): registering works with any address locally.
 
 ### Error codes in two places
 ADR-004 keeps `contract` away from presentation, and presentation maps codes to texts. So `AuthErrorCodes` stays in the

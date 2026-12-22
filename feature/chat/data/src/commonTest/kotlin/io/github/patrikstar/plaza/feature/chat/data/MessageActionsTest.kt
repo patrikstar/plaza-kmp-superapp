@@ -2,8 +2,8 @@ package io.github.patrikstar.plaza.feature.chat.data
 
 import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.common.error.AppError
-import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.feature.chat.data.FakeChatServer.Companion.DANYLO
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
@@ -23,15 +23,13 @@ class MessageActionsTest {
 
     private val chat = ChatFixture()
     private val repository = chat.repository
-    private val offline = Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION))
     private lateinit var id: ConversationId
 
     @AfterTest
     fun close() = chat.database.close()
 
     private suspend fun openChat() {
-        repository.observeConversations().first()
-        id = chat.openDirectChat()
+        id = chat.addPerson()
     }
 
     private suspend fun send(text: String): Message {
@@ -41,8 +39,12 @@ class MessageActionsTest {
 
     private suspend fun newest() = chat.messages(id).first()
 
-    private suspend fun receive(messageId: String, text: String) =
-        chat.receiver.receive(ChatEvent.MessageReceived(id.value, messageId, "demo-danylo", text))
+    private suspend fun receive(messageId: String, text: String) = chat.receive(id, messageId, text)
+
+    private suspend fun danyloReacts(messageId: String, emoji: String) {
+        chat.server.react(id.value, DANYLO.id, messageId, emoji)
+        chat.syncAll()
+    }
 
     @Test
     fun aReplyShowsTheQuotedMessageAsItIsNow() = runTest {
@@ -54,10 +56,10 @@ class MessageActionsTest {
 
         val quote = newest().quote!!
         assertEquals("Danylo Koval" to "Shall we play?", quote.authorName to quote.text)
-        assertEquals("theirs", chat.remote.sent.single().replyToId)
+        assertEquals("theirs", chat.server.sent.single().replyToId)
 
         val mine = newest()
-        chat.receiver.receive(ChatEvent.MessageReceived(id.value, "answer", "demo-danylo", "Good", mine.id.value))
+        chat.receive(id, "answer", "Good", replyToId = mine.id.value)
         repository.deleteMessage(mine.id)
 
         val quoteOfMine = newest().quote!!
@@ -74,7 +76,7 @@ class MessageActionsTest {
         chat.outbox.sendQueued()
 
         assertEquals("Hello" to true, newest().let { it.text to it.isEdited })
-        assertEquals(OutgoingAction.Edit(id.value, message.id.value, "Hello"), chat.remote.actions.last())
+        assertEquals(OutgoingAction.Edit(id.value, message.id.value, "Hello"), chat.server.actions.last())
     }
 
     @Test
@@ -92,7 +94,7 @@ class MessageActionsTest {
     @Test
     fun aFailedMessageIsEditedAndDeletedOnlyHere() = runTest {
         openChat()
-        chat.remote.answer = { Outcome.Failure(AppError("chat.refused")) }
+        chat.server.errorFor = { AppError("chat.refused") }
         val message = send("Helo")
         chat.outbox.sendQueued()
 
@@ -110,45 +112,45 @@ class MessageActionsTest {
         openChat()
         val message = send("Secret")
         chat.outbox.sendQueued()
-        chat.receiver.receive(ChatEvent.ReactionChanged(id.value, message.id.value, "demo-danylo", "👍"))
+        danyloReacts(message.id.value, "👍")
 
         repository.deleteMessage(message.id)
         chat.outbox.sendQueued()
-        chat.receiver.receive(ChatEvent.ReactionChanged(id.value, message.id.value, "demo-danylo", "❤️"))
+        danyloReacts(message.id.value, "❤️")
 
         val deleted = newest()
         assertEquals(message.id, deleted.id)
         assertTrue(deleted.isDeleted && deleted.text.isEmpty() && deleted.reactions.isEmpty())
         assertFalse(deleted.canChange || deleted.canReply || deleted.canReact)
-        assertEquals(OutgoingAction.Delete(id.value, message.id.value), chat.remote.actions.last())
+        assertEquals(OutgoingAction.Delete(id.value, message.id.value), chat.server.actions.last())
     }
 
     @Test
     fun aMessageDeletedBeforeItWasSentNeverGoesOut() = runTest {
         openChat()
-        chat.remote.answer = { offline }
+        chat.server.errorFor = { offline }
         val message = send("Secret")
         chat.outbox.sendQueued()
         repository.editMessage(message.id, "Still secret")
         repository.deleteMessage(message.id)
-        chat.remote.actions.clear()
-        chat.clock += OutboxSender.GIVE_UP_AFTER
-        chat.remote.answer = { Outcome.Success(Unit) }
+        chat.server.actions.clear()
+        chat.server.errorFor = { null }
 
         assertTrue(chat.outbox.sendQueued())
 
-        assertEquals(listOf<OutgoingAction>(OutgoingAction.Delete(id.value, message.id.value)), chat.remote.actions)
+        assertEquals(listOf<OutgoingAction>(OutgoingAction.Delete(id.value, message.id.value)), chat.server.actions)
     }
 
     @Test
-    fun givingUpOnAMessageDropsItsEditsButKeepsOtherActions() = runTest {
+    fun aRefusedMessageTakesItsEditsAlongButNotOtherActions() = runTest {
         openChat()
         receive("theirs", "Hi")
-        chat.remote.answer = { offline }
+        chat.server.errorFor = { offline }
         val message = send("Helo")
+        chat.outbox.sendQueued()
         repository.editMessage(message.id, "Hello")
         repository.react(MessageId("theirs"), "👍")
-        chat.clock += OutboxSender.GIVE_UP_AFTER
+        chat.server.errorFor = { if (it is OutgoingAction.Message) AppError("chat.refused") else offline }
 
         chat.outbox.sendQueued()
 
@@ -164,17 +166,17 @@ class MessageActionsTest {
         val theirs = MessageId("theirs")
         repository.react(theirs, "👍")
         repository.react(theirs, "❤️")
-        chat.receiver.receive(ChatEvent.ReactionChanged(id.value, "theirs", "demo-danylo", "❤️"))
+        danyloReacts("theirs", "❤️")
         chat.outbox.sendQueued()
 
         assertEquals(listOf(Reaction("❤️", count = 2, isMine = true)), newest().reactions)
-        assertEquals(OutgoingAction.React(id.value, "theirs", "❤️"), chat.remote.actions.last())
+        assertEquals(OutgoingAction.React(id.value, "theirs", "❤️"), chat.server.actions.last())
 
         repository.react(theirs, null)
         chat.outbox.sendQueued()
 
         assertEquals(listOf(Reaction("❤️", count = 1, isMine = false)), newest().reactions)
-        assertEquals(OutgoingAction.React(id.value, "theirs", null), chat.remote.actions.last())
+        assertEquals(OutgoingAction.React(id.value, "theirs", null), chat.server.actions.last())
     }
 
     @Test

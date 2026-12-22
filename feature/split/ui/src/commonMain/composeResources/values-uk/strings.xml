@@ -29,7 +29,6 @@
     <string name="group_details_no_expenses">Витрат ще немає</string>
     <string name="group_details_add_expense">Додати витрату</string>
     <string name="group_details_add_member">Додати учасника</string>
-    <string name="group_details_chat">Чат групи</string>
     <string name="group_details_who_pays_whom">Хто кому платить</string>
     <string name="group_details_all_settled">Усі розрахувалися</string>
     <string name="group_details_transfer">%1$s → %2$s</string>

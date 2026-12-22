@@ -21,18 +21,23 @@
     <string name="chats_loading">Завантаження чатів</string>
     <string name="chats_new">Новий чат</string>
     <string name="chats_open">відкрити чат</string>
-    <string name="chats_menu">Більше</string>
-    <string name="chats_go_offline">Вимкнути зв’язок (демо)</string>
-    <string name="chats_go_online">Увімкнути зв’язок (демо)</string>
     <string name="chats_offline">Немає зв’язку. Зараз повідомлення не надсилаються.</string>
     <string name="chats_no_messages">Повідомлень ще немає</string>
     <string name="chats_empty_title">Чатів ще немає</string>
-    <string name="chats_empty_body">Напишіть комусь, і чат з’явиться тут.</string>
+    <string name="chats_empty_body">Додайте когось за email і напишіть: чат з’явиться тут.</string>
     <string name="chats_last_message">%1$s: %2$s</string>
     <string name="you">Ви</string>
 
     <string name="new_chat_title">Новий чат</string>
     <string name="new_chat_loading">Завантаження контактів</string>
+    <string name="new_chat_email">Email людини, яка має Plaza</string>
+    <string name="new_chat_add">Додати й написати</string>
+    <string name="new_chat_email_required">Введіть email</string>
+    <string name="new_chat_email_invalid">Це не схоже на адресу email</string>
+    <string name="new_chat_email_no_account">Ніхто не має акаунта Plaza з цим email</string>
+    <string name="new_chat_email_me">Це ваш власний email</string>
+    <string name="new_chat_contacts">Ваші контакти</string>
+    <string name="new_chat_no_contacts">Тут ще нікого немає. Додайте першу людину за її email.</string>
 
     <string name="conversation_loading">Завантаження чату</string>
     <string name="conversation_offline">Очікування зв’язку…</string>

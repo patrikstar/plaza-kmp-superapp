@@ -64,7 +64,6 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_expense
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_member
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_all_settled
-import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_chat
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_edit_expense_action
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_expenses
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_loading
@@ -295,13 +294,8 @@ private fun MembersCard(members: List<MemberItem>, onIntent: (GroupDetailsIntent
             }
         }
         HorizontalDivider(color = PlazaTheme.colors.borderSubtle)
-        Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-            TextButton(onClick = { onIntent(GroupDetailsIntent.AddMemberClicked) }) {
-                Text(stringResource(Res.string.group_details_add_member), style = PlazaTheme.typography.label)
-            }
-            TextButton(onClick = { onIntent(GroupDetailsIntent.ChatClicked) }) {
-                Text(stringResource(Res.string.group_details_chat), style = PlazaTheme.typography.label)
-            }
+        TextButton(onClick = { onIntent(GroupDetailsIntent.AddMemberClicked) }) {
+            Text(stringResource(Res.string.group_details_add_member), style = PlazaTheme.typography.label)
         }
     }
 }

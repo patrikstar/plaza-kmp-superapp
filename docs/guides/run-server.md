@@ -41,12 +41,13 @@ Stop the server with Ctrl+C (or the Stop button), the containers with `docker co
 
 ## Try the API
 
-A local server has a demo account, `demo@plaza.dev` with the password `plaza-demo`.
+A new server has no accounts.
 
-1. **Sign in.** The answer has a `challengeId`:
+1. **Register.** Any address works, it needn't exist. The answer has a `challengeId`:
    ```sh
-   curl -s localhost:8080/v1/auth/sign-in -H 'Content-Type: application/json' -d '{"email":"demo@plaza.dev","password":"plaza-demo"}'
+   curl -s localhost:8080/v1/auth/sign-up -H 'Content-Type: application/json' -d '{"name":"Olena","email":"olena@example.com","password":"olena-olena"}'
    ```
+   The next time, the same with `sign-in` instead of `sign-up`, and without the name.
 2. **Get the code** from the email at <http://localhost:8025>.
 3. **Send the code**, with your `challengeId` in the address. The answer has an `accessToken`:
    ```sh
@@ -68,10 +69,11 @@ The debug app looks for the server at `localhost:8080`, but on a phone or emulat
    ```sh
    adb reverse tcp:8080 tcp:8080
    ```
-2. **Open the app** and sign in as `demo@plaza.dev` with `plaza-demo`.
+2. **Open the app** and tap "Create an account". Any address works: every email of the local server ends up in Mailpit.
 3. **Type the code** from the email at <http://localhost:8025>.
 
-"Create an account" works with any address: every email of the local server ends up in Mailpit.
+**Two people:** start a second emulator, connect its port too (`adb -s emulator-5556 reverse tcp:8080 tcp:8080`; `adb devices`
+lists the names) and register another account there. In Chat, tap "New chat" and add the other one by email.
 
 After that the app works without the server. "No internet" on sign-in means that it can't reach it: check
 <http://localhost:8080/health>, then step 1. Another address: `plaza.serverUrl` in `gradle.properties`.
@@ -88,7 +90,6 @@ An app installed before this had an older database: if it crashes at the start, 
   `PLAZA_PORT=8081 ./gradlew :server:app:run`.
 - **Settings** are environment variables: `PLAZA_HOST`, `PLAZA_PORT`, `PLAZA_DB_URL`, `PLAZA_DB_USER`,
   `PLAZA_DB_PASSWORD`, `PLAZA_SMTP_HOST`, `PLAZA_SMTP_PORT`, `PLAZA_SMTP_USER`, `PLAZA_SMTP_PASSWORD`,
-  `PLAZA_MAIL_FROM`, `PLAZA_TOKEN_SECRET`, `PLAZA_DEMO_ACCOUNT` (`false` turns it off). Unset ones use the local setup
-  above; without a token secret the server makes one up at every start.
+  `PLAZA_MAIL_FROM`, `PLAZA_TOKEN_SECRET`. Unset ones use the local setup above; without a token secret the server makes one up at every start.
 - **Tests** (`./gradlew :server:app:check`) need Docker too, but not `docker compose up`: they start a PostgreSQL
   and a mailbox of their own and remove them afterwards.

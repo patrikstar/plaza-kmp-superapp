@@ -6,7 +6,6 @@ import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationSummary
-import io.github.patrikstar.plaza.feature.chat.domain.DemoConnection
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
@@ -17,7 +16,6 @@ import kotlinx.coroutines.flow.combine
 /** My conversations, the latest first (ADR-031). */
 public class ChatsViewModel internal constructor(
     repository: ChatRepository,
-    private val connection: DemoConnection,
     private val today: Today,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
@@ -27,7 +25,7 @@ public class ChatsViewModel internal constructor(
         combine(
             repository.observeConversations(),
             repository.observeTyping(),
-            connection.isOnline,
+            repository.observeIsOnline(),
         ) { conversations, typing, isOnline ->
             ChatsUiState(
                 isLoading = false,
@@ -44,7 +42,6 @@ public class ChatsViewModel internal constructor(
         when (intent) {
             is ChatsIntent.ChatClicked -> navigator.navigate(ChatRoute.Conversation(intent.id))
             ChatsIntent.NewChatClicked -> navigator.navigate(ChatRoute.NewChat)
-            is ChatsIntent.OnlineChanged -> connection.setOnline(intent.isOnline)
             ChatsIntent.BackClicked -> navigator.back()
         }
     }

@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.feature.auth.contract.ProfileApi
 import io.github.patrikstar.plaza.server.common.ACCESS_TOKEN
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.SignedInUser
+import io.github.patrikstar.plaza.server.common.parseUuid
 import io.github.patrikstar.plaza.server.common.respondProblem
 import io.github.patrikstar.plaza.server.common.signedInUser
 import io.ktor.http.HttpStatusCode
@@ -54,7 +55,7 @@ internal fun AuthenticationConfig.accessToken(tokens: AccessTokens) {
 }
 
 /** Per address, on top of the limit per email in [AuthRules]: one machine can't try many emails either. */
-internal fun RateLimitConfig.authLimit() {
+fun RateLimitConfig.authLimit() {
     register(AUTH_LIMIT) {
         rateLimiter(limit = REQUESTS_PER_MINUTE, refillPeriod = 1.minutes)
         requestKey { call -> call.request.origin.remoteAddress }

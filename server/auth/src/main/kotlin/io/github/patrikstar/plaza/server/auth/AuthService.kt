@@ -13,6 +13,7 @@ import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.notFound
+import io.github.patrikstar.plaza.server.common.parseUuid
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.ktor.http.HttpStatusCode
 import java.security.SecureRandom
@@ -142,12 +143,6 @@ internal class AuthService(
         // Not 401: the access token is fine, and the app would answer a 401 by refreshing it.
         if (!passwordMatches(request.password, user)) throw wrongCredentials(HttpStatusCode.Forbidden)
         store.transaction { deleteUser(userId) }
-    }
-
-    /** An account to try the server with, without a registration. */
-    suspend fun addDemoAccount() {
-        val passwordHash = hash(DEMO_PASSWORD)
-        store.transaction { addUser(UserRecord(UUID.randomUUID(), DEMO_EMAIL, DEMO_NAME, passwordHash, now())) }
     }
 
     private suspend fun startChallenge(
@@ -302,11 +297,8 @@ internal class AuthService(
 
     private fun UserRecord.toProfile() = ProfileResponse(id = id.toString(), name = name, email = email)
 
-    companion object {
-        const val DEMO_EMAIL = "demo@plaza.dev"
-        const val DEMO_PASSWORD = "plaza-demo"
-        private const val DEMO_NAME = "Demo"
-        private const val CODE_BOUND = 1_000_000
+    private companion object {
+        const val CODE_BOUND = 1_000_000
     }
 }
 

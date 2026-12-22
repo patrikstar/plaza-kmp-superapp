@@ -9,6 +9,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
@@ -37,6 +38,9 @@ private object PostgresAuthRecords : AuthRecords {
 
     override fun findUser(id: UUID): UserRecord? =
         Users.selectAll().where { Users.id eq id }.singleOrNull()?.toUser()
+
+    override fun findUsers(ids: Collection<UUID>): List<UserRecord> =
+        Users.selectAll().where { Users.id inList ids }.map { it.toUser() }
 
     override fun addUser(user: UserRecord): Boolean = Users.insertIgnore {
         it[id] = user.id

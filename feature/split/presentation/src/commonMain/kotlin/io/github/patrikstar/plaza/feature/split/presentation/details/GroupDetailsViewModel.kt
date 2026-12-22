@@ -13,7 +13,6 @@ import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
 import io.github.patrikstar.plaza.feature.split.presentation.groups.toBalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.meFirstThenByName
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
-import io.github.patrikstar.plaza.feature.split.presentation.navigation.OpenGroupChat
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import org.koin.core.annotation.InjectedParam
 
@@ -23,7 +22,6 @@ public class GroupDetailsViewModel internal constructor(
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
     private val moveExpensesToBudget: MoveExpensesToBudget,
-    private val openGroupChat: OpenGroupChat,
 ) : MviViewModel<GroupDetailsUiState, GroupDetailsIntent, GroupDetailsEffect>(GroupDetailsUiState()) {
 
     init {
@@ -51,7 +49,6 @@ public class GroupDetailsViewModel internal constructor(
                 showDialog(GroupDetailsDialog.ConfirmRemoveMember(member.id, member.name))
             }
             is GroupDetailsIntent.RemoveMemberConfirmed -> removeMember(intent.memberId, intent.shares)
-            GroupDetailsIntent.ChatClicked -> openGroupChat.open(groupId)
             GroupDetailsIntent.MoveToBudgetClicked -> {
                 if (!currentState.canMoveToBudget) return
                 moveExpensesToBudget.open(groupId)

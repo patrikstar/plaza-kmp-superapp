@@ -1,70 +1,68 @@
 package io.github.patrikstar.plaza.feature.chat.data
 
-import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.database.transactions
+import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.feature.banking.api.IncomingPayment
 import io.github.patrikstar.plaza.feature.banking.api.IncomingPayments
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPayment
 import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
-import io.github.patrikstar.plaza.feature.chat.domain.ContactId
+import io.github.patrikstar.plaza.feature.chat.contract.PersonResponse
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
-import io.github.patrikstar.plaza.feature.split.api.SplitGroupMember
-import io.github.patrikstar.plaza.feature.split.api.SplitGroupMembers
-import io.github.patrikstar.plaza.feature.split.api.SplitMembersSource
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
-import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
-import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.datetime.TimeZone
 
-/** The whole data layer on one in-memory database, with a hand-driven clock and other side. */
+/** The whole data layer on one in-memory database, with a hand-driven clock and server. */
 internal class ChatFixture {
     val database = inMemoryDatabase()
     val dao = database.chatDao()
     val clock = FakeClock()
-    val remote = FakeRemote()
-    val typing = TypingPeople()
-    val split = MutableStateFlow(listOf(LVIV))
+    val server = FakeChatServer(clock)
+    val currentUser = FakeCurrentUser()
+    val isConnected = MutableStateFlow(true)
 
     private var ids = 0
-    private val newId = { "id-${++ids}" }
     private val transactions = database.transactions()
+    val typing = TypingPeople()
 
-    val groupChats = SplitGroupChats(SplitMembersSource { split }, dao, transactions, newId)
-    val outbox = OutboxSender(dao, transactions, remote, clock)
-    val receiver = EventReceiver(dao, transactions, remote, typing, clock)
+    val sync = ChatSync(dao, transactions, server, currentUser, typing)
+    val live = LiveUpdates(server, sync, dao, typing)
+    val outbox = OutboxSender(dao, transactions, server, isConnected, currentUser)
     val moneyCards = MoneyCards(FakePayments, FakePayments, dao, transactions, clock)
-    val repository = repository()
+    val repository = RoomChatRepository(
+        dao, transactions, typing, server, sync, live, currentUser, clock, { TimeZone.UTC }, { "id-${++ids}" },
+    )
 
-    /** Another one on the same database stands in for a restart. */
-    fun repository() = RoomChatRepository(dao, transactions, typing, groupChats, clock, { TimeZone.UTC }, newId)
+    suspend fun addPerson(person: PersonResponse = FakeChatServer.DANYLO): ConversationId =
+        repository.addPerson(person.email).getOrThrow()
 
-    suspend fun openDirectChat(contactId: String = "demo-danylo"): ConversationId =
-        repository.openDirectChat(ContactId(contactId)).getOrThrow()
+    /** Danylo writes, and the message gets here. */
+    suspend fun receive(id: ConversationId, messageId: String, text: String, replyToId: String? = null) {
+        server.put(id.value, FakeChatServer.DANYLO.id, messageId, text, replyToId)
+        syncAll()
+    }
+
+    suspend fun syncAll() = sync.syncAll(FakeChatServer.ME)
 
     suspend fun messages(id: ConversationId): List<Message> =
         repository.messagesPage(id, after = null, limit = 100).getOrThrow().messages
-
-    companion object {
-        val LVIV = SplitGroupMembers(
-            groupId = "lviv",
-            groupName = "Weekend in Lviv",
-            members = listOf(
-                SplitGroupMember("olena", "Olena", isRemoved = false),
-                SplitGroupMember("taras", "Taras", isRemoved = false),
-            ),
-        )
-        val LVIV_CHAT = ConversationId.splitGroup("lviv")
-    }
 }
+
+internal class FakeCurrentUser : CurrentUser {
+    override val id = MutableStateFlow<String?>(FakeChatServer.ME)
+}
+
+internal val offline = AppError(ClientErrorCodes.NO_CONNECTION)
 
 internal val Message.status: MessageStatus? get() = (author as? MessageAuthor.Me)?.status
 
@@ -73,21 +71,6 @@ internal class FakeClock(var time: Instant = Instant.parse("2026-12-21T12:00:00Z
 
     operator fun plusAssign(duration: Duration) {
         time += duration
-    }
-}
-
-internal class FakeRemote : ChatRemote {
-    override val isConnected = MutableStateFlow(true)
-    val eventChannel = Channel<ChatEvent>(Channel.UNLIMITED)
-    override val events: Flow<ChatEvent> = eventChannel.receiveAsFlow()
-
-    val actions = mutableListOf<OutgoingAction>()
-    val sent: List<OutgoingAction.Message> get() = actions.filterIsInstance<OutgoingAction.Message>()
-    var answer: (OutgoingAction) -> Outcome<Unit> = { Outcome.Success(Unit) }
-
-    override suspend fun send(action: OutgoingAction): Outcome<Unit> {
-        actions += action
-        return answer(action)
     }
 }
 

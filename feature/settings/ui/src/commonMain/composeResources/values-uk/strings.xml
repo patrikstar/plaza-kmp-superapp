@@ -12,6 +12,6 @@
     <string name="settings_default_currency_hint">Вибрана одразу в Курсах валют і для нових груп у Split.</string>
     <string name="settings_sign_out">Вийти</string>
     <string name="settings_sign_out_title">Вийти з акаунта?</string>
-    <string name="settings_sign_out_body">Усе, що Plaza зберігає на цьому телефоні, буде стерто: групи, бюджет, платежі й чати. На сервері їх поки немає, тож повернути їх не вийде.</string>
+    <string name="settings_sign_out_body">Усе, що Plaza зберігає на цьому телефоні, буде стерто. Чати повернуться після входу, крім повідомлень, які ще не надіслано. Груп, бюджету й платежів на сервері поки немає, тож повернути їх не вийде.</string>
     <string name="settings_delete_account">Видалити акаунт</string>
 </resources>

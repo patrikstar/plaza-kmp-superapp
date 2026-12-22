@@ -7,17 +7,20 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
-/** A person (ADR-031). [splitMemberId]: the Split member they came from; `null` for a demo contact. */
-@Entity(tableName = "chat_contact", indices = [Index(value = ["split_member_id"], unique = true)])
+/** Someone with an account I can write to (ADR-035). [id]: their user id on the server. */
+@Entity(tableName = "chat_contact")
 public data class ChatContactEntity(
     @PrimaryKey val id: String,
     val name: String,
-    @ColumnInfo(name = "split_member_id") val splitMemberId: String?,
+    val email: String,
     /** An IBAN or a card number to send money to, if known. */
     val account: String? = null,
 )
 
-/** A group chat has a [groupTitle]; a direct one has a [contactId] and is called by that person's name. */
+/**
+ * A group chat has a [groupTitle]; a direct one has a [contactId] and is called by that person's name.
+ * [syncedVersion]: every change up to this version of the conversation on the server is here (ADR-035).
+ */
 @Entity(
     tableName = "chat_conversation",
     foreignKeys = [
@@ -29,6 +32,7 @@ public data class ChatConversationEntity(
     @PrimaryKey val id: String,
     @ColumnInfo(name = "group_title") val groupTitle: String?,
     @ColumnInfo(name = "contact_id") val contactId: String?,
+    @ColumnInfo(name = "synced_version") val syncedVersion: Long,
 )
 
 /** Someone in a conversation besides me. [isRemoved]: left the group; their messages stay, they write no more. */
@@ -55,7 +59,8 @@ public data class ChatParticipantEntity(
 /**
  * A message. Mine has no [senderId] and has a [status] (a key of the domain's `MessageStatus`); a received one is the
  * other way round and starts unread. A deleted one keeps its place without its text. [replyToId]: the message it answers;
- * no foreign key, the other side may quote one this device doesn't have. [sentAt] (epoch milliseconds) grows within a conversation, so it orders the chat.
+ * no foreign key, the other side may quote one this device doesn't have. [sentAt] (epoch milliseconds) orders the chat:
+ * the server's time, and this device's guess until the server has the message.
  */
 @Entity(
     tableName = "chat_message",
@@ -137,15 +142,4 @@ public data class ChatOutboxEntity(
     @PrimaryKey(autoGenerate = true) val position: Long = 0,
     @ColumnInfo(name = "message_id") val messageId: String,
     val kind: String,
-    @ColumnInfo(name = "queued_at") val queuedAt: Long,
 )
-
-/** One row once the demo chats were added: they are added once per install. */
-@Entity(tableName = "chat_demo_seed")
-public data class ChatDemoSeedEntity(
-    @PrimaryKey val id: Int = SINGLE_ROW_ID,
-) {
-    public companion object {
-        public const val SINGLE_ROW_ID: Int = 1
-    }
-}

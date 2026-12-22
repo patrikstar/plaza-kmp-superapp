@@ -12,17 +12,10 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -57,21 +50,16 @@ import io.github.patrikstar.plaza.feature.chat.ui.moneySummary
 import io.github.patrikstar.plaza.feature.chat.ui.resources.Res
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_empty_body
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_empty_title
-import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_go_offline
-import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_go_online
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_last_message
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_loading
-import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_menu
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_new
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_no_messages
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_offline
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_open
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_title
-import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_more
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_deleted
 import io.github.patrikstar.plaza.feature.chat.ui.resources.you
 import io.github.patrikstar.plaza.feature.chat.ui.typingText
-import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -97,7 +85,6 @@ internal fun ChatsScreen(
         title = stringResource(Res.string.chats_title),
         modifier = modifier,
         onBack = { onIntent(ChatsIntent.BackClicked) },
-        actions = { DemoMenu(state.isOnline, onOnlineChange = { onIntent(ChatsIntent.OnlineChanged(it)) }) },
         floatingActionButton = {
             if (!state.isLoading) {
                 PlazaButton(
@@ -118,26 +105,6 @@ internal fun ChatsScreen(
             )
             else -> ChatList(state, onIntent, contentPadding)
         }
-    }
-}
-
-/** The simulated connection's switch (ADR-031): shows the outbox at work without airplane mode. */
-@Composable
-private fun DemoMenu(isOnline: Boolean, onOnlineChange: (Boolean) -> Unit) {
-    var isOpen by remember { mutableStateOf(false) }
-    IconButton(onClick = { isOpen = true }) {
-        Icon(painterResource(Res.drawable.ic_more), stringResource(Res.string.chats_menu))
-    }
-    DropdownMenu(expanded = isOpen, onDismissRequest = { isOpen = false }) {
-        DropdownMenuItem(
-            text = {
-                Text(stringResource(if (isOnline) Res.string.chats_go_offline else Res.string.chats_go_online))
-            },
-            onClick = {
-                isOpen = false
-                onOnlineChange(!isOnline)
-            },
-        )
     }
 }
 

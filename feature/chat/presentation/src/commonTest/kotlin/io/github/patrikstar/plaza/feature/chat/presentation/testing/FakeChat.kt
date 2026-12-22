@@ -9,7 +9,6 @@ import io.github.patrikstar.plaza.feature.chat.domain.ContactId
 import io.github.patrikstar.plaza.feature.chat.domain.Conversation
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationSummary
-import io.github.patrikstar.plaza.feature.chat.domain.DemoConnection
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageCursor
@@ -24,22 +23,14 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
 internal val TODAY = LocalDate(2026, 12, 21)
-internal val LVIV = Conversation(ConversationId("group:lviv"), "Weekend in Lviv", true, listOf("Olena", "Taras"))
+internal val LVIV = Conversation(ConversationId("lviv-chat"), "Weekend in Lviv", true, listOf("Olena", "Taras"))
 internal val MARTA =
-    Conversation(ConversationId("direct:marta"), "Marta", false, listOf("Marta"), account = "4149620011223344")
+    Conversation(ConversationId("marta-chat"), "Marta", false, listOf("Marta"), "4149620011223344", canUseMoney = true)
 internal val OLENA = MessageAuthor.Other(ContactId("olena"), "Olena")
 internal val ME = MessageAuthor.Me(MessageStatus.Read)
 
 internal fun message(id: String, author: MessageAuthor, sentAt: LocalDateTime, text: String = "text $id") =
     Message(MessageId(id), author, text, sentAt)
-
-internal class FakeConnection : DemoConnection {
-    override val isOnline = MutableStateFlow(true)
-
-    override fun setOnline(isOnline: Boolean) {
-        this.isOnline.value = isOnline
-    }
-}
 
 /** "UAH 35000": real output depends on the platform's locale data. */
 internal object FakeMoneyFormatter : MoneyFormatter {
@@ -53,6 +44,7 @@ internal class FakeChatRepository : ChatRepository {
     val contacts = MutableStateFlow(emptyList<Contact>())
     val typing = MutableStateFlow(emptyMap<ConversationId, List<String>>())
     val unread = MutableStateFlow(0)
+    val isOnline = MutableStateFlow(true)
     val messages = MutableStateFlow(emptyList<Message>())
 
     val sent = mutableListOf<String>()
@@ -63,6 +55,8 @@ internal class FakeChatRepository : ChatRepository {
     val retried = mutableListOf<String>()
     val requested = mutableListOf<Money>()
     val pageSizes = mutableListOf<Int>()
+    val added = mutableListOf<String>()
+    var typingReports = 0
     var markReadCalls = 0
     var failure: AppError? = null
 
@@ -81,7 +75,18 @@ internal class FakeChatRepository : ChatRepository {
     override fun observeUnreadCount(id: ConversationId): Flow<Int> = unread
 
     override suspend fun openDirectChat(contact: ContactId): Outcome<ConversationId> =
-        outcome { ConversationId.direct(contact) }
+        outcome { ConversationId("${contact.value}-chat") }
+
+    override suspend fun addPerson(email: String): Outcome<ConversationId> = outcome {
+        added += email
+        ConversationId("$email-chat")
+    }
+
+    override fun reportTyping(id: ConversationId) {
+        typingReports++
+    }
+
+    override fun observeIsOnline(): Flow<Boolean> = isOnline
 
     override suspend fun messagesPage(id: ConversationId, after: MessageCursor?, limit: Int): Outcome<MessagesPage> {
         pageSizes += limit

@@ -11,42 +11,36 @@ import kotlinx.coroutines.flow.Flow
 @Dao
 public interface ChatDao {
 
-    /** `-1` when the demo chats were already added. */
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    public suspend fun insertDemoSeed(seed: ChatDemoSeedEntity): Long
-
-    @Query("SELECT EXISTS(SELECT 1 FROM chat_demo_seed)")
-    public suspend fun hasDemoSeed(): Boolean
-
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     public suspend fun insertNewContacts(contacts: List<ChatContactEntity>)
 
     @Update
     public suspend fun updateContacts(contacts: List<ChatContactEntity>)
 
-    @Query("SELECT * FROM chat_contact WHERE split_member_id IS NOT NULL")
-    public suspend fun splitContacts(): List<ChatContactEntity>
+    @Query("SELECT * FROM chat_contact ORDER BY name COLLATE NOCASE, id")
+    public fun observeContacts(): Flow<List<ChatContactEntity>>
 
-    @Query("SELECT EXISTS(SELECT 1 FROM chat_contact WHERE id = :id)")
-    public suspend fun hasContact(id: String): Boolean
-
-    /** [ContactRow.groupName]: the first by name of the groups they are still in. */
-    @Query(
-        """
-        SELECT p.id, p.name,
-            (SELECT MIN(c.group_title) FROM chat_participant m JOIN chat_conversation c ON c.id = m.conversation_id
-             WHERE m.contact_id = p.id AND m.is_removed = 0) AS group_name
-        FROM chat_contact p
-        ORDER BY p.name COLLATE NOCASE, p.id
-        """,
-    )
-    public fun observeContacts(): Flow<List<ContactRow>>
+    @Query("DELETE FROM chat_contact WHERE id = :id")
+    public suspend fun deleteContact(id: String)
 
     @Insert(onConflict = OnConflictStrategy.IGNORE)
     public suspend fun insertNewConversations(conversations: List<ChatConversationEntity>)
 
     @Update
     public suspend fun updateConversations(conversations: List<ChatConversationEntity>)
+
+    @Query("SELECT * FROM chat_conversation")
+    public suspend fun conversations(): List<ChatConversationEntity>
+
+    @Query("SELECT * FROM chat_conversation WHERE id = :id")
+    public suspend fun conversation(id: String): ChatConversationEntity?
+
+    @Query("SELECT id FROM chat_conversation WHERE contact_id = :contactId")
+    public suspend fun directConversationId(contactId: String): String?
+
+    /** With everything in it. */
+    @Query("DELETE FROM chat_conversation WHERE id = :id")
+    public suspend fun deleteConversation(id: String)
 
     @Query("SELECT EXISTS(SELECT 1 FROM chat_conversation WHERE id = :id)")
     public suspend fun hasConversation(id: String): Boolean
@@ -101,9 +95,8 @@ public interface ChatDao {
     @Insert
     public suspend fun insertMessages(messages: List<ChatMessageEntity>)
 
-    /** `-1` when a message with this id is already there. */
-    @Insert(onConflict = OnConflictStrategy.IGNORE)
-    public suspend fun insertMessageIfNew(message: ChatMessageEntity): Long
+    @Update
+    public suspend fun updateMessage(message: ChatMessageEntity)
 
     @Query("SELECT * FROM chat_message WHERE id = :id")
     public suspend fun message(id: String): ChatMessageEntity?
@@ -163,7 +156,24 @@ public interface ChatDao {
     public fun observeUnreadCount(conversationId: String): Flow<Int>
 
     @Query("UPDATE chat_message SET is_unread = 0 WHERE conversation_id = :conversationId AND is_unread = 1")
-    public suspend fun markReceivedAsRead(conversationId: String)
+    public suspend fun markReceivedAsRead(conversationId: String): Int
+
+    /** What I have read on another device. */
+    @Query(
+        """
+        UPDATE chat_message SET is_unread = 0
+        WHERE conversation_id = :conversationId AND is_unread = 1 AND sent_at <= :upTo
+        """,
+    )
+    public suspend fun markReceivedAsRead(conversationId: String, upTo: Long)
+
+    @Query(
+        """
+        SELECT id FROM chat_message WHERE conversation_id = :conversationId AND sender_id IS NOT NULL
+        ORDER BY sent_at DESC, id DESC LIMIT 1
+        """,
+    )
+    public suspend fun newestReceivedId(conversationId: String): String?
 
     @Query("UPDATE chat_message SET status = :to WHERE id = :id AND status = :from")
     public suspend fun changeStatus(id: String, from: String, to: String): Int
@@ -171,15 +181,23 @@ public interface ChatDao {
     @Query("UPDATE chat_message SET sent_at = :sentAt WHERE id = :id")
     public suspend fun updateSentAt(id: String, sentAt: Long)
 
-    /** My messages up to [messageId], the given up ones aside: the other side never got those. */
+    /** The server has my message, and this is its time there. The other side may have read it already. */
+    @Query(
+        """
+        UPDATE chat_message SET sent_at = :sentAt, status = CASE status WHEN 'read' THEN 'read' ELSE 'sent' END
+        WHERE id = :id
+        """,
+    )
+    public suspend fun markSent(id: String, sentAt: Long)
+
+    /** Only what the server has: another message's time is this device's, not to be compared with [upTo]. */
     @Query(
         """
         UPDATE chat_message SET status = 'read'
-        WHERE conversation_id = :conversationId AND status IN ('sending', 'sent')
-          AND sent_at <= (SELECT sent_at FROM chat_message WHERE id = :messageId)
+        WHERE conversation_id = :conversationId AND status = 'sent' AND sent_at <= :upTo
         """,
     )
-    public suspend fun markMineAsRead(conversationId: String, messageId: String)
+    public suspend fun markMineAsRead(conversationId: String, upTo: Long)
 
     @Query("UPDATE chat_message SET text = :text, is_edited = :isEdited WHERE id = :id")
     public suspend fun updateText(id: String, text: String, isEdited: Boolean)
@@ -205,27 +223,27 @@ public interface ChatDao {
 
     @Query(
         """
-        SELECT o.position AS o_position, o.message_id AS o_message_id, o.kind AS o_kind, o.queued_at AS o_queued_at, m.*
+        SELECT o.position AS o_position, o.message_id AS o_message_id, o.kind AS o_kind, m.*
         FROM chat_outbox o JOIN chat_message m ON m.id = o.message_id
         ORDER BY o.position LIMIT 1
         """,
     )
     public suspend fun nextOutgoing(): OutgoingRow?
 
-    @Query("SELECT COUNT(*) FROM chat_outbox")
-    public fun observeOutboxSize(): Flow<Int>
+    /** What is still to be told about a message. */
+    @Query("SELECT kind FROM chat_outbox WHERE message_id = :messageId")
+    public suspend fun queuedKinds(messageId: String): List<String>
 
-    /**
-     * Messages waiting to be sent since [queuedUntil] or longer. Not the deleted ones, which only wait for their
-     * deletion, and not money: "not sent" on a payment that was made would be wrong.
-     */
     @Query(
         """
-        SELECT o.message_id FROM chat_outbox o JOIN chat_message m ON m.id = o.message_id
-        WHERE o.kind = :kind AND o.queued_at <= :queuedUntil AND m.is_deleted = 0 AND m.money_kind IS NULL
+        DELETE FROM chat_outbox WHERE kind = :kind
+          AND message_id IN (SELECT id FROM chat_message WHERE conversation_id = :conversationId)
         """,
     )
-    public suspend fun messagesQueuedUntil(kind: String, queuedUntil: Long): List<String>
+    public suspend fun dequeueKind(conversationId: String, kind: String)
+
+    @Query("SELECT COUNT(*) FROM chat_outbox")
+    public fun observeOutboxSize(): Flow<Int>
 
     @Query("DELETE FROM chat_outbox WHERE position = :position")
     public suspend fun dequeue(position: Long)

@@ -131,7 +131,7 @@ jobs:
       # check = tests + ktlint. The architecture tests run here too: a server-only PR skips the Android job.
       - name: Test the server, make its distribution
         run: >-
-          ./gradlew :server:app:check :server:auth:check :server:common:check
+          ./gradlew :server:app:check :server:auth:check :server:chat:check :server:common:check
           :server:app:installDist :tests:architecture:test --continue
 
       - name: Build the container image

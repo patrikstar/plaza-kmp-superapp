@@ -3,9 +3,9 @@
 Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `docs/guides/run-server.md`.
 - `app/`: assembler. `Main` starts Netty, `serverModule` is the Koin graph, `ServerConfig` reads `PLAZA_*` environment
   variables with defaults for `compose.yaml`. No settings anywhere else, no secrets in git.
-- A feature is a module next to `app` (`server/auth` ↔ `feature/auth`): routes → service → store. It exposes a Koin
+- A feature is a module next to `app` (`server/auth` ↔ `feature/auth`, `server/chat` ↔ `feature/chat`): routes → service → store. It exposes a Koin
   module and an `Application.<name>Feature()`; everything else is `internal`.
-- `common/`: errors and the signed-in user. A service fails with `ApiException`, which becomes Problem Details
+- `common/`: errors, the signed-in user and `UserDirectory` (Auth's users for other features). A service fails with `ApiException`, which becomes Problem Details
   (ADR-009). Routes behind `authenticate(ACCESS_TOKEN)` ask `call.signedInUser()` who is calling.
 - Requests and responses live in `feature/<name>/contract`. One that carries a password, code or token is a plain
   class, so `toString()` can't put it into a log.

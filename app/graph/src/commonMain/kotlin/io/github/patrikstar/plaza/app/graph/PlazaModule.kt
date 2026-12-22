@@ -23,7 +23,6 @@ import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetR
 import io.github.patrikstar.plaza.feature.chat.data.di.chatDataModule
 import io.github.patrikstar.plaza.feature.chat.presentation.di.chatPresentationModule
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.PayFromChat
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.splitGroupChatRoute
 import io.github.patrikstar.plaza.feature.home.presentation.di.homePresentationModule
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
 import io.github.patrikstar.plaza.feature.home.presentation.navigation.OpenSettings
@@ -38,7 +37,6 @@ import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
-import io.github.patrikstar.plaza.feature.split.presentation.navigation.OpenGroupChat
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -85,7 +83,6 @@ public val plazaFeaturesModule: Module = module {
     single<OpenDeleteAccount> { create(::openDeleteAccount) }
     single<LocalUserData> { create(::localUserData) }
     single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
-    single<OpenGroupChat> { create(::openGroupChat) }
     single<PayFromChat> { create(::payFromChat) }
     single<PayThroughBanking> { create(::payThroughBanking) }
     single<CompletedPaymentHandler> { create(::settleSplitDebts) }
@@ -125,10 +122,6 @@ private fun openSettings(
 /** Split's "Move to Budget" opens Budget's import over the group, so Back returns to the group (ADR-026). */
 private fun moveExpensesToBudget(navigator: Navigator): MoveExpensesToBudget =
     MoveExpensesToBudget { groupId -> navigator.navigate(BudgetRoute.ImportFromSplit(groupId)) }
-
-/** The group's chat opens over the group, so Back returns to it (ADR-031). */
-private fun openGroupChat(navigator: Navigator): OpenGroupChat =
-    OpenGroupChat { groupId -> navigator.navigate(splitGroupChatRoute(groupId)) }
 
 /** Banking's send screen opens over the chat; Back from there, or from the sent payment, returns to it (ADR-031). */
 private fun payFromChat(navigator: Navigator): PayFromChat = PayFromChat { payment ->

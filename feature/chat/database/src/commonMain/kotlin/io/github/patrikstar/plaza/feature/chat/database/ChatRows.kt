@@ -37,9 +37,3 @@ public data class ConversationSummaryRow(
     @ColumnInfo(name = "sender_name") val senderName: String?,
     @ColumnInfo(name = "unread_count") val unreadCount: Int,
 )
-
-public data class ContactRow(
-    val id: String,
-    val name: String,
-    @ColumnInfo(name = "group_name") val groupName: String?,
-)
