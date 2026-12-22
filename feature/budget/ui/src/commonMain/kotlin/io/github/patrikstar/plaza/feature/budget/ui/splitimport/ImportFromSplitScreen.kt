@@ -50,6 +50,7 @@ import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.Import
 import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.ImportItem
 import io.github.patrikstar.plaza.feature.budget.ui.categoryChips
 import io.github.patrikstar.plaza.feature.budget.ui.resources.Res
+import io.github.patrikstar.plaza.feature.budget.ui.resources.ic_budget
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_already_imported
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_button
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_category
@@ -61,6 +62,7 @@ import io.github.patrikstar.plaza.feature.budget.ui.resources.import_nothing_bod
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_nothing_title
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_title
 import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -121,6 +123,7 @@ internal fun ImportFromSplitScreen(
                 title = stringResource(Res.string.import_nothing_title),
                 body = stringResource(Res.string.import_nothing_body),
                 contentPadding = contentPadding,
+                icon = painterResource(Res.drawable.ic_budget),
             )
             else -> ImportContent(state, onIntent, contentPadding)
         }

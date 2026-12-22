@@ -57,9 +57,11 @@ import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_no_messages
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_offline
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_open
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_title
+import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_chat
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_deleted
 import io.github.patrikstar.plaza.feature.chat.ui.resources.you
 import io.github.patrikstar.plaza.feature.chat.ui.typingText
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -102,6 +104,7 @@ internal fun ChatsScreen(
                 title = stringResource(Res.string.chats_empty_title),
                 body = stringResource(Res.string.chats_empty_body),
                 contentPadding = contentPadding,
+                icon = painterResource(Res.drawable.ic_chat),
             )
             else -> ChatList(state, onIntent, contentPadding)
         }

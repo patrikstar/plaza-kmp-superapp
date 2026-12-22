@@ -49,6 +49,7 @@
     <string name="month_categories">Categories</string>
     <string name="month_expenses">Expenses</string>
     <string name="month_no_expenses">No expenses this month</string>
+    <string name="month_no_expenses_body">Add one yourself, or move it here from Split or Banking.</string>
     <!-- %1$s amount left -->
     <string name="month_left">%1$s left</string>
     <!-- %1$s amount over the limit -->

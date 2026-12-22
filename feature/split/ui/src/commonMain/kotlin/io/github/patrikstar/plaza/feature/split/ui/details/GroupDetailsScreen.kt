@@ -39,6 +39,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
@@ -70,6 +71,7 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_loadi
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_members
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_move_to_budget
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_no_expenses
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_no_expenses_body
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by_you
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_payment
@@ -201,11 +203,9 @@ private fun DetailsContent(
         sectionHeader(key = "expenses-header") { stringResource(Res.string.group_details_expenses) }
         if (state.hasNoExpenses) {
             item(key = "no-expenses") {
-                Text(
-                    text = stringResource(Res.string.group_details_no_expenses),
-                    style = PlazaTheme.typography.body,
-                    color = PlazaTheme.colors.textSecondary,
-                    modifier = Modifier.padding(vertical = PlazaSpacing.sm),
+                SectionMessage(
+                    title = stringResource(Res.string.group_details_no_expenses),
+                    body = stringResource(Res.string.group_details_no_expenses_body),
                 )
             }
         } else {

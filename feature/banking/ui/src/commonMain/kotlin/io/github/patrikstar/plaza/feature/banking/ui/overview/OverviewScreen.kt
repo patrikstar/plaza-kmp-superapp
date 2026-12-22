@@ -31,6 +31,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -42,16 +43,20 @@ import io.github.patrikstar.plaza.feature.banking.presentation.overview.Overview
 import io.github.patrikstar.plaza.feature.banking.ui.card.BankCardView
 import io.github.patrikstar.plaza.feature.banking.ui.card.previewFace
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
+import io.github.patrikstar.plaza.feature.banking.ui.resources.ic_banking
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_account_cards
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_account_no_cards
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_accounts
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_cards
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_body
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_card
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_send
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_transfer
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -79,7 +84,7 @@ internal fun OverviewScreen(
         modifier = modifier,
         onBack = { onIntent(OverviewIntent.BackClicked) },
         floatingActionButton = {
-            if (!state.isLoading) {
+            if (!state.isLoading && !state.isEmpty) {
                 Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
                     if (state.canTransfer) {
                         PlazaButton(
@@ -96,13 +101,18 @@ internal fun OverviewScreen(
             }
         },
     ) { contentPadding ->
-        if (state.isLoading) {
-            LoadingPlaceholder(stringResource(Res.string.overview_loading), contentPadding) {
+        when {
+            state.isLoading -> LoadingPlaceholder(stringResource(Res.string.overview_loading), contentPadding) {
                 SkeletonCard(SkeletonRowLines, Modifier.height(180.dp))
                 repeat(3) { SkeletonCard(SkeletonRowLines) }
             }
-        } else {
-            OverviewContent(state, onIntent, contentPadding)
+            state.isEmpty -> StateMessage(
+                title = stringResource(Res.string.overview_empty_title),
+                body = stringResource(Res.string.overview_empty_body),
+                contentPadding = contentPadding,
+                icon = painterResource(Res.drawable.ic_banking),
+            )
+            else -> OverviewContent(state, onIntent, contentPadding)
         }
     }
 }
@@ -213,6 +223,12 @@ private fun OverviewDarkPreview() {
 @Composable
 private fun OverviewLightPreview() {
     PlazaTheme(darkTheme = false) { OverviewScreen(state = previewState, onIntent = {}) }
+}
+
+@Preview
+@Composable
+private fun OverviewEmptyPreview() {
+    PlazaTheme(darkTheme = false) { OverviewScreen(state = OverviewUiState(isLoading = false), onIntent = {}) }
 }
 
 @Preview

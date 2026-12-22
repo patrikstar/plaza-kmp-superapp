@@ -27,6 +27,7 @@
     <string name="group_details_paid_by_you">Заплатили ви</string>
     <string name="group_details_paid_by">Заплатив(ла) %1$s</string>
     <string name="group_details_no_expenses">Витрат ще немає</string>
+    <string name="group_details_no_expenses_body">Додайте першу: хто заплатив і як її поділити.</string>
     <string name="group_details_add_expense">Додати витрату</string>
     <string name="group_details_add_member">Додати учасника</string>
     <string name="group_details_who_pays_whom">Хто кому платить</string>

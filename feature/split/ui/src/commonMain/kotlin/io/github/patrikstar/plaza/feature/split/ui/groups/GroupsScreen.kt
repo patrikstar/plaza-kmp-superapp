@@ -46,6 +46,8 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.groups_settled
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_are_owed
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_owe
+import io.github.patrikstar.plaza.feature.split.ui.resources.ic_split
+import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -99,6 +101,7 @@ internal fun GroupsScreen(
                 title = stringResource(Res.string.groups_empty_title),
                 body = stringResource(Res.string.groups_empty_body),
                 contentPadding = contentPadding,
+                icon = painterResource(Res.drawable.ic_split),
             )
             else -> GroupsList(state.groups, onIntent, contentPadding)
         }

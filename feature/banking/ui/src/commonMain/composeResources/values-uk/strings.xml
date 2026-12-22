@@ -18,6 +18,8 @@
     <string name="overview_loading">Завантажуємо ваші рахунки</string>
     <string name="overview_cards">Картки</string>
     <string name="overview_accounts">Рахунки</string>
+    <string name="overview_empty_title">Рахунків ще немає</string>
+    <string name="overview_empty_body">Тут з’являться ваші рахунки й картки.</string>
     <string name="overview_transfer">Переказ</string>
     <string name="overview_open_card">відкрити картку</string>
     <string name="overview_open_history">відкрити історію</string>

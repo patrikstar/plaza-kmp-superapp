@@ -4,7 +4,7 @@ Compose theme, tokens and shared components (ADR-010, ADR-017).
 - Screens use semantic tokens only. Tokens are generated from `design/tokens` — never edit generated code.
 - Every component has a SwiftUI twin in `iosApp/Packages/PlazaDesignSystem` with the same name, and appears in
   both catalogs (`app/catalog`, `CatalogView`).
-- Components: `PlazaScreenScaffold`, `PlazaListRow`, `LabeledAmount`, `StateMessage`, skeletons, `PlazaTextField`,
+- Components: `PlazaScreenScaffold`, `PlazaListRow`, `LabeledAmount`, `StateMessage` (a whole screen is empty), `SectionMessage` (one section is), skeletons, `PlazaTextField`,
   `PlazaPasswordField`, `PlazaCodeField`, `PlazaSearchField` (no SwiftUI twins yet: SwiftUI catch-up),
   `MiniAppTile` + `MiniAppAppearance` (Home, ADR-022) and `CountBadge` (ADR-031; no SwiftUI twins yet),
   `PlazaSheetHeader` (confirm action optional, "Cancel" by default), `ScreenOverlays`, `ContentErrorMessage` (root screen's failed load),

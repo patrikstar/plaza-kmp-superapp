@@ -20,7 +20,7 @@ Compose components in `core/designsystem` (package `component`), SwiftUI twins i
 |---|---|
 | `PlazaScreenScaffold(title, onBack?)` | `.plazaScreen(title:)` (NavigationStack provides back) |
 | `LoadingPlaceholder`, `SkeletonCard`, `SkeletonBar` | `.plazaLoading(accessibilityLabel:)` (redacted real rows) |
-| `StateMessage(title, body)` | system `ContentUnavailableView` |
+| `StateMessage(title, body, icon)` for a whole screen, `SectionMessage(title, body)` for one section | system `ContentUnavailableView` |
 | `SectionHeader`, `LazyListScope.sectionHeader` | `Section("…")` |
 | `PlazaListRow(title, subtitle, onClick?, trailing)` | `PlazaListRow(title:subtitle:showsDisclosure:trailing:)` + `.plazaListStyle()`, `.plazaRowBackground()` |
 | `LabeledAmount`, `amountAccessibilityLabel`, `String.withoutSign()` | same names |
