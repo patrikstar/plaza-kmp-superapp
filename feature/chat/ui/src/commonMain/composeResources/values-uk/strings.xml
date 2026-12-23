@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Chat, Ukrainian. Same keys as values/ (ADR-025). -->
 <resources>
-    <string name="chat_mini_app_title">Чат</string>
+    <string name="chat_tab_title">Чат</string>
 
     <string name="day_today">Сьогодні</string>
     <string name="day_yesterday">Учора</string>

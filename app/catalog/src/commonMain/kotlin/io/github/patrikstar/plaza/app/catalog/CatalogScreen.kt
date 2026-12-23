@@ -48,7 +48,10 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSearchField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaTab
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaTabBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaValueRow
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SettingsButton
@@ -179,7 +182,22 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm)) {
             val icon = painterResource(Res.drawable.ic_catalog_tile)
             MiniAppShortcut(title = "Split", icon = icon, tint = PlazaTint.Coral, onClick = {})
-            MiniAppShortcut(title = "Chat", icon = icon, tint = PlazaTint.Indigo, onClick = {}, badge = 3)
+            MiniAppShortcut(title = "Budget", icon = icon, tint = PlazaTint.Amber, onClick = {})
+        }
+
+        SectionHeader("Tab bar")
+        val tabIcon = painterResource(Res.drawable.ic_catalog_tile)
+        PlazaTabBar(
+            listOf(
+                PlazaTab("Home", tabIcon, isSelected = true, badge = 0, onClick = {}),
+                PlazaTab("Chat", tabIcon, isSelected = false, badge = 3, onClick = {}),
+            ),
+        )
+
+        SectionHeader("Value rows")
+        PlazaRowGroup(listOf("Language" to "English", "Name" to "Olena Koval")) { (label, value) ->
+            val isLocked = label == "Name"
+            PlazaValueRow(label, value, onClick = if (isLocked) null else ({}), isLocked = isLocked)
         }
 
         SectionHeader("Loading skeleton")

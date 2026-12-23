@@ -40,11 +40,14 @@ public fun InitialAvatar(
     ) {
         Text(
             name.firstGrapheme().uppercase(),
-            style = PlazaTheme.typography.label,
+            style = if (size < LargeAvatarSize) PlazaTheme.typography.label else PlazaTheme.typography.headline,
             color = tint.content,
         )
     }
 }
+
+/** From here on the letter of a list row would look lost. */
+private val LargeAvatarSize = 56.dp
 
 @Preview
 @Composable

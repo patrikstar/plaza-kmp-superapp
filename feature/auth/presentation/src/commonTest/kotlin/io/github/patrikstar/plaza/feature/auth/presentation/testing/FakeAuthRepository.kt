@@ -20,6 +20,10 @@ internal class FakeAuthRepository : AuthRepository {
     private val mutableSession = MutableStateFlow<Session?>(null)
     override val session: StateFlow<Session?> = mutableSession.asStateFlow()
 
+    fun startSession(session: Session) {
+        mutableSession.value = session
+    }
+
     val signInCalls = mutableListOf<Pair<String, String>>()
 
     /** The next `signIn` answers. */

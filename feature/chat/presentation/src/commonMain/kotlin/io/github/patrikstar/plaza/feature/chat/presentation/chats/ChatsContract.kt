@@ -46,8 +46,6 @@ public sealed interface ChatsIntent {
     public data class ChatClicked(val id: String) : ChatsIntent
 
     public data object NewChatClicked : ChatsIntent
-
-    public data object BackClicked : ChatsIntent
 }
 
 public sealed interface ChatsEffect

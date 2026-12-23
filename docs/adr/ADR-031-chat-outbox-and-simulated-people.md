@@ -82,7 +82,8 @@ How the card learns about its payment:
   reload asks for as many messages as were loaded; with only the first page, someone reading older messages would be
   thrown to the newest.
 - **Unread**: a message is read when the conversation is on screen (resumed), not when its ViewModel exists. The
-  total is a `MiniAppBadge` in `core:navigation`, which Home shows on the tile.
+  total is a `MiniAppBadge` in `core:navigation`, which Home shows on the tile
+  (since [ADR-045](ADR-045-tabs-and-account-page.md) the number on its tab).
 - **Design system**: `CountBadge`; `PlazaScreenScaffold` gets a small app bar with a subtitle and a bottom bar.
 
 ## Consequences

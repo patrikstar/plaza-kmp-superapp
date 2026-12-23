@@ -4,7 +4,6 @@ import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.common.time.CurrentTime
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.MiniApp
-import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
@@ -18,7 +17,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.history.dayHeader
 import io.github.patrikstar.plaza.feature.banking.presentation.history.toItem
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
-import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenSettings
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenProfile
 import io.github.patrikstar.plaza.feature.banking.presentation.shortIban
 import io.github.patrikstar.plaza.feature.banking.presentation.toFace
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
@@ -32,7 +31,7 @@ import kotlinx.coroutines.flow.onStart
 import kotlinx.datetime.LocalDate
 
 /**
- * The app's main screen (ADR-041): my accounts and cards (ADR-029), and the way to every mini-app. Follows every change, a
+ * The first tab (ADR-041, ADR-045): my accounts and cards (ADR-029), and the way to every mini-app. Follows every change, a
  * transfer or a frozen card shows at once. [miniApps] are all `MiniApp` bindings in Koin, fixed at build time.
  */
 public class OverviewViewModel internal constructor(
@@ -40,13 +39,12 @@ public class OverviewViewModel internal constructor(
     identity: IdentityStatusSource,
     user: SignedInUserSource,
     miniApps: List<MiniApp>,
-    badges: List<MiniAppBadge>,
     private val moneyFormatter: MoneyFormatter,
     private val today: Today,
     private val currentTime: CurrentTime,
     private val navigator: Navigator,
     private val openIdentityCheck: OpenIdentityCheck,
-    private val openSettings: OpenSettings,
+    private val openProfile: OpenProfile,
 ) : MviViewModel<OverviewUiState, OverviewIntent, OverviewEffect>(OverviewUiState()) {
 
     private val miniAppsById: Map<String, MiniApp> = miniApps.associateBy { it.id }
@@ -55,7 +53,6 @@ public class OverviewViewModel internal constructor(
         require(miniAppsById.size == miniApps.size) { "Two mini-apps share an id: ${miniApps.map { it.id }}" }
         val items = miniApps.sortedBy { it.order }.map { MiniAppItem(it.id) }
         reduce { copy(miniApps = items, partOfDay = currentTime().partOfDay()) }
-        badges.forEach(::observe)
         observeName(user)
 
         // Accounts are here offline, too: they don't wait for the identity.
@@ -93,7 +90,7 @@ public class OverviewViewModel internal constructor(
             is OverviewIntent.SendClicked ->
                 navigator.navigate(BankingRoute.SendMoney(fromAccountId = intent.fromAccountId))
             is OverviewIntent.MiniAppClicked -> miniAppsById[intent.id]?.let { navigator.navigate(it.entryRoute) }
-            OverviewIntent.SettingsClicked -> openSettings.open()
+            OverviewIntent.ProfileClicked -> openProfile.open()
         }
     }
 
@@ -131,16 +128,6 @@ public class OverviewViewModel internal constructor(
             // The screen works without a name.
             .catch { }
             .onEach { name -> reduce { copy(userName = name) } }
-            .launchIn(viewModelScope)
-    }
-
-    private fun observe(badge: MiniAppBadge) {
-        badge.count
-            // The screen works without a number; the mini-app itself shows what is wrong.
-            .catch { emit(0) }
-            .onEach { count ->
-                reduce { copy(miniApps = miniApps.map { if (it.id == badge.id) it.copy(badge = count) else it }) }
-            }
             .launchIn(viewModelScope)
     }
 

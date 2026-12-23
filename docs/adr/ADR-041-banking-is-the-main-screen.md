@@ -1,7 +1,8 @@
 # ADR-041: Banking is the main screen
 
 - **Status:** Accepted (amended: recent transactions, see "Amendment 1"; personal header, see "Amendment 2";
-  accounts before cards, see "Amendment 3"; more cards for an account, see "Amendment 4")
+  accounts before cards, see "Amendment 3"; more cards for an account, see "Amendment 4"; tabs,
+  see [ADR-045](ADR-045-tabs-and-account-page.md))
 - **Date:** 2026-12-23
 - **Amends:** [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (Home goes; the `MiniApp` registry stays)
 - **Refines:** [ADR-008](ADR-008-navigation.md) (tabs), [ADR-025](ADR-025-settings-and-typed-datastore.md) (where the gear

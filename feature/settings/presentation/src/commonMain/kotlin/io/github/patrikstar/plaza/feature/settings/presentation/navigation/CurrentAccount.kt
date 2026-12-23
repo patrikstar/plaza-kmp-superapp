@@ -4,10 +4,10 @@ import kotlinx.coroutines.flow.Flow
 
 /** Whose app it is now: Settings also opens from the intro. */
 public enum class AccountKind {
-    /** Nobody is signed in: nothing to sign out of or delete. */
+    /** Nobody is signed in: there is nothing to protect. */
     None,
 
-    /** Can be left, but there is no account to delete. */
+    /** Made-up data, which needs no protection. */
     Demo,
     Own,
 }

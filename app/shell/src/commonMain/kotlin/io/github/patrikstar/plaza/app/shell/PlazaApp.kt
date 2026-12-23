@@ -19,14 +19,17 @@ import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
 import io.github.patrikstar.plaza.app.shell.splash.AnimatedSplash
+import io.github.patrikstar.plaza.core.designsystem.component.TabAppearance
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaMotion
 import io.github.patrikstar.plaza.core.navigation.AppStart
+import io.github.patrikstar.plaza.core.navigation.AppTab
 import io.github.patrikstar.plaza.core.navigation.ModalRoute
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
+import org.koin.compose.getKoin
 import org.koin.compose.koinInject
 
 /**
@@ -40,6 +43,7 @@ import org.koin.compose.koinInject
  * first screen is composed after it.
  *
  * @param entries passed in by the assembler, so the shell never depends on features.
+ * @param tabs how each tab of the bar at the bottom looks (ADR-045); [appTabs] are the tabs themselves, from Koin.
  * @param gate stands around the screens and may cover them: the app lock (ADR-042). Keeps its content composed.
  * @param onDarkThemeChanged tells the platform which theme is drawn, e.g. for the color of Android's system bar icons.
  * @param onReadyToDraw called before the first frame with content: the platform can drop its splash screen.
@@ -47,14 +51,17 @@ import org.koin.compose.koinInject
 @Composable
 public fun PlazaApp(
     entries: EntryProviderScope<Route>.() -> Unit,
+    tabs: List<TabAppearance>,
     modifier: Modifier = Modifier,
     gate: @Composable (screens: @Composable () -> Unit) -> Unit = { screens -> screens() },
     navigator: Navigator = koinInject(),
+    appTabs: List<AppTab> = getKoin().let { koin -> remember(koin) { koin.getAll() } },
     settingsSource: AppSettingsSource = koinInject(),
     appStart: AppStart = koinInject(),
     onDarkThemeChanged: (isDark: Boolean) -> Unit = {},
     onReadyToDraw: () -> Unit = {},
 ) {
+    val allTabs = remember(appTabs) { AppTabs(appTabs, tabs) }
     LaunchedEffect(appStart) { appStart.start() }
     // Saveable: a rotated Activity, or one the system restores from the recents, doesn't play the splash again.
     // Kept outside ProvideAppLanguage, which starts its content over when the language changes.
@@ -75,7 +82,7 @@ public fun PlazaApp(
         PlazaTheme(darkTheme = darkTheme) {
             Crossfade(targetState = splashFinished, animationSpec = tween(PlazaMotion.baseMillis)) { finished ->
                 if (finished) {
-                    gate { PlazaNavDisplay(entries, navigator, modifier) }
+                    gate { PlazaNavDisplay(entries, allTabs, navigator, modifier) }
                 } else {
                     AnimatedSplash(onFinished = { splashFinished = true })
                 }
@@ -87,19 +94,25 @@ public fun PlazaApp(
 @Composable
 private fun PlazaNavDisplay(
     entries: EntryProviderScope<Route>.() -> Unit,
+    tabs: AppTabs,
     navigator: Navigator,
     modifier: Modifier,
 ) {
     val backStack by navigator.backStack.collectAsStateWithLifecycle()
-    // Built once: the registrations don't change at runtime. Modal routes get the sheet marker here, so features
-    // register them like any other screen.
-    val entryProvider = remember(entries) {
+    val tabCounts = tabs.collectCounts()
+    // Built once: the registrations don't change at runtime. Modal routes get the sheet marker and tabs the bar here,
+    // so features register them like any other screen.
+    val entryProvider = remember(entries, tabs, tabCounts, navigator) {
         val provider = entryProvider(builder = entries)
-        val withModals: (Route) -> NavEntry<Route> = { route ->
+        val framed: (Route) -> NavEntry<Route> = { route ->
             val entry = provider(route)
-            if (route is ModalRoute) entry.asModalSheet(route) else entry
+            when {
+                route is ModalRoute -> entry.asModalSheet(route)
+                tabs.isTab(route) -> entry.withTabBar(route, tabs, tabCounts, navigator)
+                else -> entry
+            }
         }
-        withModals
+        framed
     }
     val sceneStrategy = remember { ModalSheetSceneStrategy<Route>() }
 

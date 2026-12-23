@@ -29,11 +29,8 @@ public data class OverviewUiState(
     val isEmpty: Boolean get() = !isLoading && slides.none { it is OverviewSlide.Account }
 }
 
-/**
- * [id] is `MiniApp.id`: each UI looks up the title and the icon by it. [badge]: the mini-app's `MiniAppBadge`, `0` for
- * none.
- */
-public data class MiniAppItem(val id: String, val badge: Int = 0)
+/** [id] is `MiniApp.id`: each UI looks up the title and the icon by it. */
+public data class MiniAppItem(val id: String)
 
 /** One page of the slider on the main screen. [key] is stable: the page in front stays when others come or go. */
 public sealed interface OverviewSlide {
@@ -116,7 +113,7 @@ public sealed interface OverviewIntent {
 
     public data class MiniAppClicked(val id: String) : OverviewIntent
 
-    public data object SettingsClicked : OverviewIntent
+    public data object ProfileClicked : OverviewIntent
 }
 
 public sealed interface OverviewEffect

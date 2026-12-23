@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Chat. Every string also in values-uk (ADR-025). -->
 <resources>
-    <string name="chat_mini_app_title">Chat</string>
+    <string name="chat_tab_title">Chat</string>
 
     <string name="day_today">Today</string>
     <string name="day_yesterday">Yesterday</string>

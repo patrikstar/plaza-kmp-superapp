@@ -32,6 +32,7 @@ import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemContentType
 import androidx.paging.compose.itemKey
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
@@ -107,7 +108,7 @@ internal fun ConversationScreen(
     PlazaScreenScaffold(
         title = state.title,
         subtitle = subtitleText(state),
-        isTitleLarge = false,
+        appBar = PlazaAppBar.Centered,
         modifier = modifier,
         onBack = { onIntent(ConversationIntent.BackClicked) },
         bottomBar = { if (!state.isLoading) MessageField(state, onIntent) },

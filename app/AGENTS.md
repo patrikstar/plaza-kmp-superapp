@@ -4,14 +4,16 @@
   Theme and language come from `AppSettingsSource` (`settings:api`); `ProvideAppLanguage` is expect/actual (ADR-025).
   `AnimatedSplash` plays before the first screen (ADR-013 Amendment 1): its first frame must equal the system splash.
   `PlazaApp(gate = …)` wraps the screens: the assemblers pass `AppLockGate` (ADR-042).
+  Tabs (ADR-045): every `AppTab` in Koin, drawn with the `TabAppearance`s the assemblers pass as `PlazaApp(tabs = …)`; the bar is part of
+  each tab's entry (`AppTabs`).
   Knows no feature; features pass their `entry<…>` providers. The icons on the main screen come from `bankingEntries(miniApps)`:
   each mini-app's `ui` exposes a `MiniAppAppearance`, the assemblers (`MainActivity`, `MainViewController`) list them.
 - `graph/`: `plazaModule`, the Koin graph shared by all three assemblers (start route `AuthRoute.Intro` + every
   core/feature module; `plazaFeaturesModule` is the same without the `Navigator`). A new feature module is added
-  here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Banking, a new account on to the identity check (ADR-040, ADR-041), `OpenSettings`, `OpenAppSettings`, `CurrentAccount`, `OpenDeleteAccount` and `SignOut`
+  here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Banking, a new account on to the identity check (ADR-040, ADR-041), `OpenAppSettings`, `CurrentAccount` and `AppLockState`
   (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), `AppStart`: the stored session picks Banking or
   the intro before the first frame (ADR-028), `SessionWatch`: the end of a session opens the intro, and `LocalUserData`:
-  sign-out empties the database (ADR-034), `OpenAppLock`, and `ProtectedSession` + `AppLock`, which `AppStart` starts first (ADR-042). So no repository may remember what is in the database.
+  sign-out empties the database (ADR-034), `OpenAppLock`, `OpenProfile` and `IdentityState` (ADR-045), and `ProtectedSession` + `AppLock`, which `AppStart` starts first (ADR-042). So no repository may remember what is in the database.
 - `database/`: the app's one Room database (ADR-027): `PlazaDatabase` lists every feature's entities, Room's
   processor generates their DAOs here, `plazaDatabaseModule` binds the database, `DatabaseTransactions` and each
   DAO. Schema in `schemas/`, checked by `PlazaDatabaseSchemaTest`. A feature with tables adds them here once.

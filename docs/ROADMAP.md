@@ -134,7 +134,7 @@
 - [x] Accounts and sign-in (ADR-033):
   - [x] Server: registration, sign-in with a one-time code by email, JWT + refresh rotation, profile, account deletion.
   - [x] App: sign in through the server, encrypted tokens, refresh on 401, sign-out wipes local data (ADR-034).
-  - [x] App: registration, delete account in Settings (ADR-034).
+  - [x] App: registration, delete account (ADR-034), on the account page since ADR-045.
   - [x] Intro with log in, sign up and a demo without a server; sign-up asks for the person and leads to the identity
         check (ADR-040).
   - [x] App lock: PIN, biometrics on Android, "Are you still here?" after 10 minutes (ADR-042).
@@ -157,6 +157,8 @@
   - [x] Photos of the document and a selfie (ADR-039), with CameraX on Android.
   - [ ] More accounts in other currencies, closing an empty one.
   - [x] Navigation: Banking is the main screen, the mini-apps are icons on it (ADR-041).
+  - [x] Tabs at the bottom: Home, Chat, Account, Settings; the account page (ADR-045).
+  - [ ] Account page: phone, country and date of birth, each changed in a sheet (ADR-045).
   - [ ] Look of the app, reworked.
   - [ ] Deposits.
   - [ ] Credit card, then loans.

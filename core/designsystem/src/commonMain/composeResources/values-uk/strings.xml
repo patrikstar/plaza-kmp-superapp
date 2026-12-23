@@ -21,6 +21,7 @@
     <string name="plaza_amount_error_fraction">Забагато цифр після десяткового роздільника</string>
     <string name="plaza_amount_error_not_positive">Сума має бути більшою за нуль</string>
     <string name="plaza_amount_error_too_large">Сума завелика</string>
+    <string name="plaza_locked">не можна змінити</string>
     <string name="plaza_settings">Налаштування</string>
     <string name="plaza_date_long">%1$d %2$s %3$d</string>
     <string name="plaza_date_select">Вибрати</string>

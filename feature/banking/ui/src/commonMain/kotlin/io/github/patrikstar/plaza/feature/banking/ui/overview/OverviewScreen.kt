@@ -76,7 +76,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
-import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_settings
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_profile
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_account_empty
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_card
@@ -138,28 +138,9 @@ internal fun OverviewScreen(
         modifier = modifier,
         appBar = PlazaAppBar.Personal(
             greeting = greeting(state.partOfDay),
-            onClickLabel = stringResource(Res.string.overview_open_settings),
-            onClick = { onIntent(OverviewIntent.SettingsClicked) },
+            onClickLabel = stringResource(Res.string.overview_open_profile),
+            onClick = { onIntent(OverviewIntent.ProfileClicked) },
         ),
-        actionBar = if (contentError == null && !state.isLoading && !state.isEmpty) {
-            {
-                if (state.canTransfer) {
-                    PlazaButton(
-                        text = stringResource(Res.string.overview_transfer),
-                        onClick = { onIntent(OverviewIntent.TransferClicked(inFront?.accountId)) },
-                        style = PlazaButtonStyle.Secondary,
-                        modifier = Modifier.weight(1f),
-                    )
-                }
-                PlazaButton(
-                    text = stringResource(Res.string.overview_send),
-                    onClick = { onIntent(OverviewIntent.SendClicked(inFront?.accountId)) },
-                    modifier = Modifier.weight(1f),
-                )
-            }
-        } else {
-            null
-        },
     ) { contentPadding ->
         val appearanceById = remember(miniApps) { miniApps.associateBy { it.id } }
         val sides = PaddingValues(
@@ -194,6 +175,9 @@ internal fun OverviewScreen(
                 }
                 else -> {
                     item(key = "slides") { OverviewSlider(pagerState, slides, sides, onIntent) }
+                    item(key = "payments") {
+                        PaymentButtons(state.canTransfer, inFront?.accountId, onIntent, Modifier.padding(sides))
+                    }
                     shortcuts()
                     if (inFront != null) recent(inFront, onIntent, sides)
                 }
@@ -211,6 +195,34 @@ private fun greeting(partOfDay: PartOfDay): String = stringResource(
     },
 )
 
+/** Right under the money they move. */
+@Composable
+private fun PaymentButtons(
+    canTransfer: Boolean,
+    accountId: String?,
+    onIntent: (OverviewIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Row(
+        modifier = modifier.fillMaxWidth().padding(vertical = PlazaSpacing.xs),
+        horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+    ) {
+        if (canTransfer) {
+            PlazaButton(
+                text = stringResource(Res.string.overview_transfer),
+                onClick = { onIntent(OverviewIntent.TransferClicked(accountId)) },
+                style = PlazaButtonStyle.Secondary,
+                modifier = Modifier.weight(1f),
+            )
+        }
+        PlazaButton(
+            text = stringResource(Res.string.overview_send),
+            onClick = { onIntent(OverviewIntent.SendClicked(accountId)) },
+            modifier = Modifier.weight(1f),
+        )
+    }
+}
+
 private fun LazyListScope.shortcuts(
     items: List<MiniAppItem>,
     appearanceById: Map<String, MiniAppAppearance>,
@@ -224,7 +236,6 @@ private fun LazyListScope.shortcuts(
                 MiniAppShortcut(
                     appearance = appearanceById.requireAppearance(item),
                     onClick = { onIntent(OverviewIntent.MiniAppClicked(item.id)) },
-                    badge = item.badge,
                 )
             }
         }
@@ -356,7 +367,7 @@ private val LoadingCardHeight = 180.dp
 private val MessagePadding = PaddingValues(vertical = PlazaSpacing.xl)
 private const val LOADING_ROWS = 3
 
-private val previewMiniApps = listOf("split", "rates", "chat").map {
+private val previewMiniApps = listOf("split", "rates", "budget").map {
     MiniAppAppearance(
         id = it,
         title = Res.string.overview_title,
@@ -364,7 +375,7 @@ private val previewMiniApps = listOf("split", "rates", "chat").map {
         tint = PlazaTint.of(it),
     )
 }
-private val previewItems = listOf(MiniAppItem("split"), MiniAppItem("rates"), MiniAppItem("chat", badge = 3))
+private val previewItems = listOf(MiniAppItem("split"), MiniAppItem("rates"), MiniAppItem("budget"))
 
 private val previewRecent = listOf(
     RecentTransaction(
