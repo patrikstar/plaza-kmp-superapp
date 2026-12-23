@@ -134,7 +134,7 @@ internal class DemoBankStory(private val now: Instant, private val timeZone: Tim
         id = cardId(account),
         accountId = account.id,
         network = network,
-        number = CardNumber.of(PLAZA_CARD + number).digits,
+        number = plazaCard(network, number),
         expiryMonth = expiryMonth,
         expiryYear = today.year + years,
         cvv = cvv,

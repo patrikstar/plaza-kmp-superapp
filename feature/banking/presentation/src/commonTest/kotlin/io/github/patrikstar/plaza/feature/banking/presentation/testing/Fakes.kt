@@ -99,6 +99,11 @@ internal class FakeBankingRepository : BankingRepository {
     var codeOutcome: Outcome<PaymentCode> = Outcome.Success(PaymentCode(length = CODE.length))
     val opened = mutableListOf<BankAccount>()
 
+    val issued = mutableListOf<IssuedCard>()
+
+    /** Answers the next [issueCard] calls in order; once empty, every one succeeds. */
+    val issueOutcomes = ArrayDeque<Outcome<Unit>>()
+
     /** Answers the next openings in order; once empty, every one succeeds. */
     val openOutcomes = ArrayDeque<Outcome<Unit>>()
     var rate: Outcome<ExchangeRate> = Outcome.Success(ExchangeRate.parse(Currency.UAH, Currency.EUR, "0.0206"))
@@ -169,6 +174,16 @@ internal class FakeBankingRepository : BankingRepository {
         return openOutcomes.removeFirstOrNull() ?: Outcome.Success(Unit)
     }
 
+    override suspend fun issueCard(
+        id: CardId,
+        accountId: AccountId,
+        network: CardNetwork,
+        name: String?,
+    ): Outcome<Unit> {
+        issued += IssuedCard(id, accountId, network, name)
+        return issueOutcomes.removeFirstOrNull() ?: Outcome.Success(Unit)
+    }
+
     override suspend fun rate(from: Currency, to: Currency): Outcome<ExchangeRate> = rate
 
     override suspend fun sendPayment(request: PaymentRequest): Outcome<PaymentId> {
@@ -176,6 +191,8 @@ internal class FakeBankingRepository : BankingRepository {
         return sendOutcomes.removeFirstOrNull() ?: Outcome.Success(PaymentId("p${payRequests.size}"))
     }
 }
+
+internal data class IssuedCard(val id: CardId, val accountId: AccountId, val network: CardNetwork, val name: String?)
 
 internal const val CODE = "123456"
 

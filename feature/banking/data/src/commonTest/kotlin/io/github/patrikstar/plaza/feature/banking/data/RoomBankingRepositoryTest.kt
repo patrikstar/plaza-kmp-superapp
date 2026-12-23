@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.AmountRange
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
+import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
 import io.github.patrikstar.plaza.feature.banking.domain.DayRange
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
@@ -77,11 +78,21 @@ class RoomBankingRepositoryTest {
     }
 
     @Test
-    fun anOpenedAccountShowsWithItsCard() = runTest {
+    fun anOpenedAccountShowsWithTheCardsIssuedForIt() = runTest {
         repository.openAccount(AccountId("a"), "Savings", Currency.USD).getOrThrow()
 
         assertEquals(listOf(Currency.USD), repository.observeAccounts().first().map { it.currency })
-        assertEquals(AccountId("a"), repository.observeCards().first().single().accountId)
+        assertEquals(emptyList(), repository.observeCards().first())
+
+        repository.issueCard(CardId("1"), AccountId("a"), CardNetwork.Mastercard, "Online").getOrThrow()
+        repository.issueCard(CardId("2"), AccountId("a"), CardNetwork.Visa, name = null).getOrThrow()
+
+        val cards = repository.observeCards().first()
+        assertEquals(
+            listOf(CardNetwork.Mastercard to "Online", CardNetwork.Visa to null),
+            cards.map { it.network to it.name },
+        )
+        assertTrue(cards.all { it.accountId == AccountId("a") })
     }
 
     @Test

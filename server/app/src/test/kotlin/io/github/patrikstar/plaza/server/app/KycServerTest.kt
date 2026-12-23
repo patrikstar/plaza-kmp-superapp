@@ -65,7 +65,7 @@ class KycServerTest {
             listOf(account.kind, account.name, account.currency),
         )
         assertEquals(1_000_00, account.balanceMinor)
-        assertEquals("OLENA KOVAL", bank.cards.single().holder)
+        assertEquals(0, bank.cards.size)
 
         olena.submit().expect(HttpStatusCode.NoContent)
         assertProblem(olena.save(details()), HttpStatusCode.Conflict, KycApiErrorCodes.NOT_EDITABLE)
@@ -224,7 +224,6 @@ class KycServerTest {
 
         val bank = olena.bank()
         assertEquals(listOf("EUR", "UAH"), bank.accounts.map { it.currency })
-        assertEquals(setOf("OLENA KOVAL"), bank.cards.map { it.holder }.toSet())
     }
 
     @Test

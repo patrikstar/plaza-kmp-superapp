@@ -1,7 +1,7 @@
 # ADR-041: Banking is the main screen
 
 - **Status:** Accepted (amended: recent transactions, see "Amendment 1"; personal header, see "Amendment 2";
-  accounts before cards, see "Amendment 3")
+  accounts before cards, see "Amendment 3"; more cards for an account, see "Amendment 4")
 - **Date:** 2026-12-23
 - **Amends:** [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (Home goes; the `MiniApp` registry stays)
 - **Refines:** [ADR-008](ADR-008-navigation.md) (tabs), [ADR-025](ADR-025-settings-and-typed-datastore.md) (where the gear
@@ -72,8 +72,25 @@ Options considered:
 - An account shows no currency tile: its code and the amount say the same.
 - **Transfer and Send start from the account in front**, for a card from the account it pays from.
 - The transactions of every page are read at once: a swipe never waits. Which page is in front is only the UI's business.
-- An account still has one card. More cards for an account are the next step: they need a request on the server, where
-  `changes` returns one card for each account today.
+- An account still has one card; Amendment 4 changes that.
+
+## Amendment 4 (2026-12-23): any number of cards for an account
+Every account came with exactly one card, whether its owner needed it or not, and there was no way to a second one.
+
+Options considered for the way to a new card:
+1. **A "+" page after the last card** — chosen. The same as for accounts, and there also when there is no card yet.
+2. A button on the account's page: closer to the account, but one more target on a page that is a button itself.
+
+- **An account opens without a card**, also the first one after the identity check. Cards that exist stay.
+- **`PUT /v1/banking/cards/{id}`** issues one: virtual, free, and it works at once. The app makes the id once per sheet
+  (ADR-036), so a retry issues one card. It needs a confirmed identity: the holder's name comes from there.
+- **The user chooses the account, Visa or Mastercard and, if wanted, a name** (20 characters) that tells the cards of an
+  account apart. The name is on the card, in its history's title and in what a screen reader says.
+- **No limit** on the number of cards. A real bank would have one; this one has nothing to lose by it.
+- `changes` returns every card: in the order of the accounts, those of one account in the order they were issued.
+- Card numbers start with `400099` (Visa) or `555599` (Mastercard); a payment to either stays inside Plaza.
+- A new card comes to the front of the slider, like a new account.
+- Closing a card is a later step. Until then freezing stops one that isn't needed.
 
 ## Consequences
 - A new mini-app is still its modules, one `MiniApp` binding and one appearance.

@@ -24,11 +24,15 @@ public class BankingApi {
     public class Rate(public val from: String, public val to: String, public val parent: BankingApi = BankingApi())
 
     /**
-     * `PUT` [OpenAccountRequest] → 204: an account with a card, one in each currency, for someone whose identity is
-     * confirmed.
+     * `PUT` [OpenAccountRequest] → 204: one in each currency, for someone whose identity is confirmed. It has no cards
+     * yet ([Card]).
      */
     @Resource("accounts/{id}")
     public class Account(public val id: String, public val parent: BankingApi = BankingApi())
+
+    /** `PUT` [IssueCardRequest] → 204: one more card for an account of mine; it works at once. */
+    @Resource("cards/{id}")
+    public class Card(public val id: String, public val parent: BankingApi = BankingApi())
 
     /** `PUT` [CardFrozenRequest] → 204. */
     @Resource("cards/{id}/frozen")
@@ -86,7 +90,7 @@ public object BankingApiErrorCodes {
     /** 409: there is an account in this currency already. */
     public const val CURRENCY_TAKEN: String = "banking.account.currency_taken"
 
-    /** 403: only someone whose identity is confirmed can open an account. */
+    /** 403: only someone whose identity is confirmed can open an account or get a card. */
     public const val IDENTITY_REQUIRED: String = "banking.account.identity_required"
 }
 
@@ -95,7 +99,11 @@ public object BankingRules {
     /** ISO 4217 codes an account can be opened in; each has two fraction digits. */
     public val CURRENCIES: List<String> = listOf("UAH", "EUR", "USD")
 
+    /** Values of [IssueCardRequest.network]. */
+    public val CARD_NETWORKS: List<String> = listOf("visa", "mastercard")
+
     public const val MAX_ACCOUNT_NAME_LENGTH: Int = 40
+    public const val MAX_CARD_NAME_LENGTH: Int = 20
     public const val MAX_RECIPIENT_NAME_LENGTH: Int = 70
     public const val MAX_PURPOSE_LENGTH: Int = 140
     public const val MAX_REFERENCE_LENGTH: Int = 200

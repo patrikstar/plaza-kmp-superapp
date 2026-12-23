@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.feature.banking.contract.BankingApi
 import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
 import io.github.patrikstar.plaza.feature.banking.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
+import io.github.patrikstar.plaza.feature.banking.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.banking.contract.OpenAccountRequest
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentCodeResponse
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentRequest as PaymentRequestDto
@@ -16,6 +17,7 @@ import io.github.patrikstar.plaza.feature.banking.contract.RecipientAccountDto
 import io.github.patrikstar.plaza.feature.banking.contract.TransferRequest as TransferRequestDto
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
+import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentCode
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentRequest
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
@@ -37,6 +39,8 @@ internal interface BankingServer {
     suspend fun rate(from: Currency, to: Currency): Outcome<ExchangeRate>
 
     suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit>
+
+    suspend fun issueCard(id: CardId, accountId: AccountId, network: CardNetwork, name: String?): Outcome<Unit>
 
     suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit>
 
@@ -69,6 +73,15 @@ internal class KtorBankingServer(
 
     override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> = networkCall {
         http.put(BankingApi.Account(id.value)) { setBody(OpenAccountRequest(name, currency.code)) }
+    }
+
+    override suspend fun issueCard(
+        id: CardId,
+        accountId: AccountId,
+        network: CardNetwork,
+        name: String?,
+    ): Outcome<Unit> = networkCall {
+        http.put(BankingApi.Card(id.value)) { setBody(IssueCardRequest(accountId.value, network.key, name)) }
     }
 
     override suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit> = networkCall {

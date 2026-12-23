@@ -31,6 +31,7 @@ internal fun CardResponse.toEntity(position: Int) = BankingCardEntity(
     cvv = cvv,
     holder = holder,
     isFrozen = isFrozen,
+    name = name,
     position = position,
 )
 

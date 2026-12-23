@@ -72,11 +72,11 @@ class OverviewViewModelTest : MainDispatcherTest() {
     )
 
     @Test
-    fun accountsComeFirstThenTheWayToOneMoreThenCards() {
+    fun accountsComeFirstThenCardsEachWithTheWayToOneMore() {
         val state = viewModel().state.value
 
         assertEquals(
-            listOf("account-everyday", "account-travel", "account-savings", "open-account", "card-visa"),
+            listOf("account-everyday", "account-travel", "account-savings", "open-account", "card-visa", "issue-card"),
             state.slides.map { it.key },
         )
         val account = state.accounts.first()
@@ -88,6 +88,24 @@ class OverviewViewModelTest : MainDispatcherTest() {
         assertEquals(listOf("•••• 1111", "•••", "08/29"), listOf(card.face.number, card.face.cvv, card.face.expiry))
         assertEquals(listOf("everyday", "Everyday", "UAH"), listOf(card.accountId, card.accountName, card.currencyCode))
         assertTrue(state.canTransfer)
+    }
+
+    @Test
+    fun anAccountNeedsNoCard() {
+        repository.cards.value = emptyList()
+        val viewModel = viewModel()
+
+        assertEquals(emptyList(), viewModel.state.value.cards)
+        viewModel.onIntent(OverviewIntent.SlideClicked("issue-card"))
+        assertEquals(BankingRoute.IssueCard, navigator.current)
+    }
+
+    @Test
+    fun withoutAccountsThereIsNoWayToACard() {
+        repository.accounts.value = emptyList()
+        repository.cards.value = emptyList()
+
+        assertFalse(OverviewSlide.IssueCard in viewModel().state.value.slides)
     }
 
     @Test

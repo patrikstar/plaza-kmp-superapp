@@ -107,7 +107,14 @@ private fun CardFront(face: CardFace, accountName: String?) {
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Chip(onCard)
-            Spacer(Modifier.weight(1f))
+            Text(
+                text = face.name.orEmpty(),
+                style = PlazaTheme.typography.rowTitle,
+                color = onCard,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f).padding(horizontal = PlazaSpacing.sm),
+            )
             Text(networkName(face.networkKey), style = PlazaTheme.typography.title, color = onCard)
         }
         Text(
@@ -238,7 +245,9 @@ private fun BankCardPreview() {
 @Preview
 @Composable
 private fun BankCardAccountPreview() {
-    PlazaTheme(darkTheme = false) { BankCardView(previewFace, accountName = "Regular account") }
+    PlazaTheme(darkTheme = false) {
+        BankCardView(previewFace.copy(name = "Online"), accountName = "Regular account")
+    }
 }
 
 @Preview

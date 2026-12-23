@@ -131,7 +131,7 @@ internal fun OverviewScreen(
     val slides = rememberUpdatedState(state.slides)
     val pagerState = rememberPagerState { slides.value.size }
     val inFront = state.slides.getOrNull(pagerState.currentPage)
-    if (!state.isLoading && !state.isEmpty) ShowNewAccount(pagerState, state.slides)
+    if (!state.isLoading && !state.isEmpty) ShowNewSlide(pagerState, state.slides)
 
     PlazaScreenScaffold(
         title = state.firstName.orEmpty(),
@@ -235,7 +235,7 @@ private fun LazyListScope.shortcuts(
 private fun Map<String, MiniAppAppearance>.requireAppearance(item: MiniAppItem): MiniAppAppearance =
     requireNotNull(get(item.id)) { "No MiniAppAppearance for mini-app '${item.id}': pass it to bankingEntries()" }
 
-/** What happened last on the account in front, or what the card in front paid; nothing under "Open another account". */
+/** What happened last on the account in front, or what the card in front paid; nothing under a "+". */
 private fun LazyListScope.recent(slide: OverviewSlide, onIntent: (OverviewIntent) -> Unit, sides: PaddingValues) {
     val transactions = slide.recent ?: return
     item(key = "recent-header") {
@@ -269,7 +269,7 @@ private fun LazyListScope.recent(slide: OverviewSlide, onIntent: (OverviewIntent
 private fun recentTitle(slide: OverviewSlide): String = when (slide) {
     is OverviewSlide.Account -> stringResource(Res.string.overview_recent_account, slide.name)
     is OverviewSlide.Card -> stringResource(Res.string.overview_recent_card)
-    OverviewSlide.OpenAccount -> ""
+    OverviewSlide.OpenAccount, OverviewSlide.IssueCard -> ""
 }
 
 @Composable
@@ -391,6 +391,7 @@ private val previewState = OverviewUiState(
         OverviewSlide.Account("b", "Currency account", "UA37 … 4567", "€ 1 640,00", "EUR", emptyList()),
         OverviewSlide.OpenAccount,
         OverviewSlide.Card(previewFace, "a", "Regular account", "UAH", previewRecent),
+        OverviewSlide.IssueCard,
     ),
 )
 

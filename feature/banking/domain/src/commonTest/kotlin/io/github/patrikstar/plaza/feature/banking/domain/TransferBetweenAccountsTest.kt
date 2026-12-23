@@ -106,6 +106,13 @@ class TransferBetweenAccountsTest {
         override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> =
             error("Not used")
 
+        override suspend fun issueCard(
+            id: CardId,
+            accountId: AccountId,
+            network: CardNetwork,
+            name: String?,
+        ): Outcome<Unit> = error("Not used")
+
         override suspend fun rate(from: Currency, to: Currency): Outcome<ExchangeRate> {
             asked += from to to
             return rate

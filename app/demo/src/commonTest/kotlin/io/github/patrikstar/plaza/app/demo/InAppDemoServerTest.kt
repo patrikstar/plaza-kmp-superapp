@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
 import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
 import io.github.patrikstar.plaza.feature.banking.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
+import io.github.patrikstar.plaza.feature.banking.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentRequest
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentStatuses
 import io.github.patrikstar.plaza.feature.banking.contract.RateResponse
@@ -22,6 +23,7 @@ import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
 import io.github.patrikstar.plaza.feature.kyc.contract.KycApi
+import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.resources.get
@@ -153,6 +155,24 @@ class InAppDemoServerTest {
         val after = fixture.bank(before.version)
         assertEquals(listOf(-10_00L, 485_00L), after.transactions.map { it.amountMinor })
         assertTrue(after.cards.first().isFrozen)
+    }
+
+    @Test
+    fun anAccountGetsOneMoreCard() = demo { fixture ->
+        val before = fixture.bank()
+        val account = before.accounts.first()
+        repeat(2) {
+            fixture.http.put(BankingApi.Card("card-1")) {
+                setBody(IssueCardRequest(account.id, "mastercard", "Online"))
+            }
+        }
+
+        val card = fixture.bank(before.version).cards.drop(before.cards.size).single()
+        assertEquals(listOf(account.id, "mastercard", "Online"), listOf(card.accountId, card.network, card.name))
+        assertTrue(CardNumber.isLuhnValid(card.number))
+        fixture.http.put(BankingApi.CardFrozen(card.id)) { setBody(CardFrozenRequest(isFrozen = true)) }
+        val frozen = fixture.bank(before.version).cards.last()
+        assertEquals("Online" to true, frozen.name to frozen.isFrozen)
     }
 
     @Test

@@ -55,6 +55,8 @@ import io.github.patrikstar.plaza.feature.banking.ui.card.BankCardView
 import io.github.patrikstar.plaza.feature.banking.ui.card.CARD_ASPECT_RATIO
 import io.github.patrikstar.plaza.feature.banking.ui.card.previewFace
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_issue_card
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_issue_card_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_another_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_another_account_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_card
@@ -93,14 +95,16 @@ internal fun OverviewSlider(
     }
 }
 
-/** Brings an account to the front when it is opened: its currency decides where it lands, not where the user looks. */
+/**
+ * Brings an account or a card to the front when it is new: the currency decides where it lands, not where the user looks.
+ */
 @Composable
-internal fun ShowNewAccount(pagerState: PagerState, slides: List<OverviewSlide>) {
-    val accounts = slides.filterIsInstance<OverviewSlide.Account>().map { it.key }
-    var known by rememberSaveable { mutableStateOf(accounts) }
-    LaunchedEffect(accounts) {
-        val new = accounts.lastOrNull { it !in known }
-        known = accounts
+internal fun ShowNewSlide(pagerState: PagerState, slides: List<OverviewSlide>) {
+    val keys = slides.filter { it is OverviewSlide.Account || it is OverviewSlide.Card }.map { it.key }
+    var known by rememberSaveable { mutableStateOf(keys) }
+    LaunchedEffect(keys) {
+        val new = keys.lastOrNull { it !in known }
+        known = keys
         if (new != null) pagerState.scrollToPage(slides.indexOfFirst { it.key == new })
     }
 }
@@ -116,7 +120,16 @@ private fun Slide(slide: OverviewSlide, onClick: () -> Unit) {
             onClick = onClick,
             onClickLabel = stringResource(Res.string.overview_open_card),
         )
-        OverviewSlide.OpenAccount -> OpenAccountSlide(onClick)
+        OverviewSlide.OpenAccount -> AddSlide(
+            title = stringResource(Res.string.overview_open_another_account),
+            body = stringResource(Res.string.overview_open_another_account_body),
+            onClick = onClick,
+        )
+        OverviewSlide.IssueCard -> AddSlide(
+            title = stringResource(Res.string.overview_issue_card),
+            body = stringResource(Res.string.overview_issue_card_body),
+            onClick = onClick,
+        )
     }
 }
 
@@ -160,9 +173,7 @@ private fun AccountSlide(account: OverviewSlide.Account, onClick: () -> Unit) {
 }
 
 @Composable
-private fun OpenAccountSlide(onClick: () -> Unit) {
-    val title = stringResource(Res.string.overview_open_another_account)
-    val body = stringResource(Res.string.overview_open_another_account_body)
+private fun AddSlide(title: String, body: String, onClick: () -> Unit) {
     SlideSurface(description = "$title, $body", onClick = onClick) {
         TintTile(symbol = "+", tint = PlazaTint.Indigo)
         Column {
@@ -197,17 +208,17 @@ private fun SlideSurface(
     )
 }
 
-/** Round for an account, a small bar for a card, with a gap between the two groups. The pager itself speaks for them. */
+/** Round for accounts, a small bar for cards, with a gap between the two groups. The pager itself speaks for them. */
 @Composable
 private fun PageMarks(slides: List<OverviewSlide>, current: Int) {
-    val firstCard = slides.indexOfFirst { it is OverviewSlide.Card }
+    val firstCard = slides.indexOfFirst { it.isOfCards }
     Row(
         modifier = Modifier.fillMaxWidth().clearAndSetSemantics { },
         horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs, Alignment.CenterHorizontally),
     ) {
         slides.forEachIndexed { index, slide ->
             if (index == firstCard && index > 0) Spacer(Modifier.width(PlazaSpacing.xs))
-            val isCard = slide is OverviewSlide.Card
+            val isCard = slide.isOfCards
             val width = when {
                 index == current -> 20.dp
                 isCard -> 12.dp
@@ -230,6 +241,8 @@ private fun PageMarks(slides: List<OverviewSlide>, current: Int) {
     }
 }
 
+private val OverviewSlide.isOfCards: Boolean get() = this is OverviewSlide.Card || this is OverviewSlide.IssueCard
+
 /** How much of the next page shows. */
 private val Peek = 24.dp
 
@@ -249,6 +262,7 @@ private fun OverviewSliderPreview() {
                 OverviewSlide.Account("a", "Regular account", "UA90 … 6789", "₴ 48 210,50", "UAH"),
                 OverviewSlide.OpenAccount,
                 OverviewSlide.Card(previewFace, "a", "Regular account", "UAH"),
+                OverviewSlide.IssueCard,
             ),
         )
     }

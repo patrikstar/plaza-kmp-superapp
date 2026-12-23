@@ -29,7 +29,7 @@
     <string name="overview_show_all">All</string>
     <string name="overview_card_from">Pays from %1$s</string>
     <string name="overview_empty_title">No accounts yet</string>
-    <string name="overview_empty_body">Tell the bank who you are, and it opens your first account: with a card and a welcome bonus.</string>
+    <string name="overview_empty_body">Tell the bank who you are, and it opens your first account: with a welcome bonus.</string>
     <string name="overview_empty_review_body">The bank is checking your details. Your first account will show up here.</string>
     <string name="overview_empty_confirmed_body">The bank knows who you are: you can open an account.</string>
     <string name="overview_confirm_identity">Confirm your identity</string>
@@ -37,6 +37,8 @@
     <string name="overview_open_account">Open an account</string>
     <string name="overview_open_another_account">Open another account</string>
     <string name="overview_open_another_account_body">In a currency you don’t have yet</string>
+    <string name="overview_issue_card">Get a new card</string>
+    <string name="overview_issue_card_body">For any of your accounts, free of charge</string>
     <string name="overview_transfer">Transfer</string>
     <string name="overview_open_card">open the card</string>
     <string name="overview_open_history">open the history</string>
@@ -47,6 +49,14 @@
     <string name="open_account_name_too_long">At most %1$d characters</string>
     <string name="open_account_currency">Currency</string>
     <string name="open_account_currency_taken">You already have an account in this currency.</string>
+
+    <string name="issue_card_title">New card</string>
+    <string name="issue_card_confirm">Issue</string>
+    <string name="issue_card_account">Pays from</string>
+    <string name="issue_card_network">Card</string>
+    <string name="issue_card_name">Name (optional)</string>
+    <string name="issue_card_name_too_long">At most %1$d characters</string>
+    <string name="issue_card_note">A virtual card: it works right away. A name helps you tell your cards apart.</string>
 
     <string name="card_title">Card</string>
     <string name="card_loading">Loading the card</string>

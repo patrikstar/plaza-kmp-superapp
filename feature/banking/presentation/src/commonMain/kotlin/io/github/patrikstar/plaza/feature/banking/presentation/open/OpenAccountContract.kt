@@ -2,7 +2,7 @@ package io.github.patrikstar.plaza.feature.banking.presentation.open
 
 import io.github.patrikstar.plaza.feature.banking.domain.AccountRules
 
-/** A new account (ADR-036): its name and currency. The bank gives it a card, and the first one a welcome bonus. */
+/** A new account (ADR-036): its name and currency. The first one gets a welcome bonus. */
 public data class OpenAccountUiState(
     val name: String = "",
     val isNameTooLong: Boolean = false,

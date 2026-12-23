@@ -120,9 +120,11 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
             transaction("2", uah(500_00), LocalDateTime(2026, 12, 20, 10, 0)),
             transaction("1", uah(-90_00), LocalDateTime(2026, 12, 20, 9, 0)),
         )
+        repository.cards.value = listOf(VISA.copy(name = "Online"))
         val viewModel = viewModel(cardId = VISA.id.value)
 
         assertEquals("1111", viewModel.state.value.cardLast4)
+        assertEquals("Online", viewModel.state.value.cardName)
         assertFalse(viewModel.state.value.canTransfer)
         assertEquals(listOf("1"), viewModel.transactionIds())
 

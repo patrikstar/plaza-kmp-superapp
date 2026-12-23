@@ -53,6 +53,7 @@ internal fun BankingCardEntity.toDomain(): BankCard = BankCard(
     cvv = cvv,
     holder = holder,
     isFrozen = isFrozen,
+    name = name,
 )
 
 internal fun TransactionRow.toDomain(

@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
 import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
 import io.github.patrikstar.plaza.feature.banking.contract.CardResponse
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
+import io.github.patrikstar.plaza.feature.banking.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.banking.contract.OpenAccountRequest
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentCodeResponse
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentRequest
@@ -64,11 +65,11 @@ internal class BankingService(
         val accounts = accounts(userId)
         val accountIds = accounts.map { it.id }
         val balances = balances(accountIds)
-        val cards = cards(accountIds).associateBy { it.accountId }
+        val cards = cards(accountIds).groupBy { it.accountId }
         ChangesResponse(
             version = version,
             accounts = accounts.map { it.toResponse(balances[it.id] ?: 0) },
-            cards = accounts.mapNotNull { cards[it.id]?.toResponse() },
+            cards = accounts.flatMap { cards[it.id].orEmpty() }.map { it.toResponse() },
             recipients = recipients(userId).map { RecipientResponse(it.name, it.number.toDto(), it.lastUsedAt) },
             transactions = lines.map { it.toResponse(payments[it.paymentId]) },
             hasMore = found.size > PAGE_SIZE,
@@ -82,7 +83,7 @@ internal class BankingService(
     suspend fun openAccount(userId: UUID, accountId: String, request: OpenAccountRequest) {
         val id = uuid(accountId)
         val account = request.validated()
-        val holderName = identities.nameOf(userId) ?: throw identityRequired()
+        if (identities.nameOf(userId) == null) throw identityRequired()
         change {
             addCustomer(userId)
             val customer = lock(userId)
@@ -92,18 +93,37 @@ internal class BankingService(
                 return@change listOf(customer)
             }
             if (mine.any { it.currency == account.currency }) throw currencyTaken()
-            openCurrentAccount(customer, id, account, holderName, isFirst = mine.isEmpty())
+            openCurrentAccount(customer, id, account, isFirst = mine.isEmpty())
             listOf(customer)
         }
     }
 
     /** See `FirstAccount`. Its owner names every later one. */
-    suspend fun openFirstAccount(userId: UUID, id: UUID, currency: String, holderName: String) {
+    suspend fun openFirstAccount(userId: UUID, id: UUID, currency: String) {
         val account = requireCurrency("currency", currency).let { ValidAccount(firstAccountName(it), it) }
         change {
             addCustomer(userId)
             val customer = lock(userId)
-            if (accounts(userId).isEmpty()) openCurrentAccount(customer, id, account, holderName, isFirst = true)
+            if (accounts(userId).isEmpty()) openCurrentAccount(customer, id, account, isFirst = true)
+            listOf(customer)
+        }
+    }
+
+    /** As many for an account as its owner wants (ADR-041 Amendment 4). */
+    suspend fun issueCard(userId: UUID, cardId: String, request: IssueCardRequest) {
+        val id = uuid(cardId)
+        val card = request.validated()
+        val holderName = identities.nameOf(userId) ?: throw identityRequired()
+        change {
+            val customer = lock(userId)
+            val account = findAccount(card.accountId)?.takeIf { it.userId == userId } ?: throw accountNotFound()
+            val existing = findCard(id)
+            if (existing != null) {
+                if (!existing.isFor(card)) throw idempotencyConflict()
+            } else {
+                if (!addCard(newCard(id, account, card, holderName))) throw idempotencyConflict()
+                customer.nextVersion()
+            }
             listOf(customer)
         }
     }
@@ -333,7 +353,6 @@ internal class BankingService(
         customer: Customer,
         id: UUID,
         account: ValidAccount,
-        holderName: String,
         isFirst: Boolean,
     ) {
         val opened = AccountRecord(
@@ -346,7 +365,6 @@ internal class BankingService(
             openedAt = clock.millis(),
         )
         if (!addAccount(opened)) throw idempotencyConflict()
-        addCard(newCard(opened, holderName))
         if (isFirst) {
             val bonus = BankRules.welcomeBonus(account.currency).amountMinor
             addLine(customer.line(opened, bonus, TransactionKinds.WELCOME_BONUS, BANK_NAME))
@@ -355,18 +373,26 @@ internal class BankingService(
         }
     }
 
-    private fun BankingRecords.newCard(account: AccountRecord, holderName: String): CardRecord {
-        val expiry = clock.instant().atZone(ZoneOffset.UTC).plusYears(BankRules.CARD_YEARS)
+    private fun BankingRecords.newCard(
+        id: UUID,
+        account: AccountRecord,
+        card: ValidCard,
+        holderName: String,
+    ): CardRecord {
+        val now = clock.instant()
+        val expiry = now.atZone(ZoneOffset.UTC).plusYears(BankRules.CARD_YEARS)
         return CardRecord(
-            id = UUID.randomUUID(),
+            id = id,
             accountId = account.id,
-            network = CARD_NETWORK,
-            number = generateSequence { numbers.card() }.first { findAccountByCard(it) == null },
+            network = card.network,
+            number = generateSequence { numbers.card(card.network) }.first { findAccountByCard(it) == null },
             expiryMonth = expiry.monthValue,
             expiryYear = expiry.year,
             cvv = numbers.digits(CVV_LENGTH),
             holder = holderName.uppercase(),
             isFrozen = false,
+            name = card.name,
+            issuedAt = now.toEpochMilli(),
         )
     }
 
@@ -410,10 +436,12 @@ internal class BankingService(
     private companion object {
         const val PAGE_SIZE = 200
         const val BANK_NAME = "Plaza Bank"
-        const val CARD_NETWORK = "visa"
         const val CVV_LENGTH = 3
     }
 }
+
+private fun CardRecord.isFor(card: ValidCard): Boolean =
+    accountId == card.accountId && network == card.network && name == card.name
 
 private fun PaymentRecord.isFor(payment: ValidPayment, userId: UUID): Boolean = this.userId == userId &&
     accountId == payment.fromAccountId && recipient == payment.recipient && amountMinor == payment.amountMinor
@@ -450,6 +478,7 @@ private fun CardRecord.toResponse() = CardResponse(
     cvv = cvv,
     holder = holder,
     isFrozen = isFrozen,
+    name = name,
 )
 
 private fun LedgerLine.toResponse(payment: PaymentRecord?) = TransactionResponse(

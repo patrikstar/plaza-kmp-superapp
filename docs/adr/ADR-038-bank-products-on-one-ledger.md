@@ -22,7 +22,7 @@ room for the others before more data and screens depend on it.
 ## Decision
 | Kind | Balance | Card | Comes with the product |
 |---|---|---|---|
-| `current` | zero or more | debit | now |
+| `current` | zero or more | debit, any number (ADR-041) | now |
 | `credit` | below zero, down to a limit | credit | limit, rate, smallest payment |
 | `deposit` | zero or more | none | rate, term, end date |
 | `loan` | minus what is owed | none | rate, term, schedule |

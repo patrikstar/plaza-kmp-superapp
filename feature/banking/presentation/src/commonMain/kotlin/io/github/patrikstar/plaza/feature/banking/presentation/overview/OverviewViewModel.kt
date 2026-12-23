@@ -81,6 +81,7 @@ public class OverviewViewModel internal constructor(
                 is OverviewSlide.Account -> openHistory(slide)
                 is OverviewSlide.Card -> navigator.navigate(BankingRoute.CardDetails(slide.face.id))
                 OverviewSlide.OpenAccount -> openAccount()
+                OverviewSlide.IssueCard -> navigator.navigate(BankingRoute.IssueCard)
                 null -> Unit
             }
             is OverviewIntent.AllRecentClicked -> slide(intent.key)?.let(::openHistory)
@@ -112,7 +113,7 @@ public class OverviewViewModel internal constructor(
         when (slide) {
             is OverviewSlide.Account -> navigator.navigate(BankingRoute.AccountHistory(slide.accountId))
             is OverviewSlide.Card -> navigator.navigate(BankingRoute.AccountHistory(slide.accountId, slide.face.id))
-            OverviewSlide.OpenAccount -> Unit
+            OverviewSlide.OpenAccount, OverviewSlide.IssueCard -> Unit
         }
     }
 
@@ -167,6 +168,7 @@ public class OverviewViewModel internal constructor(
                         )
                     }
                 }
+                if (accounts.isNotEmpty()) add(OverviewSlide.IssueCard)
             },
             identity = identity,
         )

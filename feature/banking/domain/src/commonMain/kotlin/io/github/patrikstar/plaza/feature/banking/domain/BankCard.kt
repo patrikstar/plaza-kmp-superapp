@@ -8,6 +8,7 @@ public data class CardId(val value: String)
  * A payment card of an account (ADR-029). Simulated: no real bank knows its number.
  *
  * @property isFrozen a frozen card declines payments until it is unfrozen; the account keeps working.
+ * @property name what I call it, to tell the cards of an account apart; `null` for a card without a name.
  */
 public data class BankCard(
     val id: CardId,
@@ -18,6 +19,7 @@ public data class BankCard(
     val cvv: String,
     val holder: String,
     val isFrozen: Boolean,
+    val name: String? = null,
 ) {
     init {
         require(cvv.length == CVV_LENGTH && cvv.all { it in '0'..'9' }) { "A CVV is $CVV_LENGTH digits" }
