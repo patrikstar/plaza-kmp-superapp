@@ -41,6 +41,7 @@ import io.github.patrikstar.plaza.feature.auth.presentation.signin.PasswordError
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInIntent
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInViewModel
+import io.github.patrikstar.plaza.feature.auth.ui.form.SavePasswordEffect
 import io.github.patrikstar.plaza.feature.auth.ui.form.emailErrorText
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_credentials_rejected
@@ -63,6 +64,7 @@ public fun SignInRoute(
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
     SignInScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    SavePasswordEffect(state.canSavePassword)
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 

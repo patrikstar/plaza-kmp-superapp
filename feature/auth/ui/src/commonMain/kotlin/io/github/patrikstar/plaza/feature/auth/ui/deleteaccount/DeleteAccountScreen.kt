@@ -32,6 +32,7 @@ import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.Delete
 import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeleteAccountUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeleteAccountViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeletePasswordError
+import io.github.patrikstar.plaza.feature.auth.ui.form.SavePasswordEffect
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.delete_account_body
 import io.github.patrikstar.plaza.feature.auth.ui.resources.delete_account_password_wrong
@@ -51,6 +52,8 @@ public fun DeleteAccountRoute(
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
     DeleteAccountScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    // Nobody needs the password of a deleted account.
+    SavePasswordEffect(canSave = false)
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 

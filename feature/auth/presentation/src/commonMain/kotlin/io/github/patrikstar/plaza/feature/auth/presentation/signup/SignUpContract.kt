@@ -6,6 +6,8 @@ import io.github.patrikstar.plaza.feature.auth.presentation.signin.EmailError
 /**
  * Registration: the form, then the same code step as sign-in (ADR-021). Field errors work as at sign-in, and the
  * password stays out of the state for the same reason.
+ *
+ * @property canSavePassword the server accepted what is in the fields, so a password manager may keep it (ADR-021 Amendment 1).
  */
 public data class SignUpUiState(
     val firstName: String = "",
@@ -20,6 +22,7 @@ public data class SignUpUiState(
     val emailError: EmailError? = null,
     val passwordError: NewPasswordError? = null,
     val canSubmit: Boolean = true,
+    val canSavePassword: Boolean = false,
 ) {
     val maxNameLength: Int get() = AccountRules.MAX_NAME_LENGTH
     val minAge: Int get() = AccountRules.MIN_AGE_YEARS

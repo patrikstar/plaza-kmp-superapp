@@ -19,10 +19,12 @@ public class SignInViewModel internal constructor(
 
     override fun onIntent(intent: SignInIntent) {
         when (intent) {
-            is SignInIntent.EmailChanged -> updateForm { copy(email = intent.email, isCredentialsRejected = false) }
+            is SignInIntent.EmailChanged -> {
+                updateForm { copy(email = intent.email, isCredentialsRejected = false, canSavePassword = false) }
+            }
             is SignInIntent.PasswordChanged -> {
                 password = intent.password
-                updateForm { copy(isCredentialsRejected = false) }
+                updateForm { copy(isCredentialsRejected = false, canSavePassword = false) }
             }
             SignInIntent.SubmitClicked -> submit()
             SignInIntent.SignUpClicked -> navigator.replaceCurrent(AuthRoute.SignUp)
@@ -41,7 +43,10 @@ public class SignInViewModel internal constructor(
         launchWithLoading {
             try {
                 repository.signIn(form.email.trim(), password)
-                    .onSuccess { challengeId -> navigator.navigate(AuthRoute.VerifyCode(challengeId.value)) }
+                    .onSuccess { challengeId ->
+                        reduce { copy(canSavePassword = true) }
+                        navigator.navigate(AuthRoute.VerifyCode(challengeId.value))
+                    }
                     .onError { error ->
                         if (error.code == AuthErrorCodes.CREDENTIALS_INVALID) {
                             reduce { copy(isCredentialsRejected = true) }

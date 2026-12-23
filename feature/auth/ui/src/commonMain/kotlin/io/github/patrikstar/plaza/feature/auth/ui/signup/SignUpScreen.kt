@@ -44,6 +44,7 @@ import io.github.patrikstar.plaza.feature.auth.presentation.signup.PhoneError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpIntent
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpViewModel
+import io.github.patrikstar.plaza.feature.auth.ui.form.SavePasswordEffect
 import io.github.patrikstar.plaza.feature.auth.ui.form.emailErrorText
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_label
@@ -80,6 +81,7 @@ public fun SignUpRoute(
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
     SignUpScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    SavePasswordEffect(state.canSavePassword)
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 

@@ -6,6 +6,7 @@ package io.github.patrikstar.plaza.feature.auth.presentation.signin
  * stays inside the ViewModel.
  *
  * @property isCredentialsRejected the server didn't accept the pair; cleared by any edit.
+ * @property canSavePassword the server accepted what is in the fields, so a password manager may keep it (ADR-021 Amendment 1).
  */
 public data class SignInUiState(
     val email: String = "",
@@ -13,6 +14,7 @@ public data class SignInUiState(
     val passwordError: PasswordError? = null,
     val isCredentialsRejected: Boolean = false,
     val canSubmit: Boolean = true,
+    val canSavePassword: Boolean = false,
 )
 
 public sealed interface SignInIntent {
