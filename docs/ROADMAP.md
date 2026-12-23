@@ -140,7 +140,8 @@
   - [x] App lock: PIN, biometrics on Android, "Are you still here?" after 10 minutes (ADR-042).
   - [x] The phone's password manager in sign-in and sign-up (ADR-021 Amendment 1). Credential Manager and passkeys need a
         domain that vouches for the app: later.
-  - [ ] Password reset: a code by email, then a new password.
+  - [x] Password reset: a code by email, then a new password (ADR-043).
+  - [ ] Change the password in Settings, while signed in.
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.
   - [ ] Money cards in direct chats.
@@ -173,7 +174,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
   - [ ] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
   - [ ] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
   - [ ] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
-  - [ ] Sign-in: `IntroView` with the demo (ADR-040), `SignInView`, `SignUpView`, `VerifyCodeView`, `DeleteAccountView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
+  - [ ] Sign-in: `IntroView` with the demo (ADR-040), `SignInView`, `SignUpView`, `VerifyCodeView`, `ForgotPasswordView` and `NewPasswordView` (ADR-043), `DeleteAccountView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
         twins, `ViewModels` factories; then the SwiftUI assembler uses `plazaModule` instead of its Split-first
         `Navigator` (ADR-021).
 - [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,

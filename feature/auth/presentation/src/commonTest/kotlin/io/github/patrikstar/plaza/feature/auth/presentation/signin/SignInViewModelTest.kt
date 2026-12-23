@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 import io.github.patrikstar.plaza.feature.auth.presentation.testing.FakeAuthRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -69,7 +70,7 @@ class SignInViewModelTest : MainDispatcherTest() {
 
         assertEquals(listOf("demo@plaza.dev" to " pass with spaces "), repository.signInCalls)
         assertEquals(
-            listOf(AuthRoute.Intro, AuthRoute.SignIn, AuthRoute.VerifyCode("challenge-1")),
+            listOf(AuthRoute.Intro, AuthRoute.SignIn, AuthRoute.VerifyCode("challenge-1", CodePurpose.SignIn)),
             navigator.backStack.value,
         )
         assertTrue(viewModel.state.value.canSubmit)
@@ -125,6 +126,20 @@ class SignInViewModelTest : MainDispatcherTest() {
         createViewModel().onIntent(SignInIntent.SignUpClicked)
 
         assertEquals(listOf(AuthRoute.Intro, AuthRoute.SignUp), navigator.backStack.value)
+    }
+
+    @Test
+    fun forgotPasswordStartsWithTheTypedEmail() {
+        val viewModel = createViewModel()
+        viewModel.onIntent(SignInIntent.EmailChanged(" demo@plaza.dev "))
+
+        viewModel.onIntent(SignInIntent.ForgotPasswordClicked)
+
+        assertEquals(
+            listOf(AuthRoute.Intro, AuthRoute.SignIn, AuthRoute.ForgotPassword("demo@plaza.dev")),
+            navigator.backStack.value,
+        )
+        assertNull(viewModel.state.value.passwordError)
     }
 
     @Test

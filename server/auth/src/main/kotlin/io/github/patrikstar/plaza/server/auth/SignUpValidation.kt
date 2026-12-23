@@ -29,6 +29,16 @@ internal fun SignUpRequest.validated(today: LocalDate): ValidSignUp {
     return ValidSignUp(PersonalData(firstName, lastName, birthDate, phone), email, password)
 }
 
+/** The same rule as for a new account. */
+internal fun requireNewPassword(password: String) {
+    passwordError(password)?.let { throw validationFailed(listOf(FieldError("newPassword", it))) }
+}
+
+/** Normalized. Whether it has an account is another question. */
+internal fun requireEmail(email: String): String = normalizeEmail(email).also { normalized ->
+    emailError(normalized)?.let { throw validationFailed(listOf(FieldError("email", it))) }
+}
+
 /** One address is one account, however it is typed. */
 internal fun normalizeEmail(email: String): String = email.trim().lowercase()
 

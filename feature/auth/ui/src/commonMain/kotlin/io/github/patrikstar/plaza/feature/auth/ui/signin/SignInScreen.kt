@@ -12,11 +12,13 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.autofill.ContentType
 import androidx.compose.ui.platform.LocalFocusManager
@@ -46,6 +48,7 @@ import io.github.patrikstar.plaza.feature.auth.ui.form.emailErrorText
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_credentials_rejected
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_label
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_forgot_password
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_password_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_password_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_sign_up
@@ -127,6 +130,15 @@ internal fun SignInScreen(
                 errorText = state.passwordError?.let { passwordErrorText(it) },
                 keyboardActions = KeyboardActions(onDone = { submit() }),
             )
+            TextButton(
+                onClick = {
+                    focusManager.clearFocus()
+                    onIntent(SignInIntent.ForgotPasswordClicked)
+                },
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(Res.string.sign_in_forgot_password), style = PlazaTheme.typography.label)
+            }
             if (state.isCredentialsRejected) {
                 Text(
                     text = stringResource(Res.string.sign_in_credentials_rejected),

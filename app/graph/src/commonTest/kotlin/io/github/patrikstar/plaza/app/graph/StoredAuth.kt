@@ -30,6 +30,12 @@ internal class StoredAuth(
 
     override suspend fun resendCode(id: ChallengeId): Outcome<Unit> = error("unused")
 
+    override suspend fun requestPasswordReset(email: String): Outcome<ChallengeId> = error("unused")
+
+    override suspend fun verifyResetCode(id: ChallengeId, code: String): Outcome<Unit> = error("unused")
+
+    override suspend fun resetPassword(id: ChallengeId, newPassword: String): Outcome<Unit> = error("unused")
+
     override suspend fun refreshProfile(): Outcome<Unit> {
         profileRefreshes++
         return Outcome.Success(Unit)

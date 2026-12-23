@@ -21,6 +21,21 @@ public class AuthApi {
     @Resource("refresh")
     public class Refresh(public val parent: AuthApi = AuthApi())
 
+    /**
+     * `POST` [PasswordResetRequest] → [ChallengeResponse]. The same answer whether or not the email has an account
+     * (ADR-043). [Challenge.Resend] sends its code again, [Verify] takes it instead of [Challenge.Verify].
+     */
+    @Resource("password-reset")
+    public class PasswordReset(public val parent: AuthApi = AuthApi()) {
+        /** `POST` [VerifyResetCodeRequest] → [ResetPermissionResponse]. */
+        @Resource("{id}/verify")
+        public class Verify(public val id: String, public val parent: PasswordReset = PasswordReset())
+
+        /** `POST` [NewPasswordRequest] → [SessionResponse]. Every other session of the account ends. */
+        @Resource("complete")
+        public class Complete(public val parent: PasswordReset = PasswordReset())
+    }
+
     @Resource("challenges/{id}")
     public class Challenge(public val id: String, public val parent: AuthApi = AuthApi()) {
         /** `POST` [VerifyCodeRequest] → [SessionResponse]. */

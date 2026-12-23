@@ -8,10 +8,13 @@ import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.Column
+import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
@@ -57,6 +60,10 @@ private object PostgresAuthRecords : AuthRecords {
         it[createdAt] = user.createdAt.toColumn()
     }.insertedCount > 0
 
+    override fun updatePassword(userId: UUID, passwordHash: String) {
+        Users.update({ Users.id eq userId }) { it[Users.passwordHash] = passwordHash }
+    }
+
     override fun deleteUser(id: UUID) {
         Users.deleteWhere { Users.id eq id }
     }
@@ -79,6 +86,10 @@ private object PostgresAuthRecords : AuthRecords {
         Challenges.deleteWhere { Challenges.id eq id }
     }
 
+    override fun deleteChallenges(email: String) {
+        Challenges.deleteWhere { Challenges.email eq email }
+    }
+
     override fun findSession(id: UUID): SessionRecord? =
         Sessions.selectAll().where { Sessions.id eq id }.forUpdate().singleOrNull()?.toSession()
 
@@ -93,16 +104,47 @@ private object PostgresAuthRecords : AuthRecords {
         Sessions.update({ Sessions.id eq session.id }) { it.set(session) }
     }
 
-    override fun attempts(email: String, now: Instant): AttemptsRecord {
+    override fun revokeSessions(userId: UUID, time: Instant) {
+        Sessions.update({ (Sessions.userId eq userId) and Sessions.revokedAt.isNull() }) {
+            it[revokedAt] = time.toColumn()
+        }
+    }
+
+    override fun findPasswordReset(id: UUID): PasswordResetRecord? =
+        PasswordResets.selectAll().where { PasswordResets.id eq id }.forUpdate().singleOrNull()?.let {
+            PasswordResetRecord(
+                id = it[PasswordResets.id],
+                userId = it[PasswordResets.userId],
+                tokenHash = it[PasswordResets.tokenHash],
+                issuedAt = it[PasswordResets.issuedAt].toInstant(),
+            )
+        }
+
+    override fun addPasswordReset(reset: PasswordResetRecord) {
+        PasswordResets.insert {
+            it[id] = reset.id
+            it[userId] = reset.userId
+            it[tokenHash] = reset.tokenHash
+            it[issuedAt] = reset.issuedAt.toColumn()
+        }
+    }
+
+    override fun deletePasswordResets(userId: UUID) {
+        PasswordResets.deleteWhere { PasswordResets.userId eq userId }
+    }
+
+    override fun attempts(email: String, kind: AttemptKind, now: Instant): AttemptsRecord {
         // Insert first, then lock: two first attempts at once would otherwise both find nothing to lock.
         Attempts.insertIgnore {
             it[Attempts.email] = email
+            it[Attempts.kind] = kind
             it[startedAt] = now.toColumn()
             it[count] = 0
         }
-        return Attempts.selectAll().where { Attempts.email eq email }.forUpdate().single().let {
+        return Attempts.selectAll().where { isFor(email, kind) }.forUpdate().single().let {
             AttemptsRecord(
                 email = it[Attempts.email],
+                kind = it[Attempts.kind],
                 startedAt = it[Attempts.startedAt].toInstant(),
                 count = it[Attempts.count],
             )
@@ -110,11 +152,18 @@ private object PostgresAuthRecords : AuthRecords {
     }
 
     override fun updateAttempts(attempts: AttemptsRecord) {
-        Attempts.update({ Attempts.email eq attempts.email }) {
+        Attempts.update({ isFor(attempts.email, attempts.kind) }) {
             it[startedAt] = attempts.startedAt.toColumn()
             it[count] = attempts.count
         }
     }
+
+    override fun deleteAttempts(email: String, kind: AttemptKind) {
+        Attempts.deleteWhere { isFor(email, kind) }
+    }
+
+    private fun isFor(email: String, kind: AttemptKind): Op<Boolean> =
+        (Attempts.email eq email) and (Attempts.kind eq kind)
 
     override fun deleteChallengesIssuedBefore(time: Instant) {
         Challenges.deleteWhere { issuedAt less time.toColumn() }
@@ -122,6 +171,10 @@ private object PostgresAuthRecords : AuthRecords {
 
     override fun deleteSessionsRefreshedBefore(time: Instant) {
         Sessions.deleteWhere { refreshedAt less time.toColumn() }
+    }
+
+    override fun deletePasswordResetsIssuedBefore(time: Instant) {
+        PasswordResets.deleteWhere { issuedAt less time.toColumn() }
     }
 
     override fun deleteAttemptsStartedBefore(time: Instant) {
@@ -242,8 +295,16 @@ private object Sessions : Table("auth_session") {
     val revokedAt = timestampWithTimeZone("revoked_at").nullable()
 }
 
+private object PasswordResets : Table("auth_password_reset") {
+    val id = javaUUID("id")
+    val userId = javaUUID("user_id")
+    val tokenHash = text("token_hash")
+    val issuedAt = timestampWithTimeZone("issued_at")
+}
+
 private object Attempts : Table("auth_attempts") {
     val email = text("email")
+    val kind = enumerationByName<AttemptKind>("kind", length = 10)
     val startedAt = timestampWithTimeZone("started_at")
     val count = integer("count")
 }

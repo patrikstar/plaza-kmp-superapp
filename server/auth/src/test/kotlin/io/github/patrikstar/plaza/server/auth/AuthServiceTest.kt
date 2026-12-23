@@ -3,12 +3,15 @@ package io.github.patrikstar.plaza.server.auth
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
 import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
+import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
+import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
+import io.github.patrikstar.plaza.feature.auth.contract.VerifyResetCodeRequest
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.Mail
 import io.github.patrikstar.plaza.server.common.SecretHasher
@@ -29,6 +32,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration
@@ -301,6 +305,155 @@ class AuthServiceTest {
         assertEquals(session.profile, service.profile(userId))
     }
 
+    @Test
+    fun aForgottenPasswordIsReplacedAndSignsIn() = runTest {
+        val profile = register().profile
+
+        val session = completeReset(permission())
+
+        assertEquals(profile, session.profile)
+        refresh(session.tokens)
+        assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) { signIn() }
+        service.signIn(SignInRequest(EMAIL, NEW_PASSWORD))
+    }
+
+    @Test
+    fun aNewPasswordEndsEverythingStartedWithTheOldOne() = runTest {
+        val phone = register().tokens
+        val tablet = signIn().tokens
+        val halfSignedIn = service.signIn(SignInRequest(EMAIL, PASSWORD))
+        val signInCode = lastCode()
+
+        completeReset(permission())
+
+        assertFailsWithCode(AuthApiErrorCodes.SESSION_REVOKED) { refresh(phone) }
+        assertFailsWithCode(AuthApiErrorCodes.SESSION_REVOKED) { refresh(tablet) }
+        assertFailsWithCode(ApiErrorCodes.NOT_FOUND) { verify(halfSignedIn, signInCode) }
+    }
+
+    @Test
+    fun anUnknownEmailIsToldOnlyToItsOwner() = runTest {
+        val challenge = requestReset()
+
+        assertEquals("There is no Plaza account with this email", mails.single().subject)
+        assertFalse(mails.single().text.contains(Regex("\\d{6}")))
+        assertFailsWithCode(AuthApiErrorCodes.OTP_INVALID) { verifyReset(challenge, "000000") }
+        clock.advance(30.seconds)
+        service.resendCode(challenge.challengeId)
+        assertEquals("There is no Plaza account with this email", mails.last().subject)
+    }
+
+    @Test
+    fun aCodeOpensOnlyWhatItsEmailSaid() = runTest {
+        register()
+        val reset = requestReset()
+        val resetCode = lastCode()
+        assertFailsWithCode(ApiErrorCodes.NOT_FOUND) { verify(reset, resetCode) }
+
+        val signIn = service.signIn(SignInRequest(EMAIL, PASSWORD))
+        assertFailsWithCode(ApiErrorCodes.NOT_FOUND) { verifyReset(signIn, lastCode()) }
+
+        verifyReset(reset, resetCode)
+    }
+
+    @Test
+    fun fiveWrongCodesLockAReset() = runTest {
+        register()
+        val challenge = requestReset()
+
+        repeat(4) { assertFailsWithCode(AuthApiErrorCodes.OTP_INVALID) { verifyReset(challenge, wrongCode()) } }
+        assertFailsWithCode(AuthApiErrorCodes.OTP_TOO_MANY_ATTEMPTS) { verifyReset(challenge, wrongCode()) }
+
+        assertFailsWithCode(AuthApiErrorCodes.OTP_TOO_MANY_ATTEMPTS) { verifyReset(challenge, lastCode()) }
+    }
+
+    @Test
+    fun aResetPermissionWorksOnceAndForTenMinutes() = runTest {
+        register()
+        val used = permission()
+        completeReset(used)
+        assertFailsWithCode(AuthApiErrorCodes.PASSWORD_RESET_EXPIRED) { completeReset(used) }
+
+        val late = permission()
+        clock.advance(10.minutes)
+        assertFailsWithCode(AuthApiErrorCodes.PASSWORD_RESET_EXPIRED) { completeReset(late) }
+
+        listOf("", "token", late.substringBefore('.') + ".guess").forEach { token ->
+            assertFailsWithCode(AuthApiErrorCodes.PASSWORD_RESET_EXPIRED) { completeReset(token) }
+        }
+    }
+
+    @Test
+    fun aNewPasswordUsesUpEveryOtherPermission() = runTest {
+        register()
+        val first = permission()
+        val second = permission()
+
+        completeReset(second)
+
+        assertFailsWithCode(AuthApiErrorCodes.PASSWORD_RESET_EXPIRED) { completeReset(first) }
+    }
+
+    @Test
+    fun aPasswordThatIsTooShortDoesNotUseUpThePermission() = runTest {
+        register()
+        val permission = permission()
+
+        val error = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) { completeReset(permission, "short") }
+
+        assertEquals(listOf(FieldError("newPassword", ValidationCodes.TOO_SHORT)), error.fieldErrors)
+        completeReset(permission)
+    }
+
+    @Test
+    fun tooManyWrongPasswordsLeaveTheResetOpenAndItClearsThem() = runTest {
+        register()
+        repeat(9) {
+            assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) { service.signIn(SignInRequest(EMAIL, "guess")) }
+        }
+        assertFailsWithCode(ApiErrorCodes.RATE_LIMITED) { service.signIn(SignInRequest(EMAIL, PASSWORD)) }
+
+        completeReset(permission())
+
+        service.signIn(SignInRequest(EMAIL, NEW_PASSWORD))
+    }
+
+    @Test
+    fun anEmailCanAskForFiveResetCodesAnHour() = runTest {
+        register()
+        val challenge = requestReset()
+        clock.advance(30.seconds)
+        service.resendCode(challenge.challengeId)
+        repeat(3) { requestReset() }
+
+        assertFailsWithCode(ApiErrorCodes.RATE_LIMITED) { requestReset() }
+        clock.advance(30.seconds)
+        assertFailsWithCode(ApiErrorCodes.RATE_LIMITED) { service.resendCode(challenge.challengeId) }
+        signIn()
+
+        clock.advance(1.hours)
+        requestReset()
+    }
+
+    @Test
+    fun aResetNeedsAnEmailAddress() = runTest {
+        val error = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) {
+            service.requestPasswordReset(PasswordResetRequest("olena@"))
+        }
+
+        assertEquals(listOf(FieldError("email", ValidationCodes.INVALID_FORMAT)), error.fieldErrors)
+    }
+
+    private suspend fun requestReset(): ChallengeResponse = service.requestPasswordReset(PasswordResetRequest(EMAIL))
+
+    private suspend fun verifyReset(challenge: ChallengeResponse, code: String): String =
+        service.verifyResetCode(challenge.challengeId, VerifyResetCodeRequest(code)).resetToken
+
+    private suspend fun permission(): String = verifyReset(requestReset(), lastCode())
+
+    private suspend fun completeReset(resetToken: String, password: String = NEW_PASSWORD): SessionResponse =
+        service.completePasswordReset(NewPasswordRequest(resetToken, password, DEVICE))
+
     private fun signUpRequest(firstName: String, email: String, password: String, birthDate: String = "1990-12-31") =
         SignUpRequest(firstName, "Koval", birthDate, "+380501234567", email, password)
 
@@ -325,6 +478,7 @@ class AuthServiceTest {
     private companion object {
         const val EMAIL = "olena@example.com"
         const val PASSWORD = "correct horse"
+        const val NEW_PASSWORD = "battery staple"
         const val DEVICE = "Pixel"
     }
 }

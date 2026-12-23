@@ -22,7 +22,7 @@ import io.github.patrikstar.plaza.core.designsystem.window.reportingTyping
  *
  * [errorText] `null` = valid; otherwise it replaces the supporting text and the field is drawn in the error color.
  * [suffix]: a unit after the value, e.g. the currency code. [visualTransformation] and [trailing] are for fields
- * built on this one, such as [PlazaPasswordField].
+ * built on this one, such as [PlazaPasswordField]. [readOnly]: a value to see and copy, not to change here.
  */
 @Composable
 public fun PlazaTextField(
@@ -36,11 +36,13 @@ public fun PlazaTextField(
     keyboardActions: KeyboardActions = KeyboardActions.Default,
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailing: (@Composable () -> Unit)? = null,
+    readOnly: Boolean = false,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = reportingTyping(onValueChange),
         modifier = modifier.fillMaxWidth(),
+        readOnly = readOnly,
         label = { Text(label) },
         suffix = suffix?.let {
             { Text(it, style = PlazaTheme.typography.body, color = PlazaTheme.colors.textSecondary) }

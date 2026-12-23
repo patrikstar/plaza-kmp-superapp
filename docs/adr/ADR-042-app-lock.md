@@ -86,7 +86,7 @@ unlocked phone sees the money. Wanted: biometric entry, and a reaction to 10 min
 ## Consequences
 - **Without a PIN, every return after 11 minutes is a full sign-in:** password, a code by email, and a running server. The
   offer after sign-in says so.
-- Forgetting the password as well as the PIN leaves no way in until a password reset exists (ROADMAP, a later step).
+- Forgetting the password as well as the PIN takes a password reset ([ADR-043](ADR-043-password-reset.md)); the data stays then, too.
 - The lock guards the screen, not the files: those are guarded by their encryption.
 - Someone already signed in when this ships gets no offer, only the switch in Settings.
 - A fingerprint added to the phone later opens Plaza too.

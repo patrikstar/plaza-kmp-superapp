@@ -19,6 +19,8 @@ internal interface AuthRecords {
     /** `false` if the email is taken. */
     fun addUser(user: UserRecord): Boolean
 
+    fun updatePassword(userId: UUID, passwordHash: String)
+
     /** With all of the user's sessions. */
     fun deleteUser(id: UUID)
 
@@ -27,18 +29,27 @@ internal interface AuthRecords {
     fun addChallenge(challenge: ChallengeRecord)
     fun updateChallenge(challenge: ChallengeRecord)
     fun deleteChallenge(id: UUID)
+    fun deleteChallenges(email: String)
 
     /** Locks. */
     fun findSession(id: UUID): SessionRecord?
     fun addSession(session: SessionRecord)
     fun updateSession(session: SessionRecord)
+    fun revokeSessions(userId: UUID, time: Instant)
+
+    /** Locks. */
+    fun findPasswordReset(id: UUID): PasswordResetRecord?
+    fun addPasswordReset(reset: PasswordResetRecord)
+    fun deletePasswordResets(userId: UUID)
 
     /** Locks; a new record starting at [now] if there is none. */
-    fun attempts(email: String, now: Instant): AttemptsRecord
+    fun attempts(email: String, kind: AttemptKind, now: Instant): AttemptsRecord
     fun updateAttempts(attempts: AttemptsRecord)
+    fun deleteAttempts(email: String, kind: AttemptKind)
 
     fun deleteChallengesIssuedBefore(time: Instant)
     fun deleteSessionsRefreshedBefore(time: Instant)
+    fun deletePasswordResetsIssuedBefore(time: Instant)
     fun deleteAttemptsStartedBefore(time: Instant)
 }
 
@@ -65,9 +76,9 @@ internal class UserRecord(
     val createdAt: Instant,
 )
 
-internal enum class ChallengePurpose { SIGN_IN, SIGN_UP }
+internal enum class ChallengePurpose { SIGN_IN, SIGN_UP, RESET }
 
-/** @property newAccount what a sign-up creates; `null` for a sign-in, and for a sign-up with an email that is taken. */
+/** @property newAccount what a sign-up creates; `null` for the other purposes, and for a sign-up with an email that is taken. */
 internal data class ChallengeRecord(
     val id: UUID,
     val purpose: ChallengePurpose,
@@ -90,4 +101,7 @@ internal data class SessionRecord(
     val revokedAt: Instant?,
 )
 
-internal data class AttemptsRecord(val email: String, val startedAt: Instant, val count: Int)
+/** Somebody typed the right code and may now set a new password. */
+internal class PasswordResetRecord(val id: UUID, val userId: UUID, val tokenHash: String, val issuedAt: Instant)
+
+internal data class AttemptsRecord(val email: String, val kind: AttemptKind, val startedAt: Instant, val count: Int)

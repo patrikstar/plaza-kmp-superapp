@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.auth.presentation.verifycode
 import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
@@ -11,6 +12,8 @@ import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AppEntry
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -21,7 +24,7 @@ import org.koin.core.annotation.InjectedParam
 
 public class VerifyCodeViewModel internal constructor(
     @InjectedParam private val challengeId: String,
-    @InjectedParam private val isNewAccount: Boolean,
+    @InjectedParam private val purpose: CodePurpose,
     private val repository: AuthRepository,
     private val navigator: Navigator,
     private val postSignInNavigation: PostSignInNavigation,
@@ -84,16 +87,31 @@ public class VerifyCodeViewModel internal constructor(
         runBusy {
             var isAccepted = false
             try {
-                repository.verifyCode(id, code)
+                sendCode(code)
                     .onSuccess {
                         isAccepted = true
-                        postSignInNavigation.open(if (isNewAccount) AppEntry.SignUp else AppEntry.SignIn)
+                        openNext()
                     }
                     .onError(::onCodeRejected)
             } finally {
                 // Stays set after success: the screen is leaving, and a late `null` must not open Not found on the way.
                 isVerifying = isAccepted
             }
+        }
+    }
+
+    private suspend fun sendCode(code: String): Outcome<Unit> = when (purpose) {
+        CodePurpose.SignIn, CodePurpose.SignUp -> repository.verifyCode(id, code)
+        CodePurpose.PasswordReset -> repository.verifyResetCode(id, code)
+    }
+
+    private fun openNext() {
+        when (purpose) {
+            CodePurpose.SignIn -> postSignInNavigation.open(AppEntry.SignIn)
+            CodePurpose.SignUp -> postSignInNavigation.open(AppEntry.SignUp)
+            // Instead of this screen: the code is used up, so Back leads to asking for a new one.
+            CodePurpose.PasswordReset ->
+                navigator.replaceCurrent(AuthRoute.NewPassword(challengeId, currentState.email))
         }
     }
 

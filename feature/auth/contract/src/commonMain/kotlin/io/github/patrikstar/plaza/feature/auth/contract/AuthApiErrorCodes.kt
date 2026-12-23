@@ -11,6 +11,9 @@ public object AuthApiErrorCodes {
     public const val OTP_TOO_MANY_ATTEMPTS: String = "auth.otp.too_many_attempts"
     public const val OTP_RESEND_TOO_SOON: String = "auth.otp.resend_too_soon"
 
+    /** The permission to set a new password was used, is too old or never existed: only a new code helps. */
+    public const val PASSWORD_RESET_EXPIRED: String = "auth.password_reset.expired"
+
     /** The session is over; only signing in again helps. */
     public const val SESSION_EXPIRED: String = "auth.session.expired"
     public const val SESSION_REVOKED: String = "auth.session.revoked"

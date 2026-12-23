@@ -1,6 +1,8 @@
 package io.github.patrikstar.plaza.server.auth
 
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
@@ -22,9 +24,17 @@ internal object AuthRules {
     /** How long the previous refresh token still works, for an app that never got the answer with the new one. */
     val REFRESH_GRACE = 30.seconds
 
-    /** Sign-ins, sign-ups, new codes and account deletions per email: limits guessing and flooding a mailbox. */
-    const val MAX_ATTEMPTS = 10
-    val ATTEMPTS_WINDOW = 15.minutes
+    /** How long a right code from a password reset email lets its owner think of a password. */
+    val RESET_PERMISSION_LIFETIME = 10.minutes
 
     const val MAX_DEVICE_NAME_LENGTH = 100
+}
+
+/** What is counted per email, each on its own: limits guessing and flooding a mailbox. */
+internal enum class AttemptKind(val max: Int, val window: Duration) {
+    /** Sign-ins, sign-ups, their new codes and account deletions. */
+    SIGN_IN(max = 10, window = 15.minutes),
+
+    /** Stricter: here the code is all there is to guess, no password stands before it (ADR-043). */
+    RESET(max = 5, window = 1.hours),
 }

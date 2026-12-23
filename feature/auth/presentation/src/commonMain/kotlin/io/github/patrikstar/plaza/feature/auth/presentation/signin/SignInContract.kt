@@ -21,6 +21,7 @@ public sealed interface SignInIntent {
     public data class EmailChanged(val email: String) : SignInIntent
     public data class PasswordChanged(val password: String) : SignInIntent
     public data object SubmitClicked : SignInIntent
+    public data object ForgotPasswordClicked : SignInIntent
     public data object SignUpClicked : SignInIntent
     public data object BackClicked : SignInIntent
 }

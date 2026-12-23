@@ -83,6 +83,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [040](docs/adr/ADR-040-intro-sign-up-and-demo.md) | The intro, a longer sign-up and a demo |
 | [041](docs/adr/ADR-041-banking-is-the-main-screen.md) | Banking is the main screen |
 | [042](docs/adr/ADR-042-app-lock.md) | Inactivity, and an app lock with a PIN and biometrics |
+| [043](docs/adr/ADR-043-password-reset.md) | Password reset: a code by email, then a new password |
 
 ## Getting started
 

@@ -1,6 +1,7 @@
 # ADR-033: Accounts, sign-in and sessions on the server
 
-- **Status:** Accepted (sign-up also asks for the person's name, birth date and phone since [ADR-040](ADR-040-intro-sign-up-and-demo.md))
+- **Status:** Accepted (sign-up also asks for the person's name, birth date and phone since [ADR-040](ADR-040-intro-sign-up-and-demo.md);
+  password reset, with a limit of its own: [ADR-043](ADR-043-password-reset.md))
 - **Date:** 2026-12-22
 - **Refines:** [ADR-021](ADR-021-sign-in-email-password-otp.md) (the server side of its flow),
   [ADR-032](ADR-032-server-foundation.md) (the first feature module)

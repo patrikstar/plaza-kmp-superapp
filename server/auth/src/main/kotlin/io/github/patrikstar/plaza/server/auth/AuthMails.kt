@@ -24,6 +24,27 @@ internal object AuthMails {
         """.trimIndent(),
     )
 
+    fun resetCode(email: String, code: String) = Mail(
+        to = email,
+        subject = "$code is your Plaza code",
+        text = """
+            Your code to set a new Plaza password: $code
+
+            It works for ${AuthRules.CODE_LIFETIME.inWholeMinutes} minutes. If this wasn't you, ignore this email and tell nobody the code: your password stays as it is.
+        """.trimIndent(),
+    )
+
+    /** Instead of a code, like [emailTaken]: the app doesn't say that the email is unknown. */
+    fun nothingToReset(email: String) = Mail(
+        to = email,
+        subject = "There is no Plaza account with this email",
+        text = """
+            Somebody asked for a new Plaza password for this email, but it has no account.
+
+            If this was you, try the other emails you use, or sign up. If not, there is nothing to do.
+        """.trimIndent(),
+    )
+
     /** Instead of a code: the app shows the same screen for a taken email, only its owner learns the difference. */
     fun emailTaken(email: String) = Mail(
         to = email,

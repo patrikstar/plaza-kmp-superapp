@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AppEntry
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
 import io.github.patrikstar.plaza.feature.auth.presentation.testing.FakeAuthRepository
 import kotlin.test.AfterTest
@@ -30,7 +31,7 @@ class VerifyCodeViewModelTest {
 
     private val scheduler = TestCoroutineScheduler()
     private val repository = FakeAuthRepository()
-    private val route = AuthRoute.VerifyCode("challenge-1")
+    private val route = AuthRoute.VerifyCode("challenge-1", CodePurpose.SignIn)
     private val navigator = Navigator(AuthRoute.Intro).apply { navigate(route) }
     private val signedIn = mutableListOf<AppEntry>()
     private val postSignInNavigation = PostSignInNavigation { entry -> signedIn += entry }
@@ -45,8 +46,8 @@ class VerifyCodeViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel(isNewAccount: Boolean = false) =
-        VerifyCodeViewModel("challenge-1", isNewAccount, repository, navigator, postSignInNavigation)
+    private fun createViewModel(purpose: CodePurpose = CodePurpose.SignIn) =
+        VerifyCodeViewModel("challenge-1", purpose, repository, navigator, postSignInNavigation)
 
     private fun waitSeconds(seconds: Int) {
         scheduler.advanceTimeBy(seconds.seconds)
@@ -112,9 +113,36 @@ class VerifyCodeViewModelTest {
 
     @Test
     fun theCodeOfASignUpStartsANewAccount() {
-        createViewModel(isNewAccount = true).onIntent(VerifyCodeIntent.CodeChanged("123456"))
+        createViewModel(CodePurpose.SignUp).onIntent(VerifyCodeIntent.CodeChanged("123456"))
 
         assertEquals(listOf(AppEntry.SignUp), signedIn)
+    }
+
+    @Test
+    fun theCodeOfAResetOpensTheNewPasswordInItsPlace() {
+        val viewModel = createViewModel(CodePurpose.PasswordReset)
+
+        viewModel.onIntent(VerifyCodeIntent.CodeChanged("123456"))
+
+        assertEquals(listOf("123456"), repository.verifiedResetCodes)
+        assertTrue(repository.verifiedCodes.isEmpty())
+        assertEquals(
+            listOf(AuthRoute.Intro, AuthRoute.NewPassword("challenge-1", "demo@plaza.dev")),
+            navigator.backStack.value,
+        )
+        assertEquals(emptyList(), signedIn)
+        assertNull(viewModel.overlays.value.dialog)
+    }
+
+    @Test
+    fun aWrongCodeOfAResetStaysOnTheScreen() {
+        repository.verifyError = AppError(AuthErrorCodes.OTP_INVALID)
+        val viewModel = createViewModel(CodePurpose.PasswordReset)
+
+        viewModel.onIntent(VerifyCodeIntent.CodeChanged("000000"))
+
+        assertEquals(CodeError.Invalid, viewModel.state.value.codeError)
+        assertEquals(listOf(AuthRoute.Intro, route), navigator.backStack.value)
     }
 
     @Test

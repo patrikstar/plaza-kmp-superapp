@@ -213,6 +213,68 @@ class ServerAuthRepositoryTest {
     }
 
     @Test
+    fun aForgottenPasswordTakesACodeThenANewPasswordAndSignsIn() = runTest {
+        assertEquals(Outcome.Success(id), repository.requestPasswordReset("demo@plaza.dev"))
+        assertEquals("demo@plaza.dev", repository.observeChallenge(id).first()?.email)
+
+        assertEquals(Outcome.Success(Unit), repository.verifyResetCode(id, FakeServer.CODE))
+        assertNull(repository.observeChallenge(id).first())
+        assertNull(repository.session.first())
+
+        assertEquals(Outcome.Success(Unit), repository.resetPassword(id, "battery staple"))
+        assertEquals(demoSession, repository.session.first())
+        assertEquals(
+            listOf(
+                """POST /v1/auth/password-reset {"email":"demo@plaza.dev"}""",
+                """POST /v1/auth/password-reset/challenge-1/verify {"code":"123456"}""",
+                """POST /v1/auth/password-reset/complete {"resetToken":"reset-1","newPassword":"battery staple",""" +
+                    """"deviceName":"Test phone"}""",
+            ),
+            server.requests,
+        )
+    }
+
+    @Test
+    fun aNewPasswordNeedsARightCodeFirst() = runTest {
+        repository.requestPasswordReset("demo@plaza.dev")
+        assertEquals(failure(AuthErrorCodes.OTP_INVALID), repository.verifyResetCode(id, "000000"))
+
+        assertEquals(failure(AuthErrorCodes.PASSWORD_RESET_EXPIRED), repository.resetPassword(id, "battery staple"))
+
+        assertFalse(server.requests.any { "complete" in it })
+    }
+
+    @Test
+    fun aFailedPasswordResetCanBeTriedAgain() = runTest {
+        repository.requestPasswordReset("demo@plaza.dev")
+        repository.verifyResetCode(id, FakeServer.CODE)
+        server.isDown = true
+        assertEquals(failure(CommonErrorCodes.SERVER_UNAVAILABLE), repository.resetPassword(id, "battery staple"))
+        server.isDown = false
+        server.canReset = false
+        assertEquals(failure(AuthErrorCodes.PASSWORD_RESET_EXPIRED), repository.resetPassword(id, "battery staple"))
+        assertNull(repository.session.first())
+
+        server.canReset = true
+        assertEquals(Outcome.Success(Unit), repository.resetPassword(id, "battery staple"))
+    }
+
+    /** "Forgot PIN?" leads here too (ADR-042): the person must find their data again. */
+    @Test
+    fun aPasswordResetKeepsTheDataOfTheSamePerson() = runTest {
+        auth.signIn()
+        repository.endSession()
+        val before = auth.erasedCount
+
+        repository.requestPasswordReset("demo@plaza.dev")
+        repository.verifyResetCode(id, FakeServer.CODE)
+        repository.resetPassword(id, "battery staple")
+
+        assertEquals(demoSession, repository.session.first())
+        assertEquals(before, auth.erasedCount)
+    }
+
+    @Test
     fun deletingTheAccountSignsOutAndErasesTheData() = runTest {
         auth.signIn()
         server.expireAccessToken()
@@ -257,6 +319,7 @@ class ServerAuthRepositoryTest {
         assertEquals(AuthApiErrorCodes.OTP_EXPIRED, AuthErrorCodes.OTP_EXPIRED)
         assertEquals(AuthApiErrorCodes.OTP_TOO_MANY_ATTEMPTS, AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS)
         assertEquals(AuthApiErrorCodes.OTP_RESEND_TOO_SOON, AuthErrorCodes.OTP_RESEND_TOO_SOON)
+        assertEquals(AuthApiErrorCodes.PASSWORD_RESET_EXPIRED, AuthErrorCodes.PASSWORD_RESET_EXPIRED)
     }
 
     private suspend fun aSessionEndedByTheServer() {

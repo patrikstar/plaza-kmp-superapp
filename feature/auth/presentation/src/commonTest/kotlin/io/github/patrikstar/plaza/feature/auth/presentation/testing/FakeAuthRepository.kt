@@ -71,6 +71,35 @@ internal class FakeAuthRepository : AuthRepository {
         return Outcome.Success(Unit)
     }
 
+    val resetEmails = mutableListOf<String>()
+    var resetRequestResult: Outcome<ChallengeId> = Outcome.Success(ChallengeId("challenge-1"))
+
+    override suspend fun requestPasswordReset(email: String): Outcome<ChallengeId> {
+        resetEmails += email
+        return resetRequestResult
+    }
+
+    val verifiedResetCodes = mutableListOf<String>()
+
+    override suspend fun verifyResetCode(id: ChallengeId, code: String): Outcome<Unit> {
+        verifiedResetCodes += code
+        verifyError?.let { return Outcome.Failure(it) }
+        challenge.value = null
+        return Outcome.Success(Unit)
+    }
+
+    val newPasswords = mutableListOf<Pair<ChallengeId, String>>()
+
+    /** While set, `resetPassword` fails with it. */
+    var resetError: AppError? = null
+
+    override suspend fun resetPassword(id: ChallengeId, newPassword: String): Outcome<Unit> {
+        newPasswords += id to newPassword
+        resetError?.let { return Outcome.Failure(it) }
+        mutableSession.value = Session("user-1", "Demo User", "demo@plaza.dev")
+        return Outcome.Success(Unit)
+    }
+
     override suspend fun refreshProfile(): Outcome<Unit> = Outcome.Success(Unit)
 
     val deletePasswords = mutableListOf<String>()

@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.app.graph
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.auth.domain.Session
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import kotlin.test.Test
@@ -40,11 +41,14 @@ class SessionWatchTest {
 
     @Test
     fun beingSignedOutAtTheStartChangesNothing() = runTest {
-        navigator.navigate(AuthRoute.VerifyCode("challenge-1"))
+        navigator.navigate(AuthRoute.VerifyCode("challenge-1", CodePurpose.SignIn))
 
         startWatch()
 
-        assertEquals(listOf(AuthRoute.Intro, AuthRoute.VerifyCode("challenge-1")), navigator.backStack.value)
+        assertEquals(
+            listOf(AuthRoute.Intro, AuthRoute.VerifyCode("challenge-1", CodePurpose.SignIn)),
+            navigator.backStack.value,
+        )
         assertEquals(0, auth.profileRefreshes)
     }
 

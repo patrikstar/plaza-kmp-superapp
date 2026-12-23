@@ -46,17 +46,17 @@ class SecretsTest {
     }
 
     @Test
-    fun aRefreshTokenSurvivesBeingSent() {
-        val token = RefreshToken.create(userId, SecureRandom())
+    fun aSecretTokenSurvivesBeingSent() {
+        val token = SecretToken.create(userId, SecureRandom())
 
         val parsed = assertNotNullToken(token.value)
 
-        assertEquals(token.sessionId, parsed.sessionId)
+        assertEquals(token.recordId, parsed.recordId)
         assertEquals(token.hash, parsed.hash)
         assertFalse(token.value.contains(token.hash))
     }
 
-    private fun assertNotNullToken(value: String): RefreshToken = checkNotNull(RefreshToken.parse(value))
+    private fun assertNotNullToken(value: String): SecretToken = checkNotNull(SecretToken.parse(value))
 
     private fun tokensAt(now: Instant, secret: String = "a secret that is only for these tests") =
         AccessTokens(secret, Clock.fixed(now, ZoneOffset.UTC))
