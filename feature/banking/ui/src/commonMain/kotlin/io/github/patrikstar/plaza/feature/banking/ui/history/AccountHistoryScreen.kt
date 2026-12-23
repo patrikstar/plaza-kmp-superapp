@@ -106,6 +106,12 @@ public fun AccountHistoryRoute(
 }
 
 @Composable
+private fun historyTitle(state: AccountHistoryUiState): String {
+    val last4 = state.cardLast4 ?: return state.accountName
+    return state.cardName?.let { "$it · $last4" } ?: stringResource(Res.string.kind_card_payment, last4)
+}
+
+@Composable
 internal fun AccountHistoryScreen(
     state: AccountHistoryUiState,
     history: LazyPagingItems<HistoryItem>,
@@ -113,7 +119,7 @@ internal fun AccountHistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     PlazaScreenScaffold(
-        title = state.cardLast4?.let { stringResource(Res.string.kind_card_payment, it) } ?: state.accountName,
+        title = historyTitle(state),
         modifier = modifier,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(AccountHistoryIntent.BackClicked) },

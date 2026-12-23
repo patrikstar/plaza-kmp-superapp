@@ -20,6 +20,7 @@ import io.github.patrikstar.plaza.feature.banking.domain.BankCard
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
+import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
 import io.github.patrikstar.plaza.feature.banking.domain.Payment
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentCode
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
@@ -77,6 +78,13 @@ internal class RoomBankingRepository(
 
     override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> =
         server.openAccount(id, name, currency).thenShown()
+
+    override suspend fun issueCard(
+        id: CardId,
+        accountId: AccountId,
+        network: CardNetwork,
+        name: String?,
+    ): Outcome<Unit> = server.issueCard(id, accountId, network, name).thenShown()
 
     override suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit> =
         server.setCardFrozen(id, isFrozen).thenShown()

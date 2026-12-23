@@ -6,6 +6,7 @@ import kotlinx.serialization.Serializable
  * @property version what to ask after next time, once [hasMore] is `false`; before that, the last transaction's
  *   [TransactionResponse.version].
  * @property accounts all of mine, the oldest first; like [cards] and [recipients], always complete.
+ * @property cards in the order of their accounts; those of one account, the oldest first.
  * @property recipients the most recently paid first.
  */
 @Serializable
@@ -31,11 +32,15 @@ public data class AccountResponse(
 
 /** Values of [AccountResponse.kind]; deposits, loans and credit accounts will be more of them (ADR-038). */
 public object AccountKinds {
-    /** For everyday money, with a debit card. */
+    /** For everyday money, with any number of debit cards, also none. */
     public const val CURRENT: String = "current"
 }
 
-/** A plain class: its number must not get into a log through `toString()`. */
+/**
+ * A plain class: its number must not get into a log through `toString()`.
+ *
+ * @property name what its owner calls it to tell the cards of an account apart; `null` for a card without a name.
+ */
 @Serializable
 public class CardResponse(
     public val id: String,
@@ -47,6 +52,7 @@ public class CardResponse(
     public val cvv: String,
     public val holder: String,
     public val isFrozen: Boolean,
+    public val name: String? = null,
 )
 
 /** Where money goes: an IBAN without spaces ([KIND_IBAN]) or a card's digits ([KIND_CARD]). */
@@ -141,6 +147,14 @@ public data class RateResponse(val rate: String)
 /** @property currency one of [BankingRules.CURRENCIES]. */
 @Serializable
 public data class OpenAccountRequest(val name: String, val currency: String)
+
+/**
+ * @property accountId the account the card spends from.
+ * @property network one of [BankingRules.CARD_NETWORKS].
+ * @property name see [CardResponse.name].
+ */
+@Serializable
+public data class IssueCardRequest(val accountId: String, val network: String, val name: String? = null)
 
 @Serializable
 public data class CardFrozenRequest(val isFrozen: Boolean)

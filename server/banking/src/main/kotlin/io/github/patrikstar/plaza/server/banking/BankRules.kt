@@ -42,7 +42,7 @@ internal data class RecipientNumber(val kind: String, val value: String) {
     val isPlaza: Boolean
         get() = when (kind) {
             RecipientAccountDto.KIND_IBAN -> value.startsWith(PlazaNumbers.BANK_CODE, startIndex = IBAN_BANK_CODE)
-            else -> value.startsWith(PlazaNumbers.CARD_PREFIX)
+            else -> PlazaNumbers.CARD_PREFIXES.values.any(value::startsWith)
         }
 
     /** For an account in another bank: a card takes any currency, an IBAN what its country's accounts hold. */
@@ -78,7 +78,9 @@ internal class PlazaNumbers(private val random: RandomGenerator) {
 
     fun iban(): String = Iban.of("UA", BANK_CODE + digits(ACCOUNT_DIGITS)).value
 
-    fun card(): String = CardNumber.of(CARD_PREFIX + digits(CARD_DIGITS)).digits
+    /** @param network one of `BankingRules.CARD_NETWORKS`. */
+    fun card(network: String): String =
+        CardNumber.of(CARD_PREFIXES.getValue(network) + digits(CARD_DIGITS)).digits
 
     fun digits(count: Int): String = buildString { repeat(count) { append(random.nextInt(10)) } }
 
@@ -86,8 +88,8 @@ internal class PlazaNumbers(private val random: RandomGenerator) {
         /** Not a code of a real Ukrainian bank. */
         const val BANK_CODE = "999999"
 
-        /** Of the range that card networks use for tests. */
-        const val CARD_PREFIX = "400099"
+        /** Made up, but each starts like the numbers of its network. */
+        val CARD_PREFIXES = mapOf("visa" to "400099", "mastercard" to "555599")
         private const val ACCOUNT_DIGITS = 19
         private const val CARD_DIGITS = 9
     }

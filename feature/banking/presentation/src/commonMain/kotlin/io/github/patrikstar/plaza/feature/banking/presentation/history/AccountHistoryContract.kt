@@ -12,6 +12,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentSt
  *
  * @property cardLast4 set when this is one card's payments: then it is no place for the account's balance, its transfers
  *   or the in / out filter.
+ * @property cardName what the owner calls that card, `null` without a name.
  * @property amountForm the open "Amount" sheet, `null` while it is closed.
  */
 public data class AccountHistoryUiState(
@@ -20,6 +21,7 @@ public data class AccountHistoryUiState(
     val iban: String = "",
     val balance: String = "",
     val cardLast4: String? = null,
+    val cardName: String? = null,
     val filter: HistoryFilter = HistoryFilter.All,
     val canTransfer: Boolean = false,
     val isSearching: Boolean = false,

@@ -47,12 +47,15 @@ internal fun networkName(networkKey: String): String = when (networkKey) {
 
 /** What a screen reader says for a card: never the full number, even while it is shown. */
 @Composable
-internal fun cardAccessibilityLabel(face: CardFace): String = stringResource(
-    if (face.isFrozen) Res.string.card_accessibility_frozen else Res.string.card_accessibility,
-    networkName(face.networkKey),
-    // Masked or shown, the number ends with the last four digits.
-    face.number.takeLast(LAST_DIGITS),
-)
+internal fun cardAccessibilityLabel(face: CardFace): String {
+    val card = stringResource(
+        if (face.isFrozen) Res.string.card_accessibility_frozen else Res.string.card_accessibility,
+        networkName(face.networkKey),
+        // Masked or shown, the number ends with the last four digits.
+        face.number.takeLast(LAST_DIGITS),
+    )
+    return face.name?.let { "$it, $card" } ?: card
+}
 
 private const val LAST_DIGITS = 4
 

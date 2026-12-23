@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.feature.banking.domain.CardExpiry
 /**
  * A card as the UI draws it. [networkKey] (`visa`, `mastercard`) picks the card's colors and the network's name.
  * [number] and [cvv] are masked (`•••• 4821`, `•••`) unless the details are shown.
+ * [name] is what its owner calls it, `null` without one.
  */
 public data class CardFace(
     val id: String,
@@ -15,6 +16,7 @@ public data class CardFace(
     val cvv: String,
     val holder: String,
     val isFrozen: Boolean,
+    val name: String? = null,
 )
 
 internal fun BankCard.toFace(isRevealed: Boolean = false): CardFace = CardFace(
@@ -25,6 +27,7 @@ internal fun BankCard.toFace(isRevealed: Boolean = false): CardFace = CardFace(
     cvv = if (isRevealed) cvv else CVV_MASK,
     holder = holder,
     isFrozen = isFrozen,
+    name = name,
 )
 
 /** `08/29`, as printed on a card. */

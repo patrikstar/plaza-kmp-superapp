@@ -6,7 +6,9 @@ import io.github.patrikstar.plaza.feature.banking.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
 import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
 import io.github.patrikstar.plaza.feature.banking.contract.CardFrozenRequest
+import io.github.patrikstar.plaza.feature.banking.contract.CardResponse
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
+import io.github.patrikstar.plaza.feature.banking.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.banking.contract.OpenAccountRequest
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentCodeResponse
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentRequest
@@ -42,17 +44,17 @@ import org.testcontainers.postgresql.PostgreSQLContainer
 class BankingServerTest {
 
     @Test
-    fun theFirstAccountComesWithACardAndAWelcomeBonusOnce() = bank { olena, _ ->
+    fun theFirstAccountComesWithAWelcomeBonusOnceAndNoCard() = bank { olena, _ ->
         assertEquals(ChangesResponse(0, emptyList(), emptyList(), emptyList(), emptyList(), false), olena.changes())
 
         val id = UUID.randomUUID().toString()
         repeat(2) { olena.open("Main", "UAH", id).expect(HttpStatusCode.NoContent) }
-        val euro = olena.opened("Euro", "EUR")
+        olena.opened("Euro", "EUR")
 
         val bank = olena.changes()
         assertEquals(listOf("Main" to 50_000_00L, "Euro" to 0L), bank.accounts.map { it.name to it.balanceMinor })
-        assertEquals(listOf(id, euro.id), bank.cards.map { it.accountId })
-        assertEquals("OLENA KOVAL", bank.cards.first().holder)
+        assertEquals(id, bank.accounts.first().id)
+        assertEquals(0, bank.cards.size)
         val bonus = bank.transactions.single()
         assertEquals(TransactionKinds.WELCOME_BONUS to 50_000_00L, bonus.kind to bonus.amountMinor)
         assertEquals(emptyList(), olena.changes(after = bank.version).transactions)
@@ -80,6 +82,61 @@ class BankingServerTest {
         )
         assertEquals(emptyList(), taras.changes().accounts)
         assertProblem(olena.open("Extra", "UAH"), HttpStatusCode.Conflict, BankingApiErrorCodes.CURRENCY_TAKEN)
+    }
+
+    @Test
+    fun anAccountGetsAsManyCardsAsItsOwnerWants() = bank { olena, _ ->
+        val main = olena.opened("Main", "UAH")
+        val euro = olena.opened("Euro", "EUR")
+        val before = olena.changes().version
+
+        val id = UUID.randomUUID().toString()
+        olena.issueCard(IssueCardRequest(euro.id, "mastercard", " Travel ")).expect(HttpStatusCode.NoContent)
+        repeat(2) { olena.issueCard(IssueCardRequest(main.id, "visa"), id).expect(HttpStatusCode.NoContent) }
+        olena.issueCard(IssueCardRequest(main.id, "mastercard", "Online")).expect(HttpStatusCode.NoContent)
+
+        val bank = olena.changes()
+        assertEquals(before + 3, bank.version)
+        assertEquals(
+            listOf(
+                Triple(main.id, "visa", null),
+                Triple(main.id, "mastercard", "Online"),
+                Triple(euro.id, "mastercard", "Travel"),
+            ),
+            bank.cards.map { Triple(it.accountId, it.network, it.name) },
+        )
+        assertEquals(listOf("400099", "555599", "555599"), bank.cards.map { it.number.take(6) })
+        assertEquals(setOf("OLENA KOVAL"), bank.cards.map { it.holder }.toSet())
+        assertProblem(
+            olena.issueCard(IssueCardRequest(main.id, "mastercard"), id),
+            HttpStatusCode.Conflict,
+            BankingApiErrorCodes.IDEMPOTENCY_CONFLICT,
+        )
+    }
+
+    @Test
+    fun aCardMustBeValidAndForAnAccountOfOnesOwn() = bank { olena, taras ->
+        val hers = olena.opened("Main", "UAH")
+        val his = taras.opened("Main", "UAH")
+        for (request in listOf(IssueCardRequest(hers.id, "amex"), IssueCardRequest(hers.id, "visa", "a".repeat(21)))) {
+            assertProblem(
+                olena.issueCard(request),
+                HttpStatusCode.UnprocessableEntity,
+                ApiErrorCodes.VALIDATION_FAILED,
+            )
+        }
+        assertProblem(
+            taras.issueCard(IssueCardRequest(hers.id, "visa")),
+            HttpStatusCode.NotFound,
+            ApiErrorCodes.NOT_FOUND,
+        )
+        val card = olena.issuedCard(hers)
+        assertProblem(
+            taras.issueCard(IssueCardRequest(his.id, "visa"), card.id),
+            HttpStatusCode.Conflict,
+            BankingApiErrorCodes.IDEMPOTENCY_CONFLICT,
+        )
+        assertEquals(0, taras.changes().cards.size)
     }
 
     @Test
@@ -167,8 +224,8 @@ class BankingServerTest {
     @Test
     fun moneyToAnotherPersonArrivesAtOnceAndIsSignalled() = bank { olena, taras ->
         val from = olena.opened("Main", "UAH")
-        taras.opened("Main", "UAH")
-        val card = taras.changes().cards.single()
+        // A Mastercard: every network of the bank is known as its own.
+        val card = taras.issuedCard(taras.opened("Main", "UAH"), "mastercard")
         val live = taras.connect()
         live.nextText() // Connected.
 
@@ -284,7 +341,7 @@ class BankingServerTest {
     fun aStrangersMoneyIsOutOfReach() = bank { olena, taras ->
         val hers = olena.opened("Main", "UAH")
         val his = taras.opened("Main", "UAH")
-        val card = olena.changes().cards.single()
+        val card = olena.issuedCard(hers)
 
         val attempts = listOf(
             taras.pay(hers, iban(his.iban), 1_00),
@@ -329,6 +386,17 @@ class BankingServerTest {
     private suspend fun Person.opened(name: String, currency: String): AccountResponse {
         open(name, currency).expect(HttpStatusCode.NoContent)
         return changes().accounts.last()
+    }
+
+    private suspend fun Person.issueCard(
+        request: IssueCardRequest,
+        id: String = UUID.randomUUID().toString(),
+    ): HttpResponse = call(HttpMethod.Put, "$BANKING/cards/$id", request)
+
+    /** The first card of the [account]. */
+    private suspend fun Person.issuedCard(account: AccountResponse, network: String = "visa"): CardResponse {
+        issueCard(IssueCardRequest(account.id, network)).expect(HttpStatusCode.NoContent)
+        return changes().cards.single { it.accountId == account.id }
     }
 
     private suspend fun Person.transfer(

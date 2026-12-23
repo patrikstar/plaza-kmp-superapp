@@ -135,6 +135,7 @@ public class AccountHistoryViewModel internal constructor(
                 iban = groupIban(account.iban),
                 balance = moneyFormatter.formatAbsolute(account.balance),
                 cardLast4 = card?.number?.last4,
+                cardName = card?.name,
                 canTransfer = canTransfer,
             )
         }

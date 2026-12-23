@@ -12,7 +12,10 @@ public data class OverviewUiState(
     val partOfDay: PartOfDay = PartOfDay.Morning,
     /** There from the start: they don't wait for the bank. */
     val miniApps: List<MiniAppItem> = emptyList(),
-    /** Every account, [OverviewSlide.OpenAccount] while there is a currency without one, then every card in the order of the accounts. */
+    /**
+     * Every account, [OverviewSlide.OpenAccount] while there is a currency without one, every card in the order of the
+     * accounts, and [OverviewSlide.IssueCard]. Empty without accounts, apart from [OverviewSlide.OpenAccount].
+     */
     val slides: List<OverviewSlide> = emptyList(),
     /** The bank opens accounts only for people it knows (ADR-037). `null` while that isn't known. */
     val identity: IdentityStatus? = null,
@@ -71,6 +74,13 @@ public sealed interface OverviewSlide {
     ) : OverviewSlide {
         override val key: String get() = "card-${face.id}"
     }
+
+    /** The way to one more card, after the last one; an account has none of its own when it is opened. */
+    public data object IssueCard : OverviewSlide {
+        override val key: String get() = "issue-card"
+        override val accountId: String? get() = null
+        override val recent: List<RecentTransaction>? get() = null
+    }
 }
 
 /** A line of the ledger on the main screen, with its [day]: there are no day headers here. */
@@ -83,7 +93,10 @@ public sealed interface OverviewIntent {
     /** The screen is in front of the user again, maybe at another time of the day. */
     public data object Resumed : OverviewIntent
 
-    /** An account opens its history, a card its details, [OverviewSlide.OpenAccount] what a new account needs. */
+    /**
+     * An account opens its history, a card its details, [OverviewSlide.OpenAccount] what a new account needs,
+     * [OverviewSlide.IssueCard] the form for a card.
+     */
     public data class SlideClicked(val key: String) : OverviewIntent
 
     /** Everything of which the slide shows the newest: the account's history, or what the card paid. */

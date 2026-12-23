@@ -20,17 +20,23 @@ public interface BankingRepository {
      */
     public fun observeAccounts(): Flow<List<BankAccount>>
 
-    /** Every card, in the bank's order. */
+    /** Every card, in the bank's order: those of one account, the oldest first. */
     public fun observeCards(): Flow<List<BankCard>>
 
     /** `null` when there is no such card. */
     public fun observeCard(id: CardId): Flow<BankCard?>
 
     /**
-     * Opens an account with a card. [id] is a new UUID, the same one for a retry. Fails with
+     * Opens an account; cards for it come from [issueCard]. [id] is a new UUID, the same one for a retry. Fails with
      * [BankingErrorCodes.CURRENCY_TAKEN] or [BankingErrorCodes.IDENTITY_REQUIRED].
      */
     public suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit>
+
+    /**
+     * Issues one more card for the account; it works at once. [id] is a new UUID, the same one for a retry. [name] is
+     * `null` or follows [CardRules]. Fails with [BankingErrorCodes.IDENTITY_REQUIRED].
+     */
+    public suspend fun issueCard(id: CardId, accountId: AccountId, network: CardNetwork, name: String?): Outcome<Unit>
 
     public suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit>
 

@@ -49,6 +49,7 @@ public data class BankingCardEntity(
     val cvv: String,
     val holder: String,
     @ColumnInfo(name = "is_frozen") val isFrozen: Boolean,
+    val name: String?,
     val position: Int,
 )
 

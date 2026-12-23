@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
 import io.github.patrikstar.plaza.feature.banking.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.banking.contract.CardResponse
 import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
+import io.github.patrikstar.plaza.feature.banking.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.banking.contract.OpenAccountRequest
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentRequest
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentResponse
@@ -60,7 +61,11 @@ internal class DemoBank(private val clock: Clock, timeZone: TimeZone, private va
             "changes" -> DemoAnswer.ok(ChangesResponse.serializer(), changes(request.query["after"]?.toLong() ?: 0))
             "rate" -> rate(request.query["from"].orEmpty(), request.query["to"].orEmpty())
             "accounts" -> openAccount(id, request.read(OpenAccountRequest.serializer()))
-            "cards" -> freeze(id, request.read(CardFrozenRequest.serializer()).isFrozen)
+            "cards" -> if (request.path.getOrNull(ID + 1) == "frozen") {
+                freeze(id, request.read(CardFrozenRequest.serializer()).isFrozen)
+            } else {
+                issueCard(id, request.read(IssueCardRequest.serializer()))
+            }
             "transfers" -> transfer(id, request.read(TransferRequest.serializer()))
             "payments" -> if (request.method == HttpMethod.Put) {
                 pay(id, request.read(PaymentRequest.serializer()))
@@ -85,7 +90,6 @@ internal class DemoBank(private val clock: Clock, timeZone: TimeZone, private va
         return DemoAnswer.ok(RateResponse.serializer(), RateResponse(rate))
     }
 
-    @OptIn(ExperimentalUuidApi::class)
     private fun openAccount(id: String, request: OpenAccountRequest): DemoAnswer {
         if (id in accounts) return DemoAnswer.done
         if (accounts.values.any { it.currency == request.currency }) {
@@ -93,18 +97,25 @@ internal class DemoBank(private val clock: Clock, timeZone: TimeZone, private va
         }
         val iban = Iban.of("UA", PLAZA_BANK + digits(ACCOUNT_DIGITS)).value
         accounts[id] = AccountResponse(id, AccountKinds.CURRENT, request.name.trim(), iban, request.currency, 0)
-        val card = cards.values.first()
-        val cardId = Uuid.random().toString()
-        cards[cardId] = CardResponse(
-            id = cardId,
-            accountId = id,
-            network = "visa",
-            number = CardNumber.of(PLAZA_CARD + digits(CARD_DIGITS)).digits,
-            expiryMonth = card.expiryMonth,
-            expiryYear = card.expiryYear,
+        return changed()
+    }
+
+    private fun issueCard(id: String, request: IssueCardRequest): DemoAnswer {
+        if (id in cards) return DemoAnswer.done
+        if (request.accountId !in accounts) return DemoAnswer.notFound
+        // The story's cards never go away, so there is always one to copy the person and the date from.
+        val other = cards.values.first()
+        cards[id] = CardResponse(
+            id = id,
+            accountId = request.accountId,
+            network = request.network,
+            number = plazaCard(request.network, digits(CARD_DIGITS)),
+            expiryMonth = other.expiryMonth,
+            expiryYear = other.expiryYear,
             cvv = digits(CVV_DIGITS),
-            holder = card.holder,
+            holder = other.holder,
             isFrozen = false,
+            name = request.name,
         )
         return changed()
     }
@@ -121,6 +132,7 @@ internal class DemoBank(private val clock: Clock, timeZone: TimeZone, private va
             card.cvv,
             card.holder,
             isFrozen,
+            card.name,
         )
         return changed()
     }
@@ -259,16 +271,20 @@ private val RecipientAccountDto.isPlaza: Boolean
     get() = if (kind == RecipientAccountDto.KIND_IBAN) {
         value.startsWith(PLAZA_BANK, startIndex = IBAN_BANK_CODE)
     } else {
-        value.startsWith(PLAZA_CARD)
+        PLAZA_CARDS.values.any(value::startsWith)
     }
 
 /** A card takes any currency, an IBAN what its country's accounts hold. */
 private fun RecipientAccountDto.takes(currency: Currency): Boolean =
     kind == RecipientAccountDto.KIND_CARD || Iban.parse(value)?.takes(currency) == true
 
-/** The same numbers as on the server: not a real bank's code, and cards of the range for tests. */
+/** The same numbers as on the server: not a real bank's code, and cards that start like their network's. */
 internal const val PLAZA_BANK = "999999"
-internal const val PLAZA_CARD = "400099"
+private val PLAZA_CARDS = mapOf("visa" to "400099", "mastercard" to "555599")
+
+/** @param number the digits between the bank's own and the check digit. */
+internal fun plazaCard(network: String, number: String): String =
+    CardNumber.of(PLAZA_CARDS.getValue(network) + number).digits
 
 /** After the country and the check digits. */
 private const val IBAN_BANK_CODE = 4

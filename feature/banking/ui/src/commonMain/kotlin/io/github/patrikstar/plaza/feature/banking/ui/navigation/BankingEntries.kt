@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.ui.card.CardDetailsRoute
 import io.github.patrikstar.plaza.feature.banking.ui.history.AccountHistoryRoute
+import io.github.patrikstar.plaza.feature.banking.ui.issue.IssueCardRoute
 import io.github.patrikstar.plaza.feature.banking.ui.open.OpenAccountRoute
 import io.github.patrikstar.plaza.feature.banking.ui.overview.OverviewRoute
 import io.github.patrikstar.plaza.feature.banking.ui.payment.PaymentDetailsRoute
@@ -21,6 +22,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.transfer.TransferRoute
 public fun EntryProviderScope<Route>.bankingEntries(miniApps: List<MiniAppAppearance>) {
     entry<BankingRoute.Overview> { OverviewRoute(miniApps) }
     entry<BankingRoute.OpenAccount> { OpenAccountRoute() }
+    entry<BankingRoute.IssueCard> { IssueCardRoute() }
     entry<BankingRoute.CardDetails> { route -> CardDetailsRoute(cardId = route.cardId) }
     entry<BankingRoute.AccountHistory> { route -> AccountHistoryRoute(route) }
     entry<BankingRoute.Transfer> { route -> TransferRoute(route) }

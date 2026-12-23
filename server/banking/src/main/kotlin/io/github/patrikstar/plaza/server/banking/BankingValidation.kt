@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.banking
 
 import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
+import io.github.patrikstar.plaza.feature.banking.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.banking.contract.OpenAccountRequest
 import io.github.patrikstar.plaza.feature.banking.contract.PaymentRequest
 import io.github.patrikstar.plaza.server.common.ApiException
@@ -14,6 +15,8 @@ import io.ktor.http.HttpStatusCode
 import java.util.UUID
 
 internal class ValidAccount(val name: String, val currency: Currency)
+
+internal class ValidCard(val accountId: UUID, val network: String, val name: String?)
 
 internal class ValidPayment(
     val fromAccountId: UUID,
@@ -34,6 +37,16 @@ internal fun OpenAccountRequest.validated(): ValidAccount {
     )
     if (errors.isNotEmpty()) throw validationFailed(errors)
     return ValidAccount(name, bankCurrency(currency))
+}
+
+internal fun IssueCardRequest.validated(): ValidCard {
+    val name = name?.trim()?.ifEmpty { null }
+    val errors = listOfNotNull(
+        FieldError("network", ValidationCodes.INVALID_FORMAT).takeIf { network !in BankingRules.CARD_NETWORKS },
+        name?.let { textError(it, BankingRules.MAX_CARD_NAME_LENGTH) }?.let { FieldError("name", it) },
+    )
+    if (errors.isNotEmpty()) throw validationFailed(errors)
+    return ValidCard(uuid(accountId), network, name)
 }
 
 internal fun PaymentRequest.validated(): ValidPayment {

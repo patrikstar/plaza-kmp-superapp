@@ -55,6 +55,8 @@ internal class CardRecord(
     val cvv: String,
     val holder: String,
     val isFrozen: Boolean,
+    val name: String?,
+    val issuedAt: Long,
 )
 
 internal data class TransferRecord(
@@ -177,24 +179,29 @@ internal object BankingRecords {
             .associate { it[Lines.accountId] to (it[balance] ?: 0) }
     }
 
+    /** The oldest first. */
     fun cards(accountIds: Collection<UUID>): List<CardRecord> =
-        Cards.selectAll().where { Cards.accountId inList accountIds }.map { it.toCard() }
+        Cards.selectAll()
+            .where { Cards.accountId inList accountIds }
+            .orderBy(Cards.issuedAt to SortOrder.ASC, Cards.id to SortOrder.ASC)
+            .map { it.toCard() }
 
     fun findCard(id: UUID): CardRecord? = Cards.selectAll().where { Cards.id eq id }.singleOrNull()?.toCard()
 
-    fun addCard(card: CardRecord) {
-        Cards.insert {
-            it[id] = card.id
-            it[accountId] = card.accountId
-            it[network] = card.network
-            it[number] = card.number
-            it[expiryMonth] = card.expiryMonth
-            it[expiryYear] = card.expiryYear
-            it[cvv] = card.cvv
-            it[holder] = card.holder
-            it[isFrozen] = card.isFrozen
-        }
-    }
+    /** `false` when the id is taken. */
+    fun addCard(card: CardRecord): Boolean = Cards.insertIgnore {
+        it[id] = card.id
+        it[accountId] = card.accountId
+        it[network] = card.network
+        it[number] = card.number
+        it[expiryMonth] = card.expiryMonth
+        it[expiryYear] = card.expiryYear
+        it[cvv] = card.cvv
+        it[holder] = card.holder
+        it[isFrozen] = card.isFrozen
+        it[name] = card.name
+        it[issuedAt] = card.issuedAt
+    }.insertedCount > 0
 
     fun setCardFrozen(id: UUID, isFrozen: Boolean) {
         Cards.update({ Cards.id eq id }) { it[Cards.isFrozen] = isFrozen }
@@ -337,6 +344,8 @@ internal object BankingRecords {
         cvv = this[Cards.cvv],
         holder = this[Cards.holder],
         isFrozen = this[Cards.isFrozen],
+        name = this[Cards.name],
+        issuedAt = this[Cards.issuedAt],
     )
 
     private fun ResultRow.toTransfer() = TransferRecord(
@@ -414,6 +423,8 @@ private object Cards : Table("banking_card") {
     val cvv = text("cvv")
     val holder = text("holder")
     val isFrozen = bool("is_frozen")
+    val name = text("name").nullable()
+    val issuedAt = long("issued_at")
 }
 
 private object Transfers : Table("banking_transfer") {

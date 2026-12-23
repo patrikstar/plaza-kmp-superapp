@@ -26,7 +26,7 @@
     <string name="overview_show_all">Усі</string>
     <string name="overview_card_from">З рахунку %1$s</string>
     <string name="overview_empty_title">Рахунків ще немає</string>
-    <string name="overview_empty_body">Розкажіть банку, хто ви, і він відкриє ваш перший рахунок: з карткою та вітальним бонусом.</string>
+    <string name="overview_empty_body">Розкажіть банку, хто ви, і він відкриє ваш перший рахунок: з вітальним бонусом.</string>
     <string name="overview_empty_review_body">Банк перевіряє ваші дані. Перший рахунок з’явиться тут.</string>
     <string name="overview_empty_confirmed_body">Банк знає, хто ви: можна відкрити рахунок.</string>
     <string name="overview_confirm_identity">Підтвердити особу</string>
@@ -34,6 +34,8 @@
     <string name="overview_open_account">Відкрити рахунок</string>
     <string name="overview_open_another_account">Відкрити ще один рахунок</string>
     <string name="overview_open_another_account_body">У валюті, якої у вас ще немає</string>
+    <string name="overview_issue_card">Випустити нову картку</string>
+    <string name="overview_issue_card_body">До будь-якого рахунку, безкоштовно</string>
     <string name="overview_transfer">Переказ</string>
     <string name="overview_open_card">відкрити картку</string>
     <string name="overview_open_history">відкрити історію</string>
@@ -44,6 +46,14 @@
     <string name="open_account_name_too_long">Не більше %1$d символів</string>
     <string name="open_account_currency">Валюта</string>
     <string name="open_account_currency_taken">У вас уже є рахунок у цій валюті.</string>
+
+    <string name="issue_card_title">Нова картка</string>
+    <string name="issue_card_confirm">Випустити</string>
+    <string name="issue_card_account">З рахунку</string>
+    <string name="issue_card_network">Картка</string>
+    <string name="issue_card_name">Назва (необов’язково)</string>
+    <string name="issue_card_name_too_long">Не більше %1$d символів</string>
+    <string name="issue_card_note">Віртуальна картка: працює одразу. Назва допоможе відрізняти картки.</string>
 
     <string name="card_title">Картка</string>
     <string name="card_loading">Завантажуємо картку</string>

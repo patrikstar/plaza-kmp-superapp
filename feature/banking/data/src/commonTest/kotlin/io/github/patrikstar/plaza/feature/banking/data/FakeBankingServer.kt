@@ -15,6 +15,7 @@ import io.github.patrikstar.plaza.feature.banking.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.banking.contract.TransactionResponse
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
+import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentCode
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentRequest
 import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
@@ -68,14 +69,26 @@ internal class FakeBankingServer : BankingServer {
         answer { ExchangeRate.parse(from, to, "0.0206") }
 
     override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> = answer {
-        account(id.value, name, currency.code)
+        accounts += AccountResponse(id.value, AccountKinds.CURRENT, name, "UA21${id.value}", currency.code, 0)
+        version++
+    }
+
+    override suspend fun issueCard(
+        id: CardId,
+        accountId: AccountId,
+        network: CardNetwork,
+        name: String?,
+    ): Outcome<Unit> = answer {
+        cards += card(id.value, accountId.value, isFrozen = false, network = network.key, name = name)
+        version++
     }
 
     override suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit> {
         val index = cards.indexOfFirst { it.id == id.value }
         if (index < 0) return Outcome.Failure(AppError(CommonErrorCodes.NOT_FOUND))
         return answer {
-            cards[index] = card(id.value, cards[index].accountId, isFrozen)
+            val card = cards[index]
+            cards[index] = card(card.id, card.accountId, isFrozen, card.network, card.name)
             version++
         }
     }
@@ -123,6 +136,7 @@ internal class FakeBankingServer : BankingServer {
         throw IOException("The connection is lost")
     }
 
+    /** With a card. */
     fun account(id: String, name: String, currency: String, kind: String = AccountKinds.CURRENT) {
         accounts += AccountResponse(id, kind, name, "UA21$id", currency, balanceMinor = 0)
         cards += card("card-$id", id, isFrozen = false)
@@ -188,16 +202,23 @@ internal class FakeBankingServer : BankingServer {
 
     private fun name(id: AccountId) = accounts.first { it.id == id.value }.name
 
-    private fun card(id: String, accountId: String, isFrozen: Boolean) = CardResponse(
+    private fun card(
+        id: String,
+        accountId: String,
+        isFrozen: Boolean,
+        network: String = "visa",
+        name: String? = null,
+    ) = CardResponse(
         id = id,
         accountId = accountId,
-        network = "visa",
+        network = network,
         number = "4111111111111111",
         expiryMonth = 8,
         expiryYear = 2029,
         cvv = "417",
         holder = "DMYTRO",
         isFrozen = isFrozen,
+        name = name,
     )
 
     private inline fun <T> answer(block: () -> T): Outcome<T> =

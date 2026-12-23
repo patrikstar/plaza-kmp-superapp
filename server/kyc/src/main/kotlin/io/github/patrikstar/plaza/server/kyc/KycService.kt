@@ -92,7 +92,6 @@ internal class KycService(
         userId = userId,
         id = id,
         currency = checkNotNull(details.currency),
-        holderName = details.fullName,
     )
 
     private fun ApplicationRecord.approved() = copy(
