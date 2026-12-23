@@ -30,15 +30,15 @@ internal class DemoBankStory(private val now: Instant, private val timeZone: Tim
     private val random = Random(SEED)
     private val today = now.toLocalDateTime(timeZone).date
 
-    private val everyday = account("everyday", "Everyday", "UAH", "2600700012345678901")
-    private val travel = account("travel", "Travel", "EUR", "2600700012345678902")
-    private val dollars = account("dollars", "Dollars", "USD", "2600700012345678903")
+    private val regular = account("regular", "Regular account", "UAH", "2600700012345678901")
+    private val euros = account("euros", "Currency account", "EUR", "2600700012345678902")
+    private val dollars = account("dollars", "Currency account", "USD", "2600700012345678903")
 
-    val accounts: List<AccountResponse> = listOf(everyday, travel, dollars)
+    val accounts: List<AccountResponse> = listOf(regular, euros, dollars)
 
     val cards: List<CardResponse> = listOf(
-        card(everyday, "visa", "123456482", cvv = "417", expiryMonth = 8, years = 3),
-        card(travel, "mastercard", "987654193", cvv = "582", expiryMonth = 3, years = 2),
+        card(regular, "visa", "123456482", cvv = "417", expiryMonth = 8, years = 3),
+        card(euros, "mastercard", "987654193", cvv = "582", expiryMonth = 3, years = 2),
         card(dollars, "visa", "555012377", cvv = "903", expiryMonth = 11, years = 4),
     )
 
@@ -60,18 +60,18 @@ internal class DemoBankStory(private val now: Instant, private val timeZone: Tim
 
     val lines: List<TransactionResponse> = buildList {
         val firstDay = today.minus(HISTORY_DAYS, DateTimeUnit.DAY)
-        add(line(everyday, 50_000_00, TransactionKinds.WELCOME_BONUS, "Plaza Bank", firstDay, OPENING_HOUR))
-        add(line(travel, 1_200_00, TransactionKinds.INCOME, "Northwind Studio", firstDay, OPENING_HOUR))
+        add(line(regular, 50_000_00, TransactionKinds.WELCOME_BONUS, "Plaza Bank", firstDay, OPENING_HOUR))
+        add(line(euros, 1_200_00, TransactionKinds.INCOME, "Northwind Studio", firstDay, OPENING_HOUR))
         add(line(dollars, 850_00, TransactionKinds.INCOME, "Contoso Conference", firstDay, OPENING_HOUR))
         for (daysAgo in HISTORY_DAYS - 1 downTo 0) {
             val date = today.minus(daysAgo, DateTimeUnit.DAY)
             when (date.day) {
-                5 -> add(line(everyday, 62_000_00, TransactionKinds.INCOME, "Plaza Labs", date, hour = 10))
-                10 -> add(purchase(everyday, date, utilities))
-                20 -> add(line(travel, 450_00, TransactionKinds.INCOME, "Northwind Studio", date, hour = 12))
+                5 -> add(line(regular, 62_000_00, TransactionKinds.INCOME, "Plaza Labs", date, hour = 10))
+                10 -> add(purchase(regular, date, utilities))
+                20 -> add(line(euros, 450_00, TransactionKinds.INCOME, "Northwind Studio", date, hour = 12))
             }
-            repeat(random.nextInt(1, 4)) { add(purchase(everyday, date, hryvniaMerchants.pick())) }
-            if (random.nextInt(4) == 0) add(purchase(travel, date, euroMerchants.pick()))
+            repeat(random.nextInt(1, 4)) { add(purchase(regular, date, hryvniaMerchants.pick())) }
+            if (random.nextInt(4) == 0) add(purchase(euros, date, euroMerchants.pick()))
         }
         // Today's story ends now.
         removeAll { it.occurredAt > now.toEpochMilliseconds() }

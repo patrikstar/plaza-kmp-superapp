@@ -71,8 +71,8 @@ class RoomBankingRepositoryTest {
 
         server.failure = offline
 
-        assertEquals(listOf("Everyday", "Travel"), repository.observeAccounts().first().map { it.name })
-        assertEquals(listOf(uah(50_000_00), eur(1_000_00)), repository.observeAccounts().first().map { it.balance })
+        assertEquals(listOf("Travel", "Everyday"), repository.observeAccounts().first().map { it.name })
+        assertEquals(listOf(eur(1_000_00), uah(50_000_00)), repository.observeAccounts().first().map { it.balance })
         assertEquals(TransactionKind.WelcomeBonus, bank.allPages(BankingFixture.EVERYDAY).single().kind)
     }
 
@@ -274,6 +274,17 @@ class RoomBankingRepositoryTest {
 
         assertEquals(listOf(uah(1_02), uah(1_01)), payments.map { it.amount })
         assertTrue(payments.all { it.cardLast4 == "1111" && it.categoryKey == "groceries" })
+    }
+
+    @Test
+    fun aCardsHistoryIsOnlyWhatItPaid() = runTest {
+        bank.openAccounts()
+        server.line("everyday", -245_00, "Green Basket", "2026-12-10T10:00:00Z", cardId = "card-everyday")
+        server.line("everyday", -90_00, "Marta", "2026-12-11T10:00:00Z")
+        bank.sync.refresh().getOrThrow()
+
+        assertEquals(listOf("Green Basket"), titles(TransactionQuery(cardId = CardId("card-everyday"))))
+        assertEquals(emptyList(), titles(TransactionQuery(cardId = CardId("card-travel"))))
     }
 
     private suspend fun history() {

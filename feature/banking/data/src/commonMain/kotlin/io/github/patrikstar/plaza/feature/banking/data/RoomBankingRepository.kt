@@ -14,6 +14,7 @@ import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
 import io.github.patrikstar.plaza.feature.banking.database.BankingDao
 import io.github.patrikstar.plaza.feature.banking.database.TransactionRow
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
+import io.github.patrikstar.plaza.feature.banking.domain.AccountRules
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankCard
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
@@ -61,7 +62,9 @@ internal class RoomBankingRepository(
 ) : BankingRepository, CardPaymentsSource, ReferencedPaymentsSource {
 
     override fun observeAccounts(): Flow<List<BankAccount>> = whenLoaded {
-        dao.observeAccounts().map { rows -> rows.map { it.toDomain() } }.distinctUntilChanged()
+        dao.observeAccounts()
+            .map { rows -> AccountRules.inDisplayOrder(rows.map { it.toDomain() }) }
+            .distinctUntilChanged()
     }
 
     override fun observeCards(): Flow<List<BankCard>> = whenLoaded {
@@ -94,6 +97,7 @@ internal class RoomBankingRepository(
         val zone = timeZone()
         val rows: List<TransactionRow> = dao.transactionsPage(
             accountId = accountId.value,
+            cardId = query.cardId?.value,
             direction = query.filter.direction(),
             text = SearchText.fold(query.text),
             fromOccurredAt = query.period?.from?.startIn(zone),

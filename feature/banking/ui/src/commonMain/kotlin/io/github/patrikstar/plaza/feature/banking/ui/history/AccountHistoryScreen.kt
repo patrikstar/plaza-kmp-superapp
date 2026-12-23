@@ -64,6 +64,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHi
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryFilter
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
 import io.github.patrikstar.plaza.feature.banking.presentation.history.TransactionKindUi
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
 import io.github.patrikstar.plaza.feature.banking.ui.ChipRow
 import io.github.patrikstar.plaza.feature.banking.ui.dayHeaderText
@@ -79,6 +80,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.history_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_open_payment
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_transfer
 import io.github.patrikstar.plaza.feature.banking.ui.resources.ic_search
+import io.github.patrikstar.plaza.feature.banking.ui.resources.kind_card_payment
 import io.github.patrikstar.plaza.feature.banking.ui.resources.search_empty_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.search_empty_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.search_open
@@ -90,9 +92,10 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 public fun AccountHistoryRoute(
-    accountId: String,
+    route: BankingRoute.AccountHistory,
     modifier: Modifier = Modifier,
-    viewModel: AccountHistoryViewModel = koinViewModel(key = accountId) { parametersOf(accountId) },
+    viewModel: AccountHistoryViewModel =
+        koinViewModel(key = "${route.accountId}/${route.cardId}") { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
@@ -110,7 +113,7 @@ internal fun AccountHistoryScreen(
     modifier: Modifier = Modifier,
 ) {
     PlazaScreenScaffold(
-        title = state.accountName,
+        title = state.cardLast4?.let { stringResource(Res.string.kind_card_payment, it) } ?: state.accountName,
         modifier = modifier,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(AccountHistoryIntent.BackClicked) },
@@ -176,7 +179,11 @@ private fun SearchContent(
     Column(Modifier.fillMaxSize().padding(top = contentPadding.calculateTopPadding()).imePadding()) {
         Box(Modifier.padding(start = start, end = end, bottom = PlazaSpacing.xs)) {
             ChipRow {
-                FilterChips(state.filter) { onIntent(AccountHistoryIntent.FilterSelected(it)) }
+                if (state.cardLast4 ==
+                    null
+                ) {
+                    FilterChips(state.filter) { onIntent(AccountHistoryIntent.FilterSelected(it)) }
+                }
                 PeriodChip(state.period, onIntent)
                 AmountChip(state, onIntent)
             }
@@ -209,8 +216,10 @@ private fun HistoryContent(
         ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
-        item(key = "balance") { BalanceCard(state) }
-        item(key = "filters") { Filters(state.filter) { onIntent(AccountHistoryIntent.FilterSelected(it)) } }
+        if (state.cardLast4 == null) {
+            item(key = "balance") { BalanceCard(state) }
+            item(key = "filters") { Filters(state.filter) { onIntent(AccountHistoryIntent.FilterSelected(it)) } }
+        }
         transactions(history, onIntent)
     }
 }
@@ -397,7 +406,7 @@ private fun BalanceCardPreview() {
             BalanceCard(
                 AccountHistoryUiState(
                     isLoading = false,
-                    accountName = "Everyday",
+                    accountName = "Regular account",
                     iban = "UA90 3052 9929 9000 4149 1234 5678 9",
                     balance = "₴ 48 210,50",
                 ),

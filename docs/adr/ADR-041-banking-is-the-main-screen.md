@@ -1,6 +1,7 @@
 # ADR-041: Banking is the main screen
 
-- **Status:** Accepted (amended: recent transactions, see "Amendment 1"; personal header, see "Amendment 2")
+- **Status:** Accepted (amended: recent transactions, see "Amendment 1"; personal header, see "Amendment 2";
+  accounts before cards, see "Amendment 3")
 - **Date:** 2026-12-23
 - **Amends:** [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (Home goes; the `MiniApp` registry stays)
 - **Refines:** [ADR-008](ADR-008-navigation.md) (tabs), [ADR-025](ADR-025-settings-and-typed-datastore.md) (where the gear
@@ -38,12 +39,41 @@ happened last is what people open a bank for.
 - A line opens its payment, or else its account's history. Accounts don't wait for it; with nothing to show there is no header.
 
 ## Amendment 2 (2026-12-23): personal header
-"Banking" said nothing the cards don't say. The main screen now starts with the user's avatar, a greeting for the time of the
+"Banking" said nothing the cards don't say. The main screen now starts with the app's logo, a greeting for the time of the
 day and the first name (`PlazaAppBar.Personal`, [ADR-017](ADR-017-screen-template-and-ui-patterns.md) Amendment 5).
-- **The header opens Settings; the gear is gone** from this screen. The whole header is the button, not only the avatar.
+- **The header opens Settings; the gear is gone** from this screen. The whole header is the button, not only the logo.
+- **The dots of the logo without their circle, not an avatar with initials:** right above the rounded tile of an account
+  the circle was one shape too many and drew the eye away from the money.
 - The name comes from `feature:auth:api` (`SignedInUserSource`), a new public surface of Auth: Banking still knows no more of it.
 - The first name is the first word of the full name: the profile has no separate one.
 - The "Cards" caption is gone: the cards explain themselves and start higher.
+
+## Amendment 3 (2026-12-23): accounts before cards
+The slider showed cards with their account's balance on them, as if the money were on the card. In a European bank the account
+comes first and cards are linked to it; that is also how the server has it (ADR-036, ADR-038).
+
+Options considered:
+1. **One slider: every account, then every card** — chosen. One gesture for everything, and a card is still one swipe away.
+2. Only accounts in the slider, with the cards of the one in front under it: the link is plain to see, but two rows of cards
+   push the payments down.
+
+- **Order:** the slider, mini-apps, then the four newest transactions of the page in front, with "All" for the rest. The list
+  of accounts and "Recent" over all accounts (Amendment 1) are gone: both said the same again.
+- **Only an account shows a balance.** A card says which account it pays from; under it is only what it paid
+  (`TransactionQuery.cardId`), and "All" opens that card's history (`BankingRoute.AccountHistory.cardId`). The bank has no card
+  purchases yet, so outside the demo that list is empty and says so.
+- **Names:** the account in hryvnias is the "Regular account", one in another currency a "Currency account". The demo and the first
+  account from the server are called so; people name the others themselves. Names can repeat, so the currency stands next to
+  them, also on a card.
+- "Open another account" is a page after the last account, while there is a currency without one. An account that was just
+  opened comes to the front.
+- **Euros, dollars, hryvnias:** accounts are in this order in every list (`AccountRules.inDisplayOrder`), cards in the order of
+  their accounts. The bank's own order is only when they were opened.
+- An account shows no currency tile: its code and the amount say the same.
+- **Transfer and Send start from the account in front**, for a card from the account it pays from.
+- The transactions of every page are read at once: a swipe never waits. Which page is in front is only the UI's business.
+- An account still has one card. More cards for an account are the next step: they need a request on the server, where
+  `changes` returns one card for each account today.
 
 ## Consequences
 - A new mini-app is still its modules, one `MiniApp` binding and one appearance.

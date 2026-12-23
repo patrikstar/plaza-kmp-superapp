@@ -68,6 +68,7 @@ public enum class TransactionFilter {
 /**
  * What a history shows (ADR-029); a transaction has to meet every condition. The default is the whole history.
  *
+ * @property cardId only what was paid with this card.
  * @property text a part of the title or of a payment's purpose, in any case, with or without accents; blank for any.
  */
 public data class TransactionQuery(
@@ -75,6 +76,7 @@ public data class TransactionQuery(
     val text: String = "",
     val period: DayRange? = null,
     val amount: AmountRange? = null,
+    val cardId: CardId? = null,
 )
 
 /** Whole days in the device's time zone, both included. */

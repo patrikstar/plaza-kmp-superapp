@@ -137,7 +137,7 @@ class BankingSyncTest {
 
         bank.sync.refresh().getOrThrow()
 
-        assertEquals(listOf("Everyday", "Travel"), bank.repository.observeAccounts().first().map { it.name })
+        assertEquals(listOf("Travel", "Everyday"), bank.repository.observeAccounts().first().map { it.name })
         assertEquals(2, bank.repository.observeCards().first().size)
     }
 

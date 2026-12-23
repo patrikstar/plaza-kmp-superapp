@@ -15,6 +15,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.TODAY
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.VISA
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.transaction
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.uah
 import kotlin.test.Test
@@ -35,8 +36,19 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
     private val repository = FakeBankingRepository()
     private val navigator = Navigator(Home).apply { navigate(BankingRoute.AccountHistory(EVERYDAY.id.value)) }
 
-    private fun viewModel() =
-        AccountHistoryViewModel(EVERYDAY.id.value, repository, FakeMoneyFormatter, { TODAY }, navigator)
+    private fun viewModel(cardId: String? = null) =
+        AccountHistoryViewModel(
+            BankingRoute.AccountHistory(
+                EVERYDAY.id.value,
+                cardId,
+            ),
+            repository,
+            FakeMoneyFormatter,
+            {
+                TODAY
+            },
+            navigator,
+        )
 
     @Test
     fun showsTheAccountWithItsBalance() {
@@ -100,6 +112,25 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
         val transactions = viewModel.history.asSnapshot().filterIsInstance<HistoryItem.Transaction>()
         assertEquals(listOf("2"), transactions.map { it.id })
         assertEquals(TransactionKindUi.TransferIn, transactions.single().kind)
+    }
+
+    @Test
+    fun aCardShowsOnlyWhatItPaidAlsoAfterASearch() = runTest {
+        repository.transactions.value = listOf(
+            transaction("2", uah(500_00), LocalDateTime(2026, 12, 20, 10, 0)),
+            transaction("1", uah(-90_00), LocalDateTime(2026, 12, 20, 9, 0)),
+        )
+        val viewModel = viewModel(cardId = VISA.id.value)
+
+        assertEquals("1111", viewModel.state.value.cardLast4)
+        assertFalse(viewModel.state.value.canTransfer)
+        assertEquals(listOf("1"), viewModel.transactionIds())
+
+        viewModel.onIntent(AccountHistoryIntent.SearchClicked)
+        viewModel.onIntent(AccountHistoryIntent.PeriodSelected(fromEpochDay = 20_000, toEpochDay = 21_000))
+        viewModel.onIntent(AccountHistoryIntent.BackClicked)
+        assertEquals(listOf("1"), viewModel.transactionIds())
+        assertTrue(repository.queries.all { it.cardId == VISA.id })
     }
 
     @Test

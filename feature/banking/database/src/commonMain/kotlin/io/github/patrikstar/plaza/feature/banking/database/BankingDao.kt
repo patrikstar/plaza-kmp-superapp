@@ -69,7 +69,7 @@ public interface BankingDao {
      * [direction]: `0` all, `1` money in, `-1` money out. The other conditions are optional: [text] (folded like
      * `search_text`, empty for any), the time from [fromOccurredAt] until [untilOccurredAt] (exclusive), and the amount
      * without its sign from [minAmount] to [maxAmount] (inclusive). `instr` and not `LIKE`: `%` and `_` in [text] are
-     * plain characters.
+     * plain characters. [cardId] leaves only what that card paid.
      */
     @Query(
         """
@@ -77,6 +77,7 @@ public interface BankingDao {
         LEFT JOIN banking_payment p ON p.id = t.payment_id
         WHERE t.account_id = :accountId
           AND (:direction = 0 OR (:direction > 0 AND t.amount_minor > 0) OR (:direction < 0 AND t.amount_minor < 0))
+          AND (:cardId IS NULL OR t.card_id = :cardId)
           AND (:text = '' OR instr(t.search_text, :text) > 0)
           AND (:fromOccurredAt IS NULL OR t.occurred_at >= :fromOccurredAt)
           AND (:untilOccurredAt IS NULL OR t.occurred_at < :untilOccurredAt)
@@ -91,6 +92,7 @@ public interface BankingDao {
     )
     public suspend fun transactionsPage(
         accountId: String,
+        cardId: String?,
         direction: Int,
         text: String,
         fromOccurredAt: Long?,

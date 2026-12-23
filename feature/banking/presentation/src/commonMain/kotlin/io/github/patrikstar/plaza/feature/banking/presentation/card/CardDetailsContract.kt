@@ -11,6 +11,7 @@ public data class CardDetailsUiState(
     val face: CardFace? = null,
     val isRevealed: Boolean = false,
     val accountName: String = "",
+    val currencyCode: String = "",
     val balance: String = "",
 )
 

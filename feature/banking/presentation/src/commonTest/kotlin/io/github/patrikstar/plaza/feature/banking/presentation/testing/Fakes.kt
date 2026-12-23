@@ -90,7 +90,7 @@ internal class FakeBankingRepository : BankingRepository {
     var transferOutcome: Outcome<Unit>? = null
     var pageRequests = 0
 
-    /** What each page was asked with; only [TransactionQuery.filter] and the text narrow the fake's answer. */
+    /** What each page was asked with; only the filter, the text and the card narrow the fake's answer. */
     val queries = mutableListOf<TransactionQuery>()
     val recipients = MutableStateFlow(listOf(OLENA))
     val payments = MutableStateFlow<List<Payment>>(emptyList())
@@ -128,6 +128,7 @@ internal class FakeBankingRepository : BankingRepository {
         queries += query
         val matching = transactions.value.filter { transaction ->
             transaction.accountId == accountId &&
+                (query.cardId == null || transaction.cardLast4 == lastDigits(query.cardId)) &&
                 when (query.filter) {
                     TransactionFilter.All -> true
                     TransactionFilter.MoneyIn -> transaction.amount.isPositive
@@ -140,6 +141,8 @@ internal class FakeBankingRepository : BankingRepository {
         val next = page.takeIf { it.size == limit }?.last()?.let { TransactionCursor(0, it.id.value) }
         return Outcome.Success(TransactionPage(page, next))
     }
+
+    private fun lastDigits(id: CardId?): String? = cards.value.firstOrNull { it.id == id }?.number?.last4
 
     override fun observeHistoryChanges(accountId: AccountId): Flow<Unit> = historyChanges
 

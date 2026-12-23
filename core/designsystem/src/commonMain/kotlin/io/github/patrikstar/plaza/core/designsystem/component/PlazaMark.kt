@@ -6,6 +6,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
@@ -18,15 +19,30 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 @Composable
 public fun PlazaMark(modifier: Modifier = Modifier) {
     Canvas(modifier.size(MarkSize)) {
-        val unit = size.minDimension / TILE
         drawCircle(CircleColor)
-        repeat(DOTS) { index ->
-            rotate(index * 360f / DOTS) {
-                drawCircle(DotColor, DOT_RADIUS * unit, center - Offset(x = 0f, y = DOT_DISTANCE * unit))
-            }
-        }
-        drawCircle(CenterColor, CENTER_RADIUS * unit)
+        drawDots(DotColor, unit = size.minDimension / TILE)
     }
+}
+
+/**
+ * The dots of the [PlazaMark] without its circle, for a small one next to text. White dots need the circle, so these are
+ * in the brand color. Decorative as well.
+ */
+@Composable
+internal fun PlazaMarkDots(modifier: Modifier = Modifier) {
+    val color = PlazaTheme.colors.brandPrimary
+    Canvas(modifier) {
+        drawDots(color, unit = size.minDimension / (2 * (DOT_DISTANCE + DOT_RADIUS)))
+    }
+}
+
+private fun DrawScope.drawDots(color: Color, unit: Float) {
+    repeat(DOTS) { index ->
+        rotate(index * 360f / DOTS) {
+            drawCircle(color, DOT_RADIUS * unit, center - Offset(x = 0f, y = DOT_DISTANCE * unit))
+        }
+    }
+    drawCircle(CenterColor, CENTER_RADIUS * unit)
 }
 
 /** The size of the circle on the system splash screen. */

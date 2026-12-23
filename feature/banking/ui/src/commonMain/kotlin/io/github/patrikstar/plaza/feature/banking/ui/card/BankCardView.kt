@@ -16,10 +16,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.TextAutoSize
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -34,7 +32,6 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -45,14 +42,15 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_cvv_label
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_expiry_label
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_frozen
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_card_from
 import org.jetbrains.compose.resources.stringResource
 
 /**
  * A payment card drawn in Compose (ADR-029): no images, colors from the design system's tokens. [isFlipped] turns it
  * over in 3D to its back (the CVV). A frozen card is drawn muted, with a label, never by color alone.
  *
- * With an [account] the front shows its name and balance instead of the holder: the main screen, where money comes first.
- * Frozen, that front says so in place of the expiry date.
+ * With an [accountName] the front says which account the card spends from instead of the holder: the main screen. Frozen,
+ * that front says so in place of the expiry date.
  *
  * Screen readers hear one sentence ([cardAccessibilityLabel]) and never the full number.
  */
@@ -60,7 +58,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun BankCardView(
     face: CardFace,
     modifier: Modifier = Modifier,
-    account: CardAccount? = null,
+    accountName: String? = null,
     isFlipped: Boolean = false,
     onClick: (() -> Unit)? = null,
     onClickLabel: String? = null,
@@ -68,7 +66,11 @@ internal fun BankCardView(
     val rotation by animateFloatAsState(targetValue = if (isFlipped) HALF_TURN else 0f, label = "card flip")
     val shape = RoundedCornerShape(PlazaRadius.xl)
     val cardLabel = cardAccessibilityLabel(face)
-    val label = if (account == null) cardLabel else "$cardLabel, ${account.name}, ${account.balance}"
+    val label = if (accountName == null) {
+        cardLabel
+    } else {
+        "$cardLabel, ${stringResource(Res.string.overview_card_from, accountName)}"
+    }
     Box(
         modifier = modifier
             .fillMaxWidth()
@@ -86,59 +88,18 @@ internal fun BankCardView(
             },
     ) {
         if (rotation <= QUARTER_TURN) {
-            if (account == null) CardFront(face) else AccountFront(face, account)
+            CardFront(face, accountName)
         } else {
             // The back is drawn turned once more, so it doesn't read mirrored.
             CardBack(face, Modifier.graphicsLayer { rotationY = HALF_TURN })
         }
-        // With an account the center is the balance, so AccountFront places the badge itself.
-        if (face.isFrozen && account == null) FrozenBadge(Modifier.align(Alignment.Center))
-    }
-}
-
-/** The account a card spends from, formatted. */
-@Immutable
-internal data class CardAccount(val name: String, val balance: String)
-
-@Composable
-private fun AccountFront(face: CardFace, account: CardAccount) {
-    val onCard = contentColor(face)
-    Column(
-        modifier = Modifier.fillMaxSize().padding(PlazaSpacing.md),
-        verticalArrangement = Arrangement.SpaceBetween,
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = account.name,
-                style = PlazaTheme.typography.rowTitle,
-                color = onCard,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f),
-            )
-            Text(networkName(face.networkKey), style = PlazaTheme.typography.title, color = onCard)
-        }
-        Text(
-            text = account.balance,
-            style = PlazaTheme.typography.amountHero,
-            color = onCard,
-            maxLines = 1,
-            // Never cut an amount: a long one, or a large system font, gets smaller digits (ADR-010).
-            autoSize = TextAutoSize.StepBased(minFontSize = MinBalanceSize, maxFontSize = MaxBalanceSize),
-        )
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(face.number, style = PlazaTheme.typography.label, color = onCard, modifier = Modifier.weight(1f))
-            if (face.isFrozen) {
-                FrozenBadge()
-            } else {
-                Text(face.expiry, style = PlazaTheme.typography.label, color = onCard)
-            }
-        }
+        // With an account name CardFront places the badge itself: the number stays readable.
+        if (face.isFrozen && accountName == null) FrozenBadge(Modifier.align(Alignment.Center))
     }
 }
 
 @Composable
-private fun CardFront(face: CardFace) {
+private fun CardFront(face: CardFace, accountName: String?) {
     val onCard = contentColor(face)
     Column(
         modifier = Modifier.fillMaxSize().padding(PlazaSpacing.md),
@@ -156,14 +117,25 @@ private fun CardFront(face: CardFace) {
             maxLines = 1,
         )
         Row(verticalAlignment = Alignment.Bottom) {
-            Text(face.holder, style = PlazaTheme.typography.label, color = onCard, modifier = Modifier.weight(1f))
-            Column(horizontalAlignment = Alignment.End) {
-                Text(
-                    stringResource(Res.string.card_expiry_label),
-                    style = PlazaTheme.typography.caption,
-                    color = onCard,
-                )
-                Text(face.expiry, style = PlazaTheme.typography.label, color = onCard)
+            Text(
+                text = accountName?.let { stringResource(Res.string.overview_card_from, it) } ?: face.holder,
+                style = PlazaTheme.typography.label,
+                color = onCard,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f),
+            )
+            if (face.isFrozen && accountName != null) {
+                FrozenBadge()
+            } else {
+                Column(horizontalAlignment = Alignment.End) {
+                    Text(
+                        stringResource(Res.string.card_expiry_label),
+                        style = PlazaTheme.typography.caption,
+                        color = onCard,
+                    )
+                    Text(face.expiry, style = PlazaTheme.typography.label, color = onCard)
+                }
             }
         }
     }
@@ -240,11 +212,8 @@ private fun cardColor(face: CardFace): Color = when {
 private fun contentColor(face: CardFace): Color =
     if (face.isFrozen) PlazaTheme.colors.textPrimary else PlazaTheme.colors.onBrand
 
-private val MinBalanceSize = 18.sp
-private val MaxBalanceSize = 34.sp
-
 /** ISO/IEC 7810 ID-1, the size of every payment card. */
-private const val CARD_ASPECT_RATIO = 85.6f / 53.98f
+internal const val CARD_ASPECT_RATIO = 85.6f / 53.98f
 private const val HALF_TURN = 180f
 private const val QUARTER_TURN = 90f
 private const val CAMERA_DISTANCE = 12f
@@ -269,7 +238,7 @@ private fun BankCardPreview() {
 @Preview
 @Composable
 private fun BankCardAccountPreview() {
-    PlazaTheme(darkTheme = false) { BankCardView(previewFace, account = CardAccount("Everyday", "₴ 162 463,86")) }
+    PlazaTheme(darkTheme = false) { BankCardView(previewFace, accountName = "Regular account") }
 }
 
 @Preview

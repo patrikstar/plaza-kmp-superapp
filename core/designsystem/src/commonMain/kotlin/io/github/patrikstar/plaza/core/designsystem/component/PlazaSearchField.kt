@@ -88,7 +88,7 @@ public fun PlazaSearchField(
 private fun PlazaSearchFieldPreview() {
     PlazaTheme(darkTheme = true) {
         PlazaScreenScaffold(
-            title = "Everyday",
+            title = "Regular account",
             onBack = {},
             searchField = { PlazaSearchField("Café", {}, "Search", focusOnOpen = false) },
         ) {}

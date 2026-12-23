@@ -60,7 +60,10 @@ class KycServerTest {
 
         val bank = olena.bank()
         val account = bank.accounts.single()
-        assertEquals(listOf(AccountKinds.CURRENT, "EUR", "EUR"), listOf(account.kind, account.name, account.currency))
+        assertEquals(
+            listOf(AccountKinds.CURRENT, "Currency account", "EUR"),
+            listOf(account.kind, account.name, account.currency),
+        )
         assertEquals(1_000_00, account.balanceMinor)
         assertEquals("OLENA KOVAL", bank.cards.single().holder)
 

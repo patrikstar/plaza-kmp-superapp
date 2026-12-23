@@ -2,7 +2,6 @@ package io.github.patrikstar.plaza.feature.banking.ui
 
 import androidx.compose.runtime.Composable
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
-import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AmountRangeUi
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
@@ -139,18 +138,3 @@ internal fun dateTimeText(time: LocalTimeUi): String = stringResource(
 /** 24-hour `14:05`: the format both of the app's languages use. */
 private fun clockTime(hour: Int, minute: Int): String =
     "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
-
-/** The sign for a small tile; a currency from a newer app version shows its code's first letter. */
-internal fun currencySymbol(currencyCode: String): String = when (currencyCode) {
-    "UAH" -> "₴"
-    "EUR" -> "€"
-    "USD" -> "$"
-    else -> currencyCode.take(1)
-}
-
-internal fun currencyTint(currencyCode: String): PlazaTint = when (currencyCode) {
-    "UAH" -> PlazaTint.Indigo
-    "EUR" -> PlazaTint.Coral
-    "USD" -> PlazaTint.Mint
-    else -> PlazaTint.of(currencyCode)
-}

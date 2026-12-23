@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
+import io.github.patrikstar.plaza.feature.banking.domain.CardId
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
@@ -71,19 +72,29 @@ class OverviewViewModelTest : MainDispatcherTest() {
     )
 
     @Test
-    fun showsCardsMaskedWithTheirAccountAndEveryAccount() {
+    fun accountsComeFirstThenTheWayToOneMoreThenCards() {
         val state = viewModel().state.value
 
+        assertEquals(
+            listOf("account-everyday", "account-travel", "account-savings", "open-account", "card-visa"),
+            state.slides.map { it.key },
+        )
+        val account = state.accounts.first()
+        assertEquals(
+            listOf("Everyday", "UA90 … 6789", "UAH 1000000"),
+            listOf(account.name, account.iban, account.balance),
+        )
         val card = state.cards.single()
-        assertEquals("•••• 1111", card.face.number)
-        assertEquals("•••", card.face.cvv)
-        assertEquals("08/29", card.face.expiry)
-        assertEquals("Everyday", card.accountName)
-        assertEquals("UAH 1000000", card.balance)
-        assertEquals(listOf("Everyday", "Travel", "Savings"), state.accounts.map { it.name })
-        assertEquals("UA90 … 6789", state.accounts.first().iban)
-        assertEquals(listOf(1, 0, 0), state.accounts.map { it.cardCount })
+        assertEquals(listOf("•••• 1111", "•••", "08/29"), listOf(card.face.number, card.face.cvv, card.face.expiry))
+        assertEquals(listOf("everyday", "Everyday", "UAH"), listOf(card.accountId, card.accountName, card.currencyCode))
         assertTrue(state.canTransfer)
+    }
+
+    @Test
+    fun cardsAreInTheOrderOfTheirAccounts() {
+        repository.cards.value = listOf(VISA.copy(id = CardId("travel-card"), accountId = TRAVEL.id), VISA)
+
+        assertEquals(listOf("card-visa", "card-travel-card"), viewModel().state.value.cards.map { it.key })
     }
 
     @Test
@@ -135,47 +146,65 @@ class OverviewViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun opensACardAnAccountAndATransfer() {
+    fun aSlideOpensWhatItShows() {
         val viewModel = viewModel()
 
-        viewModel.onIntent(OverviewIntent.CardClicked(VISA.id.value))
+        viewModel.onIntent(OverviewIntent.SlideClicked("card-visa"))
         assertEquals(BankingRoute.CardDetails("visa"), navigator.current)
 
-        viewModel.onIntent(OverviewIntent.AccountClicked(SAVINGS.id.value))
+        viewModel.onIntent(OverviewIntent.SlideClicked("account-savings"))
         assertEquals(BankingRoute.AccountHistory("savings"), navigator.current)
 
-        viewModel.onIntent(OverviewIntent.TransferClicked)
-        assertEquals(BankingRoute.Transfer(), navigator.current)
+        viewModel.onIntent(OverviewIntent.SlideClicked("open-account"))
+        assertEquals(BankingRoute.OpenAccount, navigator.current)
     }
 
     @Test
-    fun recentAreTheNewestOverAllAccounts() {
+    fun transferAndSendStartFromTheAccountInFront() {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(OverviewIntent.TransferClicked("travel"))
+        assertEquals(BankingRoute.Transfer("travel"), navigator.current)
+
+        viewModel.onIntent(OverviewIntent.SendClicked("travel"))
+        assertEquals(BankingRoute.SendMoney(fromAccountId = "travel"), navigator.current)
+    }
+
+    @Test
+    fun everySlideHasItsOwnNewestTransactions() {
         repository.transactions.value = listOf(
-            transaction("today", uah(-99_00), LocalDateTime(2026, 12, 20, 9, 5)),
-            transaction("old", uah(-10_00), LocalDateTime(2026, 12, 1, 9, 0)),
-            transaction("yesterday", eur(5_00), LocalDateTime(2026, 12, 19, 18, 0), accountId = TRAVEL.id),
-            transaction("older", eur(-5_00), LocalDateTime(2026, 12, 18, 18, 0), accountId = TRAVEL.id),
+            transaction("card", uah(-99_00), LocalDateTime(2026, 12, 20, 9, 5)),
+            transaction("income", uah(10_00), LocalDateTime(2026, 12, 19, 9, 0)),
+            transaction("a", uah(1_00), LocalDateTime(2026, 12, 4, 9, 0)),
+            transaction("b", uah(1_00), LocalDateTime(2026, 12, 3, 9, 0)),
+            transaction("fifth", uah(1_00), LocalDateTime(2026, 12, 2, 9, 0)),
+            transaction("euro", eur(5_00), LocalDateTime(2026, 12, 19, 18, 0), accountId = TRAVEL.id),
         )
 
-        val recent = viewModel().state.value.recent
+        val state = viewModel().state.value
 
-        assertEquals(listOf("today", "yesterday", "older"), recent.map { it.transaction.id })
-        assertTrue(recent[0].day.isToday && recent[1].day.isYesterday)
+        assertEquals(listOf("card", "income", "a", "b"), state.recentIds("account-everyday"))
+        assertEquals(listOf("euro"), state.recentIds("account-travel"))
+        assertEquals(emptyList(), state.recentIds("account-savings"))
+        assertEquals(listOf("card"), state.recentIds("card-visa"))
+        val days = state.accounts.first().recent.orEmpty().map { it.day }
+        assertTrue(days[0].isToday && days[1].isYesterday)
     }
 
     @Test
     fun recentFollowsTheHistory() = runTest {
         val viewModel = viewModel()
-        assertEquals(emptyList(), viewModel.state.value.recent)
+        assertEquals(emptyList(), viewModel.state.value.recentIds("account-everyday"))
 
         repository.transactions.value = listOf(transaction("new", uah(-1_00), LocalDateTime(2026, 12, 20, 9, 5)))
         repository.historyChanges.emit(Unit)
 
-        assertEquals(listOf("new"), viewModel.state.value.recent.map { it.transaction.id })
+        assertEquals(listOf("new"), viewModel.state.value.recentIds("account-everyday"))
+        assertEquals(listOf("new"), viewModel.state.value.recentIds("card-visa"))
     }
 
     @Test
-    fun aRecentLineOpensItsPaymentOrItsAccount() {
+    fun aRecentLineOpensItsPaymentOrTheWholeHistoryOfItsSlide() {
         val at = LocalDateTime(2026, 12, 20, 9, 5)
         repository.transactions.value = listOf(
             transaction("paid", uah(-1_00), at, TransactionKind.PaymentOut).copy(paymentId = PaymentId("p1")),
@@ -183,12 +212,24 @@ class OverviewViewModelTest : MainDispatcherTest() {
         )
         val viewModel = viewModel()
 
-        viewModel.onIntent(OverviewIntent.RecentClicked("gone"))
+        viewModel.onIntent(OverviewIntent.RecentClicked("account-everyday", "gone"))
         assertEquals(BankingRoute.Overview, navigator.current)
-        viewModel.onIntent(OverviewIntent.RecentClicked("paid"))
+        viewModel.onIntent(OverviewIntent.RecentClicked("account-everyday", "paid"))
         assertEquals(BankingRoute.PaymentDetails("p1"), navigator.current)
-        viewModel.onIntent(OverviewIntent.RecentClicked("card"))
+        viewModel.onIntent(OverviewIntent.RecentClicked("account-everyday", "card"))
         assertEquals(BankingRoute.AccountHistory("everyday"), navigator.current)
+        viewModel.onIntent(OverviewIntent.RecentClicked("card-visa", "card"))
+        assertEquals(BankingRoute.AccountHistory("everyday", cardId = "visa"), navigator.current)
+    }
+
+    @Test
+    fun allOpensTheWholeHistoryOfTheSlide() {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(OverviewIntent.AllRecentClicked("account-travel"))
+        assertEquals(BankingRoute.AccountHistory("travel"), navigator.current)
+        viewModel.onIntent(OverviewIntent.AllRecentClicked("card-visa"))
+        assertEquals(BankingRoute.AccountHistory("everyday", cardId = "visa"), navigator.current)
     }
 
     @Test
@@ -207,14 +248,14 @@ class OverviewViewModelTest : MainDispatcherTest() {
     fun anAccountCanBeOpenedInEveryCurrencyOnce() {
         val viewModel = viewModel()
         repository.accounts.value = emptyList()
-        assertTrue(viewModel.state.value.canOpenAccount)
+        assertTrue(OverviewSlide.OpenAccount in viewModel.state.value.slides)
 
         viewModel.onIntent(OverviewIntent.OpenAccountClicked)
         assertEquals(BankingRoute.OpenAccount, navigator.current)
         navigator.back()
 
         repository.accounts.value = listOf(EVERYDAY, TRAVEL, DOLLARS)
-        assertFalse(viewModel.state.value.canOpenAccount)
+        assertFalse(OverviewSlide.OpenAccount in viewModel.state.value.slides)
         viewModel.onIntent(OverviewIntent.OpenAccountClicked)
         assertEquals(BankingRoute.Overview, navigator.current)
     }
@@ -242,10 +283,10 @@ class OverviewViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun anUnknownAccountOpensNothing() {
+    fun anUnknownSlideOpensNothing() {
         val viewModel = viewModel()
 
-        viewModel.onIntent(OverviewIntent.AccountClicked("missing"))
+        viewModel.onIntent(OverviewIntent.SlideClicked("missing"))
 
         assertEquals(BankingRoute.Overview, navigator.current)
     }
@@ -308,5 +349,11 @@ class OverviewViewModelTest : MainDispatcherTest() {
 
     private data class FakeRoute(val id: String) : Route
 }
+
+private val OverviewUiState.accounts get() = slides.filterIsInstance<OverviewSlide.Account>()
+private val OverviewUiState.cards get() = slides.filterIsInstance<OverviewSlide.Card>()
+
+private fun OverviewUiState.recentIds(key: String) =
+    slides.first { it.key == key }.recent?.map { it.transaction.id }
 
 private val DOLLARS = SAVINGS.copy(id = AccountId("dollars"), balance = Money(0, Currency.USD))

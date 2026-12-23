@@ -232,7 +232,7 @@ private fun PersonalBar(name: String, bar: PlazaAppBar.Personal, modifier: Modif
             .fillMaxWidth()
             .background(PlazaTheme.colors.bgCanvas)
             .windowInsetsPadding(TopAppBarDefaults.windowInsets)
-            .padding(horizontal = PlazaSpacing.xs),
+            .padding(start = PlazaSpacing.xs, top = PlazaSpacing.xs, end = PlazaSpacing.xs),
     ) {
         Row(
             horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm),
@@ -243,11 +243,8 @@ private fun PersonalBar(name: String, bar: PlazaAppBar.Personal, modifier: Modif
                 .heightIn(min = BarHeight)
                 .padding(start = PlazaSpacing.xs, end = PlazaSpacing.md),
         ) {
-            if (bar.fullName == null) {
-                Box(Modifier.size(PersonalAvatarSize).background(PlazaTheme.colors.surfaceMuted, CircleShape))
-            } else {
-                InitialAvatar(bar.fullName, size = PersonalAvatarSize, hasTwoInitials = true)
-            }
+            // Without a background: a shape here would compete with the tiles of the content right below.
+            PlazaMarkDots(Modifier.size(PersonalMarkSize))
             Column {
                 Text(
                     bar.greeting,
@@ -319,7 +316,7 @@ private fun SmallTitle(title: String, subtitle: String?) {
 
 private val BarHeight = 56.dp
 private val FadeHeight = PlazaSpacing.sm
-private val PersonalAvatarSize = 44.dp
+private val PersonalMarkSize = 32.dp
 
 /** On top of Material's 4dp and the touch target's 4dp around the circle: it lines up with the content below. */
 private val RoundButtonInset = PlazaSpacing.xs
@@ -342,7 +339,7 @@ private fun PlazaScreenScaffoldPreview() {
 @Composable
 private fun PlazaScreenScaffoldCenteredPreview() {
     PlazaTheme(darkTheme = false) {
-        PlazaScreenScaffold(title = "Everyday", appBar = PlazaAppBar.Centered, onBack = {}) {}
+        PlazaScreenScaffold(title = "Regular account", appBar = PlazaAppBar.Centered, onBack = {}) {}
     }
 }
 
@@ -352,7 +349,7 @@ private fun PlazaScreenScaffoldPersonalPreview() {
     PlazaTheme(darkTheme = false) {
         PlazaScreenScaffold(
             title = "Olena",
-            appBar = PlazaAppBar.Personal("Olena Koval", "Good morning", "open settings", onClick = {}),
+            appBar = PlazaAppBar.Personal("Good morning", "open settings", onClick = {}),
         ) {}
     }
 }

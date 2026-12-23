@@ -37,7 +37,7 @@ class CardDetailsViewModelTest : MainDispatcherTest() {
         assertFalse(state.isRevealed)
         assertEquals("•••• 1111", state.face?.number)
         assertEquals("•••", state.face?.cvv)
-        assertEquals("Everyday", state.accountName)
+        assertEquals("Everyday" to "UAH", state.accountName to state.currencyCode)
         assertEquals("UAH 1000000", state.balance)
     }
 

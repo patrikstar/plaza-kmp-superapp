@@ -4,7 +4,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 
-/** My cards and accounts, and the mini-apps between them (ADR-041). Balances are formatted. */
+/** My accounts and cards as [slides], and the mini-apps under them (ADR-041). Balances are formatted. */
 public data class OverviewUiState(
     val isLoading: Boolean = true,
     /** The full name; `null` for the moment until it is read from the device. */
@@ -12,22 +12,18 @@ public data class OverviewUiState(
     val partOfDay: PartOfDay = PartOfDay.Morning,
     /** There from the start: they don't wait for the bank. */
     val miniApps: List<MiniAppItem> = emptyList(),
-    val cards: List<OverviewCard> = emptyList(),
-    val accounts: List<AccountRow> = emptyList(),
-    /** The newest over all accounts; empty while there are none, or they aren't read yet. */
-    val recent: List<RecentTransaction> = emptyList(),
-    /** There is a currency without an account. */
-    val canOpenAccount: Boolean = false,
+    /** Every account, [OverviewSlide.OpenAccount] while there is a currency without one, then every card in the order of the accounts. */
+    val slides: List<OverviewSlide> = emptyList(),
     /** The bank opens accounts only for people it knows (ADR-037). `null` while that isn't known. */
     val identity: IdentityStatus? = null,
 ) {
     /** How the app addresses the user. */
     val firstName: String? get() = userName?.trim()?.substringBefore(' ')
 
-    val canTransfer: Boolean get() = accounts.size > 1
+    val canTransfer: Boolean get() = slides.count { it is OverviewSlide.Account } > 1
 
     /** A card needs an account, so without accounts there is nothing at all. */
-    val isEmpty: Boolean get() = !isLoading && accounts.isEmpty()
+    val isEmpty: Boolean get() = !isLoading && slides.none { it is OverviewSlide.Account }
 }
 
 /**
@@ -36,26 +32,49 @@ public data class OverviewUiState(
  */
 public data class MiniAppItem(val id: String, val badge: Int = 0)
 
-/** A card with the account it spends from. */
-public data class OverviewCard(
-    val face: CardFace,
-    val accountName: String,
-    val balance: String,
-)
+/** One page of the slider on the main screen. [key] is stable: the page in front stays when others come or go. */
+public sealed interface OverviewSlide {
+    public val key: String
 
-/** [iban] is shortened (`UA90 … 6789`); [cardCount] the cards that spend from it. */
-public data class AccountRow(
-    val id: String,
-    val name: String,
-    val iban: String,
-    val balance: String,
-    val currencyCode: String,
-    val cardCount: Int,
-)
+    /** What Transfer and Send start from while this page is in front; `null` leaves it to them. */
+    public val accountId: String?
+
+    /** The newest lines to show under the page; `null` until they are read, empty when there are none. */
+    public val recent: List<RecentTransaction>?
+
+    /** [iban] is shortened (`UA90 … 6789`). */
+    public data class Account(
+        override val accountId: String,
+        val name: String,
+        val iban: String,
+        val balance: String,
+        val currencyCode: String,
+        override val recent: List<RecentTransaction>? = null,
+    ) : OverviewSlide {
+        override val key: String get() = "account-$accountId"
+    }
+
+    /** The way to one more account, after the last one. */
+    public data object OpenAccount : OverviewSlide {
+        override val key: String get() = "open-account"
+        override val accountId: String? get() = null
+        override val recent: List<RecentTransaction>? get() = null
+    }
+
+    /** A card with the account it spends from. The money is the account's, so there is no balance here. */
+    public data class Card(
+        val face: CardFace,
+        override val accountId: String,
+        val accountName: String,
+        val currencyCode: String,
+        override val recent: List<RecentTransaction>? = null,
+    ) : OverviewSlide {
+        override val key: String get() = "card-${face.id}"
+    }
+}
 
 /** A line of the ledger on the main screen, with its [day]: there are no day headers here. */
 public data class RecentTransaction(
-    val accountId: String,
     val day: HistoryItem.DayHeader,
     val transaction: HistoryItem.Transaction,
 )
@@ -64,20 +83,23 @@ public sealed interface OverviewIntent {
     /** The screen is in front of the user again, maybe at another time of the day. */
     public data object Resumed : OverviewIntent
 
-    public data class CardClicked(val cardId: String) : OverviewIntent
+    /** An account opens its history, a card its details, [OverviewSlide.OpenAccount] what a new account needs. */
+    public data class SlideClicked(val key: String) : OverviewIntent
 
-    public data class AccountClicked(val accountId: String) : OverviewIntent
+    /** Everything of which the slide shows the newest: the account's history, or what the card paid. */
+    public data class AllRecentClicked(val key: String) : OverviewIntent
 
-    /** Opens the payment to a person, or else the account's history. */
-    public data class RecentClicked(val transactionId: String) : OverviewIntent
+    /** Opens the payment to a person, or else the same as [AllRecentClicked]. */
+    public data class RecentClicked(val key: String, val transactionId: String) : OverviewIntent
 
-    /** Leads to the identity check first, as long as it isn't passed. */
+    /** The first account. Leads to the identity check first, as long as it isn't passed. */
     public data object OpenAccountClicked : OverviewIntent
 
-    public data object TransferClicked : OverviewIntent
+    /** From the account of the slide in front ([OverviewSlide.accountId]). */
+    public data class TransferClicked(val fromAccountId: String?) : OverviewIntent
 
-    /** Money to another person (ADR-030). */
-    public data object SendClicked : OverviewIntent
+    /** Money to another person (ADR-030), from the account of the slide in front. */
+    public data class SendClicked(val fromAccountId: String?) : OverviewIntent
 
     public data class MiniAppClicked(val id: String) : OverviewIntent
 
