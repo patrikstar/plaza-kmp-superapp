@@ -20,6 +20,7 @@ import io.github.patrikstar.plaza.feature.kyc.domain.DocumentType
 import io.github.patrikstar.plaza.feature.kyc.domain.KycErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
 import io.github.patrikstar.plaza.feature.kyc.domain.PhotoKind
+import io.github.patrikstar.plaza.shared.kernel.Country
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -27,6 +28,7 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
@@ -54,7 +56,6 @@ class ServerKycRepositoryTest {
             documentType = DocumentType.Passport,
             documentNumber = "AB123456",
             documentExpiresOn = LocalDate(2030, 1, 2),
-            country = "Ukraine",
             city = "Lviv",
             street = "Rynok 1",
             postalCode = "79000",
@@ -68,6 +69,17 @@ class ServerKycRepositoryTest {
             assertEquals(details, awaitItem().details)
             assertEquals("1990-12-31", server.details.birthDate)
         }
+    }
+
+    @Test
+    fun theCountryComesFromTheServerAndIsNotSentBack() = runTest {
+        server.details = ApplicationDetails(country = "DE")
+        val details = repository.observeApplication().first().details
+        assertEquals(Country.DE, details.country)
+
+        repository.saveDraft(details)
+
+        assertEquals(null, server.details.country)
     }
 
     @Test

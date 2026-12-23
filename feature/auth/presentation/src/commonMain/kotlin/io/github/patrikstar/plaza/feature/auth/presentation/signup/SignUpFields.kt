@@ -1,6 +1,8 @@
 package io.github.patrikstar.plaza.feature.auth.presentation.signup
 
 import io.github.patrikstar.plaza.feature.auth.domain.AccountRules
+import io.github.patrikstar.plaza.shared.kernel.Country
+import io.github.patrikstar.plaza.shared.kernel.PhoneNumber
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -26,6 +28,11 @@ public enum class BirthDateError(public val code: String) {
 }
 
 /** [code]: ADR-009 field validation code. */
+public enum class CountryError(public val code: String) {
+    Required("validation.required"),
+}
+
+/** [code]: ADR-009 field validation code. */
 public enum class PhoneError(public val code: String) {
     Required("validation.required"),
     InvalidFormat("validation.invalid_format"),
@@ -38,18 +45,12 @@ internal fun validateBirthDate(date: LocalDate?, today: LocalDate): BirthDateErr
     else -> null
 }
 
-/** `+38 (050) 123-45-67` → `+380501234567`: how the server wants it. */
-internal fun normalizePhone(phone: String): String = phone.filterNot { it.isWhitespace() || it in "()-" }
-
-/** With the country code, because nobody can guess it. */
-internal fun validatePhone(phone: String): PhoneError? = when {
-    phone.isBlank() -> PhoneError.Required
-    !phoneShape.matches(normalizePhone(phone)) -> PhoneError.InvalidFormat
+/** A number without a country code is one of the [home] country. */
+internal fun validatePhone(phone: String, home: Country?): PhoneError? = when {
+    phone.isBlank() || PhoneNumber.isOnlyDialCode(phone) -> PhoneError.Required
+    PhoneNumber.parse(phone, home) == null -> PhoneError.InvalidFormat
     else -> null
 }
-
-private val phoneShape =
-    Regex("""\+[1-9][0-9]{${AccountRules.MIN_PHONE_DIGITS - 1},${AccountRules.MAX_PHONE_DIGITS - 1}}""")
 
 internal fun validateName(name: String): NameError? = when {
     name.isBlank() -> NameError.Required

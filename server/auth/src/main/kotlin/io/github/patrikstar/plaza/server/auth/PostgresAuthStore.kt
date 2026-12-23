@@ -1,13 +1,12 @@
 package io.github.patrikstar.plaza.server.auth
 
+import io.github.patrikstar.plaza.shared.kernel.Country
 import java.time.Instant
-import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
@@ -52,13 +51,20 @@ private object PostgresAuthRecords : AuthRecords {
         it[id] = user.id
         it[email] = user.email
         it[name] = user.name
-        it[firstName] = user.person?.firstName
-        it[lastName] = user.person?.lastName
-        it[birthDate] = user.person?.birthDate
-        it[phone] = user.person?.phone
+        it.set(user.person)
         it[passwordHash] = user.passwordHash
         it[createdAt] = user.createdAt.toColumn()
     }.insertedCount > 0
+
+    override fun lockUser(id: UUID): UserRecord? =
+        Users.selectAll().where { Users.id eq id }.forUpdate().singleOrNull()?.toUser()
+
+    override fun updatePerson(userId: UUID, name: String, person: PersonalData) {
+        Users.update({ Users.id eq userId }) {
+            it[Users.name] = name
+            it.set(person)
+        }
+    }
 
     override fun updatePassword(userId: UUID, passwordHash: String) {
         Users.update({ Users.id eq userId }) { it[Users.passwordHash] = passwordHash }
@@ -181,6 +187,14 @@ private object PostgresAuthRecords : AuthRecords {
         Attempts.deleteWhere { startedAt less time.toColumn() }
     }
 
+    private fun UpdateBuilder<*>.set(person: PersonalData) {
+        this[Users.firstName] = person.firstName
+        this[Users.lastName] = person.lastName
+        this[Users.birthDate] = person.birthDate
+        this[Users.country] = person.country
+        this[Users.phone] = person.phone
+    }
+
     private fun UpdateBuilder<*>.set(challenge: ChallengeRecord) {
         this[Challenges.purpose] = challenge.purpose
         this[Challenges.email] = challenge.email
@@ -188,6 +202,7 @@ private object PostgresAuthRecords : AuthRecords {
         this[Challenges.firstName] = person?.firstName
         this[Challenges.lastName] = person?.lastName
         this[Challenges.birthDate] = person?.birthDate
+        this[Challenges.country] = person?.country
         this[Challenges.phone] = person?.phone
         this[Challenges.passwordHash] = challenge.newAccount?.passwordHash
         this[Challenges.codeHash] = challenge.codeHash
@@ -208,14 +223,27 @@ private object PostgresAuthRecords : AuthRecords {
         id = this[Users.id],
         email = this[Users.email],
         name = this[Users.name],
-        person = person(Users.firstName, Users.lastName, Users.birthDate, Users.phone),
+        person = PersonalData(
+            firstName = this[Users.firstName],
+            lastName = this[Users.lastName],
+            birthDate = this[Users.birthDate],
+            country = this[Users.country],
+            phone = this[Users.phone],
+        ),
         passwordHash = this[Users.passwordHash],
         createdAt = this[Users.createdAt].toInstant(),
     )
 
     private fun ResultRow.toChallenge(): ChallengeRecord {
-        val person =
-            person(Challenges.firstName, Challenges.lastName, Challenges.birthDate, Challenges.phone)
+        val person = this[Challenges.country]?.let { country ->
+            PersonalData(
+                firstName = this[Challenges.firstName],
+                lastName = this[Challenges.lastName],
+                birthDate = this[Challenges.birthDate],
+                country = country,
+                phone = this[Challenges.phone],
+            )
+        }
         val passwordHash = this[Challenges.passwordHash]
         return ChallengeRecord(
             id = this[Challenges.id],
@@ -231,19 +259,6 @@ private object PostgresAuthRecords : AuthRecords {
             failedAttempts = this[Challenges.failedAttempts],
         )
     }
-
-    /** They are filled in together or not at all. */
-    private fun ResultRow.person(
-        firstName: Column<String?>,
-        lastName: Column<String?>,
-        birthDate: Column<LocalDate?>,
-        phone: Column<String?>,
-    ): PersonalData? = PersonalData(
-        firstName = this[firstName] ?: return null,
-        lastName = this[lastName] ?: return null,
-        birthDate = this[birthDate] ?: return null,
-        phone = this[phone] ?: return null,
-    )
 
     private fun ResultRow.toSession() = SessionRecord(
         id = this[Sessions.id],
@@ -266,6 +281,7 @@ private object Users : Table("auth_user") {
     val firstName = text("first_name").nullable()
     val lastName = text("last_name").nullable()
     val birthDate = date("birth_date").nullable()
+    val country = enumerationByName<Country>("country", length = 2)
     val phone = text("phone").nullable()
     val passwordHash = text("password_hash")
     val createdAt = timestampWithTimeZone("created_at")
@@ -278,6 +294,7 @@ private object Challenges : Table("auth_challenge") {
     val firstName = text("first_name").nullable()
     val lastName = text("last_name").nullable()
     val birthDate = date("birth_date").nullable()
+    val country = enumerationByName<Country>("country", length = 2).nullable()
     val phone = text("phone").nullable()
     val passwordHash = text("password_hash").nullable()
     val codeHash = text("code_hash")

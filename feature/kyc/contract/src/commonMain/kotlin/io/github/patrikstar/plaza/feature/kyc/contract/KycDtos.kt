@@ -41,6 +41,7 @@ public object ApplicationStatuses {
  * @property birthDate ISO 8601, `1990-12-31`; so is [documentExpiresOn].
  * @property documentType one of [DocumentTypes].
  * @property documentNumber without spaces.
+ * @property country of residence, ISO 3166-1 alpha-2. It comes from the profile (ADR-044): what a draft says is ignored.
  * @property currency of the first account, one of [KycRules.CURRENCIES].
  */
 @Serializable

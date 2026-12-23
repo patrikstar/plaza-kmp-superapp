@@ -141,6 +141,8 @@
   - [x] The phone's password manager in sign-in and sign-up (ADR-021 Amendment 1). Credential Manager and passkeys need a
         domain that vouches for the app: later.
   - [x] Password reset: a code by email, then a new password (ADR-043).
+  - [~] Country of residence (ADR-044): in sign-up and the profile, sets the first currency and the phone format.
+        The profile can be changed on the server; the account page comes next.
   - [ ] Change the password in Settings, while signed in.
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.

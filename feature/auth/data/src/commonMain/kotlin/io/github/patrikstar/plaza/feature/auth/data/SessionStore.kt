@@ -6,12 +6,14 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.SessionTokens
 import io.github.patrikstar.plaza.core.network.networkCall
+import io.github.patrikstar.plaza.feature.auth.api.ResidenceSource
 import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.domain.Session
+import io.github.patrikstar.plaza.shared.kernel.Country
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -26,7 +28,7 @@ import kotlinx.coroutines.flow.map
 internal class SessionStore(
     private val file: DataStore<StoredSession>,
     private val server: AuthServer,
-) : SessionTokens, CurrentUser, SignedInUserSource {
+) : SessionTokens, CurrentUser, SignedInUserSource, ResidenceSource {
 
     /** In memory only: a demo doesn't outlive the process. */
     private val demo = MutableStateFlow<Session?>(null)
@@ -39,6 +41,10 @@ internal class SessionStore(
     override val id: Flow<String?> = session.map { it?.userId }.distinctUntilChanged()
 
     override val name: Flow<String?> = session.map { it?.name }.distinctUntilChanged()
+
+    override val country: Flow<Country?> =
+        combine(file.data, demo) { stored, demo -> if (demo != null) DEMO_COUNTRY else Country.of(stored.countryCode) }
+            .distinctUntilChanged()
 
     suspend fun dataOwnerId(): String = file.data.first().dataOwnerId
 
@@ -89,6 +95,8 @@ internal class SessionStore(
         file.updateData { current -> if (current.refreshToken == refreshToken) current.change() else current }
 
     private companion object {
+        val DEMO_COUNTRY = Country.UA
+
         val sessionOverCodes = setOf(
             AuthApiErrorCodes.SESSION_EXPIRED,
             AuthApiErrorCodes.SESSION_REVOKED,

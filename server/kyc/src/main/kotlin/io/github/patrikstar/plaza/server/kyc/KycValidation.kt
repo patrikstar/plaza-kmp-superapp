@@ -29,13 +29,22 @@ internal fun ApplicationDetails.trimmed() = ApplicationDetails(
 
 internal val ApplicationDetails.fullName: String get() = "$firstName $lastName"
 
-internal fun ApplicationDetails.withNumbers(change: (String?) -> String?) = ApplicationDetails(
+internal fun ApplicationDetails.withNumbers(change: (String?) -> String?) =
+    with(taxNumber = change(taxNumber), documentNumber = change(documentNumber))
+
+internal fun ApplicationDetails.withCountry(country: String?) = with(country = country)
+
+private fun ApplicationDetails.with(
+    taxNumber: String? = this.taxNumber,
+    documentNumber: String? = this.documentNumber,
+    country: String? = this.country,
+) = ApplicationDetails(
     firstName = firstName,
     lastName = lastName,
     birthDate = birthDate,
-    taxNumber = change(taxNumber),
+    taxNumber = taxNumber,
     documentType = documentType,
-    documentNumber = change(documentNumber),
+    documentNumber = documentNumber,
     documentExpiresOn = documentExpiresOn,
     country = country,
     city = city,

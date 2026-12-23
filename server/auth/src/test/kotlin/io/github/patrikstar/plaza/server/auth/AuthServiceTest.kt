@@ -5,19 +5,24 @@ import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
 import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
 import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
+import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyResetCodeRequest
 import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.Mail
 import io.github.patrikstar.plaza.server.common.SecretHasher
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
+import io.github.patrikstar.plaza.shared.kernel.Country
 import java.io.IOException
 import java.security.SecureRandom
 import java.time.Clock
@@ -37,17 +42,23 @@ import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.toJavaDuration
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 
 class AuthServiceTest {
 
     private val clock = TestClock()
     private val mails = mutableListOf<Mail>()
     private var isMailServerUp = true
+    private var isIdentityCheckSent = false
     private val service = AuthService(
         store = InMemoryAuthStore(),
         hasher = PlainHasher,
         accessTokens = AccessTokens("a secret that is only for these tests", clock),
         mailer = { mail -> if (isMailServerUp) mails += mail else throw IOException("Mail server is down") },
+        identityChecks = object : IdentityChecks {
+            override suspend fun isSent(userId: UUID) = isIdentityCheckSent
+            override suspend fun profileChanged(userId: UUID) = Unit
+        },
         clock = clock,
         random = SecureRandom(),
     )
@@ -58,7 +69,8 @@ class AuthServiceTest {
 
         assertEquals("Olena Koval", session.profile.name)
         assertEquals("olena@example.com", session.profile.email)
-        assertEquals(session.profile, service.profile(UUID.fromString(session.profile.id)))
+        assertEquals("UA" to "+380501234567", session.profile.country to session.profile.phone)
+        assertSameProfile(session.profile, service.profile(UUID.fromString(session.profile.id)))
     }
 
     @Test
@@ -94,7 +106,7 @@ class AuthServiceTest {
     @Test
     fun aRegistrationNamesEveryWrongField() = runTest {
         val error = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) {
-            service.signUp(SignUpRequest(" ", "", "31.12.1990", "0501234567", "olena@", "short"))
+            service.signUp(SignUpRequest(" ", "", "31.12.1990", "PL", "0501234567", "olena@", "short"))
         }
 
         assertEquals(
@@ -102,6 +114,7 @@ class AuthServiceTest {
                 FieldError("firstName", ValidationCodes.REQUIRED),
                 FieldError("lastName", ValidationCodes.REQUIRED),
                 FieldError("birthDate", ValidationCodes.INVALID_FORMAT),
+                FieldError("country", ValidationCodes.INVALID_FORMAT),
                 FieldError("phone", ValidationCodes.INVALID_FORMAT),
                 FieldError("email", ValidationCodes.INVALID_FORMAT),
                 FieldError("password", ValidationCodes.TOO_SHORT),
@@ -302,7 +315,7 @@ class AuthServiceTest {
             service.deleteAccount(userId, DeleteAccountRequest("wrong password"))
         }
 
-        assertEquals(session.profile, service.profile(userId))
+        assertSameProfile(session.profile, service.profile(userId))
     }
 
     @Test
@@ -311,7 +324,7 @@ class AuthServiceTest {
 
         val session = completeReset(permission())
 
-        assertEquals(profile, session.profile)
+        assertSameProfile(profile, session.profile)
         refresh(session.tokens)
         assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) { signIn() }
         service.signIn(SignInRequest(EMAIL, NEW_PASSWORD))
@@ -444,6 +457,70 @@ class AuthServiceTest {
         assertEquals(listOf(FieldError("email", ValidationCodes.INVALID_FORMAT)), error.fieldErrors)
     }
 
+    @Test
+    fun aProfileChangesOnlyWhereItIsAsked() = runTest {
+        val userId = UUID.fromString(register().profile.id)
+
+        val moved = service.updateProfile(userId, UpdateProfileRequest(country = "DE", phone = "+4915123456789"))
+        assertEquals(listOf("DE", "+4915123456789", "Olena Koval"), listOf(moved.country, moved.phone, moved.name))
+        assertEquals(ProfileFields.ALL, moved.editable)
+
+        val renamed = service.updateProfile(userId, UpdateProfileRequest(lastName = " Bondar "))
+        assertEquals("Olena Bondar" to "1990-12-31", renamed.name to renamed.birthDate)
+        assertSameProfile(renamed, service.profile(userId))
+    }
+
+    @Test
+    fun aWrongFieldChangesNothing() = runTest {
+        val before = register().profile
+        val userId = UUID.fromString(before.id)
+
+        val error = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) {
+            val request = UpdateProfileRequest("Olha", " ", "2008-12-23", "PL", "+38050123456")
+            service.updateProfile(userId, request)
+        }
+
+        assertEquals(
+            listOf(
+                FieldError("lastName", ValidationCodes.REQUIRED),
+                FieldError("birthDate", AuthApiErrorCodes.TOO_YOUNG),
+                FieldError("country", ValidationCodes.INVALID_FORMAT),
+                FieldError("phone", ValidationCodes.INVALID_FORMAT),
+            ),
+            error.fieldErrors,
+        )
+        assertSameProfile(before, service.profile(userId))
+    }
+
+    @Test
+    fun whatTheBankWasToldStays() = runTest {
+        val userId = UUID.fromString(register().profile.id)
+        isIdentityCheckSent = true
+        assertEquals(listOf(ProfileFields.PHONE), service.profile(userId).editable)
+
+        val error = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) {
+            service.updateProfile(userId, UpdateProfileRequest(country = "DE", phone = "+380671234567"))
+        }
+        assertEquals(listOf(FieldError("country", AuthApiErrorCodes.PROFILE_FIELD_LOCKED)), error.fieldErrors)
+        assertEquals("+380501234567", service.profile(userId).phone)
+
+        // The same value isn't a change.
+        val changed = service.updateProfile(userId, UpdateProfileRequest(country = "UA", phone = "+380671234567"))
+        assertEquals("+380671234567", changed.phone)
+    }
+
+    /** Accounts from before sign-up asked for it (ADR-040). */
+    @Test
+    fun whatWasNeverSaidCanStillBeAdded() {
+        val old = PersonalData(null, null, null, Country.UA, null)
+
+        assertEquals(ProfileFields.ALL - ProfileFields.COUNTRY, old.editable(isIdentityCheckSent = true))
+        assertEquals(null, old.fullName)
+    }
+
+    private fun assertSameProfile(expected: ProfileResponse, actual: ProfileResponse) =
+        assertEquals(Json.encodeToString(expected), Json.encodeToString(actual))
+
     private suspend fun requestReset(): ChallengeResponse = service.requestPasswordReset(PasswordResetRequest(EMAIL))
 
     private suspend fun verifyReset(challenge: ChallengeResponse, code: String): String =
@@ -455,7 +532,7 @@ class AuthServiceTest {
         service.completePasswordReset(NewPasswordRequest(resetToken, password, DEVICE))
 
     private fun signUpRequest(firstName: String, email: String, password: String, birthDate: String = "1990-12-31") =
-        SignUpRequest(firstName, "Koval", birthDate, "+380501234567", email, password)
+        SignUpRequest(firstName, "Koval", birthDate, "UA", "+380501234567", email, password)
 
     private suspend fun register(email: String = EMAIL): SessionResponse =
         verify(service.signUp(signUpRequest("Olena", email, PASSWORD)), lastCode())

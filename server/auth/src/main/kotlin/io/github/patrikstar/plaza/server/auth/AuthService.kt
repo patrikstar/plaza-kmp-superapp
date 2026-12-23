@@ -13,9 +13,11 @@ import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
+import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyResetCodeRequest
 import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.Mailer
 import io.github.patrikstar.plaza.server.common.SecretHasher
 import io.github.patrikstar.plaza.server.common.notFound
@@ -46,6 +48,7 @@ internal class AuthService(
     private val hasher: SecretHasher,
     private val accessTokens: AccessTokens,
     private val mailer: Mailer,
+    private val identityChecks: IdentityChecks,
     private val clock: Clock,
     private val random: SecureRandom,
 ) {
@@ -93,7 +96,7 @@ internal class AuthService(
     suspend fun verifyCode(challengeId: String, request: VerifyCodeRequest): SessionResponse =
         useCode(challengeId, request.code, accepts = { it != ChallengePurpose.RESET }) { challenge ->
             startSession(userOf(challenge), request.deviceName)
-        }
+        }.toResponse()
 
     /** Answers the same for an unknown email; only its owner learns about it, by email. */
     suspend fun requestPasswordReset(request: PasswordResetRequest): ChallengeResponse {
@@ -130,7 +133,7 @@ internal class AuthService(
             revokeSessions(user.id, now())
             deleteAttempts(user.email, AttemptKind.SIGN_IN)
             startSession(user, request.deviceName)
-        }
+        }.toResponse()
     }
 
     private fun AuthRecords.requirePasswordReset(token: SecretToken): PasswordResetRecord =
@@ -200,6 +203,17 @@ internal class AuthService(
     }
 
     suspend fun profile(userId: UUID): ProfileResponse = requireUser(userId).toProfile()
+
+    suspend fun updateProfile(userId: UUID, request: UpdateProfileRequest): ProfileResponse {
+        val isSent = identityChecks.isSent(userId)
+        store.transaction {
+            val user = lockUser(userId) ?: throw sessionRevoked()
+            val person = user.person.changedBy(request, user.person.editable(isSent), today())
+            updatePerson(userId, person.fullName ?: user.name, person)
+        }
+        identityChecks.profileChanged(userId)
+        return profile(userId)
+    }
 
     /** Asks for the password again: an unlocked phone in the wrong hands must not be enough. */
     suspend fun deleteAccount(userId: UUID, request: DeleteAccountRequest) {
@@ -276,7 +290,7 @@ internal class AuthService(
             val user = UserRecord(
                 id = UUID.randomUUID(),
                 email = challenge.email,
-                name = account.person.fullName,
+                name = checkNotNull(account.person.fullName) { "A sign-up without a name" },
                 person = account.person,
                 passwordHash = account.passwordHash,
                 createdAt = now(),
@@ -293,7 +307,7 @@ internal class AuthService(
         ChallengePurpose.RESET -> throw challengeNotFound()
     }
 
-    private fun AuthRecords.startSession(user: UserRecord, deviceName: String): SessionResponse {
+    private fun AuthRecords.startSession(user: UserRecord, deviceName: String): StartedSession {
         val sessionId = UUID.randomUUID()
         val refreshToken = SecretToken.create(sessionId, random)
         addSession(
@@ -307,7 +321,7 @@ internal class AuthService(
                 revokedAt = null,
             ),
         )
-        return SessionResponse(user.toProfile(), tokens(user.id, refreshToken))
+        return StartedSession(user, tokens(user.id, refreshToken))
     }
 
     private fun AuthRecords.renewTokens(session: SessionRecord): TokensResponse {
@@ -380,7 +394,21 @@ internal class AuthService(
         resendInSeconds = AuthRules.RESEND_COOLDOWN.inWholeSeconds,
     )
 
-    private fun UserRecord.toProfile() = ProfileResponse(id = id.toString(), name = name, email = email)
+    private suspend fun StartedSession.toResponse() = SessionResponse(user.toProfile(), tokens)
+
+    private suspend fun UserRecord.toProfile() = ProfileResponse(
+        id = id.toString(),
+        name = name,
+        email = email,
+        country = person.country.code,
+        firstName = person.firstName,
+        lastName = person.lastName,
+        birthDate = person.birthDate?.toString(),
+        phone = person.phone,
+        editable = person.editable(identityChecks.isSent(id)),
+    )
+
+    private class StartedSession(val user: UserRecord, val tokens: TokensResponse)
 
     private companion object {
         const val CODE_BOUND = 1_000_000

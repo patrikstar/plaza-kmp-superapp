@@ -1,6 +1,7 @@
 # ADR-025: Settings and the typed DataStore
 
-- **Status:** Accepted
+- **Status:** Accepted (the default currency follows the country of residence until the user chooses one:
+  [ADR-044](ADR-044-country-of-residence.md))
 - **Date:** 2026-12-19
 - **Refines:** [ADR-004](ADR-004-module-map.md) (`core:datastore`, the first feature `api` module),
   [ADR-009](ADR-009-error-handling.md) (runtime language switch), [ADR-010](ADR-010-design-system.md) (theme),

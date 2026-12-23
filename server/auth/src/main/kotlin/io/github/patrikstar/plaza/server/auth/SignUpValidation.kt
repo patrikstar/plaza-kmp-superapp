@@ -1,11 +1,15 @@
 package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
+import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.server.common.validationFailed
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
+import io.github.patrikstar.plaza.shared.kernel.Country
+import io.github.patrikstar.plaza.shared.kernel.PhoneNumber
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
 
@@ -16,17 +20,78 @@ internal fun SignUpRequest.validated(today: LocalDate): ValidSignUp {
     val firstName = firstName.trim()
     val lastName = lastName.trim()
     val birthDate = parseDate(birthDate)
+    val country = Country.of(country)
     val email = normalizeEmail(email)
     val errors = listOfNotNull(
         nameError(firstName)?.let { FieldError("firstName", it) },
         nameError(lastName)?.let { FieldError("lastName", it) },
         birthDateError(birthDate, today)?.let { FieldError("birthDate", it) },
+        ValidationCodes.INVALID_FORMAT.takeIf { country == null }?.let { FieldError("country", it) },
         phoneError(phone)?.let { FieldError("phone", it) },
         emailError(email)?.let { FieldError("email", it) },
         passwordError(password)?.let { FieldError("password", it) },
     )
-    if (birthDate == null || errors.isNotEmpty()) throw validationFailed(errors)
-    return ValidSignUp(PersonalData(firstName, lastName, birthDate, phone), email, password)
+    if (birthDate == null || country == null || errors.isNotEmpty()) throw validationFailed(errors)
+    return ValidSignUp(PersonalData(firstName, lastName, birthDate, country, phone), email, password)
+}
+
+/** Which of [ProfileFields] may be changed: what the bank was told stays, but what was never said can be added. */
+internal fun PersonalData.editable(isIdentityCheckSent: Boolean): List<String> =
+    if (isIdentityCheckSent) {
+        ProfileFields.ALL.filter { it == ProfileFields.PHONE || value(it) == null }
+    } else {
+        ProfileFields.ALL
+    }
+
+/** All that is wrong at once, by the rules of a sign-up. */
+internal fun PersonalData.changedBy(
+    request: UpdateProfileRequest,
+    editable: List<String>,
+    today: LocalDate,
+): PersonalData {
+    val firstName = request.firstName?.trim()
+    val lastName = request.lastName?.trim()
+    val birthDate = request.birthDate?.let(::parseDate)
+    val country = request.country?.let(Country::of)
+    val changes = mapOf(
+        ProfileFields.FIRST_NAME to firstName,
+        ProfileFields.LAST_NAME to lastName,
+        ProfileFields.BIRTH_DATE to request.birthDate,
+        ProfileFields.COUNTRY to request.country,
+        ProfileFields.PHONE to request.phone,
+    ).filter { (field, new) -> new != null && new != value(field) }
+    val errors = changes.keys.mapNotNull { field ->
+        val code = if (field !in editable) {
+            AuthApiErrorCodes.PROFILE_FIELD_LOCKED
+        } else {
+            when (field) {
+                ProfileFields.FIRST_NAME -> nameError(firstName.orEmpty())
+                ProfileFields.LAST_NAME -> nameError(lastName.orEmpty())
+                ProfileFields.BIRTH_DATE -> birthDateError(birthDate, today)
+                ProfileFields.COUNTRY -> ValidationCodes.INVALID_FORMAT.takeIf { country == null }
+                else -> phoneError(request.phone.orEmpty())
+            }
+        }
+        code?.let { FieldError(field, it) }
+    }
+    if (errors.isNotEmpty()) throw validationFailed(errors)
+    return PersonalData(
+        firstName = firstName ?: this.firstName,
+        lastName = lastName ?: this.lastName,
+        birthDate = birthDate ?: this.birthDate,
+        country = country ?: this.country,
+        phone = request.phone ?: phone,
+    )
+}
+
+/** As it travels. */
+private fun PersonalData.value(field: String): String? = when (field) {
+    ProfileFields.FIRST_NAME -> firstName
+    ProfileFields.LAST_NAME -> lastName
+    ProfileFields.BIRTH_DATE -> birthDate?.toString()
+    ProfileFields.COUNTRY -> country.code
+    ProfileFields.PHONE -> phone
+    else -> error("Not a field of the profile: $field")
 }
 
 /** The same rule as for a new account. */
@@ -63,7 +128,7 @@ private fun birthDateError(date: LocalDate?, today: LocalDate): String? = when {
 
 private fun phoneError(phone: String): String? = when {
     phone.isEmpty() -> ValidationCodes.REQUIRED
-    !phone.matches(PHONE) -> ValidationCodes.INVALID_FORMAT
+    PhoneNumber.parse(phone)?.value != phone -> ValidationCodes.INVALID_FORMAT
     else -> null
 }
 
@@ -82,9 +147,6 @@ private fun passwordError(password: String): String? = when {
 }
 
 private const val EARLIEST_BIRTH_YEAR = 1900
-
-/** A country code never starts with zero. Whether the number is in use isn't checked: nothing is sent to it. */
-private val PHONE = Regex("""\+[1-9]\d{${SignUpRules.MIN_PHONE_DIGITS - 1},${SignUpRules.MAX_PHONE_DIGITS - 1}}""")
 
 /** `something@something.tld`, as in the app: whether the address exists is what the code proves. */
 private val EMAIL = Regex("""[^\s@<>,;:"()\[\]\\]+@[^\s@<>,;:"()\[\]\\]+\.[^\s@<>,;:"()\[\]\\.]+""")

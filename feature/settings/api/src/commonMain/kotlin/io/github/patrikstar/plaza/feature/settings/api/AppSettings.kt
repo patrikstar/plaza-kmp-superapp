@@ -6,7 +6,10 @@ import io.github.patrikstar.plaza.shared.kernel.Currency
 public data class AppSettings(
     val theme: ThemeMode = ThemeMode.System,
     val language: AppLanguage = AppLanguage.System,
-    /** Preselected where the app asks for a currency: the Exchange rates base, a new Split group. */
+    /**
+     * Preselected where the app asks for a currency: the Exchange rates base, a new Split group. That of the user's country
+     * until they choose one (ADR-044).
+     */
     val defaultCurrency: Currency = Currency.EUR,
 ) {
     public companion object {

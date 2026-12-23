@@ -46,7 +46,7 @@ A new server has no accounts.
 
 1. **Register.** Any address works, it needn't exist. The answer has a `challengeId`:
    ```sh
-   curl -s localhost:8080/v1/auth/sign-up -H 'Content-Type: application/json' -d '{"firstName":"Olena","lastName":"Koval","birthDate":"1990-12-31","phone":"+380501234567","email":"olena@example.com","password":"olena-olena"}'
+   curl -s localhost:8080/v1/auth/sign-up -H 'Content-Type: application/json' -d '{"firstName":"Olena","lastName":"Koval","birthDate":"1990-12-31","country":"UA","phone":"+380501234567","email":"olena@example.com","password":"olena-olena"}'
    ```
    The next time, the same with `sign-in` instead of `sign-up`, and with only the email and password.
 2. **Get the code** from the email at <http://localhost:8025>.

@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.settings.data
 import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
+import io.github.patrikstar.plaza.shared.kernel.Country
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
@@ -18,10 +19,10 @@ internal data class StoredSettings(
     @ProtoNumber(1) val theme: Int = THEME_SYSTEM,
     /** Empty: follow the device. */
     @ProtoNumber(2) val languageTag: String = "",
-    /** Empty: the app's default. */
+    /** Empty: the user never chose one, so it follows their country. */
     @ProtoNumber(3) val defaultCurrencyCode: String = "",
 ) {
-    fun toAppSettings(): AppSettings {
+    fun toAppSettings(country: Country?): AppSettings {
         val defaults = AppSettings()
         return AppSettings(
             theme = when (theme) {
@@ -31,6 +32,7 @@ internal data class StoredSettings(
             },
             language = AppLanguage.entries.firstOrNull { it.tag == languageTag } ?: defaults.language,
             defaultCurrency = AppSettings.defaultCurrencyChoices.firstOrNull { it.code == defaultCurrencyCode }
+                ?: country?.currency
                 ?: defaults.defaultCurrency,
         )
     }

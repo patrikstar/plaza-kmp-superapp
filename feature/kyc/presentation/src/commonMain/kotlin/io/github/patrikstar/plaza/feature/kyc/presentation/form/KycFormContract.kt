@@ -13,6 +13,8 @@ public data class KycFormUiState(
     val photos: List<KycPhotoUi> = emptyList(),
     /** What the camera is open for. */
     val camera: KycPhotoKind? = null,
+    /** From the profile, not to be changed here; empty when it isn't known. */
+    val countryCode: String = "",
     val currencies: List<String> = ApplicationRules.CURRENCIES.map { it.code },
     val currencyCode: String = "",
     /** Of this step, once the user tried to go on. */
@@ -39,7 +41,6 @@ public enum class KycField(internal val step: KycStep) {
     DocumentType(KycStep.Document),
     DocumentNumber(KycStep.Document),
     DocumentExpiresOn(KycStep.Document),
-    Country(KycStep.Address),
     City(KycStep.Address),
     Street(KycStep.Address),
     PostalCode(KycStep.Address),

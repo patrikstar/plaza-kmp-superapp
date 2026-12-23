@@ -12,6 +12,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -28,8 +29,10 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaCountryField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaPhoneField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
@@ -55,6 +58,8 @@ import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_f
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_too_young
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_country_label
+import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_country_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_first_name_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_first_name_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_have_account
@@ -105,6 +110,9 @@ private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, m
     var phone by rememberSaveable { mutableStateOf(state.phone) }
     var email by rememberSaveable { mutableStateOf(state.email) }
     var password by rememberSaveable { mutableStateOf("") }
+    // Choosing a country may fill in its code. Without one there is nothing to take over: after a restart of the process the
+    // fields know more than the new ViewModel.
+    LaunchedEffect(state.countryCode) { if (state.countryCode != null) phone = state.phone }
     val focusManager = LocalFocusManager.current
     val submit = {
         focusManager.clearFocus()
@@ -145,16 +153,20 @@ private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, m
             },
         )
         BirthDateField(state, onIntent)
-        PlazaTextField(
+        PlazaCountryField(
+            countryCode = state.countryCode,
+            label = stringResource(Res.string.sign_up_country_label),
+            onSelect = { onIntent(SignUpIntent.CountrySelected(it)) },
+            errorText = state.countryError?.let { stringResource(Res.string.sign_up_country_required) },
+        )
+        PlazaPhoneField(
             value = phone,
             onValueChange = {
                 phone = it
                 onIntent(SignUpIntent.PhoneChanged(it))
             },
             label = stringResource(Res.string.sign_up_phone_label),
-            modifier = Modifier.semantics { contentType = ContentType.PhoneNumber },
             errorText = state.phoneError?.let { phoneErrorText(it) },
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Phone, imeAction = ImeAction.Next),
         )
         PlazaTextField(
             value = email,
@@ -266,6 +278,8 @@ private fun SignUpErrorsPreview() {
                 firstName = "Olena",
                 lastNameError = NameError.Required,
                 birthDateError = BirthDateError.TooYoung,
+                countryCode = "UA",
+                phone = "+38050123",
                 phoneError = PhoneError.InvalidFormat,
                 emailError = EmailError.InvalidFormat,
                 passwordError = NewPasswordError.TooShort,

@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.kyc.domain
 
+import io.github.patrikstar.plaza.shared.kernel.Country
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlinx.datetime.LocalDate
 
@@ -33,7 +34,8 @@ public data class PersonDetails(
     /** Without spaces. */
     val documentNumber: String = "",
     val documentExpiresOn: LocalDate? = null,
-    val country: String = "",
+    /** Of residence, from the profile (ADR-044). `null` when this app doesn't know it. */
+    val country: Country? = null,
     val city: String = "",
     val street: String = "",
     val postalCode: String = "",
@@ -42,7 +44,7 @@ public data class PersonDetails(
 ) {
     /** Nothing yet beyond what the server took over from the sign-up: the person hasn't begun. */
     public val isUntouched: Boolean
-        get() = copy(firstName = "", lastName = "", birthDate = null) == PersonDetails()
+        get() = copy(firstName = "", lastName = "", birthDate = null, country = null) == PersonDetails()
 
     /** Personal data must not get into a log. */
     override fun toString(): String = "PersonDetails"

@@ -21,6 +21,9 @@ public object AuthApiErrorCodes {
     /** The access token is missing, wrong or expired: refresh it. Also a refresh token that isn't one. */
     public const val TOKEN_INVALID: String = "auth.token.invalid"
 
+    /** A field code: it isn't in [ProfileResponse.editable]. */
+    public const val PROFILE_FIELD_LOCKED: String = "auth.profile.field_locked"
+
     /** A field code: the person is younger than [SignUpRules.MIN_AGE_YEARS]. */
     public const val TOO_YOUNG: String = "auth.sign_up.too_young"
 }

@@ -8,6 +8,8 @@ kotlin {
         commonMain.dependencies {
             // `api`: the source returns Flow.
             api(libs.kotlinx.coroutines.core)
+            // `api`: a residence is a Country.
+            api(projects.shared.kernel)
         }
     }
 }

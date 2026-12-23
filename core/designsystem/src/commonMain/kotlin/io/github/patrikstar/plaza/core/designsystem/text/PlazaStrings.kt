@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_not_positive
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_required
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_too_large
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_countries
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_long
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_months_in_date
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_retry
@@ -38,6 +39,17 @@ public object PlazaStrings {
     public fun longDate(day: Int, month: Int, year: Int): String =
         stringResource(Res.string.plaza_date_long, day, monthInDate(month), year)
 
+    /** The countries Plaza serves (ADR-044), in the alphabetical order of the app's language. */
+    internal val countries: List<CountryName>
+        @Composable get() = stringArrayResource(Res.array.plaza_countries).map { CountryName(it.take(2), it.drop(3)) }
+
+    /** [code] itself for a country without a translation. */
+    @Composable
+    public fun countryName(code: String): String = countries.firstOrNull { it.code == code }?.name ?: code
+
     @Composable
     public fun retry(): String = stringResource(Res.string.plaza_retry)
 }
+
+/** [code]: ISO 3166-1 alpha-2. */
+internal data class CountryName(val code: String, val name: String)

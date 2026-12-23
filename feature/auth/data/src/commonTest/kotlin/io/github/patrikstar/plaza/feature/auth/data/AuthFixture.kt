@@ -72,6 +72,7 @@ internal class FakeServer {
     val requests = mutableListOf<String>()
 
     var userId = "user-1"
+    var country = "UA"
     var isDown = false
     var canReset = true
 
@@ -112,6 +113,7 @@ internal class FakeServer {
             }
             "/v1/auth/refresh" -> refresh(body)
             "/v1/profile" -> if (request.headers[HttpHeaders.Authorization] == "Bearer $accessToken") {
+                COUNTRY.find(body)?.let { country = it.groupValues[1] }
                 json(profile())
             } else {
                 problem(HttpStatusCode.Unauthorized, "auth.token.invalid")
@@ -140,7 +142,8 @@ internal class FakeServer {
         return json(tokens())
     }
 
-    private fun profile() = """{"id":"$userId","name":"Demo User","email":"demo@plaza.dev"}"""
+    private fun profile() = """{"id":"$userId","name":"Demo User","email":"demo@plaza.dev",""" +
+        """"country":"$country","editable":["country","phone"]}"""
 
     private fun tokens() =
         """{"accessToken":"$accessToken","accessExpiresInSeconds":900,"refreshToken":"$refreshToken"}"""
@@ -161,5 +164,6 @@ internal class FakeServer {
         const val CHALLENGE = "challenge-1"
         const val CODE = "123456"
         const val RESET_TOKEN = "reset-1"
+        private val COUNTRY = Regex("\"country\":\"(..)\"")
     }
 }
