@@ -21,13 +21,14 @@ import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 /**
  * The first character of [name] (a whole grapheme, see [firstGrapheme]) in a circle. Decorative: the name shown
  * next to it is what screen readers read.
- * The fill is `surface.muted`, which stands out on the canvas, cards and sheets in both themes.
+ * The tint comes from the name (`PlazaTint.of`). [hasTwoInitials]: with the last name's initial, for a large one.
  */
 @Composable
 public fun InitialAvatar(
     name: String,
     modifier: Modifier = Modifier,
     size: Dp = 32.dp,
+    hasTwoInitials: Boolean = false,
 ) {
     val tint = PlazaTint.of(name)
     Box(
@@ -39,7 +40,7 @@ public fun InitialAvatar(
             .clearAndSetSemantics { },
     ) {
         Text(
-            name.firstGrapheme().uppercase(),
+            if (hasTwoInitials) name.initials() else name.firstGrapheme().uppercase(),
             style = PlazaTheme.typography.label,
             color = tint.content,
         )

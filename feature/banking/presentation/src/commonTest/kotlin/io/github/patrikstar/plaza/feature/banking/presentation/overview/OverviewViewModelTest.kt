@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
@@ -34,6 +35,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
 
 class OverviewViewModelTest : MainDispatcherTest() {
 
@@ -41,6 +43,8 @@ class OverviewViewModelTest : MainDispatcherTest() {
     private val navigator = Navigator(BankingRoute.Overview)
 
     private val identity = MutableStateFlow(IdentityStatus.Confirmed)
+    private val userName = MutableStateFlow<String?>("Olena Koval")
+    private var hour = 9
     private var checksOpened = 0
     private var settingsOpened = 0
 
@@ -53,10 +57,14 @@ class OverviewViewModelTest : MainDispatcherTest() {
         object : IdentityStatusSource {
             override val status = status
         },
+        object : SignedInUserSource {
+            override val name = userName
+        },
         miniApps,
         badges,
         FakeMoneyFormatter,
         { TODAY },
+        { LocalTime(hour, 0) },
         navigator,
         openIdentityCheck = { checksOpened++ },
         openSettings = { settingsOpened++ },
@@ -76,6 +84,45 @@ class OverviewViewModelTest : MainDispatcherTest() {
         assertEquals("UA90 … 6789", state.accounts.first().iban)
         assertEquals(listOf(1, 0, 0), state.accounts.map { it.cardCount })
         assertTrue(state.canTransfer)
+    }
+
+    @Test
+    fun greetsTheUserByFirstName() {
+        val viewModel = viewModel()
+        assertEquals("Olena Koval", viewModel.state.value.userName)
+        assertEquals("Olena", viewModel.state.value.firstName)
+
+        // The name stays while the bank's data changes, and while signing out leaves the screen.
+        repository.cards.value = emptyList()
+        userName.value = null
+
+        assertEquals("Olena", viewModel.state.value.firstName)
+    }
+
+    @Test
+    fun theGreetingFollowsTheTimeWhenTheScreenIsBack() {
+        val greetings = listOf(4, 5, 11, 12, 17, 18).map {
+            hour = it
+            viewModel().state.value.partOfDay
+        }
+        assertEquals(
+            listOf(
+                PartOfDay.Evening,
+                PartOfDay.Morning,
+                PartOfDay.Morning,
+                PartOfDay.Afternoon,
+                PartOfDay.Afternoon,
+                PartOfDay.Evening,
+            ),
+            greetings,
+        )
+
+        hour = 9
+        val viewModel = viewModel()
+        hour = 20
+        viewModel.onIntent(OverviewIntent.Resumed)
+
+        assertEquals(PartOfDay.Evening, viewModel.state.value.partOfDay)
     }
 
     @Test

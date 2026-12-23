@@ -176,7 +176,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
       `BasePickerViewModel`) (ADR-023).
 - [ ] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split
       stops being the SwiftUI root (ADR-041).
-- [ ] Settings screen (`SettingsRoute.Settings`, `SettingsViewModel`), the main screen's gear, Ukrainian strings in
+- [ ] Settings screen (`SettingsRoute.Settings`, `SettingsViewModel`), the main screen's personal header, Ukrainian strings in
       `Localizable.xcstrings`, and the language switch for SwiftUI (`AppleLanguages`, ADR-025).
 - [ ] Budget: month, expense and category forms, Split import (`BudgetRoute`, six ViewModels), the "Move my shares
       to Budget" button in group details, chart colors in SwiftUI (ADR-026).

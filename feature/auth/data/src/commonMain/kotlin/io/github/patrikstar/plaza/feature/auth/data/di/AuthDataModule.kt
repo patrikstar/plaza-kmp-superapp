@@ -16,6 +16,7 @@ import io.github.patrikstar.plaza.core.network.SharedLiveConnection
 import io.github.patrikstar.plaza.core.network.liveSocket
 import io.github.patrikstar.plaza.core.network.serverHttpClient
 import io.github.patrikstar.plaza.core.network.signedInServerClient
+import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
 import io.github.patrikstar.plaza.feature.auth.data.AuthServer
 import io.github.patrikstar.plaza.feature.auth.data.ServerAuthRepository
 import io.github.patrikstar.plaza.feature.auth.data.SessionStore
@@ -30,19 +31,20 @@ import kotlinx.coroutines.IO
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.launch
 import org.koin.core.module.Module
-import org.koin.dsl.bind
+import org.koin.dsl.binds
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 /**
  * Needs `AppInfo`, `DataStoreDirectory` and `ServerAddress` from the assembler, the HTTP engine from `networkModule` and
  * [LocalUserData], [DemoServer] and [DemoData] from the app graph. Gives every feature the [ServerClient], the server as the signed-in user, its
- * [LiveConnection] and the [CurrentUser].
+ * [LiveConnection] and the [CurrentUser], and other features the [SignedInUserSource].
  */
 public val authDataModule: Module = module {
     single<AuthServer> { create(::authServer) }
     // One, so one DataStore on the session file: a second one would fail.
-    single<SessionStore> { create(::sessionStore) } bind CurrentUser::class
+    single<SessionStore> { create(::sessionStore) } binds
+        arrayOf(CurrentUser::class, SignedInUserSource::class)
     single<ServerClient> { create(::serverClient) }
     single<LiveConnection>(createdAtStart = true) { create(::liveConnection) }
     single<AuthRepository> { create(::authRepository) }

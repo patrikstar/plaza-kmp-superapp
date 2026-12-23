@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.app.database.PlazaDatabase
 import io.github.patrikstar.plaza.app.database.di.plazaDatabaseModule
 import io.github.patrikstar.plaza.app.demo.InAppDemoServer
 import io.github.patrikstar.plaza.app.demo.LocalDemoData
+import io.github.patrikstar.plaza.core.common.time.CurrentTime
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.core.navigation.Navigator
@@ -90,6 +91,7 @@ public val plazaFeaturesModule: Module = module {
     )
     // Budget, Banking and Chat group by the user's day; the identity check needs it for ages.
     single<Today> { Today.Device }
+    single<CurrentTime> { CurrentTime.Device }
     single<PostSignInNavigation> { create(::openAfterSignIn) }
     single<OpenSettings> { create(::openSettings) }
     single<OpenAppSettings> { create(::openAppSettings) }

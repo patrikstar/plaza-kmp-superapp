@@ -15,6 +15,8 @@ kotlin {
             api(libs.androidx.paging.common)
             // `implementation`: domain types stay out of the public API (ViewModel constructors are internal).
             implementation(projects.feature.banking.domain)
+            // The main screen greets the user by name.
+            implementation(projects.feature.auth.api)
             // `api`: OverviewUiState shows whether the bank knows the user (ADR-037).
             api(projects.feature.kyc.api)
             // People from my Split groups, suggested as recipients (ADR-030).
