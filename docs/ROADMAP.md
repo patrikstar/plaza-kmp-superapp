@@ -138,7 +138,8 @@
   - [x] Intro with log in, sign up and a demo without a server; sign-up asks for the person and leads to the identity
         check (ADR-040).
   - [x] App lock: PIN, biometrics on Android, "Are you still here?" after 10 minutes (ADR-042).
-  - [ ] The phone's password manager in sign-in and sign-up.
+  - [x] The phone's password manager in sign-in and sign-up (ADR-021 Amendment 1). Credential Manager and passkeys need a
+        domain that vouches for the app: later.
   - [ ] Password reset: a code by email, then a new password.
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.

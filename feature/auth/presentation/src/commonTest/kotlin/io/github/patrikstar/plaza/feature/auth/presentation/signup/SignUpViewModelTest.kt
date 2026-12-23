@@ -91,6 +91,7 @@ class SignUpViewModelTest : MainDispatcherTest() {
         assertEquals("olena@plaza.dev" to " with spaces ", account.email to account.password)
         assertEquals(AuthRoute.VerifyCode("challenge-1", isNewAccount = true), navigator.backStack.value.last())
         assertTrue(state.canSubmit)
+        assertTrue(state.canSavePassword)
     }
 
     @Test
@@ -102,6 +103,7 @@ class SignUpViewModelTest : MainDispatcherTest() {
 
         assertEquals(ScreenDialog.NoInternet, viewModel.overlays.value.dialog)
         assertEquals(AuthRoute.SignUp, navigator.backStack.value.last())
+        assertFalse(state.canSavePassword)
     }
 
     @Test

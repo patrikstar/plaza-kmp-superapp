@@ -2,7 +2,8 @@
 
 - **Status:** Accepted (the session is kept on the device since [ADR-028](ADR-028-session-on-the-device.md); the server
   replaced the fake backend and the demo hints, [ADR-034](ADR-034-app-session-with-the-server.md); the first screen is an intro since [ADR-040](ADR-040-intro-sign-up-and-demo.md);
-  a PIN is offered after sign-in since [ADR-042](ADR-042-app-lock.md))
+  a PIN is offered after sign-in since [ADR-042](ADR-042-app-lock.md); passwords are saved by the phone,
+  see "Amendment 1")
 - **Date:** 2026-12-19
 - **Amends:** [ADR-001](ADR-001-product-scope.md) (auth: passwordless → email + password + one-time code),
   [ADR-009](ADR-009-error-handling.md) (`auth.credentials.invalid`)
@@ -80,3 +81,16 @@ Options for the place:
 - SwiftUI catch-up: `AuthRoute` views (`SignInView`, `VerifyCodeView`), `PlazaPasswordField` / `PlazaCodeField`
   twins, `ViewModels` factories, then switch the SwiftUI assembler to `plazaModule`.
 - Sign-out waits for Settings (M3); `session` is already there for it.
+
+## Amendment 1 (2026-12-23): the phone's password manager
+Options considered:
+1. **System autofill through Compose** — chosen. Works with whichever manager the person uses, needs no dependency and no server.
+2. Credential Manager (`androidx.credentials`), later with passkeys: one sheet for every way in, but saved passwords are shared
+   with an app only when a website vouches for it (Digital Asset Links), and Plaza has no domain.
+3. A password manager of our own as a mini-app: a product of its own, with much higher demands on security.
+
+- The fields' content types are the whole contract: `Username` / `Password` at sign-in, `NewUsername` / `NewPassword` at sign-up,
+  where the manager may suggest a strong password.
+- Compose hands over what was typed when the last field is gone: after the code step, with the person signed in.
+- It would do the same for a rejected password when the person goes back. `SavePasswordEffect` drops everything the server
+  didn't accept (`canSavePassword`), and always the password typed to delete the account.

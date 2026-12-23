@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
+import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.testing.FakeAuthRepository
 import kotlin.test.Test
@@ -88,6 +89,23 @@ class SignInViewModelTest : MainDispatcherTest() {
 
         viewModel.onIntent(SignInIntent.PasswordChanged("wrong2"))
         assertFalse(viewModel.state.value.isCredentialsRejected)
+    }
+
+    @Test
+    fun onlyAcceptedCredentialsMayBeSaved() {
+        val viewModel = createViewModel()
+        repository.signInResult = Outcome.Failure(AppError(AuthErrorCodes.CREDENTIALS_INVALID))
+        viewModel.fill("demo@plaza.dev", "wrong")
+        viewModel.onIntent(SignInIntent.SubmitClicked)
+        assertFalse(viewModel.state.value.canSavePassword)
+
+        repository.signInResult = Outcome.Success(ChallengeId("challenge-1"))
+        viewModel.fill("demo@plaza.dev", "right")
+        viewModel.onIntent(SignInIntent.SubmitClicked)
+        assertTrue(viewModel.state.value.canSavePassword)
+
+        viewModel.onIntent(SignInIntent.PasswordChanged("right2"))
+        assertFalse(viewModel.state.value.canSavePassword)
     }
 
     @Test

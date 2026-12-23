@@ -33,10 +33,10 @@ public class SignUpViewModel internal constructor(
                 updateForm { copy(birthDate = date.toUi()) }
             }
             is SignUpIntent.PhoneChanged -> updateForm { copy(phone = intent.phone) }
-            is SignUpIntent.EmailChanged -> updateForm { copy(email = intent.email) }
+            is SignUpIntent.EmailChanged -> updateForm { copy(email = intent.email, canSavePassword = false) }
             is SignUpIntent.PasswordChanged -> {
                 password = intent.password
-                updateForm { this }
+                updateForm { copy(canSavePassword = false) }
             }
             SignUpIntent.SubmitClicked -> submit()
             SignUpIntent.LogInClicked -> navigator.replaceCurrent(AuthRoute.SignIn)
@@ -56,6 +56,7 @@ public class SignUpViewModel internal constructor(
             try {
                 repository.signUp(account)
                     .onSuccess { challengeId ->
+                        reduce { copy(canSavePassword = true) }
                         navigator.navigate(AuthRoute.VerifyCode(challengeId.value, isNewAccount = true))
                     }
                     .onError(::showError)
