@@ -36,11 +36,12 @@ import kotlinx.datetime.toLocalDateTime
 
 internal fun BankingAccountEntity.currency(): Currency = Currency(currencyCode, currencyFractionDigits)
 
-internal fun BankingAccountEntity.toDomain(): BankAccount = BankAccount(
+internal fun BankingAccountEntity.toDomain(timeZone: TimeZone): BankAccount = BankAccount(
     id = AccountId(id),
     name = name,
     iban = iban,
     balance = Money(balanceMinor, currency()),
+    closedOn = closedAt?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(timeZone).date },
 )
 
 internal fun BankingCardEntity.toDomain(): BankCard = BankCard(

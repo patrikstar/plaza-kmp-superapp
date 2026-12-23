@@ -18,6 +18,7 @@ internal fun AccountResponse.toEntity(position: Int) = BankingAccountEntity(
     currencyCode = currency,
     currencyFractionDigits = FRACTION_DIGITS,
     balanceMinor = balanceMinor,
+    closedAt = closedAt,
     position = position,
 )
 

@@ -15,15 +15,18 @@ import kotlinx.coroutines.flow.Flow
  */
 public interface BankingRepository {
     /**
-     * Every account with its balance, as [AccountRules.inDisplayOrder] has them; follows every change. Until the first copy is here it is asked
-     * for, and the flow fails when that does: "not loaded" is never shown as "no accounts".
+     * Every open account with its balance, as [AccountRules.inDisplayOrder] has them; follows every change. Until the
+     * first copy is here it is asked for, and the flow fails when that does: "not loaded" is never shown as "no accounts".
      */
     public fun observeAccounts(): Flow<List<BankAccount>>
 
-    /** Every card, in the bank's order: those of one account, the oldest first. */
+    /** Those that were closed, the last closed first. Only their history is left. */
+    public fun observeClosedAccounts(): Flow<List<BankAccount>>
+
+    /** Every card of an open account, in the bank's order: those of one account, the oldest first. */
     public fun observeCards(): Flow<List<BankCard>>
 
-    /** `null` when there is no such card. */
+    /** `null` when there is no such card, or its account is closed. */
     public fun observeCard(id: CardId): Flow<BankCard?>
 
     /**
@@ -31,6 +34,12 @@ public interface BankingRepository {
      * [BankingErrorCodes.CURRENCY_TAKEN] or [BankingErrorCodes.IDENTITY_REQUIRED].
      */
     public suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit>
+
+    /**
+     * Closes an empty account and its cards for good; its history stays. Closing it again changes nothing. Fails with
+     * [BankingErrorCodes.NOT_EMPTY] or [BankingErrorCodes.PAYMENT_PENDING].
+     */
+    public suspend fun closeAccount(id: AccountId): Outcome<Unit>
 
     /**
      * Issues one more card for the account; it works at once. [id] is a new UUID, the same one for a retry. [name] is

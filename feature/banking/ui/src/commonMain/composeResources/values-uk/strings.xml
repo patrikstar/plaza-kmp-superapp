@@ -40,6 +40,19 @@
     <string name="overview_open_card">відкрити картку</string>
     <string name="overview_open_history">відкрити історію</string>
 
+    <string name="close_account">Закрити рахунок</string>
+    <string name="close_account_title">Закрити «%1$s»?</string>
+    <string name="close_account_body">Усі його картки перестануть працювати. Скасувати це не можна. Історія залишиться в «Закритих рахунках».</string>
+    <string name="close_account_confirm">Закрити</string>
+    <string name="close_account_not_empty_title">На рахунку є гроші</string>
+    <string name="close_account_not_empty_body">Перекажіть їх на інший рахунок або надішліть комусь. Закрити можна порожній рахунок.</string>
+    <string name="close_account_pending_title">Платіж ще обробляється</string>
+    <string name="close_account_pending_body">Його гроші можуть повернутися. Закрийте рахунок, коли платіж завершиться.</string>
+    <string name="account_closed_on">Закрито · %1$s</string>
+    <string name="closed_accounts_title">Закриті рахунки</string>
+    <string name="closed_accounts_empty_title">Закритих рахунків немає</string>
+    <string name="closed_accounts_empty_body">Тут з’явиться історія рахунків, які ви закриєте.</string>
+
     <string name="open_account_title">Новий рахунок</string>
     <string name="open_account_confirm">Відкрити</string>
     <string name="open_account_name">Назва</string>
