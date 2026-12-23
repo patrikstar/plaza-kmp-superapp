@@ -40,9 +40,11 @@
     <string name="sign_up_birth_date_required">Pick your date of birth</string>
     <string name="sign_up_birth_date_future">This date is in the future</string>
     <string name="sign_up_birth_date_too_young">You have to be at least %1$d years old</string>
+    <string name="sign_up_country_label">Country of residence</string>
+    <string name="sign_up_country_required">Choose the country you live in</string>
     <string name="sign_up_phone_label">Phone number</string>
     <string name="sign_up_phone_required">Enter your phone number</string>
-    <string name="sign_up_phone_invalid">Start with + and the country code, like +380 50 123 45 67</string>
+    <string name="sign_up_phone_invalid">Check the number and its country code, like +380 50 123 45 67</string>
     <string name="sign_up_name_too_long">At most %1$d characters</string>
     <string name="sign_up_password_too_short">At least %1$d characters</string>
     <string name="sign_up_password_too_long">At most %1$d characters</string>

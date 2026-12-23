@@ -44,4 +44,31 @@
         <item>November</item>
         <item>December</item>
     </string-array>
+    <!-- Screen reader. -->
+    <string name="plaza_country_pick">Choose a country</string>
+    <!-- The country's code, then its name; in alphabetical order. Every Country of shared:kernel. -->
+    <string-array name="plaza_countries">
+        <item>AT Austria</item>
+        <item>BE Belgium</item>
+        <item>BG Bulgaria</item>
+        <item>HR Croatia</item>
+        <item>CY Cyprus</item>
+        <item>EE Estonia</item>
+        <item>FI Finland</item>
+        <item>FR France</item>
+        <item>DE Germany</item>
+        <item>GR Greece</item>
+        <item>IE Ireland</item>
+        <item>IT Italy</item>
+        <item>LV Latvia</item>
+        <item>LT Lithuania</item>
+        <item>LU Luxembourg</item>
+        <item>MT Malta</item>
+        <item>NL Netherlands</item>
+        <item>PT Portugal</item>
+        <item>SK Slovakia</item>
+        <item>SI Slovenia</item>
+        <item>ES Spain</item>
+        <item>UA Ukraine</item>
+    </string-array>
 </resources>

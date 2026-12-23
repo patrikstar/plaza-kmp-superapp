@@ -16,6 +16,7 @@ import kotlinx.serialization.protobuf.ProtoNumber
  *
  * @property dataOwnerId whose data the app keeps on the device: outlives the session when the server ends it. Empty when
  *   that isn't known; then it belongs to nobody who signs in.
+ * @property countryCode of residence. Empty when nobody is signed in, or in a file from before the app knew it.
  */
 @OptIn(ExperimentalSerializationApi::class)
 @Serializable
@@ -26,14 +27,23 @@ internal class StoredSession(
     @ProtoNumber(4) val accessToken: String = "",
     @ProtoNumber(5) val refreshToken: String = "",
     @ProtoNumber(6) val dataOwnerId: String = "",
+    @ProtoNumber(7) val countryCode: String = "",
 ) {
     fun toSession(): Session? = if (refreshToken.isEmpty()) null else Session(userId, name, email)
 
     fun withTokens(tokens: TokensResponse) =
-        StoredSession(email, userId, name, tokens.accessToken, tokens.refreshToken, dataOwnerId)
+        StoredSession(email, userId, name, tokens.accessToken, tokens.refreshToken, dataOwnerId, countryCode)
 
     fun withProfile(profile: ProfileResponse) =
-        StoredSession(profile.email, profile.id, profile.name, accessToken, refreshToken, dataOwnerId)
+        StoredSession(
+            profile.email,
+            profile.id,
+            profile.name,
+            accessToken,
+            refreshToken,
+            dataOwnerId,
+            profile.country,
+        )
 
     /** The session ended by itself. The user didn't sign out, so their data waits for them. */
     fun ended() = StoredSession(dataOwnerId = dataOwnerId)
@@ -48,6 +58,7 @@ internal class StoredSession(
             accessToken = tokens.accessToken,
             refreshToken = tokens.refreshToken,
             dataOwnerId = profile.id,
+            countryCode = profile.country,
         )
     }
 }

@@ -39,4 +39,31 @@
         <item>листопада</item>
         <item>грудня</item>
     </string-array>
+    <!-- Screen reader. -->
+    <string name="plaza_country_pick">Вибрати країну</string>
+    <!-- The country's code, then its name; in alphabetical order. Every Country of shared:kernel. -->
+    <string-array name="plaza_countries">
+        <item>AT Австрія</item>
+        <item>BE Бельгія</item>
+        <item>BG Болгарія</item>
+        <item>GR Греція</item>
+        <item>EE Естонія</item>
+        <item>IE Ірландія</item>
+        <item>ES Іспанія</item>
+        <item>IT Італія</item>
+        <item>CY Кіпр</item>
+        <item>LV Латвія</item>
+        <item>LT Литва</item>
+        <item>LU Люксембург</item>
+        <item>MT Мальта</item>
+        <item>NL Нідерланди</item>
+        <item>DE Німеччина</item>
+        <item>PT Португалія</item>
+        <item>SK Словаччина</item>
+        <item>SI Словенія</item>
+        <item>UA Україна</item>
+        <item>FI Фінляндія</item>
+        <item>FR Франція</item>
+        <item>HR Хорватія</item>
+    </string-array>
 </resources>

@@ -76,6 +76,7 @@ internal fun signUpRequest(firstName: String, email: String) = SignUpRequest(
     firstName = firstName,
     lastName = "Koval",
     birthDate = "1990-12-31",
+    country = "UA",
     phone = "+380501234567",
     email = email,
     password = Person.PASSWORD,

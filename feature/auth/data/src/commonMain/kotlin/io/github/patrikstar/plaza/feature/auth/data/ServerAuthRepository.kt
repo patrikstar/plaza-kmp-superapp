@@ -180,6 +180,7 @@ private fun NewAccount.toRequest() = SignUpRequest(
     firstName = firstName,
     lastName = lastName,
     birthDate = birthDate.toString(),
+    country = country.code,
     phone = phone,
     email = email,
     password = password,

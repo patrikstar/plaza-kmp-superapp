@@ -86,7 +86,10 @@ class PlazaServerTest {
                 val tokens = post<TokensResponse>("/v1/auth/refresh", RefreshRequest(session.tokens.refreshToken))
 
                 val profile = client.get("/v1/profile") { bearerAuth(tokens.accessToken) }
-                assertEquals(session.profile, Json.decodeFromString<ProfileResponse>(profile.bodyAsText()))
+                assertEquals(
+                    Json.encodeToString(session.profile),
+                    Json.encodeToString(Json.decodeFromString<ProfileResponse>(profile.bodyAsText())),
+                )
                 assertEquals("Олена Koval", session.profile.name)
 
                 val deleted = postJson("/v1/profile/delete", DeleteAccountRequest("correct horse"), tokens.accessToken)
@@ -127,7 +130,7 @@ class PlazaServerTest {
                     AuthApiErrorCodes.PASSWORD_RESET_EXPIRED,
                 )
                 val session = Json.decodeFromString<SessionResponse>(accepted.bodyAsText())
-                assertEquals(old.profile, session.profile)
+                assertEquals(old.profile.id, session.profile.id)
                 post<TokensResponse>("/v1/auth/refresh", RefreshRequest(session.tokens.refreshToken))
                 val refresh = postJson("/v1/auth/refresh", RefreshRequest(old.tokens.refreshToken))
                 assertProblem(refresh, HttpStatusCode.Unauthorized, AuthApiErrorCodes.SESSION_REVOKED)

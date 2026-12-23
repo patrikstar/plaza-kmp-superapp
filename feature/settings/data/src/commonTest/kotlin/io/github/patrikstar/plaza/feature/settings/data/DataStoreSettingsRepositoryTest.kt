@@ -4,15 +4,18 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import io.github.patrikstar.plaza.core.datastore.ProtoBufSerializer
 import io.github.patrikstar.plaza.core.datastore.protoDataStore
+import io.github.patrikstar.plaza.feature.auth.api.ResidenceSource
 import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
 import io.github.patrikstar.plaza.feature.settings.data.di.SETTINGS_FILE
+import io.github.patrikstar.plaza.shared.kernel.Country
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.ExperimentalSerializationApi
@@ -25,6 +28,7 @@ class DataStoreSettingsRepositoryTest {
 
     private val fileSystem = FakeFileSystem()
     private val directory = DataStoreDirectory("/app/datastore")
+    private val country = MutableStateFlow<Country?>(null)
     private val file = "/app/datastore/$SETTINGS_FILE".toPath()
 
     /** A new repository on the same file is what the next app start sees. */
@@ -35,6 +39,9 @@ class DataStoreSettingsRepositoryTest {
             scope = scope,
             fileSystem = fileSystem,
         ),
+        object : ResidenceSource {
+            override val country = this@DataStoreSettingsRepositoryTest.country
+        },
     )
 
     @Test
@@ -52,7 +59,21 @@ class DataStoreSettingsRepositoryTest {
 
         val expected = AppSettings(ThemeMode.Dark, AppLanguage.Ukrainian, Currency.UAH)
         assertEquals(expected, repository.settings.first())
-        assertEquals(expected, readFile().toAppSettings())
+        assertEquals(expected, readFile().toAppSettings(country = null))
+    }
+
+    @Test
+    fun theCurrencyFollowsTheCountryUntilTheUserChoosesOne() = runTest {
+        val repository = repository(backgroundScope)
+        country.value = Country.UA
+        assertEquals(Currency.UAH, repository.settings.first().defaultCurrency)
+        country.value = Country.DE
+        assertEquals(Currency.EUR, repository.settings.first().defaultCurrency)
+
+        repository.setDefaultCurrency(Currency.USD)
+        country.value = Country.UA
+
+        assertEquals(Currency.USD, repository.settings.first().defaultCurrency)
     }
 
     @Test

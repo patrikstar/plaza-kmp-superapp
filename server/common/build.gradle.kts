@@ -6,6 +6,7 @@ plugins {
 
 dependencies {
     api(projects.shared.contract)
+    api(projects.shared.kernel)
     api(libs.ktor.server.core)
     api(libs.ktor.server.auth)
     implementation(libs.ktor.server.callId)

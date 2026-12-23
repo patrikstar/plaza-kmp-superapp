@@ -16,9 +16,12 @@ import io.github.patrikstar.plaza.feature.kyc.presentation.testing.COMPLETE
 import io.github.patrikstar.plaza.feature.kyc.presentation.testing.FakeKycRepository
 import io.github.patrikstar.plaza.feature.kyc.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.kyc.presentation.testing.TODAY
+import io.github.patrikstar.plaza.shared.kernel.Country
+import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 
 class KycFormViewModelTest : MainDispatcherTest() {
@@ -39,7 +42,7 @@ class KycFormViewModelTest : MainDispatcherTest() {
 
     @Test
     fun walksThroughEveryStepAndSends() {
-        val viewModel = viewModel(photos = emptySet())
+        val viewModel = viewModel(PersonDetails(country = Country.UA), photos = emptySet())
         assertEquals(KycStep.Personal, viewModel.step)
 
         viewModel.type(KycField.FirstName, " Olena ")
@@ -57,7 +60,7 @@ class KycFormViewModelTest : MainDispatcherTest() {
         viewModel.photograph(KycPhotoKind.DocumentFront)
         viewModel.photograph(KycPhotoKind.Selfie)
         viewModel.goOn()
-        viewModel.type(KycField.Country, "Ukraine")
+        assertEquals("UA", viewModel.state.value.countryCode)
         viewModel.type(KycField.City, "Lviv")
         viewModel.type(KycField.Street, "Rynok 1")
         viewModel.type(KycField.PostalCode, "79000")
@@ -114,6 +117,33 @@ class KycFormViewModelTest : MainDispatcherTest() {
         val withoutCurrency = viewModel(COMPLETE.copy(currency = null))
         assertEquals(KycStep.Currency to "UAH", withoutCurrency.step to withoutCurrency.state.value.currencyCode)
         assertEquals(KycStep.Review, viewModel(COMPLETE).step)
+    }
+
+    @Test
+    fun theCountryIsTheProfilesAndSuggestsTheCurrency() {
+        val viewModel = viewModel(COMPLETE.copy(country = Country.DE, currency = null))
+        assertEquals("DE" to "EUR", viewModel.state.value.let { it.countryCode to it.currencyCode })
+
+        fun move(country: Country) =
+            repository.application.update { it.copy(details = it.details.copy(country = country)) }
+        move(Country.UA)
+        assertEquals("UA" to "UAH", viewModel.state.value.let { it.countryCode to it.currencyCode })
+
+        viewModel.onIntent(KycFormIntent.CurrencySelected("USD"))
+        move(Country.DE)
+        assertEquals("DE" to "USD", viewModel.state.value.let { it.countryCode to it.currencyCode })
+    }
+
+    @Test
+    fun aSuggestedCurrencyIsSavedOnlyWithItsStep() {
+        val viewModel = viewModel(COMPLETE.copy(city = "", currency = null))
+        viewModel.type(KycField.City, "Lviv")
+        viewModel.goOn()
+        assertEquals(null, repository.saved.last().currency)
+
+        viewModel.goOn()
+        assertEquals(Currency.UAH, repository.saved.last().currency)
+        assertEquals(KycStep.Review, viewModel.step)
     }
 
     @Test
