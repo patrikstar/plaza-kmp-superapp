@@ -31,11 +31,19 @@ class SettingsViewModelTest : MainDispatcherTest() {
     private val navigator = Navigator(Home).apply { navigate(SettingsRoute.Settings) }
     private var signOutCount = 0
     private var deleteAccountOpened = 0
+    private var appLockOpened = 0
 
     private val account = MutableStateFlow(AccountKind.Own)
 
     private fun viewModel() =
-        SettingsViewModel(repository, { account }, { signOutCount++ }, { deleteAccountOpened++ }, navigator)
+        SettingsViewModel(
+            repository,
+            { account },
+            { signOutCount++ },
+            { deleteAccountOpened++ },
+            { appLockOpened++ },
+            navigator,
+        )
 
     @Test
     fun showsStoredSettings() {
@@ -57,6 +65,13 @@ class SettingsViewModelTest : MainDispatcherTest() {
 
         account.value = AccountKind.None
         assertEquals(AccountKind.None, viewModel.state.value.account)
+    }
+
+    @Test
+    fun theAppLockHasItsOwnScreen() {
+        viewModel().onIntent(SettingsIntent.AppLockClicked)
+
+        assertEquals(1, appLockOpened)
     }
 
     @Test

@@ -40,6 +40,7 @@ import org.koin.compose.koinInject
  * first screen is composed after it.
  *
  * @param entries passed in by the assembler, so the shell never depends on features.
+ * @param gate stands around the screens and may cover them: the app lock (ADR-042). Keeps its content composed.
  * @param onDarkThemeChanged tells the platform which theme is drawn, e.g. for the color of Android's system bar icons.
  * @param onReadyToDraw called before the first frame with content: the platform can drop its splash screen.
  */
@@ -47,6 +48,7 @@ import org.koin.compose.koinInject
 public fun PlazaApp(
     entries: EntryProviderScope<Route>.() -> Unit,
     modifier: Modifier = Modifier,
+    gate: @Composable (screens: @Composable () -> Unit) -> Unit = { screens -> screens() },
     navigator: Navigator = koinInject(),
     settingsSource: AppSettingsSource = koinInject(),
     appStart: AppStart = koinInject(),
@@ -73,7 +75,7 @@ public fun PlazaApp(
         PlazaTheme(darkTheme = darkTheme) {
             Crossfade(targetState = splashFinished, animationSpec = tween(PlazaMotion.baseMillis)) { finished ->
                 if (finished) {
-                    PlazaNavDisplay(entries, navigator, modifier)
+                    gate { PlazaNavDisplay(entries, navigator, modifier) }
                 } else {
                     AnimatedSplash(onFinished = { splashFinished = true })
                 }

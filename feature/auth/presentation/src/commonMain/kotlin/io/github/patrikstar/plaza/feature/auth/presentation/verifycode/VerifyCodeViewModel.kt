@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AppEntry
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -86,7 +87,7 @@ public class VerifyCodeViewModel internal constructor(
                 repository.verifyCode(id, code)
                     .onSuccess {
                         isAccepted = true
-                        postSignInNavigation.open(isNewAccount)
+                        postSignInNavigation.open(if (isNewAccount) AppEntry.SignUp else AppEntry.SignIn)
                     }
                     .onError(::onCodeRejected)
             } finally {

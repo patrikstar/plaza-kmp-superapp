@@ -37,6 +37,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.designsystem.window.LocalScreensGuard
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationIntent
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationUiState
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.Draft
@@ -116,6 +117,7 @@ private fun InputRow(state: ConversationUiState, onIntent: (ConversationIntent) 
         keyboard?.show()
     }
     val isEdit = state.draft is Draft.Edit
+    val guard = LocalScreensGuard.current
     Row(
         verticalAlignment = Alignment.Bottom,
         horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
@@ -131,6 +133,7 @@ private fun InputRow(state: ConversationUiState, onIntent: (ConversationIntent) 
         OutlinedTextField(
             value = field.copy(text = state.input),
             onValueChange = {
+                guard.onUserAction()
                 field = it
                 if (it.text != state.input) onIntent(ConversationIntent.InputChanged(it.text))
             },

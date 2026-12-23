@@ -5,10 +5,15 @@ package io.github.patrikstar.plaza.feature.auth.presentation.navigation
  * (ADR-004, ADR-021): the app graph implements this and decides what opens.
  */
 public fun interface PostSignInNavigation {
-    /**
-     * Replaces the whole back stack, so Back never returns to sign-in.
-     *
-     * @param isNewAccount the person has just signed up.
-     */
-    public fun open(isNewAccount: Boolean)
+    /** Replaces the whole back stack, so Back never returns to sign-in. */
+    public fun open(entry: AppEntry)
+}
+
+/** How somebody got into the app. */
+public enum class AppEntry {
+    SignIn,
+
+    /** The person has just signed up. */
+    SignUp,
+    Demo,
 }

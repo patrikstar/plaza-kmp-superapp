@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AppEntry
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.testing.FakeAuthRepository
 import kotlin.test.Test
@@ -18,7 +19,7 @@ class IntroViewModelTest : MainDispatcherTest() {
     private val navigator = Navigator(AuthRoute.Intro)
     private var settingsOpened = 0
     private val repository = FakeAuthRepository()
-    private val signedIn = mutableListOf<Boolean>()
+    private val signedIn = mutableListOf<AppEntry>()
     private val viewModel = IntroViewModel(repository, navigator, { settingsOpened++ }, { signedIn += it })
 
     @Test
@@ -40,7 +41,7 @@ class IntroViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(IntroIntent.DemoClicked)
 
         assertEquals(1, repository.demosStarted)
-        assertEquals(listOf(false), signedIn)
+        assertEquals(listOf(AppEntry.Demo), signedIn)
     }
 
     @Test

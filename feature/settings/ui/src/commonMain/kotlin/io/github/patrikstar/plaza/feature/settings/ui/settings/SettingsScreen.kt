@@ -39,6 +39,7 @@ import io.github.patrikstar.plaza.feature.settings.presentation.settings.Setting
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsUiState
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
 import io.github.patrikstar.plaza.feature.settings.ui.resources.Res
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_app_lock
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_default_currency
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_default_currency_hint
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_delete_account
@@ -142,6 +143,16 @@ private fun signOutText(isDemo: Boolean): String =
 
 private fun LazyListScope.accountActions(account: AccountKind, onIntent: (SettingsIntent) -> Unit) {
     if (account == AccountKind.None) return
+    if (account == AccountKind.Own) {
+        item(key = "app_lock") {
+            PlazaButton(
+                text = stringResource(Res.string.settings_app_lock),
+                onClick = { onIntent(SettingsIntent.AppLockClicked) },
+                style = PlazaButtonStyle.Secondary,
+                modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.lg),
+            )
+        }
+    }
     item(key = "sign_out") {
         PlazaButton(
             text = signOutText(isDemo = account == AccountKind.Demo),

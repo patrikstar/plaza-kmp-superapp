@@ -16,6 +16,10 @@ kotlin {
             implementation(projects.core.navigation)
             implementation(projects.core.network)
             implementation(projects.core.presentation)
+            implementation(projects.feature.applock.data)
+            // The graph gives the lock its session (Auth) and starts it (ADR-042).
+            implementation(projects.feature.applock.domain)
+            implementation(projects.feature.applock.presentation)
             implementation(projects.feature.auth.data)
             // SignOut is implemented here with AuthRepository (assemblers may see a feature's domain, ADR-004).
             implementation(projects.feature.auth.domain)

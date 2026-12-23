@@ -1,7 +1,8 @@
 # ADR-021: Sign-in with email, password and a one-time code
 
 - **Status:** Accepted (the session is kept on the device since [ADR-028](ADR-028-session-on-the-device.md); the server
-  replaced the fake backend and the demo hints, [ADR-034](ADR-034-app-session-with-the-server.md); the first screen is an intro since [ADR-040](ADR-040-intro-sign-up-and-demo.md))
+  replaced the fake backend and the demo hints, [ADR-034](ADR-034-app-session-with-the-server.md); the first screen is an intro since [ADR-040](ADR-040-intro-sign-up-and-demo.md);
+  a PIN is offered after sign-in since [ADR-042](ADR-042-app-lock.md))
 - **Date:** 2026-12-19
 - **Amends:** [ADR-001](ADR-001-product-scope.md) (auth: passwordless → email + password + one-time code),
   [ADR-009](ADR-009-error-handling.md) (`auth.credentials.invalid`)

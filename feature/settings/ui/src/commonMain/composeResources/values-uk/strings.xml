@@ -10,6 +10,7 @@
     <string name="settings_language_system">Системна</string>
     <string name="settings_default_currency">Валюта за замовчуванням</string>
     <string name="settings_default_currency_hint">Вибрана одразу в Курсах валют і для нових груп у Split.</string>
+    <string name="settings_app_lock">PIN-код і біометрія</string>
     <string name="settings_leave_demo">Вийти з демо</string>
     <string name="settings_leave_demo_title">Вийти з демо?</string>
     <string name="settings_leave_demo_body">Усе, що ви тут зробили, буде стерто. Наступне демо почнеться спочатку.</string>

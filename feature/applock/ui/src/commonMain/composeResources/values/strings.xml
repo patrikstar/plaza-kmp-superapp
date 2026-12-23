@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- App lock (ADR-042). Every string also in values-uk. -->
+<resources>
+    <string name="still_here_title">Are you still here?</string>
+    <string name="still_here_body_lock">Plaza will lock in %1$d s to keep your money safe.</string>
+    <string name="still_here_body_log_out">You’ll be logged out in %1$d s to keep your money safe.</string>
+    <string name="still_here_yes">Yes, I’m here</string>
+    <string name="still_here_log_out">Log out</string>
+    <string name="lock_enter_pin">Enter your PIN</string>
+    <string name="lock_forgot_pin">Forgot PIN?</string>
+    <string name="lock_forgot_title">Log in again?</string>
+    <string name="lock_forgot_body">You’ll need your password and a code from the email. Your data stays on this phone, and you can create a new PIN.</string>
+    <string name="lock_forgot_confirm">Log in again</string>
+    <string name="pin_title">PIN</string>
+    <string name="pin_current">Enter your current PIN</string>
+    <string name="pin_new">Create a 4-digit PIN</string>
+    <string name="pin_repeat">Repeat the PIN</string>
+    <string name="pin_entered">%1$d of %2$d digits entered</string>
+    <string name="pin_backspace">Delete the last digit</string>
+    <string name="pin_error_wrong">Wrong PIN. Attempts left: %1$d</string>
+    <string name="pin_error_mismatch">The PINs don’t match. Start again.</string>
+    <string name="biometrics_title">Open Plaza</string>
+    <string name="biometrics_use_pin">Use PIN</string>
+    <string name="biometrics_ask">Use fingerprint or face</string>
+    <string name="biometrics_offer_title">Open Plaza faster</string>
+    <string name="biometrics_offer_body">Use your fingerprint or face instead of the PIN. The PIN still works.</string>
+    <string name="biometrics_offer_yes">Turn on</string>
+    <string name="biometrics_offer_later">Not now</string>
+    <string name="offer_title">Protect Plaza with a PIN</string>
+    <string name="offer_what">Plaza will ask for it when it starts and after 10 minutes without activity.</string>
+    <string name="offer_without">Without a PIN you’ll be logged out after 10 minutes without activity. To get back in, you’ll need your password and a code from the email.</string>
+    <string name="offer_create">Create a PIN</string>
+    <string name="offer_later">Later</string>
+    <string name="lock_settings_title">PIN and biometrics</string>
+    <string name="lock_settings_lock">Lock Plaza with a PIN</string>
+    <string name="lock_settings_on">Plaza asks for the PIN when it starts and after 10 minutes without activity.</string>
+    <string name="lock_settings_off">Now you’re logged out after 10 minutes without activity.</string>
+    <string name="lock_settings_biometrics">Fingerprint or face</string>
+    <string name="lock_settings_change">Change PIN</string>
+</resources>

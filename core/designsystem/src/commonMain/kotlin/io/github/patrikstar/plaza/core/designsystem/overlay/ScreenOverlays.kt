@@ -36,6 +36,8 @@ import io.github.patrikstar.plaza.core.designsystem.resources.plaza_retry
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.designsystem.window.LocalScreensGuard
+import io.github.patrikstar.plaza.core.designsystem.window.reportsUserActions
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
@@ -111,9 +113,11 @@ private fun BlockingDialog(
     onRetry: (() -> Unit)?,
     onBack: (() -> Unit)?,
 ) {
+    if (LocalScreensGuard.current.isHidden) return
     val buttonStyle = PlazaTheme.typography.label.copy(fontWeight = FontWeight.SemiBold)
     AlertDialog(
         onDismissRequest = {},
+        modifier = Modifier.reportsUserActions(),
         properties = DialogProperties(dismissOnBackPress = false, dismissOnClickOutside = false),
         confirmButton = {
             val main = onRetry ?: onBack
@@ -148,6 +152,7 @@ private fun CenteredText(text: String, style: TextStyle) {
 /** Not dismissable: it goes away when the work finishes (`launchWithLoading` guarantees that). */
 @Composable
 private fun LoadingDialog() {
+    if (LocalScreensGuard.current.isHidden) return
     val loading = stringResource(Res.string.plaza_loading)
     Dialog(
         onDismissRequest = {},
@@ -178,8 +183,10 @@ public fun MessageDialog(
     onDismiss: () -> Unit,
     confirmText: String = stringResource(Res.string.plaza_ok),
 ) {
+    if (LocalScreensGuard.current.isHidden) return
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.reportsUserActions(),
         confirmButton = {
             Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
                 TextButton(onClick = onDismiss) {
@@ -213,6 +220,8 @@ public fun MessageDialog(
 /**
  * Asks before an action that can't be undone ("Remove Olena?"). [onConfirm] runs the action; the caller also closes
  * the dialog there. [isDestructive] colors the confirm button as a warning. Cancel, tap outside and back dismiss.
+ *
+ * @param mustAnswer only the buttons close it, for a question where a tap outside would be the wrong answer.
  */
 @Composable
 public fun ConfirmDialog(
@@ -223,10 +232,14 @@ public fun ConfirmDialog(
     onDismiss: () -> Unit,
     isDestructive: Boolean = false,
     dismissText: String = stringResource(Res.string.plaza_cancel),
+    mustAnswer: Boolean = false,
 ) {
+    if (LocalScreensGuard.current.isHidden) return
     val buttonStyle = PlazaTheme.typography.label.copy(fontWeight = FontWeight.SemiBold)
     AlertDialog(
-        onDismissRequest = onDismiss,
+        onDismissRequest = { if (!mustAnswer) onDismiss() },
+        modifier = Modifier.reportsUserActions(),
+        properties = DialogProperties(dismissOnBackPress = !mustAnswer, dismissOnClickOutside = !mustAnswer),
         confirmButton = {
             TextButton(onClick = onConfirm) {
                 Text(
@@ -267,9 +280,11 @@ public fun ChoiceDialog(
     onDismiss: () -> Unit,
     dismissText: String = stringResource(Res.string.plaza_cancel),
 ) {
+    if (LocalScreensGuard.current.isHidden) return
     val buttonStyle = PlazaTheme.typography.label.copy(fontWeight = FontWeight.SemiBold)
     AlertDialog(
         onDismissRequest = onDismiss,
+        modifier = Modifier.reportsUserActions(),
         confirmButton = {
             Column(modifier = Modifier.fillMaxWidth()) {
                 choices.forEach { choice ->

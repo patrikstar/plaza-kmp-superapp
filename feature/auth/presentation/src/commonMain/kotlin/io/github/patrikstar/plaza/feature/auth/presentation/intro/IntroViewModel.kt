@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AppEntry
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.OpenAppSettings
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
@@ -34,7 +35,7 @@ public class IntroViewModel internal constructor(
 
     private suspend fun startDemo() {
         repository.startDemo()
-            .onSuccess { postSignInNavigation.open(isNewAccount = false) }
+            .onSuccess { postSignInNavigation.open(AppEntry.Demo) }
             .onError(::showError)
     }
 }

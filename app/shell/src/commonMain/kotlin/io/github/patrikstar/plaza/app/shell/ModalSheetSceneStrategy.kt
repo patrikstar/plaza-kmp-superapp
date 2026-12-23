@@ -1,22 +1,25 @@
 package io.github.patrikstar.plaza.app.shell
 
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.SheetState
-import androidx.compose.material3.SheetValue
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.snapshotFlow
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.scene.OverlayScene
 import androidx.navigation3.scene.Scene
 import androidx.navigation3.scene.SceneStrategy
 import androidx.navigation3.scene.SceneStrategyScope
-import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.window.LocalScreensGuard
+import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
+import io.github.patrikstar.plaza.core.designsystem.window.rememberPlazaSheetState
 import io.github.patrikstar.plaza.core.navigation.ModalRoute
 import io.github.patrikstar.plaza.core.navigation.Route
+import kotlinx.coroutines.flow.first
 
 /**
- * Shows the top back stack entry in a Material 3 [ModalBottomSheet] over the entries below it, when its route is a
+ * Shows the top back stack entry in a [PlazaModalSheet] over the entries below it, when its route is a
  * [ModalRoute] (ADR-018). Any other top entry is left to the next strategy (NavDisplay's single pane).
  *
  * Navigation 3 entries don't expose their key, so the shell marks modal entries with [metadata] when it creates them
@@ -83,21 +86,29 @@ private class ModalSheetScene<T : Any>(
     override val entries: List<NavEntry<T>> = listOf(entry)
 
     override val content: @Composable () -> Unit = {
-        // Opens from hidden straight to fully expanded: a form with a keyboard has no use for the half-open state.
-        val sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
-        sheetStates[key] = sheetState
-        ModalBottomSheet(
-            // Swipe down, tap on the scrim, system back: the sheet has already animated away → pop the entry.
-            onDismissRequest = onDismiss,
-            sheetState = sheetState,
-            containerColor = PlazaTheme.colors.surfaceDefault,
-            contentColor = PlazaTheme.colors.textPrimary,
-        ) {
-            entry.Content()
+        // Not drawn under the app lock (ADR-042). Afterwards it slides in again, with a new state.
+        if (!LocalScreensGuard.current.isHidden) {
+            val sheetState = rememberPlazaSheetState()
+            DisposableEffect(sheetState) { onDispose { sheetStates.remove(key) } }
+            LaunchedEffect(sheetState) {
+                snapshotFlow { sheetState.isVisible }.first { it }
+                sheetStates[key] = sheetState
+            }
+            PlazaModalSheet(
+                // Swipe down, tap on the scrim, system back: the sheet has already animated away → pop the entry.
+                onDismissRequest = onDismiss,
+                sheetState = sheetState,
+            ) {
+                entry.Content()
+            }
         }
     }
 
-    /** The Navigator popped the entry (Save, Cancel): slide the sheet down before it leaves the composition. */
+    /**
+     * The Navigator popped the entry (Save, Cancel): slide the sheet down before it leaves the composition. Only a sheet the user
+     * sees: when the session ends under the app lock, the sheet is about to open again, and that would cancel `hide()` and
+     * leave it on the screen.
+     */
     override suspend fun onRemove() {
         sheetStates.remove(key)?.hide()
     }

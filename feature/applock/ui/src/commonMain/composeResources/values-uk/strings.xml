@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="still_here_title">Ви ще тут?</string>
+    <string name="still_here_body_lock">Через %1$d с Plaza заблокується, щоб захистити ваші гроші.</string>
+    <string name="still_here_body_log_out">Через %1$d с ви вийдете з акаунта, щоб захистити ваші гроші.</string>
+    <string name="still_here_yes">Так, я тут</string>
+    <string name="still_here_log_out">Вийти</string>
+    <string name="lock_enter_pin">Введіть PIN-код</string>
+    <string name="lock_forgot_pin">Забули PIN-код?</string>
+    <string name="lock_forgot_title">Увійти знову?</string>
+    <string name="lock_forgot_body">Знадобляться пароль і код з листа. Ваші дані залишаться на цьому телефоні, а PIN-код можна буде створити новий.</string>
+    <string name="lock_forgot_confirm">Увійти знову</string>
+    <string name="pin_title">PIN-код</string>
+    <string name="pin_current">Введіть поточний PIN-код</string>
+    <string name="pin_new">Придумайте PIN-код із 4 цифр</string>
+    <string name="pin_repeat">Повторіть PIN-код</string>
+    <string name="pin_entered">Введено цифр: %1$d з %2$d</string>
+    <string name="pin_backspace">Стерти останню цифру</string>
+    <string name="pin_error_wrong">Неправильний PIN-код. Залишилося спроб: %1$d</string>
+    <string name="pin_error_mismatch">PIN-коди не збігаються. Почніть спочатку.</string>
+    <string name="biometrics_title">Відкрити Plaza</string>
+    <string name="biometrics_use_pin">Ввести PIN-код</string>
+    <string name="biometrics_ask">За відбитком або обличчям</string>
+    <string name="biometrics_offer_title">Відкривайте Plaza швидше</string>
+    <string name="biometrics_offer_body">Використовуйте відбиток пальця або обличчя замість PIN-коду. PIN-код теж працюватиме.</string>
+    <string name="biometrics_offer_yes">Увімкнути</string>
+    <string name="biometrics_offer_later">Не зараз</string>
+    <string name="offer_title">Захистіть Plaza PIN-кодом</string>
+    <string name="offer_what">Plaza питатиме його під час запуску і після 10 хвилин бездіяльності.</string>
+    <string name="offer_without">Без PIN-коду ви вийдете з акаунта після 10 хвилин бездіяльності. Щоб повернутися, знадобляться пароль і код з листа.</string>
+    <string name="offer_create">Створити PIN-код</string>
+    <string name="offer_later">Пізніше</string>
+    <string name="lock_settings_title">PIN-код і біометрія</string>
+    <string name="lock_settings_lock">Блокувати Plaza PIN-кодом</string>
+    <string name="lock_settings_on">Plaza питає PIN-код під час запуску і після 10 хвилин бездіяльності.</string>
+    <string name="lock_settings_off">Зараз ви виходите з акаунта після 10 хвилин бездіяльності.</string>
+    <string name="lock_settings_biometrics">Відбиток або обличчя</string>
+    <string name="lock_settings_change">Змінити PIN-код</string>
+</resources>

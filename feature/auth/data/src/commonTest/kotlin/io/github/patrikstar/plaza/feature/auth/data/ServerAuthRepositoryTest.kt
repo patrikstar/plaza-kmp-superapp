@@ -174,6 +174,21 @@ class ServerAuthRepositoryTest {
         assertEquals("", auth.store.dataOwnerId())
     }
 
+    /** ADR-042: the app lock ends a session nobody uses. */
+    @Test
+    fun endSessionKeepsTheDataForItsOwner() = runTest {
+        auth.signIn()
+        val owner = auth.store.dataOwnerId()
+        val before = auth.erasedCount
+
+        repository.endSession()
+
+        assertNull(repository.session.first())
+        assertNull(auth.store.accessToken())
+        assertEquals(before, auth.erasedCount)
+        assertEquals(owner, auth.store.dataOwnerId())
+    }
+
     @Test
     fun signUpOpensAChallengeLikeSignIn() = runTest {
         val account = NewAccount(

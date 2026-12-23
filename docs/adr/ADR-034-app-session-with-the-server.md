@@ -1,6 +1,7 @@
 # ADR-034: The app's session with the server
 
-- **Status:** Accepted (a session ends on the intro, and a demo needs no server, since [ADR-040](ADR-040-intro-sign-up-and-demo.md))
+- **Status:** Accepted (a session ends on the intro, and a demo needs no server, since [ADR-040](ADR-040-intro-sign-up-and-demo.md); inactivity
+  ends it too, since [ADR-042](ADR-042-app-lock.md))
 - **Date:** 2026-12-22
 - **Supersedes in part:** [ADR-021](ADR-021-sign-in-email-password-otp.md) (the fake backend, the demo hints on screen)
 - **Refines:** [ADR-028](ADR-028-session-on-the-device.md) (tokens and encryption in the session file),

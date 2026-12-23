@@ -28,6 +28,9 @@ kotlin {
             api(projects.feature.split.presentation)
             implementation(projects.app.graph)
             implementation(projects.core.common)
+            implementation(projects.feature.applock.data)
+            implementation(projects.feature.applock.domain)
+            implementation(projects.feature.applock.presentation)
             implementation(projects.feature.auth.data)
             // Not exported: SwiftUI has no sign-in screens yet (ADR-021); the Koin graph still holds its ViewModels.
             implementation(projects.feature.auth.presentation)

@@ -11,11 +11,19 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.network.DemoServer
 import io.github.patrikstar.plaza.core.network.di.networkModule
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
+import io.github.patrikstar.plaza.feature.applock.data.di.appLockDataModule
+import io.github.patrikstar.plaza.feature.applock.domain.AppLock
+import io.github.patrikstar.plaza.feature.applock.domain.AppLockRepository
+import io.github.patrikstar.plaza.feature.applock.domain.DeviceClock
+import io.github.patrikstar.plaza.feature.applock.domain.ProtectedSession
+import io.github.patrikstar.plaza.feature.applock.presentation.di.appLockPresentationModule
+import io.github.patrikstar.plaza.feature.applock.presentation.navigation.AppLockRoute
 import io.github.patrikstar.plaza.feature.auth.data.di.authDataModule
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.DemoData
 import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AppEntry
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.OpenAppSettings
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
@@ -42,6 +50,7 @@ import io.github.patrikstar.plaza.feature.settings.data.di.settingsDataModule
 import io.github.patrikstar.plaza.feature.settings.presentation.di.settingsPresentationModule
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentAccount
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenAppLock
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenDeleteAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
@@ -72,6 +81,8 @@ public val plazaFeaturesModule: Module = module {
         corePresentationModule,
         networkModule,
         plazaDatabaseModule,
+        appLockDataModule,
+        appLockPresentationModule,
         authDataModule,
         authPresentationModule,
         bankingDataModule,
@@ -98,6 +109,9 @@ public val plazaFeaturesModule: Module = module {
     single<CurrentAccount> { create(::currentAccount) }
     single<SignOut> { create(::signOut) }
     single<OpenDeleteAccount> { create(::openDeleteAccount) }
+    single<OpenAppLock> { create(::openAppLock) }
+    single<ProtectedSession> { create(::protectedSession) }
+    single<AppLock> { create(::appLock) }
     single<LocalUserData> { create(::localUserData) }
     single<DemoServer> { create(::demoServer) }
     single<DemoData> { create(::demoData) }
@@ -123,7 +137,8 @@ public val plazaModule: Module = module {
 
 private fun introFirstNavigator(): Navigator = Navigator(startRoute = AuthRoute.Intro)
 
-private fun sessionAppStart(auth: AuthRepository, navigator: Navigator): AppStart = SessionAppStart(auth, navigator)
+private fun sessionAppStart(auth: AuthRepository, appLock: AppLock, navigator: Navigator): AppStart =
+    SessionAppStart(auth, appLock, navigator)
 
 /** Never cancelled: lives as long as the app. */
 private fun sessionWatch(auth: AuthRepository, navigator: Navigator): SessionWatch =
@@ -133,13 +148,31 @@ private fun sessionWatch(auth: AuthRepository, navigator: Navigator): SessionWat
 
 /**
  * Sign-in leads to Banking, the main screen (ADR-041). A new account goes on to the identity check, which opens the
- * first bank account; Back leaves it for later.
+ * first bank account; Back leaves it for later. The offer of a PIN comes on top of either (ADR-042): the end of the last
+ * session has removed the old one. A demo has nothing to protect.
  */
-private fun openAfterSignIn(navigator: Navigator): PostSignInNavigation = PostSignInNavigation { isNewAccount ->
+private fun openAfterSignIn(navigator: Navigator): PostSignInNavigation = PostSignInNavigation { entry ->
     navigator.replaceAll(
-        if (isNewAccount) listOf(BankingRoute.Overview, KycRoute.Status) else listOf(BankingRoute.Overview),
+        buildList {
+            add(BankingRoute.Overview)
+            if (entry == AppEntry.SignUp) add(KycRoute.Status)
+            if (entry != AppEntry.Demo) add(AppLockRoute.Offer)
+        },
     )
 }
+
+private fun protectedSession(auth: AuthRepository, navigator: Navigator): ProtectedSession =
+    AuthProtectedSession(auth, navigator)
+
+/** Never cancelled: lives as long as the app. Does nothing until [SessionAppStart] starts it. */
+private fun appLock(repository: AppLockRepository, session: ProtectedSession, clock: DeviceClock): AppLock {
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    return AppLock(repository, session, clock, scope).also { lock -> scope.launch { lock.run() } }
+}
+
+/** The app lock's screen over Settings, so Back returns there. */
+private fun openAppLock(navigator: Navigator): OpenAppLock =
+    OpenAppLock { navigator.navigate(AppLockRoute.Settings) }
 
 /** Settings is a platform feature: the main screen's gear opens it on top (ADR-025). */
 private fun openSettings(

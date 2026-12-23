@@ -60,6 +60,12 @@ internal class SessionStore(
         file.updateData { StoredSession.SignedOut }
     }
 
+    /** The data on the device keeps its owner. */
+    suspend fun end() {
+        demo.value = null
+        file.updateData { it.ended() }
+    }
+
     override suspend fun accessToken(): String? = file.data.first().accessToken.ifEmpty { null }
 
     override suspend fun refresh(rejected: String?): String? {
