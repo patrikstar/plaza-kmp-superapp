@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.history
 
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
 
@@ -24,6 +25,9 @@ public data class AccountHistoryUiState(
     val cardName: String? = null,
     val filter: HistoryFilter = HistoryFilter.All,
     val canTransfer: Boolean = false,
+    val canClose: Boolean = false,
+    /** `null` for an open account. A closed one only has its history. */
+    val closedOn: HistoryItem.DayHeader? = null,
     val isSearching: Boolean = false,
     val searchText: String = "",
     val period: PeriodUi? = null,
@@ -141,10 +145,25 @@ public sealed interface AccountHistoryIntent {
 
     public data object TransferClicked : AccountHistoryIntent
 
+    /** Asks first, or says what is in the way ([AccountHistoryDialog]). */
+    public data object CloseClicked : AccountHistoryIntent
+
+    public data object CloseConfirmed : AccountHistoryIntent
+
     public data class PaymentClicked(val paymentId: String) : AccountHistoryIntent
 
     /** Closes the search first, then the screen. */
     public data object BackClicked : AccountHistoryIntent
+}
+
+public sealed interface AccountHistoryDialog : ScreenDialog.FeatureDialog {
+    public data class ConfirmClose(val accountName: String) : AccountHistoryDialog
+
+    /** The money has to leave the account first. */
+    public data object NotEmpty : AccountHistoryDialog
+
+    /** A payment is on its way, and its money may come back to the account. */
+    public data object PaymentPending : AccountHistoryDialog
 }
 
 public sealed interface AccountHistoryEffect

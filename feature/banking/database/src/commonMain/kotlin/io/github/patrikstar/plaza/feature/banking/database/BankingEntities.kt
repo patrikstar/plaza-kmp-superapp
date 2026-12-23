@@ -20,6 +20,7 @@ public data class BankingAccountEntity(
     @ColumnInfo(name = "currency_code") val currencyCode: String,
     @ColumnInfo(name = "currency_fraction_digits") val currencyFractionDigits: Int,
     @ColumnInfo(name = "balance_minor") val balanceMinor: Long,
+    @ColumnInfo(name = "closed_at") val closedAt: Long?,
     val position: Int,
 )
 

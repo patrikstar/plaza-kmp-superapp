@@ -83,6 +83,7 @@ internal fun transaction(
 /** In memory; history pages are cut from [transactions] (newest first) like the real keyset pages. */
 internal class FakeBankingRepository : BankingRepository {
     val accounts = MutableStateFlow(listOf(EVERYDAY, TRAVEL, SAVINGS))
+    val closedAccounts = MutableStateFlow(emptyList<BankAccount>())
     val cards = MutableStateFlow(listOf(VISA))
     val transactions = MutableStateFlow<List<BankTransaction>>(emptyList())
     val historyChanges = MutableSharedFlow<Unit>()
@@ -99,6 +100,9 @@ internal class FakeBankingRepository : BankingRepository {
     var codeOutcome: Outcome<PaymentCode> = Outcome.Success(PaymentCode(length = CODE.length))
     val opened = mutableListOf<BankAccount>()
 
+    /** Answers the next [closeAccount] calls in order; once empty, every one succeeds. */
+    val closeOutcomes = ArrayDeque<Outcome<Unit>>()
+
     val issued = mutableListOf<IssuedCard>()
 
     /** Answers the next [issueCard] calls in order; once empty, every one succeeds. */
@@ -112,6 +116,8 @@ internal class FakeBankingRepository : BankingRepository {
     val sendOutcomes = ArrayDeque<Outcome<PaymentId>>()
 
     override fun observeAccounts(): Flow<List<BankAccount>> = accounts
+
+    override fun observeClosedAccounts(): Flow<List<BankAccount>> = closedAccounts
 
     override fun observeCards(): Flow<List<BankCard>> = cards
 
@@ -172,6 +178,15 @@ internal class FakeBankingRepository : BankingRepository {
     override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> {
         opened += BankAccount(id, name, "UA21", Money(0, currency))
         return openOutcomes.removeFirstOrNull() ?: Outcome.Success(Unit)
+    }
+
+    override suspend fun closeAccount(id: AccountId): Outcome<Unit> {
+        closeOutcomes.removeFirstOrNull()?.let { return it }
+        val account = accounts.value.first { it.id == id }
+        closedAccounts.update { listOf(account.copy(closedOn = TODAY)) + it }
+        accounts.update { it - account }
+        cards.update { cards -> cards.filter { it.accountId != id } }
+        return Outcome.Success(Unit)
     }
 
     override suspend fun issueCard(

@@ -84,6 +84,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [041](docs/adr/ADR-041-banking-is-the-main-screen.md) | Banking is the main screen |
 | [042](docs/adr/ADR-042-app-lock.md) | Inactivity, and an app lock with a PIN and biometrics |
 | [043](docs/adr/ADR-043-password-reset.md) | Password reset: a code by email, then a new password |
+| [046](docs/adr/ADR-046-closing-an-account.md) | Closing an empty account: its history stays, its cards close with it |
 
 ## Getting started
 

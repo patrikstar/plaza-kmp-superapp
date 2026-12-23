@@ -25,7 +25,11 @@ public class PaymentDetailsViewModel internal constructor(
     private class Sources(val payment: Payment?, val accounts: List<BankAccount>)
 
     init {
-        combine(repository.observePayment(PaymentId(paymentId)), repository.observeAccounts(), ::Sources)
+        combine(
+            repository.observePayment(PaymentId(paymentId)),
+            repository.observeAccounts(),
+            repository.observeClosedAccounts(),
+        ) { payment, open, closed -> Sources(payment, open + closed) }
             .observeScreenContent(
                 onBack = { navigator.back() },
                 onValue = { sources -> sources.payment?.let { show(it, sources.accounts) } ?: showNotFound() },
