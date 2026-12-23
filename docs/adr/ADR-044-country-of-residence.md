@@ -61,7 +61,7 @@ in `server:common`; the features still don't know each other.
 - The country stands before the phone. Choosing one fills in its dial code, unless a number has been begun.
 - The session file keeps the country (field 7), so the default currency works offline. `ResidenceSource` in `feature:auth:api`
   gives it to other features. The rest of the profile is only in memory.
-- `ProfileRepository` reads and changes the profile. The account page will use it.
+- `ProfileRepository` reads and changes the profile. The account page uses it (ADR-045).
 - The demo lives in Ukraine and has passed the check, so only its phone number changes.
 
 ## Consequences

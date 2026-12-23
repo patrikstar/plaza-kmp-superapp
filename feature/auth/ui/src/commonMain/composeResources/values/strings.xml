@@ -81,4 +81,11 @@
     <string name="account_sign_out_title">Sign out?</string>
     <string name="account_sign_out_body">Everything Plaza keeps on this phone will be erased. Your accounts and chats come back when you sign in again, but not messages that are still waiting to be sent. Groups and budget aren’t saved on the server yet, so they can’t be brought back.</string>
     <string name="account_delete_account">Delete account</string>
+    <string name="account_value_missing">Not set</string>
+    <string name="account_profile_unavailable">The rest of your data couldn’t be loaded.</string>
+    <string name="account_profile_retry">Try again</string>
+    <string name="account_locked_note">The bank has your identity check, so what it says can’t be changed here.</string>
+    <string name="edit_profile_save">Save</string>
+    <string name="edit_profile_loading">Loading your data</string>
+    <string name="edit_profile_locked">This can’t be changed any more: the bank has your identity check.</string>
 </resources>

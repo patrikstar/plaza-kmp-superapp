@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.auth.ui.account
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -33,6 +34,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -41,7 +43,11 @@ import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountDialo
 import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountIntent
 import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.account.ProfileContent
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AccountIdentity
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.ProfilePart
+import io.github.patrikstar.plaza.feature.auth.presentation.signup.BirthDateUi
+import io.github.patrikstar.plaza.feature.auth.ui.label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_contacts
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_delete_account
@@ -54,12 +60,16 @@ import io.github.patrikstar.plaza.feature.auth.ui.resources.account_leave_demo
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_leave_demo_body
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_leave_demo_title
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_loading
+import io.github.patrikstar.plaza.feature.auth.ui.resources.account_locked_note
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_name
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_personal_data
+import io.github.patrikstar.plaza.feature.auth.ui.resources.account_profile_retry
+import io.github.patrikstar.plaza.feature.auth.ui.resources.account_profile_unavailable
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_sign_out
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_sign_out_body
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_sign_out_title
 import io.github.patrikstar.plaza.feature.auth.ui.resources.account_tab_title
+import io.github.patrikstar.plaza.feature.auth.ui.resources.account_value_missing
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -119,27 +129,94 @@ internal fun AccountScreen(
             state.isLoading -> LoadingPlaceholder(stringResource(Res.string.account_loading), contentPadding) {
                 repeat(3) { SkeletonCard(SkeletonRowLines) }
             }
-            else -> LazyColumn(
-                contentPadding = contentPadding,
-                verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
-            ) {
-                item(key = "person") { Person(state) }
-                sectionHeader("contacts-header") { stringResource(Res.string.account_contacts) }
-                item(key = "contacts") {
-                    PlazaRowGroup(listOf(state.email)) { email ->
-                        PlazaValueRow(stringResource(Res.string.account_email), email)
-                    }
-                }
-                sectionHeader("personal-header") { stringResource(Res.string.account_personal_data) }
-                item(key = "personal") {
-                    PlazaRowGroup(listOf(state.name)) { name ->
-                        PlazaValueRow(stringResource(Res.string.account_name), name)
-                    }
-                }
-                waysOut(state.isDemo, onIntent)
-            }
+            else -> AccountContent(state, onIntent, contentPadding)
         }
     }
+}
+
+@Composable
+private fun AccountContent(state: AccountUiState, onIntent: (AccountIntent) -> Unit, contentPadding: PaddingValues) {
+    val profile = state.profile as? ProfileContent.Loaded
+    LazyColumn(
+        contentPadding = contentPadding,
+        verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+    ) {
+        item(key = "person") { Person(state) }
+        sectionHeader("contacts-header") { stringResource(Res.string.account_contacts) }
+        item(key = "contacts") {
+            PlazaRowGroup(listOfNotNull(ContactRow.Email, ContactRow.Phone.takeIf { profile != null })) { row ->
+                when (row) {
+                    ContactRow.Email -> PlazaValueRow(stringResource(Res.string.account_email), state.email)
+                    ContactRow.Phone -> profile?.let { ProfileRow(ProfilePart.Phone, it.phone, it, onIntent) }
+                }
+            }
+        }
+        sectionHeader("personal-header") { stringResource(Res.string.account_personal_data) }
+        item(key = "personal") {
+            if (profile != null) {
+                PersonalData(state.name, profile, onIntent)
+            } else {
+                PlazaRowGroup(listOf(state.name)) { name ->
+                    PlazaValueRow(stringResource(Res.string.account_name), name)
+                }
+            }
+        }
+        profileNote(state.profile, onIntent)
+        waysOut(state.isDemo, onIntent)
+    }
+}
+
+private enum class ContactRow { Email, Phone }
+
+@Composable
+private fun PersonalData(name: String, profile: ProfileContent.Loaded, onIntent: (AccountIntent) -> Unit) {
+    val birthDate = profile.birthDate?.let { PlazaStrings.longDate(it.day, it.month, it.year) }
+    val country = profile.countryCode?.let { PlazaStrings.countryName(it) }
+    PlazaRowGroup(
+        listOf(ProfilePart.Name to name, ProfilePart.BirthDate to birthDate, ProfilePart.Country to country),
+    ) { (part, value) -> ProfileRow(part, value, profile, onIntent) }
+}
+
+@Composable
+private fun ProfileRow(
+    part: ProfilePart,
+    value: String?,
+    profile: ProfileContent.Loaded,
+    onIntent: (AccountIntent) -> Unit,
+) {
+    val canChange = part in profile.editable
+    PlazaValueRow(
+        label = part.label(),
+        value = value ?: stringResource(Res.string.account_value_missing),
+        onClick = if (canChange) ({ onIntent(AccountIntent.PartClicked(part)) }) else null,
+        isLocked = !canChange,
+    )
+}
+
+/** What there is to say about the profile under it. */
+private fun LazyListScope.profileNote(profile: ProfileContent, onIntent: (AccountIntent) -> Unit) {
+    when (profile) {
+        ProfileContent.Loading -> item(key = "profile-loading") { SkeletonCard(SkeletonRowLines) }
+        ProfileContent.Unavailable -> item(key = "profile-unavailable") {
+            Note(stringResource(Res.string.account_profile_unavailable))
+            TextButton(onClick = { onIntent(AccountIntent.ProfileRetryClicked) }) {
+                Text(stringResource(Res.string.account_profile_retry), style = PlazaTheme.typography.label)
+            }
+        }
+        is ProfileContent.Loaded -> if (profile.isAnythingLocked) {
+            item(key = "profile-locked") { Note(stringResource(Res.string.account_locked_note)) }
+        }
+    }
+}
+
+@Composable
+private fun Note(text: String) {
+    Text(
+        text = text,
+        style = PlazaTheme.typography.caption,
+        color = PlazaTheme.colors.textSecondary,
+        modifier = Modifier.padding(horizontal = PlazaSpacing.xs),
+    )
 }
 
 @Composable
@@ -222,6 +299,12 @@ private fun AccountPreview() {
                 name = "Olena Koval",
                 email = "olena.koval@example.com",
                 identity = AccountIdentity.Confirmed,
+                profile = ProfileContent.Loaded(
+                    birthDate = BirthDateUi(epochDay = 7669, year = 1990, month = 12, day = 31),
+                    countryCode = "UA",
+                    phone = "+380 50 123 45 67",
+                    editable = setOf(ProfilePart.Phone),
+                ),
             ),
             onIntent = {},
         )

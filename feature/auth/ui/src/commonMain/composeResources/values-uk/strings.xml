@@ -79,4 +79,11 @@
     <string name="account_sign_out_title">Вийти з акаунта?</string>
     <string name="account_sign_out_body">Усе, що Plaza зберігає на цьому телефоні, буде стерто. Рахунки й чати повернуться після входу, крім повідомлень, які ще не надіслано. Груп і бюджету на сервері поки немає, тож повернути їх не вийде.</string>
     <string name="account_delete_account">Видалити акаунт</string>
+    <string name="account_value_missing">Не вказано</string>
+    <string name="account_profile_unavailable">Не вдалося завантажити решту ваших даних.</string>
+    <string name="account_profile_retry">Спробувати ще раз</string>
+    <string name="account_locked_note">Банк отримав вашу верифікацію, тому дані з неї тут не змінити.</string>
+    <string name="edit_profile_save">Зберегти</string>
+    <string name="edit_profile_loading">Завантаження даних</string>
+    <string name="edit_profile_locked">Це вже не змінити: банк отримав вашу верифікацію.</string>
 </resources>

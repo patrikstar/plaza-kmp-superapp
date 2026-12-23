@@ -109,4 +109,4 @@ public class SignUpViewModel internal constructor(
     }
 }
 
-private fun LocalDate.toUi() = BirthDateUi(epochDay = toEpochDays(), year = year, month = month.number, day = day)
+internal fun LocalDate.toUi() = BirthDateUi(epochDay = toEpochDays(), year = year, month = month.number, day = day)
