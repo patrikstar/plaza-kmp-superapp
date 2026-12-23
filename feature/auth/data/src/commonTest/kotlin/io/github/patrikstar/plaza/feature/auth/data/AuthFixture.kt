@@ -73,6 +73,7 @@ internal class FakeServer {
 
     var userId = "user-1"
     var isDown = false
+    var canReset = true
 
     /** The only access and refresh tokens it takes. `null`: the session is over. */
     var accessToken = "access-1"
@@ -93,11 +94,21 @@ internal class FakeServer {
                 } else {
                     problem(HttpStatusCode.Unauthorized, "auth.credentials.invalid")
                 }
-            "/v1/auth/sign-up", "/v1/auth/challenges/$CHALLENGE/resend" -> challenge()
+            "/v1/auth/sign-up", "/v1/auth/password-reset", "/v1/auth/challenges/$CHALLENGE/resend" -> challenge()
             "/v1/auth/challenges/$CHALLENGE/verify" -> if (CODE in body) {
                 json("""{"profile":${profile()},"tokens":${tokens()}}""")
             } else {
                 problem(HttpStatusCode.UnprocessableEntity, "auth.otp.invalid")
+            }
+            "/v1/auth/password-reset/$CHALLENGE/verify" -> if (CODE in body) {
+                json("""{"resetToken":"$RESET_TOKEN","expiresInSeconds":600}""")
+            } else {
+                problem(HttpStatusCode.BadRequest, "auth.otp.invalid")
+            }
+            "/v1/auth/password-reset/complete" -> if (canReset) {
+                json("""{"profile":${profile()},"tokens":${tokens()}}""")
+            } else {
+                problem(HttpStatusCode.BadRequest, "auth.password_reset.expired")
             }
             "/v1/auth/refresh" -> refresh(body)
             "/v1/profile" -> if (request.headers[HttpHeaders.Authorization] == "Bearer $accessToken") {
@@ -149,5 +160,6 @@ internal class FakeServer {
     companion object {
         const val CHALLENGE = "challenge-1"
         const val CODE = "123456"
+        const val RESET_TOKEN = "reset-1"
     }
 }

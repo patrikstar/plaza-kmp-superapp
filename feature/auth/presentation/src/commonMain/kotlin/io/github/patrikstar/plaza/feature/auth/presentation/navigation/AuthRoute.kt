@@ -14,9 +14,29 @@ public sealed interface AuthRoute : Route {
 
     public data object SignUp : AuthRoute
 
-    /** @property isNewAccount the code completes a sign-up, not a sign-in. */
-    public data class VerifyCode(val challengeId: String, val isNewAccount: Boolean = false) : AuthRoute
+    public data class VerifyCode(val challengeId: String, val purpose: CodePurpose) : AuthRoute
+
+    /**
+     * The first step of a reset (ADR-043).
+     *
+     * @property email what was typed at sign-in, to start with.
+     */
+    public data class ForgotPassword(val email: String) : AuthRoute
+
+    /**
+     * The last step of a reset, after the right code of [challengeId].
+     *
+     * @property email whose password it is.
+     */
+    public data class NewPassword(val challengeId: String, val email: String) : AuthRoute
 
     /** The only one for a signed-in user: Settings opens it. */
     public data object DeleteAccount : AuthRoute
+}
+
+/** What the code from the email is for. */
+public enum class CodePurpose {
+    SignIn,
+    SignUp,
+    PasswordReset,
 }

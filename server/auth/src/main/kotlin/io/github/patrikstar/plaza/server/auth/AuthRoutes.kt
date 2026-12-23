@@ -30,6 +30,9 @@ internal fun Route.authRoutes(auth: AuthService) {
         post<AuthApi.SignIn> { call.respond(auth.signIn(call.receive())) }
         post<AuthApi.Challenge.Verify> { call.respond(auth.verifyCode(it.parent.id, call.receive())) }
         post<AuthApi.Challenge.Resend> { call.respond(auth.resendCode(it.parent.id)) }
+        post<AuthApi.PasswordReset> { call.respond(auth.requestPasswordReset(call.receive())) }
+        post<AuthApi.PasswordReset.Verify> { call.respond(auth.verifyResetCode(it.id, call.receive())) }
+        post<AuthApi.PasswordReset.Complete> { call.respond(auth.completePasswordReset(call.receive())) }
         post<AuthApi.Refresh> { call.respond(auth.refresh(call.receive())) }
     }
     authenticate(ACCESS_TOKEN) {
@@ -54,7 +57,7 @@ internal fun AuthenticationConfig.accessToken(tokens: AccessTokens) {
     }
 }
 
-/** Per address, on top of the limit per email in [AuthRules]: one machine can't try many emails either. */
+/** Per address, on top of the limit per email ([AttemptKind]): one machine can't try many emails either. */
 fun RateLimitConfig.authLimit() {
     register(AUTH_LIMIT) {
         rateLimiter(limit = REQUESTS_PER_MINUTE, refillPeriod = 1.minutes)

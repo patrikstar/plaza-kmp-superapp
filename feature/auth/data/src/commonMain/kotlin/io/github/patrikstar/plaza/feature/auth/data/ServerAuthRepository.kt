@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.auth.data
 
+import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.network.DemoServer
@@ -7,11 +8,15 @@ import io.github.patrikstar.plaza.core.network.ServerClient
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
 import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
+import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
+import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
 import io.github.patrikstar.plaza.feature.auth.contract.ProfileApi
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
+import io.github.patrikstar.plaza.feature.auth.contract.VerifyResetCodeRequest
+import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
@@ -56,6 +61,9 @@ internal class ServerAuthRepository(
 
     private val challenges = MutableStateFlow(emptyMap<ChallengeId, SentCode>())
 
+    /** In memory, like [challenges]: by the challenge whose code was right. */
+    private val resetTokens = MutableStateFlow(emptyMap<ChallengeId, String>())
+
     override suspend fun signUp(account: NewAccount): Outcome<ChallengeId> =
         openChallenge(account.email) { server.signUp(account.toRequest()) }
 
@@ -89,6 +97,26 @@ internal class ServerAuthRepository(
         challenges.update { all ->
             val old = all[id] ?: return@update all
             all + (id to response.toSentCode(old.email))
+        }
+    }
+
+    override suspend fun requestPasswordReset(email: String): Outcome<ChallengeId> =
+        openChallenge(email) { server.requestPasswordReset(PasswordResetRequest(email)) }
+
+    override suspend fun verifyResetCode(id: ChallengeId, code: String): Outcome<Unit> = networkCall {
+        val response = server.verifyResetCode(id.value, VerifyResetCodeRequest(code))
+        resetTokens.update { it + (id to response.resetToken) }
+        challenges.update { it - id }
+    }
+
+    override suspend fun resetPassword(id: ChallengeId, newPassword: String): Outcome<Unit> {
+        val token = resetTokens.value[id]
+            ?: return Outcome.Failure(AppError(AuthErrorCodes.PASSWORD_RESET_EXPIRED))
+        return networkCall {
+            val response = server.completePasswordReset(NewPasswordRequest(token, newPassword, deviceName))
+            // The password is changed: leaving the screen now must not lose the session that came with it.
+            withContext(NonCancellable) { start(response) }
+            resetTokens.update { it - id }
         }
     }
 

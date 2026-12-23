@@ -31,6 +31,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.CodeError
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeIntent
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeUiState
@@ -54,9 +55,9 @@ import org.koin.core.parameter.parametersOf
 @Composable
 public fun VerifyCodeRoute(
     challengeId: String,
-    isNewAccount: Boolean,
+    purpose: CodePurpose,
     modifier: Modifier = Modifier,
-    viewModel: VerifyCodeViewModel = koinViewModel { parametersOf(challengeId, isNewAccount) },
+    viewModel: VerifyCodeViewModel = koinViewModel { parametersOf(challengeId, purpose) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()

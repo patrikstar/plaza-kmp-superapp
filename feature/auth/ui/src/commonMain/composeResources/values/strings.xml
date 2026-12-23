@@ -47,6 +47,15 @@
     <string name="sign_up_password_too_short">At least %1$d characters</string>
     <string name="sign_up_password_too_long">At most %1$d characters</string>
     <string name="sign_up_have_account">I already have an account</string>
+    <string name="sign_in_forgot_password">Forgot password?</string>
+    <string name="forgot_password_title">Forgot password</string>
+    <string name="forgot_password_subtitle">Enter the email of your account. We’ll send you a code to set a new password.</string>
+    <string name="new_password_title">New password</string>
+    <string name="new_password_subtitle">This signs you in here and signs you out on all your other devices.</string>
+    <string name="new_password_label">New password</string>
+    <string name="new_password_submit">Save and log in</string>
+    <string name="new_password_expired">This took too long, or the password was already changed. Ask for a new code.</string>
+    <string name="new_password_restart">Start again</string>
     <string name="delete_account_title">Delete account</string>
     <string name="delete_account_body">Your account and everything Plaza keeps on this phone will be deleted. This can’t be undone. Enter your password to confirm.</string>
     <string name="delete_account_password_wrong">Wrong password</string>

@@ -1,7 +1,9 @@
 package io.github.patrikstar.plaza.feature.auth.presentation.di
 
 import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeleteAccountViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.forgotpassword.ForgotPasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.intro.IntroViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.newpassword.NewPasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeViewModel
@@ -18,5 +20,7 @@ public val authPresentationModule: Module = module {
     viewModel<SignInViewModel>()
     viewModel<SignUpViewModel>()
     viewModel<VerifyCodeViewModel>()
+    viewModel<ForgotPasswordViewModel>()
+    viewModel<NewPasswordViewModel>()
     viewModel<DeleteAccountViewModel>()
 }

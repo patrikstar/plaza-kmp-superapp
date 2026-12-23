@@ -20,12 +20,14 @@ private class InMemoryAuthRecords(
     private val users: MutableMap<UUID, UserRecord> = mutableMapOf(),
     private val challenges: MutableMap<UUID, ChallengeRecord> = mutableMapOf(),
     private val sessions: MutableMap<UUID, SessionRecord> = mutableMapOf(),
-    private val attempts: MutableMap<String, AttemptsRecord> = mutableMapOf(),
+    private val passwordResets: MutableMap<UUID, PasswordResetRecord> = mutableMapOf(),
+    private val attempts: MutableMap<Pair<String, AttemptKind>, AttemptsRecord> = mutableMapOf(),
 ) : AuthRecords {
     fun copy() = InMemoryAuthRecords(
         users.toMutableMap(),
         challenges.toMutableMap(),
         sessions.toMutableMap(),
+        passwordResets.toMutableMap(),
         attempts.toMutableMap(),
     )
 
@@ -41,8 +43,15 @@ private class InMemoryAuthRecords(
         return true
     }
 
+    override fun updatePassword(userId: UUID, passwordHash: String) {
+        users.computeIfPresent(userId) { _, user ->
+            UserRecord(user.id, user.email, user.name, user.person, passwordHash, user.createdAt)
+        }
+    }
+
     override fun deleteUser(id: UUID) {
         users -= id
+        passwordResets.values.removeAll { it.userId == id }
         sessions.values.removeAll { it.userId == id }
     }
 
@@ -60,6 +69,10 @@ private class InMemoryAuthRecords(
         challenges -= id
     }
 
+    override fun deleteChallenges(email: String) {
+        challenges.values.removeAll { it.email == email }
+    }
+
     override fun findSession(id: UUID): SessionRecord? = sessions[id]
 
     override fun addSession(session: SessionRecord) {
@@ -70,11 +83,31 @@ private class InMemoryAuthRecords(
         sessions[session.id] = session
     }
 
-    override fun attempts(email: String, now: Instant): AttemptsRecord =
-        attempts.getOrPut(email) { AttemptsRecord(email, now, count = 0) }
+    override fun revokeSessions(userId: UUID, time: Instant) {
+        sessions.replaceAll { _, session ->
+            if (session.userId == userId && session.revokedAt == null) session.copy(revokedAt = time) else session
+        }
+    }
+
+    override fun findPasswordReset(id: UUID): PasswordResetRecord? = passwordResets[id]
+
+    override fun addPasswordReset(reset: PasswordResetRecord) {
+        passwordResets[reset.id] = reset
+    }
+
+    override fun deletePasswordResets(userId: UUID) {
+        passwordResets.values.removeAll { it.userId == userId }
+    }
+
+    override fun attempts(email: String, kind: AttemptKind, now: Instant): AttemptsRecord =
+        attempts.getOrPut(email to kind) { AttemptsRecord(email, kind, now, count = 0) }
 
     override fun updateAttempts(attempts: AttemptsRecord) {
-        this.attempts[attempts.email] = attempts
+        this.attempts[attempts.email to attempts.kind] = attempts
+    }
+
+    override fun deleteAttempts(email: String, kind: AttemptKind) {
+        attempts -= email to kind
     }
 
     override fun deleteChallengesIssuedBefore(time: Instant) {
@@ -83,6 +116,10 @@ private class InMemoryAuthRecords(
 
     override fun deleteSessionsRefreshedBefore(time: Instant) {
         sessions.values.removeAll { it.refreshedAt < time }
+    }
+
+    override fun deletePasswordResetsIssuedBefore(time: Instant) {
+        passwordResets.values.removeAll { it.issuedAt < time }
     }
 
     override fun deleteAttemptsStartedBefore(time: Instant) {

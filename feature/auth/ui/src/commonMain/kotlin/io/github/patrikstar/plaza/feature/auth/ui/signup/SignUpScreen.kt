@@ -46,10 +46,10 @@ import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpViewModel
 import io.github.patrikstar.plaza.feature.auth.ui.form.SavePasswordEffect
 import io.github.patrikstar.plaza.feature.auth.ui.form.emailErrorText
+import io.github.patrikstar.plaza.feature.auth.ui.form.newPasswordErrorText
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_password_label
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_password_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_submit
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_future
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_label
@@ -61,8 +61,6 @@ import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_have_account
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_last_name_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_last_name_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_name_too_long
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_password_too_long
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_password_too_short
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_phone_invalid
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_phone_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_phone_required
@@ -181,7 +179,9 @@ private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, m
             },
             label = stringResource(Res.string.sign_in_password_label),
             modifier = Modifier.semantics { contentType = ContentType.NewPassword },
-            errorText = state.passwordError?.let { passwordErrorText(it, state) },
+            errorText = state.passwordError?.let {
+                newPasswordErrorText(it, state.minPasswordLength, state.maxPasswordLength)
+            },
             keyboardActions = KeyboardActions(onDone = { submit() }),
         )
         PlazaButton(
@@ -249,13 +249,6 @@ private fun birthDateErrorText(error: BirthDateError, minAge: Int): String = whe
 private fun phoneErrorText(error: PhoneError): String = when (error) {
     PhoneError.Required -> stringResource(Res.string.sign_up_phone_required)
     PhoneError.InvalidFormat -> stringResource(Res.string.sign_up_phone_invalid)
-}
-
-@Composable
-private fun passwordErrorText(error: NewPasswordError, state: SignUpUiState): String = when (error) {
-    NewPasswordError.Required -> stringResource(Res.string.sign_in_password_required)
-    NewPasswordError.TooShort -> stringResource(Res.string.sign_up_password_too_short, state.minPasswordLength)
-    NewPasswordError.TooLong -> stringResource(Res.string.sign_up_password_too_long, state.maxPasswordLength)
 }
 
 @Preview

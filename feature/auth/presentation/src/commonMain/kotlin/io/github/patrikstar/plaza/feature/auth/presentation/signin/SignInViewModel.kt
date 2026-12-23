@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 
 public class SignInViewModel internal constructor(
     private val repository: AuthRepository,
@@ -27,6 +28,8 @@ public class SignInViewModel internal constructor(
                 updateForm { copy(isCredentialsRejected = false, canSavePassword = false) }
             }
             SignInIntent.SubmitClicked -> submit()
+            SignInIntent.ForgotPasswordClicked ->
+                navigator.navigate(AuthRoute.ForgotPassword(currentState.email.trim()))
             SignInIntent.SignUpClicked -> navigator.replaceCurrent(AuthRoute.SignUp)
             SignInIntent.BackClicked -> navigator.back()
         }
@@ -45,7 +48,7 @@ public class SignInViewModel internal constructor(
                 repository.signIn(form.email.trim(), password)
                     .onSuccess { challengeId ->
                         reduce { copy(canSavePassword = true) }
-                        navigator.navigate(AuthRoute.VerifyCode(challengeId.value))
+                        navigator.navigate(AuthRoute.VerifyCode(challengeId.value, CodePurpose.SignIn))
                     }
                     .onError { error ->
                         if (error.code == AuthErrorCodes.CREDENTIALS_INVALID) {

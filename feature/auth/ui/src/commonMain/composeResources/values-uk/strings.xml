@@ -46,6 +46,15 @@
     <string name="sign_up_password_too_short">Мінімальна кількість символів: %1$d</string>
     <string name="sign_up_password_too_long">Максимальна кількість символів: %1$d</string>
     <string name="sign_up_have_account">У мене вже є акаунт</string>
+    <string name="sign_in_forgot_password">Забули пароль?</string>
+    <string name="forgot_password_title">Відновлення пароля</string>
+    <string name="forgot_password_subtitle">Введіть email свого акаунта. Ми надішлемо код, щоб задати новий пароль.</string>
+    <string name="new_password_title">Новий пароль</string>
+    <string name="new_password_subtitle">Ви увійдете на цьому пристрої, а на всіх інших сеанси завершаться.</string>
+    <string name="new_password_label">Новий пароль</string>
+    <string name="new_password_submit">Зберегти й увійти</string>
+    <string name="new_password_expired">Минуло забагато часу або пароль уже змінено. Запросіть новий код.</string>
+    <string name="new_password_restart">Почати знову</string>
     <string name="delete_account_title">Видалення акаунта</string>
     <string name="delete_account_body">Ваш акаунт і все, що Plaza зберігає на цьому телефоні, буде видалено. Скасувати це неможливо. Щоб підтвердити, введіть пароль.</string>
     <string name="delete_account_password_wrong">Неправильний пароль</string>

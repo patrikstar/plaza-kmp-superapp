@@ -3,7 +3,7 @@ package io.github.patrikstar.plaza.feature.auth.presentation.verifycode
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 
 /**
- * The second step of sign-in and registration: the one-time code sent to [email] (ADR-021). A full code is checked as soon as it is
+ * The second step of sign-in, registration and a password reset: the one-time code sent to [email] (ADR-021). A full code is checked as soon as it is
  * typed. A locked challenge ([CodeError.TooManyAttempts]) takes no more input: the way out is Back, to fill in the form again.
  *
  * @property resendSecondsLeft counts down to `0`; then [canResend] turns on.

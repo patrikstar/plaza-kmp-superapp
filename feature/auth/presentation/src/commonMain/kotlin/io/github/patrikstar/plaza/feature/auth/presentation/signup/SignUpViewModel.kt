@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.validateEmail
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
@@ -57,7 +58,7 @@ public class SignUpViewModel internal constructor(
                 repository.signUp(account)
                     .onSuccess { challengeId ->
                         reduce { copy(canSavePassword = true) }
-                        navigator.navigate(AuthRoute.VerifyCode(challengeId.value, isNewAccount = true))
+                        navigator.navigate(AuthRoute.VerifyCode(challengeId.value, CodePurpose.SignUp))
                     }
                     .onError(::showError)
             } finally {

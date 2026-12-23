@@ -33,6 +33,21 @@ public interface AuthRepository {
     /** A new code replaces the old one; allowed after [CodeChallenge.resendAvailableIn]. */
     public suspend fun resendCode(id: ChallengeId): Outcome<Unit>
 
+    /**
+     * Opens a challenge for a forgotten password (ADR-043): [verifyResetCode], then [resetPassword] with the same id. An
+     * unknown email looks like any other here; its owner gets an email that says so instead of a code.
+     */
+    public suspend fun requestPasswordReset(email: String): Outcome<ChallengeId>
+
+    /** Allows one [resetPassword], for a few minutes. Uses the challenge up, but signs nobody in yet. */
+    public suspend fun verifyResetCode(id: ChallengeId, code: String): Outcome<Unit>
+
+    /**
+     * Starts the [session] with the new password, like [verifyCode]; every other session of the account ends. Too late, or
+     * after a restart of the app, it is [AuthErrorCodes.PASSWORD_RESET_EXPIRED].
+     */
+    public suspend fun resetPassword(id: ChallengeId, newPassword: String): Outcome<Unit>
+
     /** Asks the server who the user is, and so whether the session is still good there. Offline it only fails. */
     public suspend fun refreshProfile(): Outcome<Unit>
 

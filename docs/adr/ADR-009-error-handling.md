@@ -67,6 +67,7 @@ RFC 9457 Problem Details with extensions:
 | `auth.otp.expired` | 400 | Code expired |
 | `auth.otp.too_many_attempts` | 429 | Locked for a period |
 | `auth.otp.resend_too_soon` | 429 | Resend cooldown |
+| `auth.password_reset.expired` | 400 | The permission to set a new password was used, is too old or unknown (ADR-043) |
 | `auth.session.expired` | 401 | Refresh token expired |
 | `auth.session.revoked` | 401 | The session was ended, or its account deleted (ADR-033) |
 | `auth.token.invalid` | 401 | Missing, invalid or expired access token; not a refresh token |

@@ -40,6 +40,24 @@ public data class ChallengeResponse(
 public class VerifyCodeRequest(public val code: String, public val deviceName: String)
 
 @Serializable
+public class PasswordResetRequest(public val email: String)
+
+@Serializable
+public class VerifyResetCodeRequest(public val code: String)
+
+/** @property resetToken good for one [AuthApi.PasswordReset.Complete]. */
+@Serializable
+public class ResetPermissionResponse(public val resetToken: String, public val expiresInSeconds: Long)
+
+/** @property deviceName as in [VerifyCodeRequest]: the new password signs the device in. */
+@Serializable
+public class NewPasswordRequest(
+    public val resetToken: String,
+    public val newPassword: String,
+    public val deviceName: String,
+)
+
+@Serializable
 public class SessionResponse(public val profile: ProfileResponse, public val tokens: TokensResponse)
 
 /**

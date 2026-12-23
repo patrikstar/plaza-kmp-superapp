@@ -35,12 +35,13 @@ internal class AccessTokens(secret: String, private val clock: Clock) {
 }
 
 /**
- * A refresh token, `<session id>.<random secret>`. The id finds the session even when the secret is an old one, which
- * is how a stolen token is noticed. The database keeps only [hash]; a fast one is enough for 256 random bits.
+ * A secret for the app to bring back, `<record id>.<random secret>`: a refresh token, or the permission to set a new
+ * password. The id finds the record even when the secret is an old one, which is how a stolen refresh token is noticed.
+ * The database keeps only [hash]; a fast one is enough for 256 random bits.
  */
-internal class RefreshToken private constructor(val sessionId: UUID, private val secret: String) {
+internal class SecretToken private constructor(val recordId: UUID, private val secret: String) {
 
-    val value: String get() = "$sessionId$SEPARATOR$secret"
+    val value: String get() = "$recordId$SEPARATOR$secret"
 
     val hash: String
         get() = MessageDigest.getInstance("SHA-256").digest(secret.encodeToByteArray()).let(encoder::encodeToString)
@@ -50,13 +51,13 @@ internal class RefreshToken private constructor(val sessionId: UUID, private val
         private const val SECRET_BYTES = 32
         private val encoder = Base64.getUrlEncoder().withoutPadding()
 
-        fun create(sessionId: UUID, random: SecureRandom): RefreshToken =
-            RefreshToken(sessionId, ByteArray(SECRET_BYTES).also(random::nextBytes).let(encoder::encodeToString))
+        fun create(recordId: UUID, random: SecureRandom): SecretToken =
+            SecretToken(recordId, ByteArray(SECRET_BYTES).also(random::nextBytes).let(encoder::encodeToString))
 
-        /** `null` if [value] doesn't look like a refresh token. */
-        fun parse(value: String): RefreshToken? {
-            val sessionId = parseUuid(value.substringBefore(SEPARATOR, missingDelimiterValue = "")) ?: return null
-            return RefreshToken(sessionId, value.substringAfter(SEPARATOR))
+        /** `null` if [value] doesn't look like one. */
+        fun parse(value: String): SecretToken? {
+            val recordId = parseUuid(value.substringBefore(SEPARATOR, missingDelimiterValue = "")) ?: return null
+            return SecretToken(recordId, value.substringAfter(SEPARATOR))
         }
     }
 }

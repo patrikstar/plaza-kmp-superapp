@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.EmailError
 import io.github.patrikstar.plaza.feature.auth.presentation.testing.FakeAuthRepository
 import kotlin.test.Test
@@ -89,7 +90,7 @@ class SignUpViewModelTest : MainDispatcherTest() {
         assertEquals("Olena" to "Koval", account.firstName to account.lastName)
         assertEquals(LocalDate(1990, 12, 31) to "+380501234567", account.birthDate to account.phone)
         assertEquals("olena@plaza.dev" to " with spaces ", account.email to account.password)
-        assertEquals(AuthRoute.VerifyCode("challenge-1", isNewAccount = true), navigator.backStack.value.last())
+        assertEquals(AuthRoute.VerifyCode("challenge-1", CodePurpose.SignUp), navigator.backStack.value.last())
         assertTrue(state.canSubmit)
         assertTrue(state.canSavePassword)
     }

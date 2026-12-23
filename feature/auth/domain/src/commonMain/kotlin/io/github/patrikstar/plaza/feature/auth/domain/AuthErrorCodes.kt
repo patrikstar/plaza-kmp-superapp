@@ -12,5 +12,8 @@ public object AuthErrorCodes {
 
     /** The challenge is locked: only signing in again gets a new one. */
     public const val OTP_TOO_MANY_ATTEMPTS: String = "auth.otp.too_many_attempts"
+
+    /** The right code was typed too long ago, or a password was already set with it: only a new code helps. */
+    public const val PASSWORD_RESET_EXPIRED: String = "auth.password_reset.expired"
     public const val OTP_RESEND_TOO_SOON: String = "auth.otp.resend_too_soon"
 }
