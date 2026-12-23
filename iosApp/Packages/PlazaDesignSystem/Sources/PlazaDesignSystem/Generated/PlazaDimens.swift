@@ -25,9 +25,9 @@ public enum PlazaRadius {
     /// `radius.sm`
     public static let sm: CGFloat = 8
     /// `radius.md`
-    public static let md: CGFloat = 12
+    public static let md: CGFloat = 16
     /// `radius.lg`
-    public static let lg: CGFloat = 16
+    public static let lg: CGFloat = 20
     /// `radius.xl`
     public static let xl: CGFloat = 24
     /// `radius.full` — Pill / circle

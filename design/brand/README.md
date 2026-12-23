@@ -18,8 +18,8 @@ four people (dots) around a shared center (mint): splitting, meeting, a super ap
 | Icon background | `palette.indigo.600` (= `brand.primary` light) | `#4B4BE0` |
 | Dots | `palette.neutral.0` | `#FFFFFF` |
 | Center | `palette.mint.400` (= `accent.mint`) | `#2EE6A6` |
-| Launch background light | `bg.canvas` light = `palette.neutral.50` | `#F6F6FA` |
-| Launch background dark | `bg.canvas` dark = `palette.neutral.950` | `#0E0E14` |
+| Launch background light | `bg.canvas` light = `palette.neutral.50` | `#F8F4EF` |
+| Launch background dark | `bg.canvas` dark = `palette.neutral.950` | `#171311` |
 
 ## Files
 

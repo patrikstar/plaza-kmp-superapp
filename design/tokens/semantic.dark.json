@@ -27,7 +27,7 @@
       "mint": { "$value": "{palette.mint.400}" }
     },
     "amount": {
-      "positive": { "$value": "{palette.mint.400}", "$description": "You are owed / income. Never the only signal: always with +/- sign" },
+      "positive": { "$value": "{palette.mint.300}", "$description": "You are owed / income. Never the only signal: always with +/- sign" },
       "negative": { "$value": "{palette.red.400}", "$description": "You owe / expense. Never the only signal: always with +/- sign" }
     },
     "status": {
@@ -35,6 +35,24 @@
     },
     "focus": {
       "ring": { "$value": "{palette.indigo.300}" }
+    },
+    "tint": {
+      "coral": { "$value": "{palette.tintCoral.900}", "$description": "Soft fills that tell things apart: mini-apps, accounts, avatars. Never the only signal" },
+      "mint": { "$value": "{palette.tintMint.900}" },
+      "amber": { "$value": "{palette.tintAmber.900}" },
+      "indigo": { "$value": "{palette.tintIndigo.900}" },
+      "pink": { "$value": "{palette.tintPink.900}" }
+    },
+    "onTint": {
+      "coral": { "$value": "{palette.tintCoral.200}", "$description": "Icons and letters on the tint of the same name" },
+      "mint": { "$value": "{palette.tintMint.200}" },
+      "amber": { "$value": "{palette.tintAmber.200}" },
+      "indigo": { "$value": "{palette.tintIndigo.200}" },
+      "pink": { "$value": "{palette.tintPink.200}" }
+    },
+    "bankCard": {
+      "visa": { "$value": "{palette.indigo.500}", "$description": "Bank card faces; content on them is on.brand" },
+      "mastercard": { "$value": "{palette.terracotta.700}" }
     },
     "chart": {
       "series1": { "$value": "{palette.indigo.400}", "$description": "Categorical chart colors (donut slices, legend dots): series1..8 in order, never the only signal" },

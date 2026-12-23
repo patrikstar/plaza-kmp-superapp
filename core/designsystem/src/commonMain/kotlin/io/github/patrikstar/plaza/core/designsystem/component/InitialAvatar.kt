@@ -15,6 +15,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 
 /**
@@ -28,18 +29,19 @@ public fun InitialAvatar(
     modifier: Modifier = Modifier,
     size: Dp = 32.dp,
 ) {
+    val tint = PlazaTint.of(name)
     Box(
         contentAlignment = Alignment.Center,
         modifier = modifier
             .size(size)
             .clip(CircleShape)
-            .background(PlazaTheme.colors.surfaceMuted)
+            .background(tint.container)
             .clearAndSetSemantics { },
     ) {
         Text(
             name.firstGrapheme().uppercase(),
             style = PlazaTheme.typography.label,
-            color = PlazaTheme.colors.textPrimary,
+            color = tint.content,
         )
     }
 }

@@ -45,6 +45,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -111,13 +112,16 @@ internal fun MonthScreen(
         title = stringResource(Res.string.month_screen_title),
         modifier = modifier,
         onBack = { onIntent(MonthIntent.BackClicked) },
-        floatingActionButton = {
-            if (!state.isLoading) {
+        actionBar = if (!state.isLoading) {
+            {
                 PlazaButton(
                     text = stringResource(Res.string.month_add_expense),
                     onClick = { onIntent(MonthIntent.AddExpenseClicked) },
+                    modifier = Modifier.weight(1f),
                 )
             }
+        } else {
+            null
         },
     ) { contentPadding ->
         if (state.isLoading) {
@@ -139,7 +143,7 @@ private fun MonthContent(state: MonthUiState, onIntent: (MonthIntent) -> Unit, c
             start = contentPadding.calculateStartPadding(LayoutDirection.Ltr),
             top = contentPadding.calculateTopPadding(),
             end = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
-            bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
+            bottom = contentPadding.calculateBottomPadding(),
         ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
@@ -167,8 +171,6 @@ private fun MonthContent(state: MonthUiState, onIntent: (MonthIntent) -> Unit, c
         }
     }
 }
-
-private val FabHeightWithMargin = 80.dp
 
 /** Arrows as text glyphs: the design system has no icon set, and these read clearly at title size. */
 @Composable
@@ -318,6 +320,7 @@ private fun ExpenseRowItem(expense: ExpenseRow, onClick: () -> Unit) {
         onClick = onClick,
         onClickLabel = stringResource(Res.string.month_expense_edit),
         contentDescription = "${expense.title}, $subtitle, ${expense.amount}",
+        leading = { TintTile(expense.title) },
     ) {
         AmountText(
             formattedAmount = expense.amount,

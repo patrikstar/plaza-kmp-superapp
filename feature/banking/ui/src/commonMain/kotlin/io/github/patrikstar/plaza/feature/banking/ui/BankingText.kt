@@ -2,11 +2,13 @@ package io.github.patrikstar.plaza.feature.banking.ui
 
 import androidx.compose.runtime.Composable
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
+import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AmountRangeUi
 import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
 import io.github.patrikstar.plaza.feature.banking.presentation.history.PeriodUi
 import io.github.patrikstar.plaza.feature.banking.presentation.history.TransactionKindUi
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.RecentTransaction
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.LocalTimeUi
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
@@ -108,6 +110,15 @@ internal fun transactionSubtitle(item: HistoryItem.Transaction): String {
     return stringResource(Res.string.history_row_status_subtitle, kind, paymentStatusText(status), time)
 }
 
+/** "Yesterday, 18:29", and first the status of a payment still on its way: a line outside its account's history. */
+@Composable
+internal fun recentSubtitle(recent: RecentTransaction): String {
+    val item = recent.transaction
+    val time = stringResource(Res.string.date_time, dayHeaderText(recent.day), clockTime(item.hour, item.minute))
+    val status = item.paymentStatus?.takeIf { it != PaymentStatusUi.Completed } ?: return time
+    return stringResource(Res.string.history_row_subtitle, paymentStatusText(status), time)
+}
+
 @Composable
 internal fun paymentStatusText(status: PaymentStatusUi): String = stringResource(
     when (status) {
@@ -128,3 +139,18 @@ internal fun dateTimeText(time: LocalTimeUi): String = stringResource(
 /** 24-hour `14:05`: the format both of the app's languages use. */
 private fun clockTime(hour: Int, minute: Int): String =
     "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
+
+/** The sign for a small tile; a currency from a newer app version shows its code's first letter. */
+internal fun currencySymbol(currencyCode: String): String = when (currencyCode) {
+    "UAH" -> "₴"
+    "EUR" -> "€"
+    "USD" -> "$"
+    else -> currencyCode.take(1)
+}
+
+internal fun currencyTint(currencyCode: String): PlazaTint = when (currencyCode) {
+    "UAH" -> PlazaTint.Indigo
+    "EUR" -> PlazaTint.Coral
+    "USD" -> PlazaTint.Mint
+    else -> PlazaTint.of(currencyCode)
+}

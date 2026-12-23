@@ -20,6 +20,7 @@
     <string name="overview_loading">Loading your accounts</string>
     <string name="overview_cards">Cards</string>
     <string name="overview_accounts">Accounts</string>
+    <string name="overview_recent">Recent</string>
     <string name="overview_empty_title">No accounts yet</string>
     <string name="overview_empty_body">Tell the bank who you are, and it opens your first account: with a card and a welcome bonus.</string>
     <string name="overview_empty_review_body">The bank is checking your details. Your first account will show up here.</string>

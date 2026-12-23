@@ -36,6 +36,24 @@
     "focus": {
       "ring": { "$value": "{palette.indigo.600}" }
     },
+    "tint": {
+      "coral": { "$value": "{palette.tintCoral.100}" },
+      "mint": { "$value": "{palette.tintMint.100}" },
+      "amber": { "$value": "{palette.tintAmber.100}" },
+      "indigo": { "$value": "{palette.tintIndigo.100}" },
+      "pink": { "$value": "{palette.tintPink.100}" }
+    },
+    "onTint": {
+      "coral": { "$value": "{palette.tintCoral.700}" },
+      "mint": { "$value": "{palette.tintMint.700}" },
+      "amber": { "$value": "{palette.tintAmber.700}" },
+      "indigo": { "$value": "{palette.tintIndigo.700}" },
+      "pink": { "$value": "{palette.tintPink.700}" }
+    },
+    "bankCard": {
+      "visa": { "$value": "{palette.indigo.600}" },
+      "mastercard": { "$value": "{palette.terracotta.600}" }
+    },
     "chart": {
       "series1": { "$value": "{palette.indigo.600}", "$description": "Categorical chart colors (donut slices, legend dots): series1..8 in order, never the only signal" },
       "series2": { "$value": "{palette.mint.600}" },

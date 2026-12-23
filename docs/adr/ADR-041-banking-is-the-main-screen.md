@@ -1,6 +1,6 @@
 # ADR-041: Banking is the main screen
 
-- **Status:** Accepted
+- **Status:** Accepted (amended: recent transactions, see "Amendment 1")
 - **Date:** 2026-12-23
 - **Amends:** [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (Home goes; the `MiniApp` registry stays)
 - **Refines:** [ADR-008](ADR-008-navigation.md) (tabs), [ADR-025](ADR-025-settings-and-typed-datastore.md) (where the gear
@@ -22,13 +22,20 @@ Options considered:
 ## Decision
 - **`BankingRoute.Overview` is the root while signed in.** Sign-in, the demo, a stored session and "Open the bank" after the
   identity check all lead there. A new account gets the identity check on top. Back on the main screen leaves the app.
-- **Order:** cards, mini-apps, accounts. The icons are one row that scrolls sideways when it doesn't fit.
+- **Order:** cards, mini-apps, accounts, recent. The icons are one row that scrolls sideways when it doesn't fit.
 - **The mini-apps don't wait for the bank.** They are there while the accounts load, when loading fails and when there is
   no account yet: nothing else leads to them. A failed load is shown inline, as on any root screen (ADR-017 Amendment 2).
 - **Banking still knows no other feature.** `OverviewViewModel` takes `List<MiniApp>` and `List<MiniAppBadge>`, the assemblers
   pass the titles and icons to `bankingEntries(miniApps = …)`, and the gear calls `OpenSettings`, which the app graph
   implements. Banking itself is no `MiniApp` any more.
 - `feature/home` is deleted, and `MiniAppTile` becomes the smaller `MiniAppShortcut`.
+
+## Amendment 1 (2026-12-23): recent transactions
+Under the accounts, "Recent" shows the three newest transactions over all accounts: the screen ended half empty, and what
+happened last is what people open a bank for.
+- Built from the pages and change signals the history already uses (`observeRecentTransactions` in presentation): no new query,
+  no change on the server. It shows both lines of a transfer between my accounts, as the ledger has them.
+- A line opens its payment, or else its account's history. Accounts don't wait for it; with nothing to show there is no header.
 
 ## Consequences
 - A new mini-app is still its modules, one `MiniApp` binding and one appearance.

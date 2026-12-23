@@ -15,20 +15,15 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.presentation.format.AmountParseResult
 import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
-import io.github.patrikstar.plaza.core.presentation.format.formatSigned
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.AmountRange
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
-import io.github.patrikstar.plaza.feature.banking.domain.BankTransaction
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
 import io.github.patrikstar.plaza.feature.banking.domain.DayRange
-import io.github.patrikstar.plaza.feature.banking.domain.PaymentStatus
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
 import io.github.patrikstar.plaza.feature.banking.presentation.groupIban
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
-import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentStatusUi
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.time.Duration
@@ -41,9 +36,7 @@ import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.launch
-import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.minus
 import kotlinx.datetime.number
 import org.koin.core.annotation.InjectedParam
 
@@ -75,7 +68,7 @@ public class AccountHistoryViewModel internal constructor(
     public val history: Flow<PagingData<HistoryItem>> =
         Pager(PagingConfig(pageSize = PAGE_SIZE, enablePlaceholders = false), pagingSourceFactory = pagingSources)
             .flow
-            .map { page -> page.map { it.toItem() }.withDayHeaders(today()) }
+            .map { page -> page.map { Dated(it.occurredAt.date, it.toItem(moneyFormatter)) }.withDayHeaders(today()) }
             .cachedIn(viewModelScope)
 
     init {
@@ -217,23 +210,6 @@ public class AccountHistoryViewModel internal constructor(
         pagingSources.invalidate()
     }
 
-    private fun BankTransaction.toItem() = Dated(
-        date = occurredAt.date,
-        item = HistoryItem.Transaction(
-            id = id.value,
-            title = title,
-            kind = kind.toUi(),
-            amount = moneyFormatter.formatSigned(amount),
-            isIncoming = amount.isPositive,
-            cardLast4 = cardLast4,
-            hour = occurredAt.hour,
-            minute = occurredAt.minute,
-            paymentId = paymentId?.value,
-            // On the debit line only: a refund line is its own story.
-            paymentStatus = paymentStatus?.takeIf { kind == TransactionKind.PaymentOut }?.toUi(),
-        ),
-    )
-
     internal companion object {
         /** About two screens of rows: the next page is loading before the user reaches the end of this one. */
         const val PAGE_SIZE: Int = 30
@@ -264,34 +240,8 @@ private fun PagingData<Dated>.withDayHeaders(today: LocalDate): PagingData<Histo
     }
     .map { it.item }
 
-private fun dayHeader(date: LocalDate, today: LocalDate) = HistoryItem.DayHeader(
-    year = date.year,
-    month = date.month.number,
-    day = date.day,
-    isToday = date == today,
-    isYesterday = date == today.minus(1, DateTimeUnit.DAY),
-)
-
 internal fun HistoryFilter.toDomain(): TransactionFilter = when (this) {
     HistoryFilter.All -> TransactionFilter.All
     HistoryFilter.MoneyIn -> TransactionFilter.MoneyIn
     HistoryFilter.MoneyOut -> TransactionFilter.MoneyOut
-}
-
-private fun TransactionKind.toUi(): TransactionKindUi = when (this) {
-    TransactionKind.CardPayment -> TransactionKindUi.CardPayment
-    TransactionKind.Income -> TransactionKindUi.Income
-    TransactionKind.WelcomeBonus -> TransactionKindUi.WelcomeBonus
-    TransactionKind.TransferIn -> TransactionKindUi.TransferIn
-    TransactionKind.TransferOut -> TransactionKindUi.TransferOut
-    TransactionKind.PaymentOut -> TransactionKindUi.PaymentOut
-    TransactionKind.PaymentIn -> TransactionKindUi.PaymentIn
-    TransactionKind.Refund -> TransactionKindUi.Refund
-}
-
-/** A rejected payment's line says so; its reason is on the payment's screen. */
-private fun PaymentStatus.toUi(): PaymentStatusUi = when (this) {
-    PaymentStatus.Pending -> PaymentStatusUi.Pending
-    PaymentStatus.Completed -> PaymentStatusUi.Completed
-    PaymentStatus.Rejected -> PaymentStatusUi.RejectedAccountClosed
 }

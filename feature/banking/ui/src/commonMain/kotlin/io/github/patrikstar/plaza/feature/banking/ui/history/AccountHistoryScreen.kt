@@ -17,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
@@ -45,12 +44,14 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -118,13 +119,16 @@ internal fun AccountHistoryScreen(
             }
         },
         searchField = if (state.isSearching) ({ HistorySearchField(state, onIntent) }) else null,
-        floatingActionButton = {
-            if (state.canTransfer && !state.isSearching) {
+        actionBar = if (state.canTransfer && !state.isSearching) {
+            {
                 PlazaButton(
                     text = stringResource(Res.string.history_transfer),
                     onClick = { onIntent(AccountHistoryIntent.TransferClicked) },
+                    modifier = Modifier.weight(1f),
                 )
             }
+        } else {
+            null
         },
     ) { contentPadding ->
         if (state.isLoading) {
@@ -196,7 +200,7 @@ private fun HistoryContent(
             start = contentPadding.calculateStartPadding(LayoutDirection.Ltr),
             top = contentPadding.calculateTopPadding(),
             end = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
-            bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
+            bottom = contentPadding.calculateBottomPadding(),
         ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
@@ -279,7 +283,7 @@ private fun Filters(selected: HistoryFilter, onSelect: (HistoryFilter) -> Unit) 
 @Composable
 private fun FilterChips(selected: HistoryFilter, onSelect: (HistoryFilter) -> Unit) {
     HistoryFilter.entries.forEach { filter ->
-        FilterChip(
+        PlazaFilterChip(
             selected = filter == selected,
             onClick = { onSelect(filter) },
             label = {
@@ -306,6 +310,7 @@ private fun TransactionRow(item: HistoryItem.Transaction, onIntent: (AccountHist
         title = item.title,
         subtitle = subtitle,
         contentDescription = "${item.title}, $subtitle, ${item.amount}",
+        leading = { TintTile(item.title) },
         onClick = paymentId?.let { { onIntent(AccountHistoryIntent.PaymentClicked(it)) } },
         onClickLabel = paymentId?.let { stringResource(Res.string.history_open_payment) },
     ) {
@@ -336,7 +341,6 @@ private fun NothingFound() {
 }
 
 private const val SKELETON_ROWS = 6
-private val FabHeightWithMargin = 80.dp
 
 @Preview
 @Composable

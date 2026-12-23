@@ -33,10 +33,10 @@
       "$value": { "value": 8, "unit": "px" }
     },
     "md": {
-      "$value": { "value": 12, "unit": "px" }
+      "$value": { "value": 16, "unit": "px" }
     },
     "lg": {
-      "$value": { "value": 16, "unit": "px" }
+      "$value": { "value": 20, "unit": "px" }
     },
     "xl": {
       "$value": { "value": 24, "unit": "px" }

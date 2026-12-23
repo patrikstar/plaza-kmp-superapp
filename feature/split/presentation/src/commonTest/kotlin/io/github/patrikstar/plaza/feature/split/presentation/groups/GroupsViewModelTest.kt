@@ -60,6 +60,23 @@ class GroupsViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun totalsAddUpPerCurrency() = runTest {
+        val viewModel = createViewModel()
+
+        repository.emit(
+            group("a", 230_00),
+            group("b", 20_00),
+            group("c", 5_00, currency = Currency.EUR),
+            group("d", -10_00),
+            group("e", 0),
+        )
+
+        val state = viewModel.state.value
+        assertEquals(listOf("UAH 25000", "EUR 500"), state.owedToMe)
+        assertEquals(listOf("UAH 1000"), state.owedByMe)
+    }
+
+    @Test
     fun emptyListIsEmptyState() = runTest {
         val viewModel = createViewModel()
 
@@ -142,11 +159,11 @@ class GroupsViewModelTest : MainDispatcherTest() {
     /** Stands in for the shell's Home, which Split doesn't know. */
     private data object Home : Route
 
-    private fun group(id: String, balanceMinor: Long, name: String = "Group $id") = Group(
+    private fun group(id: String, balanceMinor: Long, currency: Currency = Currency.UAH) = Group(
         id = GroupId(id),
-        name = name,
-        currency = Currency.UAH,
-        myBalance = Money(balanceMinor, Currency.UAH),
+        name = "Group $id",
+        currency = currency,
+        myBalance = Money(balanceMinor, currency),
         memberCount = 2,
     )
 }

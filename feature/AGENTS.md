@@ -10,7 +10,7 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
   (`PostSignInNavigation`, `OpenSettings`, `OpenAppSettings`, `CurrentAccount`, `OpenDeleteAccount`, `SignOut`, `MoveExpensesToBudget`, `PayThroughBanking`,
   `PayFromChat`, `OpenIdentityCheck`, `OpenBank`).
 - A mini-app (ADR-022): `object XxxMiniApp : MiniApp` next to its routes, bound in its presentation module
-  (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` in `ui` that the assemblers pass to
+  (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` (with its own `PlazaTint`) in `ui` that the assemblers pass to
   `bankingEntries()`; the main screen shows it as an icon (ADR-041). A number on it: bind a `MiniAppBadge` too (ADR-031). A platform feature (`auth`, `settings`) and Banking have neither.
 - Start screens with `./gradlew newScreen`; paste the printed registrations.
 - ViewModels: `internal constructor`, created only by Koin (`viewModel<T>()`, `@InjectedParam` for route args).

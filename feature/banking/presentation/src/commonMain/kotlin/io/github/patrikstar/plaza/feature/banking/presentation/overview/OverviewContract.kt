@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
 import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
+import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 
 /** My cards and accounts, and the mini-apps between them (ADR-041). Balances are formatted. */
@@ -10,6 +11,8 @@ public data class OverviewUiState(
     val miniApps: List<MiniAppItem> = emptyList(),
     val cards: List<OverviewCard> = emptyList(),
     val accounts: List<AccountRow> = emptyList(),
+    /** The newest over all accounts; empty while there are none, or they aren't read yet. */
+    val recent: List<RecentTransaction> = emptyList(),
     /** There is a currency without an account. */
     val canOpenAccount: Boolean = false,
     /** The bank opens accounts only for people it knows (ADR-037). `null` while that isn't known. */
@@ -44,10 +47,20 @@ public data class AccountRow(
     val cardCount: Int,
 )
 
+/** A line of the ledger on the main screen, with its [day]: there are no day headers here. */
+public data class RecentTransaction(
+    val accountId: String,
+    val day: HistoryItem.DayHeader,
+    val transaction: HistoryItem.Transaction,
+)
+
 public sealed interface OverviewIntent {
     public data class CardClicked(val cardId: String) : OverviewIntent
 
     public data class AccountClicked(val accountId: String) : OverviewIntent
+
+    /** Opens the payment to a person, or else the account's history. */
+    public data class RecentClicked(val transactionId: String) : OverviewIntent
 
     /** Leads to the identity check first, as long as it isn't passed. */
     public data object OpenAccountClicked : OverviewIntent

@@ -21,7 +21,7 @@ public class GroupsViewModel internal constructor(
         // SwiftUI, and on Compose system Back leaves it either way.
         repository.observeGroups().observeScreenContent(
             onBack = null,
-            onValue = { groups -> reduce { copy(isLoading = false, groups = groups.map(::toItem)) } },
+            onValue = ::showGroups,
         )
     }
 
@@ -35,6 +35,21 @@ public class GroupsViewModel internal constructor(
             GroupsIntent.BackClicked -> navigator.back()
         }
     }
+
+    private fun showGroups(groups: List<Group>) {
+        val balances = groups.map { it.myBalance }
+        reduce {
+            copy(
+                isLoading = false,
+                groups = groups.map(::toItem),
+                owedToMe = balances.filter { it.isPositive }.totals(),
+                owedByMe = balances.filter { it.isNegative }.totals(),
+            )
+        }
+    }
+
+    private fun List<Money>.totals(): List<String> =
+        groupBy { it.currency }.values.map { moneyFormatter.formatAbsolute(it.reduce(Money::plus)) }
 
     /** A tap on a row that was removed meanwhile does nothing. */
     private fun isOnScreen(groupId: String): Boolean = currentState.groups.any { it.id == groupId }

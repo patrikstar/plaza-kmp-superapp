@@ -3,6 +3,9 @@ package io.github.patrikstar.plaza.feature.split.presentation.groups
 public data class GroupsUiState(
     val isLoading: Boolean = true,
     val groups: List<GroupItem> = emptyList(),
+    /** Over all groups, one unsigned amount per currency: different currencies are never added up. */
+    val owedToMe: List<String> = emptyList(),
+    val owedByMe: List<String> = emptyList(),
 ) {
     val isEmpty: Boolean get() = !isLoading && groups.isEmpty()
 }

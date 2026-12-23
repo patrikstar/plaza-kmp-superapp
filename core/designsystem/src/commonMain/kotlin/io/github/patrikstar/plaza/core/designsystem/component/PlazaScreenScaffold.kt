@@ -1,12 +1,17 @@
 package io.github.patrikstar.plaza.core.designsystem.component
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
@@ -15,7 +20,6 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.patrikstar.plaza.core.designsystem.resources.Res
@@ -27,25 +31,25 @@ import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
- * The frame of every Plaza screen: a large title that collapses into a small app bar on scroll (the iOS counterpart
- * is NavigationStack's large title), the canvas color, and an optional back arrow.
+ * The frame of every Plaza screen: one compact app bar with the title, so the content starts high on the screen (the iOS
+ * counterpart is NavigationStack's large title), the canvas color, and an optional back arrow.
  *
  * [content] receives padding that already includes the app bar and the system bars (edge-to-edge) plus the screen
  * margins, so lists can scroll behind the navigation bar while their last item still scrolls above it.
  *
  * [actions]: icon buttons at the end of the app bar (e.g. the main screen's Settings gear).
  *
- * [floatingActionButton]: the screen's main action, floating at the bottom end (e.g. "Add expense"). The content
- * padding does not include it: give lists extra bottom padding so the last item can scroll above it.
+ * [actionBar]: the screen's main actions in a bar at the bottom (e.g. "Add expense"), each with `Modifier.weight(1f)`;
+ * `null` for none. The content padding includes it.
  *
  * [searchField]: while a screen searches, a [PlazaSearchField] here takes the title's place in a small app bar;
  * [onBack] then closes the search.
  *
- * [isTitleLarge] `false`: a small app bar that stays as it is, with an optional [subtitle] under the title. For a
- * screen that is read from its end, such as a conversation: its scroll says nothing about how much room the title needs.
+ * [isTitleLarge] `false`: a smaller title with an optional [subtitle] under it, for a screen named after a person or a thing, such as
+ * a conversation.
  *
  * [bottomBar]: stays at the bottom edge, e.g. a message field; it handles the system bars and the keyboard itself, and
- * the content padding includes it.
+ * the content padding includes it. Not together with [actionBar].
  *
  * [snackbarHostState]: for a screen that confirms an action with a snackbar ("3 expenses moved"); `null` for none.
  */
@@ -57,7 +61,7 @@ public fun PlazaScreenScaffold(
     onBack: (() -> Unit)? = null,
     backContentDescription: String = stringResource(Res.string.plaza_back),
     actions: @Composable RowScope.() -> Unit = {},
-    floatingActionButton: @Composable () -> Unit = {},
+    actionBar: (@Composable RowScope.() -> Unit)? = null,
     snackbarHostState: SnackbarHostState? = null,
     searchField: (@Composable () -> Unit)? = null,
     isTitleLarge: Boolean = true,
@@ -65,19 +69,13 @@ public fun PlazaScreenScaffold(
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (contentPadding: PaddingValues) -> Unit,
 ) {
-    val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val canvas = PlazaTheme.colors.bgCanvas
 
     Scaffold(
         // A small bar has one height: nothing to collapse, so the list keeps the whole scroll.
-        modifier = if (searchField == null && isTitleLarge) {
-            modifier.nestedScroll(scrollBehavior.nestedScrollConnection)
-        } else {
-            modifier
-        },
+        modifier = modifier,
         containerColor = canvas,
-        floatingActionButton = floatingActionButton,
-        bottomBar = bottomBar,
+        bottomBar = { if (actionBar != null) ActionBar(actionBar) else bottomBar() },
         snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
         topBar = {
             val colors = TopAppBarDefaults.topAppBarColors(containerColor = canvas, scrolledContainerColor = canvas)
@@ -101,11 +99,17 @@ public fun PlazaScreenScaffold(
                     colors = colors,
                 )
             } else {
-                LargeTopAppBar(
-                    title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                TopAppBar(
+                    title = {
+                        Text(
+                            title,
+                            style = PlazaTheme.typography.headline,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    },
                     navigationIcon = navigationIcon,
                     actions = actions,
-                    scrollBehavior = scrollBehavior,
                     colors = colors,
                 )
             }
@@ -120,6 +124,20 @@ public fun PlazaScreenScaffold(
             ),
         )
     }
+}
+
+/** The screen's main actions, side by side below the content, so they never cover a row. */
+@Composable
+private fun ActionBar(actions: @Composable RowScope.() -> Unit) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .background(PlazaTheme.colors.bgCanvas)
+            .navigationBarsPadding()
+            .padding(horizontal = PlazaSpacing.md, vertical = PlazaSpacing.sm),
+        horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+        content = actions,
+    )
 }
 
 @Composable

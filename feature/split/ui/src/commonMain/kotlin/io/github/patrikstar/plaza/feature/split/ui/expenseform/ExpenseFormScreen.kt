@@ -18,7 +18,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -210,7 +210,7 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
             verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
         ) {
             state.members.forEach { member ->
-                FilterChip(
+                PlazaFilterChip(
                     selected = member.id == state.payerId,
                     onClick = { onIntent(ExpenseFormIntent.PayerSelected(member.id)) },
                     label = { Text(member.displayName(you)) },
@@ -224,7 +224,7 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
             verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
         ) {
             SplitMode.entries.forEach { mode ->
-                FilterChip(
+                PlazaFilterChip(
                     selected = mode == state.splitMode,
                     onClick = { onIntent(ExpenseFormIntent.SplitModeSelected(mode)) },
                     label = { Text(splitModeLabel(mode)) },
