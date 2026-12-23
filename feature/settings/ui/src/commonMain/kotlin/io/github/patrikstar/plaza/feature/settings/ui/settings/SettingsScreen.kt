@@ -1,14 +1,16 @@
 package io.github.patrikstar.plaza.feature.settings.ui.settings
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Text
@@ -21,37 +23,39 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
-import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaValueRow
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
-import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
+import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
+import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
+import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
+import io.github.patrikstar.plaza.feature.settings.presentation.settings.AppSetting
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsDialog
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsIntent
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsUiState
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
 import io.github.patrikstar.plaza.feature.settings.ui.resources.Res
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_app_lock
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_app_lock_off
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_app_lock_on
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_default_currency
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_default_currency_hint
-import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_delete_account
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_language
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_language_system
-import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_leave_demo
-import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_leave_demo_body
-import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_leave_demo_title
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_loading
-import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_sign_out
-import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_sign_out_body
-import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_sign_out_title
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_section_app
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_section_security
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_theme
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_theme_dark
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_theme_light
@@ -60,6 +64,7 @@ import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 public fun SettingsRoute(
     modifier: Modifier = Modifier,
@@ -68,25 +73,22 @@ public fun SettingsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    SettingsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    SettingsScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        contentError = overlays.contentError,
+        onRetry = viewModel::onContentRetry,
+    )
     ScreenOverlays(
         overlays,
         onDismiss = viewModel::onDialogDismissed,
         onAction = viewModel::onDialogAction,
         featureDialog = { dialog, onDismiss ->
             when (dialog) {
-                is SettingsDialog.ConfirmSignOut -> ConfirmDialog(
-                    title = stringResource(
-                        if (dialog.isDemo) Res.string.settings_leave_demo_title else Res.string.settings_sign_out_title,
-                    ),
-                    body = stringResource(
-                        if (dialog.isDemo) Res.string.settings_leave_demo_body else Res.string.settings_sign_out_body,
-                    ),
-                    confirmText = signOutText(dialog.isDemo),
-                    onConfirm = { viewModel.onIntent(SettingsIntent.SignOutConfirmed) },
-                    onDismiss = onDismiss,
-                    isDestructive = true,
-                )
+                is SettingsDialog.Choice -> PlazaModalSheet(onDismissRequest = onDismiss) {
+                    ChoiceSheet(dialog.setting, state, viewModel::onIntent, onDismiss)
+                }
             }
         },
     )
@@ -97,116 +99,123 @@ internal fun SettingsScreen(
     state: SettingsUiState,
     onIntent: (SettingsIntent) -> Unit,
     modifier: Modifier = Modifier,
+    contentError: ContentError? = null,
+    onRetry: () -> Unit = {},
 ) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.settings_title),
         modifier = modifier,
-        onBack = { onIntent(SettingsIntent.BackClicked) },
+        appBar = PlazaAppBar.Centered,
+        onBack = if (state.canGoBack) ({ onIntent(SettingsIntent.BackClicked) }) else null,
     ) { contentPadding ->
-        if (state.isLoading) {
-            LoadingPlaceholder(stringResource(Res.string.settings_loading), contentPadding) {
+        when {
+            contentError != null -> ContentErrorMessage(contentError, onRetry, contentPadding)
+            state.isLoading -> LoadingPlaceholder(stringResource(Res.string.settings_loading), contentPadding) {
                 repeat(3) { SkeletonCard(SkeletonRowLines) }
             }
-            return@PlazaScreenScaffold
-        }
-        LazyColumn(contentPadding = contentPadding) {
-            optionSection(
-                title = { stringResource(Res.string.settings_theme) },
-                options = state.themes,
-                selected = state.theme,
-                label = { it.label() },
-                onSelect = { onIntent(SettingsIntent.ThemeSelected(it)) },
-            )
-            optionSection(
-                title = { stringResource(Res.string.settings_language) },
-                options = state.languages,
-                selected = state.language,
-                label = { it.label() },
-                onSelect = { onIntent(SettingsIntent.LanguageSelected(it)) },
-            )
-            optionSection(
-                title = { stringResource(Res.string.settings_default_currency) },
-                hint = { stringResource(Res.string.settings_default_currency_hint) },
-                options = state.currencyCodes,
-                selected = state.currencyCode,
-                label = { it },
-                onSelect = { onIntent(SettingsIntent.CurrencySelected(it)) },
-            )
-            accountActions(state.account, onIntent)
+            else -> LazyColumn(
+                contentPadding = contentPadding,
+                verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+            ) {
+                sectionHeader("app-header") { stringResource(Res.string.settings_section_app) }
+                item(key = "app") {
+                    PlazaRowGroup(AppSetting.entries) { setting ->
+                        PlazaValueRow(
+                            label = setting.title(),
+                            value = setting.value(state),
+                            onClick = { onIntent(SettingsIntent.SettingClicked(setting)) },
+                        )
+                    }
+                }
+                if (state.canLockApp) {
+                    sectionHeader("security-header") { stringResource(Res.string.settings_section_security) }
+                    item(key = "security") { AppLockRow(state.isAppLockOn, onIntent) }
+                }
+            }
         }
     }
 }
 
 @Composable
-private fun signOutText(isDemo: Boolean): String =
-    stringResource(if (isDemo) Res.string.settings_leave_demo else Res.string.settings_sign_out)
-
-private fun LazyListScope.accountActions(account: AccountKind, onIntent: (SettingsIntent) -> Unit) {
-    if (account == AccountKind.None) return
-    if (account == AccountKind.Own) {
-        item(key = "app_lock") {
-            PlazaButton(
-                text = stringResource(Res.string.settings_app_lock),
-                onClick = { onIntent(SettingsIntent.AppLockClicked) },
-                style = PlazaButtonStyle.Secondary,
-                modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.lg),
-            )
-        }
-    }
-    item(key = "sign_out") {
-        PlazaButton(
-            text = signOutText(isDemo = account == AccountKind.Demo),
-            onClick = { onIntent(SettingsIntent.SignOutClicked) },
-            style = PlazaButtonStyle.Secondary,
-            modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.lg),
-        )
-    }
-    if (account == AccountKind.Demo) return
-    item(key = "delete_account") {
-        PlazaButton(
-            text = stringResource(Res.string.settings_delete_account),
-            onClick = { onIntent(SettingsIntent.DeleteAccountClicked) },
-            style = PlazaButtonStyle.Secondary,
-            modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.sm),
+private fun AppLockRow(isOn: Boolean, onIntent: (SettingsIntent) -> Unit) {
+    PlazaRowGroup(listOf(isOn)) {
+        PlazaValueRow(
+            label = stringResource(Res.string.settings_app_lock),
+            value = stringResource(if (isOn) Res.string.settings_app_lock_on else Res.string.settings_app_lock_off),
+            onClick = { onIntent(SettingsIntent.AppLockClicked) },
         )
     }
 }
 
-/** One section of radio options; the whole row is the touch target and announces its state. */
-private fun <T> LazyListScope.optionSection(
-    title: @Composable () -> String,
+@Composable
+private fun AppSetting.title(): String = when (this) {
+    AppSetting.Theme -> stringResource(Res.string.settings_theme)
+    AppSetting.Language -> stringResource(Res.string.settings_language)
+    AppSetting.DefaultCurrency -> stringResource(Res.string.settings_default_currency)
+}
+
+@Composable
+private fun AppSetting.value(state: SettingsUiState): String = when (this) {
+    AppSetting.Theme -> state.theme.label()
+    AppSetting.Language -> state.language.label()
+    AppSetting.DefaultCurrency -> state.currencyCode
+}
+
+/** A tap chooses and closes: there is nothing to save. */
+@Composable
+private fun ChoiceSheet(
+    setting: AppSetting,
+    state: SettingsUiState,
+    onIntent: (SettingsIntent) -> Unit,
+    onCancel: () -> Unit,
+) {
+    Column(Modifier.navigationBarsPadding().padding(bottom = PlazaSpacing.md)) {
+        PlazaSheetHeader(title = setting.title(), onCancel = onCancel, confirmText = null)
+        when (setting) {
+            AppSetting.Theme -> Options(state.themes, state.theme, { it.label() }) {
+                onIntent(SettingsIntent.ThemeSelected(it))
+            }
+            AppSetting.Language -> Options(state.languages, state.language, { it.label() }) {
+                onIntent(SettingsIntent.LanguageSelected(it))
+            }
+            AppSetting.DefaultCurrency -> {
+                Text(
+                    text = stringResource(Res.string.settings_default_currency_hint),
+                    style = PlazaTheme.typography.caption,
+                    color = PlazaTheme.colors.textSecondary,
+                    modifier = Modifier.padding(horizontal = PlazaSpacing.md),
+                )
+                Options(state.currencyCodes, state.currencyCode, { it }) {
+                    onIntent(SettingsIntent.CurrencySelected(it))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun <T> Options(
     options: List<T>,
     selected: T,
     label: @Composable (T) -> String,
     onSelect: (T) -> Unit,
-    hint: (@Composable () -> String)? = null,
 ) {
-    item {
-        Column(modifier = Modifier.selectableGroup()) {
-            SectionHeader(title())
-            if (hint != null) {
-                Text(
-                    text = hint(),
-                    style = PlazaTheme.typography.caption,
-                    color = PlazaTheme.colors.textSecondary,
-                    // Lined up with the section header's text.
-                    modifier = Modifier.padding(start = PlazaSpacing.xxs, bottom = PlazaSpacing.xs),
-                )
-            }
-            options.forEach { option ->
-                OptionRow(text = label(option), selected = option == selected, onClick = { onSelect(option) })
-            }
+    Column(Modifier.selectableGroup()) {
+        options.forEach { option ->
+            OptionRow(text = label(option), selected = option == selected, onClick = { onSelect(option) })
         }
     }
 }
 
+/** The whole row is the touch target and announces its state. */
 @Composable
 private fun OptionRow(text: String, selected: Boolean, onClick: () -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton),
+            .selectable(selected = selected, onClick = onClick, role = Role.RadioButton)
+            .padding(horizontal = PlazaSpacing.md),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         // The row handles the click and announces the state; the button only draws it.
@@ -251,6 +260,7 @@ private fun SettingsPreview() {
                 currencyCode = "UAH",
                 currencyCodes = listOf("UAH", "EUR", "USD"),
                 account = AccountKind.Own,
+                isAppLockOn = true,
             ),
             onIntent = {},
         )

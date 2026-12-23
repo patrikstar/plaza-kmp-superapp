@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.feature.kyc.domain.DocumentType
 import io.github.patrikstar.plaza.feature.kyc.domain.IdentityApplication
 import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
 import io.github.patrikstar.plaza.feature.kyc.domain.PhotoKind
+import io.github.patrikstar.plaza.shared.kernel.Country
 import kotlinx.datetime.LocalDate
 
 internal fun ApplicationResponse.toDomain() = IdentityApplication(
@@ -36,7 +37,7 @@ private fun ApplicationDetails.toDomain() = PersonDetails(
     documentType = DOCUMENT_TYPES.entries.firstOrNull { it.value == documentType }?.key,
     documentNumber = documentNumber.orEmpty(),
     documentExpiresOn = documentExpiresOn?.let(LocalDate.Formats.ISO::parseOrNull),
-    country = country.orEmpty(),
+    country = country?.let(Country::of),
     city = city.orEmpty(),
     street = street.orEmpty(),
     postalCode = postalCode.orEmpty(),
@@ -51,7 +52,8 @@ internal fun PersonDetails.toDto() = ApplicationDetails(
     documentType = documentType?.let(DOCUMENT_TYPES::getValue),
     documentNumber = documentNumber.ifEmpty { null },
     documentExpiresOn = documentExpiresOn?.toString(),
-    country = country.ifEmpty { null },
+    // The server takes it from the profile.
+    country = null,
     city = city.ifEmpty { null },
     street = street.ifEmpty { null },
     postalCode = postalCode.ifEmpty { null },

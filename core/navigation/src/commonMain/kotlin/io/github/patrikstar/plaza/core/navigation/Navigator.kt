@@ -7,7 +7,7 @@ import kotlinx.coroutines.flow.update
 
 /**
  * The app's back stack, shared by all clients (ADR-008, ADR-016): ViewModels change it, the platform renders it.
- * One stack for now; tabs come with the second mini-app.
+ * One stack: a tab (ADR-045) lies right above the start screen, and what it opens above the tab.
  *
  * @param startRoute can never be popped.
  */
@@ -26,6 +26,14 @@ public class Navigator(startRoute: Route) {
             val existingIndex = stack.indexOf(route)
             if (existingIndex == -1) stack + route else stack.subList(0, existingIndex + 1).toList()
         }
+    }
+
+    /**
+     * Shows the tab [route] and closes everything that was open. It opens over the first screen of the stack, so Back
+     * from any other tab leads there, and that screen keeps its state.
+     */
+    public fun selectTab(route: Route) {
+        mutableBackStack.update { stack -> listOf(stack.first(), route).distinct() }
     }
 
     /** For screens that lead to each other, so that Back from either returns to where the first one was opened. */

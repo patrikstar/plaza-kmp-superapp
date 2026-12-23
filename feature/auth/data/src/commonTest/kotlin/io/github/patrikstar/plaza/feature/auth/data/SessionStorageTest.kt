@@ -63,11 +63,11 @@ class SessionStorageTest {
     /** The bytes are the format: changing them breaks every stored session. */
     @Test
     fun theFileFormatIsPinned() {
-        val stored = StoredSession("a@b.c", userId = "u", name = "n", accessToken = "a", refreshToken = "r", "o")
+        val stored = StoredSession("a@b.c", userId = "u", name = "n", accessToken = "a", refreshToken = "r", "o", "c")
 
         val bytes = ProtoBuf.encodeToByteArray(StoredSession.serializer(), stored)
 
-        val oneLetterFields = listOf(2 to 'u', 3 to 'n', 4 to 'a', 5 to 'r', 6 to 'o')
+        val oneLetterFields = listOf(2 to 'u', 3 to 'n', 4 to 'a', 5 to 'r', 6 to 'o', 7 to 'c')
             .flatMap { (number, letter) -> listOf((number shl 3 or 2).toByte(), 1, letter.code.toByte()) }
         assertContentEquals(byteArrayOf(0x0A, 0x05) + "a@b.c".encodeToByteArray() + oneLetterFields, bytes)
     }

@@ -19,6 +19,7 @@ import io.ktor.server.plugins.ratelimit.RateLimitName
 import io.ktor.server.plugins.ratelimit.rateLimit
 import io.ktor.server.request.receive
 import io.ktor.server.resources.get
+import io.ktor.server.resources.patch
 import io.ktor.server.resources.post
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
@@ -37,6 +38,7 @@ internal fun Route.authRoutes(auth: AuthService) {
     }
     authenticate(ACCESS_TOKEN) {
         get<ProfileApi> { call.respond(auth.profile(call.signedInUser().id)) }
+        patch<ProfileApi> { call.respond(auth.updateProfile(call.signedInUser().id, call.receive())) }
         post<ProfileApi.Delete> {
             auth.deleteAccount(call.signedInUser().id, call.receive())
             call.respond(HttpStatusCode.NoContent)

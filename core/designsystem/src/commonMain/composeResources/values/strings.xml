@@ -23,6 +23,8 @@
     <string name="plaza_amount_error_fraction">Too many digits after the decimal separator</string>
     <string name="plaza_amount_error_not_positive">The amount must be greater than zero</string>
     <string name="plaza_amount_error_too_large">The amount is too large</string>
+    <!-- Screen reader: a value that can't be changed any more. -->
+    <string name="plaza_locked">can’t be changed</string>
     <string name="plaza_settings">Settings</string>
     <!-- Month, day, year: "December 19, 1990". -->
     <string name="plaza_date_long">%2$s %1$d, %3$d</string>
@@ -43,5 +45,32 @@
         <item>October</item>
         <item>November</item>
         <item>December</item>
+    </string-array>
+    <!-- Screen reader. -->
+    <string name="plaza_country_pick">Choose a country</string>
+    <!-- The country's code, then its name; in alphabetical order. Every Country of shared:kernel. -->
+    <string-array name="plaza_countries">
+        <item>AT Austria</item>
+        <item>BE Belgium</item>
+        <item>BG Bulgaria</item>
+        <item>HR Croatia</item>
+        <item>CY Cyprus</item>
+        <item>EE Estonia</item>
+        <item>FI Finland</item>
+        <item>FR France</item>
+        <item>DE Germany</item>
+        <item>GR Greece</item>
+        <item>IE Ireland</item>
+        <item>IT Italy</item>
+        <item>LV Latvia</item>
+        <item>LT Lithuania</item>
+        <item>LU Luxembourg</item>
+        <item>MT Malta</item>
+        <item>NL Netherlands</item>
+        <item>PT Portugal</item>
+        <item>SK Slovakia</item>
+        <item>SI Slovenia</item>
+        <item>ES Spain</item>
+        <item>UA Ukraine</item>
     </string-array>
 </resources>

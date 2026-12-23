@@ -6,7 +6,7 @@ import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
 
-/** Each section lists its options in the order shown; the selected one is checked. */
+/** What is set now, and what each setting can be, in the order shown. */
 public data class SettingsUiState(
     val isLoading: Boolean = true,
     val themes: List<ThemeMode> = ThemeMode.entries,
@@ -15,10 +15,24 @@ public data class SettingsUiState(
     val language: AppLanguage = AppLanguage.System,
     val currencyCodes: List<String> = AppSettings.defaultCurrencyChoices.map { it.code },
     val currencyCode: String = "",
-    val account: AccountKind = AccountKind.None,
-)
+    /** `null` until it is known. */
+    val account: AccountKind? = null,
+    val isAppLockOn: Boolean = false,
+) {
+    /** Signed in, Settings is a tab (ADR-045); from the intro it is a screen to come back from. */
+    val canGoBack: Boolean get() = account == AccountKind.None
+
+    val canLockApp: Boolean get() = account == AccountKind.Own
+}
+
+/** The settings chosen from a list. */
+public enum class AppSetting { Theme, Language, DefaultCurrency }
 
 public sealed interface SettingsIntent {
+    /** Opens [SettingsDialog.Choice]. */
+    public data class SettingClicked(val setting: AppSetting) : SettingsIntent
+
+    /** This and the next two close [SettingsDialog.Choice]. */
     public data class ThemeSelected(val theme: ThemeMode) : SettingsIntent
 
     public data class LanguageSelected(val language: AppLanguage) : SettingsIntent
@@ -27,20 +41,11 @@ public sealed interface SettingsIntent {
 
     public data object AppLockClicked : SettingsIntent
 
-    /** Asks first: opens [SettingsDialog.ConfirmSignOut]. */
-    public data object SignOutClicked : SettingsIntent
-
-    /** The confirm button of [SettingsDialog.ConfirmSignOut]; closes the dialog. */
-    public data object SignOutConfirmed : SettingsIntent
-
-    public data object DeleteAccountClicked : SettingsIntent
-
     public data object BackClicked : SettingsIntent
 }
 
 public sealed interface SettingsDialog : ScreenDialog.FeatureDialog {
-    /** Signing out erases what the app keeps on the device (ADR-034); a demo has nothing to lose, but it starts over. */
-    public data class ConfirmSignOut(val isDemo: Boolean) : SettingsDialog
+    public data class Choice(val setting: AppSetting) : SettingsDialog
 }
 
 public sealed interface SettingsEffect

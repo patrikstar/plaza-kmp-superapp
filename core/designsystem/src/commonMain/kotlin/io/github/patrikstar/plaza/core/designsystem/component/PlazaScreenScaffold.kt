@@ -56,7 +56,7 @@ import org.jetbrains.compose.resources.stringResource
  * [content] receives padding that already includes the app bar and the system bars (edge-to-edge) plus the screen
  * margins, so lists can scroll behind the navigation bar while their last item still scrolls above it.
  *
- * [appBar]: the kind of bar. [PlazaAppBar.Personal] is for a root screen: it has no back arrow, [actions] or [searchField].
+ * [appBar]: the kind of bar. [PlazaAppBar.Personal] is for the main screen: it has no back arrow, [actions] or [searchField].
  *
  * [actions]: icon buttons at the end of the app bar, [PlazaRoundButton]s in a [PlazaAppBar.Centered] one.
  *
@@ -66,8 +66,8 @@ import org.jetbrains.compose.resources.stringResource
  * [searchField]: while a screen searches, a [PlazaSearchField] here takes the title's place in a small app bar;
  * [onBack] then closes the search.
  *
- * [isTitleLarge] `false`, only in a [PlazaAppBar.Compact] bar: a smaller title with an optional [subtitle] under it, for a screen named after a person or a thing, such as
- * a conversation.
+ * [subtitle]: a line under the title, for a screen named after a person or a thing, such as a conversation. In a
+ * [PlazaAppBar.Compact] bar only with [isTitleLarge] `false`, which makes the title smaller.
  *
  * [bottomBar]: stays at the bottom edge, e.g. a message field; it handles the system bars and the keyboard itself, and
  * the content padding includes it. Not together with [actionBar].
@@ -111,6 +111,7 @@ public fun PlazaScreenScaffold(
                 )
                 PlazaAppBar.Centered -> CenteredBar(
                     title = title,
+                    subtitle = subtitle,
                     onBack = onBack,
                     backContentDescription = backContentDescription,
                     actions = actions,
@@ -174,6 +175,7 @@ private fun CompactBar(
 @Composable
 private fun CenteredBar(
     title: String,
+    subtitle: String?,
     onBack: (() -> Unit)?,
     backContentDescription: String,
     actions: @Composable RowScope.() -> Unit,
@@ -206,14 +208,7 @@ private fun CenteredBar(
             )
         } else {
             CenterAlignedTopAppBar(
-                title = {
-                    Text(
-                        title,
-                        style = PlazaTheme.typography.title,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
+                title = { SmallTitle(title, subtitle, Alignment.CenterHorizontally) },
                 navigationIcon = navigationIcon,
                 actions = insetActions,
                 expandedHeight = BarHeight,
@@ -299,8 +294,12 @@ private fun ActionBar(actions: @Composable RowScope.() -> Unit) {
 }
 
 @Composable
-private fun SmallTitle(title: String, subtitle: String?) {
-    Column {
+private fun SmallTitle(
+    title: String,
+    subtitle: String?,
+    alignment: Alignment.Horizontal = Alignment.Start,
+) {
+    Column(horizontalAlignment = alignment) {
         Text(title, style = PlazaTheme.typography.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
         if (subtitle != null) {
             Text(
@@ -349,7 +348,7 @@ private fun PlazaScreenScaffoldPersonalPreview() {
     PlazaTheme(darkTheme = false) {
         PlazaScreenScaffold(
             title = "Olena",
-            appBar = PlazaAppBar.Personal("Good morning", "open settings", onClick = {}),
+            appBar = PlazaAppBar.Personal("Good morning", "open your account", onClick = {}),
         ) {}
     }
 }

@@ -9,6 +9,8 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.settings.domain)
+            // The default currency follows the country (ADR-044).
+            implementation(projects.feature.auth.api)
             implementation(projects.core.datastore)
             implementation(libs.koin.core)
         }

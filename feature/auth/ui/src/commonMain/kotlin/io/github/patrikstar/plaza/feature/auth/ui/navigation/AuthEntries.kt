@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.auth.ui.navigation
 import androidx.navigation3.runtime.EntryProviderScope
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.ui.account.AccountRoute
 import io.github.patrikstar.plaza.feature.auth.ui.deleteaccount.DeleteAccountRoute
 import io.github.patrikstar.plaza.feature.auth.ui.forgotpassword.ForgotPasswordRoute
 import io.github.patrikstar.plaza.feature.auth.ui.intro.IntroRoute
@@ -19,5 +20,6 @@ public fun EntryProviderScope<Route>.authEntries() {
     entry<AuthRoute.VerifyCode> { route -> VerifyCodeRoute(route.challengeId, route.purpose) }
     entry<AuthRoute.ForgotPassword> { route -> ForgotPasswordRoute(route) }
     entry<AuthRoute.NewPassword> { route -> NewPasswordRoute(route) }
+    entry<AuthRoute.Account> { AccountRoute() }
     entry<AuthRoute.DeleteAccount> { DeleteAccountRoute() }
 }

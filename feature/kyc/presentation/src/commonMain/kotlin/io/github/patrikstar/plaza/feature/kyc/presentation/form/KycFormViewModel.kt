@@ -13,6 +13,7 @@ import io.github.patrikstar.plaza.feature.kyc.domain.KycErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.domain.KycRepository
 import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
 import io.github.patrikstar.plaza.feature.kyc.domain.PhotoKind
+import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
 
@@ -35,8 +36,13 @@ public class KycFormViewModel internal constructor(
             onBack = { navigator.back() },
             onValue = { application ->
                 takenPhotos = application.photos
-                // Only the first draft: what the user types here is newer than any other.
-                if (isStarted) show() else start(application.details)
+                // Only the first draft: what the user types here is newer than any other. The country isn't typed.
+                if (isStarted) {
+                    details = details.copy(country = application.details.country)
+                    show()
+                } else {
+                    start(application.details)
+                }
             },
         )
     }
@@ -75,20 +81,22 @@ public class KycFormViewModel internal constructor(
         }
     }
 
+    /** Until the user goes on with it, a suggestion that follows the country. */
+    private val shownCurrency: Currency
+        get() = details.currency ?: details.country?.currency ?: ApplicationRules.CURRENCIES.first()
+
     private fun start(draft: PersonDetails) {
         isStarted = true
-        details = draft.copy(
-            documentType = draft.documentType ?: DocumentType.IdCard,
-            currency = draft.currency ?: ApplicationRules.CURRENCIES.first(),
-        )
+        details = draft.copy(documentType = draft.documentType ?: DocumentType.IdCard)
         reduce { copy(isLoading = false) }
-        // Of the draft, without the choices made above: those steps weren't seen yet.
+        // Of the draft, without the choice made above: that step wasn't seen yet.
         open(firstUnfinishedStep(draft) ?: KycStep.Review)
     }
 
     private fun saveStep() {
         val step = currentState.step
         showsErrors = true
+        if (step == KycStep.Currency) details = details.copy(currency = shownCurrency)
         show()
         if (currentState.errors.isNotEmpty() || currentState.photos.any { it.isMissing }) return
         work {
@@ -182,7 +190,8 @@ public class KycFormViewModel internal constructor(
                     val isTaken = kind in takenPhotos
                     KycPhotoUi(kind.toUi(), isTaken, isMissing = showsErrors && step == KycStep.Photos && !isTaken)
                 },
-                currencyCode = shown.currency?.code.orEmpty(),
+                countryCode = shown.country?.code.orEmpty(),
+                currencyCode = shownCurrency.code,
                 errors = if (showsErrors) {
                     shown.trimmed().errors(today()).filterKeys { it.step == step }
                 } else {
@@ -207,7 +216,6 @@ private fun PersonDetails.with(field: KycField, text: String): PersonDetails = w
     KycField.LastName -> copy(lastName = text)
     KycField.TaxNumber -> copy(taxNumber = text)
     KycField.DocumentNumber -> copy(documentNumber = text)
-    KycField.Country -> copy(country = text)
     KycField.City -> copy(city = text)
     KycField.Street -> copy(street = text)
     KycField.PostalCode -> copy(postalCode = text)
@@ -219,7 +227,6 @@ private fun PersonDetails.text(field: KycField): String = when (field) {
     KycField.LastName -> lastName
     KycField.TaxNumber -> taxNumber
     KycField.DocumentNumber -> documentNumber
-    KycField.Country -> country
     KycField.City -> city
     KycField.Street -> street
     KycField.PostalCode -> postalCode
@@ -232,7 +239,6 @@ private fun PersonDetails.trimmed() = copy(
     lastName = lastName.trim(),
     taxNumber = taxNumber.filterNot(Char::isWhitespace),
     documentNumber = documentNumber.filterNot(Char::isWhitespace).uppercase(),
-    country = country.trim(),
     city = city.trim(),
     street = street.trim(),
     postalCode = postalCode.trim(),

@@ -23,8 +23,10 @@ import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.DemoData
 import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AccountIdentity
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AppEntry
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.IdentityState
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.OpenAppSettings
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
 import io.github.patrikstar.plaza.feature.banking.api.CompletedPaymentHandler
@@ -32,7 +34,7 @@ import io.github.patrikstar.plaza.feature.banking.data.di.bankingDataModule
 import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresentationModule
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
-import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenSettings
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenProfile
 import io.github.patrikstar.plaza.feature.budget.data.di.budgetDataModule
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetRepository
 import io.github.patrikstar.plaza.feature.budget.presentation.di.budgetPresentationModule
@@ -40,6 +42,8 @@ import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetR
 import io.github.patrikstar.plaza.feature.chat.data.di.chatDataModule
 import io.github.patrikstar.plaza.feature.chat.presentation.di.chatPresentationModule
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.PayFromChat
+import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
+import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
 import io.github.patrikstar.plaza.feature.kyc.data.di.kycDataModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.di.kycPresentationModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.KycRoute
@@ -49,11 +53,10 @@ import io.github.patrikstar.plaza.feature.rates.presentation.di.ratesPresentatio
 import io.github.patrikstar.plaza.feature.settings.data.di.settingsDataModule
 import io.github.patrikstar.plaza.feature.settings.presentation.di.settingsPresentationModule
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AppLockState
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenAppLock
-import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenDeleteAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
-import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
@@ -104,11 +107,11 @@ public val plazaFeaturesModule: Module = module {
     single<Today> { Today.Device }
     single<CurrentTime> { CurrentTime.Device }
     single<PostSignInNavigation> { create(::openAfterSignIn) }
-    single<OpenSettings> { create(::openSettings) }
+    single<OpenProfile> { create(::openProfile) }
     single<OpenAppSettings> { create(::openAppSettings) }
     single<CurrentAccount> { create(::currentAccount) }
-    single<SignOut> { create(::signOut) }
-    single<OpenDeleteAccount> { create(::openDeleteAccount) }
+    single<AppLockState> { create(::appLockState) }
+    single<IdentityState> { create(::identityState) }
     single<OpenAppLock> { create(::openAppLock) }
     single<ProtectedSession> { create(::protectedSession) }
     single<AppLock> { create(::appLock) }
@@ -174,12 +177,10 @@ private fun appLock(repository: AppLockRepository, session: ProtectedSession, cl
 private fun openAppLock(navigator: Navigator): OpenAppLock =
     OpenAppLock { navigator.navigate(AppLockRoute.Settings) }
 
-/** Settings is a platform feature: the main screen's gear opens it on top (ADR-025). */
-private fun openSettings(
-    navigator: Navigator,
-): OpenSettings = OpenSettings { navigator.navigate(SettingsRoute.Settings) }
+/** The name on the main screen is another way to the tab with the user's own page (ADR-045). */
+private fun openProfile(navigator: Navigator): OpenProfile = OpenProfile { navigator.selectTab(AuthRoute.Account) }
 
-/** The intro's gear opens the same Settings, without the account. */
+/** The intro's gear opens the same Settings, but over the intro: signed out there are no tabs. */
 private fun openAppSettings(navigator: Navigator): OpenAppSettings =
     OpenAppSettings { navigator.navigate(SettingsRoute.Settings) }
 
@@ -221,12 +222,18 @@ private fun payThroughBanking(navigator: Navigator): PayThroughBanking = SplitBa
 
 private fun settleSplitDebts(groups: GroupRepository): CompletedPaymentHandler = SplitBankingBridge.settleDebts(groups)
 
-/** [SessionWatch] then opens the intro. */
-private fun signOut(auth: AuthRepository): SignOut = SignOut { auth.signOut() }
+private fun appLockState(repository: AppLockRepository): AppLockState =
+    AppLockState { repository.protection.map { it.hasPin } }
 
-/** Auth's screen over Settings, so Back returns there. */
-private fun openDeleteAccount(navigator: Navigator): OpenDeleteAccount =
-    OpenDeleteAccount { navigator.navigate(AuthRoute.DeleteAccount) }
+private fun identityState(source: IdentityStatusSource): IdentityState = IdentityState {
+    source.status.map { status ->
+        when (status) {
+            IdentityStatus.Unconfirmed -> AccountIdentity.Unconfirmed
+            IdentityStatus.InReview -> AccountIdentity.InReview
+            IdentityStatus.Confirmed -> AccountIdentity.Confirmed
+        }
+    }
+}
 
 /** Every mini-app's tables are in the one database (ADR-027). Theme and language are the device's, not the user's. */
 private fun localUserData(database: PlazaDatabase): LocalUserData = LocalUserData { database.clearAllTables() }

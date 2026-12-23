@@ -40,9 +40,11 @@
     <string name="sign_up_birth_date_required">Pick your date of birth</string>
     <string name="sign_up_birth_date_future">This date is in the future</string>
     <string name="sign_up_birth_date_too_young">You have to be at least %1$d years old</string>
+    <string name="sign_up_country_label">Country of residence</string>
+    <string name="sign_up_country_required">Choose the country you live in</string>
     <string name="sign_up_phone_label">Phone number</string>
     <string name="sign_up_phone_required">Enter your phone number</string>
-    <string name="sign_up_phone_invalid">Start with + and the country code, like +380 50 123 45 67</string>
+    <string name="sign_up_phone_invalid">Check the number and its country code, like +380 50 123 45 67</string>
     <string name="sign_up_name_too_long">At most %1$d characters</string>
     <string name="sign_up_password_too_short">At least %1$d characters</string>
     <string name="sign_up_password_too_long">At most %1$d characters</string>
@@ -60,4 +62,23 @@
     <string name="delete_account_body">Your account and everything Plaza keeps on this phone will be deleted. This can’t be undone. Enter your password to confirm.</string>
     <string name="delete_account_password_wrong">Wrong password</string>
     <string name="delete_account_submit">Delete account for good</string>
+
+    <!-- The user's own page, a tab. -->
+    <string name="account_tab_title">Account</string>
+    <string name="account_loading">Loading your account</string>
+    <string name="account_identity_unconfirmed">Identity not confirmed</string>
+    <string name="account_identity_in_review">Identity is being checked</string>
+    <string name="account_identity_confirmed">Identity confirmed</string>
+    <string name="account_demo">Demo</string>
+    <string name="account_contacts">Contacts</string>
+    <string name="account_email">Email</string>
+    <string name="account_personal_data">Personal data</string>
+    <string name="account_name">Name</string>
+    <string name="account_leave_demo">Leave the demo</string>
+    <string name="account_leave_demo_title">Leave the demo?</string>
+    <string name="account_leave_demo_body">Everything you did here will be erased. The next demo starts from the beginning.</string>
+    <string name="account_sign_out">Sign out</string>
+    <string name="account_sign_out_title">Sign out?</string>
+    <string name="account_sign_out_body">Everything Plaza keeps on this phone will be erased. Your accounts and chats come back when you sign in again, but not messages that are still waiting to be sent. Groups and budget aren’t saved on the server yet, so they can’t be brought back.</string>
+    <string name="account_delete_account">Delete account</string>
 </resources>

@@ -3,19 +3,16 @@
     <string name="settings_title">Налаштування</string>
     <string name="settings_loading">Завантаження налаштувань</string>
     <string name="settings_theme">Тема</string>
-    <string name="settings_theme_system">Системна</string>
+    <string name="settings_theme_system">Як на пристрої</string>
     <string name="settings_theme_light">Світла</string>
     <string name="settings_theme_dark">Темна</string>
     <string name="settings_language">Мова</string>
-    <string name="settings_language_system">Системна</string>
+    <string name="settings_language_system">Як на пристрої</string>
     <string name="settings_default_currency">Валюта за замовчуванням</string>
     <string name="settings_default_currency_hint">Вибрана одразу в Курсах валют і для нових груп у Split.</string>
     <string name="settings_app_lock">PIN-код і біометрія</string>
-    <string name="settings_leave_demo">Вийти з демо</string>
-    <string name="settings_leave_demo_title">Вийти з демо?</string>
-    <string name="settings_leave_demo_body">Усе, що ви тут зробили, буде стерто. Наступне демо почнеться спочатку.</string>
-    <string name="settings_sign_out">Вийти</string>
-    <string name="settings_sign_out_title">Вийти з акаунта?</string>
-    <string name="settings_sign_out_body">Усе, що Plaza зберігає на цьому телефоні, буде стерто. Рахунки й чати повернуться після входу, крім повідомлень, які ще не надіслано. Груп і бюджету на сервері поки немає, тож повернути їх не вийде.</string>
-    <string name="settings_delete_account">Видалити акаунт</string>
+    <string name="settings_app_lock_on">Увімкнено</string>
+    <string name="settings_app_lock_off">Вимкнено</string>
+    <string name="settings_section_app">Застосунок</string>
+    <string name="settings_section_security">Безпека</string>
 </resources>

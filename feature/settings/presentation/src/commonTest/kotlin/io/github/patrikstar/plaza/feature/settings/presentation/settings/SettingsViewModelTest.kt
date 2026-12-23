@@ -29,18 +29,16 @@ class SettingsViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeSettingsRepository()
     private val navigator = Navigator(Home).apply { navigate(SettingsRoute.Settings) }
-    private var signOutCount = 0
-    private var deleteAccountOpened = 0
     private var appLockOpened = 0
 
     private val account = MutableStateFlow(AccountKind.Own)
+    private val isAppLockOn = MutableStateFlow(false)
 
     private fun viewModel() =
         SettingsViewModel(
             repository,
             { account },
-            { signOutCount++ },
-            { deleteAccountOpened++ },
+            { isAppLockOn },
             { appLockOpened++ },
             navigator,
         )
@@ -75,13 +73,42 @@ class SettingsViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun leavingADemoIsAskedDifferently() {
-        account.value = AccountKind.Demo
+    fun saysWhetherAPinProtectsTheApp() {
+        val viewModel = viewModel()
+        assertFalse(viewModel.state.value.isAppLockOn)
+
+        isAppLockOn.value = true
+        assertTrue(viewModel.state.value.isAppLockOn)
+    }
+
+    @Test
+    fun onlyAnOwnAccountCanBeLocked() {
+        val canLock = AccountKind.entries.filter {
+            account.value = it
+            viewModel().state.value.canLockApp
+        }
+
+        assertEquals(listOf(AccountKind.Own), canLock)
+    }
+
+    @Test
+    fun aTabHasNoWayBackButSettingsOverTheIntroHas() {
+        assertFalse(viewModel().state.value.canGoBack)
+
+        account.value = AccountKind.None
+
+        assertTrue(viewModel().state.value.canGoBack)
+    }
+
+    @Test
+    fun aChoiceClosesItsList() {
         val viewModel = viewModel()
 
-        viewModel.onIntent(SettingsIntent.SignOutClicked)
+        viewModel.onIntent(SettingsIntent.SettingClicked(AppSetting.Theme))
+        assertEquals(SettingsDialog.Choice(AppSetting.Theme), viewModel.overlays.value.dialog)
 
-        assertEquals(SettingsDialog.ConfirmSignOut(isDemo = true), viewModel.overlays.value.dialog)
+        viewModel.onIntent(SettingsIntent.ThemeSelected(ThemeMode.Dark))
+        assertEquals(null, viewModel.overlays.value.dialog)
     }
 
     @Test
@@ -114,26 +141,6 @@ class SettingsViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(SettingsIntent.ThemeSelected(ThemeMode.Dark))
 
         assertEquals(listOf<ScreenDialog>(ScreenDialog.GeneralError), viewModel.overlays.value.dialogs)
-    }
-
-    @Test
-    fun signOutAsksFirst() {
-        val viewModel = viewModel()
-
-        viewModel.onIntent(SettingsIntent.SignOutClicked)
-        assertEquals(SettingsDialog.ConfirmSignOut(isDemo = false), viewModel.overlays.value.dialog)
-        assertEquals(0, signOutCount)
-
-        viewModel.onIntent(SettingsIntent.SignOutConfirmed)
-        assertEquals(null, viewModel.overlays.value.dialog)
-        assertEquals(1, signOutCount)
-    }
-
-    @Test
-    fun deleteAccountOpensItsScreen() {
-        viewModel().onIntent(SettingsIntent.DeleteAccountClicked)
-
-        assertEquals(1, deleteAccountOpened)
     }
 
     @Test

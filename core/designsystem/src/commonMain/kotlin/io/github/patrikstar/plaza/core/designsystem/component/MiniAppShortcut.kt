@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -46,13 +45,12 @@ public class MiniAppAppearance(
     public val tint: PlazaTint,
 )
 
-/** The way to a mini-app from the main screen: a small icon with the title under it and a [badge] on its corner. */
+/** The way to a mini-app from the main screen: a small icon with the title under it. */
 @Composable
 public fun MiniAppShortcut(
     appearance: MiniAppAppearance,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    badge: Int = 0,
 ) {
     MiniAppShortcut(
         title = stringResource(appearance.title),
@@ -60,7 +58,6 @@ public fun MiniAppShortcut(
         tint = appearance.tint,
         onClick = onClick,
         modifier = modifier,
-        badge = badge,
     )
 }
 
@@ -72,7 +69,6 @@ public fun MiniAppShortcut(
     tint: PlazaTint,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    badge: Int = 0,
 ) {
     Column(
         modifier = modifier
@@ -83,17 +79,14 @@ public fun MiniAppShortcut(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs),
     ) {
-        Box {
-            Box(
-                modifier = Modifier
-                    .size(IconBadgeSize)
-                    .background(tint.container, RoundedCornerShape(PlazaRadius.md)),
-                contentAlignment = Alignment.Center,
-            ) {
-                // The title says what it is; the icon is decoration.
-                Icon(painter = icon, contentDescription = null, tint = tint.content)
-            }
-            CountBadge(badge, Modifier.align(Alignment.TopEnd).offset(x = CountOffset, y = -CountOffset))
+        Box(
+            modifier = Modifier
+                .size(IconBadgeSize)
+                .background(tint.container, RoundedCornerShape(PlazaRadius.md)),
+            contentAlignment = Alignment.Center,
+        ) {
+            // The title says what it is; the icon is decoration.
+            Icon(painter = icon, contentDescription = null, tint = tint.content)
         }
         Text(
             text = title,
@@ -108,7 +101,6 @@ public fun MiniAppShortcut(
 
 private val ShortcutWidth = 76.dp
 private val IconBadgeSize = 56.dp
-private val CountOffset = 8.dp
 
 @Preview
 @Composable
@@ -116,7 +108,7 @@ private fun MiniAppShortcutPreview() {
     PlazaTheme(darkTheme = true) {
         Row {
             val icon = painterResource(Res.drawable.ic_arrow_back)
-            MiniAppShortcut(title = "Chat", icon = icon, tint = PlazaTint.Indigo, onClick = {}, badge = 3)
+            MiniAppShortcut(title = "Split", icon = icon, tint = PlazaTint.Indigo, onClick = {})
             MiniAppShortcut(title = "Exchange rates", icon = icon, tint = PlazaTint.Mint, onClick = {})
         }
     }

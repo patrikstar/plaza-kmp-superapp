@@ -42,6 +42,7 @@
     <string name="field_document_number">Номер документа</string>
     <string name="field_document_expires_on">Дійсний до</string>
     <string name="field_country">Країна</string>
+    <string name="country_note">Країну взято з вашого профілю.</string>
     <string name="field_city">Місто</string>
     <string name="field_street">Вулиця та будинок</string>
     <string name="field_postal_code">Поштовий індекс</string>

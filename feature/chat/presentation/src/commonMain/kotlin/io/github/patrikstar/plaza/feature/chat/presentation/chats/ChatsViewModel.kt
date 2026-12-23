@@ -33,7 +33,8 @@ public class ChatsViewModel internal constructor(
                 isOnline = isOnline,
             )
         }.observeScreenContent(
-            onBack = { navigator.back() },
+            // A tab: a failed load is shown inline (ADR-017 Amendment 2).
+            onBack = null,
             onValue = { state -> reduce { state } },
         )
     }
@@ -42,7 +43,6 @@ public class ChatsViewModel internal constructor(
         when (intent) {
             is ChatsIntent.ChatClicked -> navigator.navigate(ChatRoute.Conversation(intent.id))
             ChatsIntent.NewChatClicked -> navigator.navigate(ChatRoute.NewChat)
-            ChatsIntent.BackClicked -> navigator.back()
         }
     }
 

@@ -39,9 +39,11 @@
     <string name="sign_up_birth_date_required">Виберіть дату народження</string>
     <string name="sign_up_birth_date_future">Ця дата ще не настала</string>
     <string name="sign_up_birth_date_too_young">Мінімальний вік: %1$d років</string>
+    <string name="sign_up_country_label">Країна проживання</string>
+    <string name="sign_up_country_required">Виберіть країну, де ви живете</string>
     <string name="sign_up_phone_label">Номер телефону</string>
     <string name="sign_up_phone_required">Введіть номер телефону</string>
-    <string name="sign_up_phone_invalid">Почніть із + та коду країни, наприклад +380 50 123 45 67</string>
+    <string name="sign_up_phone_invalid">Перевірте номер і код країни, наприклад +380 50 123 45 67</string>
     <string name="sign_up_name_too_long">Максимальна кількість символів: %1$d</string>
     <string name="sign_up_password_too_short">Мінімальна кількість символів: %1$d</string>
     <string name="sign_up_password_too_long">Максимальна кількість символів: %1$d</string>
@@ -59,4 +61,22 @@
     <string name="delete_account_body">Ваш акаунт і все, що Plaza зберігає на цьому телефоні, буде видалено. Скасувати це неможливо. Щоб підтвердити, введіть пароль.</string>
     <string name="delete_account_password_wrong">Неправильний пароль</string>
     <string name="delete_account_submit">Видалити акаунт назавжди</string>
+
+    <string name="account_tab_title">Акаунт</string>
+    <string name="account_loading">Завантаження акаунта</string>
+    <string name="account_identity_unconfirmed">Особу не підтверджено</string>
+    <string name="account_identity_in_review">Особу перевіряють</string>
+    <string name="account_identity_confirmed">Особу підтверджено</string>
+    <string name="account_demo">Демо</string>
+    <string name="account_contacts">Контакти</string>
+    <string name="account_email">Email</string>
+    <string name="account_personal_data">Особисті дані</string>
+    <string name="account_name">Ім’я</string>
+    <string name="account_leave_demo">Вийти з демо</string>
+    <string name="account_leave_demo_title">Вийти з демо?</string>
+    <string name="account_leave_demo_body">Усе, що ви тут зробили, буде стерто. Наступне демо почнеться спочатку.</string>
+    <string name="account_sign_out">Вийти</string>
+    <string name="account_sign_out_title">Вийти з акаунта?</string>
+    <string name="account_sign_out_body">Усе, що Plaza зберігає на цьому телефоні, буде стерто. Рахунки й чати повернуться після входу, крім повідомлень, які ще не надіслано. Груп і бюджету на сервері поки немає, тож повернути їх не вийде.</string>
+    <string name="account_delete_account">Видалити акаунт</string>
 </resources>

@@ -30,7 +30,10 @@ public sealed interface AuthRoute : Route {
      */
     public data class NewPassword(val challengeId: String, val email: String) : AuthRoute
 
-    /** The only one for a signed-in user: Settings opens it. */
+    /** The signed-in user's own page, a tab (ADR-045). */
+    public data object Account : AuthRoute
+
+    /** [Account] opens it. */
     public data object DeleteAccount : AuthRoute
 }
 

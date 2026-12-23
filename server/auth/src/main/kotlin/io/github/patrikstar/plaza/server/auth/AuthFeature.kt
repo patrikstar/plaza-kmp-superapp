@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.server.common.Argon2Hasher
+import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.MailConfig
 import io.github.patrikstar.plaza.server.common.Mailer
 import io.github.patrikstar.plaza.server.common.RegisteredPerson
@@ -33,7 +34,10 @@ class AuthConfig(val tokenSecret: String) {
     }
 }
 
-/** Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler. Gives every feature the [UserDirectory] and [RegisteredPersons]. */
+/**
+ * Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler, and [IdentityChecks] from `server:kyc`. Gives
+ * every feature the [UserDirectory] and [RegisteredPersons].
+ */
 val authModule: Module = module {
     single<Clock> { create(::systemClock) }
     single<AccessTokens> { create(::accessTokens) }
@@ -63,8 +67,15 @@ private fun authStore(database: Database): AuthStore = PostgresAuthStore(databas
 private fun userDirectory(store: AuthStore): UserDirectory = AuthUserDirectory(store)
 
 private fun registeredPersons(store: AuthStore) = RegisteredPersons { userId ->
-    store.transaction { findUser(userId) }?.person?.let { RegisteredPerson(it.firstName, it.lastName, it.birthDate) }
+    store.transaction { findUser(userId) }?.person?.let {
+        RegisteredPerson(it.firstName, it.lastName, it.birthDate, it.country)
+    }
 }
 
-private fun authService(store: AuthStore, tokens: AccessTokens, mailer: Mailer, clock: Clock) =
-    AuthService(store, Argon2Hasher, tokens, mailer, clock, SecureRandom())
+private fun authService(
+    store: AuthStore,
+    tokens: AccessTokens,
+    mailer: Mailer,
+    identityChecks: IdentityChecks,
+    clock: Clock,
+) = AuthService(store, Argon2Hasher, tokens, mailer, identityChecks, clock, SecureRandom())

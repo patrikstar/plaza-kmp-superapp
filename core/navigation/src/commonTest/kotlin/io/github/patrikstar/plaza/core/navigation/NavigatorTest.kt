@@ -73,6 +73,29 @@ class NavigatorTest {
     }
 
     @Test
+    fun aTabOpensOverTheFirstScreenAndReplacesAnotherTab() {
+        val navigator = Navigator(Home)
+
+        navigator.selectTab(Details("chat"))
+        navigator.navigate(Details("inside"))
+        navigator.selectTab(Details("settings"))
+        assertEquals(listOf(Home, Details("settings")), navigator.backStack.value)
+
+        navigator.back()
+        assertEquals(listOf<Route>(Home), navigator.backStack.value)
+    }
+
+    @Test
+    fun theFirstTabIsTheFirstScreen() {
+        val navigator = Navigator(Home)
+        navigator.selectTab(Details("chat"))
+
+        navigator.selectTab(Home)
+
+        assertEquals(listOf<Route>(Home), navigator.backStack.value)
+    }
+
+    @Test
     fun backPopsTop() {
         val navigator = Navigator(Home)
         navigator.navigate(Details("a"))

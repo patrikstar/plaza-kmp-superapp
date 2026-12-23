@@ -1,5 +1,9 @@
 package io.github.patrikstar.plaza.server.app
 
+import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
 import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
@@ -76,11 +80,34 @@ class KycServerTest {
     fun theFormStartsWithWhatSignUpAsked() = kyc { olena ->
         val details = olena.application().details
         assertEquals("Olena" to "Koval", details.firstName to details.lastName)
-        assertEquals("1990-12-31", details.birthDate)
+        assertEquals("1990-12-31" to "UA", details.birthDate to details.country)
 
         // Not in Latin letters: only the person knows how the document spells it.
         val taras = olena.signUp("Тарас", email = "taras@example.com").application().details
         assertEquals(null to "Koval", taras.firstName to taras.lastName)
+    }
+
+    @Test
+    fun theProfileAndTheApplicationHaveTheSameCountry() = kyc { olena ->
+        olena.fillIn(details())
+        assertEquals("UA", olena.application().details.country)
+        val socket = olena.connect()
+        socket.nextText() // Listening.
+
+        assertEquals(ProfileFields.ALL, olena.change(country = "DE").read<ProfileResponse>().editable)
+        assertEquals(KycSignal.CHANGED, socket.nextText())
+        socket.close()
+        assertEquals("DE", olena.application().details.country)
+
+        olena.submit().expect(HttpStatusCode.NoContent)
+        assertEquals("DE", olena.answer().details.country)
+        assertEquals(
+            mapOf(ProfileFields.COUNTRY to AuthApiErrorCodes.PROFILE_FIELD_LOCKED),
+            olena.change(country = "FR").fieldErrors(),
+        )
+        val profile = olena.change(phone = "+48512345678").read<ProfileResponse>()
+        assertEquals(listOf("DE", "+48512345678"), listOf(profile.country, profile.phone))
+        assertEquals(listOf(ProfileFields.PHONE), profile.editable)
     }
 
     @Test
@@ -111,9 +138,10 @@ class KycServerTest {
 
     @Test
     fun onlyACompleteAndValidDraftCanBeSent() = kyc { olena ->
+        // All but the country, which the profile has.
         val missing = olena.submit().fieldErrors()
         assertEquals(setOf(ValidationCodes.REQUIRED), missing.values.toSet())
-        assertEquals(12 + PhotoKinds.ALL.size, missing.size)
+        assertEquals(11 + PhotoKinds.ALL.size, missing.size)
 
         val today = LocalDate.now()
         val wrong = ApplicationDetails(
@@ -124,7 +152,7 @@ class KycServerTest {
             documentType = DocumentTypes.PASSPORT,
             documentNumber = "123456789",
             documentExpiresOn = today.minusDays(2).toString(),
-            country = "Ukraine",
+            country = "UA",
             city = "Lviv",
             street = "Rynok 1",
             postalCode = "1234567890123",
@@ -262,6 +290,9 @@ class KycServerTest {
 
     private suspend fun Person.application(): ApplicationResponse = call(HttpMethod.Get, KYC).read()
 
+    private suspend fun Person.change(country: String? = null, phone: String? = null): HttpResponse =
+        call(HttpMethod.Patch, "/v1/profile", UpdateProfileRequest(country = country, phone = phone))
+
     private suspend fun Person.save(details: ApplicationDetails) = call(HttpMethod.Put, "$KYC/draft", details)
 
     /** Everything an application needs to be sent. */
@@ -314,7 +345,7 @@ class KycServerTest {
         documentType = DocumentTypes.ID_CARD,
         documentNumber = documentNumber,
         documentExpiresOn = LocalDate.now().plusYears(5).toString(),
-        country = "Ukraine",
+        country = "UA",
         city = "Lviv",
         street = "Rynok 1",
         postalCode = "79000",

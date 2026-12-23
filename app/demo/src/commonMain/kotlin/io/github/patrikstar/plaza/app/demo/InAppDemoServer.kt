@@ -33,8 +33,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 
 /**
- * The part of our server that a demo needs, in memory: a bank that settles payments, people who answer in Chat, and a
- * passed identity check. Everybody in it is made up.
+ * The part of our server that a demo needs, in memory: a bank that settles payments, people who answer in Chat, a
+ * profile and a passed identity check. Everybody in it is made up.
  *
  * @param scope what goes on by itself runs here: an answer in a chat, the other bank's decision.
  */
@@ -52,6 +52,7 @@ public class InAppDemoServer(
     private val mutex = Mutex()
     private var bank = newBank()
     private var chats = newChats()
+    private var profile = DemoProfile()
 
     override val engine: HttpClientEngine = MockEngine { request ->
         val body = request.body.toByteArray().decodeToString()
@@ -71,6 +72,7 @@ public class InAppDemoServer(
         mutex.withLock {
             bank = newBank()
             chats = newChats()
+            profile = DemoProfile()
         }
     }
 
@@ -86,6 +88,7 @@ public class InAppDemoServer(
     private fun answer(request: DemoRequest): DemoAnswer = when (request.path.getOrNull(1)) {
         "banking" -> bank.answer(request)
         "chat" -> chats.answer(request)
+        "profile" -> profile.answer(request)
         "kyc" -> if (request.method == HttpMethod.Get) {
             DemoAnswer.ok(ApplicationResponse.serializer(), approvedApplication)
         } else {
@@ -114,7 +117,7 @@ private val approvedApplication = ApplicationResponse(
         documentType = DocumentTypes.ID_CARD,
         documentNumber = "7306",
         documentExpiresOn = "2034-05-17",
-        country = "Ukraine",
+        country = "UA",
         city = "Lviv",
         street = "Rynok Square 1",
         postalCode = "79000",

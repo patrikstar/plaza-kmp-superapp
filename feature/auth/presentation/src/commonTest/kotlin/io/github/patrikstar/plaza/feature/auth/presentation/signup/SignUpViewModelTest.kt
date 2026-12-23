@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.EmailError
 import io.github.patrikstar.plaza.feature.auth.presentation.testing.FakeAuthRepository
+import io.github.patrikstar.plaza.shared.kernel.Country
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -31,6 +32,7 @@ class SignUpViewModelTest : MainDispatcherTest() {
         firstName: String = "Olena",
         lastName: String = "Koval",
         birthDate: LocalDate = LocalDate(1990, 12, 31),
+        countryCode: String = "UA",
         phone: String = "+380501234567",
         email: String = "olena@plaza.dev",
         password: String = "long enough",
@@ -38,6 +40,7 @@ class SignUpViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(SignUpIntent.FirstNameChanged(firstName))
         viewModel.onIntent(SignUpIntent.LastNameChanged(lastName))
         viewModel.onIntent(SignUpIntent.BirthDateSelected(birthDate.toEpochDays()))
+        viewModel.onIntent(SignUpIntent.CountrySelected(countryCode))
         viewModel.onIntent(SignUpIntent.PhoneChanged(phone))
         viewModel.onIntent(SignUpIntent.EmailChanged(email))
         viewModel.onIntent(SignUpIntent.PasswordChanged(password))
@@ -51,13 +54,15 @@ class SignUpViewModelTest : MainDispatcherTest() {
         assertEquals(NameError.Required, state.firstNameError)
         assertEquals(NameError.Required, state.lastNameError)
         assertEquals(BirthDateError.Required, state.birthDateError)
+        assertEquals(CountryError.Required, state.countryError)
         assertEquals(PhoneError.Required, state.phoneError)
         assertEquals(EmailError.Required, state.emailError)
         assertEquals(NewPasswordError.Required, state.passwordError)
 
-        fill(lastName = "n".repeat(51), phone = "0501234567", email = "olena", password = "1234567")
+        fill(lastName = "n".repeat(51), phone = "+38050123456", email = "olena", password = "1234567")
         assertNull(state.firstNameError)
         assertEquals(NameError.TooLong, state.lastNameError)
+        assertNull(state.countryError)
         assertEquals(PhoneError.InvalidFormat, state.phoneError)
         assertEquals(EmailError.InvalidFormat, state.emailError)
         assertEquals(NewPasswordError.TooShort, state.passwordError)
@@ -89,10 +94,44 @@ class SignUpViewModelTest : MainDispatcherTest() {
         val account = repository.signUpCalls.single()
         assertEquals("Olena" to "Koval", account.firstName to account.lastName)
         assertEquals(LocalDate(1990, 12, 31) to "+380501234567", account.birthDate to account.phone)
+        assertEquals(Country.UA, account.country)
         assertEquals("olena@plaza.dev" to " with spaces ", account.email to account.password)
         assertEquals(AuthRoute.VerifyCode("challenge-1", CodePurpose.SignUp), navigator.backStack.value.last())
         assertTrue(state.canSubmit)
         assertTrue(state.canSavePassword)
+    }
+
+    @Test
+    fun aCountryFillsInItsDialCodeUntilANumberIsTyped() {
+        viewModel.onIntent(SignUpIntent.CountrySelected("UA"))
+        assertEquals("UA" to "+380", state.countryCode to state.phone)
+        viewModel.onIntent(SignUpIntent.CountrySelected("DE"))
+        assertEquals("+49", state.phone)
+
+        viewModel.onIntent(SignUpIntent.PhoneChanged("+38050"))
+        viewModel.onIntent(SignUpIntent.CountrySelected("FR"))
+        assertEquals("FR" to "+38050", state.countryCode to state.phone)
+    }
+
+    @Test
+    fun onlyADialCodeIsNoNumber() {
+        fill(phone = "+380")
+        viewModel.onIntent(SignUpIntent.SubmitClicked)
+
+        assertEquals(PhoneError.Required, state.phoneError)
+    }
+
+    @Test
+    fun aNumberMayBeOfAnotherCountryOrWithoutACode() {
+        fill(countryCode = "DE", phone = "+380501234567")
+        viewModel.onIntent(SignUpIntent.SubmitClicked)
+        fill(countryCode = "UA", phone = "0501234567")
+        viewModel.onIntent(SignUpIntent.SubmitClicked)
+
+        assertEquals(
+            listOf(Country.DE to "+380501234567", Country.UA to "+380501234567"),
+            repository.signUpCalls.map { it.country to it.phone },
+        )
     }
 
     @Test

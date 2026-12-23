@@ -48,7 +48,12 @@ public class AuthApi {
     }
 }
 
-/** The signed-in user; needs an access token. `GET` → [ProfileResponse]. */
+/**
+ * The signed-in user; needs an access token. `GET` → [ProfileResponse].
+ *
+ * `PATCH` [UpdateProfileRequest] → [ProfileResponse]: changes the fields it names (ADR-044). All or none: a wrong field,
+ * or one that isn't in [ProfileResponse.editable], is a field error.
+ */
 @Resource("/v1/profile")
 public class ProfileApi {
     /** `POST` [DeleteAccountRequest] → 204. A `POST`, because a `DELETE` can't be relied on to carry a body. */

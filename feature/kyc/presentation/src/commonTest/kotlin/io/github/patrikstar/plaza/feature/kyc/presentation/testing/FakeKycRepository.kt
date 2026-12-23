@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.kyc.domain.IdentityApplication
 import io.github.patrikstar.plaza.feature.kyc.domain.KycRepository
 import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
 import io.github.patrikstar.plaza.feature.kyc.domain.PhotoKind
+import io.github.patrikstar.plaza.shared.kernel.Country
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -27,7 +28,7 @@ internal val COMPLETE = PersonDetails(
     documentType = DocumentType.IdCard,
     documentNumber = "123456789",
     documentExpiresOn = LocalDate(2030, 1, 2),
-    country = "Ukraine",
+    country = Country.UA,
     city = "Lviv",
     street = "Rynok 1",
     postalCode = "79000",

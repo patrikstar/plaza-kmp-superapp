@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.server.auth
 
+import io.github.patrikstar.plaza.shared.kernel.Country
 import java.time.Instant
 import java.time.LocalDate
 import java.util.UUID
@@ -18,6 +19,11 @@ internal interface AuthRecords {
 
     /** `false` if the email is taken. */
     fun addUser(user: UserRecord): Boolean
+
+    /** Locks. */
+    fun lockUser(id: UUID): UserRecord?
+
+    fun updatePerson(userId: UUID, name: String, person: PersonalData)
 
     fun updatePassword(userId: UUID, passwordHash: String)
 
@@ -53,25 +59,27 @@ internal interface AuthRecords {
     fun deleteAttemptsStartedBefore(time: Instant)
 }
 
-/** A plain class: personal data must not get into a log through `toString()`. */
+/**
+ * What a person said about themselves. Only the [country] is always there: older accounts were not asked for the rest. A
+ * plain class: personal data must not get into a log through `toString()`.
+ */
 internal class PersonalData(
-    val firstName: String,
-    val lastName: String,
-    val birthDate: LocalDate,
-    val phone: String,
+    val firstName: String?,
+    val lastName: String?,
+    val birthDate: LocalDate?,
+    val country: Country,
+    val phone: String?,
 ) {
-    val fullName: String get() = "$firstName $lastName"
+    /** `null` unless both names are known. */
+    val fullName: String? get() = if (firstName != null && lastName != null) "$firstName $lastName" else null
 }
 
-/**
- * @property name what others see.
- * @property person `null` for an account from before sign-up asked for it.
- */
+/** @property name what others see. */
 internal class UserRecord(
     val id: UUID,
     val email: String,
     val name: String,
-    val person: PersonalData?,
+    val person: PersonalData,
     val passwordHash: String,
     val createdAt: Instant,
 )

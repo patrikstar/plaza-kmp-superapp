@@ -27,16 +27,19 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.CountBadge
 import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaRoundButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.feature.chat.presentation.ChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.chats.ChatItem
@@ -57,6 +60,7 @@ import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_no_messages
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_offline
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_open
 import io.github.patrikstar.plaza.feature.chat.ui.resources.chats_title
+import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_add
 import io.github.patrikstar.plaza.feature.chat.ui.resources.ic_chat
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_deleted
 import io.github.patrikstar.plaza.feature.chat.ui.resources.you
@@ -73,7 +77,13 @@ public fun ChatsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    ChatsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    ChatsScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        contentError = overlays.contentError,
+        onRetry = viewModel::onContentRetry,
+    )
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
@@ -82,24 +92,25 @@ internal fun ChatsScreen(
     state: ChatsUiState,
     onIntent: (ChatsIntent) -> Unit,
     modifier: Modifier = Modifier,
+    contentError: ContentError? = null,
+    onRetry: () -> Unit = {},
 ) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.chats_title),
         modifier = modifier,
-        onBack = { onIntent(ChatsIntent.BackClicked) },
-        actionBar = if (!state.isLoading) {
-            {
-                PlazaButton(
-                    text = stringResource(Res.string.chats_new),
+        appBar = PlazaAppBar.Centered,
+        actions = {
+            if (!state.isLoading) {
+                PlazaRoundButton(
+                    icon = painterResource(Res.drawable.ic_add),
+                    contentDescription = stringResource(Res.string.chats_new),
                     onClick = { onIntent(ChatsIntent.NewChatClicked) },
-                    modifier = Modifier.weight(1f),
                 )
             }
-        } else {
-            null
         },
     ) { contentPadding ->
         when {
+            contentError != null -> ContentErrorMessage(contentError, onRetry, contentPadding)
             state.isLoading -> LoadingPlaceholder(stringResource(Res.string.chats_loading), contentPadding) {
                 repeat(4) { SkeletonCard(SkeletonRowLines) }
             }

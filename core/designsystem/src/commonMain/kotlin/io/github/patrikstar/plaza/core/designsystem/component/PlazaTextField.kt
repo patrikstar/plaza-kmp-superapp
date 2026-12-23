@@ -10,6 +10,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.TextFieldValue
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -54,6 +55,34 @@ public fun PlazaTextField(
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,
         trailingIcon = trailing,
+        textStyle = PlazaTheme.typography.body,
+        shape = RoundedCornerShape(PlazaRadius.md),
+    )
+}
+
+/** The same for a field that decides where the cursor goes. */
+@Composable
+internal fun PlazaTextField(
+    value: TextFieldValue,
+    onValueChange: (TextFieldValue) -> Unit,
+    label: String,
+    modifier: Modifier = Modifier,
+    errorText: String? = null,
+    keyboardOptions: KeyboardOptions = KeyboardOptions.Default,
+    keyboardActions: KeyboardActions = KeyboardActions.Default,
+    visualTransformation: VisualTransformation = VisualTransformation.None,
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = reportingTyping(onValueChange),
+        modifier = modifier.fillMaxWidth(),
+        label = { Text(label) },
+        supportingText = errorText?.let { { Text(it) } },
+        isError = errorText != null,
+        singleLine = true,
+        keyboardOptions = keyboardOptions,
+        keyboardActions = keyboardActions,
+        visualTransformation = visualTransformation,
         textStyle = PlazaTheme.typography.body,
         shape = RoundedCornerShape(PlazaRadius.md),
     )
