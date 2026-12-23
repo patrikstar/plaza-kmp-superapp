@@ -1,5 +1,8 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
+import androidx.lifecycle.viewModelScope
+import io.github.patrikstar.plaza.core.navigation.MiniApp
+import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
@@ -9,29 +12,47 @@ import io.github.patrikstar.plaza.feature.banking.domain.BankCard
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenSettings
 import io.github.patrikstar.plaza.feature.banking.presentation.shortIban
 import io.github.patrikstar.plaza.feature.banking.presentation.toFace
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 
-/** My cards and accounts (ADR-029); follows every change, a transfer or a frozen card shows at once. */
+/**
+ * The app's main screen (ADR-041): my cards and accounts (ADR-029), and the way to every mini-app. Follows every change, a
+ * transfer or a frozen card shows at once. [miniApps] are all `MiniApp` bindings in Koin, fixed at build time.
+ */
 public class OverviewViewModel internal constructor(
     repository: BankingRepository,
     identity: IdentityStatusSource,
+    miniApps: List<MiniApp>,
+    badges: List<MiniAppBadge>,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
     private val openIdentityCheck: OpenIdentityCheck,
+    private val openSettings: OpenSettings,
 ) : MviViewModel<OverviewUiState, OverviewIntent, OverviewEffect>(OverviewUiState()) {
 
+    private val miniAppsById: Map<String, MiniApp> = miniApps.associateBy { it.id }
+
     init {
+        require(miniAppsById.size == miniApps.size) { "Two mini-apps share an id: ${miniApps.map { it.id }}" }
+        val items = miniApps.sortedBy { it.order }.map { MiniAppItem(it.id) }
+        reduce { copy(miniApps = items) }
+        badges.forEach(::observe)
+
         // Accounts are here offline, too: they don't wait for the identity.
         val identityStatus = identity.status.onStart<IdentityStatus?> { emit(null) }
         combine(repository.observeAccounts(), repository.observeCards(), identityStatus, ::toState)
             .observeScreenContent(
-                onBack = { navigator.back() },
-                onValue = { state -> reduce { state } },
+                // The root screen: a failed load is shown inline (ADR-017 Amendment 2).
+                onBack = null,
+                onValue = { bank -> reduce { bank.copy(miniApps = this.miniApps) } },
             )
     }
 
@@ -52,8 +73,19 @@ public class OverviewViewModel internal constructor(
             }
             OverviewIntent.TransferClicked -> if (currentState.canTransfer) navigator.navigate(BankingRoute.Transfer())
             OverviewIntent.SendClicked -> navigator.navigate(BankingRoute.SendMoney())
-            OverviewIntent.BackClicked -> navigator.back()
+            is OverviewIntent.MiniAppClicked -> miniAppsById[intent.id]?.let { navigator.navigate(it.entryRoute) }
+            OverviewIntent.SettingsClicked -> openSettings.open()
         }
+    }
+
+    private fun observe(badge: MiniAppBadge) {
+        badge.count
+            // The screen works without a number; the mini-app itself shows what is wrong.
+            .catch { emit(0) }
+            .onEach { count ->
+                reduce { copy(miniApps = miniApps.map { if (it.id == badge.id) it.copy(badge = count) else it }) }
+            }
+            .launchIn(viewModelScope)
     }
 
     private fun toState(

@@ -6,7 +6,7 @@ import io.github.patrikstar.plaza.feature.kyc.ui.resources.Res
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.ic_kyc
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.kyc_mini_app_title
 
-/** The identity check's tile on Home (ADR-022); assemblers pass it to `homeEntries()`. */
+/** The identity check's icon on the main screen (ADR-041); assemblers pass it to `bankingEntries()`. */
 public val kycMiniAppAppearance: MiniAppAppearance = MiniAppAppearance(
     id = KycMiniApp.ID,
     title = Res.string.kyc_mini_app_title,

@@ -3,7 +3,7 @@ package io.github.patrikstar.plaza.app.graph
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.auth.domain.Session
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
-import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -21,12 +21,12 @@ class SessionAppStartTest {
     private val navigator = Navigator(startRoute = AuthRoute.Intro)
 
     @Test
-    fun aStoredSessionStartsOnHome() = runTest {
+    fun aStoredSessionStartsOnBanking() = runTest {
         val start = SessionAppStart(StoredAuth(DEMO_SESSION), navigator)
 
         start.start()
 
-        assertEquals(listOf(HomeRoute.Home), navigator.backStack.value)
+        assertEquals(listOf(BankingRoute.Overview), navigator.backStack.value)
         assertTrue(start.isReady.value)
     }
 
@@ -52,7 +52,7 @@ class SessionAppStartTest {
         storage.emit(DEMO_SESSION)
         runCurrent()
         assertTrue(start.isReady.value)
-        assertEquals(listOf(HomeRoute.Home), navigator.backStack.value)
+        assertEquals(listOf(BankingRoute.Overview), navigator.backStack.value)
     }
 
     @Test
@@ -64,6 +64,6 @@ class SessionAppStartTest {
         // A rotated Activity composes the app again.
         start.start()
 
-        assertEquals(listOf(HomeRoute.Home, SettingsRoute.Settings), navigator.backStack.value)
+        assertEquals(listOf(BankingRoute.Overview, SettingsRoute.Settings), navigator.backStack.value)
     }
 }

@@ -80,19 +80,19 @@
       done with M3 Settings as a typed DataStore with a Protocol Buffers file (ADR-025).
 - [ ] Exchange rates: keep the last snapshot in the database, so the first open offline shows it (ADR-023).
 - [ ] Process death / app restart keeps state on all three clients.
-- [x] Keep the sign-in session on the device, so a restart doesn't sign out; the splash waits for it and opens Home
-      or sign-in (ADR-028). Encrypted since it holds tokens (ADR-034).
+- [x] Keep the sign-in session on the device, so a restart doesn't sign out; the splash waits for it and opens the main
+      screen or sign-in (ADR-028). Encrypted since it holds tokens (ADR-034).
 - [ ] Errors after the first value: a flow that fails once content is shown gets a non-blocking
       `NoInternet` / `GeneralError` instead of the blocking load-failure dialog (PR #28 review).
 
 ## M3. Super-app shell and a second mini-app
 
-- [x] Home with mini-app tiles and the `MiniApp` registry, one back stack; tabs later (ADR-022).
+- [x] Home with mini-app tiles and the `MiniApp` registry, one back stack (ADR-022); replaced by Banking (ADR-041).
 - [x] Second mini-app: Exchange rates (Frankfurter, no key), with the first network client `core:network`
       (Ktor), rates as decimals in `kernel`, an in-memory cache (ADR-023).
 - [ ] Deep links into mini-apps.
 - [x] Settings feature (platform feature, not a mini-app): theme, language (English / Ukrainian at runtime),
-      default currency, sign-out; opened from a gear on Home (ADR-025).
+      default currency, sign-out; opened from a gear on the main screen (ADR-025).
 - [x] Lock-free in-memory repositories: one immutable state in a `MutableStateFlow`, compare-and-set (ADR-024).
 - [x] After sign-in, open Home instead of Split (`PostSignInNavigation` in `app:graph`, ADR-022).
 - [x] Third mini-app: Budget on Room (categories with monthly limits, month donut on Canvas), with my shares of
@@ -151,7 +151,8 @@
   - [x] KYC mini-app: the form and its status; accounts are opened only after the check, one per currency.
   - [x] Photos of the document and a selfie (ADR-039), with CameraX on Android.
   - [ ] More accounts in other currencies, closing an empty one.
-  - [ ] Navigation and look of the app, reworked. **ADR**
+  - [x] Navigation: Banking is the main screen, the mini-apps are icons on it (ADR-041).
+  - [ ] Look of the app, reworked.
   - [ ] Deposits.
   - [ ] Credit card, then loans.
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
@@ -173,9 +174,9 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
         `Navigator` (ADR-021).
 - [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
       `BasePickerViewModel`) (ADR-023).
-- [ ] Home with mini-app tiles (`HomeRoute.Home`, `HomeViewModel`, a SwiftUI tile twin); Split stops being the
-      SwiftUI root (ADR-022).
-- [ ] Settings screen (`SettingsRoute.Settings`, `SettingsViewModel`), Home's gear, Ukrainian strings in
+- [ ] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split
+      stops being the SwiftUI root (ADR-041).
+- [ ] Settings screen (`SettingsRoute.Settings`, `SettingsViewModel`), the main screen's gear, Ukrainian strings in
       `Localizable.xcstrings`, and the language switch for SwiftUI (`AppleLanguages`, ADR-025).
 - [ ] Budget: month, expense and category forms, Split import (`BudgetRoute`, six ViewModels), the "Move my shares
       to Budget" button in group details, chart colors in SwiftUI (ADR-026).
@@ -185,7 +186,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
       Banking" in settle-up (ADR-030).
 - [ ] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
 - [ ] Chat: chat list, new chat, conversation with the message menu and money cards (`ChatRoute`, three
-      ViewModels), "Group chat" in group details, badges on Home tiles (ADR-031).
+      ViewModels), "Group chat" in group details, the badge on its icon (ADR-031).
 - [ ] Identity check: status and the six-step form (`KycRoute`, two ViewModels), Banking's empty state (ADR-037). The camera
       for both iOS apps (ADR-039).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).

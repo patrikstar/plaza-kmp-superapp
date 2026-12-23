@@ -6,7 +6,7 @@ import io.github.patrikstar.plaza.feature.rates.ui.resources.Res
 import io.github.patrikstar.plaza.feature.rates.ui.resources.ic_exchange_rates
 import io.github.patrikstar.plaza.feature.rates.ui.resources.rates_mini_app_title
 
-/** Exchange rates' tile on Home (ADR-022); assemblers pass it to `homeEntries()`. */
+/** Exchange rates' icon on the main screen (ADR-041); assemblers pass it to `bankingEntries()`. */
 public val ratesMiniAppAppearance: MiniAppAppearance = MiniAppAppearance(
     id = RatesMiniApp.ID,
     title = Res.string.rates_mini_app_title,

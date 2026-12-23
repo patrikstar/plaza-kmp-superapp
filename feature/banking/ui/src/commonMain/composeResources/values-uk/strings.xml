@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="banking_mini_app_title">Банкінг</string>
 
     <string name="date_long">%1$d %2$s %3$d</string>
     <string name="date_today">Сьогодні</string>

@@ -6,7 +6,7 @@ Compose theme, tokens and shared components (ADR-010, ADR-017).
   both catalogs (`app/catalog`, `CatalogView`).
 - Components: `PlazaScreenScaffold`, `PlazaListRow`, `LabeledAmount`, `StateMessage` (a whole screen is empty), `SectionMessage` (one section is), skeletons, `PlazaTextField`,
   `PlazaPasswordField`, `PlazaCodeField`, `PlazaSearchField` (no SwiftUI twins yet: SwiftUI catch-up),
-  `MiniAppTile` + `MiniAppAppearance` (Home, ADR-022) and `CountBadge` (ADR-031; no SwiftUI twins yet),
+  `MiniAppShortcut` + `MiniAppAppearance` (main screen, ADR-041) and `CountBadge` (ADR-031; no SwiftUI twins yet),
   `PlazaDateField` (opens a date picker), `PlazaMark` and `SettingsButton` (ADR-040; no SwiftUI twins yet),
   `PlazaSheetHeader` (confirm action optional, "Cancel" by default), `ScreenOverlays`, `ContentErrorMessage` (root screen's failed load),
   `ObserveEffects` (the only way to collect effects).

@@ -34,7 +34,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountSize
 import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
-import io.github.patrikstar.plaza.core.designsystem.component.MiniAppTile
+import io.github.patrikstar.plaza.core.designsystem.component.MiniAppShortcut
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
@@ -150,11 +150,11 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             Text("Olena", style = PlazaTheme.typography.body, color = PlazaTheme.colors.textPrimary)
         }
 
-        SectionHeader("Mini-app tiles")
+        SectionHeader("Mini-app shortcuts")
         Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm)) {
             val icon = painterResource(Res.drawable.ic_catalog_tile)
-            MiniAppTile(title = "Split", icon = icon, onClick = {}, modifier = Modifier.weight(1f))
-            MiniAppTile(title = "Chat", icon = icon, onClick = {}, modifier = Modifier.weight(1f), badge = 3)
+            MiniAppShortcut(title = "Split", icon = icon, onClick = {})
+            MiniAppShortcut(title = "Chat", icon = icon, onClick = {}, badge = 3)
         }
 
         SectionHeader("Loading skeleton")

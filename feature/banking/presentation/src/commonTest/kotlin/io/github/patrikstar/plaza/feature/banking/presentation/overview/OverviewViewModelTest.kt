@@ -1,13 +1,15 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
+import io.github.patrikstar.plaza.core.navigation.MiniApp
+import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
-import io.github.patrikstar.plaza.feature.banking.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.SAVINGS
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.TRAVEL
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.VISA
@@ -17,28 +19,39 @@ import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 
 class OverviewViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeBankingRepository()
-    private val navigator = Navigator(Home).apply { navigate(BankingRoute.Overview) }
+    private val navigator = Navigator(BankingRoute.Overview)
 
     private val identity = MutableStateFlow(IdentityStatus.Confirmed)
     private var checksOpened = 0
+    private var settingsOpened = 0
 
-    private fun viewModel(status: Flow<IdentityStatus> = identity) = OverviewViewModel(
+    private fun viewModel(
+        status: Flow<IdentityStatus> = identity,
+        miniApps: List<MiniApp> = listOf(FakeMiniApp("split", order = 10)),
+        badges: List<MiniAppBadge> = emptyList(),
+    ) = OverviewViewModel(
         repository,
         object : IdentityStatusSource {
             override val status = status
         },
+        miniApps,
+        badges,
         FakeMoneyFormatter,
         navigator,
-    ) { checksOpened++ }
+        openIdentityCheck = { checksOpened++ },
+        openSettings = { settingsOpened++ },
+    )
 
     @Test
     fun showsCardsMaskedWithTheirAccountAndEveryAccount() {
@@ -137,6 +150,64 @@ class OverviewViewModelTest : MainDispatcherTest() {
 
         assertEquals(BankingRoute.Overview, navigator.current)
     }
+
+    @Test
+    fun miniAppsAreOrderedAndOpenOnTop() {
+        val rates = FakeMiniApp("rates", order = 20)
+        val viewModel = viewModel(miniApps = listOf(rates, FakeMiniApp("split", order = 10)))
+        assertEquals(listOf(MiniAppItem("split"), MiniAppItem("rates")), viewModel.state.value.miniApps)
+
+        viewModel.onIntent(OverviewIntent.MiniAppClicked("gone"))
+        viewModel.onIntent(OverviewIntent.MiniAppClicked("rates"))
+
+        assertEquals(listOf(BankingRoute.Overview, rates.entryRoute), navigator.backStack.value)
+    }
+
+    @Test
+    fun aBadgeFollowsItsCountAndSurvivesAChangeInTheBank() {
+        val count = MutableStateFlow(2)
+        val viewModel = viewModel(
+            miniApps = listOf(FakeMiniApp("split", order = 10), FakeMiniApp("chat", order = 20)),
+            badges = listOf(FakeBadge("chat", count)),
+        )
+
+        repository.accounts.value = emptyList()
+        assertEquals(listOf(MiniAppItem("split"), MiniAppItem("chat", badge = 2)), viewModel.state.value.miniApps)
+
+        count.value = 0
+        assertEquals(listOf(MiniAppItem("split"), MiniAppItem("chat")), viewModel.state.value.miniApps)
+    }
+
+    @Test
+    fun aBrokenBadgeLeavesTheMiniAppWithoutOne() {
+        val broken = flow<Int> { error("boom") }
+
+        val viewModel = viewModel(badges = listOf(FakeBadge("split", broken)))
+
+        assertEquals(listOf(MiniAppItem("split")), viewModel.state.value.miniApps)
+    }
+
+    @Test
+    fun twoMiniAppsWithOneIdFailFast() {
+        assertFailsWith<IllegalArgumentException> {
+            viewModel(miniApps = listOf(FakeMiniApp("split", order = 10), FakeMiniApp("split", order = 20)))
+        }
+    }
+
+    @Test
+    fun theGearOpensSettings() {
+        viewModel().onIntent(OverviewIntent.SettingsClicked)
+
+        assertEquals(1, settingsOpened)
+    }
+
+    private class FakeBadge(override val id: String, override val count: Flow<Int>) : MiniAppBadge
+
+    private class FakeMiniApp(override val id: String, override val order: Int) : MiniApp {
+        override val entryRoute: Route = FakeRoute(id)
+    }
+
+    private data class FakeRoute(val id: String) : Route
 }
 
 private val DOLLARS = SAVINGS.copy(id = AccountId("dollars"), balance = Money(0, Currency.USD))

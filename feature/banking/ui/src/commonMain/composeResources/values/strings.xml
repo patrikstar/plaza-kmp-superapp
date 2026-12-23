@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Banking. Every string also in values-uk (ADR-025). -->
 <resources>
-    <string name="banking_mini_app_title">Banking</string>
 
     <!-- Day, month in a date, year. -->
     <string name="date_long">%2$s %1$d, %3$d</string>

@@ -8,7 +8,7 @@ import io.github.patrikstar.plaza.core.navigation.Route
  * exhaustive Swift enum and a new screen without a view breaks the Swift build.
  */
 public sealed interface BankingRoute : Route {
-    /** Banking's start screen: my cards and accounts. */
+    /** The app's main screen: my cards, the mini-apps and my accounts (ADR-041). */
     public data object Overview : BankingRoute
 
     /** A new account of mine (ADR-036). */

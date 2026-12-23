@@ -12,7 +12,7 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
-/** The gear in the app bar of a screen that leads to Settings: Home, and the intro of the signed-out app. */
+/** The gear in the app bar of a screen that leads to Settings: the main one, and the intro of the signed-out app. */
 @Composable
 public fun SettingsButton(onClick: () -> Unit, modifier: Modifier = Modifier) {
     IconButton(onClick = onClick, modifier = modifier) {
