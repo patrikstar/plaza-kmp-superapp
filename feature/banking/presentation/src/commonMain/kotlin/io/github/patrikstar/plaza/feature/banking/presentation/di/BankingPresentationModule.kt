@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.banking.presentation.di
 
 import io.github.patrikstar.plaza.feature.banking.domain.TransferBetweenAccounts
 import io.github.patrikstar.plaza.feature.banking.presentation.card.CardDetailsViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.closed.ClosedAccountsViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.issue.IssueCardViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.open.OpenAccountViewModel
@@ -24,6 +25,7 @@ public val bankingPresentationModule: Module = module {
     viewModel<OverviewViewModel>()
     viewModel<OpenAccountViewModel>()
     viewModel<IssueCardViewModel>()
+    viewModel<ClosedAccountsViewModel>()
     viewModel<CardDetailsViewModel>()
     viewModel<AccountHistoryViewModel>()
     viewModel<TransferViewModel>()

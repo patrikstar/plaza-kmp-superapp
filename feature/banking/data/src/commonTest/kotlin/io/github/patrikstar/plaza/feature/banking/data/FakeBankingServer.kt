@@ -73,6 +73,12 @@ internal class FakeBankingServer : BankingServer {
         version++
     }
 
+    override suspend fun closeAccount(id: AccountId): Outcome<Unit> = answer {
+        val index = accounts.indexOfFirst { it.id == id.value }
+        accounts[index] = accounts[index].copy(closedAt = NOW + version)
+        version++
+    }
+
     override suspend fun issueCard(
         id: CardId,
         accountId: AccountId,

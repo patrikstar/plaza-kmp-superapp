@@ -43,6 +43,19 @@
     <string name="overview_open_card">open the card</string>
     <string name="overview_open_history">open the history</string>
 
+    <string name="close_account">Close account</string>
+    <string name="close_account_title">Close “%1$s”?</string>
+    <string name="close_account_body">All its cards stop working. This can’t be undone. The history stays under “Closed accounts”.</string>
+    <string name="close_account_confirm">Close</string>
+    <string name="close_account_not_empty_title">There is money on the account</string>
+    <string name="close_account_not_empty_body">Move it to another account or send it to someone. An empty account can be closed.</string>
+    <string name="close_account_pending_title">A payment is on its way</string>
+    <string name="close_account_pending_body">Its money may still come back. Close the account when the payment is completed.</string>
+    <string name="account_closed_on">Closed · %1$s</string>
+    <string name="closed_accounts_title">Closed accounts</string>
+    <string name="closed_accounts_empty_title">No closed accounts</string>
+    <string name="closed_accounts_empty_body">The history of accounts you close appears here.</string>
+
     <string name="open_account_title">New account</string>
     <string name="open_account_confirm">Open</string>
     <string name="open_account_name">Name</string>

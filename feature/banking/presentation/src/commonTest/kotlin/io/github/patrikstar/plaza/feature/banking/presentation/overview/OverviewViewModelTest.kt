@@ -116,6 +116,20 @@ class OverviewViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun closedAccountsAreNoSlidesButThereIsAWayToThem() {
+        val viewModel = viewModel()
+        assertFalse(viewModel.state.value.hasClosedAccounts)
+
+        repository.accounts.value = emptyList()
+        repository.closedAccounts.value = listOf(EVERYDAY.copy(balance = uah(0), closedOn = TODAY))
+
+        val state = viewModel.state.value
+        assertTrue(state.isEmpty && state.hasClosedAccounts)
+        viewModel.onIntent(OverviewIntent.ClosedAccountsClicked)
+        assertEquals(BankingRoute.ClosedAccounts, navigator.current)
+    }
+
+    @Test
     fun greetsTheUserByFirstName() {
         val viewModel = viewModel()
         assertEquals("Olena Koval", viewModel.state.value.userName)

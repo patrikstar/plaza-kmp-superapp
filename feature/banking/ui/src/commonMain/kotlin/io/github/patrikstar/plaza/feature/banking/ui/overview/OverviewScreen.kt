@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.banking.ui.overview
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
@@ -20,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -63,6 +65,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.overview.RecentTr
 import io.github.patrikstar.plaza.feature.banking.ui.card.previewFace
 import io.github.patrikstar.plaza.feature.banking.ui.recentSubtitle
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
+import io.github.patrikstar.plaza.feature.banking.ui.resources.closed_accounts_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_open_payment
 import io.github.patrikstar.plaza.feature.banking.ui.resources.ic_banking
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_confirm_identity
@@ -191,11 +194,13 @@ internal fun OverviewScreen(
                 state.isEmpty -> {
                     shortcuts()
                     item(key = "no-accounts") { NoAccounts(state.identity, onIntent) }
+                    if (state.hasClosedAccounts) closedAccounts(onIntent)
                 }
                 else -> {
                     item(key = "slides") { OverviewSlider(pagerState, slides, sides, onIntent) }
                     shortcuts()
                     if (inFront != null) recent(inFront, onIntent, sides)
+                    if (state.hasClosedAccounts) closedAccounts(onIntent)
                 }
             }
         }
@@ -260,6 +265,17 @@ private fun LazyListScope.recent(slide: OverviewSlide, onIntent: (OverviewIntent
                     recent = recent,
                     onClick = { onIntent(OverviewIntent.RecentClicked(slide.key, recent.transaction.id)) },
                 )
+            }
+        }
+    }
+}
+
+/** At the very end: rarely needed, but nothing else leads to the history of a closed account. */
+private fun LazyListScope.closedAccounts(onIntent: (OverviewIntent) -> Unit) {
+    item(key = "closed-accounts") {
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+            TextButton(onClick = { onIntent(OverviewIntent.ClosedAccountsClicked) }) {
+                Text(stringResource(Res.string.closed_accounts_title), color = PlazaTheme.colors.textSecondary)
             }
         }
     }
