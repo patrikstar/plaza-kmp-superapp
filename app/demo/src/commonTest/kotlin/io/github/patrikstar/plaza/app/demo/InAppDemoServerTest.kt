@@ -2,6 +2,10 @@ package io.github.patrikstar.plaza.app.demo
 
 import io.github.patrikstar.plaza.core.network.ServerAddress
 import io.github.patrikstar.plaza.core.network.serverHttpClient
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileApi
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
+import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.banking.contract.BankingApi
 import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
 import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
@@ -27,6 +31,7 @@ import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.resources.get
+import io.ktor.client.plugins.resources.patch
 import io.ktor.client.plugins.resources.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -140,6 +145,22 @@ class InAppDemoServerTest {
             after.transactions.map { it.kind }.toSet(),
         )
         assertEquals(before.accounts.first().balanceMinor, after.accounts.first().balanceMinor)
+    }
+
+    @Test
+    fun onlyThePhoneOfTheProfileChanges() = demo { fixture ->
+        suspend fun profile() = fixture.http.get(ProfileApi()).body<ProfileResponse>()
+        val before = profile()
+        assertEquals("UA" to listOf(ProfileFields.PHONE), before.country to before.editable)
+
+        fixture.http.patch(ProfileApi()) { setBody(UpdateProfileRequest(phone = "+4915123456789")) }
+        assertEquals("+4915123456789", profile().phone)
+
+        for (refused in listOf(UpdateProfileRequest(country = "DE"), UpdateProfileRequest(phone = "123"))) {
+            assertFailsWith<ResponseException> { fixture.http.patch(ProfileApi()) { setBody(refused) } }
+        }
+        fixture.server.restart()
+        assertEquals(before.phone, profile().phone)
     }
 
     @Test

@@ -39,9 +39,11 @@
     <string name="sign_up_birth_date_required">Виберіть дату народження</string>
     <string name="sign_up_birth_date_future">Ця дата ще не настала</string>
     <string name="sign_up_birth_date_too_young">Мінімальний вік: %1$d років</string>
+    <string name="sign_up_country_label">Країна проживання</string>
+    <string name="sign_up_country_required">Виберіть країну, де ви живете</string>
     <string name="sign_up_phone_label">Номер телефону</string>
     <string name="sign_up_phone_required">Введіть номер телефону</string>
-    <string name="sign_up_phone_invalid">Почніть із + та коду країни, наприклад +380 50 123 45 67</string>
+    <string name="sign_up_phone_invalid">Перевірте номер і код країни, наприклад +380 50 123 45 67</string>
     <string name="sign_up_name_too_long">Максимальна кількість символів: %1$d</string>
     <string name="sign_up_password_too_short">Мінімальна кількість символів: %1$d</string>
     <string name="sign_up_password_too_long">Максимальна кількість символів: %1$d</string>

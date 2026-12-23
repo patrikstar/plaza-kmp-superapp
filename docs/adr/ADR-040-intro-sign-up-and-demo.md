@@ -1,6 +1,6 @@
 # ADR-040: The intro, a longer sign-up and a demo
 
-- **Status:** Accepted
+- **Status:** Accepted (sign-up also asks for the country of residence, and phone numbers follow it: [ADR-044](ADR-044-country-of-residence.md))
 - **Date:** 2026-12-22
 - **Amends:** [ADR-021](ADR-021-sign-in-email-password-otp.md) (the first screen), [ADR-033](ADR-033-accounts-and-sessions.md)
   (what an account knows about its person)

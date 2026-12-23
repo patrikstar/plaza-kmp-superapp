@@ -16,14 +16,17 @@ import io.github.patrikstar.plaza.core.network.SharedLiveConnection
 import io.github.patrikstar.plaza.core.network.liveSocket
 import io.github.patrikstar.plaza.core.network.serverHttpClient
 import io.github.patrikstar.plaza.core.network.signedInServerClient
+import io.github.patrikstar.plaza.feature.auth.api.ResidenceSource
 import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
 import io.github.patrikstar.plaza.feature.auth.data.AuthServer
 import io.github.patrikstar.plaza.feature.auth.data.ServerAuthRepository
+import io.github.patrikstar.plaza.feature.auth.data.ServerProfileRepository
 import io.github.patrikstar.plaza.feature.auth.data.SessionStore
 import io.github.patrikstar.plaza.feature.auth.data.StoredSession
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.DemoData
 import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
+import io.github.patrikstar.plaza.feature.auth.domain.ProfileRepository
 import io.ktor.client.engine.HttpClientEngine
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,16 +41,18 @@ import org.koin.plugin.module.dsl.create
 /**
  * Needs `AppInfo`, `DataStoreDirectory` and `ServerAddress` from the assembler, the HTTP engine from `networkModule` and
  * [LocalUserData], [DemoServer] and [DemoData] from the app graph. Gives every feature the [ServerClient], the server as the signed-in user, its
- * [LiveConnection] and the [CurrentUser], and other features the [SignedInUserSource].
+ * [LiveConnection] and the [CurrentUser], and other features the [SignedInUserSource] and
+ * the [ResidenceSource].
  */
 public val authDataModule: Module = module {
     single<AuthServer> { create(::authServer) }
     // One, so one DataStore on the session file: a second one would fail.
     single<SessionStore> { create(::sessionStore) } binds
-        arrayOf(CurrentUser::class, SignedInUserSource::class)
+        arrayOf(CurrentUser::class, SignedInUserSource::class, ResidenceSource::class)
     single<ServerClient> { create(::serverClient) }
     single<LiveConnection>(createdAtStart = true) { create(::liveConnection) }
     single<AuthRepository> { create(::authRepository) }
+    single<ProfileRepository> { create(::profileRepository) }
 }
 
 internal const val SESSION_FILE = "session.pb"
@@ -99,3 +104,6 @@ private fun authRepository(
     appInfo: AppInfo,
 ): AuthRepository =
     ServerAuthRepository(server, client, store, localData, demoServer, demoData, deviceName = appInfo.deviceName)
+
+private fun profileRepository(client: ServerClient, store: SessionStore): ProfileRepository =
+    ServerProfileRepository(client, store)

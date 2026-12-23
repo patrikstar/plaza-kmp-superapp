@@ -45,6 +45,7 @@
     <string name="field_document_number">Document number</string>
     <string name="field_document_expires_on">Valid until</string>
     <string name="field_country">Country</string>
+    <string name="country_note">The country comes from your profile.</string>
     <string name="field_city">City</string>
     <string name="field_street">Street and house</string>
     <string name="field_postal_code">Postal code</string>

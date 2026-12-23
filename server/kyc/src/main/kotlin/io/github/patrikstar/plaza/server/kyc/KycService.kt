@@ -28,13 +28,22 @@ internal class KycService(
     private val live: LiveConnections,
     private val clock: Clock,
 ) {
-    /** One that wasn't begun starts with what the person said at sign-up. */
-    suspend fun application(userId: UUID): ApplicationResponse = store.transaction {
-        find(userId)?.run { ApplicationResponse(status, rejection, details, photoKinds(userId)) }
-    } ?: ApplicationResponse(ApplicationStatuses.DRAFT, details = registered.find(userId).toDetails())
+    /**
+     * One that wasn't begun starts with what the person said at sign-up. The country is the profile's until the
+     * application is sent, so it can't differ from it (ADR-044).
+     */
+    suspend fun application(userId: UUID): ApplicationResponse {
+        val person = registered.find(userId)
+        return store.transaction {
+            find(userId)?.run {
+                val shown = if (isEditable) details.withCountry(person?.country?.code) else details
+                ApplicationResponse(status, rejection, shown, photoKinds(userId))
+            }
+        } ?: ApplicationResponse(ApplicationStatuses.DRAFT, details = person.toDetails())
+    }
 
     suspend fun saveDraft(userId: UUID, details: ApplicationDetails) {
-        val draft = details.trimmed().also { it.requireStorable() }
+        val draft = details.trimmed().withCountry(null).also { it.requireStorable() }
         store.transaction {
             addDraft(userId)
             val saved = lock(userId)?.takeIf { it.isEditable } ?: throw notEditable()
@@ -58,13 +67,22 @@ internal class KycService(
     }
 
     suspend fun submit(userId: UUID) {
+        val country = registered.find(userId)?.country?.code
         val isSent = store.transaction {
             addDraft(userId)
             val saved = lock(userId)?.takeIf { it.isEditable } ?: return@transaction false
             val today = LocalDate.now(clock.withZone(ZoneOffset.UTC))
-            requireComplete(saved.details, photoKinds(userId), today)
+            val details = saved.details.withCountry(country)
+            requireComplete(details, photoKinds(userId), today)
             val reviewEndsAt = clock.millis() + REVIEW_TIME.inWholeMilliseconds
-            update(saved.copy(status = ApplicationStatuses.IN_REVIEW, rejection = null, reviewEndsAt = reviewEndsAt))
+            update(
+                saved.copy(
+                    status = ApplicationStatuses.IN_REVIEW,
+                    details = details,
+                    rejection = null,
+                    reviewEndsAt = reviewEndsAt,
+                ),
+            )
             true
         }
         if (isSent) live.send(userId, KycSignal.CHANGED)
@@ -115,6 +133,7 @@ private fun RegisteredPerson?.toDetails() = ApplicationDetails(
     firstName = this?.firstName?.takeIf(::isLatinName),
     lastName = this?.lastName?.takeIf(::isLatinName),
     birthDate = this?.birthDate?.toString(),
+    country = this?.country?.code,
 )
 
 /**

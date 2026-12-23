@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
 import io.github.patrikstar.plaza.feature.auth.domain.Session
+import io.github.patrikstar.plaza.shared.kernel.Country
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import kotlin.test.Test
@@ -195,6 +196,7 @@ class ServerAuthRepositoryTest {
             firstName = "Olena",
             lastName = "Koval",
             birthDate = LocalDate(1990, 12, 31),
+            country = Country.UA,
             phone = "+380501234567",
             email = "olena@plaza.dev",
             password = "long enough",
@@ -205,7 +207,7 @@ class ServerAuthRepositoryTest {
         assertEquals(
             listOf(
                 """POST /v1/auth/sign-up {"firstName":"Olena","lastName":"Koval","birthDate":"1990-12-31",""" +
-                    """"phone":"+380501234567","email":"olena@plaza.dev","password":"long enough"}""",
+                    """"country":"UA","phone":"+380501234567","email":"olena@plaza.dev","password":"long enough"}""",
             ),
             server.requests,
         )
@@ -304,8 +306,6 @@ class ServerAuthRepositoryTest {
     fun accountRulesAreTheServers() {
         assertEquals(SignUpRules.MAX_NAME_LENGTH, AccountRules.MAX_NAME_LENGTH)
         assertEquals(SignUpRules.MIN_AGE_YEARS, AccountRules.MIN_AGE_YEARS)
-        assertEquals(SignUpRules.MIN_PHONE_DIGITS, AccountRules.MIN_PHONE_DIGITS)
-        assertEquals(SignUpRules.MAX_PHONE_DIGITS, AccountRules.MAX_PHONE_DIGITS)
         assertEquals(SignUpRules.MAX_EMAIL_LENGTH, AccountRules.MAX_EMAIL_LENGTH)
         assertEquals(SignUpRules.MIN_PASSWORD_LENGTH, AccountRules.MIN_PASSWORD_LENGTH)
         assertEquals(SignUpRules.MAX_PASSWORD_LENGTH, AccountRules.MAX_PASSWORD_LENGTH)

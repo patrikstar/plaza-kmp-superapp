@@ -43,6 +43,14 @@ private class InMemoryAuthRecords(
         return true
     }
 
+    override fun lockUser(id: UUID): UserRecord? = users[id]
+
+    override fun updatePerson(userId: UUID, name: String, person: PersonalData) {
+        users.computeIfPresent(userId) { _, user ->
+            UserRecord(user.id, user.email, name, person, user.passwordHash, user.createdAt)
+        }
+    }
+
     override fun updatePassword(userId: UUID, passwordHash: String) {
         users.computeIfPresent(userId) { _, user ->
             UserRecord(user.id, user.email, user.name, user.person, passwordHash, user.createdAt)

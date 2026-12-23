@@ -64,6 +64,7 @@ import io.github.patrikstar.plaza.feature.kyc.ui.camera.PhotoCameraScreen
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.Res
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.camera_retake
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.consent
+import io.github.patrikstar.plaza.feature.kyc.ui.resources.country_note
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.currency_note
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.document_id_card
 import io.github.patrikstar.plaza.feature.kyc.ui.resources.document_passport
@@ -267,7 +268,13 @@ private fun PhotoCard(photo: KycPhotoUi, onClick: () -> Unit) {
 
 @Composable
 private fun AddressStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Unit) {
-    FormField(KycField.Country, state, onIntent, capitalization = KeyboardCapitalization.Words)
+    PlazaTextField(
+        value = PlazaStrings.countryName(state.countryCode),
+        onValueChange = {},
+        label = stringResource(Res.string.field_country),
+        readOnly = true,
+    )
+    Caption(stringResource(Res.string.country_note))
     FormField(KycField.City, state, onIntent, capitalization = KeyboardCapitalization.Words)
     FormField(KycField.Street, state, onIntent, capitalization = KeyboardCapitalization.Words)
     FormField(KycField.PostalCode, state, onIntent, imeAction = ImeAction.Done)
@@ -305,7 +312,7 @@ private fun ReviewStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Unit)
         state.photos.forEach { ReviewLine(stringResource(it.kind.title), stringResource(Res.string.photo_taken)) }
     }
     ReviewCard(KycStep.Address, onIntent) {
-        TextLine(KycField.Country, state)
+        ReviewLine(stringResource(Res.string.field_country), PlazaStrings.countryName(state.countryCode))
         TextLine(KycField.City, state)
         TextLine(KycField.Street, state)
         TextLine(KycField.PostalCode, state)
@@ -464,7 +471,6 @@ private val KycField.label: StringResource
         KycField.DocumentType -> Res.string.field_document_type
         KycField.DocumentNumber -> Res.string.field_document_number
         KycField.DocumentExpiresOn -> Res.string.field_document_expires_on
-        KycField.Country -> Res.string.field_country
         KycField.City -> Res.string.field_city
         KycField.Street -> Res.string.field_street
         KycField.PostalCode -> Res.string.field_postal_code
@@ -478,13 +484,13 @@ private val previewState = KycFormUiState(
         KycField.LastName to "Koval",
         KycField.TaxNumber to "1234567890",
         KycField.DocumentNumber to "123456789",
-        KycField.Country to "Ukraine",
         KycField.City to "Lviv",
         KycField.Street to "Rynok 1",
         KycField.PostalCode to "79000",
     ),
     dates = mapOf(KycField.BirthDate to KycDateUi(7_669, 1990, 12, 31)),
     photos = KycPhotoKind.entries.map { KycPhotoUi(it, isTaken = it != KycPhotoKind.Selfie) },
+    countryCode = "UA",
     currencyCode = "EUR",
 )
 

@@ -23,7 +23,6 @@ internal fun PersonDetails.errors(today: LocalDate): Map<KycField, KycFieldError
         KycField.DocumentExpiresOn,
         dateError(documentExpiresOn, KycFieldError.DocumentExpired) { ApplicationRules.isDocumentValid(it, today) },
     )
-    check(KycField.Country, lengthError(country))
     check(KycField.City, lengthError(city))
     check(KycField.Street, lengthError(street))
     check(KycField.PostalCode, lengthError(postalCode, ApplicationRules.MAX_POSTAL_CODE_LENGTH))
