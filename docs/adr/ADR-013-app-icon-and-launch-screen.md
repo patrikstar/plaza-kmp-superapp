@@ -1,6 +1,6 @@
 # ADR-013: App icon & launch screen
 
-- **Status:** Accepted
+- **Status:** Accepted (Amendment 1: animated splash inside the app, 2026-12-22)
 - **Date:** 2026-12-11
 
 ## Context
@@ -39,3 +39,31 @@ Values are duplicated as platform resources and documented next to the tokens th
 - iOS caches launch screens aggressively: when testing changes, delete the app (and restart the simulator if needed).
 - Holding the splash while restoring a session: Android has `setKeepOnScreenCondition`; iOS needs an in-app screen
   that looks identical to the launch screen. Decided when sessions exist.
+
+## Amendment 1 (2026-12-22): animated splash inside the app
+
+### Context
+The system splash screen stays static, and the brand gets a moment of its own after it: the four dots spin, change
+their distance to the center, take the shape of the mark again, and "Plaza" appears below. This replaces "no custom
+animated splash screens" above for the screen that follows the system one.
+
+### Options
+1. **A Compose screen in the shell that starts with the system splash's last picture** — chosen. One implementation
+   for Android 8+ and iOS-Compose, the name below the mark is ordinary text, and the hand-over can't be seen.
+2. An animated vector as the system splash icon — Android 12+ only, and no text below the icon.
+3. Lottie — a dependency and an asset for four circles.
+
+### Decision
+- `AnimatedSplash` (`app:shell`) is drawn before the first screen. The mark is 160 dp wide like the circle of the
+  system splash, in the same fixed colors. `markPoseAt` is the motion as a pure function: it starts and ends as the
+  mark at rest.
+- About 1.5 s: 0.9 s of motion, then the name, then a short hold and a cross-fade to the first screen.
+- It plays when the app starts, not on a return from the background, a rotation or a change of language.
+- With animations turned off on Android, the mark and the name are shown at once for a moment.
+- **Android:** the system splash stays until `PlazaApp` reports `onReadyToDraw`, and is removed without its fade.
+
+### Consequences
+- Every start is about 1.5 s longer. The first screen is composed, and loads its data, after the animation.
+- The size and colors of the mark are now also in `AnimatedSplash`/`SplashColors`: change them together with the
+  places listed above.
+- iOS-Compose shows it, too (not run while iOS builds are paused); iOS-SwiftUI gets it in the catch-up.

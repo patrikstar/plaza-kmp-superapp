@@ -29,3 +29,4 @@ four people (dots) around a shared center (mint): splitting, meeting, a super ap
 | `plaza-mark.svg` | glyph only, transparent — launch screens, docs |
 | `icon-composer/dots.svg`, `icon-composer/center.svg` | layers for the iOS Icon Composer file (`AppIcon.icon`) |
 | `app/android/src/main/res/drawable/ic_launcher_*.xml` | Android adaptive + themed icon (hand-converted vectors, 108dp canvas) |
+| `app/shell/.../splash/` (`MarkGeometry`, `SplashColors`) | the animated splash after the system one (geometry and colors repeated in code) |

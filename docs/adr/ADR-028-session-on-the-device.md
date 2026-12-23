@@ -39,7 +39,9 @@ without first flashing sign-in.
   second `start()` (a rotated Activity) keeps the back stack the user has moved on. `isReady` turns `true` after the
   back stack is set, so the first frame is already the right screen.
 - **Shell**: `PlazaApp` calls `start()` and draws nothing until `isReady` (and Settings, ADR-025).
-- **Android**: `installSplashScreen().setKeepOnScreenCondition { !appStart.isReady.value }`.
+- **Android**: the splash screen stays until `PlazaApp` calls `onReadyToDraw`, i.e. the first screen, theme and
+  language are known (it was `!appStart.isReady.value` until [ADR-013](ADR-013-app-icon-and-launch-screen.md)
+  Amendment 1).
 
 ## Consequences
 - A restart or process death keeps the user signed in; the back stack itself still starts over on Home (restoring it

@@ -8,7 +8,6 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.github.patrikstar.plaza.app.shell.PlazaApp
-import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
 import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingEntries
 import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingMiniAppAppearance
@@ -24,11 +23,8 @@ import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesMiniAppAppear
 import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitMiniAppAppearance
-import org.koin.android.ext.android.inject
 
 class MainActivity : ComponentActivity() {
-    private val appStart: AppStart by inject()
-
     /**
      * The theme chosen in Settings can differ from the device's: the system bar icons follow the drawn theme, or
      * they would be dark on a dark app bar.
@@ -40,8 +36,13 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         // Must run before super.onCreate(): applies postSplashScreenTheme and hooks the splash exit. The splash stays
-        // until the first screen is chosen from the stored session (ADR-028), so sign-in never flashes before Home.
-        installSplashScreen().setKeepOnScreenCondition { !appStart.isReady.value }
+        // until PlazaApp knows its first screen and theme (ADR-028), then goes at once: PlazaApp's own splash starts
+        // with the same picture, and the default fade would make the mark blink (ADR-013 Amendment 1).
+        var readyToDraw = false
+        installSplashScreen().apply {
+            setKeepOnScreenCondition { !readyToDraw }
+            setOnExitAnimationListener { it.remove() }
+        }
         enableEdgeToEdge()
         super.onCreate(savedInstanceState)
         setContent {
@@ -67,6 +68,7 @@ class MainActivity : ComponentActivity() {
                     kycEntries()
                 },
                 onDarkThemeChanged = ::matchSystemBarsTo,
+                onReadyToDraw = { readyToDraw = true },
             )
         }
     }

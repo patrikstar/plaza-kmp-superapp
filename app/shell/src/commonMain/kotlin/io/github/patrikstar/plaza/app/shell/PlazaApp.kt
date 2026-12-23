@@ -1,10 +1,15 @@
 package io.github.patrikstar.plaza.app.shell
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.navigation3.rememberViewModelStoreNavEntryDecorator
@@ -13,7 +18,9 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import io.github.patrikstar.plaza.app.shell.splash.AnimatedSplash
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaMotion
 import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.core.navigation.ModalRoute
 import io.github.patrikstar.plaza.core.navigation.Navigator
@@ -29,10 +36,12 @@ import org.koin.compose.koinInject
  *
  * Theme and language come from Settings (ADR-025), the first screen from [AppStart] (ADR-028). Nothing is drawn
  * until both are known (a few milliseconds, under the splash screen), so the first frame never flashes the wrong
- * theme, language or screen.
+ * theme, language or screen. The first thing drawn is [AnimatedSplash], which continues the system splash screen; the
+ * first screen is composed after it.
  *
  * @param entries passed in by the assembler, so the shell never depends on features.
  * @param onDarkThemeChanged tells the platform which theme is drawn, e.g. for the color of Android's system bar icons.
+ * @param onReadyToDraw called before the first frame with content: the platform can drop its splash screen.
  */
 @Composable
 public fun PlazaApp(
@@ -42,8 +51,12 @@ public fun PlazaApp(
     settingsSource: AppSettingsSource = koinInject(),
     appStart: AppStart = koinInject(),
     onDarkThemeChanged: (isDark: Boolean) -> Unit = {},
+    onReadyToDraw: () -> Unit = {},
 ) {
     LaunchedEffect(appStart) { appStart.start() }
+    // Saveable: a rotated Activity, or one the system restores from the recents, doesn't play the splash again.
+    // Kept outside ProvideAppLanguage, which starts its content over when the language changes.
+    var splashFinished by rememberSaveable { mutableStateOf(false) }
     val isStarted by appStart.isReady.collectAsStateWithLifecycle()
     val settings by settingsSource.settings.collectAsStateWithLifecycle(initialValue = null)
     val current = settings ?: return
@@ -54,10 +67,17 @@ public fun PlazaApp(
         ThemeMode.Dark -> true
     }
     LaunchedEffect(darkTheme) { onDarkThemeChanged(darkTheme) }
+    LaunchedEffect(Unit) { onReadyToDraw() }
 
     ProvideAppLanguage(current.language.tag) {
         PlazaTheme(darkTheme = darkTheme) {
-            PlazaNavDisplay(entries, navigator, modifier)
+            Crossfade(targetState = splashFinished, animationSpec = tween(PlazaMotion.baseMillis)) { finished ->
+                if (finished) {
+                    PlazaNavDisplay(entries, navigator, modifier)
+                } else {
+                    AnimatedSplash(onFinished = { splashFinished = true })
+                }
+            }
         }
     }
 }

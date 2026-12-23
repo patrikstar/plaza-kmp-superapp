@@ -2,6 +2,7 @@
 
 - `shell/`: `PlazaApp` = theme + Navigation 3 `NavDisplay` over `Navigator.backStack` + `ModalSheetSceneStrategy`.
   Theme and language come from `AppSettingsSource` (`settings:api`); `ProvideAppLanguage` is expect/actual (ADR-025).
+  `AnimatedSplash` plays before the first screen (ADR-013 Amendment 1): its first frame must equal the system splash.
   Knows no feature; features pass their `entry<…>` providers. Home's tiles come from `homeEntries(appearances)`:
   each mini-app's `ui` exposes a `MiniAppAppearance`, the assemblers (`MainActivity`, `MainViewController`) list them.
 - `graph/`: `plazaModule`, the Koin graph shared by all three assemblers (start route `AuthRoute.SignIn` + every
