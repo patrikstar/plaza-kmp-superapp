@@ -1,6 +1,6 @@
 # feature/*
 
-Features: `auth`, `settings` (platform), `split`, `rates`, `budget`, `banking`, `chat`, `kyc` (mini-apps; `banking` is the main screen, ADR-041). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
+Features: `auth`, `settings`, `applock` (platform), `split`, `rates`, `budget`, `banking`, `chat`, `kyc` (mini-apps; `banking` is the main screen, ADR-041). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
 read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030),
 `rates:api`: `ExchangeRateSource`, ADR-026; `banking:api`: `CardPaymentsSource`, ADR-029, `CompletedPaymentHandler`, ADR-030, `ReferencedPaymentsSource`, ADR-031;
@@ -8,10 +8,10 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
 `contract` for the API shared with the server (ADR-032; `auth`, `banking`, `chat`, `kyc`), seen only by its `data`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
   (`PostSignInNavigation`, `OpenSettings`, `OpenAppSettings`, `CurrentAccount`, `OpenDeleteAccount`, `SignOut`, `MoveExpensesToBudget`, `PayThroughBanking`,
-  `PayFromChat`, `OpenIdentityCheck`, `OpenBank`).
+  `PayFromChat`, `OpenIdentityCheck`, `OpenBank`, `OpenAppLock`).
 - A mini-app (ADR-022): `object XxxMiniApp : MiniApp` next to its routes, bound in its presentation module
   (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` (with its own `PlazaTint`) in `ui` that the assemblers pass to
-  `bankingEntries()`; the main screen shows it as an icon (ADR-041). A number on it: bind a `MiniAppBadge` too (ADR-031). A platform feature (`auth`, `settings`) and Banking have neither.
+  `bankingEntries()`; the main screen shows it as an icon (ADR-041). A number on it: bind a `MiniAppBadge` too (ADR-031). A platform feature (`auth`, `settings`, `applock`) and Banking have neither.
 - Start screens with `./gradlew newScreen`; paste the printed registrations.
 - ViewModels: `internal constructor`, created only by Koin (`viewModel<T>()`, `@InjectedParam` for route args).
 - Validation and money rules live in shared Kotlin, never in a UI. Errors are enums/codes; UIs localize.

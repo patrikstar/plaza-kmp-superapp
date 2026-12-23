@@ -3,7 +3,6 @@ package io.github.patrikstar.plaza.core.designsystem.component
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DisplayMode
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
@@ -27,6 +26,7 @@ import io.github.patrikstar.plaza.core.designsystem.resources.plaza_cancel
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_pick
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_select
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.window.PlazaDatePickerDialog
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -81,7 +81,7 @@ private fun PlazaDatePicker(epochDay: Long?, onSelect: (Long) -> Unit, onClose: 
         initialDisplayMode = DisplayMode.Input,
     )
     val selected = picker.selectedDateMillis?.floorDiv(MILLIS_PER_DAY)
-    DatePickerDialog(
+    PlazaDatePickerDialog(
         onDismissRequest = onClose,
         confirmButton = {
             TextButton(

@@ -9,16 +9,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.DatePickerDefaults
-import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DateRangePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ProvideTextStyle
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.material3.rememberDateRangePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -38,6 +34,9 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.designsystem.window.PlazaDatePickerDialog
+import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
+import io.github.patrikstar.plaza.core.designsystem.window.rememberPlazaSheetState
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryIntent
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryUiState
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AmountFormUi
@@ -91,7 +90,7 @@ private fun PeriodPicker(period: PeriodUi?, onIntent: (AccountHistoryIntent) -> 
     )
     val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
     val from = picker.selectedStartDateMillis?.floorDiv(MILLIS_PER_DAY)
-    DatePickerDialog(
+    PlazaDatePickerDialog(
         onDismissRequest = onClose,
         confirmButton = {
             TextButton(
@@ -164,18 +163,16 @@ internal fun AmountSheet(
     canClear: Boolean,
     onIntent: (AccountHistoryIntent) -> Unit,
 ) {
-    val sheet = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val sheet = rememberPlazaSheetState()
     val scope = rememberCoroutineScope()
 
     /** Slides the sheet away, then removes it. */
     fun close(intent: AccountHistoryIntent) {
         scope.launch { sheet.hide() }.invokeOnCompletion { onIntent(intent) }
     }
-    ModalBottomSheet(
+    PlazaModalSheet(
         onDismissRequest = { onIntent(AccountHistoryIntent.AmountDismissed) },
         sheetState = sheet,
-        containerColor = PlazaTheme.colors.surfaceDefault,
-        contentColor = PlazaTheme.colors.textPrimary,
     ) {
         AmountFormContent(
             form = form,

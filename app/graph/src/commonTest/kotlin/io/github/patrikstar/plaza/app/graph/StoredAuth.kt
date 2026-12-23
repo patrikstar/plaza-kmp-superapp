@@ -39,6 +39,10 @@ internal class StoredAuth(
 
     override suspend fun signOut(): Unit = error("unused")
 
+    override suspend fun endSession() {
+        (sessionFlow as MutableStateFlow).value = null
+    }
+
     override suspend fun hasWaitingData(): Boolean = error("unused")
 
     override suspend fun startDemo(): Outcome<Unit> = error("unused")

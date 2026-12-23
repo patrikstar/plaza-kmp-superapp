@@ -7,10 +7,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -33,6 +30,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationIntent
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.MoneyForm
 import io.github.patrikstar.plaza.feature.chat.ui.resources.Res
@@ -47,12 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MoneySheet(form: MoneyForm, onIntent: (ConversationIntent) -> Unit) {
-    ModalBottomSheet(
-        onDismissRequest = { onIntent(ConversationIntent.MoneyFormDismissed) },
-        sheetState = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded)),
-        containerColor = PlazaTheme.colors.surfaceDefault,
-        contentColor = PlazaTheme.colors.textPrimary,
-    ) {
+    PlazaModalSheet(onDismissRequest = { onIntent(ConversationIntent.MoneyFormDismissed) }) {
         val focus = remember { FocusRequester() }
         LaunchedEffect(Unit) { focus.requestFocus() }
         MoneyFormContent(form, onIntent, Modifier.focusRequester(focus))

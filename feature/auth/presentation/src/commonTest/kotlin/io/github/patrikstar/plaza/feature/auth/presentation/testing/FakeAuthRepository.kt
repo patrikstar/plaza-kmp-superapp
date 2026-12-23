@@ -85,6 +85,10 @@ internal class FakeAuthRepository : AuthRepository {
         mutableSession.value = null
     }
 
+    override suspend fun endSession() {
+        mutableSession.value = null
+    }
+
     var hasWaitingData = false
     var demosStarted = 0
     var demoError: AppError? = null

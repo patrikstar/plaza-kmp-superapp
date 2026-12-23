@@ -25,6 +25,8 @@ public sealed interface SettingsIntent {
 
     public data class CurrencySelected(val code: String) : SettingsIntent
 
+    public data object AppLockClicked : SettingsIntent
+
     /** Asks first: opens [SettingsDialog.ConfirmSignOut]. */
     public data object SignOutClicked : SettingsIntent
 

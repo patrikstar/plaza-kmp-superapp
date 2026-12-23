@@ -26,6 +26,9 @@ androidx-navigation3 = "1.2.0"
 # --- Camera (ADR-039, checked 2026-12-22) ---
 androidx-camera = "1.7.0"             # CameraX, latest stable; Android only
 
+# --- Biometrics (ADR-042, checked 2026-12-23) ---
+androidx-biometric = "1.4.0"          # latest stable; the first with a Compose API; Android only
+
 # --- KotlinX ---
 kotlinx-coroutines = "1.11.0"
 kotlinx-serialization = "1.13.0"      # latest stable (checked 2026-12-19); Ktor 3.6.3 asks for 1.11.0, the higher wins
@@ -82,6 +85,7 @@ compose-material3 = "1.12.0-alpha03"  # Material 3 for CMP 1.12 is published as 
 # --- AndroidX ---
 androidx-activity-compose = { module = "androidx.activity:activity-compose", version.ref = "androidx-activity" }
 # SplashScreen API backport: same splash on Android 8-11 as on 12+.
+androidx-biometric-compose = { module = "androidx.biometric:biometric-compose", version.ref = "androidx-biometric" }
 androidx-camera-camera2 = { module = "androidx.camera:camera-camera2", version.ref = "androidx-camera" }
 androidx-camera-compose = { module = "androidx.camera:camera-compose", version.ref = "androidx-camera" }
 androidx-camera-lifecycle = { module = "androidx.camera:camera-lifecycle", version.ref = "androidx-camera" }

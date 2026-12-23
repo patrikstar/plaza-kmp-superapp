@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.domain.SettingsRepository
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentAccount
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenAppLock
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenDeleteAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
 import kotlinx.coroutines.flow.combine
@@ -23,6 +24,7 @@ public class SettingsViewModel internal constructor(
     account: CurrentAccount,
     private val signOut: SignOut,
     private val openDeleteAccount: OpenDeleteAccount,
+    private val openAppLock: OpenAppLock,
     private val navigator: Navigator,
 ) : MviViewModel<SettingsUiState, SettingsIntent, SettingsEffect>(SettingsUiState()) {
 
@@ -48,6 +50,7 @@ public class SettingsViewModel internal constructor(
             is SettingsIntent.CurrencySelected ->
                 AppSettings.defaultCurrencyChoices.firstOrNull { it.code == intent.code }
                     ?.let { currency -> save { repository.setDefaultCurrency(currency) } }
+            SettingsIntent.AppLockClicked -> openAppLock.open()
             SettingsIntent.SignOutClicked ->
                 showDialog(SettingsDialog.ConfirmSignOut(isDemo = currentState.account == AccountKind.Demo))
             SettingsIntent.SignOutConfirmed -> {

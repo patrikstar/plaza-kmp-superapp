@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AppEntry
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
 import io.github.patrikstar.plaza.feature.auth.presentation.testing.FakeAuthRepository
@@ -31,8 +32,8 @@ class VerifyCodeViewModelTest {
     private val repository = FakeAuthRepository()
     private val route = AuthRoute.VerifyCode("challenge-1")
     private val navigator = Navigator(AuthRoute.Intro).apply { navigate(route) }
-    private val signedIn = mutableListOf<Boolean>()
-    private val postSignInNavigation = PostSignInNavigation { isNewAccount -> signedIn += isNewAccount }
+    private val signedIn = mutableListOf<AppEntry>()
+    private val postSignInNavigation = PostSignInNavigation { entry -> signedIn += entry }
 
     @BeforeTest
     fun setUp() {
@@ -106,14 +107,14 @@ class VerifyCodeViewModelTest {
         viewModel.onIntent(VerifyCodeIntent.CodeChanged("123456"))
 
         assertEquals(listOf("123456"), repository.verifiedCodes)
-        assertEquals(listOf(false), signedIn)
+        assertEquals(listOf(AppEntry.SignIn), signedIn)
     }
 
     @Test
     fun theCodeOfASignUpStartsANewAccount() {
         createViewModel(isNewAccount = true).onIntent(VerifyCodeIntent.CodeChanged("123456"))
 
-        assertEquals(listOf(true), signedIn)
+        assertEquals(listOf(AppEntry.SignUp), signedIn)
     }
 
     @Test
@@ -122,7 +123,7 @@ class VerifyCodeViewModelTest {
 
         viewModel.onIntent(VerifyCodeIntent.CodeChanged("123456"))
 
-        assertEquals(listOf(false), signedIn)
+        assertEquals(listOf(AppEntry.SignIn), signedIn)
         assertNull(viewModel.overlays.value.dialog)
     }
 

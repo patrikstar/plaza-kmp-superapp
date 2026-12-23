@@ -14,6 +14,7 @@ import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
+import io.github.patrikstar.plaza.core.designsystem.window.reportingTyping
 
 /**
  * A single-line form field: Material 3 outlined text field with Plaza shape and type (colors come from the theme's
@@ -38,7 +39,7 @@ public fun PlazaTextField(
 ) {
     OutlinedTextField(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = reportingTyping(onValueChange),
         modifier = modifier.fillMaxWidth(),
         label = { Text(label) },
         suffix = suffix?.let {

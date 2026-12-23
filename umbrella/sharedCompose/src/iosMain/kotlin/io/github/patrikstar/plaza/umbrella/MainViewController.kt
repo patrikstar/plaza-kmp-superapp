@@ -2,6 +2,8 @@ package io.github.patrikstar.plaza.umbrella
 
 import androidx.compose.ui.window.ComposeUIViewController
 import io.github.patrikstar.plaza.app.shell.PlazaApp
+import io.github.patrikstar.plaza.feature.applock.ui.AppLockGate
+import io.github.patrikstar.plaza.feature.applock.ui.navigation.appLockEntries
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
 import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingEntries
 import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetEntries
@@ -31,6 +33,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
     PlazaApp(
         entries = {
             authEntries()
+            appLockEntries()
             settingsEntries()
             splitEntries()
             ratesEntries()
@@ -47,5 +50,6 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
             chatEntries()
             kycEntries()
         },
+        gate = { screens -> AppLockGate(screens) },
     )
 }

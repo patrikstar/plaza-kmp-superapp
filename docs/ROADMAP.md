@@ -137,6 +137,9 @@
   - [x] App: registration, delete account in Settings (ADR-034).
   - [x] Intro with log in, sign up and a demo without a server; sign-up asks for the person and leads to the identity
         check (ADR-040).
+  - [x] App lock: PIN, biometrics on Android, "Are you still here?" after 10 minutes (ADR-042).
+  - [ ] The phone's password manager in sign-in and sign-up.
+  - [ ] Password reset: a code by email, then a new password.
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.
   - [ ] Money cards in direct chats.
@@ -189,13 +192,15 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
       ViewModels), "Group chat" in group details, the badge on its icon (ADR-031).
 - [ ] Identity check: status and the six-step form (`KycRoute`, two ViewModels), Banking's empty state (ADR-037). The camera
       for both iOS apps (ADR-039).
+- [ ] App lock: the gate, the PIN screens and its settings (`AppLockRoute`, four ViewModels), Face ID and Touch ID for both iOS
+      apps (ADR-042).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
       failed first load on SwiftUI shows the skeleton only.
 
 ## Later (from ADR-001, not ordered)
 
-Security (biometric lock, secure storage, screenshot protection, sessions), receipts OCR,
+Security (screenshot protection, sessions), receipts OCR,
 wallet/budget with charts and CSV import, widgets, server-driven home, feature flags, more
 mini-apps, binary size and build time tracking.
 

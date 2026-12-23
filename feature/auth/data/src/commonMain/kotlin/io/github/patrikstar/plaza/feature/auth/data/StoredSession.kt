@@ -35,7 +35,7 @@ internal class StoredSession(
     fun withProfile(profile: ProfileResponse) =
         StoredSession(profile.email, profile.id, profile.name, accessToken, refreshToken, dataOwnerId)
 
-    /** The server ended the session. The user didn't sign out, so their data waits for them. */
+    /** The session ended by itself. The user didn't sign out, so their data waits for them. */
     fun ended() = StoredSession(dataOwnerId = dataOwnerId)
 
     companion object {

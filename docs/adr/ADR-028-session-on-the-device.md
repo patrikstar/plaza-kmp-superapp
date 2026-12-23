@@ -1,7 +1,7 @@
 # ADR-028: The sign-in session on the device
 
 - **Status:** Accepted (the file is encrypted and holds the tokens since [ADR-034](ADR-034-app-session-with-the-server.md); signed out, the app starts on
-  the intro since [ADR-040](ADR-040-intro-sign-up-and-demo.md))
+  the intro since [ADR-040](ADR-040-intro-sign-up-and-demo.md); a stored session may open locked, or end, since [ADR-042](ADR-042-app-lock.md))
 - **Date:** 2026-12-20
 - **Refines:** [ADR-021](ADR-021-sign-in-email-password-otp.md) (the session survives a restart),
   [ADR-025](ADR-025-settings-and-typed-datastore.md) (a second typed DataStore file),

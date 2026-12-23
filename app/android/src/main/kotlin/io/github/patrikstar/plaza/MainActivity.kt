@@ -8,6 +8,8 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.github.patrikstar.plaza.app.shell.PlazaApp
+import io.github.patrikstar.plaza.feature.applock.ui.AppLockGate
+import io.github.patrikstar.plaza.feature.applock.ui.navigation.appLockEntries
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
 import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingEntries
 import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetEntries
@@ -47,6 +49,7 @@ class MainActivity : ComponentActivity() {
             PlazaApp(
                 entries = {
                     authEntries()
+                    appLockEntries()
                     settingsEntries()
                     splitEntries()
                     ratesEntries()
@@ -63,6 +66,7 @@ class MainActivity : ComponentActivity() {
                     chatEntries()
                     kycEntries()
                 },
+                gate = { screens -> AppLockGate(screens) },
                 onDarkThemeChanged = ::matchSystemBarsTo,
                 onReadyToDraw = { readyToDraw = true },
             )

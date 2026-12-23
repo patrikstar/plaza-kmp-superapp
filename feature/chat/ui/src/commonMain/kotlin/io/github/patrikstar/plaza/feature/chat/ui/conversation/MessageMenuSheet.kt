@@ -14,10 +14,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.ModalBottomSheet
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.Text
-import androidx.compose.material3.rememberBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
@@ -32,6 +29,8 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
+import io.github.patrikstar.plaza.core.designsystem.window.rememberPlazaSheetState
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationIntent
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationItem
@@ -56,13 +55,11 @@ import org.jetbrains.compose.resources.stringResource
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun MessageMenuSheet(menu: MessageMenu, onIntent: (ConversationIntent) -> Unit) {
-    val sheet = rememberBottomSheetState(SheetValue.Hidden, setOf(SheetValue.Hidden, SheetValue.Expanded))
+    val sheet = rememberPlazaSheetState()
     val scope = rememberCoroutineScope()
-    ModalBottomSheet(
+    PlazaModalSheet(
         onDismissRequest = { onIntent(ConversationIntent.MessageMenuDismissed) },
         sheetState = sheet,
-        containerColor = PlazaTheme.colors.surfaceDefault,
-        contentColor = PlazaTheme.colors.textPrimary,
     ) {
         // Slides away first: every choice also closes the menu.
         MenuContent(menu, onIntent = { scope.launch { sheet.hide() }.invokeOnCompletion { _ -> onIntent(it) } })

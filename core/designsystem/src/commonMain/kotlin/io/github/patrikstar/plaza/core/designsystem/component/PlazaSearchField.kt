@@ -26,6 +26,7 @@ import io.github.patrikstar.plaza.core.designsystem.resources.Res
 import io.github.patrikstar.plaza.core.designsystem.resources.ic_close
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_search_clear
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.window.reportingTyping
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -55,7 +56,7 @@ public fun PlazaSearchField(
     val keyboard = LocalSoftwareKeyboardController.current
     TextField(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = reportingTyping(onValueChange),
         modifier = modifier.fillMaxWidth().focusRequester(focusRequester),
         placeholder = {
             Text(placeholder, style = PlazaTheme.typography.body, color = PlazaTheme.colors.textSecondary)

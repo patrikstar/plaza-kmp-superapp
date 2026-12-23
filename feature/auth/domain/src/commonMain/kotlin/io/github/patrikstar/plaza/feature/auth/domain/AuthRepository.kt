@@ -59,4 +59,10 @@ public interface AuthRepository {
      * (ADR-033).
      */
     public suspend fun signOut()
+
+    /**
+     * Ends the [session] like the server does: the data stays on the device for the same person. For a session that ends
+     * without the person asking to be forgotten here, e.g. after a long time without activity (ADR-042).
+     */
+    public suspend fun endSession()
 }

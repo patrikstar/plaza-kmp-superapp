@@ -63,6 +63,14 @@ class LayerRulesTest {
         }
     }
 
+    /** ADR-042: a window that doesn't know the app lock would show above it. */
+    @Test
+    fun windowsComeFromTheDesignSystem() {
+        production.files
+            .filterNot { it.packagee?.name.orEmpty().startsWith("$ROOT.core.designsystem") }
+            .assertFalse { file -> file.imports.any { it.name in RAW_WINDOWS } }
+    }
+
     /** A feature's `database` module (Room entities, DAO; ADR-026) is its data layer's storage, nothing else's. */
     @Test
     fun databaseDependsOnlyOnCoreDatabase() {
@@ -81,6 +89,16 @@ class LayerRulesTest {
             }
     }
 }
+
+private val RAW_WINDOWS = setOf(
+    "androidx.compose.material3.AlertDialog",
+    "androidx.compose.material3.BasicAlertDialog",
+    "androidx.compose.material3.DatePickerDialog",
+    "androidx.compose.material3.DropdownMenu",
+    "androidx.compose.material3.ModalBottomSheet",
+    "androidx.compose.ui.window.Dialog",
+    "androidx.compose.ui.window.Popup",
+)
 
 internal const val ROOT = "io.github.patrikstar.plaza"
 

@@ -126,6 +126,10 @@ internal class ServerAuthRepository(
         }
     }
 
+    override suspend fun endSession() {
+        withContext(NonCancellable) { store.end() }
+    }
+
     private suspend fun start(session: SessionResponse) {
         if (store.dataOwnerId() != session.profile.id) localData.erase()
         store.start(session)

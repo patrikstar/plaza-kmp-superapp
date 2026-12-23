@@ -24,6 +24,7 @@ import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.designsystem.window.reportingTyping
 
 private val CellSize = 48.dp
 
@@ -48,7 +49,7 @@ public fun PlazaCodeField(
     // The whole field, error text included, is the text field: `modifier` (focus, size) applies to what takes input.
     BasicTextField(
         value = value,
-        onValueChange = onValueChange,
+        onValueChange = reportingTyping(onValueChange),
         enabled = enabled,
         singleLine = true,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.NumberPassword),

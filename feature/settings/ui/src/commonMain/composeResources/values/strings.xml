@@ -11,6 +11,7 @@
     <string name="settings_language_system">System</string>
     <string name="settings_default_currency">Default currency</string>
     <string name="settings_default_currency_hint">Preselected in Exchange rates and for new Split groups.</string>
+    <string name="settings_app_lock">PIN and biometrics</string>
     <string name="settings_leave_demo">Leave the demo</string>
     <string name="settings_leave_demo_title">Leave the demo?</string>
     <string name="settings_leave_demo_body">Everything you did here will be erased. The next demo starts from the beginning.</string>
