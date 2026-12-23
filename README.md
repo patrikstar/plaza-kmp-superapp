@@ -23,7 +23,7 @@ A reference codebase that demonstrates modern, production-grade approaches to mo
 
 | Area | Done | Planned |
 |---|---|---|
-| Sign-in | Registration and sign-in with email + password, then a one-time code by email, through the server; account deletion; the session with its tokens is kept in an encrypted file, refreshed by itself, and works offline | Biometric unlock |
+| Sign-in | An intro with a demo that needs no server or account; registration and sign-in with email + password, then a one-time code by email, through the server; account deletion; the session with its tokens is kept in an encrypted file, refreshed by itself, and works offline | Biometric unlock |
 | Split | Groups and members, expenses with equal / exact / shares / percent splits, balances, "who pays whom", simulated settle up with payment history; stored in Room 3 with client-made UUIDs | Offline-first sync with a server ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Budget | Categories with monthly limits, expenses, a month donut drawn on Compose Canvas; my shares of Split expenses moved in (converted at today's rate); stored in Room 3 (one app database with Split) | Migrations from the first release ([M2](docs/ROADMAP.md#m2-persistence-and-offline-first)) |
 | Banking | Accounts in several currencies with balances from a ledger, cards with a masked number, freeze and a flip to show the details, paged history (Paging 3) with filters and search by text, period and amount range, transfers between own accounts with conversion and an idempotency key; payments to other people by IBAN or card, at once inside Plaza, with a pending status and refunds for other banks, and a code by email for large amounts; the money is on the server, the history readable offline and back after a new sign-in; Split debts paid through Banking; card payments imported into Budget | Biometric unlock for card details, screenshot protection |
@@ -80,6 +80,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [037](docs/adr/ADR-037-identity-check-and-first-account.md) | Identity check (KYC) and the first account |
 | [038](docs/adr/ADR-038-bank-products-on-one-ledger.md) | Bank products (deposits, loans, credit cards) on one ledger |
 | [039](docs/adr/ADR-039-identity-check-photos.md) | Photos in the identity check |
+| [040](docs/adr/ADR-040-intro-sign-up-and-demo.md) | The intro, a longer sign-up and a demo |
 
 ## Getting started
 

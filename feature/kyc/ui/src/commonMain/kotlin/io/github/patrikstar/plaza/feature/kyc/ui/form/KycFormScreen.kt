@@ -40,12 +40,14 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycDateUi
@@ -358,8 +360,10 @@ private fun FormField(
 
 @Composable
 private fun DateField(field: KycField, state: KycFormUiState, onIntent: (KycFormIntent) -> Unit) {
-    KycDateField(
-        date = state.dates[field],
+    val date = state.dates[field]
+    PlazaDateField(
+        epochDay = date?.epochDay,
+        text = date?.let { dateText(it) }.orEmpty(),
         label = stringResource(field.label),
         errorText = state.errors[field]?.let { errorText(it) },
         onSelect = { onIntent(KycFormIntent.DateSelected(field, it)) },
@@ -384,6 +388,9 @@ private fun ReviewCard(step: KycStep, onIntent: (KycFormIntent) -> Unit, content
 
 @Composable
 private fun TextLine(field: KycField, state: KycFormUiState) = ReviewLine(field, state.text(field))
+
+@Composable
+private fun dateText(date: KycDateUi): String = PlazaStrings.longDate(date.day, date.month, date.year)
 
 @Composable
 private fun DateLine(field: KycField, state: KycFormUiState) =

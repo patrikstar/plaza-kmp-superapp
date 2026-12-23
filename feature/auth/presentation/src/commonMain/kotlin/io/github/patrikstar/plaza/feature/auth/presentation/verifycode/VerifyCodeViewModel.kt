@@ -20,6 +20,7 @@ import org.koin.core.annotation.InjectedParam
 
 public class VerifyCodeViewModel internal constructor(
     @InjectedParam private val challengeId: String,
+    @InjectedParam private val isNewAccount: Boolean,
     private val repository: AuthRepository,
     private val navigator: Navigator,
     private val postSignInNavigation: PostSignInNavigation,
@@ -85,7 +86,7 @@ public class VerifyCodeViewModel internal constructor(
                 repository.verifyCode(id, code)
                     .onSuccess {
                         isAccepted = true
-                        postSignInNavigation.openHome()
+                        postSignInNavigation.open(isNewAccount)
                     }
                     .onError(::onCodeRejected)
             } finally {

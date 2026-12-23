@@ -2,11 +2,22 @@ package io.github.patrikstar.plaza.feature.auth.contract
 
 import kotlinx.serialization.Serializable
 
-// Bodies with a password, a code or a token are plain classes, not data classes: a generated toString() would put the
-// secret into any log line that mentions the object.
+// Bodies with a password, a code, a token or personal data are plain classes, not data classes: a generated toString()
+// would put the secret into any log line that mentions the object.
 
+/**
+ * @property birthDate ISO 8601, `1990-12-31`.
+ * @property phone international, `+` and digits only: `+380501234567`.
+ */
 @Serializable
-public class SignUpRequest(public val name: String, public val email: String, public val password: String)
+public class SignUpRequest(
+    public val firstName: String,
+    public val lastName: String,
+    public val birthDate: String,
+    public val phone: String,
+    public val email: String,
+    public val password: String,
+)
 
 @Serializable
 public class SignInRequest(public val email: String, public val password: String)

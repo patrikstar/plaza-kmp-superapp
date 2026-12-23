@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.auth
 
 import java.time.Instant
+import java.time.LocalDate
 import java.util.UUID
 
 /** The auth tables. A separate interface, so the rules in [AuthService] are tested without a database too. */
@@ -41,10 +42,25 @@ internal interface AuthRecords {
     fun deleteAttemptsStartedBefore(time: Instant)
 }
 
+/** A plain class: personal data must not get into a log through `toString()`. */
+internal class PersonalData(
+    val firstName: String,
+    val lastName: String,
+    val birthDate: LocalDate,
+    val phone: String,
+) {
+    val fullName: String get() = "$firstName $lastName"
+}
+
+/**
+ * @property name what others see.
+ * @property person `null` for an account from before sign-up asked for it.
+ */
 internal class UserRecord(
     val id: UUID,
     val email: String,
     val name: String,
+    val person: PersonalData?,
     val passwordHash: String,
     val createdAt: Instant,
 )
@@ -61,7 +77,7 @@ internal data class ChallengeRecord(
     val issuedAt: Instant,
     val failedAttempts: Int = 0,
 ) {
-    data class NewAccount(val name: String, val passwordHash: String)
+    data class NewAccount(val person: PersonalData, val passwordHash: String)
 }
 
 internal data class SessionRecord(

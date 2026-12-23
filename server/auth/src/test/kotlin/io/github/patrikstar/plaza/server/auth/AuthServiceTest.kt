@@ -52,14 +52,14 @@ class AuthServiceTest {
     fun aRegisteredUserIsSignedIn() = runTest {
         val session = register(email = "  Olena@Example.com ")
 
-        assertEquals("Olena", session.profile.name)
+        assertEquals("Olena Koval", session.profile.name)
         assertEquals("olena@example.com", session.profile.email)
         assertEquals(session.profile, service.profile(UUID.fromString(session.profile.id)))
     }
 
     @Test
     fun aRegistrationWithoutTheCodeCreatesNoAccount() = runTest {
-        service.signUp(SignUpRequest("Olena", EMAIL, PASSWORD))
+        service.signUp(signUpRequest("Olena", EMAIL, PASSWORD))
 
         assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) { signIn() }
     }
@@ -69,7 +69,7 @@ class AuthServiceTest {
         register()
         mails.clear()
 
-        val challenge = service.signUp(SignUpRequest("Somebody", EMAIL, "another password"))
+        val challenge = service.signUp(signUpRequest("Somebody", EMAIL, "another password"))
 
         assertEquals("You already have a Plaza account", mails.single().subject)
         assertFalse(mails.single().text.contains(Regex("\\d{6}")))
@@ -79,9 +79,9 @@ class AuthServiceTest {
 
     @Test
     fun twoRegistrationsOfOneEmailMakeOneAccount() = runTest {
-        val first = service.signUp(SignUpRequest("First", EMAIL, PASSWORD))
+        val first = service.signUp(signUpRequest("First", EMAIL, PASSWORD))
         val firstCode = lastCode()
-        val second = service.signUp(SignUpRequest("Second", EMAIL, PASSWORD))
+        val second = service.signUp(signUpRequest("Second", EMAIL, PASSWORD))
         verify(second, lastCode())
 
         assertFailsWithCode(ApiErrorCodes.VERSION_CONFLICT) { verify(first, firstCode) }
@@ -90,17 +90,31 @@ class AuthServiceTest {
     @Test
     fun aRegistrationNamesEveryWrongField() = runTest {
         val error = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) {
-            service.signUp(SignUpRequest(" ", "olena@", "short"))
+            service.signUp(SignUpRequest(" ", "", "31.12.1990", "0501234567", "olena@", "short"))
         }
 
         assertEquals(
             listOf(
-                FieldError("name", ValidationCodes.REQUIRED),
+                FieldError("firstName", ValidationCodes.REQUIRED),
+                FieldError("lastName", ValidationCodes.REQUIRED),
+                FieldError("birthDate", ValidationCodes.INVALID_FORMAT),
+                FieldError("phone", ValidationCodes.INVALID_FORMAT),
                 FieldError("email", ValidationCodes.INVALID_FORMAT),
                 FieldError("password", ValidationCodes.TOO_SHORT),
             ),
             error.fieldErrors,
         )
+    }
+
+    /** The clock says 2026-12-22. */
+    @Test
+    fun anAccountIsForPeopleOfEighteen() = runTest {
+        val error = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) {
+            service.signUp(signUpRequest("Olena", EMAIL, PASSWORD, birthDate = "2008-12-23"))
+        }
+        assertEquals(listOf(FieldError("birthDate", AuthApiErrorCodes.TOO_YOUNG)), error.fieldErrors)
+
+        service.signUp(signUpRequest("Olena", EMAIL, PASSWORD, birthDate = "2008-12-22"))
     }
 
     @Test
@@ -198,7 +212,7 @@ class AuthServiceTest {
         isMailServerUp = false
 
         assertFailsWithCode(ApiErrorCodes.SERVER_UNAVAILABLE) {
-            service.signUp(SignUpRequest("Olena", EMAIL, PASSWORD))
+            service.signUp(signUpRequest("Olena", EMAIL, PASSWORD))
         }
     }
 
@@ -287,8 +301,11 @@ class AuthServiceTest {
         assertEquals(session.profile, service.profile(userId))
     }
 
+    private fun signUpRequest(firstName: String, email: String, password: String, birthDate: String = "1990-12-31") =
+        SignUpRequest(firstName, "Koval", birthDate, "+380501234567", email, password)
+
     private suspend fun register(email: String = EMAIL): SessionResponse =
-        verify(service.signUp(SignUpRequest("Olena", email, PASSWORD)), lastCode())
+        verify(service.signUp(signUpRequest("Olena", email, PASSWORD)), lastCode())
 
     private suspend fun signIn(): SessionResponse = verify(service.signIn(SignInRequest(EMAIL, PASSWORD)), lastCode())
 

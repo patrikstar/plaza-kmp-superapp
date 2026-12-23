@@ -54,7 +54,6 @@ import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
-/** The start screen while signed out (ADR-021). A root screen: system Back leaves the app. */
 @Composable
 public fun SignInRoute(
     modifier: Modifier = Modifier,
@@ -82,7 +81,11 @@ internal fun SignInScreen(
         onIntent(SignInIntent.SubmitClicked)
     }
 
-    PlazaScreenScaffold(title = stringResource(Res.string.sign_in_title), modifier = modifier) { contentPadding ->
+    PlazaScreenScaffold(
+        title = stringResource(Res.string.sign_in_title),
+        modifier = modifier,
+        onBack = { onIntent(SignInIntent.BackClicked) },
+    ) { contentPadding ->
         Column(
             modifier = Modifier
                 .fillMaxSize()

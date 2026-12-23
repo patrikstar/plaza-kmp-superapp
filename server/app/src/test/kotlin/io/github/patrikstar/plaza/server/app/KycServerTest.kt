@@ -43,7 +43,7 @@ class KycServerTest {
     @Test
     fun anApprovedPersonGetsTheirFirstAccount() = kyc { olena ->
         val empty = olena.application()
-        assertEquals(ApplicationStatuses.DRAFT to null, empty.status to empty.details.firstName)
+        assertEquals(ApplicationStatuses.DRAFT to null, empty.status to empty.details.taxNumber)
 
         olena.fillIn(details(firstName = " Olena "))
         val draft = olena.application()
@@ -67,6 +67,17 @@ class KycServerTest {
         olena.submit().expect(HttpStatusCode.NoContent)
         assertProblem(olena.save(details()), HttpStatusCode.Conflict, KycApiErrorCodes.NOT_EDITABLE)
         assertEquals(1, olena.bank().accounts.size)
+    }
+
+    @Test
+    fun theFormStartsWithWhatSignUpAsked() = kyc { olena ->
+        val details = olena.application().details
+        assertEquals("Olena" to "Koval", details.firstName to details.lastName)
+        assertEquals("1990-12-31", details.birthDate)
+
+        // Not in Latin letters: only the person knows how the document spells it.
+        val taras = olena.signUp("Тарас", email = "taras@example.com").application().details
+        assertEquals(null to "Koval", taras.firstName to taras.lastName)
     }
 
     @Test
@@ -217,7 +228,7 @@ class KycServerTest {
     fun theAppHearsOfTheAnswerAndOthersSeeNothing() = kyc { olena ->
         val taras = olena.signUp("Taras")
         olena.fillIn(details())
-        assertNull(taras.application().details.firstName)
+        assertNull(taras.application().details.taxNumber)
 
         val socket = olena.connect()
         socket.nextText() // Listening.

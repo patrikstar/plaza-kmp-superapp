@@ -11,6 +11,8 @@ kotlin {
             api(libs.kotlinx.coroutines.core)
             // `api`: the repository returns Outcome (ADR-009).
             api(projects.core.common)
+            // `api`: a new account has a birth date.
+            api(libs.kotlinx.datetime)
         }
     }
 }

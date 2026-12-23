@@ -70,6 +70,8 @@ public data class RecipientResponse(val name: String, val account: RecipientAcco
  * @property occurredAt the server's time in epoch milliseconds.
  * @property version when the line last changed: a payment's line changes with its status.
  * @property payment what a [TransactionKinds.PAYMENT_OUT] or [TransactionKinds.REFUND] line belongs to.
+ * @property cardId the card of a [TransactionKinds.CARD_PAYMENT], and [categoryKey] what the merchant sells
+ *   (`groceries`, …). Only the app's demo has them (ADR-040): the bank has no card purchases yet.
  */
 @Serializable
 public data class TransactionResponse(
@@ -81,6 +83,8 @@ public data class TransactionResponse(
     val occurredAt: Long,
     val version: Long,
     val payment: PaymentResponse? = null,
+    val cardId: String? = null,
+    val categoryKey: String? = null,
 )
 
 /** Values of [TransactionResponse.kind]. */
@@ -93,6 +97,10 @@ public object TransactionKinds {
 
     /** A rejected payment coming back. */
     public const val REFUND: String = "refund"
+
+    /** Only in the app's demo so far, like [CARD_PAYMENT]. */
+    public const val INCOME: String = "income"
+    public const val CARD_PAYMENT: String = "card_payment"
 }
 
 /**

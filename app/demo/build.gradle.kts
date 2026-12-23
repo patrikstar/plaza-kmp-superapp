@@ -1,0 +1,27 @@
+// The demo (ADR-040): answers for our server inside the app, and data for the mini-apps that live only on the device.
+plugins {
+    alias(libs.plugins.plaza.kmp.library)
+    alias(libs.plugins.kotlin.serialization)
+}
+
+kotlin {
+    sourceSets {
+        commonMain.dependencies {
+            // `api`: InAppDemoServer is a DemoServer.
+            api(projects.core.network)
+            // The demo speaks the server's API, so the features' data layers run as they are.
+            implementation(projects.shared.contract)
+            implementation(projects.feature.banking.contract)
+            implementation(projects.feature.chat.contract)
+            implementation(projects.feature.kyc.contract)
+            // `api`: LocalDemoData fills these repositories.
+            api(projects.feature.budget.domain)
+            api(projects.feature.split.domain)
+            // An engine without a network. Made for tests, but it is what a server inside the app needs.
+            implementation(libs.ktor.client.mock)
+        }
+        commonTest.dependencies {
+            implementation(libs.kotlinx.coroutines.test)
+        }
+    }
+}

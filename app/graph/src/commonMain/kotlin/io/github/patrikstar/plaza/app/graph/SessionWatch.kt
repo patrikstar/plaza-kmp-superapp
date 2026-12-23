@@ -10,7 +10,7 @@ import kotlinx.coroutines.flow.map
 
 /**
  * Follows the session while the app runs (ADR-034). When it ends, by a sign-out or by the server, whatever is open gives
- * way to sign-in, and Back never returns there. The first screen of the app is [SessionAppStart]'s.
+ * way to the intro, and Back never returns there. The first screen of the app is [SessionAppStart]'s.
  */
 internal class SessionWatch(
     private val auth: AuthRepository,
@@ -27,7 +27,7 @@ internal class SessionWatch(
                     // Finds out about a session that ended while the app was closed. Offline it stays as it is.
                     auth.refreshProfile()
                 } else {
-                    navigator.replaceAll(listOf(AuthRoute.SignIn))
+                    navigator.replaceAll(listOf(AuthRoute.Intro))
                 }
             }
     }

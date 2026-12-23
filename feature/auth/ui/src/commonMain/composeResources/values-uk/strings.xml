@@ -1,7 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="sign_in_title">Вітаємо в Plaza</string>
-    <string name="sign_in_subtitle">Увійдіть, щоб ділити рахунки з друзями.</string>
+    <string name="intro_title">Plaza</string>
+    <string name="intro_tagline">Банк, бюджет і спільні рахунки з друзями в одному застосунку.</string>
+    <string name="intro_log_in">Увійти</string>
+    <string name="intro_sign_up">Зареєструватися</string>
+    <string name="intro_demo">Переглянути демо</string>
+    <string name="intro_demo_confirm_title">Замінити збережені дані?</string>
+    <string name="intro_demo_confirm_body">На цьому телефоні ще є групи, бюджет і ненадіслані повідомлення останнього акаунта. Демо їх зітре. Щоб їх зберегти, увійдіть у той акаунт.</string>
+    <string name="intro_demo_confirm">Стерти й відкрити демо</string>
+    <string name="sign_in_title">Вхід</string>
+    <string name="sign_in_subtitle">Введіть email і пароль свого акаунта.</string>
     <string name="sign_in_email_label">Email</string>
     <string name="sign_in_password_label">Пароль</string>
     <string name="sign_in_submit">Продовжити</string>
@@ -23,8 +31,17 @@
     <string name="sign_in_sign_up">Створити акаунт</string>
     <string name="sign_up_title">Створення акаунта</string>
     <string name="sign_up_subtitle">Ми надішлемо код на email, щоб підтвердити адресу.</string>
-    <string name="sign_up_name_label">Ім’я</string>
-    <string name="sign_up_name_required">Введіть ім’я</string>
+    <string name="sign_up_first_name_label">Ім’я</string>
+    <string name="sign_up_first_name_required">Введіть ім’я</string>
+    <string name="sign_up_last_name_label">Прізвище</string>
+    <string name="sign_up_last_name_required">Введіть прізвище</string>
+    <string name="sign_up_birth_date_label">Дата народження</string>
+    <string name="sign_up_birth_date_required">Виберіть дату народження</string>
+    <string name="sign_up_birth_date_future">Ця дата ще не настала</string>
+    <string name="sign_up_birth_date_too_young">Мінімальний вік: %1$d років</string>
+    <string name="sign_up_phone_label">Номер телефону</string>
+    <string name="sign_up_phone_required">Введіть номер телефону</string>
+    <string name="sign_up_phone_invalid">Почніть із + та коду країни, наприклад +380 50 123 45 67</string>
     <string name="sign_up_name_too_long">Максимальна кількість символів: %1$d</string>
     <string name="sign_up_password_too_short">Мінімальна кількість символів: %1$d</string>
     <string name="sign_up_password_too_long">Максимальна кількість символів: %1$d</string>

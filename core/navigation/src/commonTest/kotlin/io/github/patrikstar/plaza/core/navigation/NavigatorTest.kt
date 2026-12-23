@@ -82,6 +82,16 @@ class NavigatorTest {
     }
 
     @Test
+    fun replaceCurrentKeepsWhatIsBelow() {
+        val navigator = Navigator(Home)
+        navigator.navigate(Details("a"))
+
+        navigator.replaceCurrent(Details("b"))
+
+        assertEquals(listOf(Home, Details("b")), navigator.backStack.value)
+    }
+
+    @Test
     fun backAtRootDoesNothing() {
         val navigator = Navigator(Home)
 

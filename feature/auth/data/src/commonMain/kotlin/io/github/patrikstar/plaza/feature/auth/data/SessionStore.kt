@@ -12,6 +12,8 @@ import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.domain.Session
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -25,11 +27,21 @@ internal class SessionStore(
     private val server: AuthServer,
 ) : SessionTokens, CurrentUser {
 
-    val session: Flow<Session?> = file.data.map { it.toSession() }.distinctUntilChanged()
+    /** In memory only: a demo doesn't outlive the process. */
+    private val demo = MutableStateFlow<Session?>(null)
+
+    val isDemo: Boolean get() = demo.value != null
+
+    val session: Flow<Session?> =
+        combine(file.data, demo) { stored, demo -> demo ?: stored.toSession() }.distinctUntilChanged()
 
     override val id: Flow<String?> = session.map { it?.userId }.distinctUntilChanged()
 
     suspend fun dataOwnerId(): String = file.data.first().dataOwnerId
+
+    fun startDemo() {
+        demo.value = Session(userId = "demo", name = "Olena Koval", email = "olena@plaza.example", isDemo = true)
+    }
 
     suspend fun start(session: SessionResponse) {
         file.updateData { StoredSession.of(session.profile, session.tokens) }
@@ -41,6 +53,7 @@ internal class SessionStore(
     }
 
     suspend fun signOut() {
+        demo.value = null
         file.updateData { StoredSession.SignedOut }
     }
 

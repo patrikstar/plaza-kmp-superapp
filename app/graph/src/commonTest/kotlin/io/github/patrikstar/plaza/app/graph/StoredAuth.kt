@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
+import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
 import io.github.patrikstar.plaza.feature.auth.domain.Session
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -19,8 +20,7 @@ internal class StoredAuth(
 
     override val session: Flow<Session?> get() = sessionFlow
 
-    override suspend fun signUp(name: String, email: String, password: String): Outcome<ChallengeId> =
-        error("unused")
+    override suspend fun signUp(account: NewAccount): Outcome<ChallengeId> = error("unused")
 
     override suspend fun signIn(email: String, password: String): Outcome<ChallengeId> = error("unused")
 
@@ -38,4 +38,8 @@ internal class StoredAuth(
     override suspend fun deleteAccount(password: String): Outcome<Unit> = error("unused")
 
     override suspend fun signOut(): Unit = error("unused")
+
+    override suspend fun hasWaitingData(): Boolean = error("unused")
+
+    override suspend fun startDemo(): Outcome<Unit> = error("unused")
 }

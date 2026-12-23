@@ -2,16 +2,21 @@ package io.github.patrikstar.plaza.app.graph
 
 import io.github.patrikstar.plaza.app.database.PlazaDatabase
 import io.github.patrikstar.plaza.app.database.di.plazaDatabaseModule
+import io.github.patrikstar.plaza.app.demo.InAppDemoServer
+import io.github.patrikstar.plaza.app.demo.LocalDemoData
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.network.DemoServer
 import io.github.patrikstar.plaza.core.network.di.networkModule
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
 import io.github.patrikstar.plaza.feature.auth.data.di.authDataModule
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
+import io.github.patrikstar.plaza.feature.auth.domain.DemoData
 import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.OpenAppSettings
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
 import io.github.patrikstar.plaza.feature.banking.api.CompletedPaymentHandler
 import io.github.patrikstar.plaza.feature.banking.data.di.bankingDataModule
@@ -19,6 +24,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresent
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
 import io.github.patrikstar.plaza.feature.budget.data.di.budgetDataModule
+import io.github.patrikstar.plaza.feature.budget.domain.BudgetRepository
 import io.github.patrikstar.plaza.feature.budget.presentation.di.budgetPresentationModule
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.chat.data.di.chatDataModule
@@ -35,6 +41,8 @@ import io.github.patrikstar.plaza.feature.rates.data.di.ratesDataModule
 import io.github.patrikstar.plaza.feature.rates.presentation.di.ratesPresentationModule
 import io.github.patrikstar.plaza.feature.settings.data.di.settingsDataModule
 import io.github.patrikstar.plaza.feature.settings.presentation.di.settingsPresentationModule
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenDeleteAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
@@ -46,6 +54,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThrou
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -84,11 +93,15 @@ public val plazaFeaturesModule: Module = module {
     )
     // Budget, Banking and Chat group by the user's day; the identity check needs it for ages.
     single<Today> { Today.Device }
-    single<PostSignInNavigation> { create(::openHomeAfterSignIn) }
+    single<PostSignInNavigation> { create(::openAfterSignIn) }
     single<OpenSettings> { create(::openSettings) }
+    single<OpenAppSettings> { create(::openAppSettings) }
+    single<CurrentAccount> { create(::currentAccount) }
     single<SignOut> { create(::signOut) }
     single<OpenDeleteAccount> { create(::openDeleteAccount) }
     single<LocalUserData> { create(::localUserData) }
+    single<DemoServer> { create(::demoServer) }
+    single<DemoData> { create(::demoData) }
     single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
     single<OpenIdentityCheck> { create(::openIdentityCheck) }
     single<OpenBank> { create(::openBank) }
@@ -99,17 +112,17 @@ public val plazaFeaturesModule: Module = module {
 
 /**
  * Everything except what only an assembler knows (ADR-007 Amendment 2): a new feature module goes here once.
- * The back stack starts on sign-in; [AppStart] moves it to Home before the first frame if a session is stored on the
- * device (ADR-028), and [SessionWatch] back to sign-in when the session ends.
+ * The back stack starts on the intro; [AppStart] moves it to Home before the first frame if a session is stored on the
+ * device (ADR-028), and [SessionWatch] back to the intro when the session ends.
  */
 public val plazaModule: Module = module {
     includes(plazaFeaturesModule)
-    single<Navigator> { create(::signInFirstNavigator) }
+    single<Navigator> { create(::introFirstNavigator) }
     single<AppStart> { create(::sessionAppStart) }
     single<SessionWatch>(createdAtStart = true) { create(::sessionWatch) }
 }
 
-private fun signInFirstNavigator(): Navigator = Navigator(startRoute = AuthRoute.SignIn)
+private fun introFirstNavigator(): Navigator = Navigator(startRoute = AuthRoute.Intro)
 
 private fun sessionAppStart(auth: AuthRepository, navigator: Navigator): AppStart = SessionAppStart(auth, navigator)
 
@@ -119,14 +132,32 @@ private fun sessionWatch(auth: AuthRepository, navigator: Navigator): SessionWat
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { watch.run() }
     }
 
-/** Sign-in leads to Home, the grid of mini-apps (ADR-022). */
-private fun openHomeAfterSignIn(navigator: Navigator): PostSignInNavigation =
-    PostSignInNavigation { navigator.replaceAll(listOf(HomeRoute.Home)) }
+/**
+ * Sign-in leads to Home, the grid of mini-apps (ADR-022). A new account goes on to the identity check, which opens the
+ * first bank account; Back leaves it for later.
+ */
+private fun openAfterSignIn(navigator: Navigator): PostSignInNavigation = PostSignInNavigation { isNewAccount ->
+    navigator.replaceAll(if (isNewAccount) listOf(HomeRoute.Home, KycRoute.Status) else listOf(HomeRoute.Home))
+}
 
 /** Settings is a platform feature: Home's gear opens it on top of Home (ADR-025). */
 private fun openSettings(
     navigator: Navigator,
 ): OpenSettings = OpenSettings { navigator.navigate(SettingsRoute.Settings) }
+
+/** The intro's gear opens the same Settings, without the account. */
+private fun openAppSettings(navigator: Navigator): OpenAppSettings =
+    OpenAppSettings { navigator.navigate(SettingsRoute.Settings) }
+
+private fun currentAccount(auth: AuthRepository): CurrentAccount = CurrentAccount {
+    auth.session.map { session ->
+        when {
+            session == null -> AccountKind.None
+            session.isDemo -> AccountKind.Demo
+            else -> AccountKind.Own
+        }
+    }
+}
 
 /** Split's "Move to Budget" opens Budget's import over the group, so Back returns to the group (ADR-026). */
 private fun moveExpensesToBudget(navigator: Navigator): MoveExpensesToBudget =
@@ -156,7 +187,7 @@ private fun payThroughBanking(navigator: Navigator): PayThroughBanking = SplitBa
 
 private fun settleSplitDebts(groups: GroupRepository): CompletedPaymentHandler = SplitBankingBridge.settleDebts(groups)
 
-/** [SessionWatch] then opens sign-in. */
+/** [SessionWatch] then opens the intro. */
 private fun signOut(auth: AuthRepository): SignOut = SignOut { auth.signOut() }
 
 /** Auth's screen over Settings, so Back returns there. */
@@ -165,3 +196,11 @@ private fun openDeleteAccount(navigator: Navigator): OpenDeleteAccount =
 
 /** Every mini-app's tables are in the one database (ADR-027). Theme and language are the device's, not the user's. */
 private fun localUserData(database: PlazaDatabase): LocalUserData = LocalUserData { database.clearAllTables() }
+
+/** Never cancelled: lives as long as the app. */
+private fun demoServer(): DemoServer = InAppDemoServer(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+
+private fun demoData(groups: GroupRepository, budget: BudgetRepository, today: Today): DemoData {
+    val local = LocalDemoData(groups, budget, today)
+    return DemoData { local.fill() }
+}

@@ -40,6 +40,10 @@ public data class PersonDetails(
     /** Of the first account. */
     val currency: Currency? = null,
 ) {
+    /** Nothing yet beyond what the server took over from the sign-up: the person hasn't begun. */
+    public val isUntouched: Boolean
+        get() = copy(firstName = "", lastName = "", birthDate = null) == PersonDetails()
+
     /** Personal data must not get into a log. */
     override fun toString(): String = "PersonDetails"
 }

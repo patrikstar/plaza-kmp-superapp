@@ -34,14 +34,20 @@ public class ServerAddress(public val url: String)
  * Our server as the signed-in user (ADR-034): every request carries their access token. A type of its own, so nobody
  * gets it by asking for an [HttpClient], and the token can't go to a third-party API.
  */
-public class ServerClient(public val http: HttpClient, private val address: ServerAddress) {
+public class ServerClient(
+    private val server: HttpClient,
+    private val address: ServerAddress,
+    private val demo: () -> HttpClient? = { null },
+) {
+    /** Ask for it on every request: during a demo it is another one ([DemoServer]). */
+    public val http: HttpClient get() = demo() ?: server
 
     /**
      * Opens a WebSocket at [path], as the signed-in user, for as long as [block] runs. It ends when the connection does;
      * throws what a request would when there is no connection to begin with.
      */
     public suspend fun webSocket(path: String, block: suspend DefaultClientWebSocketSession.() -> Unit) {
-        http.webSocket(
+        server.webSocket(
             request = {
                 url {
                     takeFrom(address.url)
@@ -79,11 +85,14 @@ public fun serverHttpClient(engine: HttpClientEngine, address: ServerAddress): H
 /**
  * Our server with [tokens]: an expired access token is refreshed and the request sent again, unseen by the caller.
  * Requests that fail together share one refresh.
+ *
+ * @param demo what to use instead, while it isn't `null`.
  */
 public fun signedInServerClient(
     engine: HttpClientEngine,
     address: ServerAddress,
     tokens: SessionTokens,
+    demo: () -> HttpClient? = { null },
 ): ServerClient {
     val serverHost = Url(address.url).host
     val client = HttpClient(engine) {
@@ -106,7 +115,7 @@ public fun signedInServerClient(
             }
         }
     }
-    return ServerClient(client, address)
+    return ServerClient(client, address, demo)
 }
 
 private fun HttpClientConfig<*>.serverDefaults(address: ServerAddress) {

@@ -1,0 +1,190 @@
+package io.github.patrikstar.plaza.app.demo
+
+import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
+import io.github.patrikstar.plaza.feature.banking.contract.AccountResponse
+import io.github.patrikstar.plaza.feature.banking.contract.CardResponse
+import io.github.patrikstar.plaza.feature.banking.contract.RecipientAccountDto
+import io.github.patrikstar.plaza.feature.banking.contract.RecipientResponse
+import io.github.patrikstar.plaza.feature.banking.contract.TransactionKinds
+import io.github.patrikstar.plaza.feature.banking.contract.TransactionResponse
+import io.github.patrikstar.plaza.shared.kernel.CardNumber
+import io.github.patrikstar.plaza.shared.kernel.Iban
+import kotlin.random.Random
+import kotlin.time.Duration.Companion.days
+import kotlin.time.Instant
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
+import kotlinx.datetime.LocalTime
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TransitionHandler
+import kotlinx.datetime.minus
+import kotlinx.datetime.toInstant
+import kotlinx.datetime.toLocalDateTime
+
+/**
+ * What the demo's bank starts with: three accounts, each with a card, and about four months of history that end now.
+ * Made from a fixed random seed: every demo tells the same story, moved to its own dates.
+ */
+internal class DemoBankStory(private val now: Instant, private val timeZone: TimeZone) {
+    private val random = Random(SEED)
+    private val today = now.toLocalDateTime(timeZone).date
+
+    private val everyday = account("everyday", "Everyday", "UAH", "2600700012345678901")
+    private val travel = account("travel", "Travel", "EUR", "2600700012345678902")
+    private val dollars = account("dollars", "Dollars", "USD", "2600700012345678903")
+
+    val accounts: List<AccountResponse> = listOf(everyday, travel, dollars)
+
+    val cards: List<CardResponse> = listOf(
+        card(everyday, "visa", "123456482", cvv = "417", expiryMonth = 8, years = 3),
+        card(travel, "mastercard", "987654193", cvv = "582", expiryMonth = 3, years = 2),
+        card(dollars, "visa", "555012377", cvv = "903", expiryMonth = 11, years = 4),
+    )
+
+    /** The last one's account is closed: a payment there comes back. */
+    val recipients: List<RecipientResponse> = listOf(
+        recipient("Marta Shevchenko", iban("UA", "3220010000026201234509876"), daysAgo = 2),
+        recipient(
+            "Danylo Bondar",
+            RecipientAccountDto(RecipientAccountDto.KIND_CARD, CardNumber.of("537541098765432").digits),
+            daysAgo = 6,
+        ),
+        recipient(
+            "Lena Schmidt",
+            RecipientAccountDto(RecipientAccountDto.KIND_IBAN, "DE89370400440532013000"),
+            daysAgo = 21,
+        ),
+        recipient("Taras Melnyk", iban("UA", "3052990000026209876540000"), daysAgo = 40),
+    )
+
+    val lines: List<TransactionResponse> = buildList {
+        val firstDay = today.minus(HISTORY_DAYS, DateTimeUnit.DAY)
+        add(line(everyday, 50_000_00, TransactionKinds.WELCOME_BONUS, "Plaza Bank", firstDay, OPENING_HOUR))
+        add(line(travel, 1_200_00, TransactionKinds.INCOME, "Northwind Studio", firstDay, OPENING_HOUR))
+        add(line(dollars, 850_00, TransactionKinds.INCOME, "Contoso Conference", firstDay, OPENING_HOUR))
+        for (daysAgo in HISTORY_DAYS - 1 downTo 0) {
+            val date = today.minus(daysAgo, DateTimeUnit.DAY)
+            when (date.day) {
+                5 -> add(line(everyday, 62_000_00, TransactionKinds.INCOME, "Plaza Labs", date, hour = 10))
+                10 -> add(purchase(everyday, date, utilities))
+                20 -> add(line(travel, 450_00, TransactionKinds.INCOME, "Northwind Studio", date, hour = 12))
+            }
+            repeat(random.nextInt(1, 4)) { add(purchase(everyday, date, hryvniaMerchants.pick())) }
+            if (random.nextInt(4) == 0) add(purchase(travel, date, euroMerchants.pick()))
+        }
+        // Today's story ends now.
+        removeAll { it.occurredAt > now.toEpochMilliseconds() }
+    }
+
+    private fun purchase(account: AccountResponse, date: LocalDate, merchant: Merchant): TransactionResponse {
+        val amountMinor = random.nextLong(merchant.minMinor, merchant.maxMinor + 1)
+        val hour = random.nextInt(FIRST_SHOPPING_HOUR, LAST_SHOPPING_HOUR + 1)
+        return line(account, -amountMinor, TransactionKinds.CARD_PAYMENT, merchant.name, date, hour)
+            .copy(cardId = cardId(account), categoryKey = merchant.categoryKey)
+    }
+
+    private var lineCount = 0
+
+    private fun line(
+        account: AccountResponse,
+        amountMinor: Long,
+        kind: String,
+        title: String,
+        date: LocalDate,
+        hour: Int,
+    ) = TransactionResponse(
+        id = "demo-line-${lineCount++}",
+        accountId = account.id,
+        amountMinor = amountMinor,
+        kind = kind,
+        title = title,
+        // A time that a clock change skipped takes the offset from before it, as a person would read the clock.
+        occurredAt = LocalDateTime(date, LocalTime(hour, random.nextInt(60)))
+            .toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE)
+            .toEpochMilliseconds(),
+        version = 0,
+    )
+
+    private fun List<Merchant>.pick(): Merchant {
+        var roll = random.nextInt(sumOf { it.weight })
+        return first { merchant -> (roll < merchant.weight).also { roll -= merchant.weight } }
+    }
+
+    /** The balance comes from the lines. */
+    private fun account(id: String, name: String, currency: String, number: String) = AccountResponse(
+        id = "demo-$id",
+        kind = AccountKinds.CURRENT,
+        name = name,
+        iban = Iban.of("UA", PLAZA_BANK + number).value,
+        currency = currency,
+        balanceMinor = 0,
+    )
+
+    private fun cardId(account: AccountResponse) = "${account.id}-card"
+
+    private fun card(
+        account: AccountResponse,
+        network: String,
+        number: String,
+        cvv: String,
+        expiryMonth: Int,
+        years: Int,
+    ) = CardResponse(
+        id = cardId(account),
+        accountId = account.id,
+        network = network,
+        number = CardNumber.of(PLAZA_CARD + number).digits,
+        expiryMonth = expiryMonth,
+        expiryYear = today.year + years,
+        cvv = cvv,
+        holder = "OLENA KOVAL",
+        isFrozen = false,
+    )
+
+    private fun iban(country: String, number: String) =
+        RecipientAccountDto(RecipientAccountDto.KIND_IBAN, Iban.of(country, number).value)
+
+    private fun recipient(name: String, account: RecipientAccountDto, daysAgo: Int) =
+        RecipientResponse(name, account, lastUsedAt = (now - daysAgo.days).toEpochMilliseconds())
+
+    private companion object {
+        const val SEED = 2026
+        const val HISTORY_DAYS = 120
+        const val OPENING_HOUR = 9
+        const val FIRST_SHOPPING_HOUR = 8
+        const val LAST_SHOPPING_HOUR = 21
+    }
+}
+
+/** @property categoryKey one of the Budget's preset keys. [weight]: how often it is picked. */
+private class Merchant(
+    val name: String,
+    val categoryKey: String,
+    val minMinor: Long,
+    val maxMinor: Long,
+    val weight: Int = 1,
+)
+
+private val utilities = Merchant("City Utilities", "housing", 2_800_00, 3_600_00)
+
+private val hryvniaMerchants = listOf(
+    Merchant("Green Basket", "groceries", 150_00, 1_800_00, weight = 5),
+    Merchant("Daily Market", "groceries", 80_00, 900_00, weight = 4),
+    Merchant("Bean & Leaf Café", "dining", 60_00, 280_00, weight = 4),
+    Merchant("Pizza Corner", "dining", 250_00, 900_00, weight = 2),
+    Merchant("City Metro", "transport", 8_00, 30_00, weight = 4),
+    Merchant("City Taxi", "transport", 120_00, 450_00, weight = 2),
+    Merchant("Pharmacy Plus", "health", 90_00, 1_200_00),
+    Merchant("Cinema Hall", "entertainment", 180_00, 500_00),
+    Merchant("StreamBox", "entertainment", 199_00, 199_00),
+    Merchant("Book Nook", "shopping", 250_00, 900_00),
+    Merchant("Home Goods", "shopping", 300_00, 2_500_00),
+)
+
+private val euroMerchants = listOf(
+    Merchant("Airport Café", "dining", 4_50, 18_00, weight = 2),
+    Merchant("Corner Bistro", "dining", 12_00, 55_00, weight = 2),
+    Merchant("Rail Tickets", "transport", 19_00, 89_00),
+    Merchant("Museum Shop", "shopping", 8_00, 45_00),
+)

@@ -6,7 +6,6 @@ import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
 import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
-import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
@@ -71,7 +70,7 @@ class PlazaServerTest {
 
                 val challenge = post<ChallengeResponse>(
                     "/v1/auth/sign-up",
-                    SignUpRequest("Олена", "olena@example.com", "correct horse"),
+                    signUpRequest("Олена", "olena@example.com"),
                 )
                 val code = mailpit.lastCode()
                 val wrongCode = if (code == "000000") "000001" else "000000"
@@ -83,7 +82,7 @@ class PlazaServerTest {
 
                 val profile = client.get("/v1/profile") { bearerAuth(tokens.accessToken) }
                 assertEquals(session.profile, Json.decodeFromString<ProfileResponse>(profile.bodyAsText()))
-                assertEquals("Олена", session.profile.name)
+                assertEquals("Олена Koval", session.profile.name)
 
                 val deleted = postJson("/v1/profile/delete", DeleteAccountRequest("correct horse"), tokens.accessToken)
                 assertEquals(HttpStatusCode.NoContent, deleted.status)
@@ -100,7 +99,7 @@ class PlazaServerTest {
                 serverOn(postgres, mailpit)
                 val challenge = post<ChallengeResponse>(
                     "/v1/auth/sign-up",
-                    SignUpRequest("Olena", "olena@example.com", "correct horse"),
+                    signUpRequest("Olena", "olena@example.com"),
                 )
                 val wrongCode = if (mailpit.lastCode() == "000000") "000001" else "000000"
 

@@ -10,6 +10,8 @@ import io.github.patrikstar.plaza.feature.kyc.contract.PhotoKinds
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.FirstAccount
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.RegisteredPerson
+import io.github.patrikstar.plaza.server.common.RegisteredPersons
 import io.github.patrikstar.plaza.server.common.notFound
 import io.ktor.http.HttpStatusCode
 import java.time.Clock
@@ -22,13 +24,14 @@ import kotlin.time.Duration.Companion.seconds
 internal class KycService(
     private val store: KycStore,
     private val firstAccount: FirstAccount,
+    private val registered: RegisteredPersons,
     private val live: LiveConnections,
     private val clock: Clock,
 ) {
+    /** One that wasn't begun starts with what the person said at sign-up. */
     suspend fun application(userId: UUID): ApplicationResponse = store.transaction {
         find(userId)?.run { ApplicationResponse(status, rejection, details, photoKinds(userId)) }
-            ?: ApplicationResponse(ApplicationStatuses.DRAFT, details = ApplicationDetails())
-    }
+    } ?: ApplicationResponse(ApplicationStatuses.DRAFT, details = registered.find(userId).toDetails())
 
     suspend fun saveDraft(userId: UUID, details: ApplicationDetails) {
         val draft = details.trimmed().also { it.requireStorable() }
@@ -107,6 +110,13 @@ internal class KycService(
         val REVIEW_TIME = 3.seconds
     }
 }
+
+/** A name in other letters is left out: only the person knows how their document spells it. */
+private fun RegisteredPerson?.toDetails() = ApplicationDetails(
+    firstName = this?.firstName?.takeIf(::isLatinName),
+    lastName = this?.lastName?.takeIf(::isLatinName),
+    birthDate = this?.birthDate?.toString(),
+)
 
 /**
  * Nobody checks documents here. As in payment sandboxes, the number decides what happens: with four zeros at its end the

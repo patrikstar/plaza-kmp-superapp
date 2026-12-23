@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.feature.kyc.ui.form
+package io.github.patrikstar.plaza.core.designsystem.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -21,22 +21,31 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
-import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
-import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycDateUi
-import io.github.patrikstar.plaza.feature.kyc.ui.resources.Res
-import io.github.patrikstar.plaza.feature.kyc.ui.resources.date_cancel
-import io.github.patrikstar.plaza.feature.kyc.ui.resources.date_long
-import io.github.patrikstar.plaza.feature.kyc.ui.resources.date_pick
-import io.github.patrikstar.plaza.feature.kyc.ui.resources.date_select
+import androidx.compose.ui.tooling.preview.Preview
+import io.github.patrikstar.plaza.core.designsystem.resources.Res
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_cancel
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_pick
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_select
+import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import org.jetbrains.compose.resources.stringResource
 
-/** Looks like the text fields around it, but a tap opens the date picker. */
+/**
+ * Looks like the text fields around it, but a tap opens the date picker.
+ *
+ * @param epochDay the date in days since 1970-01-01; `null` while none is chosen.
+ * @param text the same date as the user reads it, or empty.
+ */
 @Composable
-internal fun KycDateField(date: KycDateUi?, label: String, errorText: String?, onSelect: (epochDay: Long) -> Unit) {
+public fun PlazaDateField(
+    epochDay: Long?,
+    text: String,
+    label: String,
+    onSelect: (epochDay: Long) -> Unit,
+    modifier: Modifier = Modifier,
+    errorText: String? = null,
+) {
     var isPicking by rememberSaveable { mutableStateOf(false) }
-    val text = date?.let { dateText(it) }.orEmpty()
-    Box {
+    Box(modifier) {
         PlazaTextField(
             value = text,
             onValueChange = {},
@@ -49,7 +58,7 @@ internal fun KycDateField(date: KycDateUi?, label: String, errorText: String?, o
             Modifier
                 .matchParentSize()
                 .clickable(
-                    onClickLabel = stringResource(Res.string.date_pick),
+                    onClickLabel = stringResource(Res.string.plaza_date_pick),
                     role = Role.Button,
                     onClick = { isPicking = true },
                 )
@@ -59,19 +68,14 @@ internal fun KycDateField(date: KycDateUi?, label: String, errorText: String?, o
                 },
         )
     }
-    if (isPicking) KycDatePicker(date, onSelect, onClose = { isPicking = false })
+    if (isPicking) PlazaDatePicker(epochDay, onSelect, onClose = { isPicking = false })
 }
-
-/** "31 December 1990" in the user's language. */
-@Composable
-internal fun dateText(date: KycDateUi): String =
-    stringResource(Res.string.date_long, date.day, PlazaStrings.monthInDate(date.month), date.year)
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun KycDatePicker(date: KycDateUi?, onSelect: (Long) -> Unit, onClose: () -> Unit) {
+private fun PlazaDatePicker(epochDay: Long?, onSelect: (Long) -> Unit, onClose: () -> Unit) {
     val picker = rememberDatePickerState(
-        initialSelectedDateMillis = date?.epochDay?.times(MILLIS_PER_DAY),
+        initialSelectedDateMillis = epochDay?.times(MILLIS_PER_DAY),
         yearRange = YEARS,
         // Typing is faster than going back thirty years in a calendar.
         initialDisplayMode = DisplayMode.Input,
@@ -86,14 +90,22 @@ private fun KycDatePicker(date: KycDateUi?, onSelect: (Long) -> Unit, onClose: (
                     onClose()
                 },
                 enabled = selected != null,
-            ) { Text(stringResource(Res.string.date_select)) }
+            ) { Text(stringResource(Res.string.plaza_date_select)) }
         },
-        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(Res.string.date_cancel)) } },
+        dismissButton = { TextButton(onClick = onClose) { Text(stringResource(Res.string.plaza_cancel)) } },
     ) { DatePicker(picker) }
 }
 
-/** The picker counts in UTC milliseconds, the ViewModel in days. */
+/** The picker counts in UTC milliseconds, everything else in days. */
 private const val MILLIS_PER_DAY = 86_400_000L
 
 /** Birthdays and documents alike. */
 private val YEARS = 1900..2100
+
+@Preview
+@Composable
+private fun PlazaDateFieldPreview() {
+    PlazaTheme(darkTheme = true) {
+        PlazaDateField(epochDay = null, text = "", label = "Date of birth", onSelect = {}, errorText = "Pick a date")
+    }
+}

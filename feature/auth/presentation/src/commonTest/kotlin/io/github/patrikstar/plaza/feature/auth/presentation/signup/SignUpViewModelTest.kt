@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
@@ -15,32 +16,48 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.datetime.LocalDate
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class SignUpViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeAuthRepository()
-    private val navigator = Navigator(AuthRoute.SignIn).apply { navigate(AuthRoute.SignUp) }
-    private val viewModel = SignUpViewModel(repository, navigator)
+    private val navigator = Navigator(AuthRoute.Intro).apply { navigate(AuthRoute.SignUp) }
+    private val viewModel = SignUpViewModel(repository, { LocalDate(2026, 12, 22) }, navigator)
     private val state get() = viewModel.state.value
 
-    private fun fill(name: String = "Olena", email: String = "olena@plaza.dev", password: String = "long enough") {
-        viewModel.onIntent(SignUpIntent.NameChanged(name))
+    private fun fill(
+        firstName: String = "Olena",
+        lastName: String = "Koval",
+        birthDate: LocalDate = LocalDate(1990, 12, 31),
+        phone: String = "+380501234567",
+        email: String = "olena@plaza.dev",
+        password: String = "long enough",
+    ) {
+        viewModel.onIntent(SignUpIntent.FirstNameChanged(firstName))
+        viewModel.onIntent(SignUpIntent.LastNameChanged(lastName))
+        viewModel.onIntent(SignUpIntent.BirthDateSelected(birthDate.toEpochDays()))
+        viewModel.onIntent(SignUpIntent.PhoneChanged(phone))
         viewModel.onIntent(SignUpIntent.EmailChanged(email))
         viewModel.onIntent(SignUpIntent.PasswordChanged(password))
     }
 
     @Test
     fun errorsAppearAfterSubmitThenFollowInput() {
-        assertNull(state.nameError)
+        assertFalse(state.hasErrors)
 
         viewModel.onIntent(SignUpIntent.SubmitClicked)
-        assertEquals(NameError.Required, state.nameError)
+        assertEquals(NameError.Required, state.firstNameError)
+        assertEquals(NameError.Required, state.lastNameError)
+        assertEquals(BirthDateError.Required, state.birthDateError)
+        assertEquals(PhoneError.Required, state.phoneError)
         assertEquals(EmailError.Required, state.emailError)
         assertEquals(NewPasswordError.Required, state.passwordError)
 
-        fill(name = "n".repeat(51), email = "olena", password = "1234567")
-        assertEquals(NameError.TooLong, state.nameError)
+        fill(lastName = "n".repeat(51), phone = "0501234567", email = "olena", password = "1234567")
+        assertNull(state.firstNameError)
+        assertEquals(NameError.TooLong, state.lastNameError)
+        assertEquals(PhoneError.InvalidFormat, state.phoneError)
         assertEquals(EmailError.InvalidFormat, state.emailError)
         assertEquals(NewPasswordError.TooShort, state.passwordError)
 
@@ -51,20 +68,28 @@ class SignUpViewModelTest : MainDispatcherTest() {
 
     @Test
     fun limitsAreInclusive() {
-        fill(name = " ${"n".repeat(50)} ", password = "12345678")
+        fill(firstName = " ${"n".repeat(50)} ", password = "12345678")
         viewModel.onIntent(SignUpIntent.SubmitClicked)
 
-        assertEquals("n".repeat(50), repository.signUpCalls.single().first)
+        assertEquals("n".repeat(50), repository.signUpCalls.single().firstName)
     }
 
     @Test
     fun submitOpensTheCodeStepAndKeepsThePasswordAsTyped() {
-        fill(name = " Olena ", email = " olena@plaza.dev ", password = " with spaces ")
+        fill(
+            firstName = " Olena ",
+            phone = "+38 (050) 123-45-67",
+            email = " olena@plaza.dev ",
+            password = " with spaces ",
+        )
 
         viewModel.onIntent(SignUpIntent.SubmitClicked)
 
-        assertEquals(listOf(Triple("Olena", "olena@plaza.dev", " with spaces ")), repository.signUpCalls)
-        assertEquals(AuthRoute.VerifyCode("challenge-1"), navigator.backStack.value.last())
+        val account = repository.signUpCalls.single()
+        assertEquals("Olena" to "Koval", account.firstName to account.lastName)
+        assertEquals(LocalDate(1990, 12, 31) to "+380501234567", account.birthDate to account.phone)
+        assertEquals("olena@plaza.dev" to " with spaces ", account.email to account.password)
+        assertEquals(AuthRoute.VerifyCode("challenge-1", isNewAccount = true), navigator.backStack.value.last())
         assertTrue(state.canSubmit)
     }
 
@@ -80,10 +105,30 @@ class SignUpViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun backReturnsToSignIn() {
+    fun anAccountIsForPeopleOfEighteen() {
+        viewModel.onIntent(SignUpIntent.SubmitClicked)
+
+        fill(birthDate = LocalDate(2008, 12, 23))
+        assertEquals(BirthDateError.TooYoung, state.birthDateError)
+        fill(birthDate = LocalDate(2026, 12, 23))
+        assertEquals(BirthDateError.InTheFuture, state.birthDateError)
+        fill(birthDate = LocalDate(2008, 12, 22))
+        assertNull(state.birthDateError)
+        assertEquals(BirthDateUi(epochDay = 14_235, year = 2008, month = 12, day = 22), state.birthDate)
+    }
+
+    @Test
+    fun backReturnsToTheIntro() {
         viewModel.onIntent(SignUpIntent.BackClicked)
 
-        assertEquals(listOf(AuthRoute.SignIn), navigator.backStack.value)
+        assertEquals(listOf<Route>(AuthRoute.Intro), navigator.backStack.value)
+    }
+
+    @Test
+    fun whoHasAnAccountLogsInInstead() {
+        viewModel.onIntent(SignUpIntent.LogInClicked)
+
+        assertEquals(listOf(AuthRoute.Intro, AuthRoute.SignIn), navigator.backStack.value)
     }
 
     @Test

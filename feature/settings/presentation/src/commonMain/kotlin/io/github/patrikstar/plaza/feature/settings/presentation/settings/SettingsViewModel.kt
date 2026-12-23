@@ -7,8 +7,11 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.domain.SettingsRepository
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenDeleteAccount
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SignOut
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
@@ -17,19 +20,22 @@ import kotlinx.coroutines.launch
  */
 public class SettingsViewModel internal constructor(
     private val repository: SettingsRepository,
+    account: CurrentAccount,
     private val signOut: SignOut,
     private val openDeleteAccount: OpenDeleteAccount,
     private val navigator: Navigator,
 ) : MviViewModel<SettingsUiState, SettingsIntent, SettingsEffect>(SettingsUiState()) {
 
     init {
-        repository.settings.observeScreenContent(onBack = { navigator.back() }) { settings ->
+        val content = combine(repository.settings, account.observe(), ::Pair)
+        content.observeScreenContent(onBack = { navigator.back() }) { (settings, account) ->
             reduce {
                 copy(
                     isLoading = false,
                     theme = settings.theme,
                     language = settings.language,
                     currencyCode = settings.defaultCurrency.code,
+                    account = account,
                 )
             }
         }
@@ -42,7 +48,8 @@ public class SettingsViewModel internal constructor(
             is SettingsIntent.CurrencySelected ->
                 AppSettings.defaultCurrencyChoices.firstOrNull { it.code == intent.code }
                     ?.let { currency -> save { repository.setDefaultCurrency(currency) } }
-            SettingsIntent.SignOutClicked -> showDialog(SettingsDialog.ConfirmSignOut)
+            SettingsIntent.SignOutClicked ->
+                showDialog(SettingsDialog.ConfirmSignOut(isDemo = currentState.account == AccountKind.Demo))
             SettingsIntent.SignOutConfirmed -> {
                 dismiss<SettingsDialog.ConfirmSignOut>()
                 launchWithLoading { signOut.signOut() }

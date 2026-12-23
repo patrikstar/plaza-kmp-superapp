@@ -21,6 +21,8 @@ import io.ktor.http.HttpStatusCode
 import java.security.SecureRandom
 import java.time.Clock
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration
@@ -48,14 +50,14 @@ internal class AuthService(
 
     /** Answers the same for a taken email; only its owner learns about it, by email. */
     suspend fun signUp(request: SignUpRequest): ChallengeResponse {
-        val account = request.validated()
+        val account = request.validated(today())
         countAttempt(account.email)
         val passwordHash = hash(account.password)
         val isTaken = store.transaction { findUser(account.email) } != null
         return startChallenge(
             purpose = ChallengePurpose.SIGN_UP,
             email = account.email,
-            newAccount = if (isTaken) null else ChallengeRecord.NewAccount(account.name, passwordHash),
+            newAccount = if (isTaken) null else ChallengeRecord.NewAccount(account.person, passwordHash),
         )
     }
 
@@ -203,7 +205,14 @@ internal class AuthService(
         ChallengePurpose.SIGN_UP -> {
             // Nobody was told the code for a taken email, so typing it in was a lucky guess.
             val account = challenge.newAccount ?: throw wrongCode()
-            val user = UserRecord(UUID.randomUUID(), challenge.email, account.name, account.passwordHash, now())
+            val user = UserRecord(
+                id = UUID.randomUUID(),
+                email = challenge.email,
+                name = account.person.fullName,
+                person = account.person,
+                passwordHash = account.passwordHash,
+                createdAt = now(),
+            )
             if (!addUser(user)) {
                 throw ApiException(
                     HttpStatusCode.Conflict,
@@ -283,6 +292,8 @@ internal class AuthService(
         random.nextInt(CODE_BOUND).toString().padStart(AuthRules.CODE_LENGTH, '0')
 
     private fun now(): Instant = clock.instant()
+
+    private fun today(): LocalDate = LocalDate.ofInstant(now(), ZoneOffset.UTC)
 
     private fun elapsedSince(time: Instant): Duration = java.time.Duration.between(time, now()).toKotlinDuration()
 

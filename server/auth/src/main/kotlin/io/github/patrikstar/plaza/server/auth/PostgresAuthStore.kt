@@ -1,11 +1,13 @@
 package io.github.patrikstar.plaza.server.auth
 
 import java.time.Instant
+import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.jetbrains.exposed.v1.core.Column
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.eq
@@ -13,6 +15,7 @@ import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
+import org.jetbrains.exposed.v1.javatime.date
 import org.jetbrains.exposed.v1.javatime.timestampWithTimeZone
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -46,6 +49,10 @@ private object PostgresAuthRecords : AuthRecords {
         it[id] = user.id
         it[email] = user.email
         it[name] = user.name
+        it[firstName] = user.person?.firstName
+        it[lastName] = user.person?.lastName
+        it[birthDate] = user.person?.birthDate
+        it[phone] = user.person?.phone
         it[passwordHash] = user.passwordHash
         it[createdAt] = user.createdAt.toColumn()
     }.insertedCount > 0
@@ -124,7 +131,11 @@ private object PostgresAuthRecords : AuthRecords {
     private fun UpdateBuilder<*>.set(challenge: ChallengeRecord) {
         this[Challenges.purpose] = challenge.purpose
         this[Challenges.email] = challenge.email
-        this[Challenges.name] = challenge.newAccount?.name
+        val person = challenge.newAccount?.person
+        this[Challenges.firstName] = person?.firstName
+        this[Challenges.lastName] = person?.lastName
+        this[Challenges.birthDate] = person?.birthDate
+        this[Challenges.phone] = person?.phone
         this[Challenges.passwordHash] = challenge.newAccount?.passwordHash
         this[Challenges.codeHash] = challenge.codeHash
         this[Challenges.issuedAt] = challenge.issuedAt.toColumn()
@@ -144,19 +155,21 @@ private object PostgresAuthRecords : AuthRecords {
         id = this[Users.id],
         email = this[Users.email],
         name = this[Users.name],
+        person = person(Users.firstName, Users.lastName, Users.birthDate, Users.phone),
         passwordHash = this[Users.passwordHash],
         createdAt = this[Users.createdAt].toInstant(),
     )
 
     private fun ResultRow.toChallenge(): ChallengeRecord {
-        val name = this[Challenges.name]
+        val person =
+            person(Challenges.firstName, Challenges.lastName, Challenges.birthDate, Challenges.phone)
         val passwordHash = this[Challenges.passwordHash]
         return ChallengeRecord(
             id = this[Challenges.id],
             purpose = this[Challenges.purpose],
             email = this[Challenges.email],
-            newAccount = if (name != null && passwordHash != null) {
-                ChallengeRecord.NewAccount(name, passwordHash)
+            newAccount = if (person != null && passwordHash != null) {
+                ChallengeRecord.NewAccount(person, passwordHash)
             } else {
                 null
             },
@@ -165,6 +178,19 @@ private object PostgresAuthRecords : AuthRecords {
             failedAttempts = this[Challenges.failedAttempts],
         )
     }
+
+    /** They are filled in together or not at all. */
+    private fun ResultRow.person(
+        firstName: Column<String?>,
+        lastName: Column<String?>,
+        birthDate: Column<LocalDate?>,
+        phone: Column<String?>,
+    ): PersonalData? = PersonalData(
+        firstName = this[firstName] ?: return null,
+        lastName = this[lastName] ?: return null,
+        birthDate = this[birthDate] ?: return null,
+        phone = this[phone] ?: return null,
+    )
 
     private fun ResultRow.toSession() = SessionRecord(
         id = this[Sessions.id],
@@ -184,6 +210,10 @@ private object Users : Table("auth_user") {
     val id = javaUUID("id")
     val email = text("email")
     val name = text("name")
+    val firstName = text("first_name").nullable()
+    val lastName = text("last_name").nullable()
+    val birthDate = date("birth_date").nullable()
+    val phone = text("phone").nullable()
     val passwordHash = text("password_hash")
     val createdAt = timestampWithTimeZone("created_at")
 }
@@ -192,7 +222,10 @@ private object Challenges : Table("auth_challenge") {
     val id = javaUUID("id")
     val purpose = enumerationByName<ChallengePurpose>("purpose", length = 10)
     val email = text("email")
-    val name = text("name").nullable()
+    val firstName = text("first_name").nullable()
+    val lastName = text("last_name").nullable()
+    val birthDate = date("birth_date").nullable()
+    val phone = text("phone").nullable()
     val passwordHash = text("password_hash").nullable()
     val codeHash = text("code_hash")
     val issuedAt = timestampWithTimeZone("issued_at")

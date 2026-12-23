@@ -1,6 +1,6 @@
 # ADR-037: Identity check (KYC) and the first account
 
-- **Status:** Accepted
+- **Status:** Accepted (it opens after a sign-up and starts with its data since [ADR-040](ADR-040-intro-sign-up-and-demo.md))
 - **Date:** 2026-12-22
 - **Refines:** [ADR-032](ADR-032-server-foundation.md) (a fourth feature module, `server/kyc`),
   [ADR-036](ADR-036-banking-on-the-server.md) (how a person gets the first account)

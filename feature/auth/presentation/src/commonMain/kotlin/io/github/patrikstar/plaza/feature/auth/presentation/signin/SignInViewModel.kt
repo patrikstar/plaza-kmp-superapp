@@ -8,7 +8,6 @@ import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 
-/** Root screen of the signed-out app: Back leaves the app. */
 public class SignInViewModel internal constructor(
     private val repository: AuthRepository,
     private val navigator: Navigator,
@@ -26,7 +25,8 @@ public class SignInViewModel internal constructor(
                 updateForm { copy(isCredentialsRejected = false) }
             }
             SignInIntent.SubmitClicked -> submit()
-            SignInIntent.SignUpClicked -> navigator.navigate(AuthRoute.SignUp)
+            SignInIntent.SignUpClicked -> navigator.replaceCurrent(AuthRoute.SignUp)
+            SignInIntent.BackClicked -> navigator.back()
         }
     }
 

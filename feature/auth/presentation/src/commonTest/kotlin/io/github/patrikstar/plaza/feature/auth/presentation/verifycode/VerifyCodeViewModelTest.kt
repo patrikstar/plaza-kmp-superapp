@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.auth.presentation.verifycode
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
@@ -29,9 +30,9 @@ class VerifyCodeViewModelTest {
     private val scheduler = TestCoroutineScheduler()
     private val repository = FakeAuthRepository()
     private val route = AuthRoute.VerifyCode("challenge-1")
-    private val navigator = Navigator(AuthRoute.SignIn).apply { navigate(route) }
-    private var homeOpened = 0
-    private val postSignInNavigation = PostSignInNavigation { homeOpened++ }
+    private val navigator = Navigator(AuthRoute.Intro).apply { navigate(route) }
+    private val signedIn = mutableListOf<Boolean>()
+    private val postSignInNavigation = PostSignInNavigation { isNewAccount -> signedIn += isNewAccount }
 
     @BeforeTest
     fun setUp() {
@@ -43,7 +44,8 @@ class VerifyCodeViewModelTest {
         Dispatchers.resetMain()
     }
 
-    private fun createViewModel() = VerifyCodeViewModel("challenge-1", repository, navigator, postSignInNavigation)
+    private fun createViewModel(isNewAccount: Boolean = false) =
+        VerifyCodeViewModel("challenge-1", isNewAccount, repository, navigator, postSignInNavigation)
 
     private fun waitSeconds(seconds: Int) {
         scheduler.advanceTimeBy(seconds.seconds)
@@ -95,7 +97,7 @@ class VerifyCodeViewModelTest {
     }
 
     @Test
-    fun fullCodeIsVerifiedAtOnceAndOpensHome() {
+    fun fullCodeIsVerifiedAtOnceAndSignsIn() {
         val viewModel = createViewModel()
 
         viewModel.onIntent(VerifyCodeIntent.CodeChanged("12345"))
@@ -104,7 +106,14 @@ class VerifyCodeViewModelTest {
         viewModel.onIntent(VerifyCodeIntent.CodeChanged("123456"))
 
         assertEquals(listOf("123456"), repository.verifiedCodes)
-        assertEquals(1, homeOpened)
+        assertEquals(listOf(false), signedIn)
+    }
+
+    @Test
+    fun theCodeOfASignUpStartsANewAccount() {
+        createViewModel(isNewAccount = true).onIntent(VerifyCodeIntent.CodeChanged("123456"))
+
+        assertEquals(listOf(true), signedIn)
     }
 
     @Test
@@ -113,7 +122,7 @@ class VerifyCodeViewModelTest {
 
         viewModel.onIntent(VerifyCodeIntent.CodeChanged("123456"))
 
-        assertEquals(1, homeOpened)
+        assertEquals(listOf(false), signedIn)
         assertNull(viewModel.overlays.value.dialog)
     }
 
@@ -124,7 +133,7 @@ class VerifyCodeViewModelTest {
 
         viewModel.onIntent(VerifyCodeIntent.CodeChanged("000000"))
         assertEquals(CodeError.Invalid, viewModel.state.value.codeError)
-        assertEquals(0, homeOpened)
+        assertEquals(emptyList(), signedIn)
         assertFalse(viewModel.state.value.canSubmit)
 
         viewModel.onIntent(VerifyCodeIntent.CodeChanged("00000"))
@@ -142,7 +151,7 @@ class VerifyCodeViewModelTest {
     }
 
     @Test
-    fun lockedChallengeTakesNoMoreInputAndBackLeadsToSignIn() {
+    fun lockedChallengeTakesNoMoreInputAndBackLeadsOut() {
         repository.verifyError = AppError(AuthErrorCodes.OTP_TOO_MANY_ATTEMPTS)
         val viewModel = createViewModel()
         viewModel.onIntent(VerifyCodeIntent.CodeChanged("000000"))
@@ -156,7 +165,7 @@ class VerifyCodeViewModelTest {
         assertEquals("000000", viewModel.state.value.code)
 
         viewModel.onIntent(VerifyCodeIntent.BackClicked)
-        assertEquals(listOf(AuthRoute.SignIn), navigator.backStack.value)
+        assertEquals(listOf<Route>(AuthRoute.Intro), navigator.backStack.value)
     }
 
     @Test

@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.feature.kyc.presentation.testing.FakeKycReposi
 import io.github.patrikstar.plaza.feature.kyc.presentation.testing.Home
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlinx.datetime.LocalDate
 
 class KycStatusViewModelTest : MainDispatcherTest() {
 
@@ -26,7 +27,12 @@ class KycStatusViewModelTest : MainDispatcherTest() {
     fun followsTheApplicationToTheAnswer() {
         assertEquals(KycStatusUi.NotStarted, state.status)
 
-        repository.application.value = IdentityApplication(ApplicationStatus.Draft, PersonDetails(firstName = "Olena"))
+        val fromSignUp = PersonDetails("Olena", "Koval", LocalDate(1990, 12, 31))
+        repository.application.value = IdentityApplication(ApplicationStatus.Draft, fromSignUp)
+        assertEquals(KycStatusUi.NotStarted, state.status)
+
+        val begun = fromSignUp.copy(taxNumber = "1234567890")
+        repository.application.value = IdentityApplication(ApplicationStatus.Draft, begun)
         assertEquals(KycStatusUi.Started, state.status)
 
         repository.application.value = IdentityApplication(ApplicationStatus.InReview, COMPLETE)

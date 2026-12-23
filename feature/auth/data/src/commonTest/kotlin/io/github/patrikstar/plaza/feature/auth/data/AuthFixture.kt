@@ -1,7 +1,10 @@
 package io.github.patrikstar.plaza.feature.auth.data
 
 import androidx.datastore.core.DataStore
+import io.github.patrikstar.plaza.core.network.DemoServer
+import io.github.patrikstar.plaza.core.network.LiveSocket
 import io.github.patrikstar.plaza.core.network.ServerAddress
+import io.github.patrikstar.plaza.core.network.plazaHttpClient
 import io.github.patrikstar.plaza.core.network.serverHttpClient
 import io.github.patrikstar.plaza.core.network.signedInServerClient
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
@@ -24,15 +27,35 @@ internal class AuthFixture(
     val time = TestTimeSource()
     var erasedCount = 0
 
+    /** What a demo did, in order. */
+    val demoSteps = mutableListOf<String>()
+    private val demoServer = object : DemoServer {
+        override val engine = MockEngine { respond("demo") }
+        override val live = LiveSocket { _, _ -> }
+
+        override suspend fun restart() {
+            demoSteps += "restart"
+        }
+    }
+
     private val address = ServerAddress("http://localhost:8080")
     private val authServer = AuthServer(serverHttpClient(server.engine, address))
     val store = SessionStore(file, authServer)
 
+    val client = signedInServerClient(
+        server.engine,
+        address,
+        store,
+        demo = { plazaHttpClient(demoServer.engine).takeIf { store.isDemo } },
+    )
+
     val repository = ServerAuthRepository(
         server = authServer,
-        client = signedInServerClient(server.engine, address, store),
+        client = client,
         store = store,
         localData = { erasedCount++ },
+        demoServer = demoServer,
+        demoData = { demoSteps += "fill" },
         deviceName = "Test phone",
         timeSource = time,
     )

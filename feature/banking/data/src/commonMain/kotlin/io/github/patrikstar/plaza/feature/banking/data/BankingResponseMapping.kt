@@ -50,9 +50,8 @@ internal fun TransactionResponse.toEntity() = BankingTransactionEntity(
     kind = kind,
     title = title,
     searchText = SearchText.of(title, payment?.purpose),
-    // The bank has no card purchases yet (ADR-036).
-    categoryKey = null,
-    cardId = null,
+    categoryKey = categoryKey,
+    cardId = cardId,
     occurredAt = occurredAt,
     paymentId = payment?.id,
 )

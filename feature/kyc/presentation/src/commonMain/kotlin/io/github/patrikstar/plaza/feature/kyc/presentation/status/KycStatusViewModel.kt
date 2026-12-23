@@ -5,7 +5,6 @@ import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.kyc.domain.ApplicationStatus
 import io.github.patrikstar.plaza.feature.kyc.domain.IdentityApplication
 import io.github.patrikstar.plaza.feature.kyc.domain.KycRepository
-import io.github.patrikstar.plaza.feature.kyc.domain.PersonDetails
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.KycRoute
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.OpenBank
 
@@ -37,7 +36,7 @@ public class KycStatusViewModel internal constructor(
     private fun IdentityApplication.toState() = KycStatusUiState(
         status = when (status) {
             ApplicationStatus.Draft ->
-                if (details == PersonDetails()) KycStatusUi.NotStarted else KycStatusUi.Started
+                if (details.isUntouched) KycStatusUi.NotStarted else KycStatusUi.Started
             ApplicationStatus.InReview -> KycStatusUi.InReview
             ApplicationStatus.Approved -> KycStatusUi.Approved
             ApplicationStatus.Rejected -> KycStatusUi.Rejected

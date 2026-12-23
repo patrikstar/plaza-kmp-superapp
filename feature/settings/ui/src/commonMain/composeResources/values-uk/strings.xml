@@ -10,6 +10,9 @@
     <string name="settings_language_system">Системна</string>
     <string name="settings_default_currency">Валюта за замовчуванням</string>
     <string name="settings_default_currency_hint">Вибрана одразу в Курсах валют і для нових груп у Split.</string>
+    <string name="settings_leave_demo">Вийти з демо</string>
+    <string name="settings_leave_demo_title">Вийти з демо?</string>
+    <string name="settings_leave_demo_body">Усе, що ви тут зробили, буде стерто. Наступне демо почнеться спочатку.</string>
     <string name="settings_sign_out">Вийти</string>
     <string name="settings_sign_out_title">Вийти з акаунта?</string>
     <string name="settings_sign_out_body">Усе, що Plaza зберігає на цьому телефоні, буде стерто. Рахунки й чати повернуться після входу, крім повідомлень, які ще не надіслано. Груп і бюджету на сервері поки немає, тож повернути їх не вийде.</string>

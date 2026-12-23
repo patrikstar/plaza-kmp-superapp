@@ -54,8 +54,9 @@ import org.koin.core.parameter.parametersOf
 @Composable
 public fun VerifyCodeRoute(
     challengeId: String,
+    isNewAccount: Boolean,
     modifier: Modifier = Modifier,
-    viewModel: VerifyCodeViewModel = koinViewModel { parametersOf(challengeId) },
+    viewModel: VerifyCodeViewModel = koinViewModel { parametersOf(challengeId, isNewAccount) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()

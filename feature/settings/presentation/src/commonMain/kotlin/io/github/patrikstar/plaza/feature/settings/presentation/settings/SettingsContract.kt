@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
 
 /** Each section lists its options in the order shown; the selected one is checked. */
 public data class SettingsUiState(
@@ -14,6 +15,7 @@ public data class SettingsUiState(
     val language: AppLanguage = AppLanguage.System,
     val currencyCodes: List<String> = AppSettings.defaultCurrencyChoices.map { it.code },
     val currencyCode: String = "",
+    val account: AccountKind = AccountKind.None,
 )
 
 public sealed interface SettingsIntent {
@@ -35,8 +37,8 @@ public sealed interface SettingsIntent {
 }
 
 public sealed interface SettingsDialog : ScreenDialog.FeatureDialog {
-    /** Signing out erases what the app keeps on the device (ADR-034). */
-    public data object ConfirmSignOut : SettingsDialog
+    /** Signing out erases what the app keeps on the device (ADR-034); a demo has nothing to lose, but it starts over. */
+    public data class ConfirmSignOut(val isDemo: Boolean) : SettingsDialog
 }
 
 public sealed interface SettingsEffect

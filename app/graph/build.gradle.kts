@@ -11,6 +11,7 @@ kotlin {
         commonMain.dependencies {
             // The app's one database: every feature's DAO comes from here (ADR-027).
             implementation(projects.app.database)
+            implementation(projects.app.demo)
             implementation(projects.core.common)
             implementation(projects.core.navigation)
             implementation(projects.core.network)
@@ -24,6 +25,7 @@ kotlin {
             implementation(projects.feature.banking.data)
             implementation(projects.feature.banking.presentation)
             implementation(projects.feature.budget.data)
+            implementation(projects.feature.budget.domain)
             implementation(projects.feature.budget.presentation)
             implementation(projects.feature.chat.data)
             implementation(projects.feature.chat.presentation)
