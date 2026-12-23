@@ -21,6 +21,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
 import io.github.patrikstar.plaza.core.designsystem.component.AmountSize
 import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
@@ -75,6 +76,7 @@ internal fun PaymentDetailsScreen(
     PlazaScreenScaffold(
         title = stringResource(Res.string.payment_title),
         modifier = modifier,
+        appBar = PlazaAppBar.Centered,
         onBack = { onIntent(PaymentDetailsIntent.DoneClicked) },
     ) { contentPadding ->
         if (state.isLoading) {

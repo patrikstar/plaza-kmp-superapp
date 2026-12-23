@@ -37,6 +37,7 @@ import androidx.navigationevent.NavigationEventInfo
 import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCodeField
@@ -142,6 +143,7 @@ internal fun SendMoneyScreen(
             },
         ),
         modifier = modifier,
+        appBar = PlazaAppBar.Centered,
         onBack = { onIntent(SendMoneyIntent.BackClicked) },
     ) { contentPadding ->
         if (state.isLoading) {

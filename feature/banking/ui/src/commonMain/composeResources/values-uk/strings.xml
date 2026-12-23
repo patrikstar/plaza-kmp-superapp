@@ -14,8 +14,11 @@
     <string name="card_accessibility_frozen">Картка %1$s %2$s, заморожена</string>
 
     <string name="overview_title">Банкінг</string>
+    <string name="overview_greeting_morning">Доброго ранку</string>
+    <string name="overview_greeting_afternoon">Доброго дня</string>
+    <string name="overview_greeting_evening">Доброго вечора</string>
+    <string name="overview_open_settings">відкрити налаштування</string>
     <string name="overview_loading">Завантажуємо ваші рахунки</string>
-    <string name="overview_cards">Картки</string>
     <string name="overview_accounts">Рахунки</string>
     <string name="overview_recent">Останні операції</string>
     <string name="overview_empty_title">Рахунків ще немає</string>

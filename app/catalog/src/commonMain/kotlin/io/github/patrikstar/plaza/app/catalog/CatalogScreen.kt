@@ -153,6 +153,8 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             InitialAvatar("Olena")
             Spacer(Modifier.width(PlazaSpacing.sm))
             Text("Olena", style = PlazaTheme.typography.body, color = PlazaTheme.colors.textPrimary)
+            Spacer(Modifier.width(PlazaSpacing.md))
+            InitialAvatar("Olena Koval", size = 44.dp, hasTwoInitials = true)
         }
 
         PlazaRowGroup(listOf("₴" to "Everyday", "€" to "Travel")) { (symbol, name) ->

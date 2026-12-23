@@ -1,12 +1,14 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
 import androidx.lifecycle.viewModelScope
+import io.github.patrikstar.plaza.core.common.time.CurrentTime
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.MiniApp
 import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
 import io.github.patrikstar.plaza.feature.banking.domain.AccountRules
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankCard
@@ -23,6 +25,7 @@ import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
@@ -34,10 +37,12 @@ import kotlinx.coroutines.flow.onStart
 public class OverviewViewModel internal constructor(
     repository: BankingRepository,
     identity: IdentityStatusSource,
+    user: SignedInUserSource,
     miniApps: List<MiniApp>,
     badges: List<MiniAppBadge>,
     private val moneyFormatter: MoneyFormatter,
     private val today: Today,
+    private val currentTime: CurrentTime,
     private val navigator: Navigator,
     private val openIdentityCheck: OpenIdentityCheck,
     private val openSettings: OpenSettings,
@@ -48,8 +53,9 @@ public class OverviewViewModel internal constructor(
     init {
         require(miniAppsById.size == miniApps.size) { "Two mini-apps share an id: ${miniApps.map { it.id }}" }
         val items = miniApps.sortedBy { it.order }.map { MiniAppItem(it.id) }
-        reduce { copy(miniApps = items) }
+        reduce { copy(miniApps = items, partOfDay = currentTime().partOfDay()) }
         badges.forEach(::observe)
+        observeName(user)
 
         // Accounts are here offline, too: they don't wait for the identity.
         val identityStatus = identity.status.onStart<IdentityStatus?> { emit(null) }
@@ -59,12 +65,17 @@ public class OverviewViewModel internal constructor(
             .observeScreenContent(
                 // The root screen: a failed load is shown inline (ADR-017 Amendment 2).
                 onBack = null,
-                onValue = { bank -> reduce { bank.copy(miniApps = this.miniApps) } },
+                onValue = { bank ->
+                    reduce {
+                        bank.copy(miniApps = this.miniApps, userName = userName, partOfDay = partOfDay)
+                    }
+                },
             )
     }
 
     override fun onIntent(intent: OverviewIntent) {
         when (intent) {
+            OverviewIntent.Resumed -> reduce { copy(partOfDay = currentTime().partOfDay()) }
             is OverviewIntent.CardClicked -> if (currentState.cards.any { it.face.id == intent.cardId }) {
                 navigator.navigate(BankingRoute.CardDetails(intent.cardId))
             }
@@ -98,6 +109,16 @@ public class OverviewViewModel internal constructor(
                 BankingRoute.AccountHistory(recent.accountId)
             },
         )
+    }
+
+    private fun observeName(user: SignedInUserSource) {
+        user.name
+            // Signing out leaves this screen: the name stays until it is gone.
+            .filterNotNull()
+            // The screen works without a name.
+            .catch { }
+            .onEach { name -> reduce { copy(userName = name) } }
+            .launchIn(viewModelScope)
     }
 
     private fun observe(badge: MiniAppBadge) {

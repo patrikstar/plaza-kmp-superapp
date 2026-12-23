@@ -7,6 +7,9 @@ import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 /** My cards and accounts, and the mini-apps between them (ADR-041). Balances are formatted. */
 public data class OverviewUiState(
     val isLoading: Boolean = true,
+    /** The full name; `null` for the moment until it is read from the device. */
+    val userName: String? = null,
+    val partOfDay: PartOfDay = PartOfDay.Morning,
     /** There from the start: they don't wait for the bank. */
     val miniApps: List<MiniAppItem> = emptyList(),
     val cards: List<OverviewCard> = emptyList(),
@@ -18,6 +21,9 @@ public data class OverviewUiState(
     /** The bank opens accounts only for people it knows (ADR-037). `null` while that isn't known. */
     val identity: IdentityStatus? = null,
 ) {
+    /** How the app addresses the user. */
+    val firstName: String? get() = userName?.trim()?.substringBefore(' ')
+
     val canTransfer: Boolean get() = accounts.size > 1
 
     /** A card needs an account, so without accounts there is nothing at all. */
@@ -55,6 +61,9 @@ public data class RecentTransaction(
 )
 
 public sealed interface OverviewIntent {
+    /** The screen is in front of the user again, maybe at another time of the day. */
+    public data object Resumed : OverviewIntent
+
     public data class CardClicked(val cardId: String) : OverviewIntent
 
     public data class AccountClicked(val accountId: String) : OverviewIntent

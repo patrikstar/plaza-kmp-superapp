@@ -1,7 +1,7 @@
 # ADR-017: Screen template and shared UI patterns
 
 - **Status:** Accepted (amended: load failure and not found as blocking dialogs, see "Amendment 1"; root screens
-  show a failed load inline, see "Amendment 2"; compact app bar and action bar, see "Amendment 4")
+  show a failed load inline, see "Amendment 2"; compact app bar and action bar, see "Amendment 4"; kinds of app bar, see "Amendment 5")
 - **Date:** 2026-12-13
 - **Refines:** [ADR-005](ADR-005-presentation-contract.md), [ADR-010](ADR-010-design-system.md)
 
@@ -145,6 +145,25 @@ Part of the warm look ([ADR-010](ADR-010-design-system.md) Amendment 1).
 - `actionBar` replaces `floatingActionButton`: the main actions stay below the list and the content padding includes them.
 - New components: `TintTile`, `PlazaFilterChip`, `PlazaRowGroup` + `PlazaGroupedRow`; `PlazaListRow` has a `leading` slot.
   No SwiftUI twins yet.
+
+## Amendment 5 (2026-12-23): kinds of app bar
+The compact bar was clumsy: a section's name in the most visible place, as large as the totals below it, a gap under it, content
+cut off by a straight line, thin icons standing in nothing.
+
+Options considered:
+1. **Personal header on the main screen, round buttons and a small centered title inside** — chosen for Banking.
+2. No bar: a large title in the list and floating buttons. More room while scrolling, but inner screens start lower.
+3. **A bar in the mini-app's tint** — chosen for the other mini-apps, later. In Banking it would compete with the bank cards.
+
+Decision:
+- `PlazaScreenScaffold(appBar = …)` takes a `PlazaAppBar`: `Compact` (the default, unchanged), `Centered`, `Personal`. It is a
+  sealed type so that the tinted bar can carry its `PlazaTint`.
+- Banking uses `Personal` on its main screen and `Centered` on the others. A mini-app uses one kind on all its screens.
+- Under `Centered` and `Personal` the content fades out in the gap below the bar. The fade needs no scroll state: over
+  unscrolled content it covers only the canvas.
+- **Next:** `PlazaAppBar.Tinted(tint)` for Split, Exchange rates, Budget, Chat and Identity check, with the tint of their icon
+  (ADR-010 Amendment 1). Until then they keep `Compact`.
+- Android; iOS-Compose gets it through shared code, not built while iOS is paused. No SwiftUI twin.
 
 ## Consequences
 - A new screen is ~5 generated files plus six pasted lines, identical in structure on all three clients.

@@ -30,6 +30,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
 import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
@@ -99,6 +100,7 @@ internal fun CardDetailsScreen(
     PlazaScreenScaffold(
         title = stringResource(Res.string.card_title),
         modifier = modifier,
+        appBar = PlazaAppBar.Centered,
         onBack = { onIntent(CardDetailsIntent.BackClicked) },
         snackbarHostState = snackbarHostState,
     ) { contentPadding ->

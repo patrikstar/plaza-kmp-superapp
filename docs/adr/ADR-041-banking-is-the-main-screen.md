@@ -1,6 +1,6 @@
 # ADR-041: Banking is the main screen
 
-- **Status:** Accepted (amended: recent transactions, see "Amendment 1")
+- **Status:** Accepted (amended: recent transactions, see "Amendment 1"; personal header, see "Amendment 2")
 - **Date:** 2026-12-23
 - **Amends:** [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (Home goes; the `MiniApp` registry stays)
 - **Refines:** [ADR-008](ADR-008-navigation.md) (tabs), [ADR-025](ADR-025-settings-and-typed-datastore.md) (where the gear
@@ -36,6 +36,14 @@ happened last is what people open a bank for.
 - Built from the pages and change signals the history already uses (`observeRecentTransactions` in presentation): no new query,
   no change on the server. It shows both lines of a transfer between my accounts, as the ledger has them.
 - A line opens its payment, or else its account's history. Accounts don't wait for it; with nothing to show there is no header.
+
+## Amendment 2 (2026-12-23): personal header
+"Banking" said nothing the cards don't say. The main screen now starts with the user's avatar, a greeting for the time of the
+day and the first name (`PlazaAppBar.Personal`, [ADR-017](ADR-017-screen-template-and-ui-patterns.md) Amendment 5).
+- **The header opens Settings; the gear is gone** from this screen. The whole header is the button, not only the avatar.
+- The name comes from `feature:auth:api` (`SignedInUserSource`), a new public surface of Auth: Banking still knows no more of it.
+- The first name is the first word of the full name: the profile has no separate one.
+- The "Cards" caption is gone: the cards explain themselves and start higher.
 
 ## Consequences
 - A new mini-app is still its modules, one `MiniApp` binding and one appearance.

@@ -42,10 +42,12 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
 import io.github.patrikstar.plaza.core.designsystem.component.AmountSize
 import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaRoundButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
@@ -110,12 +112,15 @@ internal fun AccountHistoryScreen(
     PlazaScreenScaffold(
         title = state.accountName,
         modifier = modifier,
+        appBar = PlazaAppBar.Centered,
         onBack = { onIntent(AccountHistoryIntent.BackClicked) },
         actions = {
             if (!state.isSearching && !state.isLoading) {
-                IconButton(onClick = { onIntent(AccountHistoryIntent.SearchClicked) }) {
-                    Icon(painterResource(Res.drawable.ic_search), stringResource(Res.string.search_open))
-                }
+                PlazaRoundButton(
+                    icon = painterResource(Res.drawable.ic_search),
+                    contentDescription = stringResource(Res.string.search_open),
+                    onClick = { onIntent(AccountHistoryIntent.SearchClicked) },
+                )
             }
         },
         searchField = if (state.isSearching) ({ HistorySearchField(state, onIntent) }) else null,

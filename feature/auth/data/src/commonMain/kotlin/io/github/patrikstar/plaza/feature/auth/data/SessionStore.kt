@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.SessionTokens
 import io.github.patrikstar.plaza.core.network.networkCall
+import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
@@ -25,7 +26,7 @@ import kotlinx.coroutines.flow.map
 internal class SessionStore(
     private val file: DataStore<StoredSession>,
     private val server: AuthServer,
-) : SessionTokens, CurrentUser {
+) : SessionTokens, CurrentUser, SignedInUserSource {
 
     /** In memory only: a demo doesn't outlive the process. */
     private val demo = MutableStateFlow<Session?>(null)
@@ -36,6 +37,8 @@ internal class SessionStore(
         combine(file.data, demo) { stored, demo -> demo ?: stored.toSession() }.distinctUntilChanged()
 
     override val id: Flow<String?> = session.map { it?.userId }.distinctUntilChanged()
+
+    override val name: Flow<String?> = session.map { it?.name }.distinctUntilChanged()
 
     suspend fun dataOwnerId(): String = file.data.first().dataOwnerId
 

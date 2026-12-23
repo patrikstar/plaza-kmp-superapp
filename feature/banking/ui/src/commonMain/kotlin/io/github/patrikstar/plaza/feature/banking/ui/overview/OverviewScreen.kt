@@ -26,18 +26,19 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
 import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppAppearance
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppShortcut
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaGroupedRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
-import io.github.patrikstar.plaza.core.designsystem.component.SettingsButton
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
@@ -56,6 +57,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.overview.Overview
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewIntent
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewUiState
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.PartOfDay
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.RecentTransaction
 import io.github.patrikstar.plaza.feature.banking.ui.card.BankCardView
 import io.github.patrikstar.plaza.feature.banking.ui.card.CardAccount
@@ -69,17 +71,20 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.ic_banking
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_account_cards
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_account_no_cards
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_accounts
-import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_cards
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_confirm_identity
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_confirmed_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_review_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_title
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting_afternoon
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting_evening
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting_morning
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_another_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_card
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_settings
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_send
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_show_review
@@ -99,6 +104,11 @@ public fun OverviewRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
+
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onIntent(OverviewIntent.Resumed)
+        onPauseOrDispose { }
+    }
 
     OverviewScreen(
         state = state,
@@ -121,9 +131,14 @@ internal fun OverviewScreen(
     onRetry: () -> Unit = {},
 ) {
     PlazaScreenScaffold(
-        title = stringResource(Res.string.overview_title),
+        title = state.firstName.orEmpty(),
         modifier = modifier,
-        actions = { SettingsButton(onClick = { onIntent(OverviewIntent.SettingsClicked) }) },
+        appBar = PlazaAppBar.Personal(
+            fullName = state.userName,
+            greeting = greeting(state.partOfDay),
+            onClickLabel = stringResource(Res.string.overview_open_settings),
+            onClick = { onIntent(OverviewIntent.SettingsClicked) },
+        ),
         actionBar = if (contentError == null && !state.isLoading && !state.isEmpty) {
             {
                 if (state.canTransfer) {
@@ -186,6 +201,15 @@ internal fun OverviewScreen(
     }
 }
 
+@Composable
+private fun greeting(partOfDay: PartOfDay): String = stringResource(
+    when (partOfDay) {
+        PartOfDay.Morning -> Res.string.overview_greeting_morning
+        PartOfDay.Afternoon -> Res.string.overview_greeting_afternoon
+        PartOfDay.Evening -> Res.string.overview_greeting_evening
+    },
+)
+
 private fun LazyListScope.shortcuts(
     items: List<MiniAppItem>,
     appearanceById: Map<String, MiniAppAppearance>,
@@ -212,9 +236,6 @@ private fun Map<String, MiniAppAppearance>.requireAppearance(item: MiniAppItem):
 
 private fun LazyListScope.cards(cards: List<OverviewCard>, onIntent: (OverviewIntent) -> Unit, sides: PaddingValues) {
     if (cards.isEmpty()) return
-    item(key = "cards-header") {
-        SectionHeader(stringResource(Res.string.overview_cards), Modifier.padding(sides))
-    }
     item(key = "cards") {
         // Edge to edge, so the next card peeks in from the side and says "scroll me".
         LazyRow(contentPadding = sides, horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm)) {
@@ -376,6 +397,7 @@ private val previewItems = listOf(MiniAppItem("split"), MiniAppItem("rates"), Mi
 
 private val previewState = OverviewUiState(
     isLoading = false,
+    userName = "Olena Koval",
     miniApps = previewItems,
     cards = listOf(
         OverviewCard(previewFace, "Everyday", "₴ 48 210,50"),

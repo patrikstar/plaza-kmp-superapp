@@ -9,6 +9,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.feature.auth.api)
             implementation(projects.feature.auth.domain)
             implementation(projects.feature.auth.contract)
             implementation(projects.core.datastore)

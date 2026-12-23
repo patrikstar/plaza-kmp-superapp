@@ -261,6 +261,7 @@ class ServerAuthRepositoryTest {
         assertEquals(listOf("restart", "fill"), fixture.demoSteps)
         assertEquals(1, fixture.erasedCount)
         assertEquals(true, fixture.repository.session.first()?.isDemo)
+        assertEquals("Olena Koval", fixture.store.name.first())
         assertEquals("demo", fixture.client.http.get("/v1/profile").bodyAsText())
         assertEquals(Outcome.Success(Unit), fixture.repository.refreshProfile())
         assertEquals(emptyList(), fixture.server.requests)
@@ -269,6 +270,7 @@ class ServerAuthRepositoryTest {
 
         fixture.repository.signOut()
         assertNull(fixture.repository.session.first())
+        assertNull(fixture.store.name.first())
         assertEquals(2, fixture.erasedCount)
         assertFalse(fixture.repository.hasWaitingData())
     }
