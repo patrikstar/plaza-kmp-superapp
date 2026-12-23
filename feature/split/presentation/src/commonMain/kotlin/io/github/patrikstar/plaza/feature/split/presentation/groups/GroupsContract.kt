@@ -27,7 +27,7 @@ public sealed interface GroupsIntent {
 
     public data object CreateGroupClicked : GroupsIntent
 
-    /** Back to Home (Compose). On SwiftUI Groups is still the root until its shell catches up (ROADMAP). */
+    /** Back to the main screen (Compose). On SwiftUI Groups is still the root until its shell catches up (ROADMAP). */
     public data object BackClicked : GroupsIntent
 }
 

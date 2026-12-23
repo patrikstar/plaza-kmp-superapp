@@ -3,9 +3,11 @@ package io.github.patrikstar.plaza.feature.banking.presentation.overview
 import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 
-/** My cards and accounts. Balances are formatted. */
+/** My cards and accounts, and the mini-apps between them (ADR-041). Balances are formatted. */
 public data class OverviewUiState(
     val isLoading: Boolean = true,
+    /** There from the start: they don't wait for the bank. */
+    val miniApps: List<MiniAppItem> = emptyList(),
     val cards: List<OverviewCard> = emptyList(),
     val accounts: List<AccountRow> = emptyList(),
     /** There is a currency without an account. */
@@ -18,6 +20,12 @@ public data class OverviewUiState(
     /** A card needs an account, so without accounts there is nothing at all. */
     val isEmpty: Boolean get() = !isLoading && accounts.isEmpty()
 }
+
+/**
+ * [id] is `MiniApp.id`: each UI looks up the title and the icon by it. [badge]: the mini-app's `MiniAppBadge`, `0` for
+ * none.
+ */
+public data class MiniAppItem(val id: String, val badge: Int = 0)
 
 /** A card with the account it spends from. */
 public data class OverviewCard(
@@ -49,7 +57,9 @@ public sealed interface OverviewIntent {
     /** Money to another person (ADR-030). */
     public data object SendClicked : OverviewIntent
 
-    public data object BackClicked : OverviewIntent
+    public data class MiniAppClicked(val id: String) : OverviewIntent
+
+    public data object SettingsClicked : OverviewIntent
 }
 
 public sealed interface OverviewEffect

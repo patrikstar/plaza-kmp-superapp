@@ -6,7 +6,7 @@ import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import kotlinx.coroutines.flow.Flow
 
-/** Chat on Home (ADR-022, ADR-031). [ID] is also the key of its appearance in `chatMiniAppAppearance`. */
+/** Chat among the mini-apps (ADR-022, ADR-031). [ID] is also the key of its appearance in `chatMiniAppAppearance`. */
 public object ChatMiniApp : MiniApp {
     public const val ID: String = "chat"
 

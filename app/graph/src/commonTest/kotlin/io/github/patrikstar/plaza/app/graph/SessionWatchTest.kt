@@ -3,7 +3,7 @@ package io.github.patrikstar.plaza.app.graph
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.auth.domain.Session
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
-import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -30,7 +30,7 @@ class SessionWatchTest {
     fun theEndOfASessionOpensTheIntroFromAnyScreen() = runTest {
         session.value = DEMO_SESSION
         startWatch()
-        navigator.replaceAll(listOf(HomeRoute.Home, SettingsRoute.Settings))
+        navigator.replaceAll(listOf(BankingRoute.Overview, SettingsRoute.Settings))
 
         session.value = null
         runCurrent()

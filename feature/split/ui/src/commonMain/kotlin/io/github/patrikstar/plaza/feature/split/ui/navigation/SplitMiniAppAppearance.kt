@@ -6,7 +6,7 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.ic_split
 import io.github.patrikstar.plaza.feature.split.ui.resources.split_mini_app_title
 
-/** Split's tile on Home (ADR-022); assemblers pass it to `homeEntries()`. */
+/** Split's icon on the main screen (ADR-041); assemblers pass it to `bankingEntries()`. */
 public val splitMiniAppAppearance: MiniAppAppearance = MiniAppAppearance(
     id = SplitMiniApp.ID,
     title = Res.string.split_mini_app_title,

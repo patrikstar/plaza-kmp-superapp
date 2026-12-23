@@ -23,6 +23,7 @@ import io.github.patrikstar.plaza.feature.banking.data.di.bankingDataModule
 import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresentationModule
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenSettings
 import io.github.patrikstar.plaza.feature.budget.data.di.budgetDataModule
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetRepository
 import io.github.patrikstar.plaza.feature.budget.presentation.di.budgetPresentationModule
@@ -30,9 +31,6 @@ import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetR
 import io.github.patrikstar.plaza.feature.chat.data.di.chatDataModule
 import io.github.patrikstar.plaza.feature.chat.presentation.di.chatPresentationModule
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.PayFromChat
-import io.github.patrikstar.plaza.feature.home.presentation.di.homePresentationModule
-import io.github.patrikstar.plaza.feature.home.presentation.navigation.HomeRoute
-import io.github.patrikstar.plaza.feature.home.presentation.navigation.OpenSettings
 import io.github.patrikstar.plaza.feature.kyc.data.di.kycDataModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.di.kycPresentationModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.KycRoute
@@ -81,7 +79,6 @@ public val plazaFeaturesModule: Module = module {
         budgetPresentationModule,
         chatDataModule,
         chatPresentationModule,
-        homePresentationModule,
         kycDataModule,
         kycPresentationModule,
         ratesDataModule,
@@ -112,7 +109,7 @@ public val plazaFeaturesModule: Module = module {
 
 /**
  * Everything except what only an assembler knows (ADR-007 Amendment 2): a new feature module goes here once.
- * The back stack starts on the intro; [AppStart] moves it to Home before the first frame if a session is stored on the
+ * The back stack starts on the intro; [AppStart] moves it to Banking before the first frame if a session is stored on the
  * device (ADR-028), and [SessionWatch] back to the intro when the session ends.
  */
 public val plazaModule: Module = module {
@@ -133,14 +130,16 @@ private fun sessionWatch(auth: AuthRepository, navigator: Navigator): SessionWat
     }
 
 /**
- * Sign-in leads to Home, the grid of mini-apps (ADR-022). A new account goes on to the identity check, which opens the
+ * Sign-in leads to Banking, the main screen (ADR-041). A new account goes on to the identity check, which opens the
  * first bank account; Back leaves it for later.
  */
 private fun openAfterSignIn(navigator: Navigator): PostSignInNavigation = PostSignInNavigation { isNewAccount ->
-    navigator.replaceAll(if (isNewAccount) listOf(HomeRoute.Home, KycRoute.Status) else listOf(HomeRoute.Home))
+    navigator.replaceAll(
+        if (isNewAccount) listOf(BankingRoute.Overview, KycRoute.Status) else listOf(BankingRoute.Overview),
+    )
 }
 
-/** Settings is a platform feature: Home's gear opens it on top of Home (ADR-025). */
+/** Settings is a platform feature: the main screen's gear opens it on top (ADR-025). */
 private fun openSettings(
     navigator: Navigator,
 ): OpenSettings = OpenSettings { navigator.navigate(SettingsRoute.Settings) }
@@ -179,9 +178,9 @@ private fun payFromChat(navigator: Navigator): PayFromChat = PayFromChat { payme
 private fun openIdentityCheck(navigator: Navigator): OpenIdentityCheck =
     OpenIdentityCheck { navigator.navigate(KycRoute.Status) }
 
-/** The check is done: Back from the bank leads Home, wherever the check was opened from. */
+/** The check is done: only the main screen is left, wherever the check was opened from. */
 private fun openBank(navigator: Navigator): OpenBank =
-    OpenBank { navigator.replaceAll(listOf(HomeRoute.Home, BankingRoute.Overview)) }
+    OpenBank { navigator.replaceAll(listOf(BankingRoute.Overview)) }
 
 private fun payThroughBanking(navigator: Navigator): PayThroughBanking = SplitBankingBridge.payThroughBanking(navigator)
 

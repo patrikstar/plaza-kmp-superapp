@@ -4,12 +4,10 @@ import androidx.compose.ui.window.ComposeUIViewController
 import io.github.patrikstar.plaza.app.shell.PlazaApp
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
 import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingEntries
-import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingMiniAppAppearance
 import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetEntries
 import io.github.patrikstar.plaza.feature.budget.ui.navigation.budgetMiniAppAppearance
 import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatEntries
 import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatMiniAppAppearance
-import io.github.patrikstar.plaza.feature.home.ui.navigation.homeEntries
 import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycEntries
 import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycMiniAppAppearance
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesEntries
@@ -33,21 +31,19 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
     PlazaApp(
         entries = {
             authEntries()
-            homeEntries(
-                appearances = listOf(
-                            splitMiniAppAppearance,
-                            ratesMiniAppAppearance,
-                            budgetMiniAppAppearance,
-                            bankingMiniAppAppearance,
-                            chatMiniAppAppearance,
-                            kycMiniAppAppearance,
-                        ),
-            )
             settingsEntries()
             splitEntries()
             ratesEntries()
             budgetEntries()
-            bankingEntries()
+            bankingEntries(
+                miniApps = listOf(
+                    splitMiniAppAppearance,
+                    ratesMiniAppAppearance,
+                    budgetMiniAppAppearance,
+                    chatMiniAppAppearance,
+                    kycMiniAppAppearance,
+                ),
+            )
             chatEntries()
             kycEntries()
         },

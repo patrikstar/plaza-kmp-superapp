@@ -3,12 +3,12 @@
 - `shell/`: `PlazaApp` = theme + Navigation 3 `NavDisplay` over `Navigator.backStack` + `ModalSheetSceneStrategy`.
   Theme and language come from `AppSettingsSource` (`settings:api`); `ProvideAppLanguage` is expect/actual (ADR-025).
   `AnimatedSplash` plays before the first screen (ADR-013 Amendment 1): its first frame must equal the system splash.
-  Knows no feature; features pass their `entry<…>` providers. Home's tiles come from `homeEntries(appearances)`:
+  Knows no feature; features pass their `entry<…>` providers. The icons on the main screen come from `bankingEntries(miniApps)`:
   each mini-app's `ui` exposes a `MiniAppAppearance`, the assemblers (`MainActivity`, `MainViewController`) list them.
 - `graph/`: `plazaModule`, the Koin graph shared by all three assemblers (start route `AuthRoute.Intro` + every
   core/feature module; `plazaFeaturesModule` is the same without the `Navigator`). A new feature module is added
-  here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Home, a new account on to the identity check (ADR-022, ADR-040), `OpenSettings`, `OpenAppSettings`, `CurrentAccount`, `OpenDeleteAccount` and `SignOut`
-  (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), `AppStart`: the stored session picks Home or
+  here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Banking, a new account on to the identity check (ADR-040, ADR-041), `OpenSettings`, `OpenAppSettings`, `CurrentAccount`, `OpenDeleteAccount` and `SignOut`
+  (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), `AppStart`: the stored session picks Banking or
   the intro before the first frame (ADR-028), `SessionWatch`: the end of a session opens the intro, and `LocalUserData`:
   sign-out empties the database (ADR-034). So no repository may remember what is in the database.
 - `database/`: the app's one Room database (ADR-027): `PlazaDatabase` lists every feature's entities, Room's

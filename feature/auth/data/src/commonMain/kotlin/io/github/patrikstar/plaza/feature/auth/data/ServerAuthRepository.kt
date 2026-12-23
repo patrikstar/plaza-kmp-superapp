@@ -94,7 +94,7 @@ internal class ServerAuthRepository(
 
     override suspend fun hasWaitingData(): Boolean = store.dataOwnerId().isNotEmpty()
 
-    /** The session comes last: Home opens with everything in place. Not cancellable, like [signOut]. */
+    /** The session comes last: the main screen opens with everything in place. Not cancellable, like [signOut]. */
     override suspend fun startDemo(): Outcome<Unit> = withContext(NonCancellable) {
         outcomeOf {
             signOut()

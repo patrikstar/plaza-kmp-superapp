@@ -1,6 +1,6 @@
 # ADR-022: Super-app Home and the mini-app registry
 
-- **Status:** Accepted
+- **Status:** Accepted; Home replaced by Banking as the main screen: [ADR-041](ADR-041-banking-is-the-main-screen.md)
 - **Date:** 2026-12-19
 - **Refines:** [ADR-004](ADR-004-module-map.md) (mini-app vs feature, `api` modules),
   [ADR-007](ADR-007-dependency-injection.md) (mini-app registry), [ADR-008](ADR-008-navigation.md) (tabs),

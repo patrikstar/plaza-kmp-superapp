@@ -1,0 +1,38 @@
+# ADR-041: Banking is the main screen
+
+- **Status:** Accepted
+- **Date:** 2026-12-23
+- **Amends:** [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (Home goes; the `MiniApp` registry stays)
+- **Refines:** [ADR-008](ADR-008-navigation.md) (tabs), [ADR-025](ADR-025-settings-and-typed-datastore.md) (where the gear
+  is), [ADR-029](ADR-029-banking-ledger-cards-and-paging.md), [ADR-037](ADR-037-identity-check-and-first-account.md),
+  [ADR-040](ADR-040-intro-sign-up-and-demo.md) (what sign-in and the demo open)
+
+## Context
+Home was a grid of equal tiles, so the money was always one more tap away. Deposits, loans and credit cards come next, and
+all of them belong to Banking: they need a place people see first.
+
+Options considered:
+1. Home with balances above the tiles: little work, but the products stay inside a tile, and every way leads through Home.
+2. Four tabs (Money, Chats, Services, Profile), each with its own back stack: room for everything, but `Navigator` and the
+   shell have to be rebuilt.
+3. Five tabs like a classic bank: a "Products" tab with nothing in it yet, and the mini-apps move to "More".
+4. **Banking is the main screen, the mini-apps are small icons on it** — chosen. One screen less, and the money is there
+   at once. `Navigator` keeps its one back stack.
+
+## Decision
+- **`BankingRoute.Overview` is the root while signed in.** Sign-in, the demo, a stored session and "Open the bank" after the
+  identity check all lead there. A new account gets the identity check on top. Back on the main screen leaves the app.
+- **Order:** cards, mini-apps, accounts. The icons are one row that scrolls sideways when it doesn't fit.
+- **The mini-apps don't wait for the bank.** They are there while the accounts load, when loading fails and when there is
+  no account yet: nothing else leads to them. A failed load is shown inline, as on any root screen (ADR-017 Amendment 2).
+- **Banking still knows no other feature.** `OverviewViewModel` takes `List<MiniApp>` and `List<MiniAppBadge>`, the assemblers
+  pass the titles and icons to `bankingEntries(miniApps = …)`, and the gear calls `OpenSettings`, which the app graph
+  implements. Banking itself is no `MiniApp` any more.
+- `feature/home` is deleted, and `MiniAppTile` becomes the smaller `MiniAppShortcut`.
+
+## Consequences
+- A new mini-app is still its modules, one `MiniApp` binding and one appearance.
+- A new bank product gets its section on this screen.
+- Older ADRs say "Home": it is this screen now.
+- Tabs remain possible: this screen would be the first tab's root.
+- Android; iOS-Compose gets it through shared code, not built while iOS is paused. SwiftUI comes with its catch-up.
