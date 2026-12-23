@@ -212,7 +212,7 @@ private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, m
 }
 
 @Composable
-private fun NameField(
+internal fun NameField(
     value: String,
     onValueChange: (String) -> Unit,
     label: String,
@@ -245,20 +245,20 @@ private fun BirthDateField(state: SignUpUiState, onIntent: (SignUpIntent) -> Uni
 }
 
 @Composable
-private fun nameErrorText(error: NameError, required: StringResource, maxLength: Int): String = when (error) {
+internal fun nameErrorText(error: NameError, required: StringResource, maxLength: Int): String = when (error) {
     NameError.Required -> stringResource(required)
     NameError.TooLong -> stringResource(Res.string.sign_up_name_too_long, maxLength)
 }
 
 @Composable
-private fun birthDateErrorText(error: BirthDateError, minAge: Int): String = when (error) {
+internal fun birthDateErrorText(error: BirthDateError, minAge: Int): String = when (error) {
     BirthDateError.Required -> stringResource(Res.string.sign_up_birth_date_required)
     BirthDateError.InTheFuture -> stringResource(Res.string.sign_up_birth_date_future)
     BirthDateError.TooYoung -> stringResource(Res.string.sign_up_birth_date_too_young, minAge)
 }
 
 @Composable
-private fun phoneErrorText(error: PhoneError): String = when (error) {
+internal fun phoneErrorText(error: PhoneError): String = when (error) {
     PhoneError.Required -> stringResource(Res.string.sign_up_phone_required)
     PhoneError.InvalidFormat -> stringResource(Res.string.sign_up_phone_invalid)
 }

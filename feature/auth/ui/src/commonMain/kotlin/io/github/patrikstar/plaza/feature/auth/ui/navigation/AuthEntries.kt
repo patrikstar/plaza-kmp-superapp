@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.ui.account.AccountRoute
 import io.github.patrikstar.plaza.feature.auth.ui.deleteaccount.DeleteAccountRoute
+import io.github.patrikstar.plaza.feature.auth.ui.editprofile.EditProfileRoute
 import io.github.patrikstar.plaza.feature.auth.ui.forgotpassword.ForgotPasswordRoute
 import io.github.patrikstar.plaza.feature.auth.ui.intro.IntroRoute
 import io.github.patrikstar.plaza.feature.auth.ui.newpassword.NewPasswordRoute
@@ -21,5 +22,6 @@ public fun EntryProviderScope<Route>.authEntries() {
     entry<AuthRoute.ForgotPassword> { route -> ForgotPasswordRoute(route) }
     entry<AuthRoute.NewPassword> { route -> NewPasswordRoute(route) }
     entry<AuthRoute.Account> { AccountRoute() }
+    entry<AuthRoute.EditProfile> { route -> EditProfileRoute(route) }
     entry<AuthRoute.DeleteAccount> { DeleteAccountRoute() }
 }

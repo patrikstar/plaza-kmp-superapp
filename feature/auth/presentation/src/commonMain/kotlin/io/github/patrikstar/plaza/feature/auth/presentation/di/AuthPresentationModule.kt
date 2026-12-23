@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.auth.presentation.di
 import io.github.patrikstar.plaza.core.navigation.AppTab
 import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeleteAccountViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.editprofile.EditProfileViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.forgotpassword.ForgotPasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.intro.IntroViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AccountTab
@@ -24,6 +25,7 @@ public val authPresentationModule: Module = module {
     single { AccountTab } bind AppTab::class
     viewModel<IntroViewModel>()
     viewModel<AccountViewModel>()
+    viewModel<EditProfileViewModel>()
     viewModel<SignInViewModel>()
     viewModel<SignUpViewModel>()
     viewModel<VerifyCodeViewModel>()

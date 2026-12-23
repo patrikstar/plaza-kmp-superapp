@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -85,25 +86,43 @@ public fun PlazaCountryField(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun CountrySheet(title: String, selected: String?, onSelect: (String) -> Unit, onClose: () -> Unit) {
-    val countries = PlazaStrings.countries
     val sheet = rememberPlazaSheetState()
     val scope = rememberCoroutineScope()
     val hide: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onClose() } }
     PlazaModalSheet(onDismissRequest = onClose, sheetState = sheet) {
         PlazaSheetHeader(title = title, onCancel = hide, confirmText = null)
-        LazyColumn(
-            modifier = Modifier.selectableGroup(),
-            contentPadding = PaddingValues(bottom = PlazaSpacing.lg),
-        ) {
-            items(countries, key = { it.code }) { country ->
-                CountryOption(country.name, isSelected = country.code == selected) {
-                    onSelect(country.code)
-                    hide()
-                }
-            }
+        PlazaCountryList(
+            selectedCode = selected,
+            onSelect = { code ->
+                onSelect(code)
+                hide()
+            },
+        )
+    }
+}
+
+/** The countries Plaza serves, for a sheet that changes nothing else. */
+@Composable
+public fun PlazaCountryList(
+    selectedCode: String?,
+    onSelect: (countryCode: String) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val countries = PlazaStrings.countries
+    // The list is longer than a phone: it opens with the selected country in sight, not at the top.
+    val selectedIndex = countries.indexOfFirst { it.code == selectedCode }
+    LazyColumn(
+        modifier = modifier.selectableGroup(),
+        state = rememberLazyListState((selectedIndex - ROWS_ABOVE_SELECTED).coerceAtLeast(0)),
+        contentPadding = PaddingValues(bottom = PlazaSpacing.lg),
+    ) {
+        items(countries, key = { it.code }) { country ->
+            CountryOption(country.name, isSelected = country.code == selectedCode) { onSelect(country.code) }
         }
     }
 }
+
+private const val ROWS_ABOVE_SELECTED = 3
 
 @Composable
 private fun CountryOption(name: String, isSelected: Boolean, onClick: () -> Unit) {

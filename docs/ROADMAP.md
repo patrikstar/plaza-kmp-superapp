@@ -160,7 +160,7 @@
   - [ ] More accounts in other currencies, closing an empty one.
   - [x] Navigation: Banking is the main screen, the mini-apps are icons on it (ADR-041).
   - [x] Tabs at the bottom: Home, Chat, Account, Settings; the account page (ADR-045).
-  - [ ] Account page: phone, country and date of birth, each changed in a sheet (ADR-045).
+  - [x] Account page: phone, country and date of birth, each changed in a sheet (ADR-045).
   - [ ] Look of the app, reworked.
   - [ ] Deposits.
   - [ ] Credit card, then loans.

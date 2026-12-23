@@ -43,8 +43,11 @@ data had no page at all. ADR-041 turned tabs down because `Navigator` and the sh
 ### Account page
 - **`AuthRoute.Account`**, because the session and the profile are Auth's. The state of the identity check comes through
   `IdentityState`, which the app graph implements: Auth knows no mini-app.
-- **It shows the name, the email and the state of the check first.** Phone, country and date of birth, and the sheets that change
-  them, follow with the profile of the country-of-residence work, which brings the API.
+- **It shows the name, the email, the state of the check, and the profile of [ADR-044](ADR-044-country-of-residence.md).** The
+  profile is on the server only: without it the page still has the name and the email from the session, and a "Try again".
+- **`AuthRoute.EditProfile(part)`** is a sheet for a `ProfilePart`: the name (both names at once), the date of birth, the country or
+  the phone. The server decides what is editable; anything else has a lock and doesn't open. The sheet closes when the
+  server has the change. The email never changes here, so it has neither an arrow nor a lock.
 - Signing out and deleting the account moved here from Settings. A demo can only be left.
 
 ### Settings
