@@ -64,6 +64,7 @@ public class CardDetailsViewModel internal constructor(
                 isLoading = false,
                 face = card.toFace(isRevealed),
                 accountName = account?.name.orEmpty(),
+                currencyCode = account?.balance?.currency?.code.orEmpty(),
                 balance = account?.balance?.let(moneyFormatter::formatAbsolute).orEmpty(),
             )
         }

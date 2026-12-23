@@ -146,11 +146,12 @@ internal class FakeBankingServer : BankingServer {
         at: String? = null,
         kind: String = if (amountMinor > 0) TransactionKinds.PAYMENT_IN else TransactionKinds.PAYMENT_OUT,
         payment: PaymentResponse? = null,
+        cardId: String? = null,
     ) {
         // Zero-padded, so ids sort like the order they were made in.
         val id = "line-${(ids++).toString().padStart(6, '0')}"
         val occurredAt = at?.let { Instant.parse(it).toEpochMilliseconds() } ?: (NOW + ids)
-        lines[id] = TransactionResponse(id, accountId, amountMinor, kind, title, occurredAt, ++version, payment)
+        lines[id] = TransactionResponse(id, accountId, amountMinor, kind, title, occurredAt, ++version, payment, cardId)
     }
 
     fun pay(accountId: String, payment: PaymentResponse) {

@@ -368,7 +368,7 @@ private val previewState = SendMoneyUiState(
     name = "Iryna",
     account = "UA21 3220",
     accountError = AccountInputError.Invalid,
-    accounts = listOf(AccountOption("a", "Everyday", "₴ 48 210,50", "UAH")),
+    accounts = listOf(AccountOption("a", "Regular account", "₴ 48 210,50", "UAH")),
     fromId = "a",
     amount = "1200",
     currencyCode = "UAH",
@@ -387,7 +387,7 @@ private fun SendMoneyReviewPreview() {
         SendMoneyScreen(
             state = previewState.copy(
                 step = SendStep.Review,
-                review = PaymentReview("Olena Kovalenko", "UA32 … 9876", "Everyday", "₴ 12 000,00", null, true),
+                review = PaymentReview("Olena Kovalenko", "UA32 … 9876", "Regular account", "₴ 12 000,00", null, true),
             ),
             onIntent = {},
         )

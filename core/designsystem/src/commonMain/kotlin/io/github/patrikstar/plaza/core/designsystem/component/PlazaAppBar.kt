@@ -11,11 +11,8 @@ public sealed interface PlazaAppBar {
     /**
      * For the main screen: whose app this is instead of a title. The scaffold's title is the name to address the person
      * by. A tap anywhere on it calls [onClick]; screen readers say [onClickLabel] ("open settings").
-     *
-     * @property fullName for the avatar; `null` while it isn't known.
      */
     public data class Personal(
-        val fullName: String?,
         val greeting: String,
         val onClickLabel: String,
         val onClick: () -> Unit,

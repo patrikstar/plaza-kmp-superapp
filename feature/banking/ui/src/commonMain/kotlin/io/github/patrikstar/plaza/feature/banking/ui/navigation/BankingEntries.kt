@@ -22,7 +22,7 @@ public fun EntryProviderScope<Route>.bankingEntries(miniApps: List<MiniAppAppear
     entry<BankingRoute.Overview> { OverviewRoute(miniApps) }
     entry<BankingRoute.OpenAccount> { OpenAccountRoute() }
     entry<BankingRoute.CardDetails> { route -> CardDetailsRoute(cardId = route.cardId) }
-    entry<BankingRoute.AccountHistory> { route -> AccountHistoryRoute(accountId = route.accountId) }
+    entry<BankingRoute.AccountHistory> { route -> AccountHistoryRoute(route) }
     entry<BankingRoute.Transfer> { route -> TransferRoute(route) }
     entry<BankingRoute.SendMoney> { route -> SendMoneyRoute(route) }
     entry<BankingRoute.PaymentDetails> { route -> PaymentDetailsRoute(paymentId = route.paymentId) }

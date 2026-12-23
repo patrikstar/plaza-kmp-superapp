@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.Flow
  */
 public interface BankingRepository {
     /**
-     * Every account with its balance, in the bank's order; follows every change. Until the first copy is here it is asked
+     * Every account with its balance, as [AccountRules.inDisplayOrder] has them; follows every change. Until the first copy is here it is asked
      * for, and the flow fails when that does: "not loaded" is never shown as "no accounts".
      */
     public fun observeAccounts(): Flow<List<BankAccount>>

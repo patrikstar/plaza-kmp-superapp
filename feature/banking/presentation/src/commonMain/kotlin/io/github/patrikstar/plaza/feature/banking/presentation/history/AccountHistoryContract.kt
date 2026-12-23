@@ -10,6 +10,8 @@ import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentSt
  * While [isSearching] the history is also narrowed by [searchText], [period] and [amountRange]; closing the search
  * clears them. [filter] belongs to the history itself and stays.
  *
+ * @property cardLast4 set when this is one card's payments: then it is no place for the account's balance, its transfers
+ *   or the in / out filter.
  * @property amountForm the open "Amount" sheet, `null` while it is closed.
  */
 public data class AccountHistoryUiState(
@@ -17,6 +19,7 @@ public data class AccountHistoryUiState(
     val accountName: String = "",
     val iban: String = "",
     val balance: String = "",
+    val cardLast4: String? = null,
     val filter: HistoryFilter = HistoryFilter.All,
     val canTransfer: Boolean = false,
     val isSearching: Boolean = false,

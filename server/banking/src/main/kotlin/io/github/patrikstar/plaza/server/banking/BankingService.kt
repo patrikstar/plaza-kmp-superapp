@@ -97,9 +97,9 @@ internal class BankingService(
         }
     }
 
-    /** See `FirstAccount`; it is named after its currency. */
+    /** See `FirstAccount`. Its owner names every later one. */
     suspend fun openFirstAccount(userId: UUID, id: UUID, currency: String, holderName: String) {
-        val account = ValidAccount(name = currency, requireCurrency("currency", currency))
+        val account = requireCurrency("currency", currency).let { ValidAccount(firstAccountName(it), it) }
         change {
             addCustomer(userId)
             val customer = lock(userId)
@@ -497,3 +497,7 @@ private fun identityRequired() = ApiException(
 
 private fun idempotencyConflict() =
     conflict(BankingApiErrorCodes.IDEMPOTENCY_CONFLICT, "This id was used for something else")
+
+/** The usual account of a customer is in hryvnias (ADR-041). */
+private fun firstAccountName(currency: Currency): String =
+    if (currency == Currency.UAH) "Regular account" else "Currency account"

@@ -22,8 +22,12 @@
     <string name="overview_greeting_evening">Good evening</string>
     <string name="overview_open_settings">open settings</string>
     <string name="overview_loading">Loading your accounts</string>
-    <string name="overview_accounts">Accounts</string>
-    <string name="overview_recent">Recent</string>
+    <string name="overview_recent_account">Recent on %1$s</string>
+    <string name="overview_recent_card">Paid with this card</string>
+    <string name="overview_recent_account_empty">Nothing on this account yet</string>
+    <string name="overview_recent_card_empty">No payments with this card yet</string>
+    <string name="overview_show_all">All</string>
+    <string name="overview_card_from">Pays from %1$s</string>
     <string name="overview_empty_title">No accounts yet</string>
     <string name="overview_empty_body">Tell the bank who you are, and it opens your first account: with a card and a welcome bonus.</string>
     <string name="overview_empty_review_body">The bank is checking your details. Your first account will show up here.</string>
@@ -32,14 +36,10 @@
     <string name="overview_show_review">Show the status</string>
     <string name="overview_open_account">Open an account</string>
     <string name="overview_open_another_account">Open another account</string>
+    <string name="overview_open_another_account_body">In a currency you don’t have yet</string>
     <string name="overview_transfer">Transfer</string>
     <string name="overview_open_card">open the card</string>
     <string name="overview_open_history">open the history</string>
-    <plurals name="overview_account_cards">
-        <item quantity="one">%1$s · %2$d card</item>
-        <item quantity="other">%1$s · %2$d cards</item>
-    </plurals>
-    <string name="overview_account_no_cards">%1$s · no cards</string>
 
     <string name="open_account_title">New account</string>
     <string name="open_account_confirm">Open</string>
@@ -58,7 +58,6 @@
     <string name="card_freeze_body">A frozen card declines payments. Transfers between your accounts still work.</string>
     <string name="card_frozen_done">Card frozen</string>
     <string name="card_unfrozen_done">Card unfrozen</string>
-    <string name="card_account">Account</string>
     <string name="card_history">Account history</string>
 
     <string name="history_loading">Loading the history</string>

@@ -160,7 +160,7 @@ private val previewState = PaymentDetailsUiState(
     amount = "₴ 1 200,00",
     recipientName = "Olena Kovalenko",
     recipientAccount = "UA32 … 9876",
-    fromAccountName = "Everyday",
+    fromAccountName = "Regular account",
     purpose = "Split · Weekend in Lviv",
     sentAt = LocalTimeUi(2026, 12, 20, 14, 5),
 )

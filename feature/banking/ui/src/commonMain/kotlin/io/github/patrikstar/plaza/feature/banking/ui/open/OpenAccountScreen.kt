@@ -120,7 +120,7 @@ internal fun OpenAccountScreen(
 }
 
 private val previewState = OpenAccountUiState(
-    name = "Everyday",
+    name = "Regular account",
     currencies = listOf("UAH", "EUR", "USD"),
     currencyCode = "UAH",
 )

@@ -47,7 +47,6 @@ import io.github.patrikstar.plaza.feature.banking.presentation.card.CardDetailsI
 import io.github.patrikstar.plaza.feature.banking.presentation.card.CardDetailsUiState
 import io.github.patrikstar.plaza.feature.banking.presentation.card.CardDetailsViewModel
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
-import io.github.patrikstar.plaza.feature.banking.ui.resources.card_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_details_hint
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_flip_hint
 import io.github.patrikstar.plaza.feature.banking.ui.resources.card_freeze
@@ -143,7 +142,7 @@ internal fun CardDetailsScreen(
                 FreezeRow(isFrozen = face.isFrozen, onToggle = { onIntent(CardDetailsIntent.FreezeToggled) })
                 PlazaListRow(
                     title = state.accountName,
-                    subtitle = stringResource(Res.string.card_account),
+                    subtitle = state.currencyCode,
                     onClick = { onIntent(CardDetailsIntent.HistoryClicked) },
                     onClickLabel = stringResource(Res.string.card_history),
                     contentDescription = "${state.accountName}, ${state.balance}",
@@ -185,7 +184,8 @@ private fun FreezeRow(isFrozen: Boolean, onToggle: () -> Unit) {
 private val previewState = CardDetailsUiState(
     isLoading = false,
     face = previewFace,
-    accountName = "Everyday",
+    accountName = "Regular account",
+    currencyCode = "UAH",
     balance = "₴ 48 210,50",
 )
 

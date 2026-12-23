@@ -19,8 +19,12 @@
     <string name="overview_greeting_evening">Доброго вечора</string>
     <string name="overview_open_settings">відкрити налаштування</string>
     <string name="overview_loading">Завантажуємо ваші рахунки</string>
-    <string name="overview_accounts">Рахунки</string>
-    <string name="overview_recent">Останні операції</string>
+    <string name="overview_recent_account">Останні операції: %1$s</string>
+    <string name="overview_recent_card">Оплачено цією карткою</string>
+    <string name="overview_recent_account_empty">На цьому рахунку ще немає операцій</string>
+    <string name="overview_recent_card_empty">Цією карткою ще не платили</string>
+    <string name="overview_show_all">Усі</string>
+    <string name="overview_card_from">З рахунку %1$s</string>
     <string name="overview_empty_title">Рахунків ще немає</string>
     <string name="overview_empty_body">Розкажіть банку, хто ви, і він відкриє ваш перший рахунок: з карткою та вітальним бонусом.</string>
     <string name="overview_empty_review_body">Банк перевіряє ваші дані. Перший рахунок з’явиться тут.</string>
@@ -29,16 +33,10 @@
     <string name="overview_show_review">Показати статус</string>
     <string name="overview_open_account">Відкрити рахунок</string>
     <string name="overview_open_another_account">Відкрити ще один рахунок</string>
+    <string name="overview_open_another_account_body">У валюті, якої у вас ще немає</string>
     <string name="overview_transfer">Переказ</string>
     <string name="overview_open_card">відкрити картку</string>
     <string name="overview_open_history">відкрити історію</string>
-    <plurals name="overview_account_cards">
-        <item quantity="one">%1$s · %2$d картка</item>
-        <item quantity="few">%1$s · %2$d картки</item>
-        <item quantity="many">%1$s · %2$d карток</item>
-        <item quantity="other">%1$s · %2$d картки</item>
-    </plurals>
-    <string name="overview_account_no_cards">%1$s · без карток</string>
 
     <string name="open_account_title">Новий рахунок</string>
     <string name="open_account_confirm">Відкрити</string>
@@ -57,7 +55,6 @@
     <string name="card_freeze_body">Заморожена картка відхиляє платежі. Перекази між вашими рахунками працюють.</string>
     <string name="card_frozen_done">Картку заморожено</string>
     <string name="card_unfrozen_done">Картку розморожено</string>
-    <string name="card_account">Рахунок</string>
     <string name="card_history">Історія рахунку</string>
 
     <string name="history_loading">Завантажуємо історію</string>

@@ -18,7 +18,9 @@ import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.AmountRange
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
+import io.github.patrikstar.plaza.feature.banking.domain.BankCard
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
+import io.github.patrikstar.plaza.feature.banking.domain.CardId
 import io.github.patrikstar.plaza.feature.banking.domain.DayRange
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
@@ -32,6 +34,8 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
@@ -41,22 +45,27 @@ import kotlinx.datetime.number
 import org.koin.core.annotation.InjectedParam
 
 /**
- * One account's balance and history (ADR-029). The history is Paging 3 over keyset pages: [history] loads pages as
+ * One account's balance and history, or what one of its cards paid (ADR-029). The history is Paging 3 over keyset pages: [history] loads pages as
  * the list scrolls and puts a header before each day. A new transaction (a transfer from another screen) or another
  * query invalidates the pages, and the list reloads from the newest.
  *
  * The search narrows the same list: typed text waits for a pause ([SEARCH_DELAY]), everything else applies at once.
  */
 public class AccountHistoryViewModel internal constructor(
-    @InjectedParam private val accountId: String,
+    @InjectedParam route: BankingRoute.AccountHistory,
     private val repository: BankingRepository,
     private val moneyFormatter: MoneyFormatter,
     private val today: Today,
     private val navigator: Navigator,
 ) : MviViewModel<AccountHistoryUiState, AccountHistoryIntent, AccountHistoryEffect>(AccountHistoryUiState()) {
 
+    private val accountId = route.accountId
+
+    /** The history without a search or a filter. */
+    private val wholeHistory = TransactionQuery(cardId = route.cardId?.let(::CardId))
+
     /** What the pages are loaded with. A StateFlow because Paging reads it from its own coroutines (ADR-024). */
-    private val query = MutableStateFlow(TransactionQuery())
+    private val query = MutableStateFlow(wholeHistory)
     private var searchJob: Job? = null
     private var currency: Currency? = null
 
@@ -72,15 +81,17 @@ public class AccountHistoryViewModel internal constructor(
             .cachedIn(viewModelScope)
 
     init {
-        repository.observeAccounts()
-            .map { accounts -> accounts.firstOrNull { it.id.value == accountId } to accounts.size }
+        val cards = wholeHistory.cardId?.let(repository::observeCard) ?: flowOf(null)
+        combine(repository.observeAccounts(), cards) { accounts, card ->
+            Triple(accounts.firstOrNull { it.id.value == accountId }, card, accounts.size)
+        }
             .observeScreenContent(
                 onBack = { navigator.back() },
-                onValue = { (account, count) ->
-                    if (account == null) {
+                onValue = { (account, card, count) ->
+                    if (account == null || (card == null && wholeHistory.cardId != null)) {
                         showNotFound()
                     } else {
-                        show(account, canTransfer = count > 1)
+                        show(account, card, canTransfer = card == null && count > 1)
                     }
                 },
             )
@@ -115,7 +126,7 @@ public class AccountHistoryViewModel internal constructor(
         }
     }
 
-    private fun show(account: BankAccount, canTransfer: Boolean) {
+    private fun show(account: BankAccount, card: BankCard?, canTransfer: Boolean) {
         currency = account.currency
         reduce {
             copy(
@@ -123,6 +134,7 @@ public class AccountHistoryViewModel internal constructor(
                 accountName = account.name,
                 iban = groupIban(account.iban),
                 balance = moneyFormatter.formatAbsolute(account.balance),
+                cardLast4 = card?.number?.last4,
                 canTransfer = canTransfer,
             )
         }
@@ -140,7 +152,7 @@ public class AccountHistoryViewModel internal constructor(
     private fun closeSearch() {
         searchJob?.cancel()
         reduce { copy(isSearching = false, searchText = "", period = null, amountRange = null, amountForm = null) }
-        applyQuery { TransactionQuery(filter = filter) }
+        applyQuery { wholeHistory.copy(filter = filter) }
     }
 
     private fun setPeriod(period: DayRange?) {

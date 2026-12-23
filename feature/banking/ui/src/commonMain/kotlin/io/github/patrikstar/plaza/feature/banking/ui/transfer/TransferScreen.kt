@@ -181,8 +181,8 @@ private fun transferErrorText(error: TransferError): String = stringResource(
 private val previewState = TransferUiState(
     isLoading = false,
     accounts = listOf(
-        AccountOption("a", "Everyday", "₴ 48 210,50", "UAH"),
-        AccountOption("b", "Travel", "€ 1 640,00", "EUR"),
+        AccountOption("a", "Regular account", "₴ 48 210,50", "UAH"),
+        AccountOption("b", "Currency account", "€ 1 640,00", "EUR"),
         AccountOption("c", "Savings", "₴ 155 000,00", "UAH"),
     ),
     fromId = "a",
