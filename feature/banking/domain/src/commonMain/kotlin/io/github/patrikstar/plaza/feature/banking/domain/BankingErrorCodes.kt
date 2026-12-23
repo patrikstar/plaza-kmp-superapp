@@ -38,6 +38,12 @@ public object BankingErrorCodes {
     /** There is an account in this currency already. */
     public const val CURRENCY_TAKEN: String = "banking.account.currency_taken"
 
+    /** Only an empty account can be closed. */
+    public const val NOT_EMPTY: String = "banking.account.not_empty"
+
+    /** A payment from the account is on its way, so the account can't be closed yet. */
+    public const val PAYMENT_PENDING: String = "banking.account.payment_pending"
+
     /** The bank doesn't know yet who the user is (ADR-037). */
     public const val IDENTITY_REQUIRED: String = "banking.account.identity_required"
 }

@@ -91,7 +91,7 @@ Options considered for the way to a new card:
 - `changes` returns every card: in the order of the accounts, those of one account in the order they were issued.
 - Card numbers start with `400099` (Visa) or `555599` (Mastercard); a payment to either stays inside Plaza.
 - A new card comes to the front of the slider, like a new account.
-- Closing a card is a later step. Until then freezing stops one that isn't needed.
+- An account is closed together with its cards ([ADR-046](ADR-046-closing-an-account.md)); closing only a card is a later step. Until then freezing stops one that isn't needed.
 
 ## Consequences
 - A new mini-app is still its modules, one `MiniApp` binding and one appearance.

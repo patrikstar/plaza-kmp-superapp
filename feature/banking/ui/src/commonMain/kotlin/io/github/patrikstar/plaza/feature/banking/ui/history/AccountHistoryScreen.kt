@@ -54,10 +54,13 @@ import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.TintTile
+import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
+import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryDialog
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryIntent
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryUiState
 import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryViewModel
@@ -69,6 +72,15 @@ import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentSt
 import io.github.patrikstar.plaza.feature.banking.ui.ChipRow
 import io.github.patrikstar.plaza.feature.banking.ui.dayHeaderText
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
+import io.github.patrikstar.plaza.feature.banking.ui.resources.account_closed_on
+import io.github.patrikstar.plaza.feature.banking.ui.resources.close_account
+import io.github.patrikstar.plaza.feature.banking.ui.resources.close_account_body
+import io.github.patrikstar.plaza.feature.banking.ui.resources.close_account_confirm
+import io.github.patrikstar.plaza.feature.banking.ui.resources.close_account_not_empty_body
+import io.github.patrikstar.plaza.feature.banking.ui.resources.close_account_not_empty_title
+import io.github.patrikstar.plaza.feature.banking.ui.resources.close_account_pending_body
+import io.github.patrikstar.plaza.feature.banking.ui.resources.close_account_pending_title
+import io.github.patrikstar.plaza.feature.banking.ui.resources.close_account_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_balance
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_empty_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.history_empty_title
@@ -102,7 +114,42 @@ public fun AccountHistoryRoute(
     val history = viewModel.history.collectAsLazyPagingItems()
 
     AccountHistoryScreen(state = state, history = history, onIntent = viewModel::onIntent, modifier = modifier)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
+    ScreenOverlays(
+        overlays,
+        onDismiss = viewModel::onDialogDismissed,
+        onAction = viewModel::onDialogAction,
+        featureDialog = { dialog, onDismiss ->
+            if (dialog is AccountHistoryDialog) CloseDialog(dialog, viewModel::onIntent, onDismiss)
+        },
+    )
+}
+
+@Composable
+private fun CloseDialog(
+    dialog: AccountHistoryDialog,
+    onIntent: (AccountHistoryIntent) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    when (dialog) {
+        is AccountHistoryDialog.ConfirmClose -> ConfirmDialog(
+            title = stringResource(Res.string.close_account_title, dialog.accountName),
+            body = stringResource(Res.string.close_account_body),
+            confirmText = stringResource(Res.string.close_account_confirm),
+            onConfirm = { onIntent(AccountHistoryIntent.CloseConfirmed) },
+            onDismiss = onDismiss,
+            isDestructive = true,
+        )
+        AccountHistoryDialog.NotEmpty -> MessageDialog(
+            title = stringResource(Res.string.close_account_not_empty_title),
+            body = stringResource(Res.string.close_account_not_empty_body),
+            onDismiss = onDismiss,
+        )
+        AccountHistoryDialog.PaymentPending -> MessageDialog(
+            title = stringResource(Res.string.close_account_pending_title),
+            body = stringResource(Res.string.close_account_pending_body),
+            onDismiss = onDismiss,
+        )
+    }
 }
 
 @Composable
@@ -223,7 +270,7 @@ private fun HistoryContent(
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
         if (state.cardLast4 == null) {
-            item(key = "balance") { BalanceCard(state) }
+            item(key = "balance") { BalanceCard(state, onIntent) }
             item(key = "filters") { Filters(state.filter) { onIntent(AccountHistoryIntent.FilterSelected(it)) } }
         }
         transactions(history, onIntent)
@@ -275,7 +322,7 @@ private fun LazyListScope.transactions(
 }
 
 @Composable
-private fun BalanceCard(state: AccountHistoryUiState) {
+private fun BalanceCard(state: AccountHistoryUiState, onIntent: (AccountHistoryIntent) -> Unit) {
     PlazaCard(Modifier.fillMaxWidth()) {
         Text(
             stringResource(Res.string.history_balance),
@@ -291,6 +338,21 @@ private fun BalanceCard(state: AccountHistoryUiState) {
         // To copy and give to whoever pays me.
         SelectionContainer {
             Text(state.iban, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
+        }
+        state.closedOn?.let { day ->
+            Text(
+                stringResource(Res.string.account_closed_on, dayHeaderText(day)),
+                style = PlazaTheme.typography.caption,
+                color = PlazaTheme.colors.textSecondary,
+            )
+        }
+        if (state.canClose) {
+            TextButton(
+                onClick = { onIntent(AccountHistoryIntent.CloseClicked) },
+                modifier = Modifier.align(Alignment.End),
+            ) {
+                Text(stringResource(Res.string.close_account), color = PlazaTheme.colors.textSecondary)
+            }
         }
     }
 }
@@ -416,6 +478,7 @@ private fun BalanceCardPreview() {
                     iban = "UA90 3052 9929 9000 4149 1234 5678 9",
                     balance = "₴ 48 210,50",
                 ),
+                onIntent = {},
             )
             Filters(HistoryFilter.MoneyOut) {}
         }

@@ -1,11 +1,15 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.history
 
 import androidx.paging.testing.asSnapshot
+import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.banking.domain.AmountRange
+import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import io.github.patrikstar.plaza.feature.banking.domain.DayRange
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
 import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
@@ -14,7 +18,9 @@ import io.github.patrikstar.plaza.feature.banking.presentation.navigation.Bankin
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.FakeBankingRepository
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.Home
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.SAVINGS
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.TODAY
+import io.github.patrikstar.plaza.feature.banking.presentation.testing.TRAVEL
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.VISA
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.transaction
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.uah
@@ -36,7 +42,7 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
     private val repository = FakeBankingRepository()
     private val navigator = Navigator(Home).apply { navigate(BankingRoute.AccountHistory(EVERYDAY.id.value)) }
 
-    private fun viewModel(cardId: String? = null) =
+    private fun viewModel(cardId: String? = null, navigator: Navigator = this.navigator) =
         AccountHistoryViewModel(
             BankingRoute.AccountHistory(
                 EVERYDAY.id.value,
@@ -58,6 +64,59 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
         assertEquals("UA90 3052 9929 9000 4149 1234 5678 9", state.iban)
         assertEquals("UAH 1000000", state.balance)
         assertTrue(state.canTransfer)
+    }
+
+    @Test
+    fun anEmptyAccountIsClosedAfterAQuestion() {
+        repository.accounts.value = listOf(EVERYDAY.copy(balance = uah(0)), TRAVEL)
+        val navigator = Navigator(BankingRoute.Overview).apply {
+            navigate(BankingRoute.CardDetails(VISA.id.value))
+            navigate(BankingRoute.AccountHistory(EVERYDAY.id.value))
+        }
+        val viewModel = viewModel(navigator = navigator)
+
+        viewModel.onIntent(AccountHistoryIntent.CloseClicked)
+
+        assertEquals(AccountHistoryDialog.ConfirmClose("Everyday"), viewModel.overlays.value.dialog)
+        assertEquals(emptyList(), repository.closedAccounts.value)
+
+        viewModel.onIntent(AccountHistoryIntent.CloseConfirmed)
+
+        assertNull(viewModel.overlays.value.dialog)
+        assertEquals(listOf(EVERYDAY.id), repository.closedAccounts.value.map { it.id })
+        assertEquals(listOf<Route>(BankingRoute.Overview), navigator.backStack.value)
+    }
+
+    @Test
+    fun saysWhatKeepsAnAccountFromClosing() {
+        val withMoney = viewModel()
+        withMoney.onIntent(AccountHistoryIntent.CloseClicked)
+        assertEquals(AccountHistoryDialog.NotEmpty, withMoney.overlays.value.dialog)
+
+        repository.accounts.value = listOf(EVERYDAY.copy(balance = uah(0)))
+        for ((code, dialog) in listOf(
+            BankingErrorCodes.PAYMENT_PENDING to AccountHistoryDialog.PaymentPending,
+            BankingErrorCodes.NOT_EMPTY to AccountHistoryDialog.NotEmpty,
+        )) {
+            repository.closeOutcomes += Outcome.Failure(AppError(code))
+            val viewModel = viewModel()
+            viewModel.onIntent(AccountHistoryIntent.CloseClicked)
+            viewModel.onIntent(AccountHistoryIntent.CloseConfirmed)
+            assertEquals(dialog, viewModel.overlays.value.dialog)
+        }
+        assertEquals(BankingRoute.AccountHistory(EVERYDAY.id.value), navigator.current)
+    }
+
+    @Test
+    fun aClosedAccountOnlyShowsItsHistory() {
+        repository.accounts.value = listOf(TRAVEL, SAVINGS)
+        repository.closedAccounts.value = listOf(EVERYDAY.copy(balance = uah(0), closedOn = TODAY))
+
+        val state = viewModel().state.value
+
+        assertEquals("Everyday", state.accountName)
+        assertTrue(state.closedOn!!.isToday)
+        assertFalse(state.canTransfer || state.canClose)
     }
 
     @Test

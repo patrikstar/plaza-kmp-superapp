@@ -79,7 +79,7 @@ internal class BankingService(
     suspend fun rate(from: String, to: String): RateResponse =
         RateResponse(rates.rate(requireCurrency("from", from), requireCurrency("to", to)).toPlainString())
 
-    /** One in each currency (ADR-038), for someone the bank knows (ADR-037). */
+    /** One open in each currency (ADR-038), for someone the bank knows (ADR-037). */
     suspend fun openAccount(userId: UUID, accountId: String, request: OpenAccountRequest) {
         val id = uuid(accountId)
         val account = request.validated()
@@ -92,8 +92,31 @@ internal class BankingService(
                 if (existing.currency != account.currency) throw idempotencyConflict()
                 return@change listOf(customer)
             }
-            if (mine.any { it.currency == account.currency }) throw currencyTaken()
+            if (mine.any { it.isOpen && it.currency == account.currency }) throw currencyTaken()
             openCurrentAccount(customer, id, account, isFirst = mine.isEmpty())
+            listOf(customer)
+        }
+    }
+
+    /**
+     * For good, together with its cards. Their numbers are never given out again: money sent to an old one must not reach
+     * someone else.
+     */
+    suspend fun closeAccount(userId: UUID, accountId: String) {
+        val id = uuid(accountId)
+        change {
+            val customer = lock(userId)
+            val account = requireOwnAccount(id, userId)
+            if (account.isOpen) {
+                if (hasPendingPayment(id)) {
+                    throw conflict(BankingApiErrorCodes.PAYMENT_PENDING, "A payment is on its way")
+                }
+                if ((balances(listOf(id))[id] ?: 0) != 0L) {
+                    throw conflict(BankingApiErrorCodes.NOT_EMPTY, "There is money on the account")
+                }
+                closeAccount(id, clock.millis())
+                customer.nextVersion()
+            }
             listOf(customer)
         }
     }
@@ -116,11 +139,12 @@ internal class BankingService(
         val holderName = identities.nameOf(userId) ?: throw identityRequired()
         change {
             val customer = lock(userId)
-            val account = findAccount(card.accountId)?.takeIf { it.userId == userId } ?: throw accountNotFound()
+            val account = requireOwnAccount(card.accountId, userId)
             val existing = findCard(id)
             if (existing != null) {
                 if (!existing.isFor(card)) throw idempotencyConflict()
             } else {
+                if (!account.isOpen) throw accountNotFound()
                 if (!addCard(newCard(id, account, card, holderName))) throw idempotencyConflict()
                 customer.nextVersion()
             }
@@ -133,7 +157,8 @@ internal class BankingService(
         change {
             val customer = lock(userId)
             val card =
-                findCard(id)?.takeIf { findAccount(it.accountId)?.userId == userId } ?: throw notFound("This card")
+                findCard(id)?.takeIf { findAccount(it.accountId)?.isOpenOf(userId) == true }
+                    ?: throw notFound("This card")
             if (card.isFrozen != isFrozen) {
                 setCardFrozen(id, isFrozen)
                 customer.nextVersion()
@@ -150,7 +175,7 @@ internal class BankingService(
         if (fromId == toId) throw refused(BankingApiErrorCodes.SAME_ACCOUNT, "Both ends are one account")
 
         val (from, to, isDone) = store.transaction {
-            Triple(requireAccount(fromId, userId), requireAccount(toId, userId), findTransfer(id) != null)
+            Triple(requireOwnAccount(fromId, userId), requireOwnAccount(toId, userId), findTransfer(id) != null)
         }
         // Asked outside the transaction: another server may be slow, and the lock would keep everything else waiting.
         val rate = if (from.currency == to.currency || isDone) null else rates.rate(from.currency, to.currency)
@@ -162,6 +187,12 @@ internal class BankingService(
                     existing.debitMinor == request.amountMinor
                 if (!isSame) throw idempotencyConflict()
                 return@change listOf(customer)
+            }
+            // Closed in the meantime?
+            if (!requireOwnAccount(fromId, userId).isOpen ||
+                !requireOwnAccount(toId, userId).isOpen
+            ) {
+                throw accountNotFound()
             }
             // The user agreed to the amount they saw, not to whatever the rate is now.
             if (rate?.toPlainString() != request.rate) {
@@ -300,8 +331,15 @@ internal class BankingService(
     private fun BankingRecords.lock(userId: UUID): Customer =
         lockCustomers(setOf(userId))[userId] ?: throw accountNotFound()
 
+    /** A closed one is as good as none: nothing can move there or be paid from it. */
     private fun BankingRecords.requireAccount(id: UUID, userId: UUID): AccountRecord =
+        findAccount(id)?.takeIf { it.isOpenOf(userId) } ?: throw accountNotFound()
+
+    /** Also a closed one: for what may have been done before it was closed, and is only repeated. */
+    private fun BankingRecords.requireOwnAccount(id: UUID, userId: UUID): AccountRecord =
         findAccount(id)?.takeIf { it.userId == userId } ?: throw accountNotFound()
+
+    private fun AccountRecord.isOpenOf(userId: UUID) = isOpen && this.userId == userId
 
     private fun BankingRecords.requireFunds(account: AccountRecord, amountMinor: Long) {
         if ((balances(listOf(account.id))[account.id] ?: 0) < amountMinor) {
@@ -313,7 +351,7 @@ internal class BankingService(
         !recipient.isPlaza -> null
         recipient.kind == RecipientAccountDto.KIND_IBAN -> findAccountByIban(recipient.value)
         else -> findAccountByCard(recipient.value)
-    }
+    }?.takeIf { it.isOpen }
 
     /** The account in Plaza that gets the money; `null` for one in another bank. */
     private fun BankingRecords.requireRecipient(payment: ValidPayment, from: AccountRecord): AccountRecord? {
@@ -466,7 +504,7 @@ private fun codeMail(email: String, code: String, payment: ValidPayment, currenc
 private fun RecipientNumber.toDto() = RecipientAccountDto(kind, value)
 
 private fun AccountRecord.toResponse(balanceMinor: Long) =
-    AccountResponse(id.toString(), kind, name, iban, currency.code, balanceMinor)
+    AccountResponse(id.toString(), kind, name, iban, currency.code, balanceMinor, closedAt)
 
 private fun CardRecord.toResponse() = CardResponse(
     id = id.toString(),

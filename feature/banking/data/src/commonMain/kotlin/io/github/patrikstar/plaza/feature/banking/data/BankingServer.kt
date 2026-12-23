@@ -40,6 +40,8 @@ internal interface BankingServer {
 
     suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit>
 
+    suspend fun closeAccount(id: AccountId): Outcome<Unit>
+
     suspend fun issueCard(id: CardId, accountId: AccountId, network: CardNetwork, name: String?): Outcome<Unit>
 
     suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit>
@@ -73,6 +75,10 @@ internal class KtorBankingServer(
 
     override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> = networkCall {
         http.put(BankingApi.Account(id.value)) { setBody(OpenAccountRequest(name, currency.code)) }
+    }
+
+    override suspend fun closeAccount(id: AccountId): Outcome<Unit> = networkCall {
+        http.put(BankingApi.AccountClosed(id.value))
     }
 
     override suspend fun issueCard(

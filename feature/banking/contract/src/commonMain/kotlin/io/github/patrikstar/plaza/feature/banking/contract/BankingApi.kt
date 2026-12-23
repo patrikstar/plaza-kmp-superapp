@@ -30,6 +30,13 @@ public class BankingApi {
     @Resource("accounts/{id}")
     public class Account(public val id: String, public val parent: BankingApi = BankingApi())
 
+    /**
+     * `PUT` without a body → 204: closes an empty account of mine and all its cards for good. Its history stays, and its
+     * currency is free for a new account.
+     */
+    @Resource("accounts/{id}/closed")
+    public class AccountClosed(public val id: String, public val parent: BankingApi = BankingApi())
+
     /** `PUT` [IssueCardRequest] → 204: one more card for an account of mine; it works at once. */
     @Resource("cards/{id}")
     public class Card(public val id: String, public val parent: BankingApi = BankingApi())
@@ -89,6 +96,12 @@ public object BankingApiErrorCodes {
 
     /** 409: there is an account in this currency already. */
     public const val CURRENCY_TAKEN: String = "banking.account.currency_taken"
+
+    /** 409: only an empty account can be closed. */
+    public const val NOT_EMPTY: String = "banking.account.not_empty"
+
+    /** 409: a payment from the account is on its way, and its money may come back. */
+    public const val PAYMENT_PENDING: String = "banking.account.payment_pending"
 
     /** 403: only someone whose identity is confirmed can open an account or get a card. */
     public const val IDENTITY_REQUIRED: String = "banking.account.identity_required"

@@ -176,6 +176,20 @@ class InAppDemoServerTest {
     }
 
     @Test
+    fun anEmptyAccountCloses() = demo { fixture ->
+        val dollars = fixture.bank().accounts.last()
+        val refused = assertFailsWith<ResponseException> { fixture.http.put(BankingApi.AccountClosed(dollars.id)) }
+        assertContains(refused.response.bodyAsText(), BankingApiErrorCodes.NOT_EMPTY)
+
+        fixture.http.put(BankingApi.Transfer("t")) {
+            setBody(TransferRequest(dollars.id, fixture.bank().accounts.first().id, dollars.balanceMinor, "41.8"))
+        }
+        fixture.http.put(BankingApi.AccountClosed(dollars.id))
+
+        assertEquals(listOf(false, false, true), fixture.bank().accounts.map { it.closedAt != null })
+    }
+
+    @Test
     fun refusalsAreProblemsTheAppKnows() = demo { fixture ->
         val error = assertFailsWith<ResponseException> {
             fixture.pay("payment-1", 100_000_000_00, fixture.bank().recipients.first())

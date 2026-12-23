@@ -43,7 +43,10 @@ internal class AccountRecord(
     val iban: String,
     val currency: Currency,
     val openedAt: Long,
-)
+    val closedAt: Long? = null,
+) {
+    val isOpen: Boolean get() = closedAt == null
+}
 
 internal class CardRecord(
     val id: UUID,
@@ -171,6 +174,10 @@ internal object BankingRecords {
         it[openedAt] = account.openedAt
     }.insertedCount > 0
 
+    fun closeAccount(id: UUID, closedAt: Long) {
+        Accounts.update({ Accounts.id eq id }) { it[Accounts.closedAt] = closedAt }
+    }
+
     /** By account; one without any lines is missing. */
     fun balances(accountIds: Collection<UUID>): Map<UUID, Long> {
         val balance = Lines.amountMinor.sum()
@@ -227,6 +234,11 @@ internal object BankingRecords {
 
     fun payments(ids: Collection<UUID>): Map<UUID, PaymentRecord> =
         Payments.selectAll().where { Payments.id inList ids }.map { it.toPayment() }.associateBy { it.id }
+
+    fun hasPendingPayment(accountId: UUID): Boolean = Payments.selectAll()
+        .where { (Payments.accountId eq accountId) and (Payments.status eq PaymentStatuses.PENDING) }
+        .limit(1)
+        .any()
 
     fun duePayments(now: Long): List<PaymentRecord> = Payments.selectAll()
         .where { (Payments.status eq PaymentStatuses.PENDING) and (Payments.settlesAt lessEq now) }
@@ -332,6 +344,7 @@ internal object BankingRecords {
         iban = this[Accounts.iban],
         currency = bankCurrency(this[Accounts.currencyCode]),
         openedAt = this[Accounts.openedAt],
+        closedAt = this[Accounts.closedAt],
     )
 
     private fun ResultRow.toCard() = CardRecord(
@@ -411,6 +424,7 @@ private object Accounts : Table("banking_account") {
     val iban = text("iban")
     val currencyCode = text("currency_code")
     val openedAt = long("opened_at")
+    val closedAt = long("closed_at").nullable()
 }
 
 private object Cards : Table("banking_card") {
