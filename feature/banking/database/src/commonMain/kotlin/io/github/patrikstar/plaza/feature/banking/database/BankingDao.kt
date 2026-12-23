@@ -48,16 +48,31 @@ public interface BankingDao {
     @Insert
     public suspend fun insertRecipients(recipients: List<BankingRecipientEntity>)
 
-    @Query("SELECT * FROM banking_account ORDER BY position, id")
+    @Query("SELECT * FROM banking_account WHERE closed_at IS NULL ORDER BY position, id")
     public fun observeAccounts(): Flow<List<BankingAccountEntity>>
 
+    @Query("SELECT * FROM banking_account WHERE closed_at IS NOT NULL ORDER BY closed_at DESC, id")
+    public fun observeClosedAccounts(): Flow<List<BankingAccountEntity>>
+
+    /** Also a closed one. */
     @Query("SELECT * FROM banking_account WHERE id = :id")
     public suspend fun account(id: String): BankingAccountEntity?
 
-    @Query("SELECT * FROM banking_card ORDER BY position, id")
+    /** Cards of closed accounts stay in the table: the history says which card paid. */
+    @Query(
+        """
+        SELECT c.* FROM banking_card c JOIN banking_account a ON a.id = c.account_id
+        WHERE a.closed_at IS NULL ORDER BY c.position, c.id
+        """,
+    )
     public fun observeCards(): Flow<List<BankingCardEntity>>
 
-    @Query("SELECT * FROM banking_card WHERE id = :id")
+    @Query(
+        """
+        SELECT c.* FROM banking_card c JOIN banking_account a ON a.id = c.account_id
+        WHERE c.id = :id AND a.closed_at IS NULL
+        """,
+    )
     public fun observeCard(id: String): Flow<BankingCardEntity?>
 
     @Query("SELECT id, number FROM banking_card")

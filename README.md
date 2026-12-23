@@ -86,6 +86,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [043](docs/adr/ADR-043-password-reset.md) | Password reset: a code by email, then a new password |
 | [044](docs/adr/ADR-044-country-of-residence.md) | Country of residence: currency, phone numbers, changing the profile |
 | [045](docs/adr/ADR-045-tabs-and-account-page.md) | Tabs at the bottom and the account page |
+| [046](docs/adr/ADR-046-closing-an-account.md) | Closing an empty account: its history stays, its cards close with it |
 
 ## Getting started
 

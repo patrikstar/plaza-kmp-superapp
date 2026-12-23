@@ -19,6 +19,7 @@ public data class OverviewUiState(
     val slides: List<OverviewSlide> = emptyList(),
     /** The bank opens accounts only for people it knows (ADR-037). `null` while that isn't known. */
     val identity: IdentityStatus? = null,
+    val hasClosedAccounts: Boolean = false,
 ) {
     /** How the app addresses the user. */
     val firstName: String? get() = userName?.trim()?.substringBefore(' ')
@@ -110,6 +111,8 @@ public sealed interface OverviewIntent {
 
     /** Money to another person (ADR-030), from the account of the slide in front. */
     public data class SendClicked(val fromAccountId: String?) : OverviewIntent
+
+    public data object ClosedAccountsClicked : OverviewIntent
 
     public data class MiniAppClicked(val id: String) : OverviewIntent
 

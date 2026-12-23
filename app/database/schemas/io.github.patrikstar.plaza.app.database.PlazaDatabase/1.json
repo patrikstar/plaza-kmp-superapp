@@ -2,11 +2,11 @@
   "formatVersion": 1,
   "database": {
     "version": 1,
-    "identityHash": "dc9af7c8cd56c244fb5175f4a5a974c5",
+    "identityHash": "735a4e7a21767eecb2843f09409d9348",
     "entities": [
       {
         "tableName": "banking_account",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `iban` TEXT NOT NULL, `currency_code` TEXT NOT NULL, `currency_fraction_digits` INTEGER NOT NULL, `balance_minor` INTEGER NOT NULL, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` TEXT NOT NULL, `name` TEXT NOT NULL, `iban` TEXT NOT NULL, `currency_code` TEXT NOT NULL, `currency_fraction_digits` INTEGER NOT NULL, `balance_minor` INTEGER NOT NULL, `closed_at` INTEGER, `position` INTEGER NOT NULL, PRIMARY KEY(`id`))",
         "fields": [
           {
             "fieldPath": "id",
@@ -43,6 +43,11 @@
             "columnName": "balance_minor",
             "affinity": "INTEGER",
             "notNull": true
+          },
+          {
+            "fieldPath": "closedAt",
+            "columnName": "closed_at",
+            "affinity": "INTEGER"
           },
           {
             "fieldPath": "position",
@@ -1460,7 +1465,7 @@
     ],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'dc9af7c8cd56c244fb5175f4a5a974c5')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '735a4e7a21767eecb2843f09409d9348')"
     ]
   }
 }

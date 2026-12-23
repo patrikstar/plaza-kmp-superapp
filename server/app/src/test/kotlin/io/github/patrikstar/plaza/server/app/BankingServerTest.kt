@@ -30,6 +30,7 @@ import java.sql.DriverManager
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNotEquals
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.async
@@ -112,6 +113,66 @@ class BankingServerTest {
             HttpStatusCode.Conflict,
             BankingApiErrorCodes.IDEMPOTENCY_CONFLICT,
         )
+    }
+
+    @Test
+    fun aClosedAccountKeepsOnlyItsHistory() = bank { olena, taras ->
+        val main = olena.opened("Main", "UAH")
+        val euro = olena.opened("Euro", "EUR")
+        val card = olena.issuedCard(euro)
+        val his = taras.opened("Main", "UAH")
+        assertProblem(olena.close(main), HttpStatusCode.Conflict, BankingApiErrorCodes.NOT_EMPTY)
+        assertProblem(taras.close(euro), HttpStatusCode.NotFound, ApiErrorCodes.NOT_FOUND)
+
+        val transfer = UUID.randomUUID().toString()
+        val there = TransferRequest(main.id, euro.id, 100_00, rate = "0.02")
+        olena.transfer(there, transfer).expect(HttpStatusCode.NoContent)
+        olena.pay(euro, iban(GERMAN_IBAN), 2_00).expect(HttpStatusCode.NoContent)
+        assertProblem(olena.close(euro), HttpStatusCode.Conflict, BankingApiErrorCodes.PAYMENT_PENDING)
+        withTimeout(15.seconds) {
+            while (olena.changes().transactions.any { it.payment?.status == PaymentStatuses.PENDING }) {
+                delay(200.milliseconds)
+            }
+        }
+
+        val before = olena.changes().version
+        repeat(2) { olena.close(euro).expect(HttpStatusCode.NoContent) }
+
+        val bank = olena.changes()
+        assertEquals(before + 1, bank.version)
+        assertEquals(listOf(false, true), bank.accounts.map { it.closedAt != null })
+        assertEquals(2, bank.transactions.count { it.accountId == euro.id })
+        // Sent again after a lost answer: it was done.
+        olena.transfer(there, transfer).expect(HttpStatusCode.NoContent)
+        for (refused in listOf(
+            olena.transfer(there),
+            olena.issueCard(IssueCardRequest(euro.id, "visa")),
+            olena.call(HttpMethod.Put, "$BANKING/cards/${card.id}/frozen", CardFrozenRequest(true)),
+        )) {
+            assertProblem(refused, HttpStatusCode.NotFound, ApiErrorCodes.NOT_FOUND)
+        }
+        for (number in listOf(iban(euro.iban), RecipientAccountDto(RecipientAccountDto.KIND_CARD, card.number))) {
+            assertProblem(
+                taras.pay(his, number, 1_00),
+                HttpStatusCode.UnprocessableEntity,
+                BankingApiErrorCodes.RECIPIENT_NOT_FOUND,
+            )
+        }
+    }
+
+    @Test
+    fun afterTheLastAccountANewOneOpensWithoutAnotherBonus() = bank { olena, taras ->
+        val first = olena.opened("Main", "UAH")
+        val his = taras.opened("Main", "UAH")
+        repeat(5) { olena.pay(first, iban(his.iban), 9_999_00).expect(HttpStatusCode.NoContent) }
+        olena.pay(first, iban(his.iban), 5_00).expect(HttpStatusCode.NoContent)
+        olena.close(first).expect(HttpStatusCode.NoContent)
+
+        val second = olena.opened("Again", "UAH")
+
+        assertNotEquals(first.iban, second.iban)
+        assertEquals(0, second.balanceMinor)
+        assertEquals(1, olena.changes().transactions.count { it.kind == TransactionKinds.WELCOME_BONUS })
     }
 
     @Test
@@ -387,6 +448,9 @@ class BankingServerTest {
         open(name, currency).expect(HttpStatusCode.NoContent)
         return changes().accounts.last()
     }
+
+    private suspend fun Person.close(account: AccountResponse): HttpResponse =
+        call(HttpMethod.Put, "$BANKING/accounts/${account.id}/closed")
 
     private suspend fun Person.issueCard(
         request: IssueCardRequest,

@@ -5,7 +5,7 @@ import kotlinx.serialization.Serializable
 /**
  * @property version what to ask after next time, once [hasMore] is `false`; before that, the last transaction's
  *   [TransactionResponse.version].
- * @property accounts all of mine, the oldest first; like [cards] and [recipients], always complete.
+ * @property accounts all of mine, closed ones too, the oldest first; like [cards] and [recipients], always complete.
  * @property cards in the order of their accounts; those of one account, the oldest first.
  * @property recipients the most recently paid first.
  */
@@ -19,7 +19,10 @@ public data class ChangesResponse(
     val hasMore: Boolean,
 )
 
-/** @property kind one of [AccountKinds]. An app leaves out accounts of a kind it doesn't know. */
+/**
+ * @property kind one of [AccountKinds]. An app leaves out accounts of a kind it doesn't know.
+ * @property closedAt in epoch milliseconds; `null` while it is open. A closed account only has a history.
+ */
 @Serializable
 public data class AccountResponse(
     val id: String,
@@ -28,6 +31,7 @@ public data class AccountResponse(
     val iban: String,
     val currency: String,
     val balanceMinor: Long,
+    val closedAt: Long? = null,
 )
 
 /** Values of [AccountResponse.kind]; deposits, loans and credit accounts will be more of them (ADR-038). */

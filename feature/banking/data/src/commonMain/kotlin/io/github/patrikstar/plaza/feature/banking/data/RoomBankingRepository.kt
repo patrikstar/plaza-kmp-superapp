@@ -64,8 +64,12 @@ internal class RoomBankingRepository(
 
     override fun observeAccounts(): Flow<List<BankAccount>> = whenLoaded {
         dao.observeAccounts()
-            .map { rows -> AccountRules.inDisplayOrder(rows.map { it.toDomain() }) }
+            .map { rows -> AccountRules.inDisplayOrder(rows.map { it.toDomain(timeZone()) }) }
             .distinctUntilChanged()
+    }
+
+    override fun observeClosedAccounts(): Flow<List<BankAccount>> = whenLoaded {
+        dao.observeClosedAccounts().map { rows -> rows.map { it.toDomain(timeZone()) } }.distinctUntilChanged()
     }
 
     override fun observeCards(): Flow<List<BankCard>> = whenLoaded {
@@ -78,6 +82,8 @@ internal class RoomBankingRepository(
 
     override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> =
         server.openAccount(id, name, currency).thenShown()
+
+    override suspend fun closeAccount(id: AccountId): Outcome<Unit> = server.closeAccount(id).thenShown()
 
     override suspend fun issueCard(
         id: CardId,

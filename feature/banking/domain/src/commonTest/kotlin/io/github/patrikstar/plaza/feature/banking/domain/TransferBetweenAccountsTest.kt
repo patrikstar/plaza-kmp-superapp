@@ -99,12 +99,16 @@ class TransferBetweenAccountsTest {
     private inner class FakeRepository : BankingRepository {
         override fun observeAccounts(): Flow<List<BankAccount>> = error("Not used")
 
+        override fun observeClosedAccounts(): Flow<List<BankAccount>> = error("Not used")
+
         override fun observeCards(): Flow<List<BankCard>> = error("Not used")
 
         override fun observeCard(id: CardId): Flow<BankCard?> = error("Not used")
 
         override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> =
             error("Not used")
+
+        override suspend fun closeAccount(id: AccountId): Outcome<Unit> = error("Not used")
 
         override suspend fun issueCard(
             id: CardId,

@@ -157,7 +157,7 @@
   - [x] Server: the application, its review, the first account; accounts have a kind.
   - [x] KYC mini-app: the form and its status; accounts are opened only after the check, one per currency.
   - [x] Photos of the document and a selfie (ADR-039), with CameraX on Android.
-  - [ ] More accounts in other currencies, closing an empty one.
+  - [x] More accounts in other currencies, closing an empty one (ADR-046).
   - [x] Navigation: Banking is the main screen, the mini-apps are icons on it (ADR-041).
   - [x] Tabs at the bottom: Home, Chat, Account, Settings; the account page (ADR-045).
   - [x] Account page: phone, country and date of birth, each changed in a sheet (ADR-045).
@@ -184,7 +184,7 @@ SwiftUI client catches up here, on the same shared core, when it is picked up ag
 - [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
       `BasePickerViewModel`) (ADR-023).
 - [ ] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split
-      stops being the SwiftUI root (ADR-041).
+      stops being the SwiftUI root (ADR-041); closing an account and `ClosedAccountsViewModel` (ADR-046).
 - [ ] Settings screen (`SettingsRoute.Settings`, `SettingsViewModel`), the main screen's personal header, Ukrainian strings in
       `Localizable.xcstrings`, and the language switch for SwiftUI (`AppleLanguages`, ADR-025).
 - [ ] Budget: month, expense and category forms, Split import (`BudgetRoute`, six ViewModels), the "Move my shares

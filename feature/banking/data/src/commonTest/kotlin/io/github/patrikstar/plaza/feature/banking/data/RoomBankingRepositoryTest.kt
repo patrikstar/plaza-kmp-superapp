@@ -25,6 +25,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
@@ -93,6 +94,32 @@ class RoomBankingRepositoryTest {
             cards.map { it.network to it.name },
         )
         assertTrue(cards.all { it.accountId == AccountId("a") })
+    }
+
+    @Test
+    fun aClosedAccountLeavesWithItsCardsAndKeepsItsHistory() = runTest {
+        bank.openAccounts()
+        val card = CardId("card-${BankingFixture.TRAVEL.value}")
+        assertNotNull(repository.observeCard(card).first())
+
+        repository.closeAccount(BankingFixture.TRAVEL).getOrThrow()
+
+        assertEquals(listOf("Everyday"), repository.observeAccounts().first().map { it.name })
+        assertEquals(listOf(BankingFixture.EVERYDAY), repository.observeCards().first().map { it.accountId })
+        assertNull(repository.observeCard(card).first())
+        val closed = repository.observeClosedAccounts().first().single()
+        assertEquals("Travel" to LocalDate(2026, 12, 20), closed.name to closed.closedOn)
+        assertEquals(1, bank.allPages(BankingFixture.TRAVEL).size)
+    }
+
+    @Test
+    fun theLastClosedAccountComesFirst() = runTest {
+        bank.openAccounts()
+        repository.closeAccount(BankingFixture.TRAVEL).getOrThrow()
+        repository.closeAccount(BankingFixture.EVERYDAY).getOrThrow()
+
+        assertEquals(emptyList(), repository.observeAccounts().first())
+        assertEquals(listOf("Everyday", "Travel"), repository.observeClosedAccounts().first().map { it.name })
     }
 
     @Test

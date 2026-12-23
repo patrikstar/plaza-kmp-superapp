@@ -17,6 +17,9 @@ public sealed interface BankingRoute : Route {
     /** One more card for an account of mine (ADR-041 Amendment 4). */
     public data object IssueCard : BankingRoute, ModalRoute
 
+    /** Accounts I closed; each still has its history. */
+    public data object ClosedAccounts : BankingRoute
+
     public data class CardDetails(val cardId: String) : BankingRoute
 
     /** One account's balance and its paged history (ADR-029); with a [cardId] only what that card of the account paid. */

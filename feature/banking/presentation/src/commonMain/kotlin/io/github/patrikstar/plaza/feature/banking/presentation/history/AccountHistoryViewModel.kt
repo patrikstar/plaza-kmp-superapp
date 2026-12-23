@@ -8,6 +8,8 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import io.github.patrikstar.plaza.core.common.outcome.onError
+import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
@@ -19,6 +21,7 @@ import io.github.patrikstar.plaza.feature.banking.domain.AccountId
 import io.github.patrikstar.plaza.feature.banking.domain.AmountRange
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankCard
+import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
 import io.github.patrikstar.plaza.feature.banking.domain.CardId
 import io.github.patrikstar.plaza.feature.banking.domain.DayRange
@@ -67,7 +70,9 @@ public class AccountHistoryViewModel internal constructor(
     /** What the pages are loaded with. A StateFlow because Paging reads it from its own coroutines (ADR-024). */
     private val query = MutableStateFlow(wholeHistory)
     private var searchJob: Job? = null
-    private var currency: Currency? = null
+    private var account: BankAccount? = null
+    private var isClosing = false
+    private val currency: Currency? get() = account?.currency
 
     private val pagingSources = InvalidatingPagingSourceFactory {
         TransactionsPagingSource(repository, AccountId(accountId), query.value)
@@ -82,8 +87,8 @@ public class AccountHistoryViewModel internal constructor(
 
     init {
         val cards = wholeHistory.cardId?.let(repository::observeCard) ?: flowOf(null)
-        combine(repository.observeAccounts(), cards) { accounts, card ->
-            Triple(accounts.firstOrNull { it.id.value == accountId }, card, accounts.size)
+        combine(repository.observeAccounts(), repository.observeClosedAccounts(), cards) { open, closed, card ->
+            Triple((open + closed).firstOrNull { it.id.value == accountId }, card, open.size)
         }
             .observeScreenContent(
                 onBack = { navigator.back() },
@@ -91,7 +96,7 @@ public class AccountHistoryViewModel internal constructor(
                     if (account == null || (card == null && wholeHistory.cardId != null)) {
                         showNotFound()
                     } else {
-                        show(account, card, canTransfer = card == null && count > 1)
+                        show(account, card, canTransfer = card == null && account.closedOn == null && count > 1)
                     }
                 },
             )
@@ -121,13 +126,15 @@ public class AccountHistoryViewModel internal constructor(
             AccountHistoryIntent.TransferClicked -> if (currentState.canTransfer) {
                 navigator.navigate(BankingRoute.Transfer(fromAccountId = accountId))
             }
+            AccountHistoryIntent.CloseClicked -> askToClose()
+            AccountHistoryIntent.CloseConfirmed -> close()
             is AccountHistoryIntent.PaymentClicked -> navigator.navigate(BankingRoute.PaymentDetails(intent.paymentId))
             AccountHistoryIntent.BackClicked -> if (currentState.isSearching) closeSearch() else navigator.back()
         }
     }
 
     private fun show(account: BankAccount, card: BankCard?, canTransfer: Boolean) {
-        currency = account.currency
+        this.account = account
         reduce {
             copy(
                 isLoading = false,
@@ -137,7 +144,42 @@ public class AccountHistoryViewModel internal constructor(
                 cardLast4 = card?.number?.last4,
                 cardName = card?.name,
                 canTransfer = canTransfer,
+                canClose = card == null && account.closedOn == null,
+                closedOn = account.closedOn?.let { dayHeader(it, today()) },
             )
+        }
+    }
+
+    private fun askToClose() {
+        val account = account?.takeIf { currentState.canClose } ?: return
+        showDialog(
+            if (account.balance.isZero) {
+                AccountHistoryDialog.ConfirmClose(account.name)
+            } else {
+                AccountHistoryDialog.NotEmpty
+            },
+        )
+    }
+
+    private fun close() {
+        dismiss<AccountHistoryDialog.ConfirmClose>()
+        if (isClosing || !currentState.canClose) return
+        isClosing = true
+        launchWithLoading {
+            try {
+                repository.closeAccount(AccountId(accountId))
+                    // Not only one step back: that may be a card that was closed with the account.
+                    .onSuccess { navigator.navigate(BankingRoute.Overview) }
+                    .onError { error ->
+                        when (error.code) {
+                            BankingErrorCodes.NOT_EMPTY -> showDialog(AccountHistoryDialog.NotEmpty)
+                            BankingErrorCodes.PAYMENT_PENDING -> showDialog(AccountHistoryDialog.PaymentPending)
+                            else -> showError(error)
+                        }
+                    }
+            } finally {
+                isClosing = false
+            }
         }
     }
 

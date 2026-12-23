@@ -25,6 +25,10 @@ internal fun Route.bankingRoutes(bank: BankingService) {
             bank.openAccount(call.signedInUser().id, it.id, call.receive())
             call.respond(HttpStatusCode.NoContent)
         }
+        put<BankingApi.AccountClosed> {
+            bank.closeAccount(call.signedInUser().id, it.id)
+            call.respond(HttpStatusCode.NoContent)
+        }
         put<BankingApi.Card> {
             bank.issueCard(call.signedInUser().id, it.id, call.receive())
             call.respond(HttpStatusCode.NoContent)

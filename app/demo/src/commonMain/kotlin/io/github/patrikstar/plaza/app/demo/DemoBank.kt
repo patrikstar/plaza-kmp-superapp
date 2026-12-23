@@ -60,7 +60,11 @@ internal class DemoBank(private val clock: Clock, timeZone: TimeZone, private va
         return when (request.path.getOrNull(RESOURCE)) {
             "changes" -> DemoAnswer.ok(ChangesResponse.serializer(), changes(request.query["after"]?.toLong() ?: 0))
             "rate" -> rate(request.query["from"].orEmpty(), request.query["to"].orEmpty())
-            "accounts" -> openAccount(id, request.read(OpenAccountRequest.serializer()))
+            "accounts" -> if (request.path.getOrNull(ID + 1) == "closed") {
+                closeAccount(id)
+            } else {
+                openAccount(id, request.read(OpenAccountRequest.serializer()))
+            }
             "cards" -> if (request.path.getOrNull(ID + 1) == "frozen") {
                 freeze(id, request.read(CardFrozenRequest.serializer()).isFrozen)
             } else {
@@ -92,7 +96,7 @@ internal class DemoBank(private val clock: Clock, timeZone: TimeZone, private va
 
     private fun openAccount(id: String, request: OpenAccountRequest): DemoAnswer {
         if (id in accounts) return DemoAnswer.done
-        if (accounts.values.any { it.currency == request.currency }) {
+        if (accounts.values.any { it.closedAt == null && it.currency == request.currency }) {
             return DemoAnswer.problem(HttpStatusCode.Conflict, BankingApiErrorCodes.CURRENCY_TAKEN)
         }
         val iban = Iban.of("UA", PLAZA_BANK + digits(ACCOUNT_DIGITS)).value
@@ -100,9 +104,23 @@ internal class DemoBank(private val clock: Clock, timeZone: TimeZone, private va
         return changed()
     }
 
+    private fun closeAccount(id: String): DemoAnswer {
+        val account = accounts[id] ?: return DemoAnswer.notFound
+        if (account.closedAt != null) return DemoAnswer.done
+        val isWaiting = lines.values.any { it.accountId == id && it.payment?.status == PaymentStatuses.PENDING }
+        if (isWaiting) return DemoAnswer.problem(HttpStatusCode.Conflict, BankingApiErrorCodes.PAYMENT_PENDING)
+        if (account.balanceMinor != 0L) {
+            return DemoAnswer.problem(HttpStatusCode.Conflict, BankingApiErrorCodes.NOT_EMPTY)
+        }
+        accounts[id] = account.copy(closedAt = clock.now().toEpochMilliseconds())
+        return changed()
+    }
+
+    private fun openAccountOf(id: String): AccountResponse? = accounts[id]?.takeIf { it.closedAt == null }
+
     private fun issueCard(id: String, request: IssueCardRequest): DemoAnswer {
         if (id in cards) return DemoAnswer.done
-        if (request.accountId !in accounts) return DemoAnswer.notFound
+        if (openAccountOf(request.accountId) == null) return DemoAnswer.notFound
         // The story's cards never go away, so there is always one to copy the person and the date from.
         val other = cards.values.first()
         cards[id] = CardResponse(
@@ -139,8 +157,8 @@ internal class DemoBank(private val clock: Clock, timeZone: TimeZone, private va
 
     private fun transfer(id: String, request: TransferRequest): DemoAnswer {
         if (id in done) return DemoAnswer.done
-        val from = accounts[request.fromAccountId] ?: return DemoAnswer.notFound
-        val to = accounts[request.toAccountId] ?: return DemoAnswer.notFound
+        val from = openAccountOf(request.fromAccountId) ?: return DemoAnswer.notFound
+        val to = openAccountOf(request.toAccountId) ?: return DemoAnswer.notFound
         if (from.id == to.id) return refused(BankingApiErrorCodes.SAME_ACCOUNT)
         if (from.balanceMinor < request.amountMinor) return insufficientFunds()
         val debit = Money(request.amountMinor, from.toCurrency())
@@ -166,7 +184,7 @@ internal class DemoBank(private val clock: Clock, timeZone: TimeZone, private va
 
     private fun pay(id: String, request: PaymentRequest): DemoAnswer {
         if (id in done) return DemoAnswer.done
-        val from = accounts[request.fromAccountId] ?: return DemoAnswer.notFound
+        val from = openAccountOf(request.fromAccountId) ?: return DemoAnswer.notFound
         val recipient = request.recipient
         // Nobody else has an account in this bank.
         if (recipient.isPlaza) return refused(BankingApiErrorCodes.RECIPIENT_NOT_FOUND)

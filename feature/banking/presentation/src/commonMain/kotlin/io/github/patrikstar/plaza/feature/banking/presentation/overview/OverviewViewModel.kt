@@ -24,8 +24,10 @@ import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
 import kotlinx.datetime.LocalDate
@@ -59,7 +61,15 @@ public class OverviewViewModel internal constructor(
         val identityStatus = identity.status.onStart<IdentityStatus?> { emit(null) }
         // Nor do they wait for the history.
         val recent = repository.observeRecentTransactions(RECENT_COUNT).onStart<RecentTransactions?> { emit(null) }
-        combine(repository.observeAccounts(), repository.observeCards(), identityStatus, recent, ::toState)
+        val closed = repository.observeClosedAccounts().map { it.isNotEmpty() }.distinctUntilChanged()
+        combine(
+            repository.observeAccounts(),
+            repository.observeCards(),
+            identityStatus,
+            recent,
+            closed,
+            ::toState,
+        )
             .observeScreenContent(
                 // The root screen: a failed load is shown inline (ADR-017 Amendment 2).
                 onBack = null,
@@ -89,6 +99,7 @@ public class OverviewViewModel internal constructor(
             }
             is OverviewIntent.SendClicked ->
                 navigator.navigate(BankingRoute.SendMoney(fromAccountId = intent.fromAccountId))
+            OverviewIntent.ClosedAccountsClicked -> navigator.navigate(BankingRoute.ClosedAccounts)
             is OverviewIntent.MiniAppClicked -> miniAppsById[intent.id]?.let { navigator.navigate(it.entryRoute) }
             OverviewIntent.ProfileClicked -> openProfile.open()
         }
@@ -136,6 +147,7 @@ public class OverviewViewModel internal constructor(
         cards: List<BankCard>,
         identity: IdentityStatus?,
         recent: RecentTransactions?,
+        hasClosedAccounts: Boolean,
     ): OverviewUiState {
         val cardsByAccount = cards.groupBy { it.accountId }
         val today = today()
@@ -158,6 +170,7 @@ public class OverviewViewModel internal constructor(
                 if (accounts.isNotEmpty()) add(OverviewSlide.IssueCard)
             },
             identity = identity,
+            hasClosedAccounts = hasClosedAccounts,
         )
     }
 
