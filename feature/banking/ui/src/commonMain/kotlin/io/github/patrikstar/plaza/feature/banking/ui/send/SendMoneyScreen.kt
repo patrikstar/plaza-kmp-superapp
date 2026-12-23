@@ -12,7 +12,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -41,6 +40,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCodeField
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -218,13 +218,13 @@ private fun Recipient(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Un
         SectionHeader(stringResource(Res.string.send_recipients))
         ChipRow {
             state.recipients.forEach { recipient ->
-                FilterChip(
+                PlazaFilterChip(
                     selected = recipient.id == state.selectedRecipientId,
                     onClick = { onIntent(SendMoneyIntent.RecipientSelected(recipient.id)) },
                     label = { Text("${recipient.name} · ${recipient.account}") },
                 )
             }
-            FilterChip(
+            PlazaFilterChip(
                 selected = state.isNewRecipient,
                 onClick = { onIntent(SendMoneyIntent.NewRecipientClicked) },
                 label = { Text(stringResource(Res.string.send_new_recipient)) },
@@ -248,7 +248,7 @@ private fun Recipient(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Un
         Caption(stringResource(Res.string.send_people))
         ChipRow {
             state.people.forEach { person ->
-                FilterChip(
+                PlazaFilterChip(
                     selected = person.name == state.name,
                     onClick = {
                         name = person.name

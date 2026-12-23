@@ -26,6 +26,7 @@ import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.designsystem.resources.Res
 import io.github.patrikstar.plaza.core.designsystem.resources.ic_arrow_back
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import org.jetbrains.compose.resources.DrawableResource
@@ -35,12 +36,14 @@ import org.jetbrains.compose.resources.stringResource
 
 /**
  * How a mini-app looks on the main screen (ADR-022, ADR-041): its feature's `ui` module defines one, the assembler hands
- * them all to the main screen. [id] matches the mini-app's `MiniApp.id` in shared Kotlin.
+ * them all to the main screen. [id] matches the mini-app's `MiniApp.id` in shared Kotlin; [tint] is its
+ * own color, so the icons are told apart at a glance.
  */
 public class MiniAppAppearance(
     public val id: String,
     public val title: StringResource,
     public val icon: DrawableResource,
+    public val tint: PlazaTint,
 )
 
 /** The way to a mini-app from the main screen: a small icon with the title under it and a [badge] on its corner. */
@@ -54,6 +57,7 @@ public fun MiniAppShortcut(
     MiniAppShortcut(
         title = stringResource(appearance.title),
         icon = painterResource(appearance.icon),
+        tint = appearance.tint,
         onClick = onClick,
         modifier = modifier,
         badge = badge,
@@ -65,6 +69,7 @@ public fun MiniAppShortcut(
 public fun MiniAppShortcut(
     title: String,
     icon: Painter,
+    tint: PlazaTint,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     badge: Int = 0,
@@ -82,11 +87,11 @@ public fun MiniAppShortcut(
             Box(
                 modifier = Modifier
                     .size(IconBadgeSize)
-                    .background(PlazaTheme.colors.brandPrimary, RoundedCornerShape(PlazaRadius.md)),
+                    .background(tint.container, RoundedCornerShape(PlazaRadius.md)),
                 contentAlignment = Alignment.Center,
             ) {
                 // The title says what it is; the icon is decoration.
-                Icon(painter = icon, contentDescription = null, tint = PlazaTheme.colors.onBrand)
+                Icon(painter = icon, contentDescription = null, tint = tint.content)
             }
             CountBadge(badge, Modifier.align(Alignment.TopEnd).offset(x = CountOffset, y = -CountOffset))
         }
@@ -102,7 +107,7 @@ public fun MiniAppShortcut(
 }
 
 private val ShortcutWidth = 76.dp
-private val IconBadgeSize = 48.dp
+private val IconBadgeSize = 56.dp
 private val CountOffset = 8.dp
 
 @Preview
@@ -111,8 +116,8 @@ private fun MiniAppShortcutPreview() {
     PlazaTheme(darkTheme = true) {
         Row {
             val icon = painterResource(Res.drawable.ic_arrow_back)
-            MiniAppShortcut(title = "Chat", icon = icon, onClick = {}, badge = 3)
-            MiniAppShortcut(title = "Exchange rates", icon = icon, onClick = {})
+            MiniAppShortcut(title = "Chat", icon = icon, tint = PlazaTint.Indigo, onClick = {}, badge = 3)
+            MiniAppShortcut(title = "Exchange rates", icon = icon, tint = PlazaTint.Mint, onClick = {})
         }
     }
 }

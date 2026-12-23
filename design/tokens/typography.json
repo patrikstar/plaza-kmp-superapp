@@ -32,9 +32,9 @@
     "headline": {
       "$value": {
         "fontFamily": "{font.family.base}",
-        "fontSize": { "value": 28, "unit": "px" },
+        "fontSize": { "value": 24, "unit": "px" },
         "fontWeight": 600,
-        "lineHeight": 1.2143,
+        "lineHeight": 1.25,
         "letterSpacing": { "value": 0, "unit": "px" }
       },
       "$extensions": {
@@ -63,6 +63,18 @@
       },
       "$extensions": {
         "io.github.patrikstar.plaza.typography": { "iosTextStyle": "body", "tabularNumbers": false }
+      }
+    },
+    "rowTitle": {
+      "$value": {
+        "fontFamily": "{font.family.base}",
+        "fontSize": { "value": 16, "unit": "px" },
+        "fontWeight": 600,
+        "lineHeight": 1.375,
+        "letterSpacing": { "value": 0, "unit": "px" }
+      },
+      "$extensions": {
+        "io.github.patrikstar.plaza.typography": { "iosTextStyle": "headline", "tabularNumbers": false }
       }
     },
     "label": {
@@ -106,9 +118,9 @@
       "row": {
         "$value": {
           "fontFamily": "{font.family.base}",
-          "fontSize": { "value": 16, "unit": "px" },
-          "fontWeight": 500,
-          "lineHeight": 1.5,
+          "fontSize": { "value": 18, "unit": "px" },
+          "fontWeight": 600,
+          "lineHeight": 1.3333,
           "letterSpacing": { "value": 0, "unit": "px" }
         },
         "$extensions": {

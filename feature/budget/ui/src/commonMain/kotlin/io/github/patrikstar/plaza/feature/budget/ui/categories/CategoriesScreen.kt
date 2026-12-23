@@ -62,13 +62,16 @@ internal fun CategoriesScreen(
         title = stringResource(Res.string.categories_title),
         modifier = modifier,
         onBack = { onIntent(CategoriesIntent.BackClicked) },
-        floatingActionButton = {
-            if (!state.isLoading) {
+        actionBar = if (!state.isLoading) {
+            {
                 PlazaButton(
                     text = stringResource(Res.string.categories_add),
                     onClick = { onIntent(CategoriesIntent.AddCategoryClicked) },
+                    modifier = Modifier.weight(1f),
                 )
             }
+        } else {
+            null
         },
     ) { contentPadding ->
         if (state.isLoading) {
@@ -83,7 +86,7 @@ internal fun CategoriesScreen(
                 start = contentPadding.calculateStartPadding(LayoutDirection.Ltr),
                 top = contentPadding.calculateTopPadding(),
                 end = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
-                bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
+                bottom = contentPadding.calculateBottomPadding(),
             ),
             verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
         ) {
@@ -93,8 +96,6 @@ internal fun CategoriesScreen(
         }
     }
 }
-
-private val FabHeightWithMargin = 80.dp
 
 @Composable
 private fun CategoryRowItem(category: CategoryItem, onClick: () -> Unit) {

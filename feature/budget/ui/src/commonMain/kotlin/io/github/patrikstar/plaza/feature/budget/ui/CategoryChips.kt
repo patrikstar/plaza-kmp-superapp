@@ -1,9 +1,9 @@
 package io.github.patrikstar.plaza.feature.budget.ui
 
 import androidx.compose.foundation.layout.FlowRowScope
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.feature.budget.presentation.CategoryOption
 import io.github.patrikstar.plaza.feature.budget.ui.month.ColorDot
 
@@ -15,7 +15,7 @@ internal fun FlowRowScope.categoryChips(
     onSelect: (Long) -> Unit,
 ) {
     categories.forEach { option ->
-        FilterChip(
+        PlazaFilterChip(
             selected = option.id == selectedId,
             onClick = { onSelect(option.id) },
             label = { Text(option.label.displayName()) },

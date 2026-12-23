@@ -7,11 +7,13 @@ Compose theme, tokens and shared components (ADR-010, ADR-017).
 - Components: `PlazaScreenScaffold`, `PlazaListRow`, `LabeledAmount`, `StateMessage` (a whole screen is empty), `SectionMessage` (one section is), skeletons, `PlazaTextField`,
   `PlazaPasswordField`, `PlazaCodeField`, `PlazaSearchField` (no SwiftUI twins yet: SwiftUI catch-up),
   `MiniAppShortcut` + `MiniAppAppearance` (main screen, ADR-041) and `CountBadge` (ADR-031; no SwiftUI twins yet),
-  `PlazaDateField` (opens a date picker), `PlazaMark` and `SettingsButton` (ADR-040; no SwiftUI twins yet),
+  `PlazaTint` + `TintTile`, `PlazaFilterChip` (never Material's `FilterChip`), `PlazaRowGroup` + `PlazaGroupedRow` (ADR-010 Amendment 1;
+  no SwiftUI twins yet), `PlazaDateField` (opens a date picker), `PlazaMark` and `SettingsButton` (ADR-040; no SwiftUI twins yet),
   `PlazaSheetHeader` (confirm action optional, "Cancel" by default), `ScreenOverlays`, `ContentErrorMessage` (root screen's failed load),
   `ObserveEffects` (the only way to collect effects).
 - `PlazaStrings`: copy shared by every mini-app (amount input errors, month in a date, a long date, Retry). Don't copy these into
   a feature's strings.
+- Main actions go into `PlazaScreenScaffold(actionBar = …)`, not into a floating button.
 - `PlazaScreenScaffold` takes a `SnackbarHostState` for a screen that confirms an action with a snackbar.
 - Charts use `chartSeries1..8` (≥ 3:1 on `surface.default`); a feature draws its own chart (Budget's donut, ADR-026).
 - Amounts: tabular figures, explicit `+`/`−`, accessibility label; never color alone. Previews for each state.

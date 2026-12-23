@@ -13,7 +13,6 @@ import androidx.compose.material3.DatePickerDialog
 import androidx.compose.material3.DateRangePicker
 import androidx.compose.material3.DateRangePickerDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.ProvideTextStyle
 import androidx.compose.material3.SheetValue
@@ -32,6 +31,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSearchField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
@@ -74,7 +74,7 @@ internal fun HistorySearchField(state: AccountHistoryUiState, onIntent: (Account
 @Composable
 internal fun PeriodChip(period: PeriodUi?, onIntent: (AccountHistoryIntent) -> Unit) {
     var isPicking by rememberSaveable { mutableStateOf(false) }
-    FilterChip(
+    PlazaFilterChip(
         selected = period != null,
         onClick = { isPicking = true },
         label = { Text(period?.let { periodText(it) } ?: stringResource(Res.string.search_period)) },
@@ -147,7 +147,7 @@ private fun PeriodPicker(period: PeriodUi?, onIntent: (AccountHistoryIntent) -> 
 /** Opens the "Amount" sheet; shows the range once set. */
 @Composable
 internal fun AmountChip(state: AccountHistoryUiState, onIntent: (AccountHistoryIntent) -> Unit) {
-    FilterChip(
+    PlazaFilterChip(
         selected = state.amountRange != null,
         onClick = { onIntent(AccountHistoryIntent.AmountClicked) },
         label = { Text(state.amountRange?.let { amountRangeText(it) } ?: stringResource(Res.string.search_amount)) },

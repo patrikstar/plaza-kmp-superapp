@@ -1,7 +1,7 @@
 # ADR-017: Screen template and shared UI patterns
 
 - **Status:** Accepted (amended: load failure and not found as blocking dialogs, see "Amendment 1"; root screens
-  show a failed load inline, see "Amendment 2")
+  show a failed load inline, see "Amendment 2"; compact app bar and action bar, see "Amendment 4")
 - **Date:** 2026-12-13
 - **Refines:** [ADR-005](ADR-005-presentation-contract.md), [ADR-010](ADR-010-design-system.md)
 
@@ -138,6 +138,13 @@ Back button in the dialog either, so while the first load fails the app can't be
   with the first one that does.
 - Copy every screen shows the same way lives in `core:designsystem` as `PlazaStrings`: amount input errors, a month
   inside a date, Retry. `PlazaSheetHeader` says "Cancel" unless told otherwise.
+
+## Amendment 4 (2026-12-23): compact app bar and action bar
+Part of the warm look ([ADR-010](ADR-010-design-system.md) Amendment 1).
+- `PlazaScreenScaffold` has one compact app bar; the collapsing large title is gone. SwiftUI keeps its large titles.
+- `actionBar` replaces `floatingActionButton`: the main actions stay below the list and the content padding includes them.
+- New components: `TintTile`, `PlazaFilterChip`, `PlazaRowGroup` + `PlazaGroupedRow`; `PlazaListRow` has a `leading` slot.
+  No SwiftUI twins yet.
 
 ## Consequences
 - A new screen is ~5 generated files plus six pasted lines, identical in structure on all three clients.

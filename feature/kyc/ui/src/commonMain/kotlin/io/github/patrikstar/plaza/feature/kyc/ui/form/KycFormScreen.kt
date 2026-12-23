@@ -12,7 +12,6 @@ import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -41,6 +40,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -215,7 +215,7 @@ private fun DocumentStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Uni
     SectionHeader(stringResource(Res.string.field_document_type))
     Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
         KycDocumentType.entries.forEach { type ->
-            FilterChip(
+            PlazaFilterChip(
                 selected = type == state.documentType,
                 onClick = { onIntent(KycFormIntent.DocumentTypeSelected(type)) },
                 label = { Text(documentTypeText(type)) },
@@ -278,7 +278,7 @@ private fun CurrencyStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Uni
     SectionHeader(stringResource(Res.string.field_currency))
     Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
         state.currencies.forEach { code ->
-            FilterChip(
+            PlazaFilterChip(
                 selected = code == state.currencyCode,
                 onClick = { onIntent(KycFormIntent.CurrencySelected(code)) },
                 label = { Text(code) },

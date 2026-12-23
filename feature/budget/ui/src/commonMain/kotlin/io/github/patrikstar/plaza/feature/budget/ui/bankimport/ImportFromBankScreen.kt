@@ -102,13 +102,16 @@ internal fun ImportFromBankScreen(
         modifier = modifier,
         onBack = { onIntent(ImportFromBankIntent.BackClicked) },
         snackbarHostState = snackbarHostState,
-        floatingActionButton = {
-            if (state.canImport) {
+        actionBar = if (state.canImport) {
+            {
                 PlazaButton(
                     text = pluralStringResource(Res.plurals.import_button, state.selectedCount, state.selectedCount),
                     onClick = { onIntent(ImportFromBankIntent.ImportClicked) },
+                    modifier = Modifier.weight(1f),
                 )
             }
+        } else {
+            null
         },
     ) { contentPadding ->
         when {
@@ -138,7 +141,7 @@ private fun ImportContent(
             start = contentPadding.calculateStartPadding(LayoutDirection.Ltr),
             top = contentPadding.calculateTopPadding(),
             end = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
-            bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
+            bottom = contentPadding.calculateBottomPadding(),
         ),
     ) {
         if (state.needsConversion) {
@@ -157,8 +160,6 @@ private fun ImportContent(
         }
     }
 }
-
-private val FabHeightWithMargin = 80.dp
 
 /** The whole row toggles, like the Split import; an imported payment stays checked and disabled. */
 @Composable

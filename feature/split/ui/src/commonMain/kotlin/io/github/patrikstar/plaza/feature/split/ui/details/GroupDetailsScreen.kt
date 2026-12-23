@@ -42,6 +42,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
 import io.github.patrikstar.plaza.core.designsystem.overlay.ChoiceDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.DialogChoice
@@ -155,13 +156,16 @@ internal fun GroupDetailsScreen(
         title = state.name,
         modifier = modifier,
         onBack = { onIntent(GroupDetailsIntent.BackClicked) },
-        floatingActionButton = {
-            if (!state.isLoading) {
+        actionBar = if (!state.isLoading) {
+            {
                 PlazaButton(
                     text = stringResource(Res.string.group_details_add_expense),
                     onClick = { onIntent(GroupDetailsIntent.AddExpenseClicked) },
+                    modifier = Modifier.weight(1f),
                 )
             }
+        } else {
+            null
         },
     ) { contentPadding ->
         when {
@@ -186,7 +190,7 @@ private fun DetailsContent(
             start = contentPadding.calculateStartPadding(LayoutDirection.Ltr),
             top = contentPadding.calculateTopPadding(),
             end = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
-            bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
+            bottom = contentPadding.calculateBottomPadding(),
         ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
@@ -230,8 +234,6 @@ private fun DetailsContent(
         }
     }
 }
-
-private val FabHeightWithMargin = 80.dp
 
 @Composable
 private fun BalanceCard(balance: BalanceUi) {
@@ -385,6 +387,7 @@ private fun ExpenseRow(expense: ExpenseItem, onClick: () -> Unit) {
         onClickLabel = stringResource(Res.string.group_details_edit_expense_action),
         // One TalkBack element: "Hotel, 2 nights, Paid by you, ₴ 1 600,00".
         contentDescription = "${expense.title}, $paidBy, ${expense.amount}",
+        leading = { TintTile(expense.title) },
     ) {
         AmountText(
             formattedAmount = expense.amount,

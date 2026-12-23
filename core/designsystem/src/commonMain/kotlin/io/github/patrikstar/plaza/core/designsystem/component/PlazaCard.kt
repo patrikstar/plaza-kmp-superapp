@@ -1,6 +1,5 @@
 package io.github.patrikstar.plaza.core.designsystem.component
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -11,12 +10,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 
-/** A content container on `surface.default` with a subtle border (dark theme has no shadows to separate layers). */
+/** A content container on `surface.default` without a border or a shadow: its color alone lifts it off the canvas. */
 @Composable
 public fun PlazaCard(
     modifier: Modifier = Modifier,
@@ -27,7 +25,6 @@ public fun PlazaCard(
         shape = RoundedCornerShape(PlazaRadius.lg),
         color = PlazaTheme.colors.surfaceDefault,
         contentColor = PlazaTheme.colors.textPrimary,
-        border = BorderStroke(1.dp, PlazaTheme.colors.borderSubtle),
     ) {
         Column(
             modifier = Modifier.padding(PlazaSpacing.md),

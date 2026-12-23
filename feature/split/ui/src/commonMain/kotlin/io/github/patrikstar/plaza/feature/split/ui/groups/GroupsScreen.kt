@@ -1,19 +1,28 @@
 package io.github.patrikstar.plaza.feature.split.ui.groups
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
@@ -25,9 +34,11 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
@@ -82,13 +93,16 @@ internal fun GroupsScreen(
         title = stringResource(Res.string.groups_title),
         modifier = modifier,
         onBack = { onIntent(GroupsIntent.BackClicked) },
-        floatingActionButton = {
-            if (!state.isLoading) {
+        actionBar = if (!state.isLoading) {
+            {
                 PlazaButton(
                     text = stringResource(Res.string.groups_create),
                     onClick = { onIntent(GroupsIntent.CreateGroupClicked) },
+                    modifier = Modifier.weight(1f),
                 )
             }
+        } else {
+            null
         },
     ) { contentPadding ->
         when {
@@ -103,13 +117,13 @@ internal fun GroupsScreen(
                 contentPadding = contentPadding,
                 icon = painterResource(Res.drawable.ic_split),
             )
-            else -> GroupsList(state.groups, onIntent, contentPadding)
+            else -> GroupsList(state, onIntent, contentPadding)
         }
     }
 }
 
 @Composable
-private fun GroupsList(groups: List<GroupItem>, onIntent: (GroupsIntent) -> Unit, contentPadding: PaddingValues) {
+private fun GroupsList(state: GroupsUiState, onIntent: (GroupsIntent) -> Unit, contentPadding: PaddingValues) {
     val openGroup = stringResource(Res.string.groups_open_action)
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
@@ -117,16 +131,20 @@ private fun GroupsList(groups: List<GroupItem>, onIntent: (GroupsIntent) -> Unit
             start = contentPadding.calculateStartPadding(LayoutDirection.Ltr),
             top = contentPadding.calculateTopPadding(),
             end = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
-            bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
+            bottom = contentPadding.calculateBottomPadding(),
         ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
-        items(groups, key = { it.id }) { group ->
+        if (state.owedToMe.isNotEmpty() || state.owedByMe.isNotEmpty()) {
+            item(key = "totals") { Totals(state.owedToMe, state.owedByMe) }
+        }
+        items(state.groups, key = { it.id }) { group ->
             PlazaListRow(
                 title = group.name,
                 subtitle = pluralStringResource(Res.plurals.groups_members, group.memberCount, group.memberCount),
                 onClick = { onIntent(GroupsIntent.GroupClicked(group.id)) },
                 onClickLabel = openGroup,
+                leading = { TintTile(group.name) },
             ) {
                 BalanceLabel(group.balance)
             }
@@ -134,7 +152,41 @@ private fun GroupsList(groups: List<GroupItem>, onIntent: (GroupsIntent) -> Unit
     }
 }
 
-private val FabHeightWithMargin = 80.dp
+/** What friends owe me and what I owe them over all groups: one line per currency, never converted. */
+@Composable
+private fun Totals(owedToMe: List<String>, owedByMe: List<String>) {
+    Surface(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(PlazaRadius.xl),
+        color = PlazaTheme.colors.brandPrimary,
+        contentColor = PlazaTheme.colors.onBrand,
+    ) {
+        Row(Modifier.padding(PlazaSpacing.md), horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.md)) {
+            if (owedToMe.isNotEmpty()) {
+                TotalColumn(stringResource(Res.string.groups_you_are_owed), owedToMe, Modifier.weight(1f))
+            }
+            if (owedByMe.isNotEmpty()) {
+                TotalColumn(stringResource(Res.string.groups_you_owe), owedByMe, Modifier.weight(1f))
+            }
+        }
+    }
+}
+
+@Composable
+private fun TotalColumn(label: String, amounts: List<String>, modifier: Modifier = Modifier) {
+    Column(modifier.semantics(mergeDescendants = true) {}) {
+        Text(label, style = PlazaTheme.typography.label)
+        amounts.forEach { amount ->
+            // Never break an amount over two lines: a long one, or a large system font, gets smaller digits (ADR-010).
+            Text(
+                text = amount,
+                style = PlazaTheme.typography.headline,
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = MinTotalSize, maxFontSize = MaxTotalSize),
+            )
+        }
+    }
+}
 
 @Composable
 private fun BalanceLabel(balance: BalanceUi) {
@@ -157,11 +209,21 @@ private fun BalanceLabel(balance: BalanceUi) {
     }
 }
 
+private val MinTotalSize = 12.sp
+private val MaxTotalSize = 24.sp
+
 private val previewGroups = listOf(
     GroupItem("lviv", "Weekend in Lviv", 4, BalanceUi.YouAreOwed("+₴ 230,00")),
     GroupItem("flat", "Flat on Khreshchatyk", 3, BalanceUi.YouOwe("−₴ 1 450,00")),
     GroupItem("bukovel", "Ski trip to Bukovel", 6, BalanceUi.Settled),
     GroupItem("berlin", "KotlinConf Berlin", 1, BalanceUi.YouAreOwed("+€ 42,50")),
+)
+
+private val previewState = GroupsUiState(
+    isLoading = false,
+    groups = previewGroups,
+    owedToMe = listOf("₴ 230,00", "€ 42,50"),
+    owedByMe = listOf("₴ 1 450,00"),
 )
 
 @Composable
@@ -174,13 +236,13 @@ private fun PreviewScreen(state: GroupsUiState, dark: Boolean) {
 @Preview
 @Composable
 private fun GroupsContentDarkPreview() {
-    PreviewScreen(GroupsUiState(isLoading = false, groups = previewGroups), dark = true)
+    PreviewScreen(previewState, dark = true)
 }
 
 @Preview
 @Composable
 private fun GroupsContentLightPreview() {
-    PreviewScreen(GroupsUiState(isLoading = false, groups = previewGroups), dark = false)
+    PreviewScreen(previewState, dark = false)
 }
 
 @Preview

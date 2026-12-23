@@ -33,27 +33,38 @@ import io.github.patrikstar.plaza.core.designsystem.component.MiniAppAppearance
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppShortcut
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaGroupedRow
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SettingsButton
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.ContentError
+import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
+import io.github.patrikstar.plaza.feature.banking.presentation.history.TransactionKindUi
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.AccountRow
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.MiniAppItem
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewCard
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewIntent
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewUiState
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.RecentTransaction
 import io.github.patrikstar.plaza.feature.banking.ui.card.BankCardView
+import io.github.patrikstar.plaza.feature.banking.ui.card.CardAccount
 import io.github.patrikstar.plaza.feature.banking.ui.card.previewFace
+import io.github.patrikstar.plaza.feature.banking.ui.currencySymbol
+import io.github.patrikstar.plaza.feature.banking.ui.currencyTint
+import io.github.patrikstar.plaza.feature.banking.ui.recentSubtitle
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
+import io.github.patrikstar.plaza.feature.banking.ui.resources.history_open_payment
 import io.github.patrikstar.plaza.feature.banking.ui.resources.ic_banking
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_account_cards
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_account_no_cards
@@ -69,6 +80,7 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_acc
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_another_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_card
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_send
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_show_review
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_title
@@ -112,22 +124,24 @@ internal fun OverviewScreen(
         title = stringResource(Res.string.overview_title),
         modifier = modifier,
         actions = { SettingsButton(onClick = { onIntent(OverviewIntent.SettingsClicked) }) },
-        floatingActionButton = {
-            if (contentError == null && !state.isLoading && !state.isEmpty) {
-                Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
-                    if (state.canTransfer) {
-                        PlazaButton(
-                            text = stringResource(Res.string.overview_transfer),
-                            onClick = { onIntent(OverviewIntent.TransferClicked) },
-                            style = PlazaButtonStyle.Secondary,
-                        )
-                    }
+        actionBar = if (contentError == null && !state.isLoading && !state.isEmpty) {
+            {
+                if (state.canTransfer) {
                     PlazaButton(
-                        text = stringResource(Res.string.overview_send),
-                        onClick = { onIntent(OverviewIntent.SendClicked) },
+                        text = stringResource(Res.string.overview_transfer),
+                        onClick = { onIntent(OverviewIntent.TransferClicked) },
+                        style = PlazaButtonStyle.Secondary,
+                        modifier = Modifier.weight(1f),
                     )
                 }
+                PlazaButton(
+                    text = stringResource(Res.string.overview_send),
+                    onClick = { onIntent(OverviewIntent.SendClicked) },
+                    modifier = Modifier.weight(1f),
+                )
             }
+        } else {
+            null
         },
     ) { contentPadding ->
         val appearanceById = remember(miniApps) { miniApps.associateBy { it.id } }
@@ -139,7 +153,7 @@ internal fun OverviewScreen(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(
                 top = contentPadding.calculateTopPadding(),
-                bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
+                bottom = contentPadding.calculateBottomPadding(),
             ),
             verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
         ) {
@@ -165,6 +179,7 @@ internal fun OverviewScreen(
                     cards(state.cards, onIntent, sides)
                     shortcuts()
                     accounts(state, onIntent, sides)
+                    recent(state.recent, onIntent, sides)
                 }
             }
         }
@@ -214,12 +229,10 @@ private fun LazyListScope.accounts(state: OverviewUiState, onIntent: (OverviewIn
     item(key = "accounts-header") {
         SectionHeader(stringResource(Res.string.overview_accounts), Modifier.padding(sides))
     }
-    items(state.accounts, key = { it.id }) { account ->
-        AccountItem(
-            account = account,
-            onClick = { onIntent(OverviewIntent.AccountClicked(account.id)) },
-            modifier = Modifier.padding(sides),
-        )
+    item(key = "accounts") {
+        PlazaRowGroup(state.accounts, Modifier.padding(sides)) { account ->
+            AccountItem(account, onClick = { onIntent(OverviewIntent.AccountClicked(account.id)) })
+        }
     }
     if (state.canOpenAccount) {
         item(key = "open-account") {
@@ -229,6 +242,22 @@ private fun LazyListScope.accounts(state: OverviewUiState, onIntent: (OverviewIn
             ) {
                 Text(stringResource(Res.string.overview_open_another_account))
             }
+        }
+    }
+}
+
+private fun LazyListScope.recent(
+    transactions: List<RecentTransaction>,
+    onIntent: (OverviewIntent) -> Unit,
+    sides: PaddingValues,
+) {
+    if (transactions.isEmpty()) return
+    item(key = "recent-header") {
+        SectionHeader(stringResource(Res.string.overview_recent), Modifier.padding(sides))
+    }
+    item(key = "recent") {
+        PlazaRowGroup(transactions, Modifier.padding(sides)) { recent ->
+            RecentItem(recent, onClick = { onIntent(OverviewIntent.RecentClicked(recent.transaction.id)) })
         }
     }
 }
@@ -274,30 +303,31 @@ private fun NoAccounts(identity: IdentityStatus?, onIntent: (OverviewIntent) -> 
 
 @Composable
 private fun CardItem(card: OverviewCard, onClick: () -> Unit) {
-    Column(Modifier.width(CardWidth), verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs)) {
-        BankCardView(card.face, onClick = onClick, onClickLabel = stringResource(Res.string.overview_open_card))
-        Text(
-            text = "${card.accountName} · ${card.balance}",
-            style = PlazaTheme.typography.caption,
-            color = PlazaTheme.colors.textSecondary,
-        )
-    }
+    BankCardView(
+        face = card.face,
+        modifier = Modifier.width(CardWidth),
+        account = CardAccount(card.accountName, card.balance),
+        onClick = onClick,
+        onClickLabel = stringResource(Res.string.overview_open_card),
+    )
 }
 
 @Composable
-private fun AccountItem(account: AccountRow, onClick: () -> Unit, modifier: Modifier = Modifier) {
+private fun AccountItem(account: AccountRow, onClick: () -> Unit) {
     val subtitle = if (account.cardCount == 0) {
         stringResource(Res.string.overview_account_no_cards, account.iban)
     } else {
         pluralStringResource(Res.plurals.overview_account_cards, account.cardCount, account.iban, account.cardCount)
     }
-    PlazaListRow(
+    PlazaGroupedRow(
         title = account.name,
         subtitle = subtitle,
-        modifier = modifier,
         onClick = onClick,
         onClickLabel = stringResource(Res.string.overview_open_history),
         contentDescription = "${account.name}, ${account.balance}, $subtitle",
+        leading = {
+            TintTile(symbol = currencySymbol(account.currencyCode), tint = currencyTint(account.currencyCode))
+        },
     ) {
         AmountText(
             formattedAmount = account.balance,
@@ -307,14 +337,40 @@ private fun AccountItem(account: AccountRow, onClick: () -> Unit, modifier: Modi
     }
 }
 
-private val CardWidth = 280.dp
-private val FabHeightWithMargin = 80.dp
+@Composable
+private fun RecentItem(recent: RecentTransaction, onClick: () -> Unit) {
+    val item = recent.transaction
+    val subtitle = recentSubtitle(recent)
+    PlazaGroupedRow(
+        title = item.title,
+        subtitle = subtitle,
+        onClick = onClick,
+        onClickLabel = stringResource(
+            if (item.paymentId != null) Res.string.history_open_payment else Res.string.overview_open_history,
+        ),
+        contentDescription = "${item.title}, $subtitle, ${item.amount}",
+        leading = { TintTile(item.title) },
+    ) {
+        AmountText(
+            formattedAmount = item.amount,
+            direction = if (item.isIncoming) AmountDirection.Positive else AmountDirection.Neutral,
+            accessibilityLabel = item.amount,
+        )
+    }
+}
+
+private val CardWidth = 304.dp
 private val LoadingCardHeight = 180.dp
 private val MessagePadding = PaddingValues(vertical = PlazaSpacing.xl)
 private const val LOADING_ROWS = 3
 
 private val previewMiniApps = listOf("split", "rates", "chat").map {
-    MiniAppAppearance(id = it, title = Res.string.overview_title, icon = Res.drawable.ic_banking)
+    MiniAppAppearance(
+        id = it,
+        title = Res.string.overview_title,
+        icon = Res.drawable.ic_banking,
+        tint = PlazaTint.of(it),
+    )
 }
 private val previewItems = listOf(MiniAppItem("split"), MiniAppItem("rates"), MiniAppItem("chat", badge = 3))
 
@@ -333,6 +389,22 @@ private val previewState = OverviewUiState(
         AccountRow("a", "Everyday", "UA90 … 6789", "₴ 48 210,50", "UAH", cardCount = 1),
         AccountRow("b", "Travel", "UA37 … 4567", "€ 1 640,00", "EUR", cardCount = 1),
         AccountRow("c", "Savings", "UA21 … 6001", "₴ 155 000,00", "UAH", cardCount = 0),
+    ),
+    recent = listOf(
+        RecentTransaction(
+            accountId = "a",
+            day = HistoryItem.DayHeader(2026, 12, 22, isToday = false, isYesterday = true),
+            transaction = HistoryItem.Transaction(
+                id = "1",
+                title = "Green Basket",
+                kind = TransactionKindUi.CardPayment,
+                amount = "−₴ 245,00",
+                isIncoming = false,
+                cardLast4 = "4821",
+                hour = 18,
+                minute = 29,
+            ),
+        ),
     ),
     canOpenAccount = true,
 )

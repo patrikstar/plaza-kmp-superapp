@@ -39,13 +39,16 @@ public enum PlazaTypographyTokens {
     public static let display = PlazaTextStyleToken(fontName: "Geist-SemiBold", size: 40, lineHeight: 48, letterSpacing: 0, relativeTo: .largeTitle, tabularNumbers: false)
 
     /// `typography.headline`
-    public static let headline = PlazaTextStyleToken(fontName: "Geist-SemiBold", size: 28, lineHeight: 34, letterSpacing: 0, relativeTo: .title, tabularNumbers: false)
+    public static let headline = PlazaTextStyleToken(fontName: "Geist-SemiBold", size: 24, lineHeight: 30, letterSpacing: 0, relativeTo: .title, tabularNumbers: false)
 
     /// `typography.title`
     public static let title = PlazaTextStyleToken(fontName: "Geist-SemiBold", size: 20, lineHeight: 26, letterSpacing: 0, relativeTo: .title3, tabularNumbers: false)
 
     /// `typography.body`
     public static let body = PlazaTextStyleToken(fontName: "Geist-Regular", size: 16, lineHeight: 24, letterSpacing: 0, relativeTo: .body, tabularNumbers: false)
+
+    /// `typography.rowTitle`
+    public static let rowTitle = PlazaTextStyleToken(fontName: "Geist-SemiBold", size: 16, lineHeight: 22, letterSpacing: 0, relativeTo: .headline, tabularNumbers: false)
 
     /// `typography.label`
     public static let label = PlazaTextStyleToken(fontName: "Geist-Medium", size: 14, lineHeight: 20, letterSpacing: 0, relativeTo: .subheadline, tabularNumbers: false)
@@ -57,7 +60,7 @@ public enum PlazaTypographyTokens {
     public static let amountHero = PlazaTextStyleToken(fontName: "Geist-SemiBold", size: 40, lineHeight: 48, letterSpacing: 0, relativeTo: .largeTitle, tabularNumbers: true)
 
     /// `typography.amount.row` — Amounts in lists
-    public static let amountRow = PlazaTextStyleToken(fontName: "Geist-Medium", size: 16, lineHeight: 24, letterSpacing: 0, relativeTo: .body, tabularNumbers: true)
+    public static let amountRow = PlazaTextStyleToken(fontName: "Geist-SemiBold", size: 18, lineHeight: 24, letterSpacing: 0, relativeTo: .body, tabularNumbers: true)
 }
 
 /// Font files bundled in this package; they must be registered once at app start.

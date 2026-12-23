@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
 import androidx.lifecycle.viewModelScope
+import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.MiniApp
 import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
@@ -9,7 +10,10 @@ import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.banking.domain.AccountRules
 import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankCard
+import io.github.patrikstar.plaza.feature.banking.domain.BankTransaction
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
+import io.github.patrikstar.plaza.feature.banking.presentation.history.dayHeader
+import io.github.patrikstar.plaza.feature.banking.presentation.history.toItem
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenSettings
@@ -33,6 +37,7 @@ public class OverviewViewModel internal constructor(
     miniApps: List<MiniApp>,
     badges: List<MiniAppBadge>,
     private val moneyFormatter: MoneyFormatter,
+    private val today: Today,
     private val navigator: Navigator,
     private val openIdentityCheck: OpenIdentityCheck,
     private val openSettings: OpenSettings,
@@ -48,7 +53,9 @@ public class OverviewViewModel internal constructor(
 
         // Accounts are here offline, too: they don't wait for the identity.
         val identityStatus = identity.status.onStart<IdentityStatus?> { emit(null) }
-        combine(repository.observeAccounts(), repository.observeCards(), identityStatus, ::toState)
+        // Nor do they wait for the history.
+        val recent = repository.observeRecentTransactions(RECENT_COUNT).onStart { emit(emptyList()) }
+        combine(repository.observeAccounts(), repository.observeCards(), identityStatus, recent, ::toState)
             .observeScreenContent(
                 // The root screen: a failed load is shown inline (ADR-017 Amendment 2).
                 onBack = null,
@@ -64,6 +71,7 @@ public class OverviewViewModel internal constructor(
             is OverviewIntent.AccountClicked -> if (currentState.accounts.any { it.id == intent.accountId }) {
                 navigator.navigate(BankingRoute.AccountHistory(intent.accountId))
             }
+            is OverviewIntent.RecentClicked -> openRecent(intent.transactionId)
             OverviewIntent.OpenAccountClicked -> if (currentState.canOpenAccount) {
                 if (currentState.identity == IdentityStatus.Confirmed) {
                     navigator.navigate(BankingRoute.OpenAccount)
@@ -76,6 +84,20 @@ public class OverviewViewModel internal constructor(
             is OverviewIntent.MiniAppClicked -> miniAppsById[intent.id]?.let { navigator.navigate(it.entryRoute) }
             OverviewIntent.SettingsClicked -> openSettings.open()
         }
+    }
+
+    private fun openRecent(transactionId: String) {
+        val recent = currentState.recent.firstOrNull { it.transaction.id == transactionId } ?: return
+        val paymentId = recent.transaction.paymentId
+        navigator.navigate(
+            if (paymentId !=
+                null
+            ) {
+                BankingRoute.PaymentDetails(paymentId)
+            } else {
+                BankingRoute.AccountHistory(recent.accountId)
+            },
+        )
     }
 
     private fun observe(badge: MiniAppBadge) {
@@ -92,6 +114,7 @@ public class OverviewViewModel internal constructor(
         accounts: List<BankAccount>,
         cards: List<BankCard>,
         identity: IdentityStatus?,
+        recent: List<BankTransaction>,
     ): OverviewUiState {
         val byId = accounts.associateBy { it.id }
         return OverviewUiState(
@@ -110,8 +133,16 @@ public class OverviewViewModel internal constructor(
                     cardCount = cards.count { it.accountId == account.id },
                 )
             },
+            recent = recent.map {
+                RecentTransaction(it.accountId.value, dayHeader(it.occurredAt.date, today()), it.toItem(moneyFormatter))
+            },
             canOpenAccount = AccountRules.currenciesLeft(accounts).isNotEmpty(),
             identity = identity,
         )
+    }
+
+    private companion object {
+        /** A glance, not a history: the main screen stays short. */
+        const val RECENT_COUNT = 3
     }
 }

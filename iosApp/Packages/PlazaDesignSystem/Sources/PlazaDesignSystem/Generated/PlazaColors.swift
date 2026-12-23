@@ -13,6 +13,12 @@ public extension Color {
     /// `color.amount.positive` — You are owed / income. Never the only signal: always with +/- sign
     static let plazaAmountPositive = Color("amountPositive", bundle: .module)
 
+    /// `color.bankCard.mastercard`
+    static let plazaBankCardMastercard = Color("bankCardMastercard", bundle: .module)
+
+    /// `color.bankCard.visa` — Bank card faces; content on them is on.brand
+    static let plazaBankCardVisa = Color("bankCardVisa", bundle: .module)
+
     /// `color.bg.canvas` — App background behind all surfaces
     static let plazaBgCanvas = Color("bgCanvas", bundle: .module)
 
@@ -52,6 +58,21 @@ public extension Color {
     /// `color.on.brand` — Content on brand.primary
     static let plazaOnBrand = Color("onBrand", bundle: .module)
 
+    /// `color.onTint.amber`
+    static let plazaOnTintAmber = Color("onTintAmber", bundle: .module)
+
+    /// `color.onTint.coral` — Icons and letters on the tint of the same name
+    static let plazaOnTintCoral = Color("onTintCoral", bundle: .module)
+
+    /// `color.onTint.indigo`
+    static let plazaOnTintIndigo = Color("onTintIndigo", bundle: .module)
+
+    /// `color.onTint.mint`
+    static let plazaOnTintMint = Color("onTintMint", bundle: .module)
+
+    /// `color.onTint.pink`
+    static let plazaOnTintPink = Color("onTintPink", bundle: .module)
+
     /// `color.status.warning`
     static let plazaStatusWarning = Color("statusWarning", bundle: .module)
 
@@ -69,4 +90,19 @@ public extension Color {
 
     /// `color.text.secondary`
     static let plazaTextSecondary = Color("textSecondary", bundle: .module)
+
+    /// `color.tint.amber`
+    static let plazaTintAmber = Color("tintAmber", bundle: .module)
+
+    /// `color.tint.coral` — Soft fills that tell things apart: mini-apps, accounts, avatars. Never the only signal
+    static let plazaTintCoral = Color("tintCoral", bundle: .module)
+
+    /// `color.tint.indigo`
+    static let plazaTintIndigo = Color("tintIndigo", bundle: .module)
+
+    /// `color.tint.mint`
+    static let plazaTintMint = Color("tintMint", bundle: .module)
+
+    /// `color.tint.pink`
+    static let plazaTintPink = Color("tintPink", bundle: .module)
 }

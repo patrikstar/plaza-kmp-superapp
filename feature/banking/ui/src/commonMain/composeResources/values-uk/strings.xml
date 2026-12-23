@@ -17,6 +17,7 @@
     <string name="overview_loading">Завантажуємо ваші рахунки</string>
     <string name="overview_cards">Картки</string>
     <string name="overview_accounts">Рахунки</string>
+    <string name="overview_recent">Останні операції</string>
     <string name="overview_empty_title">Рахунків ще немає</string>
     <string name="overview_empty_body">Розкажіть банку, хто ви, і він відкриє ваш перший рахунок: з карткою та вітальним бонусом.</string>
     <string name="overview_empty_review_body">Банк перевіряє ваші дані. Перший рахунок з’явиться тут.</string>

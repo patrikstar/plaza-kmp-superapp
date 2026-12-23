@@ -3,9 +3,9 @@ package io.github.patrikstar.plaza.feature.banking.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
-import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.banking.presentation.transfer.AccountOption
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
@@ -27,7 +27,7 @@ internal fun ChipRow(content: @Composable () -> Unit) {
 internal fun AccountChips(accounts: List<AccountOption>, selectedId: String?, onSelect: (String) -> Unit) {
     ChipRow {
         accounts.forEach { account ->
-            FilterChip(
+            PlazaFilterChip(
                 selected = account.id == selectedId,
                 onClick = { onSelect(account.id) },
                 label = { Text(stringResource(Res.string.transfer_account_chip, account.name, account.balance)) },

@@ -40,9 +40,12 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCodeField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaGroupedRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaMark
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSearchField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
@@ -52,12 +55,14 @@ import io.github.patrikstar.plaza.core.designsystem.component.SettingsButton
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.overlay.ChoiceDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.DialogChoice
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
@@ -150,11 +155,31 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             Text("Olena", style = PlazaTheme.typography.body, color = PlazaTheme.colors.textPrimary)
         }
 
+        PlazaRowGroup(listOf("₴" to "Everyday", "€" to "Travel")) { (symbol, name) ->
+            PlazaGroupedRow(
+                title = name,
+                subtitle = "1 card",
+                onClick = {},
+                onClickLabel = "Open account",
+                contentDescription = name,
+                leading = { TintTile(symbol, PlazaTint.of(name)) },
+            )
+        }
+
+        SectionHeader("Tints and chips")
+        Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
+            PlazaTint.entries.forEach { TintTile(symbol = it.name.take(1), tint = it) }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
+            PlazaFilterChip(selected = true, onClick = {}, label = { Text("All") })
+            PlazaFilterChip(selected = false, onClick = {}, label = { Text("Money in") })
+        }
+
         SectionHeader("Mini-app shortcuts")
         Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm)) {
             val icon = painterResource(Res.drawable.ic_catalog_tile)
-            MiniAppShortcut(title = "Split", icon = icon, onClick = {})
-            MiniAppShortcut(title = "Chat", icon = icon, onClick = {}, badge = 3)
+            MiniAppShortcut(title = "Split", icon = icon, tint = PlazaTint.Coral, onClick = {})
+            MiniAppShortcut(title = "Chat", icon = icon, tint = PlazaTint.Indigo, onClick = {}, badge = 3)
         }
 
         SectionHeader("Loading skeleton")

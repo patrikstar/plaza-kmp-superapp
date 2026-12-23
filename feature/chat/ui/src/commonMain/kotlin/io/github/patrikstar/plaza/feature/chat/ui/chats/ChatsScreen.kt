@@ -87,13 +87,16 @@ internal fun ChatsScreen(
         title = stringResource(Res.string.chats_title),
         modifier = modifier,
         onBack = { onIntent(ChatsIntent.BackClicked) },
-        floatingActionButton = {
-            if (!state.isLoading) {
+        actionBar = if (!state.isLoading) {
+            {
                 PlazaButton(
                     text = stringResource(Res.string.chats_new),
                     onClick = { onIntent(ChatsIntent.NewChatClicked) },
+                    modifier = Modifier.weight(1f),
                 )
             }
+        } else {
+            null
         },
     ) { contentPadding ->
         when {
@@ -119,7 +122,7 @@ private fun ChatList(state: ChatsUiState, onIntent: (ChatsIntent) -> Unit, conte
             start = contentPadding.calculateStartPadding(LayoutDirection.Ltr),
             top = contentPadding.calculateTopPadding(),
             end = contentPadding.calculateEndPadding(LayoutDirection.Ltr),
-            bottom = contentPadding.calculateBottomPadding() + FabHeightWithMargin,
+            bottom = contentPadding.calculateBottomPadding(),
         ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
@@ -138,8 +141,6 @@ private fun ChatList(state: ChatsUiState, onIntent: (ChatsIntent) -> Unit, conte
     }
 }
 
-private val FabHeightWithMargin = 80.dp
-
 @Composable
 private fun ChatRow(chat: ChatItem, onClick: () -> Unit) {
     PlazaCard(
@@ -154,7 +155,7 @@ private fun ChatRow(chat: ChatItem, onClick: () -> Unit) {
         ) {
             InitialAvatar(chat.title, size = 44.dp)
             Column(modifier = Modifier.weight(1f)) {
-                Text(chat.title, style = PlazaTheme.typography.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(chat.title, style = PlazaTheme.typography.rowTitle, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
                     text = previewText(chat),
                     style = PlazaTheme.typography.caption,
