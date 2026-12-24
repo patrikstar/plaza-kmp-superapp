@@ -1,0 +1,22 @@
+{
+  "sourceLanguage" : "en",
+  "strings" : {
+    "NSCameraUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plaza photographs your document and your face to confirm who you are."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plaza фотографує ваш документ та обличчя, щоб підтвердити вашу особу."
+          }
+        }
+      }
+    }
+  },
+  "version" : "1.0"
+}

@@ -307,6 +307,10 @@ private struct MiniAppAppearance {
             title = String(localized: "Exchange rates")
             systemImage = "arrow.left.arrow.right"
             tint = .mint
+        case KycMiniApp.shared.ID:
+            title = String(localized: "Identity check")
+            systemImage = "person.text.rectangle"
+            tint = .pink
         case BudgetMiniApp.shared.ID:
             title = String(localized: "Budget")
             systemImage = "chart.pie"

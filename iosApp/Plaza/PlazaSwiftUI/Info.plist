@@ -15,6 +15,8 @@
 	</dict>
 	<key>UIPrefersShowingLanguageSettings</key>
 	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Plaza photographs your document and your face to confirm who you are.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

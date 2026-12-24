@@ -14,7 +14,10 @@ kotlin {
             api(libs.androidx.navigation3.ui)
             api(projects.core.designsystem)
         }
-        // The iOS camera is deferred (ADR-039).
+        iosMain.dependencies {
+            // NSData.toByteArray() for the camera.
+            implementation(projects.core.common)
+        }
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.camera.camera2)
