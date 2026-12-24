@@ -26,7 +26,9 @@ import source next to Split.
 1. **Idempotency key per transfer screen (`TransferKey`, a UUID), the transfer row's primary key** — chosen. A second
    send with the same key and the same request is a no-op; with a different request it fails with
    `IDEMPOTENCY_CONFLICT`. The check, the balance check and the writes run in one `IMMEDIATE` transaction
-   (`DatabaseTransactions.write`), so two sends can't both pass the balance check.
+   (`DatabaseTransactions.write`), so two sends can't both pass the balance check. In the app a conflict means that an
+   earlier try was made and only its answer was lost: the sheet closes and the account's history shows that transfer.
+   The key is never renewed, or the money could move twice.
 2. Disable the button only — a double tap, a retry after a lost answer, or two screens would still send twice.
 
 Between currencies the transfer is converted at today's rate from `feature:rates:api` (half-even rounding); the

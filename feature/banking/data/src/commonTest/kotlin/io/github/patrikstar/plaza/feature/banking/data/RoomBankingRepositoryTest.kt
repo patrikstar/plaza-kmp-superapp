@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.banking.data
 
+import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
@@ -132,6 +133,18 @@ class RoomBankingRepositoryTest {
 
         assertEquals(offline, assertIs<Outcome.Failure>(outcome).error)
         assertEquals(uah(50_000_00), bank.account(BankingFixture.EVERYDAY).balance)
+    }
+
+    @Test
+    fun aTransferMadeByAnEarlierTryShowsAfterTheConflict() = runTest {
+        bank.openAccounts()
+        repository.observeAccounts().first()
+        bank.server.transfer(transfer()).getOrThrow()
+        bank.server.transferFailure = AppError(BankingErrorCodes.IDEMPOTENCY_CONFLICT)
+
+        repository.transfer(transfer())
+
+        assertEquals(uah(49_000_00), bank.account(BankingFixture.EVERYDAY).balance)
     }
 
     @Test

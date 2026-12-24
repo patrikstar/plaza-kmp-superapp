@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
@@ -151,6 +152,28 @@ class TransferViewModelTest : MainDispatcherTest() {
         assertEquals(2, repository.transfers.size)
         assertEquals(repository.transfers[0].key, repository.transfers[1].key)
         assertEquals(BankingRoute.Overview, navigator.current)
+    }
+
+    @Test
+    fun aChangedTransferAfterALostAnswerShowsTheOneThatWasMade() {
+        repository.transferOutcome = Outcome.Failure(AppError(ClientErrorCodes.TIMEOUT))
+        val viewModel = viewModel()
+        viewModel.onIntent(TransferIntent.AmountChanged("10"))
+        viewModel.onIntent(TransferIntent.SendClicked)
+        viewModel.onDialogDismissed(ScreenDialog.GeneralError)
+
+        repository.rate = Outcome.Success(ExchangeRate.parse(Currency.EUR, Currency.UAH, "48.5"))
+        viewModel.onIntent(TransferIntent.FromSelected(TRAVEL.id.value))
+        repository.transferOutcome = Outcome.Failure(AppError(BankingErrorCodes.IDEMPOTENCY_CONFLICT))
+        viewModel.onIntent(TransferIntent.SendClicked)
+
+        // One key for both, or the bank would move the money twice.
+        assertEquals(1, repository.transfers.map { it.key }.distinct().size)
+        assertNull(viewModel.overlays.value.dialog)
+        assertEquals(
+            listOf(Home, BankingRoute.Overview, BankingRoute.AccountHistory(EVERYDAY.id.value)),
+            navigator.backStack.value,
+        )
     }
 
     @Test

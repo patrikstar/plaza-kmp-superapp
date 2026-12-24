@@ -39,6 +39,9 @@ internal class FakeBankingServer : BankingServer {
     /** Every request fails with it. */
     var failure: AppError? = null
 
+    /** Every transfer is refused with it. */
+    var transferFailure: AppError? = null
+
     /** Runs once, after the next answer to [changes] was made and before it arrives. */
     var whileAnswering: suspend () -> Unit = {}
 
@@ -100,6 +103,7 @@ internal class FakeBankingServer : BankingServer {
     }
 
     override suspend fun transfer(request: TransferRequest): Outcome<Unit> = answer {
+        transferFailure?.let { return Outcome.Failure(it) }
         line(
             request.from.value,
             -request.quote.debit.amountMinor,

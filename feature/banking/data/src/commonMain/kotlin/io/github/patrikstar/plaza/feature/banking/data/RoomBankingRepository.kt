@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.common.outcome.map
+import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.feature.banking.api.CardPayment
@@ -140,6 +141,8 @@ internal class RoomBankingRepository(
     override suspend fun rate(from: Currency, to: Currency): Outcome<ExchangeRate> = server.rate(from, to)
 
     override suspend fun transfer(request: TransferRequest): Outcome<Unit> = server.transfer(request).thenShown()
+        // An earlier try was made, and its answer lost: that transfer may not be here yet.
+        .onError { if (it.code == BankingErrorCodes.IDEMPOTENCY_CONFLICT) sync.refresh() }
 
     override suspend fun requestPaymentCode(request: PaymentRequest): Outcome<PaymentCode> = server.requestCode(request)
 
