@@ -7,21 +7,23 @@ import io.github.patrikstar.plaza.core.navigation.MiniApp
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.feature.accounts.api.AccountRules
+import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
+import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
+import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
+import io.github.patrikstar.plaza.feature.accounts.api.BankCard
+import io.github.patrikstar.plaza.feature.accounts.api.BankTransaction
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.RecentTransaction
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.dayHeader
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.toItem
+import io.github.patrikstar.plaza.feature.accounts.presentation.shortIban
+import io.github.patrikstar.plaza.feature.accounts.presentation.toFace
 import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
-import io.github.patrikstar.plaza.feature.banking.domain.AccountRules
-import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
-import io.github.patrikstar.plaza.feature.banking.domain.BankCard
-import io.github.patrikstar.plaza.feature.banking.domain.BankTransaction
-import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
-import io.github.patrikstar.plaza.feature.banking.presentation.history.dayHeader
-import io.github.patrikstar.plaza.feature.banking.presentation.history.toItem
-import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenProfile
-import io.github.patrikstar.plaza.feature.banking.presentation.shortIban
-import io.github.patrikstar.plaza.feature.banking.presentation.toFace
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
+import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -37,7 +39,7 @@ import kotlinx.datetime.LocalDate
  * transfer or a frozen card shows at once. [miniApps] are all `MiniApp` bindings in Koin, fixed at build time.
  */
 public class OverviewViewModel internal constructor(
-    repository: BankingRepository,
+    accounts: AccountsSource,
     identity: IdentityStatusSource,
     user: SignedInUserSource,
     miniApps: List<MiniApp>,
@@ -60,11 +62,11 @@ public class OverviewViewModel internal constructor(
         // Accounts are here offline, too: they don't wait for the identity.
         val identityStatus = identity.status.onStart<IdentityStatus?> { emit(null) }
         // Nor do they wait for the history.
-        val recent = repository.observeRecentTransactions(RECENT_COUNT).onStart<RecentTransactions?> { emit(null) }
-        val closed = repository.observeClosedAccounts().map { it.isNotEmpty() }.distinctUntilChanged()
+        val recent = accounts.observeRecentTransactions(RECENT_COUNT).onStart<RecentTransactions?> { emit(null) }
+        val closed = accounts.observeClosedAccounts().map { it.isNotEmpty() }.distinctUntilChanged()
         combine(
-            repository.observeAccounts(),
-            repository.observeCards(),
+            accounts.observeAccounts(),
+            accounts.observeCards(),
             identityStatus,
             recent,
             closed,
@@ -86,20 +88,20 @@ public class OverviewViewModel internal constructor(
             OverviewIntent.Resumed -> reduce { copy(partOfDay = currentTime().partOfDay()) }
             is OverviewIntent.SlideClicked -> when (val slide = slide(intent.key)) {
                 is OverviewSlide.Account -> openHistory(slide)
-                is OverviewSlide.Card -> navigator.navigate(BankingRoute.CardDetails(slide.face.id))
+                is OverviewSlide.Card -> navigator.navigate(AccountsRoute.CardDetails(slide.face.id))
                 OverviewSlide.OpenAccount -> openAccount()
-                OverviewSlide.IssueCard -> navigator.navigate(BankingRoute.IssueCard)
+                OverviewSlide.IssueCard -> navigator.navigate(AccountsRoute.IssueCard)
                 null -> Unit
             }
             is OverviewIntent.AllRecentClicked -> slide(intent.key)?.let(::openHistory)
             is OverviewIntent.RecentClicked -> openRecent(intent)
             OverviewIntent.OpenAccountClicked -> openAccount()
             is OverviewIntent.TransferClicked -> if (currentState.canTransfer) {
-                navigator.navigate(BankingRoute.Transfer(intent.fromAccountId))
+                navigator.navigate(TransfersRoute.BetweenAccounts(intent.fromAccountId))
             }
             is OverviewIntent.SendClicked ->
-                navigator.navigate(BankingRoute.SendMoney(fromAccountId = intent.fromAccountId))
-            OverviewIntent.ClosedAccountsClicked -> navigator.navigate(BankingRoute.ClosedAccounts)
+                navigator.navigate(TransfersRoute.SendMoney(fromAccountId = intent.fromAccountId))
+            OverviewIntent.ClosedAccountsClicked -> navigator.navigate(AccountsRoute.ClosedAccounts)
             is OverviewIntent.MiniAppClicked -> miniAppsById[intent.id]?.let { navigator.navigate(it.entryRoute) }
             OverviewIntent.ProfileClicked -> openProfile.open()
         }
@@ -111,7 +113,7 @@ public class OverviewViewModel internal constructor(
         // The bank has no more currencies: there is nothing to open.
         if (OverviewSlide.OpenAccount !in currentState.slides) return
         if (currentState.identity == IdentityStatus.Confirmed) {
-            navigator.navigate(BankingRoute.OpenAccount)
+            navigator.navigate(AccountsRoute.OpenAccount)
         } else {
             openIdentityCheck.open()
         }
@@ -119,8 +121,8 @@ public class OverviewViewModel internal constructor(
 
     private fun openHistory(slide: OverviewSlide) {
         when (slide) {
-            is OverviewSlide.Account -> navigator.navigate(BankingRoute.AccountHistory(slide.accountId))
-            is OverviewSlide.Card -> navigator.navigate(BankingRoute.AccountHistory(slide.accountId, slide.face.id))
+            is OverviewSlide.Account -> navigator.navigate(AccountsRoute.AccountHistory(slide.accountId))
+            is OverviewSlide.Card -> navigator.navigate(AccountsRoute.AccountHistory(slide.accountId, slide.face.id))
             OverviewSlide.OpenAccount, OverviewSlide.IssueCard -> Unit
         }
     }
@@ -129,7 +131,7 @@ public class OverviewViewModel internal constructor(
         val slide = slide(intent.key) ?: return
         val recent = slide.recent?.firstOrNull { it.transaction.id == intent.transactionId } ?: return
         val paymentId = recent.transaction.paymentId
-        if (paymentId != null) navigator.navigate(BankingRoute.PaymentDetails(paymentId)) else openHistory(slide)
+        if (paymentId != null) navigator.navigate(TransfersRoute.PaymentDetails(paymentId)) else openHistory(slide)
     }
 
     private fun observeName(user: SignedInUserSource) {

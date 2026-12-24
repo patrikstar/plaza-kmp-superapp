@@ -1,18 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-
-    <string name="date_long">%1$d %2$s %3$d</string>
-    <string name="date_today">Сьогодні</string>
-    <string name="date_yesterday">Учора</string>
-
-    <string name="card_frozen">Заморожена</string>
-    <string name="card_expiry_label">Дійсна до</string>
-    <string name="card_cvv_label">CVV</string>
-    <string name="card_network_visa">VISA</string>
-    <string name="card_network_mastercard">Mastercard</string>
-    <string name="card_accessibility">Картка %1$s %2$s</string>
-    <string name="card_accessibility_frozen">Картка %1$s %2$s, заморожена</string>
-
     <string name="overview_title">Банкінг</string>
     <string name="overview_greeting_morning">Доброго ранку</string>
     <string name="overview_greeting_afternoon">Доброго дня</string>
@@ -25,7 +12,6 @@
     <string name="overview_recent_account_empty">На цьому рахунку ще немає операцій</string>
     <string name="overview_recent_card_empty">Цією карткою ще не платили</string>
     <string name="overview_show_all">Усі</string>
-    <string name="overview_card_from">З рахунку %1$s</string>
     <string name="overview_empty_title">Рахунків ще немає</string>
     <string name="overview_empty_body">Розкажіть банку, хто ви, і він відкриє ваш перший рахунок: з вітальним бонусом.</string>
     <string name="overview_empty_review_body">Банк перевіряє ваші дані. Перший рахунок з’явиться тут.</string>
@@ -40,154 +26,7 @@
     <string name="overview_transfer">Переказ</string>
     <string name="overview_open_card">відкрити картку</string>
     <string name="overview_open_history">відкрити історію</string>
-
-    <string name="close_account">Закрити рахунок</string>
-    <string name="close_account_title">Закрити «%1$s»?</string>
-    <string name="close_account_body">Усі його картки перестануть працювати. Скасувати це не можна. Історія залишиться в «Закритих рахунках».</string>
-    <string name="close_account_confirm">Закрити</string>
-    <string name="close_account_not_empty_title">На рахунку є гроші</string>
-    <string name="close_account_not_empty_body">Перекажіть їх на інший рахунок або надішліть комусь. Закрити можна порожній рахунок.</string>
-    <string name="close_account_pending_title">Платіж ще обробляється</string>
-    <string name="close_account_pending_body">Його гроші можуть повернутися. Закрийте рахунок, коли платіж завершиться.</string>
-    <string name="account_closed_on">Закрито · %1$s</string>
     <string name="closed_accounts_title">Закриті рахунки</string>
-    <string name="closed_accounts_empty_title">Закритих рахунків немає</string>
-    <string name="closed_accounts_empty_body">Тут з’явиться історія рахунків, які ви закриєте.</string>
-
-    <string name="open_account_title">Новий рахунок</string>
-    <string name="open_account_confirm">Відкрити</string>
-    <string name="open_account_name">Назва</string>
-    <string name="open_account_name_too_long">Не більше %1$d символів</string>
-    <string name="open_account_currency">Валюта</string>
-    <string name="open_account_currency_taken">У вас уже є рахунок у цій валюті.</string>
-
-    <string name="issue_card_title">Нова картка</string>
-    <string name="issue_card_confirm">Випустити</string>
-    <string name="issue_card_account">З рахунку</string>
-    <string name="issue_card_network">Картка</string>
-    <string name="issue_card_name">Назва (необов’язково)</string>
-    <string name="issue_card_name_too_long">Не більше %1$d символів</string>
-    <string name="issue_card_note">Віртуальна картка: працює одразу. Назва допоможе відрізняти картки.</string>
-
-    <string name="card_title">Картка</string>
-    <string name="card_loading">Завантажуємо картку</string>
-    <string name="card_show_details">Показати реквізити</string>
-    <string name="card_hide_details">Сховати реквізити</string>
-    <string name="card_details_hint">Реквізити сховаються за 30 секунд.</string>
-    <string name="card_flip_hint">Торкніться картки, щоб побачити звороток.</string>
-    <string name="card_freeze">Заморозити картку</string>
-    <string name="card_freeze_body">Заморожена картка відхиляє платежі. Перекази між вашими рахунками працюють.</string>
-    <string name="card_frozen_done">Картку заморожено</string>
-    <string name="card_unfrozen_done">Картку розморожено</string>
-    <string name="card_history">Історія рахунку</string>
-
-    <string name="history_loading">Завантажуємо історію</string>
-    <string name="history_balance">Баланс</string>
-    <string name="history_filter_all">Усі</string>
-    <string name="history_filter_in">Надходження</string>
-    <string name="history_filter_out">Витрати</string>
-    <string name="history_empty_title">Тут поки порожньо</string>
-    <string name="history_empty_body">Тут з’являться операції цього рахунку.</string>
-    <string name="history_error">Історія не завантажилась.</string>
-    <string name="history_transfer">Переказ з цього рахунку</string>
-    <string name="kind_card_payment">Картка %1$s</string>
-    <string name="kind_welcome_bonus">Вітальний бонус</string>
-    <string name="kind_income">Надходження</string>
-    <string name="kind_transfer_in">Переказ з вашого рахунку</string>
-    <string name="kind_transfer_out">Переказ на ваш рахунок</string>
-    <string name="history_row_subtitle">%1$s · %2$s</string>
-
-    <string name="transfer_title">Переказ</string>
-    <string name="transfer_send">Надіслати</string>
-    <string name="transfer_loading">Завантажуємо ваші рахунки</string>
-    <string name="transfer_from">Звідки</string>
-    <string name="transfer_to">Куди</string>
-    <string name="transfer_amount">Сума</string>
-    <string name="transfer_account_chip">%1$s · %2$s</string>
-    <string name="transfer_receive">Надійде: %1$s</string>
-    <string name="transfer_rate">Курс на сьогодні: %1$s</string>
-    <string name="transfer_rate_changed">Курс змінився. Перевірте суму й надішліть ще раз.</string>
-    <string name="transfer_quoting">Перевіряємо курс…</string>
-    <string name="transfer_error_insufficient_funds">На рахунку недостатньо коштів.</string>
-    <string name="transfer_error_too_small">Замало для конвертації: надійде нуль.</string>
-    <string name="transfer_error_rate">Не вдалося завантажити курс. Перевірте з’єднання і спробуйте ще.</string>
     <!-- Payments to other people (ADR-030) -->
     <string name="overview_send">Надіслати</string>
-    <string name="kind_payment_out">Платіж</string>
-    <string name="kind_payment_in">Отримано</string>
-    <string name="kind_refund">Повернення</string>
-    <string name="history_row_status_subtitle">%1$s · %2$s · %3$s</string>
-    <string name="history_open_payment">Відкрити платіж</string>
-    <string name="payment_status_pending">Обробляється</string>
-    <string name="payment_status_completed">Виконано</string>
-    <string name="payment_status_rejected">Відхилено</string>
-    <string name="send_title">Надіслати гроші</string>
-    <string name="send_loading">Завантажуємо рахунки</string>
-    <string name="send_recipients">Нещодавні</string>
-    <string name="send_people">Зі Split</string>
-    <string name="send_new_recipient">Новий отримувач</string>
-    <string name="send_change_recipient">Змінити</string>
-    <string name="send_to">Кому</string>
-    <string name="send_name">Ім’я отримувача</string>
-    <string name="send_name_error">Введіть ім’я отримувача</string>
-    <string name="send_account">IBAN або номер картки</string>
-    <string name="send_account_error_required">Введіть IBAN або номер картки</string>
-    <string name="send_account_error_invalid">Це не схоже на IBAN або номер картки</string>
-    <string name="send_account_error_currency">Цей рахунок не приймає %1$s</string>
-    <string name="send_save_recipient">Зберегти для наступного разу</string>
-    <string name="send_from">З рахунку</string>
-    <string name="send_amount">Сума</string>
-    <string name="send_amount_fixed">Сума боргу в Split</string>
-    <string name="send_purpose">Призначення: %1$s</string>
-    <string name="send_error_insufficient">На рахунку недостатньо коштів</string>
-    <string name="send_error_no_account">Жоден із ваших рахунків не в %1$s</string>
-    <string name="send_error_recipient_not_found">Такого рахунку в Plaza немає. Перевірте номер.</string>
-    <string name="send_error_recipient_currency">Рахунок отримувача не в %1$s</string>
-    <string name="send_error_same_account">Гроші повернулися б на той самий рахунок</string>
-    <string name="send_continue">Далі</string>
-    <string name="send_review_title">Перевірте платіж</string>
-    <string name="send_review_to">Кому</string>
-    <string name="send_review_account">Рахунок</string>
-    <string name="send_review_from">З рахунку</string>
-    <string name="send_review_amount">Сума</string>
-    <string name="send_review_purpose">Призначення</string>
-    <string name="send_code_note">Для такої суми потрібен одноразовий код.</string>
-    <string name="send_send">Надіслати</string>
-    <string name="send_get_code">Отримати код</string>
-    <string name="send_code_title">Введіть код</string>
-    <string name="send_code_label">Одноразовий код</string>
-    <string name="send_code_emailed">Ми надіслали вам код на пошту.</string>
-    <string name="send_code_invalid">Невірний код</string>
-    <string name="send_code_expired">Цей код більше не дійсний. Отримайте новий.</string>
-    <string name="send_new_code">Надіслати новий код</string>
-    <string name="send_simulated">Справжні гроші не переказуються. Люди в Plaza отримують їх одразу, інші банки симульовані.</string>
-    <string name="payment_title">Платіж</string>
-    <string name="payment_loading">Завантажуємо платіж</string>
-    <string name="payment_pending_body">Банк отримувача обробляє платіж.</string>
-    <string name="payment_completed_body">Гроші зараховано на рахунок отримувача.</string>
-    <string name="payment_rejected_body">Рахунок отримувача закрито. Гроші повернулися на рахунок «%1$s».</string>
-    <string name="payment_to">Кому</string>
-    <string name="payment_account">Рахунок</string>
-    <string name="payment_from">З рахунку</string>
-    <string name="payment_purpose">Призначення</string>
-    <string name="payment_sent_at">Надіслано</string>
-    <string name="payment_settled_at">Завершено</string>
-    <string name="payment_done">Готово</string>
-    <string name="date_time">%1$s, %2$s</string>
-    <!-- Search in the history -->
-    <string name="search_open">Пошук в історії</string>
-    <string name="search_placeholder">Назва або призначення</string>
-    <string name="search_empty_title">Нічого не знайдено</string>
-    <string name="search_empty_body">Спробуйте інші слова, довший період або іншу суму.</string>
-    <string name="search_clear">Очистити</string>
-    <string name="search_apply">Застосувати</string>
-    <string name="search_period">Період</string>
-    <string name="search_amount">Сума</string>
-    <!-- Both ends of a period or of an amount range, already formatted. -->
-    <string name="search_range">%1$s – %2$s</string>
-    <string name="search_range_from">Від %1$s</string>
-    <string name="search_range_to">До %1$s</string>
-    <string name="search_amount_from">Від</string>
-    <string name="search_amount_to">До</string>
-    <string name="search_amount_reversed">«Від» більше за «До»</string>
 </resources>

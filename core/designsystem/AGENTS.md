@@ -7,7 +7,7 @@ Compose theme, tokens and shared components (ADR-010, ADR-017).
 - Components: `PlazaScreenScaffold`, `PlazaListRow`, `LabeledAmount`, `StateMessage` (a whole screen is empty), `SectionMessage` (one section is), skeletons, `PlazaTextField`,
   `PlazaPasswordField`, `PlazaCodeField`, `PlazaSearchField` (no SwiftUI twins yet: SwiftUI catch-up),
   `MiniAppShortcut` + `MiniAppAppearance` (main screen, ADR-041) and `CountBadge` (ADR-031; no SwiftUI twins yet),
-  `PlazaTint` + `TintTile`, `PlazaFilterChip` (never Material's `FilterChip`), `PlazaRowGroup` + `PlazaGroupedRow` (ADR-010 Amendment 1;
+  `PlazaTint` + `TintTile`, `PlazaFilterChip` (never Material's `FilterChip`) in a `PlazaChipRow` that wraps, `PlazaRowGroup` + `PlazaGroupedRow` (ADR-010 Amendment 1;
   no SwiftUI twins yet), `PlazaDateField` (opens a date picker),
   `PlazaCountryField` + `PlazaPhoneField` (ADR-044; no SwiftUI twins yet), `PlazaMark` and `SettingsButton` (ADR-040; no SwiftUI twins yet),
   `PlazaSheetHeader` (confirm action optional, "Cancel" by default), `ScreenOverlays`, `ContentErrorMessage` (root screen's failed load),

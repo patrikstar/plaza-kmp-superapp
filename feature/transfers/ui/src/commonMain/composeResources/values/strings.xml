@@ -1,0 +1,89 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Transfers. Every string also in values-uk (ADR-025). -->
+<resources>
+    <!-- Day, month in a date, year. -->
+    <string name="date_long">%2$s %1$d, %3$d</string>
+
+    <string name="transfer_title">Transfer</string>
+    <string name="transfer_send">Send</string>
+    <string name="transfer_loading">Loading your accounts</string>
+    <string name="transfer_from">From</string>
+    <string name="transfer_to">To</string>
+    <string name="transfer_amount">Amount</string>
+    <!-- Account name, its balance. -->
+    <string name="transfer_account_chip">%1$s · %2$s</string>
+    <string name="transfer_receive">Arrives: %1$s</string>
+    <string name="transfer_rate">Today’s rate: %1$s</string>
+    <string name="transfer_rate_changed">The rate has changed. Check the amount and send again.</string>
+    <string name="transfer_quoting">Checking the rate…</string>
+    <string name="transfer_error_insufficient_funds">Not enough money on the account.</string>
+    <string name="transfer_error_too_small">Too small to convert: it would arrive as nothing.</string>
+    <string name="transfer_error_rate">Today’s rate couldn’t be loaded. Check the connection and try again.</string>
+    <string name="payment_status_pending">Processing</string>
+    <string name="payment_status_completed">Completed</string>
+    <string name="payment_status_rejected">Rejected</string>
+    <string name="send_title">Send money</string>
+    <string name="send_loading">Loading your accounts</string>
+    <string name="send_recipients">Recent</string>
+    <string name="send_people">From Split</string>
+    <string name="send_new_recipient">New recipient</string>
+    <string name="send_to">To</string>
+    <string name="send_name">Recipient’s name</string>
+    <string name="send_name_error">Enter the recipient’s name</string>
+    <string name="send_account">IBAN or card number</string>
+    <string name="send_account_error_required">Enter an IBAN or a card number</string>
+    <string name="send_account_error_invalid">Not a valid IBAN or card number</string>
+    <string name="send_account_error_currency">This account can’t receive %1$s</string>
+    <string name="send_save_recipient">Keep for next time</string>
+    <string name="send_from">From</string>
+    <string name="send_amount">Amount</string>
+    <string name="send_amount_fixed">The amount of the debt in Split</string>
+    <string name="send_purpose">For: %1$s</string>
+    <string name="send_error_insufficient">Not enough money on this account</string>
+    <string name="send_error_no_account">None of your accounts is in %1$s</string>
+    <string name="send_error_recipient_not_found">Nobody in Plaza has this account. Check the number.</string>
+    <string name="send_error_recipient_currency">The recipient’s account isn’t in %1$s</string>
+    <string name="send_error_same_account">The money would go to the account it comes from</string>
+    <string name="send_continue">Continue</string>
+    <string name="send_review_title">Check the payment</string>
+    <string name="send_review_to">To</string>
+    <string name="send_review_account">Account</string>
+    <string name="send_review_from">From</string>
+    <string name="send_review_amount">Amount</string>
+    <string name="send_review_purpose">For</string>
+    <string name="send_code_note">An amount this large needs a one-time code.</string>
+    <string name="send_send">Send</string>
+    <string name="send_get_code">Get a code</string>
+    <string name="send_code_title">Enter the code</string>
+    <string name="send_code_label">One-time code</string>
+    <string name="send_code_emailed">We’ve emailed you a code.</string>
+    <string name="send_code_invalid">Wrong code</string>
+    <string name="send_code_expired">This code no longer works. Get a new one.</string>
+    <string name="send_new_code">Send a new code</string>
+    <string name="send_simulated">No real money moves. People in Plaza get it at once; other banks are simulated.</string>
+    <string name="payment_title">Payment</string>
+    <string name="payment_loading">Loading the payment</string>
+    <string name="payment_pending_body">The recipient’s bank is processing the payment.</string>
+    <string name="payment_completed_body">The money is on the recipient’s account.</string>
+    <string name="payment_rejected_body">The recipient’s account is closed. The money is back on %1$s.</string>
+    <string name="payment_to">To</string>
+    <string name="payment_account">Account</string>
+    <string name="payment_from">From</string>
+    <string name="payment_purpose">For</string>
+    <string name="payment_sent_at">Sent</string>
+    <string name="payment_settled_at">Settled</string>
+    <string name="payment_done">Done</string>
+    <string name="date_time">%1$s, %2$s</string>
+    <!-- Money between users of Plaza: a sheet over a chat (ADR-047) -->
+    <string name="person_title">Money: %1$s</string>
+    <string name="person_account">Your account</string>
+    <string name="person_asked">%1$s asks you for</string>
+    <string name="person_request">Ask for it</string>
+    <string name="person_pay">Pay</string>
+    <string name="person_note">No real money moves. It arrives at once.</string>
+    <!-- Name, currency. -->
+    <string name="person_error_currency">%1$s has no account in %2$s. Choose another account.</string>
+    <string name="person_error_no_account">You need an account first. Open one on the main screen.</string>
+    <string name="person_error_offline">No connection. Check it and try again: nothing is sent twice.</string>
+    <string name="person_error_request_closed">This request is no longer open.</string>
+</resources>

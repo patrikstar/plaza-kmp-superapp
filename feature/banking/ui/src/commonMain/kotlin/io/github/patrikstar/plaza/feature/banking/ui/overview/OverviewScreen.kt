@@ -31,42 +31,36 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
-import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppAppearance
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppShortcut
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaGroupedRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
-import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.ContentError
-import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
-import io.github.patrikstar.plaza.feature.banking.presentation.history.TransactionKindUi
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.HistoryItem
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.RecentTransaction
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.TransactionKindUi
+import io.github.patrikstar.plaza.feature.accounts.ui.history.RecentTransactionRow
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.MiniAppItem
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewIntent
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewSlide
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewUiState
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.PartOfDay
-import io.github.patrikstar.plaza.feature.banking.presentation.overview.RecentTransaction
-import io.github.patrikstar.plaza.feature.banking.ui.card.previewFace
-import io.github.patrikstar.plaza.feature.banking.ui.recentSubtitle
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.closed_accounts_title
-import io.github.patrikstar.plaza.feature.banking.ui.resources.history_open_payment
 import io.github.patrikstar.plaza.feature.banking.ui.resources.ic_banking
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_confirm_identity
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_body
@@ -78,7 +72,6 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting_morning
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_account
-import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_profile
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_account_empty
@@ -272,7 +265,7 @@ private fun LazyListScope.recent(slide: OverviewSlide, onIntent: (OverviewIntent
             NothingRecent(slide, Modifier.padding(sides))
         } else {
             PlazaRowGroup(transactions, Modifier.padding(sides)) { recent ->
-                RecentItem(
+                RecentTransactionRow(
                     recent = recent,
                     onClick = { onIntent(OverviewIntent.RecentClicked(slide.key, recent.transaction.id)) },
                 )
@@ -355,28 +348,6 @@ private fun NoAccounts(identity: IdentityStatus?, onIntent: (OverviewIntent) -> 
             )
         },
     )
-}
-
-@Composable
-private fun RecentItem(recent: RecentTransaction, onClick: () -> Unit) {
-    val item = recent.transaction
-    val subtitle = recentSubtitle(recent)
-    PlazaGroupedRow(
-        title = item.title,
-        subtitle = subtitle,
-        onClick = onClick,
-        onClickLabel = stringResource(
-            if (item.paymentId != null) Res.string.history_open_payment else Res.string.overview_open_history,
-        ),
-        contentDescription = "${item.title}, $subtitle, ${item.amount}",
-        leading = { TintTile(item.title) },
-    ) {
-        AmountText(
-            formattedAmount = item.amount,
-            direction = if (item.isIncoming) AmountDirection.Positive else AmountDirection.Neutral,
-            accessibilityLabel = item.amount,
-        )
-    }
 }
 
 private val LoadingCardHeight = 180.dp

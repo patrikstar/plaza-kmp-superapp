@@ -1,7 +1,7 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
-import io.github.patrikstar.plaza.feature.banking.presentation.CardFace
-import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
+import io.github.patrikstar.plaza.feature.accounts.presentation.CardFace
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.RecentTransaction
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 
 /** My accounts and cards as [slides], and the mini-apps under them (ADR-041). Balances are formatted. */
@@ -80,12 +80,6 @@ public sealed interface OverviewSlide {
         override val recent: List<RecentTransaction>? get() = null
     }
 }
-
-/** A line of the ledger on the main screen, with its [day]: there are no day headers here. */
-public data class RecentTransaction(
-    val day: HistoryItem.DayHeader,
-    val transaction: HistoryItem.Transaction,
-)
 
 public sealed interface OverviewIntent {
     /** The screen is in front of the user again, maybe at another time of the day. */

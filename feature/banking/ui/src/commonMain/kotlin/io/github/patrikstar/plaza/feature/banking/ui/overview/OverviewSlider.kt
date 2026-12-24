@@ -50,11 +50,11 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.accounts.presentation.CardFace
+import io.github.patrikstar.plaza.feature.accounts.ui.card.BankCardView
+import io.github.patrikstar.plaza.feature.accounts.ui.card.CARD_ASPECT_RATIO
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewIntent
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewSlide
-import io.github.patrikstar.plaza.feature.banking.ui.card.BankCardView
-import io.github.patrikstar.plaza.feature.banking.ui.card.CARD_ASPECT_RATIO
-import io.github.patrikstar.plaza.feature.banking.ui.card.previewFace
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_issue_card
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_issue_card_body
@@ -292,3 +292,13 @@ private fun OverviewSliderPreview() {
         OverviewSlider(rememberPagerState { slides.value.size }, slides, PaddingValues(PlazaSpacing.md), onIntent = {})
     }
 }
+
+internal val previewFace = CardFace(
+    id = "1",
+    networkKey = "visa",
+    number = "•••• 4821",
+    expiry = "08/29",
+    cvv = "•••",
+    holder = "OLENA KOVAL",
+    isFrozen = false,
+)

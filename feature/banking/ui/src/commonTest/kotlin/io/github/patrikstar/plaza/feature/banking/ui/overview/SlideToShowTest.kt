@@ -1,7 +1,6 @@
 package io.github.patrikstar.plaza.feature.banking.ui.overview
 
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewSlide
-import io.github.patrikstar.plaza.feature.banking.ui.card.previewFace
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
