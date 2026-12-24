@@ -32,8 +32,7 @@ private extension SettleUpUiState {
     )
 }
 
-/// Stateless rendering — the twin of Compose `SettleUpScreen`. "Pay from Plaza Banking" comes with Banking's payments
-/// (ROADMAP, "SwiftUI catch-up").
+/// Stateless rendering — the twin of Compose `SettleUpScreen`.
 struct SettleUpScreen: View {
     let state: SettleUpUiState
     let send: (any SettleUpIntent) -> Void
@@ -97,6 +96,18 @@ private struct SettleUpFields: View {
                 }
             }
             .plazaRowBackground()
+            // Only my own debt can be paid from my bank account (ADR-030).
+            if from.isMe {
+                Section {
+                    Button { send(SettleUpIntentPayThroughBankingClicked.shared) } label: {
+                        Text("Pay from Plaza Banking").frame(maxWidth: .infinity)
+                    }
+                    .disabled(!state.canPayThroughBanking)
+                } footer: {
+                    Text("Or send the money from a bank account: the payment is recorded here once the bank completes it.")
+                }
+                .plazaRowBackground()
+            }
         }
         .onAppear { isAmountFocused = true }
     }
@@ -117,8 +128,8 @@ private struct SettleUpFields: View {
     let _ = PlazaFonts.register()
     SettleUpScreen(
         state: SettleUpUiState(
-            isLoading: false, from: PersonUiMember(name: "Andrii"), to: PersonUiYou.shared, amount: "173.32",
-            amountError: nil, currencyCode: "UAH", canSave: true, canPayThroughBanking: false
+            isLoading: false, from: PersonUiYou.shared, to: PersonUiMember(name: "Andrii"), amount: "173.32",
+            amountError: nil, currencyCode: "UAH", canSave: true, canPayThroughBanking: true
         ),
         send: { _ in }
     )

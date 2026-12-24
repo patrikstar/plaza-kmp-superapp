@@ -19,6 +19,9 @@ import io.github.patrikstar.plaza.feature.banking.presentation.issue.IssueCardVi
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.open.OpenAccountViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentDetailsViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.send.SendMoneyViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.transfer.TransferViewModel
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.addmember.AddMemberViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupViewModel
@@ -102,4 +105,13 @@ object ViewModels : KoinComponent {
 
     fun closedAccounts(store: ScreenViewModelStore): ClosedAccountsViewModel =
         store.getOrCreate { get<ClosedAccountsViewModel>() }
+
+    fun transfer(store: ScreenViewModelStore, route: BankingRoute.Transfer): TransferViewModel =
+        store.getOrCreate(key = route.toString()) { get<TransferViewModel> { parametersOf(route) } }
+
+    fun sendMoney(store: ScreenViewModelStore, route: BankingRoute.SendMoney): SendMoneyViewModel =
+        store.getOrCreate(key = route.toString()) { get<SendMoneyViewModel> { parametersOf(route) } }
+
+    fun paymentDetails(store: ScreenViewModelStore, paymentId: String): PaymentDetailsViewModel =
+        store.getOrCreate(key = paymentId) { get<PaymentDetailsViewModel> { parametersOf(paymentId) } }
 }

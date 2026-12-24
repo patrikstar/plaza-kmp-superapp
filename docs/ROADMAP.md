@@ -191,9 +191,9 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
 - [x] The main screen's personal header.
 - [ ] Budget: month, expense and category forms, Split import (`BudgetRoute`, six ViewModels), the "Move my shares
       to Budget" button in group details, chart colors in SwiftUI (ADR-026).
-- [~] Banking: overview, card details, paged history (done, ADR-029 Amendment 1), transfer sheet (`BankingRoute`, four ViewModels), Budget's
-      "From a card" import (ADR-029).
-- [ ] Banking payments: send money (form, review, code), payment details, statuses in history, "Pay from Plaza
+- [~] Banking: overview, card details, paged history (ADR-029 Amendment 1), transfer sheet are done
+      (`BankingRoute`); Budget's "From a card" import comes with Budget.
+- [x] Banking payments: send money (form, review, code), payment details, statuses in history, "Pay from Plaza
       Banking" in settle-up (ADR-030).
 - [x] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
 - [ ] Chat: chat list, new chat, conversation with the message menu and money cards (`ChatRoute`, three
