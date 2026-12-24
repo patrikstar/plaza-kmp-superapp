@@ -11,7 +11,9 @@ no project edits). Targets PlazaCompose and PlazaSwiftUI, iOS 17. Setup referenc
   Xcode adds new keys on ⌘B; after a command-line build run `scripts/ios/sync-strings.sh`. One English word with two
   Ukrainian ones gets a key of its own: `String(localized: "expense.split", defaultValue: "Split")`.
 - Tabs: `AppRouter` splits the one Kotlin stack into a tab and its path (ADR-045 Amendment 1). A new tab needs a case in `TabAppearance`,
-  a mini-app one in `HomeView`. Routes without a view yet show `NotInThisVersionView`.
+  a mini-app one in `MiniAppAppearance` (`OverviewView`). Routes without a view yet show `NotInThisVersionView`.
+- Paged lists: `PagedItems` (`core:paging`) next to the ViewModel, see `AccountHistoryView`. SKIE puts the suspend functions of a
+  generic class behind `skie(items).keepLoading()`.
 - Fields for passwords, codes, phones, countries and dates of birth: `Common/Fields`.
 - A form in a sheet: `SheetScreen`; a feature's own dialog: `.alert(isPresented: overlays.presents(…))`; a root screen's failed
   load: `ContentErrorView`.

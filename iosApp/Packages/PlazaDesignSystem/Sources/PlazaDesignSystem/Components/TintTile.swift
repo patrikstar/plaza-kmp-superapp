@@ -18,7 +18,7 @@ public struct TintTile: View {
 
     public var body: some View {
         Text(verbatim: symbol)
-            .plazaTextStyle(.title)
+            .plazaTextStyle(.rowTitle)
             .foregroundStyle(tint.content)
             .lineLimit(1)
             .minimumScaleFactor(0.5)

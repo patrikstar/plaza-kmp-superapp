@@ -1,6 +1,6 @@
 # ADR-029: Banking mini-app: a ledger on Room, cards, paged history
 
-- **Status:** Accepted
+- **Status:** Accepted (amended: the paged history in SwiftUI, see "Amendment 1")
 - **Date:** 2026-12-20; search in the history added 2026-12-21
 - **Refines:** [ADR-004](ADR-004-module-map.md) (`feature:banking:api`, a fourth feature `database` module),
   [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (a fourth mini-app),
@@ -102,5 +102,17 @@ may be open, both are included, and the sign doesn't matter (the money in / out 
 - The rate used by a Budget import isn't stored with the expense (as in ADR-026).
 - `search_text` repeats the title and the purpose: whoever writes a ledger line fills it through `SearchText.of`, and a
   change of the folding rules needs the stored column folded again.
-- iOS-SwiftUI gets Banking in the SwiftUI catch-up; the iOS-Compose app shows it through the shared UI (not run
+- iOS-SwiftUI got Banking in the SwiftUI catch-up (Amendment 1); the iOS-Compose app shows it through the shared UI (not run
   while iOS builds are paused).
+
+## Amendment 1 (2026-12-24): the paged history in SwiftUI
+Compose reads `Flow<PagingData<…>>` with `paging-compose`; SwiftUI has nothing like it, and Paging's own presenter is not
+made to be used from Swift.
+- **`core:paging` with `PagedItems`** wraps Paging's `PagingDataPresenter`: one flow with the loaded items and one status
+  (loading, failed, empty, loading more, …). Swift says which row came up and calls retry. The ViewModel stays the same for
+  all clients, and the class is common code, so its tests run on the JVM.
+- **Rejected:** a second, simpler paging for iOS in the ViewModel. It would have to repeat what Paging does: cached pages,
+  invalidation after a payment, retry.
+- iOS habits where they differ from Android: the days are sections of the list, the search is `.searchable`, "Close account" is in
+  the "More" menu, a period has a date picker for each end (iOS has none for a range), and freezing a card shows no message,
+  because the switch already says it.

@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
+import io.github.patrikstar.plaza.core.paging.PagedItems
 import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeleteAccountViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.editprofile.EditProfileViewModel
@@ -10,11 +11,19 @@ import io.github.patrikstar.plaza.feature.auth.presentation.newpassword.NewPassw
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.card.CardDetailsViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.closed.ClosedAccountsViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
+import io.github.patrikstar.plaza.feature.banking.presentation.issue.IssueCardViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
+import io.github.patrikstar.plaza.feature.banking.presentation.open.OpenAccountViewModel
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
-import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.addmember.AddMemberViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpViewModel
@@ -75,4 +84,22 @@ object ViewModels : KoinComponent {
     /** The route → `@InjectedParam route` of the ViewModel. */
     fun settleUp(store: ScreenViewModelStore, route: SplitRoute.SettleUp): SettleUpViewModel =
         store.getOrCreate(key = route.toString()) { get<SettleUpViewModel> { parametersOf(route) } }
+
+    fun bankOverview(store: ScreenViewModelStore): OverviewViewModel = store.getOrCreate { get<OverviewViewModel>() }
+
+    fun cardDetails(store: ScreenViewModelStore, cardId: String): CardDetailsViewModel =
+        store.getOrCreate(key = cardId) { get<CardDetailsViewModel> { parametersOf(cardId) } }
+
+    fun accountHistory(store: ScreenViewModelStore, route: BankingRoute.AccountHistory): AccountHistoryViewModel =
+        store.getOrCreate(key = route.toString()) { get<AccountHistoryViewModel> { parametersOf(route) } }
+
+    /** The history itself: it isn't in the ViewModel's state. One per screen, like the ViewModel. */
+    fun historyItems(viewModel: AccountHistoryViewModel): PagedItems<HistoryItem> = PagedItems(viewModel.history)
+
+    fun openAccount(store: ScreenViewModelStore): OpenAccountViewModel = store.getOrCreate { get<OpenAccountViewModel>() }
+
+    fun issueCard(store: ScreenViewModelStore): IssueCardViewModel = store.getOrCreate { get<IssueCardViewModel>() }
+
+    fun closedAccounts(store: ScreenViewModelStore): ClosedAccountsViewModel =
+        store.getOrCreate { get<ClosedAccountsViewModel>() }
 }

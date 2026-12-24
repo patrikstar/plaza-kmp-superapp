@@ -3,13 +3,14 @@ import UIKit
 
 /// Plaza text styles — the same set as `PlazaTheme.typography` in Compose.
 public enum PlazaTextStyle: Sendable {
-    case display, headline, title, body, label, caption, amountHero, amountRow
+    case display, headline, title, rowTitle, body, label, caption, amountHero, amountRow
 
     var token: PlazaTextStyleToken {
         switch self {
         case .display: PlazaTypographyTokens.display
         case .headline: PlazaTypographyTokens.headline
         case .title: PlazaTypographyTokens.title
+        case .rowTitle: PlazaTypographyTokens.rowTitle
         case .body: PlazaTypographyTokens.body
         case .label: PlazaTypographyTokens.label
         case .caption: PlazaTypographyTokens.caption

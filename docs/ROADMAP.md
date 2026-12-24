@@ -180,23 +180,22 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
   - [x] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
   - [x] Sign-in: intro with the demo (ADR-040), sign-in, sign-up, the code and the password reset (ADR-043); the assembler uses
         `plazaModule`.
-  - [x] Tabs at the bottom (ADR-045 Amendment 1). Home shows only the mini-apps until Banking comes; Chat is a
-        placeholder.
+  - [x] Tabs at the bottom (ADR-045 Amendment 1). Chat is a placeholder.
   - [x] The account page, `EditProfile` and `DeleteAccount` (ADR-044, ADR-045).
 - [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
       `BasePickerViewModel`) (ADR-023).
-- [ ] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split
+- [x] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split
       stops being the SwiftUI root (ADR-041); closing an account and `ClosedAccountsViewModel` (ADR-046).
 - [x] Settings: theme, default currency, and the language in the iOS settings (ADR-025 Amendment 1). The app lock's row comes
       with the lock.
-- [ ] The main screen's personal header.
+- [x] The main screen's personal header.
 - [ ] Budget: month, expense and category forms, Split import (`BudgetRoute`, six ViewModels), the "Move my shares
       to Budget" button in group details, chart colors in SwiftUI (ADR-026).
-- [ ] Banking: overview, card details, paged history, transfer sheet (`BankingRoute`, four ViewModels), Budget's
+- [~] Banking: overview, card details, paged history (done, ADR-029 Amendment 1), transfer sheet (`BankingRoute`, four ViewModels), Budget's
       "From a card" import (ADR-029).
 - [ ] Banking payments: send money (form, review, code), payment details, statuses in history, "Pay from Plaza
       Banking" in settle-up (ADR-030).
-- [ ] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
+- [x] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
 - [ ] Chat: chat list, new chat, conversation with the message menu and money cards (`ChatRoute`, three
       ViewModels), "Group chat" in group details, the badge on its icon (ADR-031).
 - [ ] Identity check: status and the six-step form (`KycRoute`, two ViewModels), Banking's empty state (ADR-037). The camera
