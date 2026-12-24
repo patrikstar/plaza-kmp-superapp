@@ -3,15 +3,13 @@ import SwiftUI
 import UIKit
 
 extension View {
-    /// Tells the shared app lock about touches, typing and the app going away and coming back (ADR-042). Once, at the root.
+    /// Tells the shared app lock about touches, typing and the app going away (ADR-042). Its return belongs to `AppLockWindow`. Once, at the root.
     func reportsUserActivity() -> some View {
         modifier(UserActivityReporter())
     }
 }
 
 private struct UserActivityReporter: ViewModifier {
-    @Environment(\.scenePhase) private var scenePhase
-
     func body(content: Content) -> some View {
         content
             .background(WindowTouchObserver { UserActivity.shared.onUserAction() })
@@ -22,14 +20,8 @@ private struct UserActivityReporter: ViewModifier {
             .onReceive(NotificationCenter.default.publisher(for: UITextView.textDidChangeNotification)) { _ in
                 UserActivity.shared.onUserAction()
             }
-            .onChange(of: scenePhase) { _, phase in
-                switch phase {
-                case .active: UserActivity.shared.onForeground()
-                case .background: UserActivity.shared.onBackground()
-                // On the way between the two, or under Control Center.
-                case .inactive: break
-                @unknown default: break
-                }
+            .onReceive(NotificationCenter.default.publisher(for: UIApplication.didEnterBackgroundNotification)) { _ in
+                UserActivity.shared.onBackground()
             }
     }
 }

@@ -82,6 +82,15 @@ struct SettingsScreen: View {
                 Text("Preselected in Exchange rates and for new Split groups.")
             }
             .plazaRowBackground()
+            if state.canLockApp {
+                Section("Security") {
+                    ValueRow(
+                        title: Text("PIN and biometrics"),
+                        value: state.isAppLockOn ? String(localized: "On") : String(localized: "Off")
+                    ) { send(SettingsIntentAppLockClicked.shared) }
+                }
+                .plazaRowBackground()
+            }
         }
         .plazaListStyle()
     }

@@ -9,6 +9,7 @@ struct RootView: View {
     /// `nil` until the settings are read.
     @State private var theme: ThemeMode?
     @State private var isSplashFinished = false
+    @State private var lock: AppLockWindow?
 
     var body: some View {
         ZStack {
@@ -17,6 +18,8 @@ struct RootView: View {
                     .transition(.opacity)
             } else {
                 AnimatedSplash(isReady: hasStarted && theme != nil) {
+                    // First the lock, so that nothing under it is seen even for a frame.
+                    lock = AppLockWindow()
                     withAnimation(.easeInOut(duration: PlazaMotion.base)) { isSplashFinished = true }
                 }
             }
@@ -27,6 +30,7 @@ struct RootView: View {
             guard (try? await Shell.shared.appStart().start()) != nil else { return }
             hasStarted = true
         }
+        .task(id: isSplashFinished) { await lock?.observe() }
         .task {
             for await newTheme in Shell.shared.themes() {
                 theme = newTheme
@@ -114,7 +118,9 @@ private struct RouteView: View {
     let route: any Route
 
     var body: some View {
-        if let auth = route as? any AuthRoute {
+        if let appLock = route as? any AppLockRoute {
+            AppLockDestination(route: appLock)
+        } else if let auth = route as? any AuthRoute {
             AuthDestination(route: auth)
         } else if route is any SettingsRoute {
             SettingsView()
@@ -131,7 +137,7 @@ private struct RouteView: View {
         } else if let split = route as? any SplitRoute {
             SplitDestination(route: split)
         } else {
-            NotInThisVersionView()
+            let _ = assertionFailure("No screen for \(route)")
         }
     }
 }

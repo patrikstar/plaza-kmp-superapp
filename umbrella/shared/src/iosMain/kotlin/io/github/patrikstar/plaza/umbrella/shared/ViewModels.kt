@@ -1,6 +1,11 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
 import io.github.patrikstar.plaza.core.paging.PagedItems
+import io.github.patrikstar.plaza.feature.applock.presentation.lock.LockViewModel
+import io.github.patrikstar.plaza.feature.applock.presentation.navigation.PinGoal
+import io.github.patrikstar.plaza.feature.applock.presentation.offer.LockOfferViewModel
+import io.github.patrikstar.plaza.feature.applock.presentation.pin.EnterPinViewModel
+import io.github.patrikstar.plaza.feature.applock.presentation.settings.LockSettingsViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeleteAccountViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.editprofile.EditProfileViewModel
@@ -170,4 +175,15 @@ object ViewModels : KoinComponent {
     /** Newest first. One per screen, like the ViewModel. */
     fun conversationItems(viewModel: ConversationViewModel): PagedItems<ConversationItem> =
         PagedItems(viewModel.messages)
+
+    /** Of the app's window, not of a screen. Create it after `AppStart`: only then its first state is the right one. */
+    fun lock(store: ScreenViewModelStore): LockViewModel = store.getOrCreate { get<LockViewModel>() }
+
+    fun lockOffer(store: ScreenViewModelStore): LockOfferViewModel = store.getOrCreate { get<LockOfferViewModel>() }
+
+    fun lockSettings(store: ScreenViewModelStore): LockSettingsViewModel =
+        store.getOrCreate { get<LockSettingsViewModel>() }
+
+    fun enterPin(store: ScreenViewModelStore, goal: PinGoal): EnterPinViewModel =
+        store.getOrCreate { get<EnterPinViewModel> { parametersOf(goal) } }
 }
