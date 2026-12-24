@@ -7,6 +7,7 @@ import androidx.paging.testing.asSnapshot
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
@@ -57,6 +58,33 @@ class ConversationViewModelTest : MainDispatcherTest() {
     @Test
     fun anUnknownConversationShowsNotFound() {
         assertEquals(ScreenDialog.NotFound, viewModel("gone").overlays.value.dialog)
+    }
+
+    @Test
+    fun messagesThatCantBeWatchedAskToTryAgain() = runTest {
+        repository.changesFailure = IllegalStateException("database")
+        val viewModel = viewModel()
+        val dialog = assertIs<ScreenDialog.LoadFailed>(viewModel.overlays.value.dialog)
+
+        repository.changesFailure = null
+        viewModel.onDialogAction(dialog, ScreenDialogAction.Retry)
+
+        assertNull(viewModel.overlays.value.dialog)
+    }
+
+    @Test
+    fun unreadMessagesThatCantBeCountedAreMarkedReadAfterRetry() = runTest {
+        repository.unreadFailure = IllegalStateException("database")
+        val viewModel = viewModel()
+        viewModel.onIntent(ConversationIntent.VisibilityChanged(isVisible = true))
+        val dialog = assertIs<ScreenDialog.LoadFailed>(viewModel.overlays.value.dialog)
+
+        repository.unreadFailure = null
+        repository.unread.value = 2
+        viewModel.onDialogAction(dialog, ScreenDialogAction.Retry)
+
+        assertNull(viewModel.overlays.value.dialog)
+        assertEquals(1, repository.markReadCalls)
     }
 
     @Test
