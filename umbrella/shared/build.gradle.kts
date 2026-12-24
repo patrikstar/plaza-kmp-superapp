@@ -15,8 +15,11 @@ kotlin {
             // export = these modules' public API goes into the Swift header. Everything else (data, kernel internals,
             // Koin) is linked but invisible to Swift: smaller header, faster Swift compile, clean surface.
             export(projects.core.navigation)
+            export(projects.core.paging)
             export(projects.core.presentation)
             export(projects.feature.auth.presentation)
+            export(projects.feature.banking.presentation)
+            export(projects.feature.kyc.api)
             export(projects.feature.settings.api)
             export(projects.feature.settings.presentation)
             export(projects.feature.split.presentation)
@@ -27,8 +30,11 @@ kotlin {
         iosMain.dependencies {
             // `api` is required for export().
             api(projects.core.navigation)
+            api(projects.core.paging)
             api(projects.core.presentation)
             api(projects.feature.auth.presentation)
+            api(projects.feature.banking.presentation)
+            api(projects.feature.kyc.api)
             api(projects.feature.settings.api)
             api(projects.feature.settings.presentation)
             api(projects.feature.split.presentation)
@@ -52,9 +58,7 @@ kotlin {
             implementation(projects.core.database)
             implementation(projects.feature.budget.data)
             implementation(projects.feature.budget.presentation)
-            // Banking: Android-first (ADR-029); uses the same app database.
             implementation(projects.feature.banking.data)
-            implementation(projects.feature.banking.presentation)
             // Chat: Android-first (ADR-031); uses the same app database.
             implementation(projects.feature.chat.data)
             implementation(projects.feature.chat.presentation)

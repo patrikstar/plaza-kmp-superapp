@@ -33,7 +33,7 @@ public struct PlazaListRow<Leading: View, Trailing: View>: View {
             leading
             VStack(alignment: .leading, spacing: PlazaSpacing.xxs) {
                 title
-                    .plazaTextStyle(.title)
+                    .plazaTextStyle(.rowTitle)
                     .foregroundStyle(Color.plazaTextPrimary)
                     .lineLimit(2)
                 subtitle

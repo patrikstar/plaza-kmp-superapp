@@ -118,14 +118,12 @@ private struct RouteView: View {
             AuthDestination(route: auth)
         } else if route is any SettingsRoute {
             SettingsView()
+        } else if let banking = route as? any BankingRoute {
+            BankingDestination(route: banking)
         } else if let split = route as? any SplitRoute {
             SplitDestination(route: split)
         } else if let tab = Shell.shared.tabs().first(where: { RouteKey($0.route) == RouteKey(route) }) {
-            if tab.id == "home" {
-                HomeView()
-            } else {
-                NotInThisVersionView(title: TabAppearance(id: tab.id).title)
-            }
+            NotInThisVersionView(title: TabAppearance(id: tab.id).title)
         } else {
             NotInThisVersionView(title: nil)
         }

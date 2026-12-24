@@ -33,22 +33,53 @@ public struct PlazaMark: View {
         Canvas { context, size in
             let unit = min(size.width, size.height) / 120
             let center = CGPoint(x: size.width / 2, y: size.height / 2)
-            context.fill(circle(at: center, radius: 60 * unit), with: .color(.circle))
-            for index in 0 ..< 4 {
-                let angle = pose.rotation.radians + Double(index) * .pi / 2
-                let dot = CGPoint(
-                    x: center.x + sin(angle) * pose.orbit * unit,
-                    y: center.y - cos(angle) * pose.orbit * unit
-                )
-                context.fill(circle(at: dot, radius: 10 * unit), with: .color(.white))
-            }
-            context.fill(circle(at: center, radius: 12 * unit), with: .color(.centerDot))
+            context.fill(.circle(at: center, radius: 60 * unit), with: .color(.circle))
+            context.drawDots(pose, color: .white, center: center, unit: unit)
         }
         .frame(width: Self.size, height: Self.size)
         .accessibilityHidden(true)
     }
+}
 
-    private func circle(at center: CGPoint, radius: Double) -> Path {
+/// The dots of the mark without its circle, for a small one next to text. White dots need the circle, so these are in the
+/// brand color. Decorative as well.
+public struct PlazaMarkDots: View {
+    public init() {}
+
+    public var body: some View {
+        Canvas { context, size in
+            let pose = PlazaMarkPose.atRest
+            let unit = min(size.width, size.height) / (2 * (pose.orbit + dotRadius))
+            context.drawDots(
+                pose,
+                color: .plazaBrandPrimary,
+                center: CGPoint(x: size.width / 2, y: size.height / 2),
+                unit: unit
+            )
+        }
+        .accessibilityHidden(true)
+    }
+}
+
+/// In the units of the 120-unit tile, like the pose.
+private let dotRadius = 10.0
+
+private extension GraphicsContext {
+    func drawDots(_ pose: PlazaMarkPose, color: Color, center: CGPoint, unit: Double) {
+        for index in 0 ..< 4 {
+            let angle = pose.rotation.radians + Double(index) * .pi / 2
+            let dot = CGPoint(
+                x: center.x + sin(angle) * pose.orbit * unit,
+                y: center.y - cos(angle) * pose.orbit * unit
+            )
+            fill(.circle(at: dot, radius: dotRadius * unit), with: .color(color))
+        }
+        fill(.circle(at: center, radius: 12 * unit), with: .color(.centerDot))
+    }
+}
+
+private extension Path {
+    static func circle(at center: CGPoint, radius: Double) -> Path {
         Path(ellipseIn: CGRect(x: center.x - radius, y: center.y - radius, width: 2 * radius, height: 2 * radius))
     }
 }
