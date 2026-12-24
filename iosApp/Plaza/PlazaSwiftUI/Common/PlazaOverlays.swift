@@ -12,14 +12,30 @@ extension View {
     ///   `model.onDialogAction`. Those dialogs close only through their buttons, so there is no default: a screen
     ///   that forgot it would be stuck behind an alert whose buttons do nothing.
     ///
-    /// A screen's own `ScreenDialogFeatureDialog`s are not handled here: add an `.alert`/`.sheet` for them that
-    /// reads `overlays.dialog`.
+    /// A screen's own `ScreenDialogFeatureDialog`s are not handled here: add an `.alert` for them with
+    /// `isPresented: overlays.presents(MyDialog.self, onDismiss: …)`.
     func plazaOverlays(
         _ overlays: ScreenOverlays,
         onDismiss: @escaping (any ScreenDialog) -> Void,
         onAction: @escaping (any ScreenDialog, ScreenDialogAction) -> Void
     ) -> some View {
         modifier(PlazaOverlaysModifier(overlays: overlays, onDismiss: onDismiss, onAction: onAction))
+    }
+}
+
+extension ScreenOverlays {
+    /// For the `.alert(isPresented:)` of a feature's own dialog: true while a `Dialog` is on top. SwiftUI writes `false`
+    /// on any button of the alert, so the dialog is closed in Kotlin whatever the user chose.
+    func presents<Dialog: ScreenDialog>(
+        _ type: Dialog.Type,
+        onDismiss: @escaping (any ScreenDialog) -> Void
+    ) -> Binding<Bool> {
+        Binding(
+            get: { self.dialog is Dialog },
+            set: { isPresented in
+                if !isPresented, let dialog = self.dialog as? Dialog { onDismiss(dialog) }
+            }
+        )
     }
 }
 

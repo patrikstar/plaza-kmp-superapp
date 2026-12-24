@@ -173,11 +173,11 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
 
 - [ ] Animated splash after the launch screen (ADR-013 Amendment 1).
 - [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
-  - [ ] Create group, add member, remove member with the shares choice (M1).
-  - [ ] Expense form: split modes (equally, exact, shares, percent) with per-person values (M1).
-  - [ ] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
-  - [ ] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
-  - [ ] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
+  - [x] Create group, add member, remove member with the shares choice (M1).
+  - [x] Expense form: split modes (equally, exact, shares, percent) with per-person values (M1).
+  - [x] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
+  - [x] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
+  - [x] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
   - [ ] Sign-in: `IntroView` with the demo (ADR-040), `SignInView`, `SignUpView`, `VerifyCodeView`, `ForgotPasswordView` and `NewPasswordView` (ADR-043), `DeleteAccountView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
         twins, `ViewModels` factories; then the SwiftUI assembler uses `plazaModule` instead of its Split-first
         `Navigator` (ADR-021).
@@ -201,8 +201,7 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
 - [ ] App lock: the gate, the PIN screens and its settings (`AppLockRoute`, four ViewModels), Face ID and Touch ID for both iOS
       apps (ADR-042).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
-- [ ] Root screen inline load error (ADR-017 Amendment 2): render `contentError` with Retry in Groups; until then a
-      failed first load on SwiftUI shows the skeleton only.
+- [x] Root screen inline load error (ADR-017 Amendment 2): `ContentErrorView`, used by Groups.
 
 ## Later (from ADR-001, not ordered)
 
