@@ -1,16 +1,13 @@
 package io.github.patrikstar.plaza.app.demo
 
-import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
-import io.github.patrikstar.plaza.feature.banking.contract.AccountResponse
-import io.github.patrikstar.plaza.feature.banking.contract.CardResponse
-import io.github.patrikstar.plaza.feature.banking.contract.RecipientAccountDto
-import io.github.patrikstar.plaza.feature.banking.contract.RecipientResponse
-import io.github.patrikstar.plaza.feature.banking.contract.TransactionKinds
-import io.github.patrikstar.plaza.feature.banking.contract.TransactionResponse
-import io.github.patrikstar.plaza.shared.kernel.CardNumber
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.CardResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
+import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
+import io.github.patrikstar.plaza.feature.transfers.contract.PaymentResponse
 import io.github.patrikstar.plaza.shared.kernel.Iban
 import kotlin.random.Random
-import kotlin.time.Duration.Companion.days
 import kotlin.time.Instant
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
@@ -23,14 +20,14 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
 /**
- * What the demo's bank starts with: three accounts, each with a card, and about four months of history that end now.
+ * The demo's accounts: three, each with a card, and about four months of history that end now.
  * Made from a fixed random seed: every demo tells the same story, moved to its own dates.
  */
-internal class DemoBankStory(private val now: Instant, private val timeZone: TimeZone) {
+internal class DemoAccountsStory(private val now: Instant, private val timeZone: TimeZone) {
     private val random = Random(SEED)
     private val today = now.toLocalDateTime(timeZone).date
 
-    private val regular = account("regular", "Regular account", "UAH", "2600700012345678901")
+    private val regular = account(REGULAR, "Regular account", "UAH", "2600700012345678901")
     private val euros = account("euros", "Currency account", "EUR", "2600700012345678902")
     private val dollars = account("dollars", "Currency account", "USD", "2600700012345678903")
 
@@ -40,22 +37,6 @@ internal class DemoBankStory(private val now: Instant, private val timeZone: Tim
         card(regular, "visa", "123456482", cvv = "417", expiryMonth = 8, years = 3),
         card(euros, "mastercard", "987654193", cvv = "582", expiryMonth = 3, years = 2),
         card(dollars, "visa", "555012377", cvv = "903", expiryMonth = 11, years = 4),
-    )
-
-    /** The last one's account is closed: a payment there comes back. */
-    val recipients: List<RecipientResponse> = listOf(
-        recipient("Marta Shevchenko", iban("UA", "3220010000026201234509876"), daysAgo = 2),
-        recipient(
-            "Danylo Bondar",
-            RecipientAccountDto(RecipientAccountDto.KIND_CARD, CardNumber.of("537541098765432").digits),
-            daysAgo = 6,
-        ),
-        recipient(
-            "Lena Schmidt",
-            RecipientAccountDto(RecipientAccountDto.KIND_IBAN, "DE89370400440532013000"),
-            daysAgo = 21,
-        ),
-        recipient("Taras Melnyk", iban("UA", "3052990000026209876540000"), daysAgo = 40),
     )
 
     val lines: List<TransactionResponse> = buildList {
@@ -75,6 +56,7 @@ internal class DemoBankStory(private val now: Instant, private val timeZone: Tim
         }
         // Today's story ends now.
         removeAll { it.occurredAt > now.toEpochMilliseconds() }
+        demoPayments(now).forEach { add(payment(it)) }
     }
 
     private fun purchase(account: AccountResponse, date: LocalDate, merchant: Merchant): TransactionResponse {
@@ -83,6 +65,19 @@ internal class DemoBankStory(private val now: Instant, private val timeZone: Tim
         return line(account, -amountMinor, TransactionKinds.CARD_PAYMENT, merchant.name, date, hour)
             .copy(cardId = cardId(account), categoryKey = merchant.categoryKey)
     }
+
+    private fun payment(payment: PaymentResponse) = TransactionResponse(
+        id = "demo-line-${payment.id}",
+        accountId = payment.accountId,
+        amountMinor = -payment.amountMinor,
+        kind = TransactionKinds.PAYMENT_OUT,
+        title = payment.recipientName,
+        occurredAt = payment.sentAt,
+        version = 0,
+        paymentId = payment.id,
+        status = payment.status,
+        purpose = payment.purpose,
+    )
 
     private var lineCount = 0
 
@@ -113,7 +108,7 @@ internal class DemoBankStory(private val now: Instant, private val timeZone: Tim
 
     /** The balance comes from the lines. */
     private fun account(id: String, name: String, currency: String, number: String) = AccountResponse(
-        id = "demo-$id",
+        id = demoAccountId(id),
         kind = AccountKinds.CURRENT,
         name = name,
         iban = Iban.of("UA", PLAZA_BANK + number).value,
@@ -142,12 +137,6 @@ internal class DemoBankStory(private val now: Instant, private val timeZone: Tim
         isFrozen = false,
     )
 
-    private fun iban(country: String, number: String) =
-        RecipientAccountDto(RecipientAccountDto.KIND_IBAN, Iban.of(country, number).value)
-
-    private fun recipient(name: String, account: RecipientAccountDto, daysAgo: Int) =
-        RecipientResponse(name, account, lastUsedAt = (now - daysAgo.days).toEpochMilliseconds())
-
     private companion object {
         const val SEED = 2026
         const val HISTORY_DAYS = 120
@@ -156,6 +145,10 @@ internal class DemoBankStory(private val now: Instant, private val timeZone: Tim
         const val LAST_SHOPPING_HOUR = 21
     }
 }
+
+internal const val REGULAR = "regular"
+
+internal fun demoAccountId(key: String) = "demo-$key"
 
 /** @property categoryKey one of the Budget's preset keys. [weight]: how often it is picked. */
 private class Merchant(

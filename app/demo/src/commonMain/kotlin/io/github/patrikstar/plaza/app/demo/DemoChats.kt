@@ -12,6 +12,8 @@ import io.github.patrikstar.plaza.feature.chat.contract.PersonResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ReactionRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ReactionResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ReadRequest
+import io.github.patrikstar.plaza.feature.transfers.contract.PersonTransferKinds
+import io.github.patrikstar.plaza.feature.transfers.contract.PersonTransferResponse
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlin.time.Clock
@@ -39,6 +41,14 @@ internal class DemoChats(private val clock: Clock, private val happen: Happen) {
             "messages" -> message(conversation, request)
             else -> DemoAnswer.notFound
         }
+    }
+
+    /** As on the server: money between two people is a message in their chat, from whoever sent it or asked for it. */
+    fun showMoney(transfer: PersonTransferResponse) {
+        val authorId = if (transfer.kind == PersonTransferKinds.SENT) transfer.payerId else transfer.receiverId
+        val conversation = conversations.values.first { it.person.id in listOf(transfer.payerId, transfer.receiverId) }
+        conversation.addMoney(transfer.id, authorId, now())
+        happen { step { conversation.changed() } }
     }
 
     private fun allOrAdd(request: DemoRequest): DemoAnswer {
@@ -137,9 +147,7 @@ internal class DemoConversation(
         val old = messages[id] ?: return save(
             MessageResponse(id, DEMO_USER, request.text, nextTime(now), version = 0, replyToId = request.replyToId),
         )
-        return if (old.isDeleted ||
-            old.text == request.text
-        ) {
+        return if (old.isDeleted || old.transferId != null || old.text == request.text) {
             old
         } else {
             save(old.copy(text = request.text, isEdited = true))
@@ -151,8 +159,12 @@ internal class DemoConversation(
         save(MessageResponse("$id-answer-${answerCount++}", person.id, text, nextTime(now), version = 0))
     }
 
+    fun addMoney(transferId: String, senderId: String, now: Long) {
+        save(MessageResponse("$id-$transferId", senderId, "", nextTime(now), version = 0, transferId = transferId))
+    }
+
     fun delete(id: String) {
-        val old = messages[id] ?: return
+        val old = messages[id]?.takeIf { it.transferId == null } ?: return
         save(old.copy(text = "", isDeleted = true, reactions = emptyList()))
     }
 

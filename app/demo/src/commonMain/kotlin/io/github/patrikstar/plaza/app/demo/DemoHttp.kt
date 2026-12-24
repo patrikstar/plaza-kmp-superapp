@@ -9,7 +9,7 @@ import kotlinx.serialization.DeserializationStrategy
 import kotlinx.serialization.SerializationStrategy
 import kotlinx.serialization.json.Json
 
-/** @property path `v1`, `banking`, … */
+/** @property path `v1`, `accounts`, … */
 internal class DemoRequest(
     val method: HttpMethod,
     val path: List<String>,

@@ -2,22 +2,17 @@ package io.github.patrikstar.plaza.app.demo
 
 import io.github.patrikstar.plaza.core.network.ServerAddress
 import io.github.patrikstar.plaza.core.network.serverHttpClient
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountChangesResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountsApi
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountsApiErrorCodes
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountsSignal
+import io.github.patrikstar.plaza.feature.accounts.contract.CardFrozenRequest
+import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
+import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.auth.contract.ProfileApi
 import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
-import io.github.patrikstar.plaza.feature.banking.contract.BankingApi
-import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
-import io.github.patrikstar.plaza.feature.banking.contract.BankingSignal
-import io.github.patrikstar.plaza.feature.banking.contract.CardFrozenRequest
-import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
-import io.github.patrikstar.plaza.feature.banking.contract.IssueCardRequest
-import io.github.patrikstar.plaza.feature.banking.contract.PaymentRequest
-import io.github.patrikstar.plaza.feature.banking.contract.PaymentStatuses
-import io.github.patrikstar.plaza.feature.banking.contract.RateResponse
-import io.github.patrikstar.plaza.feature.banking.contract.RecipientResponse
-import io.github.patrikstar.plaza.feature.banking.contract.TransactionKinds
-import io.github.patrikstar.plaza.feature.banking.contract.TransferRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ChangesResponse as ChatChangesResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ChatApi
 import io.github.patrikstar.plaza.feature.chat.contract.ConversationsResponse
@@ -27,6 +22,18 @@ import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
 import io.github.patrikstar.plaza.feature.kyc.contract.KycApi
+import io.github.patrikstar.plaza.feature.transfers.contract.MoneyRequest
+import io.github.patrikstar.plaza.feature.transfers.contract.OwnTransferRequest
+import io.github.patrikstar.plaza.feature.transfers.contract.PaymentRequest
+import io.github.patrikstar.plaza.feature.transfers.contract.PaymentStatuses
+import io.github.patrikstar.plaza.feature.transfers.contract.PersonTransferStatuses
+import io.github.patrikstar.plaza.feature.transfers.contract.RateResponse
+import io.github.patrikstar.plaza.feature.transfers.contract.RecipientAccountDto
+import io.github.patrikstar.plaza.feature.transfers.contract.RecipientResponse
+import io.github.patrikstar.plaza.feature.transfers.contract.TransferChangesResponse
+import io.github.patrikstar.plaza.feature.transfers.contract.TransfersApi
+import io.github.patrikstar.plaza.feature.transfers.contract.TransfersApiErrorCodes
+import io.github.patrikstar.plaza.feature.transfers.contract.TransfersSignal
 import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
@@ -84,7 +91,11 @@ class InAppDemoServerTest {
 
         fun received(): List<String> = generateSequence { signals.tryReceive().getOrNull() }.toList()
 
-        suspend fun bank(after: Long = 0): ChangesResponse = http.get(BankingApi.Changes(after)).body()
+        suspend fun bank(after: Long = 0): AccountChangesResponse = http.get(AccountsApi.Changes(after)).body()
+
+        suspend fun transfers(after: Long = 0): TransferChangesResponse = http.get(TransfersApi.Changes(after)).body()
+
+        suspend fun personTransfer(id: String) = transfers().personTransfers.single { it.id == id }
 
         suspend fun chats() = http.get(ChatApi.Conversations()).body<ConversationsResponse>().conversations
 
@@ -93,9 +104,10 @@ class InAppDemoServerTest {
                 .body<ChatChangesResponse>().messages
 
         suspend fun pay(id: String, amountMinor: Long, to: RecipientResponse) =
-            http.put(BankingApi.Payment(id)) {
-                setBody(PaymentRequest(bank().accounts.first().id, to.name, to.account, amountMinor))
-            }
+            pay(id, PaymentRequest(bank().accounts.first().id, to.name, to.account, amountMinor))
+
+        suspend fun pay(id: String, request: PaymentRequest) =
+            http.put(TransfersApi.Payment(id)) { setBody(request) }
     }
 
     private fun demo(test: suspend (Fixture) -> Unit) = runTest { test(Fixture(now)) }
@@ -121,22 +133,26 @@ class InAppDemoServerTest {
     @Test
     fun aPaymentIsPendingAndThenSettled() = demo { fixture ->
         val before = fixture.bank()
-        fixture.pay("payment-1", 100_00, before.recipients.first())
-        fixture.pay("payment-1", 100_00, before.recipients.first())
+        fixture.pay("payment-1", 100_00, fixture.transfers().recipients.first())
+        fixture.pay("payment-1", 100_00, fixture.transfers().recipients.first())
 
         val sent = fixture.bank(before.version)
-        assertEquals(PaymentStatuses.PENDING, sent.transactions.single().payment?.status)
+        assertEquals(PaymentStatuses.PENDING, sent.transactions.single().status)
         assertEquals(before.accounts.first().balanceMinor - 100_00, sent.accounts.first().balanceMinor)
 
         fixture.passAMinute()
-        assertEquals(PaymentStatuses.COMPLETED, fixture.bank(sent.version).transactions.single().payment?.status)
-        assertContains(fixture.received(), BankingSignal.CHANGED)
+        assertEquals(PaymentStatuses.COMPLETED, fixture.bank(sent.version).transactions.single().status)
+        val payment = fixture.transfers().payments.single { it.id == "payment-1" }
+        assertEquals(PaymentStatuses.COMPLETED, payment.status)
+        val signals = fixture.received()
+        assertContains(signals, AccountsSignal.CHANGED)
+        assertContains(signals, TransfersSignal.CHANGED)
     }
 
     @Test
     fun aPaymentToAClosedAccountComesBack() = demo { fixture ->
         val before = fixture.bank()
-        fixture.pay("payment-1", 100_00, before.recipients.last())
+        fixture.pay("payment-1", 100_00, fixture.transfers().recipients.last())
         fixture.passAMinute()
 
         val after = fixture.bank(before.version)
@@ -167,11 +183,13 @@ class InAppDemoServerTest {
     fun moneyIsConvertedBetweenAccountsAndCardsFreeze() = demo { fixture ->
         val before = fixture.bank()
         val (hryvnias, euros) = before.accounts
-        val rate = fixture.http.get(BankingApi.Rate("EUR", "UAH")).body<RateResponse>().rate
-        fixture.http.put(BankingApi.Transfer("transfer-1")) {
-            setBody(TransferRequest(euros.id, hryvnias.id, 10_00, rate))
+        val rate = fixture.http.get(TransfersApi.Rate("EUR", "UAH")).body<RateResponse>().rate
+        fixture.http.put(TransfersApi.Own("transfer-1")) {
+            setBody(OwnTransferRequest(euros.id, hryvnias.id, 10_00, rate))
         }
-        fixture.http.put(BankingApi.CardFrozen(before.cards.first().id)) { setBody(CardFrozenRequest(isFrozen = true)) }
+        fixture.http.put(AccountsApi.CardFrozen(before.cards.first().id)) {
+            setBody(CardFrozenRequest(isFrozen = true))
+        }
 
         val after = fixture.bank(before.version)
         assertEquals(listOf(-10_00L, 485_00L), after.transactions.map { it.amountMinor })
@@ -183,7 +201,7 @@ class InAppDemoServerTest {
         val before = fixture.bank()
         val account = before.accounts.first()
         repeat(2) {
-            fixture.http.put(BankingApi.Card("card-1")) {
+            fixture.http.put(AccountsApi.Card("card-1")) {
                 setBody(IssueCardRequest(account.id, "mastercard", "Online"))
             }
         }
@@ -191,7 +209,7 @@ class InAppDemoServerTest {
         val card = fixture.bank(before.version).cards.drop(before.cards.size).single()
         assertEquals(listOf(account.id, "mastercard", "Online"), listOf(card.accountId, card.network, card.name))
         assertTrue(CardNumber.isLuhnValid(card.number))
-        fixture.http.put(BankingApi.CardFrozen(card.id)) { setBody(CardFrozenRequest(isFrozen = true)) }
+        fixture.http.put(AccountsApi.CardFrozen(card.id)) { setBody(CardFrozenRequest(isFrozen = true)) }
         val frozen = fixture.bank(before.version).cards.last()
         assertEquals("Online" to true, frozen.name to frozen.isFrozen)
     }
@@ -199,13 +217,13 @@ class InAppDemoServerTest {
     @Test
     fun anEmptyAccountCloses() = demo { fixture ->
         val dollars = fixture.bank().accounts.last()
-        val refused = assertFailsWith<ResponseException> { fixture.http.put(BankingApi.AccountClosed(dollars.id)) }
-        assertContains(refused.response.bodyAsText(), BankingApiErrorCodes.NOT_EMPTY)
+        val refused = assertFailsWith<ResponseException> { fixture.http.put(AccountsApi.AccountClosed(dollars.id)) }
+        assertContains(refused.response.bodyAsText(), AccountsApiErrorCodes.NOT_EMPTY)
 
-        fixture.http.put(BankingApi.Transfer("t")) {
-            setBody(TransferRequest(dollars.id, fixture.bank().accounts.first().id, dollars.balanceMinor, "41.8"))
+        fixture.http.put(TransfersApi.Own("t")) {
+            setBody(OwnTransferRequest(dollars.id, fixture.bank().accounts.first().id, dollars.balanceMinor, "41.8"))
         }
-        fixture.http.put(BankingApi.AccountClosed(dollars.id))
+        fixture.http.put(AccountsApi.AccountClosed(dollars.id))
 
         assertEquals(listOf(false, false, true), fixture.bank().accounts.map { it.closedAt != null })
     }
@@ -213,10 +231,71 @@ class InAppDemoServerTest {
     @Test
     fun refusalsAreProblemsTheAppKnows() = demo { fixture ->
         val error = assertFailsWith<ResponseException> {
-            fixture.pay("payment-1", 100_000_000_00, fixture.bank().recipients.first())
+            fixture.pay("payment-1", 100_000_000_00, fixture.transfers().recipients.first())
         }
 
-        assertContains(error.response.bodyAsText(), BankingApiErrorCodes.INSUFFICIENT_FUNDS)
+        assertContains(error.response.bodyAsText(), TransfersApiErrorCodes.INSUFFICIENT_FUNDS)
+    }
+
+    @Test
+    fun everyCardInTheChatsHasItsTransfer() = demo { fixture ->
+        val cards = fixture.chats().flatMap { fixture.messages(it.id) }.mapNotNull { it.transferId }
+
+        assertEquals(fixture.transfers().personTransfers.map { it.id }.toSet(), cards.toSet())
+        assertEquals(3, cards.size)
+    }
+
+    @Test
+    fun moneySentToAPersonArrivesAndShowsInTheChat() = demo { fixture ->
+        val (chat, before) = fixture.chats().first() to fixture.bank()
+        val hryvnias = before.accounts.first()
+        val marta = RecipientAccountDto(RecipientAccountDto.KIND_PERSON, chat.person.id)
+        repeat(2) { fixture.pay("money", PaymentRequest(hryvnias.id, "M", marta, 100_00)) }
+
+        assertEquals(PersonTransferStatuses.COMPLETED, fixture.personTransfer("money").status)
+        val message = fixture.messages(chat.id).last()
+        assertEquals("money" to DEMO_USER, message.transferId to message.senderId)
+        val line = fixture.bank(before.version).transactions.single()
+        assertEquals(chat.person.name to -100_00L, line.title to line.amountMinor)
+
+        val dollars = before.accounts.last()
+        val refused = assertFailsWith<ResponseException> {
+            fixture.pay("dollars", PaymentRequest(dollars.id, "M", marta, 1_00))
+        }
+        assertContains(refused.response.bodyAsText(), TransfersApiErrorCodes.RECIPIENT_CURRENCY)
+    }
+
+    @Test
+    fun whatIAmAskedForIsPaidOnce() = demo { fixture ->
+        val asked = fixture.transfers().personTransfers.single { it.payerId == DEMO_USER && it.status == "open" }
+        val payment = PaymentRequest(
+            fromAccountId = fixture.bank().accounts.first().id,
+            recipientName = "D",
+            recipient = RecipientAccountDto(RecipientAccountDto.KIND_PERSON, asked.receiverId),
+            amountMinor = asked.amountMinor,
+            requestId = asked.id,
+        )
+        fixture.pay("answer", payment)
+
+        assertEquals(PersonTransferStatuses.COMPLETED, fixture.personTransfer(asked.id).status)
+        val request = TransfersApi.Request(asked.id)
+        val refused = assertFailsWith<ResponseException> { fixture.http.put(TransfersApi.Request.Declined(request)) }
+        assertContains(refused.response.bodyAsText(), TransfersApiErrorCodes.REQUEST_CLOSED)
+    }
+
+    @Test
+    fun peoplePayWhatIAskForUnlessITakeItBack() = demo { fixture ->
+        val before = fixture.bank().accounts.first().balanceMinor
+        val person = fixture.chats().first().person.id
+        for (id in listOf("paid", "back")) {
+            fixture.http.put(TransfersApi.Request(id)) { setBody(MoneyRequest(person, 50_00, "UAH")) }
+        }
+        fixture.http.put(TransfersApi.Request.Cancelled(TransfersApi.Request("back")))
+        fixture.passAMinute()
+
+        assertEquals(PersonTransferStatuses.COMPLETED, fixture.personTransfer("paid").status)
+        assertEquals(PersonTransferStatuses.CANCELLED, fixture.personTransfer("back").status)
+        assertEquals(before + 50_00, fixture.bank().accounts.first().balanceMinor)
     }
 
     @Test
@@ -259,7 +338,7 @@ class InAppDemoServerTest {
     @Test
     fun aRestartForgetsEverything() = demo { fixture ->
         val before = fixture.bank()
-        fixture.pay("payment-1", 100_00, before.recipients.first())
+        fixture.pay("payment-1", 100_00, fixture.transfers().recipients.first())
         fixture.server.restart()
         fixture.passAMinute()
 
