@@ -7,7 +7,8 @@
   [ADR-032](ADR-032-server-foundation.md) (a third feature module, `server/banking`),
   [ADR-035](ADR-035-chat-between-accounts.md) (its live connection carries signals of other features)
 - **Amended by:** [ADR-037](ADR-037-identity-check-and-first-account.md) (the first account comes from the identity check),
-  [ADR-038](ADR-038-bank-products-on-one-ledger.md) (accounts have a kind)
+  [ADR-038](ADR-038-bank-products-on-one-ledger.md) (accounts have a kind);
+  [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): `server/accounts` and `server/transfers` instead of `server/banking`
 
 ## Context
 Banking lives on one phone: demo accounts, a simulated recipient's bank, and money that disappears with a sign-out. Now

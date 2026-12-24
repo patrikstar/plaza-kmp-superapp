@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-20
+- **Amended by:** [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): a schema change is a new version with a migration
 - **Amends:** [ADR-026](ADR-026-budget-and-room-database.md) (one database file instead of one per mini-app; the
   `@Database` class moves out of the feature), [ADR-004](ADR-004-module-map.md) Amendment 2 (what a feature
   `database` module holds)
@@ -65,8 +66,8 @@ and host tests get the Android build, so the schema is checked by a plain host t
 ## Consequences
 - Split's data and ids survive a restart, so Budget's "already imported" check keeps working after one (ADR-026's
   known limitation is gone).
-- Until the first release, a schema change keeps version 1, regenerates `schemas/…/1.json` in the same commit, and
-  needs the app's data cleared on a device (Clear data or reinstall). There is deliberately no destructive fallback:
+- Until version 2 (ADR-047) a schema change kept version 1, regenerated `schemas/…/1.json` in the same commit, and
+  needed the app's data cleared on a device (Clear data or reinstall). There is deliberately no destructive fallback:
   a release must never wipe data silently.
 - Data a user had in `budget.db` stays in that file and is no longer shown (development builds only).
 - A feature with tables adds them to `PlazaDatabase`'s `entities` and its DAO to `plazaDatabaseModule`.

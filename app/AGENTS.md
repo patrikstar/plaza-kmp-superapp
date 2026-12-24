@@ -11,12 +11,13 @@
 - `graph/`: `plazaModule`, the Koin graph shared by all three assemblers (start route `AuthRoute.Intro` + every
   core/feature module). A new feature module is added
   here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Banking, a new account on to the identity check (ADR-040, ADR-041), `OpenAppSettings`, `CurrentAccount` and `AppLockState`
-  (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), `AppStart`: the stored session picks Banking or
+  (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), `OpenTransfers` (Accounts → Transfers, ADR-047), `AppStart`: the stored session picks Banking or
   the intro before the first frame (ADR-028), `SessionWatch`: the end of a session opens the intro, and `LocalUserData`:
   sign-out empties the database (ADR-034), `OpenAppLock`, `OpenProfile` and `IdentityState` (ADR-045), and `ProtectedSession` + `AppLock`, which `AppStart` starts first (ADR-042). So no repository may remember what is in the database.
 - `database/`: the app's one Room database (ADR-027): `PlazaDatabase` lists every feature's entities, Room's
   processor generates their DAOs here, `plazaDatabaseModule` binds the database, `DatabaseTransactions` and each
-  DAO. Schema in `schemas/`, checked by `PlazaDatabaseSchemaTest`. A feature with tables adds them here once.
+  DAO. Schema in `schemas/`, checked by `PlazaDatabaseSchemaTest`; a change is a new version with
+  a migration in `Migrations.kt` (ADR-047). A feature with tables adds them here once.
 - `demo/`: the demo (ADR-040): `InAppDemoServer` answers for our server from memory, `LocalDemoData` fills Split and
   Budget. A new endpoint that a screen needs also needs an answer here.
 - `android/`: assembler. Starts Koin with `plazaModule` plus its own `AppInfo`, `ServerAddress`, `DataStoreDirectory` and `DatabaseDirectory` definitions (needed for the

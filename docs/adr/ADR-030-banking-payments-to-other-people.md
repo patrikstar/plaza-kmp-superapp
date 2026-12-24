@@ -6,7 +6,8 @@
   accounts), [ADR-027](ADR-027-one-app-database-and-split-on-room.md) (two more tables in `plaza.db`),
   [ADR-004](ADR-004-module-map.md) (`split:api` and `banking:api` grow, a graph bridge between them)
 - **Amended by:** [ADR-036](ADR-036-banking-on-the-server.md): payments between real people, other banks
-  and codes (by email) on the server; a Ukrainian IBAN also takes EUR and USD
+  and codes (by email) on the server; a Ukrainian IBAN also takes EUR and USD;
+  [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): payments are the module `transfers`
 
 ## Context
 Banking v1 moves money only between my own accounts. A bank client also pays other people: someone new by IBAN or

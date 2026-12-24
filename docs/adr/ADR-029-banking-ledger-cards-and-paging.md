@@ -8,7 +8,8 @@
   [ADR-027](ADR-027-one-app-database-and-split-on-room.md) (more tables in `plaza.db`)
 - **Amended by:** [ADR-036](ADR-036-banking-on-the-server.md): the server keeps the ledger and its
   rates, the app a copy; no demo accounts; [ADR-041](ADR-041-banking-is-the-main-screen.md) Amendment 3: accounts
-  before cards on the main screen, and a history of one card
+  before cards on the main screen, and a history of one card;
+  [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): accounts, cards and history are the module `accounts`
 
 ## Context
 The fourth mini-app is a bank: accounts in different currencies, payment cards, a long transaction history and

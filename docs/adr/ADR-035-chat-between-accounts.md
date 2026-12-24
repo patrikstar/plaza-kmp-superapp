@@ -6,7 +6,8 @@
   [ADR-034](ADR-034-app-session-with-the-server.md) (the first data that comes back after a sign-out),
   [ADR-032](ADR-032-server-foundation.md) (a second feature module, `server/chat`)
 - **Amended by:** [ADR-036](ADR-036-banking-on-the-server.md): the live connection also carries other features' signals,
-  and the app shares one between them (`LiveConnection`)
+  and the app shares one between them (`LiveConnection`);
+  [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): money in direct chats is back
 
 ## Context
 Accounts exist (ADR-033), so two people can write to each other. The app must keep what ADR-031 gave it: screens read only

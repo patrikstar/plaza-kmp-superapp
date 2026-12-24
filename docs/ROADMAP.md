@@ -1,6 +1,6 @@
 # Plaza roadmap
 
-> Updated 2026-12-24. Ordering: Android first, and first what lets somebody else try the app and trust its code.
+> Updated 2026-12-25. Ordering: Android first, and first what lets somebody else try the app and trust its code.
 > Long-term vision and product scope: [ADR-001](adr/ADR-001-product-scope.md). This file is the
 > working plan: what is done, what is next, in which order.
 
@@ -20,12 +20,12 @@
 1. Android UI tests of the main flows, and screenshot tests that run locally, not in CI yet ([M5](#m5-quality-showcase)).
 2. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
-3. Finish what is half there: closing a single card, money in direct chats, changing the password
+3. Finish what is half there: closing a single card, changing the password
    ([M6](#m6-backend-and-networking)).
 4. Split sync with the server, then Split group chats.
 5. Push notifications for Chat, deep links into mini-apps.
 6. Bank products: deposits, a credit card, loans.
-7. SwiftUI catches up with the above.
+7. SwiftUI catches up with the above, and with the sheet that sends money from a chat (ADR-047).
 
 Small gaps to take in between: the last exchange rates offline, errors after the first value, restoring the
 screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (M5).
@@ -143,7 +143,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
 - [~] `server/` Ktor modular monolith, PostgreSQL via Docker (ADR-032): `server/app` starts, migrates and answers
       `/health`.
 - [~] Feature `contract` modules shared by client and server (ADR-004): `shared/contract` and
-      `feature/auth/contract` (ADR-033), `feature/chat/contract` (ADR-035), `feature/banking/contract` (ADR-036),
+      `feature/auth/contract` (ADR-033), `feature/chat/contract` (ADR-035), `feature/accounts/contract` and `feature/transfers/contract` (ADR-036, ADR-047),
       `feature/kyc/contract` (ADR-037); the other
       mini-apps' come with their sync.
 - [x] `core:network` (Ktor client): done with M3 (ADR-023); Problem Details errors and `ServerClient` (ADR-034).
@@ -162,7 +162,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [ ] Change the password in Settings, while signed in.
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.
-  - [ ] Money cards in direct chats.
+  - [x] Money in direct chats: send, ask, pay, decline, take back; accounts and transfers as modules of their own (ADR-047).
   - [ ] Split group chats, after Split sync.
   - [ ] Push notifications.
 - [x] Banking on the server (ADR-036):
