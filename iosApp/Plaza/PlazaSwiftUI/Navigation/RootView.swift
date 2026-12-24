@@ -5,7 +5,9 @@ import SwiftUI
 /// The root of the app, twin of Compose `PlazaApp`: the splash, then the screens. The first screen depends on the stored
 /// session (ADR-028), so nothing of it exists before Kotlin's `AppStart` has decided.
 struct RootView: View {
-    @State private var isReady = false
+    @State private var hasStarted = false
+    /// `nil` until the settings are read.
+    @State private var theme: ThemeMode?
     @State private var isSplashFinished = false
 
     var body: some View {
@@ -14,17 +16,34 @@ struct RootView: View {
                 ScreensView()
                     .transition(.opacity)
             } else {
-                AnimatedSplash(isReady: isReady) {
+                AnimatedSplash(isReady: hasStarted && theme != nil) {
                     withAnimation(.easeInOut(duration: PlazaMotion.base)) { isSplashFinished = true }
                 }
             }
         }
         .reportsUserActivity()
-        .tint(.plazaBrandPrimary)
         .task {
             // Throws only when the task is cancelled.
             guard (try? await Shell.shared.appStart().start()) != nil else { return }
-            isReady = true
+            hasStarted = true
+        }
+        .task {
+            for await newTheme in Shell.shared.themes() {
+                theme = newTheme
+            }
+        }
+        .tint(.plazaBrandPrimary)
+        .preferredColorScheme(theme?.colorScheme)
+    }
+}
+
+private extension ThemeMode {
+    /// `nil` follows the device.
+    var colorScheme: ColorScheme? {
+        switch self {
+        case .system: nil
+        case .light: .light
+        case .dark: .dark
         }
     }
 }
@@ -97,6 +116,8 @@ private struct RouteView: View {
     var body: some View {
         if let auth = route as? any AuthRoute {
             AuthDestination(route: auth)
+        } else if route is any SettingsRoute {
+            SettingsView()
         } else if let split = route as? any SplitRoute {
             SplitDestination(route: split)
         } else if let tab = Shell.shared.tabs().first(where: { RouteKey($0.route) == RouteKey(route) }) {

@@ -1,7 +1,7 @@
 # ADR-025: Settings and the typed DataStore
 
 - **Status:** Accepted (the default currency follows the country of residence until the user chooses one:
-  [ADR-044](ADR-044-country-of-residence.md))
+  [ADR-044](ADR-044-country-of-residence.md); Amendment 1: the language in SwiftUI, 2026-12-24)
 - **Date:** 2026-12-19
 - **Refines:** [ADR-004](ADR-004-module-map.md) (`core:datastore`, the first feature `api` module),
   [ADR-009](ADR-009-error-handling.md) (runtime language switch), [ADR-010](ADR-010-design-system.md) (theme),
@@ -74,3 +74,19 @@ Compose resources choose strings by the platform's current locale, which no Comp
 - iOS-Compose's language switch writes `AppleLanguages`, so the choice is also visible in iOS Settings for the app.
   Not checked on a device yet (iOS builds are paused, Android-first).
 - Changing the language restarts the ViewModels of open screens; acceptable for a rare action made on Settings.
+
+## Amendment 1 (2026-12-24): the language in SwiftUI
+
+### Options
+1. **Open the app's page in the iOS settings, which has a language for each app** — chosen. iOS restarts the app, so every text is
+   in the new language, also those of the system: the keyboard's buttons, date pickers, accessibility.
+2. Write `AppleLanguages` and ask the user to restart the app: iOS apps can't restart themselves.
+3. Swap the strings of `Bundle.main` while the app runs: replaces the bundle's class at runtime, which Apple doesn't support, and
+   the system's texts stay in the old language.
+
+### Decision
+- The Language row shows the app's current language and opens the iOS settings. The stored `AppSettings.language` stays `System`
+  in this client.
+- iOS shows that setting only to people with two or more languages on the device. `UIPrefersShowingLanguageSettings` in
+  `Info.plist` should show it to everybody; Apple's reference doesn't describe the key, so check it on a device.
+- The theme and the default currency are menus in their rows, as in Apple's apps, instead of sheets.

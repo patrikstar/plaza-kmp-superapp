@@ -5,9 +5,12 @@ import io.github.patrikstar.plaza.core.navigation.AppTab
 import io.github.patrikstar.plaza.core.navigation.MiniApp
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.applock.domain.AppLock
+import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
+import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
 import org.koin.core.component.KoinComponent
@@ -37,6 +40,12 @@ object Shell : KoinComponent {
                 .map { count -> tab.id to count }
         },
     ) { it.toMap() }
+
+    /** The stored theme, then every change (ADR-025). Never fails, like [tabCounts]. */
+    fun themes(): Flow<ThemeMode> = get<AppSettingsSource>().settings
+        .map { it.theme }
+        .distinctUntilChanged()
+        .catch { emit(ThemeMode.System) }
 
     fun miniApps(): List<MiniApp> = getKoin().getAll<MiniApp>().sortedBy { it.order }
 }
