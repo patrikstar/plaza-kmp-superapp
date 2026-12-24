@@ -180,7 +180,7 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
   - [x] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
   - [x] Sign-in: intro with the demo (ADR-040), sign-in, sign-up, the code and the password reset (ADR-043); the assembler uses
         `plazaModule`.
-  - [x] Tabs at the bottom (ADR-045 Amendment 1). Chat is a placeholder.
+  - [x] Tabs at the bottom (ADR-045 Amendment 1).
   - [x] The account page, `EditProfile` and `DeleteAccount` (ADR-044, ADR-045).
 - [x] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
       `BasePickerViewModel`) (ADR-023).
@@ -196,8 +196,8 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
 - [x] Banking payments: send money (form, review, code), payment details, statuses in history, "Pay from Plaza
       Banking" in settle-up (ADR-030).
 - [x] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
-- [ ] Chat: chat list, new chat, conversation with the message menu and money cards (`ChatRoute`, three
-      ViewModels), "Group chat" in group details, the badge on its icon (ADR-031).
+- [x] Chat: chat list, new chat, conversation with the message menu and money cards (`ChatRoute`, three ViewModels), unread
+      messages on the tab (ADR-031 Amendment 1).
 - [x] Identity check: status and the six-step form (`KycRoute`, two ViewModels), Banking's empty state (ADR-037). The camera
       for both iOS apps (ADR-039 Amendment 1).
 - [ ] App lock: the gate, the PIN screens and its settings (`AppLockRoute`, four ViewModels), Face ID and Touch ID for both iOS
