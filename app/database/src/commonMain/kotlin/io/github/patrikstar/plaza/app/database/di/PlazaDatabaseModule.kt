@@ -5,10 +5,11 @@ import io.github.patrikstar.plaza.app.database.plazaDatabase
 import io.github.patrikstar.plaza.core.database.DatabaseDirectory
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.database.transactions
-import io.github.patrikstar.plaza.feature.banking.database.BankingDao
+import io.github.patrikstar.plaza.feature.accounts.database.AccountsDao
 import io.github.patrikstar.plaza.feature.budget.database.BudgetDao
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
 import io.github.patrikstar.plaza.feature.split.database.SplitDao
+import io.github.patrikstar.plaza.feature.transfers.database.TransfersDao
 import org.koin.core.module.Module
 import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
@@ -20,20 +21,23 @@ import org.koin.plugin.module.dsl.create
 public val plazaDatabaseModule: Module = module {
     single<PlazaDatabase> { create(::openPlazaDatabase) }
     single<DatabaseTransactions> { create(::databaseTransactions) }
-    single<BankingDao> { create(::bankingDao) }
+    single<AccountsDao> { create(::accountsDao) }
     single<BudgetDao> { create(::budgetDao) }
     single<ChatDao> { create(::chatDao) }
     single<SplitDao> { create(::splitDao) }
+    single<TransfersDao> { create(::transfersDao) }
 }
 
 private fun openPlazaDatabase(directory: DatabaseDirectory): PlazaDatabase = directory.plazaDatabase()
 
 private fun databaseTransactions(database: PlazaDatabase): DatabaseTransactions = database.transactions()
 
-private fun bankingDao(database: PlazaDatabase): BankingDao = database.bankingDao()
+private fun accountsDao(database: PlazaDatabase): AccountsDao = database.accountsDao()
 
 private fun budgetDao(database: PlazaDatabase): BudgetDao = database.budgetDao()
 
 private fun chatDao(database: PlazaDatabase): ChatDao = database.chatDao()
 
 private fun splitDao(database: PlazaDatabase): SplitDao = database.splitDao()
+
+private fun transfersDao(database: PlazaDatabase): TransfersDao = database.transfersDao()

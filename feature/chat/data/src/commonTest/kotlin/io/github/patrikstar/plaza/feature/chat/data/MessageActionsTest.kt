@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
 import io.github.patrikstar.plaza.feature.chat.domain.Reaction
+import io.github.patrikstar.plaza.feature.transfers.api.TransferId
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -65,6 +66,21 @@ class MessageActionsTest {
         val quoteOfMine = newest().quote!!
         assertNull(quoteOfMine.authorName)
         assertEquals("" to true, quoteOfMine.text to quoteOfMine.isDeleted)
+    }
+
+    @Test
+    fun aMessageAboutMoneyHasOnlyItsTransferAndCantBeChanged() = runTest {
+        openChat()
+        chat.server.putTransfer(id.value, FakeChatServer.ME, "money", transferId = "t1")
+        chat.syncAll()
+
+        val message = newest()
+        assertEquals(TransferId("t1") to "", message.transferId to message.text)
+        assertFalse(message.canChange)
+        assertIs<Outcome.Failure>(repository.deleteMessage(message.id))
+
+        repository.sendMessage(id, "That was me", replyTo = message.id)
+        assertEquals(TransferId("t1"), newest().quote!!.transferId)
     }
 
     @Test

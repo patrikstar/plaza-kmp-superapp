@@ -4,13 +4,11 @@ import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
-import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
 import io.github.patrikstar.plaza.feature.chat.data.ChatBackground
 import io.github.patrikstar.plaza.feature.chat.data.ChatServer
 import io.github.patrikstar.plaza.feature.chat.data.ChatSync
 import io.github.patrikstar.plaza.feature.chat.data.KtorChatServer
 import io.github.patrikstar.plaza.feature.chat.data.LiveUpdates
-import io.github.patrikstar.plaza.feature.chat.data.MoneyCards
 import io.github.patrikstar.plaza.feature.chat.data.OutboxSender
 import io.github.patrikstar.plaza.feature.chat.data.RoomChatRepository
 import io.github.patrikstar.plaza.feature.chat.data.TypingPeople
@@ -29,8 +27,8 @@ import org.koin.plugin.module.dsl.single
 
 /**
  * Needs `ChatDao` and `DatabaseTransactions` from the app database (`app:database`, ADR-027), `ServerClient`,
- * `LiveConnection` and `CurrentUser` from Auth, and Banking's `ReferencedPaymentsSource`. [ChatBackground] starts with the
- * app: messages left in the outbox go out, and new ones come in, without opening Chat.
+ * and `LiveConnection` and `CurrentUser` from Auth. [ChatBackground] starts with the app: messages left in the outbox go out,
+ * and new ones come in, without opening Chat.
  */
 public val chatDataModule: Module = module {
     single<TypingPeople>()
@@ -71,12 +69,10 @@ private fun chatBackground(
     server: ChatServer,
     live: LiveUpdates,
     currentUser: CurrentUser,
-    payments: ReferencedPaymentsSource,
 ): ChatBackground = ChatBackground(
     currentUser = currentUser,
     outbox = OutboxSender(dao, transactions, server, live.isConnected, currentUser),
     live = live,
-    moneyCards = MoneyCards(payments, dao, transactions, Clock.System),
 ).apply { start(appLongScope()) }
 
 /** Never cancelled: lives as long as the app, on a background dispatcher. */

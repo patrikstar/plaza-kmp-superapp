@@ -3,8 +3,8 @@ package io.github.patrikstar.plaza.feature.budget.domain
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
-import io.github.patrikstar.plaza.feature.banking.api.CardPayment
-import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource
+import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
+import io.github.patrikstar.plaza.feature.accounts.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.rates.api.ExchangeRateSource
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.ExchangeRate

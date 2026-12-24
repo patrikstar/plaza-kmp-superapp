@@ -14,8 +14,7 @@ import kotlinx.coroutines.test.runTest
 
 /**
  * The database is created from nothing on a real SQLite file, and matches the schema exported to `schemas/` and
- * committed with it. No migrations while in development (ADR-027): a schema change regenerates the JSON in the same
- * commit, and this test fails until it does.
+ * committed with it: a schema change regenerates the JSON in the same commit, and this test fails until it does.
  */
 class PlazaDatabaseSchemaTest {
 
@@ -37,12 +36,10 @@ class PlazaDatabaseSchemaTest {
         assertTrue(
             tables.containsAll(
                 listOf(
-                    "banking_account",
-                    "banking_card",
-                    "banking_transaction",
-                    "banking_payment",
-                    "banking_recipient",
-                    "banking_sync",
+                    "accounts_account",
+                    "accounts_card",
+                    "accounts_transaction",
+                    "accounts_sync",
                     "budget",
                     "budget_category",
                     "budget_expense",
@@ -57,6 +54,10 @@ class PlazaDatabaseSchemaTest {
                     "split_expense",
                     "split_expense_participant",
                     "split_settlement",
+                    "transfers_payment",
+                    "transfers_person_transfer",
+                    "transfers_recipient",
+                    "transfers_sync",
                 ),
             ),
             "Tables: $tables",

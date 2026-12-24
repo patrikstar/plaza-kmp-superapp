@@ -15,7 +15,7 @@ public data class QuotedRow(
     val text: String,
     @ColumnInfo(name = "is_deleted") val isDeleted: Boolean,
     @ColumnInfo(name = "sender_name") val senderName: String?,
-    @Embedded val money: MoneyColumns?,
+    @ColumnInfo(name = "transfer_id") val transferId: String?,
 )
 
 /** The outbox's next entry with its message. */

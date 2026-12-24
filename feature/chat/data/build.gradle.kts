@@ -12,8 +12,6 @@ kotlin {
             implementation(projects.feature.chat.database)
             implementation(projects.feature.chat.contract)
             implementation(projects.core.network)
-            // Money goes through Banking; a card in a chat follows its payment.
-            implementation(projects.feature.banking.api)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {

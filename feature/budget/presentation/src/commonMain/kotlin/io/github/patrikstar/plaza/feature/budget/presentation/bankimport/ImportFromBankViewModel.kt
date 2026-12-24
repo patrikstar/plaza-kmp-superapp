@@ -6,8 +6,8 @@ import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
-import io.github.patrikstar.plaza.feature.banking.api.CardPayment
-import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource
+import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
+import io.github.patrikstar.plaza.feature.accounts.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetCategory
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetRepository
 import io.github.patrikstar.plaza.feature.budget.domain.ImportCardPayments

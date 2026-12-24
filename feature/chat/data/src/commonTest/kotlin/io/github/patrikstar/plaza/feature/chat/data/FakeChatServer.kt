@@ -57,6 +57,13 @@ internal class FakeChatServer(private val clock: FakeClock) : ChatServer {
                 ?: MessageResponse(messageId, senderId, text, nextSentAt(conversationId), version, replyToId)
         }
 
+    /** Transfers on the server made a transfer, and put the message about it here. */
+    fun putTransfer(conversationId: String, senderId: String, messageId: String, transferId: String) =
+        change(conversationId, messageId) { _, version ->
+            val sentAt = nextSentAt(conversationId)
+            MessageResponse(messageId, senderId, text = "", sentAt, version, transferId = transferId)
+        }
+
     fun delete(conversationId: String, messageId: String) = change(conversationId, messageId) { old, version ->
         old?.copy(text = "", isDeleted = true, reactions = emptyList(), version = version)
     }
@@ -139,7 +146,6 @@ internal class FakeChatServer(private val clock: FakeClock) : ChatServer {
             is OutgoingAction.Delete -> delete(id, action.messageId)
             is OutgoingAction.React -> react(id, ME, action.messageId, action.emoji)
             is OutgoingAction.Read -> readByMe(id, action.sentAt).let { null }
-            is OutgoingAction.PaymentSettled -> null
         }
         return if (losesAnswers) Outcome.Failure(offline) else Outcome.Success(message)
     }

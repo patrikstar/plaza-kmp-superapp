@@ -27,7 +27,7 @@ import io.github.patrikstar.plaza.feature.chat.domain.MessageText
 import io.github.patrikstar.plaza.feature.chat.domain.MessagesPage
 import io.github.patrikstar.plaza.feature.chat.domain.Quote
 import io.github.patrikstar.plaza.feature.chat.domain.Reaction
-import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.feature.transfers.api.TransferId
 import kotlin.time.Clock
 import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
@@ -78,7 +78,13 @@ internal class RoomChatRepository(
                     title = it.title,
                     isGroup = it.isGroup,
                     participants = participants.map { person -> person.name },
-                    account = if (it.isGroup) null else participants.singleOrNull()?.account,
+                    person = if (it.isGroup) {
+                        null
+                    } else {
+                        participants.singleOrNull()?.let { person ->
+                            ContactId(person.id)
+                        }
+                    },
                 )
             }
         }.distinctUntilChanged()
@@ -152,22 +158,6 @@ internal class RoomChatRepository(
         }
     }
 
-    override suspend fun amountToPay(id: MessageId): Outcome<Money?> = outcomeOf {
-        val message = dao.message(id.value) ?: throw NotFound("message ${id.value}")
-        val isMine = message.senderId == null
-        val name = message.senderId?.let { dao.contactName(it) }
-        message.takeUnless { isMine }?.toDomain(name)?.takeIf { it.canPay }?.money?.amount
-    }
-
-    override suspend fun requestMoney(id: ConversationId, amount: Money): Outcome<Unit> = outcomeOf {
-        transactions.write {
-            if (!dao.hasConversation(id.value)) throw NotFound("conversation ${id.value}")
-            val message = newMessage(id, text = "").copy(money = openRequest(amount).toColumns())
-            dao.insertMessages(listOf(message))
-            enqueue(message.id, OutboxKind.Message)
-        }
-    }
-
     /** Mine, on its way. Call inside a write transaction. */
     private suspend fun newMessage(id: ConversationId, text: String) = ChatMessageEntity(
         id = newId(),
@@ -221,7 +211,7 @@ internal class RoomChatRepository(
 
     private suspend fun myText(id: MessageId): ChatMessageEntity {
         val message = dao.message(id.value) ?: throw NotFound("message ${id.value}")
-        require(message.senderId == null && message.money == null) { "Message ${id.value} can't be changed" }
+        require(message.senderId == null && message.transferId == null) { "Message ${id.value} can't be changed" }
         return message
     }
 
@@ -263,11 +253,11 @@ internal class RoomChatRepository(
             sentAt = Instant.fromEpochMilliseconds(sentAt).toLocalDateTime(timeZone()),
             isEdited = isEdited,
             isDeleted = isDeleted,
-            money = money?.toDomain(),
+            transferId = transferId?.let(::TransferId),
         )
     }
 
-    private fun QuotedRow.toDomain() = Quote(MessageId(id), senderName, text, isDeleted, money?.toDomain())
+    private fun QuotedRow.toDomain() = Quote(MessageId(id), senderName, text, isDeleted, transferId?.let(::TransferId))
 
     /** The most common first; equal counts keep an order that doesn't change from load to load. */
     private fun List<ChatReactionEntity>.toDomain(): List<Reaction> = groupBy { it.emoji }
