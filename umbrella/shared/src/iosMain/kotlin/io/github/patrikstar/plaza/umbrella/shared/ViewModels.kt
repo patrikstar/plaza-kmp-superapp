@@ -1,5 +1,8 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
+import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeleteAccountViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.editprofile.EditProfileViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.forgotpassword.ForgotPasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.intro.IntroViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
@@ -7,6 +10,7 @@ import io.github.patrikstar.plaza.feature.auth.presentation.newpassword.NewPassw
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeViewModel
+import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.addmember.AddMemberViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupViewModel
@@ -41,6 +45,16 @@ object ViewModels : KoinComponent {
     /** Not `newPassword`: Objective-C has rules of its own for names with `new…`, so Swift would see `doNewPassword`. */
     fun choosePassword(store: ScreenViewModelStore, route: AuthRoute.NewPassword): NewPasswordViewModel =
         store.getOrCreate(key = route.toString()) { get<NewPasswordViewModel> { parametersOf(route) } }
+
+    fun account(store: ScreenViewModelStore): AccountViewModel = store.getOrCreate { get<AccountViewModel>() }
+
+    fun editProfile(store: ScreenViewModelStore, route: AuthRoute.EditProfile): EditProfileViewModel =
+        store.getOrCreate(key = route.toString()) { get<EditProfileViewModel> { parametersOf(route) } }
+
+    fun deleteAccount(store: ScreenViewModelStore): DeleteAccountViewModel =
+        store.getOrCreate { get<DeleteAccountViewModel>() }
+
+    fun settings(store: ScreenViewModelStore): SettingsViewModel = store.getOrCreate { get<SettingsViewModel>() }
 
     fun groups(store: ScreenViewModelStore): GroupsViewModel = store.getOrCreate { get<GroupsViewModel>() }
 

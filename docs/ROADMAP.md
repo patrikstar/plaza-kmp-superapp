@@ -180,15 +180,16 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
   - [x] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
   - [x] Sign-in: intro with the demo (ADR-040), sign-in, sign-up, the code and the password reset (ADR-043); the assembler uses
         `plazaModule`.
-  - [x] Tabs at the bottom (ADR-045 Amendment 1). Home shows only the mini-apps until Banking comes; the other tabs are
-        placeholders.
-  - [ ] The account page, `EditProfile` and `DeleteAccount` (ADR-044, ADR-045).
+  - [x] Tabs at the bottom (ADR-045 Amendment 1). Home shows only the mini-apps until Banking comes; Chat is a
+        placeholder.
+  - [x] The account page, `EditProfile` and `DeleteAccount` (ADR-044, ADR-045).
 - [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
       `BasePickerViewModel`) (ADR-023).
 - [ ] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split
       stops being the SwiftUI root (ADR-041); closing an account and `ClosedAccountsViewModel` (ADR-046).
-- [ ] Settings screen (`SettingsRoute.Settings`, `SettingsViewModel`), the main screen's personal header, Ukrainian strings in
-      `Localizable.xcstrings`, and the language switch for SwiftUI (`AppleLanguages`, ADR-025).
+- [x] Settings: theme, default currency, and the language in the iOS settings (ADR-025 Amendment 1). The app lock's row comes
+      with the lock.
+- [ ] The main screen's personal header.
 - [ ] Budget: month, expense and category forms, Split import (`BudgetRoute`, six ViewModels), the "Move my shares
       to Budget" button in group details, chart colors in SwiftUI (ADR-026).
 - [ ] Banking: overview, card details, paged history, transfer sheet (`BankingRoute`, four ViewModels), Budget's

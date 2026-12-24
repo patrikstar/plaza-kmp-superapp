@@ -17,6 +17,8 @@ kotlin {
             export(projects.core.navigation)
             export(projects.core.presentation)
             export(projects.feature.auth.presentation)
+            export(projects.feature.settings.api)
+            export(projects.feature.settings.presentation)
             export(projects.feature.split.presentation)
         }
     }
@@ -27,6 +29,8 @@ kotlin {
             api(projects.core.navigation)
             api(projects.core.presentation)
             api(projects.feature.auth.presentation)
+            api(projects.feature.settings.api)
+            api(projects.feature.settings.presentation)
             api(projects.feature.split.presentation)
             implementation(projects.app.graph)
             implementation(projects.core.common)
@@ -41,10 +45,9 @@ kotlin {
             implementation(projects.core.network)
             implementation(projects.feature.rates.data)
             implementation(projects.feature.rates.presentation)
-            // Settings: Android-first too (ADR-025). The graph needs a DataStoreDirectory from this assembler.
+            // The graph needs a DataStoreDirectory from this assembler.
             implementation(projects.core.datastore)
             implementation(projects.feature.settings.data)
-            implementation(projects.feature.settings.presentation)
             // Budget: Android-first (ADR-026). The graph needs a DatabaseDirectory from this assembler.
             implementation(projects.core.database)
             implementation(projects.feature.budget.data)

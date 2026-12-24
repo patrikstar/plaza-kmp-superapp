@@ -20,9 +20,11 @@ struct AuthDestination: View {
         case .newPassword(let newPassword):
             NewPasswordView(route: newPassword)
         case .account:
-            NotInThisVersionView(title: TabAppearance(id: "account").title)
-        case .editProfile, .deleteAccount:
-            NotInThisVersionView(title: nil)
+            AccountView()
+        case .editProfile(let editProfile):
+            EditProfileView(route: editProfile)
+        case .deleteAccount:
+            DeleteAccountView()
         }
     }
 }

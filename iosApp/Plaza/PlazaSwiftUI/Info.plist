@@ -13,6 +13,8 @@
 			</dict>
 		</dict>
 	</dict>
+	<key>UIPrefersShowingLanguageSettings</key>
+	<true/>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>
