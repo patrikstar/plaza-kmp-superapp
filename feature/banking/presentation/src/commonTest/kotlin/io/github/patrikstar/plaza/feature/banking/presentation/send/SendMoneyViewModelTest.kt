@@ -182,7 +182,7 @@ class SendMoneyViewModelTest : MainDispatcherTest() {
         repository.sendOutcomes += Outcome.Failure(AppError(BankingErrorCodes.CODE_INVALID))
 
         viewModel.onIntent(SendMoneyIntent.CodeChanged("000000"))
-        assertEquals(CodeError.Invalid, viewModel.state.value.codeError)
+        assertEquals(PaymentCodeError.Invalid, viewModel.state.value.codeError)
         assertEquals("", viewModel.state.value.code)
         viewModel.onIntent(SendMoneyIntent.CodeChanged(CODE))
 
@@ -200,7 +200,7 @@ class SendMoneyViewModelTest : MainDispatcherTest() {
         repository.sendOutcomes += Outcome.Failure(AppError(BankingErrorCodes.CODE_EXPIRED))
 
         viewModel.onIntent(SendMoneyIntent.CodeChanged(CODE))
-        assertEquals(CodeError.Expired, viewModel.state.value.codeError)
+        assertEquals(PaymentCodeError.Expired, viewModel.state.value.codeError)
         viewModel.onIntent(SendMoneyIntent.NewCodeClicked)
 
         assertEquals(2, repository.codeRequests.size)

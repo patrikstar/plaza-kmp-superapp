@@ -35,7 +35,7 @@ public data class SendMoneyUiState(
     val review: PaymentReview? = null,
     val code: String = "",
     val codeLength: Int = 0,
-    val codeError: CodeError? = null,
+    val codeError: PaymentCodeError? = null,
     val isSending: Boolean = false,
 ) {
     val isNewRecipient: Boolean get() = selectedRecipientId == null
@@ -87,7 +87,7 @@ public enum class SendError {
     SameAccount,
 }
 
-public enum class CodeError {
+public enum class PaymentCodeError {
     Invalid,
 
     /** Too old, or three wrong tries: a new code is needed. */

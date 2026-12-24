@@ -53,7 +53,7 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.send.AccountInputError
-import io.github.patrikstar.plaza.feature.banking.presentation.send.CodeError
+import io.github.patrikstar.plaza.feature.banking.presentation.send.PaymentCodeError
 import io.github.patrikstar.plaza.feature.banking.presentation.send.PaymentReview
 import io.github.patrikstar.plaza.feature.banking.presentation.send.PersonOption
 import io.github.patrikstar.plaza.feature.banking.presentation.send.RecipientOption
@@ -314,7 +314,7 @@ private fun Code(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Unit) {
         accessibilityLabel = stringResource(Res.string.send_code_label),
         modifier = Modifier.focusRequester(focus),
         errorText = state.codeError?.let { codeErrorText(it) },
-        enabled = !state.isSending && state.codeError != CodeError.Expired,
+        enabled = !state.isSending && state.codeError != PaymentCodeError.Expired,
     )
     TextButton(onClick = { onIntent(SendMoneyIntent.NewCodeClicked) }, enabled = !state.isSending) {
         Text(stringResource(Res.string.send_new_code))
@@ -351,10 +351,10 @@ private fun sendErrorText(error: SendError, currencyCode: String): String = when
 }
 
 @Composable
-private fun codeErrorText(error: CodeError): String = stringResource(
+private fun codeErrorText(error: PaymentCodeError): String = stringResource(
     when (error) {
-        CodeError.Invalid -> Res.string.send_code_invalid
-        CodeError.Expired -> Res.string.send_code_expired
+        PaymentCodeError.Invalid -> Res.string.send_code_invalid
+        PaymentCodeError.Expired -> Res.string.send_code_expired
     },
 )
 

@@ -19,8 +19,12 @@ struct BankingDestination: View {
             CardDetailsView(cardId: cardDetails.cardId)
         case .accountHistory(let accountHistory):
             AccountHistoryView(route: accountHistory)
-        case .transfer, .sendMoney, .paymentDetails:
-            NotInThisVersionView(title: nil)
+        case .transfer(let transfer):
+            TransferView(route: transfer)
+        case .sendMoney(let sendMoney):
+            SendMoneyView(route: sendMoney)
+        case .paymentDetails(let paymentDetails):
+            PaymentDetailsView(paymentId: paymentDetails.paymentId)
         }
     }
 }

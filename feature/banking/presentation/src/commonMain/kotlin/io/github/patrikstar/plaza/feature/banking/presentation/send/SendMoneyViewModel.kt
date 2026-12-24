@@ -274,8 +274,8 @@ public class SendMoneyViewModel internal constructor(
 
     private fun showSendError(error: AppError) {
         when (error.code) {
-            BankingErrorCodes.CODE_INVALID -> reduce { copy(code = "", codeError = CodeError.Invalid) }
-            BankingErrorCodes.CODE_EXPIRED -> reduce { copy(code = "", codeError = CodeError.Expired) }
+            BankingErrorCodes.CODE_INVALID -> reduce { copy(code = "", codeError = PaymentCodeError.Invalid) }
+            BankingErrorCodes.CODE_EXPIRED -> reduce { copy(code = "", codeError = PaymentCodeError.Expired) }
             // The bank asks for codes from a smaller amount than this version of the app knows.
             BankingErrorCodes.CODE_REQUIRED -> requestCode()
             // The balance changed since the review (a transfer elsewhere): say so in the form.
