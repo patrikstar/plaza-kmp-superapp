@@ -14,9 +14,12 @@ struct SplitDestination: View {
             GroupsView()
         case .groupDetails(let details):
             GroupDetailsView(groupId: details.groupId)
-        case .addExpense(let addExpense):
+        case .expenseForm(let form):
             // A ModalRoute: AppRouter presents it as a sheet, the view brings its own NavigationStack for the bar.
-            AddExpenseView(groupId: addExpense.groupId)
+            ExpenseFormView(route: form)
+        case .createGroup, .addMember, .settleUp:
+            // On Android only for now (ROADMAP, "SwiftUI catch-up"); nothing in SwiftUI opens them yet.
+            ContentUnavailableView("Not on iOS yet", systemImage: "hammer")
         }
     }
 }

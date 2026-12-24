@@ -32,7 +32,7 @@ struct GroupDetailsView: View {
 
 private extension GroupDetailsUiState {
     static let loading = GroupDetailsUiState(
-        isLoading: true, name: "", balance: BalanceUiSettled.shared, members: [], expenses: []
+        isLoading: true, name: "", balance: BalanceUiSettled.shared, members: [], transfers: [], expenses: [], settlements: []
     )
 }
 
@@ -156,10 +156,12 @@ private enum GroupDetailsPlaceholder {
         isLoading: false,
         name: "",
         balance: BalanceUiYouAreOwed(amount: "+₴ 000,00"),
-        members: (1...3).map { MemberItem(id: "m\($0)", name: "Member", isMe: false) },
+        members: (1...3).map { MemberItem(id: "m\($0)", name: "Member", isMe: false, canRemove: false, balance: BalanceUiSettled.shared) },
+        transfers: [],
         expenses: (1...3).map {
-            ExpenseItem(id: "e\($0)", title: "Placeholder expense", amount: "₴ 000,00", paidBy: PayerUiYou.shared)
-        }
+            ExpenseItem(id: "e\($0)", title: "Placeholder expense", amount: "₴ 000,00", paidBy: PersonUiYou.shared)
+        },
+        settlements: []
     )
 }
 
@@ -170,16 +172,18 @@ private let previewState = GroupDetailsUiState(
     name: "Weekend in Lviv",
     balance: BalanceUiYouAreOwed(amount: "+₴ 230,00"),
     members: [
-        MemberItem(id: "me", name: "Dmytro", isMe: true),
-        MemberItem(id: "andrii", name: "Andrii", isMe: false),
-        MemberItem(id: "olena", name: "Olena", isMe: false),
-        MemberItem(id: "taras", name: "Taras", isMe: false),
+        MemberItem(id: "me", name: "Dmytro", isMe: true, canRemove: false, balance: BalanceUiSettled.shared),
+        MemberItem(id: "andrii", name: "Andrii", isMe: false, canRemove: false, balance: BalanceUiSettled.shared),
+        MemberItem(id: "olena", name: "Olena", isMe: false, canRemove: false, balance: BalanceUiSettled.shared),
+        MemberItem(id: "taras", name: "Taras", isMe: false, canRemove: false, balance: BalanceUiSettled.shared),
     ],
+    transfers: [],
     expenses: [
-        ExpenseItem(id: "3", title: "Museum tickets", amount: "₴ 1 200,00", paidBy: PayerUiMember(name: "Taras")),
-        ExpenseItem(id: "2", title: "Dinner at the market square", amount: "₴ 2 680,00", paidBy: PayerUiMember(name: "Olena")),
-        ExpenseItem(id: "1", title: "Hotel, 2 nights", amount: "₴ 1 600,00", paidBy: PayerUiYou.shared),
-    ]
+        ExpenseItem(id: "3", title: "Museum tickets", amount: "₴ 1 200,00", paidBy: PersonUiMember(name: "Taras")),
+        ExpenseItem(id: "2", title: "Dinner at the market square", amount: "₴ 2 680,00", paidBy: PersonUiMember(name: "Olena")),
+        ExpenseItem(id: "1", title: "Hotel, 2 nights", amount: "₴ 1 600,00", paidBy: PersonUiYou.shared),
+    ],
+    settlements: []
 )
 
 #Preview("Content") {
