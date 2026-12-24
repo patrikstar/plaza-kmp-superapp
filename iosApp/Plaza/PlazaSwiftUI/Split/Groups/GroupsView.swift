@@ -17,7 +17,9 @@ struct GroupsView: View {
     var body: some View {
         GroupsScreen(
             state: model?.state ?? .loading,
-            onGroupTap: { model?.send(GroupsIntentGroupClicked(groupId: $0)) }
+            contentError: model?.overlays.contentError,
+            onRetry: { model?.retryContent() },
+            send: { model?.send($0) }
         )
         .plazaOverlays(
             model?.overlays ?? .empty,
@@ -42,50 +44,108 @@ private extension GroupsUiState {
 /// Stateless rendering — the twin of Compose `GroupsScreen`: state in, events out. Previews use it directly.
 struct GroupsScreen: View {
     let state: GroupsUiState
-    let onGroupTap: (String) -> Void
+    var contentError: ContentError?
+    var onRetry: () -> Void = {}
+    let send: (any GroupsIntent) -> Void
 
     var body: some View {
         // The NavigationStack is RootView's: it gives the iOS large title that collapses into the bar on scroll.
         content
             .plazaScreen(title: Text("Groups"))
+            .toolbar {
+                if !state.isLoading {
+                    ToolbarItem(placement: .primaryAction) {
+                        Button("New group", systemImage: "plus") { send(GroupsIntentCreateGroupClicked.shared) }
+                    }
+                }
+            }
     }
 
     @ViewBuilder
     private var content: some View {
-        if state.isLoading {
+        if let contentError {
+            ContentErrorView(error: contentError, onRetry: onRetry)
+        } else if state.isLoading {
             // Built-in skeleton: real rows with sample data, drawn as placeholders. Compose needs hand-made bars.
             groupList(GroupsPlaceholder.items)
                 .plazaLoading(accessibilityLabel: Text("Loading groups"))
         } else if state.isEmpty {
             // System empty state (iOS 17): standard layout, Dynamic Type and VoiceOver out of the box.
-            ContentUnavailableView(
-                "No groups yet",
-                systemImage: "person.3",
-                description: Text("Create a group to start splitting expenses with friends.")
-            )
+            ContentUnavailableView {
+                Label("No groups yet", systemImage: "person.3")
+            } description: {
+                Text("Create a group to start splitting expenses with friends.")
+            } actions: {
+                Button("New group") { send(GroupsIntentCreateGroupClicked.shared) }
+                    .buttonStyle(PlazaButtonStyle(.primary))
+            }
         } else {
             groupList(state.groups)
         }
     }
 
     private func groupList(_ groups: [GroupItem]) -> some View {
-        List(groups, id: \.id) { group in
-            Button {
-                onGroupTap(group.id)
-            } label: {
-                PlazaListRow(
-                    title: Text(verbatim: group.name),
-                    // Interpolating an Int makes the key "%lld members"; its plural forms live in Localizable.xcstrings.
-                    subtitle: Text("\(Int(group.memberCount)) members"),
-                    showsDisclosure: true
-                ) {
-                    BalanceView(balance: group.balance)
+        List {
+            if !state.owedToMe.isEmpty || !state.owedByMe.isEmpty {
+                TotalsCard(owedToMe: state.owedToMe, owedByMe: state.owedByMe)
+                    // The card has its own fill and corners: the row must not add another.
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+            Section {
+                ForEach(groups, id: \.id) { group in
+                    Button {
+                        send(GroupsIntentGroupClicked(groupId: group.id))
+                    } label: {
+                        PlazaListRow(
+                            title: Text(verbatim: group.name),
+                            // Interpolating an Int makes the key "%lld members"; its plural forms live in
+                            // Localizable.xcstrings.
+                            subtitle: Text("\(Int(group.memberCount)) members"),
+                            showsDisclosure: true
+                        ) {
+                            TintTile(name: group.name)
+                        } trailing: {
+                            BalanceView(balance: group.balance)
+                        }
+                    }
+                    .accessibilityHint(Text("Opens the group"))
                 }
             }
             .plazaRowBackground()
-            .accessibilityHint(Text("Opens the group"))
         }
         .plazaListStyle()
+    }
+}
+
+/// What friends owe me and what I owe them over all groups: one line per currency, never converted.
+private struct TotalsCard: View {
+    let owedToMe: [String]
+    let owedByMe: [String]
+
+    var body: some View {
+        HStack(alignment: .top, spacing: PlazaSpacing.md) {
+            if !owedToMe.isEmpty { column(Text("You are owed"), owedToMe) }
+            if !owedByMe.isEmpty { column(Text("You owe"), owedByMe) }
+        }
+        .padding(PlazaSpacing.md)
+        .foregroundStyle(Color.plazaOnBrand)
+        .background(Color.plazaBrandPrimary, in: RoundedRectangle(cornerRadius: PlazaRadius.xl, style: .continuous))
+    }
+
+    private func column(_ label: Text, _ amounts: [String]) -> some View {
+        VStack(alignment: .leading, spacing: PlazaSpacing.xxs) {
+            label.plazaTextStyle(.label)
+            ForEach(amounts, id: \.self) { amount in
+                // Never break an amount over two lines: a long one gets smaller digits (ADR-010).
+                Text(verbatim: amount)
+                    .plazaTextStyle(.headline)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .accessibilityElement(children: .combine)
     }
 }
 
@@ -123,15 +183,22 @@ private let previewGroups: [GroupItem] = [
 
 #Preview("Content") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: previewGroups, owedToMe: [], owedByMe: []), onGroupTap: { _ in }) }
+    NavigationStack {
+        GroupsScreen(
+            state: GroupsUiState(
+                isLoading: false, groups: previewGroups, owedToMe: ["₴ 230,00", "€ 42,50"], owedByMe: ["₴ 1 450,00"]
+            ),
+            send: { _ in }
+        )
+    }
 }
 
 #Preview("Loading") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: []), onGroupTap: { _ in }) }
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: []), send: { _ in }) }
 }
 
 #Preview("Empty") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: [], owedToMe: [], owedByMe: []), onGroupTap: { _ in }) }
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: [], owedToMe: [], owedByMe: []), send: { _ in }) }
 }

@@ -53,11 +53,19 @@ final class KotlinScreenModel<State: AnyObject, Intent: AnyObject, Effect: AnyOb
 
     func dismiss(_ dialog: any ScreenDialog) {
         viewModel.onDialogDismissed(dialog: dialog)
+        // At once, not with the next `for await` value: until then the closed alert would still count as presented.
+        overlays = viewModel.overlays.value
     }
 
     /// A button of a blocking load dialog: Retry reloads the content, Back leaves the screen (ADR-017).
     func onDialogAction(_ dialog: any ScreenDialog, _ action: ScreenDialogAction) {
         viewModel.onDialogAction(dialog: dialog, action: action)
+        overlays = viewModel.overlays.value
+    }
+
+    /// Retry of a root screen's failed load, shown inline by `ContentErrorView`.
+    func retryContent() {
+        viewModel.onContentRetry()
     }
 
     private func observeState() async {

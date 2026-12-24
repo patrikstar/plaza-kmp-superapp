@@ -14,7 +14,7 @@ public struct InitialAvatar: View {
 
     public var body: some View {
         Text(verbatim: String(name.prefix(1)).uppercased())
-            .plazaTextStyle(.label)
+            .plazaTextStyle(size < 56 ? .label : .headline)
             .foregroundStyle(Color.plazaTextPrimary)
             .frame(width: size, height: size)
             .background(Color.plazaSurfaceMuted, in: Circle())
