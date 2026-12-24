@@ -36,9 +36,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.filter
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import org.koin.core.annotation.InjectedParam
@@ -71,26 +71,29 @@ public class ConversationViewModel internal constructor(
             .cachedIn(viewModelScope)
 
     init {
-        combine(
+        val content = combine(
             repository.observeConversation(id),
             repository.observeTyping(),
             repository.observeIsOnline(),
         ) { conversation, typing, isOnline -> Triple(conversation, typing[id].orEmpty(), isOnline) }
+        // Together, so that a failure of any of them is shown, and Retry starts them all again.
+        merge(content, reloadChangedMessages(), markVisibleRead())
             .observeScreenContent(
                 onBack = { navigator.back() },
                 onValue = { (conversation, typing, isOnline) ->
                     if (conversation == null) showNotFound() else show(conversation, typing, isOnline)
                 },
             )
-        repository.observeMessageChanges()
-            .onEach { pagingSources.invalidate() }
-            .launchIn(viewModelScope)
+    }
+
+    private fun reloadChangedMessages(): Flow<Nothing> =
+        repository.observeMessageChanges().transform { pagingSources.invalidate() }
+
+    private fun markVisibleRead(): Flow<Nothing> =
         combine(repository.observeUnreadCount(id), isVisible) { unread, isVisible -> isVisible && unread > 0 }
             .filter { it }
-            // A failure is not worth a dialog: the messages stay unread, and the next one tries again.
-            .onEach { repository.markRead(id) }
-            .launchIn(viewModelScope)
-    }
+            // A failure to mark is not worth a dialog: the messages stay unread, and the next one tries again.
+            .transform { repository.markRead(id) }
 
     override fun onIntent(intent: ConversationIntent) {
         when (intent) {

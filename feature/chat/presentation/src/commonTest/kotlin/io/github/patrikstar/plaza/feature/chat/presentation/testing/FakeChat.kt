@@ -19,6 +19,7 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -60,6 +61,10 @@ internal class FakeChatRepository : ChatRepository {
     var markReadCalls = 0
     var failure: AppError? = null
 
+    /** Thrown by [observeMessageChanges] and by one conversation's [observeUnreadCount], like a database that can't be read. */
+    var changesFailure: Exception? = null
+    var unreadFailure: Exception? = null
+
     override fun observeConversations(): Flow<List<ConversationSummary>> = conversations
 
     override fun observeConversation(id: ConversationId): Flow<Conversation?> = conversation.map { found ->
@@ -72,7 +77,8 @@ internal class FakeChatRepository : ChatRepository {
 
     override fun observeUnreadCount(): Flow<Int> = unread
 
-    override fun observeUnreadCount(id: ConversationId): Flow<Int> = unread
+    override fun observeUnreadCount(id: ConversationId): Flow<Int> =
+        unread.onEach { unreadFailure?.let { throw it } }
 
     override suspend fun openDirectChat(contact: ContactId): Outcome<ConversationId> =
         outcome { ConversationId("${contact.value}-chat") }
@@ -96,7 +102,7 @@ internal class FakeChatRepository : ChatRepository {
         return Outcome.Success(MessagesPage(page, next))
     }
 
-    override fun observeMessageChanges(): Flow<Unit> = messages.map { }
+    override fun observeMessageChanges(): Flow<Unit> = messages.map { changesFailure?.let { throw it } }
 
     override suspend fun sendMessage(id: ConversationId, text: String, replyTo: MessageId?): Outcome<Unit> = outcome {
         sent += text

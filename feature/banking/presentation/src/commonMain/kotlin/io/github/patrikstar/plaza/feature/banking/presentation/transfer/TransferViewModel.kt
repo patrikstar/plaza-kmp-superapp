@@ -46,6 +46,9 @@ public class TransferViewModel internal constructor(
     /** A tap that arrives while the sheet is closing sends nothing more (the key would make it a no-op anyway). */
     private var isSent = false
 
+    /** The source of the last try whose answer never came: the money may have moved. */
+    private var unansweredFromId: String? = null
+
     init {
         repository.observeAccounts().take(1).observeScreenContent(
             onBack = { navigator.back() },
@@ -172,13 +175,28 @@ public class TransferViewModel internal constructor(
                         when {
                             error.code == BankingErrorCodes.RATE_CHANGED -> showNewRate()
                             formError != null -> reduce { copy(error = formError, canSend = false) }
-                            else -> showError(error)
+                            error.code == BankingErrorCodes.IDEMPOTENCY_CONFLICT ->
+                                openMade(unansweredFromId ?: from)
+                            else -> {
+                                unansweredFromId = from
+                                showError(error)
+                            }
                         }
                     }
             } finally {
                 isSending = false
             }
         }
+    }
+
+    /**
+     * An earlier try went through, but its answer was lost, and the form has changed since. A new key would move money
+     * twice: show the transfer that was made, the newest in the history of [fromId].
+     */
+    private fun openMade(fromId: String) {
+        isSent = true
+        navigator.back()
+        navigator.navigate(BankingRoute.AccountHistory(fromId))
     }
 
     /** Never sends by itself: another amount would arrive than the one the user agreed to. */
