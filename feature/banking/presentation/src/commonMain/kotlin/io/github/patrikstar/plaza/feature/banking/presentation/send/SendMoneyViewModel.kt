@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
 import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
 import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentConfirmation
+import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
 import io.github.patrikstar.plaza.feature.banking.domain.PaymentRequest
 import io.github.patrikstar.plaza.feature.banking.domain.Recipient
 import io.github.patrikstar.plaza.feature.banking.domain.RecipientAccount
@@ -259,11 +260,7 @@ public class SendMoneyViewModel internal constructor(
         launchWithLoading {
             try {
                 when (val outcome = repository.sendPayment(request.copy(code = code))) {
-                    is Outcome.Success -> {
-                        isSent = true
-                        navigator.back()
-                        navigator.navigate(BankingRoute.PaymentDetails(outcome.value.value))
-                    }
+                    is Outcome.Success -> openSent(outcome.value)
                     is Outcome.Failure -> showSendError(outcome.error)
                 }
             } finally {
@@ -272,8 +269,17 @@ public class SendMoneyViewModel internal constructor(
         }
     }
 
+    private fun openSent(id: PaymentId) {
+        isSent = true
+        navigator.back()
+        navigator.navigate(BankingRoute.PaymentDetails(id.value))
+    }
+
     private fun showSendError(error: AppError) {
         when (error.code) {
+            // An earlier try went through, but its answer was lost, and the form has changed since. A new key would send
+            // money twice: show the payment that was made.
+            BankingErrorCodes.IDEMPOTENCY_CONFLICT -> openSent(PaymentId(key.value))
             BankingErrorCodes.CODE_INVALID -> reduce { copy(code = "", codeError = PaymentCodeError.Invalid) }
             BankingErrorCodes.CODE_EXPIRED -> reduce { copy(code = "", codeError = PaymentCodeError.Expired) }
             // The bank asks for codes from a smaller amount than this version of the app knows.

@@ -61,6 +61,8 @@ Money stays simulated: no network, the recipient's bank is a simulation on the d
   completed.
 
 ## Consequences
+- After a lost answer and a changed form the bank answers `IDEMPOTENCY_CONFLICT`: the app opens the payment that was
+  sent. The changed one isn't sent, and the key is never renewed: that could pay twice.
 - The schema changed while `plaza.db` stays at version 1 (no migrations before release, ADR-027): an installed debug
   app needs its data cleared.
 - A rejected payment's Split debt stays open: the user can pay again or record it by hand.

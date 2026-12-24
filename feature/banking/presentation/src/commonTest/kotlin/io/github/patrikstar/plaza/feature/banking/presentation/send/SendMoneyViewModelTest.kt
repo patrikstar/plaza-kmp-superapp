@@ -1,8 +1,10 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.send
 
 import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
@@ -265,6 +267,44 @@ class SendMoneyViewModelTest : MainDispatcherTest() {
 
         assertEquals(CODE, repository.payRequests.last().code)
         assertEquals(BankingRoute.PaymentDetails("p2"), navigator.current)
+    }
+
+    @Test
+    fun aChangedPaymentAfterALostAnswerOpensTheOneThatWasSent() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient(amount = "100")
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        repository.sendOutcomes += Outcome.Failure(AppError(ClientErrorCodes.TIMEOUT))
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+        viewModel.onDialogDismissed(ScreenDialog.GeneralError)
+
+        viewModel.onIntent(SendMoneyIntent.BackClicked)
+        viewModel.onIntent(SendMoneyIntent.AmountChanged("200"))
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        repository.sendOutcomes += Outcome.Failure(AppError(BankingErrorCodes.IDEMPOTENCY_CONFLICT))
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+
+        // One key for both, or the bank would send the money twice.
+        val sentKey = repository.payRequests.map { it.key }.distinct().single()
+        assertNull(viewModel.overlays.value.dialog)
+        assertEquals(
+            listOf(Home, BankingRoute.Overview, BankingRoute.PaymentDetails(sentKey.value)),
+            navigator.backStack.value,
+        )
+    }
+
+    @Test
+    fun aCodeForAPaymentThatWasAlreadySentOpensIt() {
+        val viewModel = viewModel()
+        viewModel.typeNewRecipient(amount = "10000")
+        viewModel.onIntent(SendMoneyIntent.ContinueClicked)
+        repository.codeOutcome = Outcome.Failure(AppError(BankingErrorCodes.IDEMPOTENCY_CONFLICT))
+
+        viewModel.onIntent(SendMoneyIntent.SendClicked)
+
+        val key = repository.codeRequests.single().key
+        assertNull(viewModel.overlays.value.dialog)
+        assertEquals(BankingRoute.PaymentDetails(key.value), navigator.current)
     }
 
     @Test
