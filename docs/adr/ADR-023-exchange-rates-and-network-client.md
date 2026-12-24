@@ -76,7 +76,7 @@ the client then switches base URL, not code.
   a note when the rates are stale, the source credited at the bottom.
 
 ### Clients
-Android and iOS-Compose (shared Compose UI). SwiftUI is deferred (ROADMAP "SwiftUI catch-up"); its umbrella links
+Android and iOS-Compose (shared Compose UI). SwiftUI got it in the catch-up (2026-12-24); its umbrella links
 the new modules so the Koin graph check still passes.
 
 ## Consequences

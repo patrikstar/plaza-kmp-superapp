@@ -1,8 +1,8 @@
 package io.github.patrikstar.plaza.feature.budget.presentation.categoryform
 
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.feature.budget.presentation.BudgetTitleError
 import io.github.patrikstar.plaza.feature.budget.presentation.NAME_MAX_LENGTH
-import io.github.patrikstar.plaza.feature.budget.presentation.TitleError
 
 /**
  * A preset category ([presetKey] set) keeps its localized name: only the limit is editable. An empty [limit] means no
@@ -13,7 +13,7 @@ public data class CategoryFormUiState(
     val isEditing: Boolean = false,
     val presetKey: String? = null,
     val name: String = "",
-    val nameError: TitleError? = null,
+    val nameError: BudgetTitleError? = null,
     val nameMaxLength: Int = NAME_MAX_LENGTH,
     val limit: String = "",
     val limitError: AmountInputError? = null,

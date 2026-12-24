@@ -6,7 +6,7 @@ import io.github.patrikstar.plaza.feature.budget.domain.ImportSplitExpenses
 import io.github.patrikstar.plaza.feature.budget.presentation.bankimport.ImportFromBankViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.categories.CategoriesViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.categoryform.CategoryFormViewModel
-import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.ExpenseFormViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.BudgetExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.month.MonthViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetMiniApp
 import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.ImportFromSplitViewModel
@@ -28,7 +28,7 @@ public val budgetPresentationModule: Module = module {
     factory<ImportSplitExpenses>()
     factory<ImportCardPayments>()
     viewModel<MonthViewModel>()
-    viewModel<ExpenseFormViewModel>()
+    viewModel<BudgetExpenseFormViewModel>()
     viewModel<CategoriesViewModel>()
     viewModel<CategoryFormViewModel>()
     viewModel<PickSplitGroupViewModel>()

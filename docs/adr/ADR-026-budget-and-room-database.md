@@ -76,5 +76,5 @@ no emulator, no Robolectric.
 - The rate used for a conversion isn't stored with the expense; the budget keeps only the converted amount.
 - Changing the default currency later doesn't touch an existing budget (it would need to convert every amount).
 - No migration yet: version 1. The first schema change adds a migration and a test against `schemas/1.json`.
-- SwiftUI gets the Budget screens in the SwiftUI catch-up; its graph already contains the budget modules and binds
-  a `DatabaseDirectory`. The iOS-Compose app shows Budget through the shared UI (not run while iOS builds are paused).
+- SwiftUI got the Budget screens in the SwiftUI catch-up (2026-12-24). There the donut is a `SectorMark` of Swift Charts,
+  the system's own framework, instead of a drawing on a canvas; the category is a menu in the form instead of chips. The iOS-Compose app shows Budget through the shared UI (not run while iOS builds are paused).

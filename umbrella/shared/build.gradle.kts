@@ -19,7 +19,9 @@ kotlin {
             export(projects.core.presentation)
             export(projects.feature.auth.presentation)
             export(projects.feature.banking.presentation)
+            export(projects.feature.budget.presentation)
             export(projects.feature.kyc.api)
+            export(projects.feature.rates.presentation)
             export(projects.feature.settings.api)
             export(projects.feature.settings.presentation)
             export(projects.feature.split.presentation)
@@ -34,7 +36,9 @@ kotlin {
             api(projects.core.presentation)
             api(projects.feature.auth.presentation)
             api(projects.feature.banking.presentation)
+            api(projects.feature.budget.presentation)
             api(projects.feature.kyc.api)
+            api(projects.feature.rates.presentation)
             api(projects.feature.settings.api)
             api(projects.feature.settings.presentation)
             api(projects.feature.split.presentation)
@@ -46,18 +50,14 @@ kotlin {
             implementation(projects.feature.applock.presentation)
             implementation(projects.feature.auth.data)
             implementation(projects.feature.split.data)
-            // Not exported yet: Exchange rates ship Android-first (ADR-023); listed so the Koin
-            // compile-time graph check sees their definitions.
             implementation(projects.core.network)
             implementation(projects.feature.rates.data)
-            implementation(projects.feature.rates.presentation)
             // The graph needs a DataStoreDirectory from this assembler.
             implementation(projects.core.datastore)
             implementation(projects.feature.settings.data)
-            // Budget: Android-first (ADR-026). The graph needs a DatabaseDirectory from this assembler.
+            // The graph needs a DatabaseDirectory from this assembler.
             implementation(projects.core.database)
             implementation(projects.feature.budget.data)
-            implementation(projects.feature.budget.presentation)
             implementation(projects.feature.banking.data)
             // Chat: Android-first (ADR-031); uses the same app database.
             implementation(projects.feature.chat.data)

@@ -54,7 +54,6 @@ private extension GroupDetailsUiState {
 }
 
 /// Stateless rendering — the twin of Compose `GroupDetailsScreen`. Previews use it directly.
-/// "Move my shares to Budget" comes with Budget (ROADMAP, "SwiftUI catch-up").
 struct GroupDetailsScreen: View {
     let state: GroupDetailsUiState
     var send: (any GroupDetailsIntent) -> Void = { _ in }
@@ -164,6 +163,9 @@ struct GroupDetailsScreen: View {
                         ExpenseRow(expense: expense)
                     }
                     .accessibilityHint(Text("Edit expense"))
+                }
+                if state.canMoveToBudget {
+                    Button("Move my shares to Budget") { send(GroupDetailsIntentMoveToBudgetClicked.shared) }
                 }
             }
         }

@@ -182,17 +182,17 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
         `plazaModule`.
   - [x] Tabs at the bottom (ADR-045 Amendment 1). Chat is a placeholder.
   - [x] The account page, `EditProfile` and `DeleteAccount` (ADR-044, ADR-045).
-- [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
+- [x] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
       `BasePickerViewModel`) (ADR-023).
 - [x] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split
       stops being the SwiftUI root (ADR-041); closing an account and `ClosedAccountsViewModel` (ADR-046).
 - [x] Settings: theme, default currency, and the language in the iOS settings (ADR-025 Amendment 1). The app lock's row comes
       with the lock.
 - [x] The main screen's personal header.
-- [ ] Budget: month, expense and category forms, Split import (`BudgetRoute`, six ViewModels), the "Move my shares
+- [x] Budget: month, expense and category forms, both imports (`BudgetRoute`, seven ViewModels), the "Move my shares
       to Budget" button in group details, chart colors in SwiftUI (ADR-026).
-- [~] Banking: overview, card details, paged history (ADR-029 Amendment 1), transfer sheet are done
-      (`BankingRoute`); Budget's "From a card" import comes with Budget.
+- [x] Banking: overview, card details, paged history (ADR-029 Amendment 1), the transfer sheet and Budget's "From a
+      card" import.
 - [x] Banking payments: send money (form, review, code), payment details, statuses in history, "Pay from Plaza
       Banking" in settle-up (ADR-030).
 - [x] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
