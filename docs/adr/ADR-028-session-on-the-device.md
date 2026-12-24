@@ -49,5 +49,5 @@ without first flashing sign-in.
   is the next M2 step).
 - The session file is not encrypted; it must be before it holds a token (M6).
 - A pending one-time code doesn't survive a restart (the screen already handles a missing challenge, ADR-021).
-- iOS-Compose gets the same behavior through `PlazaApp` (not run while iOS builds are paused). The SwiftUI app keeps
-  its own start route until its sign-in screens exist; it gets `AppStart` in the SwiftUI catch-up.
+- iOS-Compose gets the same behavior through `PlazaApp` (not run while iOS builds are paused). The SwiftUI app uses
+  `AppStart` too, since it has sign-in screens (2026-12-24).

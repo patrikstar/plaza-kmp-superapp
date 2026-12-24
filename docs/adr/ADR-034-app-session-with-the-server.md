@@ -56,4 +56,4 @@ the account stays on the phone and works offline. The server is the source of tr
 - **Signing in needs a running server.** Until one is deployed, a release build can't sign in.
 - Until a mini-app syncs, a sign-out loses its data for good; the dialog says so. Chat is the first that comes back
   ([ADR-035](ADR-035-chat-between-accounts.md)).
-- iOS-Compose gets the same through shared code; not run while iOS is paused. The SwiftUI app has no sign-in yet.
+- iOS-Compose gets the same through shared code; not run while iOS is paused. SwiftUI has the sign-in screens since 2026-12-24.

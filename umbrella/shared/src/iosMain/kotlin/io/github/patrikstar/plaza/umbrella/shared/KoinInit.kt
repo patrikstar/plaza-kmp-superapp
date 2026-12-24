@@ -1,14 +1,12 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
-import io.github.patrikstar.plaza.app.graph.plazaFeaturesModule
+import io.github.patrikstar.plaza.app.graph.plazaModule
 import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.common.iosAppInfo
 import io.github.patrikstar.plaza.core.database.DatabaseDirectory
 import io.github.patrikstar.plaza.core.database.iosDatabaseDirectory
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import io.github.patrikstar.plaza.core.datastore.iosDataStoreDirectory
-import io.github.patrikstar.plaza.core.navigation.Navigator
-import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.core.network.ServerAddress
 import io.github.patrikstar.plaza.core.network.iosServerAddress
 import org.koin.core.context.startKoin
@@ -25,7 +23,7 @@ fun initKoin() {
     startKoin {
         modules(
             iosSwiftUIAppModule,
-            plazaFeaturesModule,
+            plazaModule,
         )
     }
 }
@@ -36,11 +34,6 @@ private val iosSwiftUIAppModule: Module = module {
     single<DataStoreDirectory> { create(::iosDataStoreDirectory) }
     single<DatabaseDirectory> { create(::iosDatabaseDirectory) }
     single<ServerAddress> { create(::iosServerAddress) }
-
-    // No sign-in screens in SwiftUI yet (deferred, ROADMAP): it starts in Split, not on `AuthRoute.Intro`.
-    single<Navigator> { create(::splitFirstNavigator) }
 }
-
-private fun splitFirstNavigator(): Navigator = Navigator(startRoute = SplitRoute.Groups)
 
 private fun iosSwiftUIAppInfo(): AppInfo = iosAppInfo(AppInfo.Platform.IosSwiftUI)

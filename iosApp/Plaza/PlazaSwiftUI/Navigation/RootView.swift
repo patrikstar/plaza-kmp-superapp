@@ -2,25 +2,91 @@ import PlazaDesignSystem
 import Shared
 import SwiftUI
 
-/// The app's single `NavigationStack`, driven by the shared Navigator through `AppRouter`.
-/// Twin of Compose `PlazaApp`. Tabs (one NavigationStack per tab inside a TabView) come with the shell.
-/// A modal route on top of the stack is shown as a sheet over it (ADR-018).
+/// The root of the app, twin of Compose `PlazaApp`: the splash, then the screens. The first screen depends on the stored
+/// session (ADR-028), so nothing of it exists before Kotlin's `AppStart` has decided.
 struct RootView: View {
-    @State private var router = AppRouter()
+    @State private var isReady = false
+    @State private var isSplashFinished = false
 
     var body: some View {
-        NavigationStack(path: $router.path) {
-            RouteView(route: router.root.route)
-                .navigationDestination(for: RouteKey.self) { key in
-                    RouteView(route: key.route)
+        ZStack {
+            if isSplashFinished {
+                ScreensView()
+                    .transition(.opacity)
+            } else {
+                AnimatedSplash(isReady: isReady) {
+                    withAnimation(.easeInOut(duration: PlazaMotion.base)) { isSplashFinished = true }
                 }
+            }
         }
+        .reportsUserActivity()
+        .tint(.plazaBrandPrimary)
+        .task {
+            // Throws only when the task is cancelled.
+            guard (try? await Shell.shared.appStart().start()) != nil else { return }
+            isReady = true
+        }
+    }
+}
+
+/// The screens of the shared back stack through `AppRouter`: one `NavigationStack` while signed out, the tabs after it.
+/// A modal route on top of the stack is shown as a sheet over either (ADR-018).
+private struct ScreensView: View {
+    @State private var router = AppRouter()
+    @State private var counts: [String: Int] = [:]
+
+    var body: some View {
+        ZStack {
+            if let selectedTab = router.selectedTab {
+                tabs(selected: selectedTab)
+                    .transition(.opacity)
+            } else {
+                ScreenStack(root: router.root, path: $router.path)
+                    .transition(.opacity)
+            }
+        }
+        .animation(.easeInOut(duration: PlazaMotion.base), value: router.selectedTab == nil)
         // Swipe-down writes `nil` back → AppRouter reports the shorter stack to Kotlin.
         .sheet(item: $router.sheet) { key in
             RouteView(route: key.route)
         }
         // Lives as long as the root view (= the app): keeps Swift in sync with every Kotlin back stack change.
         .task { await router.observe() }
+        // Here and not on each tab, whose `.task` runs only while it is open.
+        .task {
+            for await newCounts in Shell.shared.tabCounts() {
+                counts = newCounts.mapValues(\.intValue)
+            }
+        }
+    }
+
+    private func tabs(selected: RouteKey) -> some View {
+        TabView(selection: Binding(get: { selected }, set: { router.select(tab: $0) })) {
+            ForEach(router.tabs, id: \.id) { tab in
+                let key = RouteKey(tab.route)
+                let appearance = TabAppearance(id: tab.id)
+                ScreenStack(root: key, path: router.path(of: key))
+                    .tabItem { Label(appearance.title, systemImage: appearance.systemImage) }
+                    .badge(counts[tab.id] ?? 0)
+                    .tag(key)
+            }
+        }
+    }
+}
+
+private struct ScreenStack: View {
+    let root: RouteKey
+    @Binding var path: [RouteKey]
+
+    var body: some View {
+        NavigationStack(path: $path) {
+            RouteView(route: root.route)
+                .navigationDestination(for: RouteKey.self) { key in
+                    RouteView(route: key.route)
+                        // What a tab opens covers the bar (ADR-045).
+                        .toolbar(.hidden, for: .tabBar)
+                }
+        }
     }
 }
 
@@ -29,11 +95,18 @@ private struct RouteView: View {
     let route: any Route
 
     var body: some View {
-        if let split = route as? any SplitRoute {
+        if let auth = route as? any AuthRoute {
+            AuthDestination(route: auth)
+        } else if let split = route as? any SplitRoute {
             SplitDestination(route: split)
+        } else if let tab = Shell.shared.tabs().first(where: { RouteKey($0.route) == RouteKey(route) }) {
+            if tab.id == "home" {
+                HomeView()
+            } else {
+                NotInThisVersionView(title: TabAppearance(id: tab.id).title)
+            }
         } else {
-            // Only reachable if a feature adds routes without registering its views here.
-            ContentUnavailableView("Unknown screen", systemImage: "questionmark.square.dashed")
+            NotInThisVersionView(title: nil)
         }
     }
 }

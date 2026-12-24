@@ -72,14 +72,12 @@ import org.koin.dsl.module
 import org.koin.plugin.module.dsl.create
 
 /**
- * [plazaModule] without the [Navigator]. Assemblers add what only the platform knows: `AppInfo`, `ServerAddress`,
- * `DataStoreDirectory` and `DatabaseDirectory`. Declared first: top-level properties initialize in file order, and
- * [plazaModule] reads this one.
- *
- * For the SwiftUI app, which brings its own start route until its sign-in screens exist (SwiftUI catch-up,
- * ROADMAP). Once they do, SwiftUI uses [plazaModule] and this can be inlined.
+ * Everything except what only an assembler knows (ADR-007 Amendment 2): a new feature module goes here once. Assemblers add
+ * `AppInfo`, `ServerAddress`, `DataStoreDirectory` and `DatabaseDirectory`.
+ * The back stack starts on the intro; [AppStart] moves it to Banking before the first frame if a session is stored on the
+ * device (ADR-028), and [SessionWatch] back to the intro when the session ends.
  */
-public val plazaFeaturesModule: Module = module {
+public val plazaModule: Module = module {
     includes(
         corePresentationModule,
         networkModule,
@@ -124,15 +122,6 @@ public val plazaFeaturesModule: Module = module {
     single<PayFromChat> { create(::payFromChat) }
     single<PayThroughBanking> { create(::payThroughBanking) }
     single<CompletedPaymentHandler> { create(::settleSplitDebts) }
-}
-
-/**
- * Everything except what only an assembler knows (ADR-007 Amendment 2): a new feature module goes here once.
- * The back stack starts on the intro; [AppStart] moves it to Banking before the first frame if a session is stored on the
- * device (ADR-028), and [SessionWatch] back to the intro when the session ends.
- */
-public val plazaModule: Module = module {
-    includes(plazaFeaturesModule)
     single<Navigator> { create(::introFirstNavigator) }
     single<AppStart> { create(::sessionAppStart) }
     single<SessionWatch>(createdAtStart = true) { create(::sessionWatch) }

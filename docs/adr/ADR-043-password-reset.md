@@ -63,4 +63,4 @@ A new code is asked for as for any challenge, `POST /v1/auth/challenges/{id}/res
 - If the answer to the last step is lost on the way, the password is changed but the app doesn't know: it offers to start again,
   and signing in with the new password works too.
 - Changing the password while signed in (Settings) is a separate, later step.
-- iOS-Compose gets the screens through shared code, not built yet; SwiftUI: its catch-up.
+- iOS-Compose gets the screens through shared code, not built yet; SwiftUI has its own since 2026-12-24.

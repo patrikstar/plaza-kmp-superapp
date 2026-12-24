@@ -9,7 +9,7 @@ import io.github.patrikstar.plaza.feature.auth.domain.ProfileField
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.ProfilePart
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.BirthDateError
-import io.github.patrikstar.plaza.feature.auth.presentation.signup.NameError
+import io.github.patrikstar.plaza.feature.auth.presentation.signup.PersonNameError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.PhoneError
 import io.github.patrikstar.plaza.feature.auth.presentation.testing.FakeProfileRepository
 import io.github.patrikstar.plaza.feature.auth.presentation.testing.OLENA_PROFILE
@@ -65,7 +65,7 @@ class EditProfileViewModelTest : MainDispatcherTest() {
         val name = viewModel(ProfilePart.Name)
         name.onIntent(EditProfileIntent.LastNameChanged(" "))
         name.onIntent(EditProfileIntent.SaveClicked)
-        assertEquals(NameError.Required, name.state.value.lastNameError)
+        assertEquals(PersonNameError.Required, name.state.value.lastNameError)
 
         val birthDate = viewModel(ProfilePart.BirthDate)
         birthDate.onIntent(EditProfileIntent.BirthDateSelected(LocalDate(2020, 1, 1).toEpochDays()))

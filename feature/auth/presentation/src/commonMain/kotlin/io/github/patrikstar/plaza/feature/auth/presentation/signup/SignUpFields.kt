@@ -7,8 +7,12 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
 
-/** [code]: ADR-009 field validation code. */
-public enum class NameError(public val code: String) {
+/**
+ * Not just `NameError`: Split has one, and Swift sees the types of all features in one namespace.
+ *
+ * [code]: ADR-009 field validation code.
+ */
+public enum class PersonNameError(public val code: String) {
     Required("validation.required"),
     TooLong("validation.too_long"),
 }
@@ -52,9 +56,9 @@ internal fun validatePhone(phone: String, home: Country?): PhoneError? = when {
     else -> null
 }
 
-internal fun validateName(name: String): NameError? = when {
-    name.isBlank() -> NameError.Required
-    name.trim().length > AccountRules.MAX_NAME_LENGTH -> NameError.TooLong
+internal fun validateName(name: String): PersonNameError? = when {
+    name.isBlank() -> PersonNameError.Required
+    name.trim().length > AccountRules.MAX_NAME_LENGTH -> PersonNameError.TooLong
     else -> null
 }
 

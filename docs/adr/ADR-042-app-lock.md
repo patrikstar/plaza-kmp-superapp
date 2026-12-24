@@ -1,6 +1,6 @@
 # ADR-042: Inactivity, and an app lock with a PIN and biometrics
 
-- **Status:** Accepted
+- **Status:** Accepted (SwiftUI reports actions but has no dialog and no lock screen yet, ROADMAP)
 - **Date:** 2026-12-23
 - **Refines:** [ADR-028](ADR-028-session-on-the-device.md) and [ADR-034](ADR-034-app-session-with-the-server.md) (what stands
   between a stored session and the screen), [ADR-021](ADR-021-sign-in-email-password-otp.md) and

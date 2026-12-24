@@ -16,6 +16,7 @@ kotlin {
             // Koin) is linked but invisible to Swift: smaller header, faster Swift compile, clean surface.
             export(projects.core.navigation)
             export(projects.core.presentation)
+            export(projects.feature.auth.presentation)
             export(projects.feature.split.presentation)
         }
     }
@@ -25,15 +26,15 @@ kotlin {
             // `api` is required for export().
             api(projects.core.navigation)
             api(projects.core.presentation)
+            api(projects.feature.auth.presentation)
             api(projects.feature.split.presentation)
             implementation(projects.app.graph)
             implementation(projects.core.common)
+            implementation(projects.shared.kernel)
             implementation(projects.feature.applock.data)
             implementation(projects.feature.applock.domain)
             implementation(projects.feature.applock.presentation)
             implementation(projects.feature.auth.data)
-            // Not exported: SwiftUI has no sign-in screens yet (ADR-021); the Koin graph still holds its ViewModels.
-            implementation(projects.feature.auth.presentation)
             implementation(projects.feature.split.data)
             // Not exported yet: Exchange rates ship Android-first (ADR-023); listed so the Koin
             // compile-time graph check sees their definitions.

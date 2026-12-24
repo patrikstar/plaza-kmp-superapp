@@ -66,4 +66,6 @@ animated splash screens" above for the screen that follows the system one.
 - Every start is about 1.5 s longer. The first screen is composed, and loads its data, after the animation.
 - The size and colors of the mark are now also in `AnimatedSplash`/`SplashColors`: change them together with the
   places listed above.
-- iOS-Compose shows it, too (not run while iOS builds are paused); iOS-SwiftUI gets it in the catch-up.
+- iOS-Compose shows it, too (not run while iOS builds are paused); iOS-SwiftUI has its own (`PlazaMark`,
+  `AnimatedSplash`): iOS removes the launch screen with the first frame, so there the resting mark also covers the wait
+  for `AppStart`.

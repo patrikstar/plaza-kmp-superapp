@@ -9,7 +9,7 @@
   Knows no feature; features pass their `entry<…>` providers. The icons on the main screen come from `bankingEntries(miniApps)`:
   each mini-app's `ui` exposes a `MiniAppAppearance`, the assemblers (`MainActivity`, `MainViewController`) list them.
 - `graph/`: `plazaModule`, the Koin graph shared by all three assemblers (start route `AuthRoute.Intro` + every
-  core/feature module; `plazaFeaturesModule` is the same without the `Navigator`). A new feature module is added
+  core/feature module). A new feature module is added
   here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Banking, a new account on to the identity check (ADR-040, ADR-041), `OpenAppSettings`, `CurrentAccount` and `AppLockState`
   (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), `AppStart`: the stored session picks Banking or
   the intro before the first frame (ADR-028), `SessionWatch`: the end of a session opens the intro, and `LocalUserData`:

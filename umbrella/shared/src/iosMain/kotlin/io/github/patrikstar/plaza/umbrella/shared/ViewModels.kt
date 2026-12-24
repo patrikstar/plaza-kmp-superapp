@@ -1,6 +1,12 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
-import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.feature.auth.presentation.forgotpassword.ForgotPasswordViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.intro.IntroViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.auth.presentation.newpassword.NewPasswordViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.addmember.AddMemberViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupViewModel
@@ -17,6 +23,25 @@ import org.koin.core.parameter.parametersOf
  * Swift gets a concrete type per screen and never sees Koin, generics or KClass.
  */
 object ViewModels : KoinComponent {
+    fun intro(store: ScreenViewModelStore): IntroViewModel = store.getOrCreate { get<IntroViewModel>() }
+
+    fun signIn(store: ScreenViewModelStore): SignInViewModel = store.getOrCreate { get<SignInViewModel>() }
+
+    fun signUp(store: ScreenViewModelStore): SignUpViewModel = store.getOrCreate { get<SignUpViewModel>() }
+
+    /** Two runtime parameters → `@InjectedParam challengeId` and `purpose` of the ViewModel. */
+    fun verifyCode(store: ScreenViewModelStore, route: AuthRoute.VerifyCode): VerifyCodeViewModel =
+        store.getOrCreate(key = route.toString()) {
+            get<VerifyCodeViewModel> { parametersOf(route.challengeId, route.purpose) }
+        }
+
+    fun forgotPassword(store: ScreenViewModelStore, route: AuthRoute.ForgotPassword): ForgotPasswordViewModel =
+        store.getOrCreate(key = route.toString()) { get<ForgotPasswordViewModel> { parametersOf(route) } }
+
+    /** Not `newPassword`: Objective-C has rules of its own for names with `new…`, so Swift would see `doNewPassword`. */
+    fun choosePassword(store: ScreenViewModelStore, route: AuthRoute.NewPassword): NewPasswordViewModel =
+        store.getOrCreate(key = route.toString()) { get<NewPasswordViewModel> { parametersOf(route) } }
+
     fun groups(store: ScreenViewModelStore): GroupsViewModel = store.getOrCreate { get<GroupsViewModel>() }
 
     /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
@@ -36,12 +61,4 @@ object ViewModels : KoinComponent {
     /** The route → `@InjectedParam route` of the ViewModel. */
     fun settleUp(store: ScreenViewModelStore, route: SplitRoute.SettleUp): SettleUpViewModel =
         store.getOrCreate(key = route.toString()) { get<SettleUpViewModel> { parametersOf(route) } }
-}
-
-/**
- * The app-wide [Navigator] for the SwiftUI router (`Navigation.shared.navigator()`).
- * A single instance (Koin `single`): the router and every ViewModel see the same back stack.
- */
-object Navigation : KoinComponent {
-    fun navigator(): Navigator = get()
 }

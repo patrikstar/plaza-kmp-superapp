@@ -4,7 +4,7 @@ import io.github.patrikstar.plaza.feature.auth.domain.AccountRules
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.ProfilePart
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.BirthDateError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.BirthDateUi
-import io.github.patrikstar.plaza.feature.auth.presentation.signup.NameError
+import io.github.patrikstar.plaza.feature.auth.presentation.signup.PersonNameError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.PhoneError
 
 /** The sheet that changes one [part] of the profile (ADR-045). Only the fields of that part have a meaning. */
@@ -20,8 +20,8 @@ public data class EditProfileUiState(
     val countryCode: String? = null,
     /** As in the field: a plus and digits. */
     val phone: String = "",
-    val firstNameError: NameError? = null,
-    val lastNameError: NameError? = null,
+    val firstNameError: PersonNameError? = null,
+    val lastNameError: PersonNameError? = null,
     val birthDateError: BirthDateError? = null,
     val phoneError: PhoneError? = null,
     /** The identity check was sent in the meantime, maybe from another device. */
