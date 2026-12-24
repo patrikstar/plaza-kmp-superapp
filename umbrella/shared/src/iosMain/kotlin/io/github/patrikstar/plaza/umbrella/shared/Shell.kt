@@ -58,10 +58,6 @@ object UserActivity : KoinComponent {
         appLock.onUserAction()
     }
 
-    fun onForeground() {
-        appLock.onForeground()
-    }
-
     fun onBackground() {
         appLock.onBackground()
     }

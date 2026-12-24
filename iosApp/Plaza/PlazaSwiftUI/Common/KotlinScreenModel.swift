@@ -48,6 +48,11 @@ final class KotlinScreenModel<State: AnyObject, Intent: AnyObject, Effect: AnyOb
         viewModel.state.value
     }
 
+    /// Takes over `latestState` at once, for a frame that can't wait for `observe()`.
+    func refreshState() {
+        state = latestState
+    }
+
     var effects: SkieSwiftFlow<Effect> {
         viewModel.effects
     }

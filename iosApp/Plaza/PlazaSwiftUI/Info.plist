@@ -17,6 +17,8 @@
 	<true/>
 	<key>NSCameraUsageDescription</key>
 	<string>Plaza photographs your document and your face to confirm who you are.</string>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Open Plaza with your face instead of the PIN.</string>
 	<key>UILaunchScreen</key>
 	<dict>
 		<key>UIColorName</key>

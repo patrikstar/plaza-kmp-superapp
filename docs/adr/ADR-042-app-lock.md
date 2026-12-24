@@ -1,6 +1,6 @@
 # ADR-042: Inactivity, and an app lock with a PIN and biometrics
 
-- **Status:** Accepted (SwiftUI reports actions but has no dialog and no lock screen yet, ROADMAP)
+- **Status:** Accepted (Amendment 1: iOS)
 - **Date:** 2026-12-23
 - **Refines:** [ADR-028](ADR-028-session-on-the-device.md) and [ADR-034](ADR-034-app-session-with-the-server.md) (what stands
   between a stored session and the screen), [ADR-021](ADR-021-sign-in-email-password-otp.md) and
@@ -92,4 +92,17 @@ unlocked phone sees the money. Wanted: biometric entry, and a reaction to 10 min
 - A fingerprint added to the phone later opens Plaza too.
 - The recents screen still shows the last picture of the app; screenshot protection is a separate step.
 - A lock file that can't be read counts as no PIN, as for every DataStore file here.
-- iOS-Compose gets the PIN through shared code, not built yet; Face ID and Touch ID come when iOS resumes. SwiftUI: its catch-up.
+- iOS-Compose gets the PIN through shared code. Face ID, Touch ID and SwiftUI: Amendment 1.
+
+## Amendment 1 (2026-12-24): iOS
+- **Biometrics are Face ID or Touch ID through `LocalAuthentication`, in both apps**, with the policy "biometrics only": the device's
+  passcode doesn't open Plaza, as on Android. `NSFaceIDUsageDescription` is in both apps; without it iOS ends an app that asks for Face ID.
+  Someone who refuses Face ID to Plaza keeps the PIN, and the switch is gone until they allow it in the iOS settings.
+- **In SwiftUI the lock is a window of its own above the app's** (`AppLockWindow`). **Rejected:** a view over the screens: sheets
+  and alerts would lie above it, and closing them on every lock, as `LocalScreensGuard` does it in Compose, would lose what was typed
+  in them. Here everything under the lock stays as it is, hidden from VoiceOver.
+- "Are you still here?" is drawn in that window too, not a system alert: its seconds change.
+- The return of the app is taken from `willEnterForeground`, not from `scenePhase`, which changes only after the first frame.
+- The question and the lock answer to `LockViewModel`, the same as in Compose; `UserActivity` only reports touches, typing and the app going away.
+- iOS keeps a picture of the app for the app switcher and shows it for a moment on return. Covering it belongs to the
+  screenshot protection, as on Android.

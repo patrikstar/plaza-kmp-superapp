@@ -16,6 +16,22 @@
           }
         }
       }
+    },
+    "NSFaceIDUsageDescription" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Open Plaza with your face instead of the PIN."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкривайте Plaza обличчям замість PIN-коду."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

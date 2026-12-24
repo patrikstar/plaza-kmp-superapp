@@ -137,7 +137,7 @@
   - [x] App: registration, delete account (ADR-034), on the account page since ADR-045.
   - [x] Intro with log in, sign up and a demo without a server; sign-up asks for the person and leads to the identity
         check (ADR-040).
-  - [x] App lock: PIN, biometrics on Android, "Are you still here?" after 10 minutes (ADR-042).
+  - [x] App lock: PIN, biometrics, "Are you still here?" after 10 minutes (ADR-042).
   - [x] The phone's password manager in sign-in and sign-up (ADR-021 Amendment 1). Credential Manager and passkeys need a
         domain that vouches for the app: later.
   - [x] Password reset: a code by email, then a new password (ADR-043).
@@ -172,7 +172,7 @@ Since 2026-12-18 features ship Android-first (iOS-Compose shares the UI and keep
 SwiftUI client catches up here, on the same shared core: picked up again on 2026-12-24, one PR per part.
 
 - [x] Animated splash after the launch screen (ADR-013 Amendment 1).
-- [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
+- [x] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
   - [x] Create group, add member, remove member with the shares choice (M1).
   - [x] Expense form: split modes (equally, exact, shares, percent) with per-person values (M1).
   - [x] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
@@ -186,7 +186,7 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
       `BasePickerViewModel`) (ADR-023).
 - [x] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split
       stops being the SwiftUI root (ADR-041); closing an account and `ClosedAccountsViewModel` (ADR-046).
-- [x] Settings: theme, default currency, and the language in the iOS settings (ADR-025 Amendment 1). The app lock's row comes
+- [x] Settings: theme, default currency, and the language in the iOS settings (ADR-025 Amendment 1). The app lock's row came
       with the lock.
 - [x] The main screen's personal header.
 - [x] Budget: month, expense and category forms, both imports (`BudgetRoute`, seven ViewModels), the "Move my shares
@@ -200,8 +200,8 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
       messages on the tab (ADR-031 Amendment 1).
 - [x] Identity check: status and the six-step form (`KycRoute`, two ViewModels), Banking's empty state (ADR-037). The camera
       for both iOS apps (ADR-039 Amendment 1).
-- [ ] App lock: the gate, the PIN screens and its settings (`AppLockRoute`, four ViewModels), Face ID and Touch ID for both iOS
-      apps (ADR-042).
+- [x] App lock: the gate, the PIN screens and its settings (`AppLockRoute`, four ViewModels), Face ID and Touch ID for both iOS
+      apps (ADR-042 Amendment 1).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [x] Root screen inline load error (ADR-017 Amendment 2): `ContentErrorView`, used by Groups.
 

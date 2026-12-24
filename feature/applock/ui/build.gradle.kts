@@ -1,5 +1,5 @@
 // App lock Compose UI (ADR-042), shared by Android and the iOS-Compose app: the gate around the screens, the PIN screens, the
-// lock's settings. The SwiftUI app gets its own in the SwiftUI catch-up (ROADMAP).
+// lock's settings. The SwiftUI app has its own.
 plugins {
     alias(libs.plugins.plaza.kmp.compose)
 }
@@ -14,7 +14,6 @@ kotlin {
             // `api`: appLockEntries() extends Navigation 3's EntryProviderScope.
             api(libs.androidx.navigation3.ui)
         }
-        // Face ID and Touch ID are deferred with the rest of iOS (ADR-042).
         androidMain.dependencies {
             implementation(libs.androidx.activity.compose)
             implementation(libs.androidx.biometric.compose)

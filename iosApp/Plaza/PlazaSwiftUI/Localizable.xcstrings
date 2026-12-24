@@ -344,6 +344,22 @@
         }
       }
     },
+    "%lld of %lld digits entered" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld of %2$lld digits entered"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введено цифр: %lld з %lld"
+          }
+        }
+      }
+    },
     "2 Latin letters and 6 digits" : {
       "localizations" : {
         "uk" : {
@@ -651,6 +667,16 @@
         }
       }
     },
+    "Are you still here?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви ще тут?"
+          }
+        }
+      }
+    },
     "Arrives: %@" : {
       "localizations" : {
         "uk" : {
@@ -941,6 +967,16 @@
         }
       }
     },
+    "Change PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити PIN-код"
+          }
+        }
+      }
+    },
     "Chat" : {
       "localizations" : {
         "uk" : {
@@ -1211,6 +1247,16 @@
         }
       }
     },
+    "Create a 4-digit PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Придумайте PIN-код із 4 цифр"
+          }
+        }
+      }
+    },
     "Create a group in Split, add expenses, and move your share here." : {
       "localizations" : {
         "uk" : {
@@ -1229,6 +1275,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Створіть групу, щоб ділити витрати з друзями."
+          }
+        }
+      }
+    },
+    "Create a PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створити PIN-код"
           }
         }
       }
@@ -1329,6 +1385,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Видалити витрату"
+          }
+        }
+      }
+    },
+    "Delete the last digit" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стерти останню цифру"
           }
         }
       }
@@ -1617,6 +1683,16 @@
         }
       }
     },
+    "Enter your current PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введіть поточний PIN-код"
+          }
+        }
+      }
+    },
     "Enter your email" : {
       "localizations" : {
         "uk" : {
@@ -1663,6 +1739,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введіть номер телефону"
+          }
+        }
+      }
+    },
+    "Enter your PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введіть PIN-код"
           }
         }
       }
@@ -1901,6 +1987,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Забули пароль?"
+          }
+        }
+      }
+    },
+    "Forgot PIN?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Забули PIN-код?"
           }
         }
       }
@@ -2404,6 +2500,16 @@
         }
       }
     },
+    "Later" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пізніше"
+          }
+        }
+      }
+    },
     "Leave empty for no limit." : {
       "localizations" : {
         "uk" : {
@@ -2678,12 +2784,52 @@
         }
       }
     },
+    "Lock Plaza with a PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Блокувати Plaza PIN-кодом"
+          }
+        }
+      }
+    },
     "Log in" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Увійти"
+          }
+        }
+      }
+    },
+    "Log in again" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увійти знову"
+          }
+        }
+      }
+    },
+    "Log in again?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увійти знову?"
+          }
+        }
+      }
+    },
+    "Log out" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вийти"
           }
         }
       }
@@ -3236,11 +3382,22 @@
       }
     },
     "Not here yet" : {
+      "extractionState" : "stale",
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ще в роботі"
+          }
+        }
+      }
+    },
+    "Not now" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не зараз"
           }
         }
       }
@@ -3335,12 +3492,32 @@
         }
       }
     },
+    "Now you’re logged out after 10 minutes without activity." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз ви виходите з акаунта після 10 хвилин бездіяльності."
+          }
+        }
+      }
+    },
     "of %@" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "з %@"
+          }
+        }
+      }
+    },
+    "Off" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнено"
           }
         }
       }
@@ -3360,6 +3537,16 @@
     "Olena" : {
       "comment" : "A name of a user.",
       "isCommentAutoGenerated" : true
+    },
+    "On" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнено"
+          }
+        }
+      }
     },
     "On its way" : {
       "localizations" : {
@@ -3417,6 +3604,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрити ще один рахунок"
+          }
+        }
+      }
+    },
+    "Open Plaza" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити Plaza"
+          }
+        }
+      }
+    },
+    "Open Plaza faster" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкривайте Plaza швидше"
           }
         }
       }
@@ -3753,6 +3960,26 @@
         }
       }
     },
+    "PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN-код"
+          }
+        }
+      }
+    },
+    "PIN and biometrics" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN-код і біометрія"
+          }
+        }
+      }
+    },
     "Placeholder group" : {
       "comment" : "A placeholder group name.",
       "isCommentAutoGenerated" : true
@@ -3765,6 +3992,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plaza"
+          }
+        }
+      }
+    },
+    "Plaza asks for the PIN when it starts and after 10 minutes without activity." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plaza питає PIN-код під час запуску і після 10 хвилин бездіяльності."
           }
         }
       }
@@ -3785,6 +4022,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Plaza — демонстраційний застосунок: не вводьте справжніх даних. Номер документа, що закінчується на 0000, буде відхилено."
+          }
+        }
+      }
+    },
+    "Plaza will ask for it when it starts and after 10 minutes without activity." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plaza питатиме його під час запуску і після 10 хвилин бездіяльності."
+          }
+        }
+      }
+    },
+    "Plaza will lock in %lld s to keep your money safe." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Через %lld с Plaza заблокується, щоб захистити ваші гроші."
           }
         }
       }
@@ -3835,6 +4092,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обробляється"
+          }
+        }
+      }
+    },
+    "Protect Plaza with a PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Захистіть Plaza PIN-кодом"
           }
         }
       }
@@ -3989,6 +4256,16 @@
         }
       }
     },
+    "Repeat the PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повторіть PIN-код"
+          }
+        }
+      }
+    },
     "Replace the saved data?" : {
       "localizations" : {
         "uk" : {
@@ -4077,6 +4354,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пошук"
+          }
+        }
+      }
+    },
+    "Security" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Безпека"
           }
         }
       }
@@ -4720,6 +5007,16 @@
         }
       }
     },
+    "The PINs don’t match. Start again." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "PIN-коди не збігаються. Почніть спочатку."
+          }
+        }
+      }
+    },
     "The rate has changed. Check the amount and send again." : {
       "localizations" : {
         "uk" : {
@@ -4911,6 +5208,7 @@
       }
     },
     "This screen isn’t in this version of the app yet." : {
+      "extractionState" : "stale",
       "localizations" : {
         "uk" : {
           "stringUnit" : {
@@ -5141,6 +5439,16 @@
         }
       }
     },
+    "Turn on" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увімкнути"
+          }
+        }
+      }
+    },
     "Type of document" : {
       "localizations" : {
         "uk" : {
@@ -5181,6 +5489,26 @@
         }
       }
     },
+    "Use %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використати %@"
+          }
+        }
+      }
+    },
+    "Use %@ instead of the PIN. The PIN still works." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Використовуйте %@ замість PIN-коду. PIN-код теж працюватиме."
+          }
+        }
+      }
+    },
     "Use at most %lld characters" : {
       "comment" : "A message that appears in the error label when a title is too long. The argument is the maximum number of characters allowed.",
       "isCommentAutoGenerated" : true,
@@ -5189,6 +5517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не більше %lld символів"
+          }
+        }
+      }
+    },
+    "Use PIN" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ввести PIN-код"
           }
         }
       }
@@ -5363,6 +5701,16 @@
         }
       }
     },
+    "Without a PIN you’ll be logged out after 10 minutes without activity. To get back in, you’ll need your password and a code from the email." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Без PIN-коду ви вийдете з акаунта після 10 хвилин бездіяльності. Щоб повернутися, знадобляться пароль і код з листа."
+          }
+        }
+      }
+    },
     "Write the first one." : {
       "localizations" : {
         "uk" : {
@@ -5409,6 +5757,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Неправильний пароль"
+          }
+        }
+      }
+    },
+    "Wrong PIN. Attempts left: %lld" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Неправильний PIN-код. Залишилося спроб: %lld"
+          }
+        }
+      }
+    },
+    "Yes, I’m here" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Так, я тут"
           }
         }
       }
@@ -5535,6 +5903,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гроші надсилаються в Банкінгу. Запит співрозмовник побачить тут."
+          }
+        }
+      }
+    },
+    "You’ll be logged out in %lld s to keep your money safe." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Через %lld с ви вийдете з акаунта, щоб захистити ваші гроші."
+          }
+        }
+      }
+    },
+    "You’ll need your password and a code from the email. Your data stays on this phone, and you can create a new PIN." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знадобляться пароль і код з листа. Ваші дані залишаться на цьому телефоні, а PIN-код можна буде створити новий."
           }
         }
       }
