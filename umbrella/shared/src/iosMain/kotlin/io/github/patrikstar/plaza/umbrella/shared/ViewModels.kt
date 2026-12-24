@@ -30,6 +30,10 @@ import io.github.patrikstar.plaza.feature.budget.presentation.month.MonthViewMod
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.ImportFromSplitViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.PickSplitGroupViewModel
+import io.github.patrikstar.plaza.feature.chat.presentation.chats.ChatsViewModel
+import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationItem
+import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationViewModel
+import io.github.patrikstar.plaza.feature.chat.presentation.newchat.NewChatViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.status.KycStatusViewModel
 import io.github.patrikstar.plaza.feature.rates.presentation.basepicker.BasePickerViewModel
@@ -155,4 +159,15 @@ object ViewModels : KoinComponent {
     fun kycStatus(store: ScreenViewModelStore): KycStatusViewModel = store.getOrCreate { get<KycStatusViewModel>() }
 
     fun kycForm(store: ScreenViewModelStore): KycFormViewModel = store.getOrCreate { get<KycFormViewModel>() }
+
+    fun chats(store: ScreenViewModelStore): ChatsViewModel = store.getOrCreate { get<ChatsViewModel>() }
+
+    fun newChat(store: ScreenViewModelStore): NewChatViewModel = store.getOrCreate { get<NewChatViewModel>() }
+
+    fun conversation(store: ScreenViewModelStore, conversationId: String): ConversationViewModel =
+        store.getOrCreate(key = conversationId) { get<ConversationViewModel> { parametersOf(conversationId) } }
+
+    /** Newest first. One per screen, like the ViewModel. */
+    fun conversationItems(viewModel: ConversationViewModel): PagedItems<ConversationItem> =
+        PagedItems(viewModel.messages)
 }

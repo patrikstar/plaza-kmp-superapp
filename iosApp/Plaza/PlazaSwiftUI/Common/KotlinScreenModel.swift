@@ -43,6 +43,11 @@ final class KotlinScreenModel<State: AnyObject, Intent: AnyObject, Effect: AnyOb
         _ = await (state, overlays)
     }
 
+    /// What Kotlin has right now. `state` follows a moment later: for a text field that is long enough for another letter.
+    var latestState: State {
+        viewModel.state.value
+    }
+
     var effects: SkieSwiftFlow<Effect> {
         viewModel.effects
     }

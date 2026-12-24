@@ -92,4 +92,13 @@ How the card learns about its payment:
 - Messages go out only while the app's process lives. A server needs push notifications and a background send.
 - Room's `@Upsert` isn't used: it recognizes a conflict by the text of Android's `SQLException`, which host tests
   don't have. Insert-or-ignore, then update.
-- iOS-SwiftUI gets its chat screens in the SwiftUI catch-up; iOS-Compose shows them through the shared UI.
+- iOS-SwiftUI got its chat screens in the SwiftUI catch-up (Amendment 1); iOS-Compose shows them through the shared UI.
+
+## Amendment 1 (2026-12-24): the conversation in SwiftUI
+- The messages come through `PagedItems` (ADR-029 Amendment 1). Kotlin has them newest first; the screen turns the rows around and starts at
+  the bottom (`defaultScrollAnchor`). **Rejected:** a list flipped upside down, as `reverseLayout` does it in Compose: in SwiftUI it is a trick
+  that mixes up VoiceOver and the insets of the bars.
+- The menu of a message is a sheet, as on Android, and not the system's context menu, which can't show a row of reactions. A choice goes to
+  Kotlin once the sheet is gone: iOS can't show the question about deleting while a sheet is still closing.
+- The text field has its own text and compares it with what Kotlin has at that moment, not with the last state it was given: that one comes
+  a moment later and would take a letter back.

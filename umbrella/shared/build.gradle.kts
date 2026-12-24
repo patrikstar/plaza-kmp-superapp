@@ -20,6 +20,7 @@ kotlin {
             export(projects.feature.auth.presentation)
             export(projects.feature.banking.presentation)
             export(projects.feature.budget.presentation)
+            export(projects.feature.chat.presentation)
             export(projects.feature.kyc.api)
             export(projects.feature.kyc.presentation)
             export(projects.feature.rates.presentation)
@@ -38,6 +39,7 @@ kotlin {
             api(projects.feature.auth.presentation)
             api(projects.feature.banking.presentation)
             api(projects.feature.budget.presentation)
+            api(projects.feature.chat.presentation)
             api(projects.feature.kyc.api)
             api(projects.feature.kyc.presentation)
             api(projects.feature.rates.presentation)
@@ -61,9 +63,7 @@ kotlin {
             implementation(projects.core.database)
             implementation(projects.feature.budget.data)
             implementation(projects.feature.banking.data)
-            // Chat: Android-first (ADR-031); uses the same app database.
             implementation(projects.feature.chat.data)
-            implementation(projects.feature.chat.presentation)
             implementation(libs.koin.core)
         }
     }

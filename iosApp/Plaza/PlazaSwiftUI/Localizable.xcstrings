@@ -21,6 +21,16 @@
         }
       }
     },
+    "%@ are typing…" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ пишуть…"
+          }
+        }
+      }
+    },
     "%@ card %@" : {
       "localizations" : {
         "en" : {
@@ -65,6 +75,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ дає %@"
+          }
+        }
+      }
+    },
+    "%@ is typing…" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ пише…"
           }
         }
       }
@@ -449,6 +469,16 @@
         }
       }
     },
+    "Add and write" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати й написати"
+          }
+        }
+      }
+    },
     "Add category" : {
       "localizations" : {
         "uk" : {
@@ -487,6 +517,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додайте витрату самі або перенесіть її зі Split чи з Банкінгу."
+          }
+        }
+      }
+    },
+    "Add someone by their email and write to them: your chats appear here." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте когось за email і напишіть: чат з’явиться тут."
           }
         }
       }
@@ -617,6 +657,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Надійде: %@"
+          }
+        }
+      }
+    },
+    "Ask for it" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попросити"
           }
         }
       }
@@ -772,6 +822,16 @@
         }
       }
     },
+    "Came back" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернулося"
+          }
+        }
+      }
+    },
     "can’t be changed" : {
       "localizations" : {
         "uk" : {
@@ -887,6 +947,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Чат"
+          }
+        }
+      }
+    },
+    "Chats" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чати"
           }
         }
       }
@@ -1263,6 +1333,16 @@
         }
       }
     },
+    "Delete the message?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити повідомлення?"
+          }
+        }
+      }
+    },
     "Delete this expense?" : {
       "localizations" : {
         "uk" : {
@@ -1363,12 +1443,42 @@
         }
       }
     },
+    "edited" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "змінено"
+          }
+        }
+      }
+    },
+    "Editing" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редагування"
+          }
+        }
+      }
+    },
     "Email" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Email"
+          }
+        }
+      }
+    },
+    "Email of a person with Plaza" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email людини, яка має Plaza"
           }
         }
       }
@@ -1433,6 +1543,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Введіть суму"
+          }
+        }
+      }
+    },
+    "Enter an email" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Введіть email"
           }
         }
       }
@@ -2118,6 +2238,22 @@
         }
       }
     },
+    "in answer to %@: %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "in answer to %1$@: %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "у відповідь на %@: %@"
+          }
+        }
+      }
+    },
     "In Latin letters, as in your document." : {
       "localizations" : {
         "uk" : {
@@ -2194,6 +2330,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зазвичай це займає кілька секунд. Відповідь з’явиться тут."
+          }
+        }
+      }
+    },
+    "It will be deleted for everyone in the chat." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Воно зникне для всіх у чаті."
           }
         }
       }
@@ -2402,6 +2548,16 @@
         }
       }
     },
+    "Loading the chat" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження чату"
+          }
+        }
+      }
+    },
     "Loading the code step" : {
       "localizations" : {
         "uk" : {
@@ -2452,6 +2608,16 @@
         }
       }
     },
+    "Loading the people you can write to" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження контактів"
+          }
+        }
+      }
+    },
     "Loading your account" : {
       "localizations" : {
         "uk" : {
@@ -2492,6 +2658,16 @@
         }
       }
     },
+    "Loading your chats" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження чатів"
+          }
+        }
+      }
+    },
     "Loading your data" : {
       "localizations" : {
         "uk" : {
@@ -2528,6 +2704,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Учасники"
+          }
+        }
+      }
+    },
+    "Message" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повідомлення"
+          }
+        }
+      }
+    },
+    "Message deleted" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повідомлення видалено"
+          }
+        }
+      }
+    },
+    "Money" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші"
           }
         }
       }
@@ -2724,6 +2930,16 @@
         }
       }
     },
+    "New chat" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий чат"
+          }
+        }
+      }
+    },
     "New expense" : {
       "localizations" : {
         "uk" : {
@@ -2784,12 +3000,32 @@
         }
       }
     },
+    "No chats yet" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Чатів ще немає"
+          }
+        }
+      }
+    },
     "No closed accounts" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закритих рахунків немає"
+          }
+        }
+      }
+    },
+    "No connection. Messages can’t be sent right now." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає зв’язку. Зараз повідомлення не надсилаються."
           }
         }
       }
@@ -2834,6 +3070,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Немає з’єднання з інтернетом"
+          }
+        }
+      }
+    },
+    "No messages yet" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повідомлень ще немає"
           }
         }
       }
@@ -2908,6 +3154,26 @@
         }
       }
     },
+    "Nobody has a Plaza account with this email" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ніхто не має акаунта Plaza з цим email"
+          }
+        }
+      }
+    },
+    "Nobody here yet. Add the first person by their email." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут ще нікого немає. Додайте першу людину за її email."
+          }
+        }
+      }
+    },
     "Nobody in Plaza has this account. Check the number." : {
       "localizations" : {
         "uk" : {
@@ -2975,6 +3241,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ще в роботі"
+          }
+        }
+      }
+    },
+    "Not paid yet" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще не сплачено"
+          }
+        }
+      }
+    },
+    "Not sent" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не надіслано"
+          }
+        }
+      }
+    },
+    "Not sent. Tap to try again" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не надіслано. Торкніться, щоб повторити"
           }
         }
       }
@@ -3064,6 +3360,16 @@
     "Olena" : {
       "comment" : "A name of a user.",
       "isCommentAutoGenerated" : true
+    },
+    "On its way" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У дорозі"
+          }
+        }
+      }
     },
     "One-time code" : {
       "localizations" : {
@@ -3187,6 +3493,16 @@
         }
       }
     },
+    "Paid" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплачено"
+          }
+        }
+      }
+    },
     "Paid by" : {
       "localizations" : {
         "uk" : {
@@ -3245,6 +3561,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пароль"
+          }
+        }
+      }
+    },
+    "Pay" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплатити"
           }
         }
       }
@@ -3543,6 +3869,36 @@
         }
       }
     },
+    "React with %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Реакція %@"
+          }
+        }
+      }
+    },
+    "reactions: %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "реакції: %@"
+          }
+        }
+      }
+    },
+    "Read" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прочитано"
+          }
+        }
+      }
+    },
     "Received" : {
       "localizations" : {
         "uk" : {
@@ -3623,12 +3979,62 @@
         }
       }
     },
+    "Remove your reaction %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибрати свою реакцію %@"
+          }
+        }
+      }
+    },
     "Replace the saved data?" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Замінити збережені дані?"
+          }
+        }
+      }
+    },
+    "Reply" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповісти"
+          }
+        }
+      }
+    },
+    "Reply to %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідь: %@"
+          }
+        }
+      }
+    },
+    "Reply to yourself" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідь собі"
+          }
+        }
+      }
+    },
+    "Request for money" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запит на гроші"
           }
         }
       }
@@ -3725,6 +4131,16 @@
         }
       }
     },
+    "Send again" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати ще раз"
+          }
+        }
+      }
+    },
     "Send for review" : {
       "localizations" : {
         "uk" : {
@@ -3741,6 +4157,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Надіслати гроші"
+          }
+        }
+      }
+    },
+    "Send or ask for money" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати або попросити гроші"
+          }
+        }
+      }
+    },
+    "Sending" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надсилається"
           }
         }
       }
@@ -4244,6 +4680,16 @@
         }
       }
     },
+    "The messages didn’t load." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося завантажити повідомлення."
+          }
+        }
+      }
+    },
     "The money is on the recipient’s account." : {
       "localizations" : {
         "uk" : {
@@ -4440,6 +4886,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Занадто довго"
+          }
+        }
+      }
+    },
+    "This is your own email" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це ваш власний email"
           }
         }
       }
@@ -4695,6 +5151,26 @@
         }
       }
     },
+    "typing…" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "пише…"
+          }
+        }
+      }
+    },
+    "Unread: %lld" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Непрочитаних: %lld"
+          }
+        }
+      }
+    },
     "Up to %@" : {
       "localizations" : {
         "uk" : {
@@ -4763,6 +5239,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Переглянути демо"
+          }
+        }
+      }
+    },
+    "Waiting for the connection…" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Очікування зв’язку…"
           }
         }
       }
@@ -4837,6 +5323,16 @@
         }
       }
     },
+    "What can be done with it" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Що можна з ним зробити"
+          }
+        }
+      }
+    },
     "What for" : {
       "localizations" : {
         "uk" : {
@@ -4863,6 +5359,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хто кому платить"
+          }
+        }
+      }
+    },
+    "Write the first one." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Напишіть перше."
           }
         }
       }
@@ -5023,6 +5529,16 @@
         }
       }
     },
+    "You send money in Banking. The other person sees a request here." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші надсилаються в Банкінгу. Запит співрозмовник побачить тут."
+          }
+        }
+      }
+    },
     "Your account and everything Plaza keeps on this phone will be deleted. This can’t be undone. Enter your password to confirm." : {
       "localizations" : {
         "uk" : {
@@ -5039,6 +5555,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Анкету не завершено"
+          }
+        }
+      }
+    },
+    "Your contacts" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші контакти"
           }
         }
       }
