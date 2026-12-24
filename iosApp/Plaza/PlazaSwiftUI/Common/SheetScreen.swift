@@ -60,3 +60,13 @@ struct AmountField: View {
         }
     }
 }
+
+extension View {
+    /// A full-width button as a row of a `Form`: it has its own fill and corners, so the row must not add another.
+    func plazaButtonRow() -> some View {
+        // The list cuts a section's corners rounder than a button's: without the space they would cut into it.
+        listRowInsets(EdgeInsets(top: PlazaSpacing.xs, leading: 0, bottom: PlazaSpacing.xs, trailing: 0))
+            .listRowBackground(Color.clear)
+            .listRowSeparator(.hidden)
+    }
+}

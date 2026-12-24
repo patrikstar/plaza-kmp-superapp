@@ -18,8 +18,8 @@ public data class SignUpUiState(
     /** As in the field: a plus and digits. Choosing a country puts its code here (ADR-044). */
     val phone: String = "",
     val email: String = "",
-    val firstNameError: NameError? = null,
-    val lastNameError: NameError? = null,
+    val firstNameError: PersonNameError? = null,
+    val lastNameError: PersonNameError? = null,
     val birthDateError: BirthDateError? = null,
     val countryError: CountryError? = null,
     val phoneError: PhoneError? = null,

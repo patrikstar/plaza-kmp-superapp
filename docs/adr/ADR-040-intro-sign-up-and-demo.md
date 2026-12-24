@@ -52,4 +52,4 @@ only wants a look needs a way in, and someone new should get from "Sign up" to a
   and have no personal data; their identity check starts empty.
 - A new endpoint that a screen needs also needs an answer in `app/demo`, or that screen fails in the demo.
 - The demo's texts are English only. Exchange rates still come from the internet.
-- Android; iOS-Compose gets it through shared code, not built while iOS is paused. SwiftUI comes with its catch-up.
+- Android; iOS-Compose gets it through shared code, not built while iOS is paused. SwiftUI has all of it since 2026-12-24.

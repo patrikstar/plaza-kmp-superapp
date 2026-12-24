@@ -51,8 +51,8 @@ class SignUpViewModelTest : MainDispatcherTest() {
         assertFalse(state.hasErrors)
 
         viewModel.onIntent(SignUpIntent.SubmitClicked)
-        assertEquals(NameError.Required, state.firstNameError)
-        assertEquals(NameError.Required, state.lastNameError)
+        assertEquals(PersonNameError.Required, state.firstNameError)
+        assertEquals(PersonNameError.Required, state.lastNameError)
         assertEquals(BirthDateError.Required, state.birthDateError)
         assertEquals(CountryError.Required, state.countryError)
         assertEquals(PhoneError.Required, state.phoneError)
@@ -61,7 +61,7 @@ class SignUpViewModelTest : MainDispatcherTest() {
 
         fill(lastName = "n".repeat(51), phone = "+38050123456", email = "olena", password = "1234567")
         assertNull(state.firstNameError)
-        assertEquals(NameError.TooLong, state.lastNameError)
+        assertEquals(PersonNameError.TooLong, state.lastNameError)
         assertNull(state.countryError)
         assertEquals(PhoneError.InvalidFormat, state.phoneError)
         assertEquals(EmailError.InvalidFormat, state.emailError)

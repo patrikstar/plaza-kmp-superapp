@@ -171,16 +171,18 @@
 Since 2026-12-18 features ship Android-first (iOS-Compose shares the UI and keeps building). The native
 SwiftUI client catches up here, on the same shared core: picked up again on 2026-12-24, one PR per part.
 
-- [ ] Animated splash after the launch screen (ADR-013 Amendment 1).
+- [x] Animated splash after the launch screen (ADR-013 Amendment 1).
 - [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
   - [x] Create group, add member, remove member with the shares choice (M1).
   - [x] Expense form: split modes (equally, exact, shares, percent) with per-person values (M1).
   - [x] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
   - [x] Group details: member balances and "Who pays whom" (`MemberItem.balance`, `transfers`) (M1).
   - [x] Settle up sheet (`ViewModels.settleUp(route:)`) and the Payments section (`settlements`) (M1).
-  - [ ] Sign-in: `IntroView` with the demo (ADR-040), `SignInView`, `SignUpView`, `VerifyCodeView`, `ForgotPasswordView` and `NewPasswordView` (ADR-043), `DeleteAccountView` (`AuthDestination`), `PlazaPasswordField` / `PlazaCodeField`
-        twins, `ViewModels` factories; then the SwiftUI assembler uses `plazaModule` instead of its Split-first
-        `Navigator` (ADR-021).
+  - [x] Sign-in: intro with the demo (ADR-040), sign-in, sign-up, the code and the password reset (ADR-043); the assembler uses
+        `plazaModule`.
+  - [x] Tabs at the bottom (ADR-045 Amendment 1). Home shows only the mini-apps until Banking comes; the other tabs are
+        placeholders.
+  - [ ] The account page, `EditProfile` and `DeleteAccount` (ADR-044, ADR-045).
 - [ ] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
       `BasePickerViewModel`) (ADR-023).
 - [ ] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split

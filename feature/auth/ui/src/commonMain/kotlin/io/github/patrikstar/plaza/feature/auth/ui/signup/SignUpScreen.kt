@@ -41,8 +41,8 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.EmailError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.BirthDateError
-import io.github.patrikstar.plaza.feature.auth.presentation.signup.NameError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.NewPasswordError
+import io.github.patrikstar.plaza.feature.auth.presentation.signup.PersonNameError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.PhoneError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpIntent
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpUiState
@@ -245,9 +245,9 @@ private fun BirthDateField(state: SignUpUiState, onIntent: (SignUpIntent) -> Uni
 }
 
 @Composable
-internal fun nameErrorText(error: NameError, required: StringResource, maxLength: Int): String = when (error) {
-    NameError.Required -> stringResource(required)
-    NameError.TooLong -> stringResource(Res.string.sign_up_name_too_long, maxLength)
+internal fun nameErrorText(error: PersonNameError, required: StringResource, maxLength: Int): String = when (error) {
+    PersonNameError.Required -> stringResource(required)
+    PersonNameError.TooLong -> stringResource(Res.string.sign_up_name_too_long, maxLength)
 }
 
 @Composable
@@ -276,7 +276,7 @@ private fun SignUpErrorsPreview() {
         SignUpScreen(
             SignUpUiState(
                 firstName = "Olena",
-                lastNameError = NameError.Required,
+                lastNameError = PersonNameError.Required,
                 birthDateError = BirthDateError.TooYoung,
                 countryCode = "UA",
                 phone = "+38050123",

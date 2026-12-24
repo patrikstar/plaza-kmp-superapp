@@ -49,10 +49,8 @@ Options for the place:
   (presentation, a `fun interface`); `app:graph` binds it to `navigator.replaceAll(listOf(SplitRoute.Groups))` and
   makes `AuthRoute.SignIn` the start route. When the shell exists (M3) only that binding changes (done: Home,
   [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md)).
-- `app:graph` now offers `plazaFeaturesModule` (everything but the `Navigator`) and `plazaModule` (that + the
-  sign-in-first `Navigator`). Android and iOS-Compose use `plazaModule`. The SwiftUI app has no sign-in screens yet
-  (deferred since 2026-12-18), so its assembler uses `plazaFeaturesModule` with its own Split-first `Navigator` until
-  the SwiftUI catch-up adds them.
+- `plazaModule` (`app:graph`) starts the back stack on sign-in, for all three clients. Until 2026-12-24 the SwiftUI app had
+  no sign-in screens and brought its own `Navigator`.
 
 ### Without a backend
 - `InMemoryAuthRepository` (`data`, `internal`) plays the server: one demo account (`demo@plaza.dev` /
@@ -78,8 +76,6 @@ Options for the place:
 ## Consequences
 - Every launch shows sign-in until the session is stored (M2); the demo hints keep that one tap away.
 - The fake's rules are the server's spec for M6: the same codes and limits, tested in `InMemoryAuthRepositoryTest`.
-- SwiftUI catch-up: `AuthRoute` views (`SignInView`, `VerifyCodeView`), `PlazaPasswordField` / `PlazaCodeField`
-  twins, `ViewModels` factories, then switch the SwiftUI assembler to `plazaModule`.
 - Sign-out waits for Settings (M3); `session` is already there for it.
 
 ## Amendment 1 (2026-12-23): the phone's password manager

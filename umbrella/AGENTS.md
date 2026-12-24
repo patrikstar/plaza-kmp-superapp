@@ -7,6 +7,6 @@ iOS frameworks, static (ADR-006, ADR-012).
 - `sharedCompose/` → `SharedCompose`, no SKIE; Swift calls only `MainViewController()`.
 - Both declare `initKoin()` (Swift: `KoinInitKt.doInitKoin()`): own module (`AppInfo`, `ServerAddress`, `DataStoreDirectory`,
   `DatabaseDirectory`) + `plazaModule` (`app/graph`).
-  Exception until SwiftUI has sign-in screens: `shared/` uses `plazaFeaturesModule` + its own Split-first
-  `Navigator` (ADR-021).
+- `Shell`, `UserActivity` and `Kernel` in `shared/` are what the SwiftUI shell and fields need besides ViewModels.
+- Two exported types of one name get a `_` in Swift, and a function `new…` becomes `doNew…`: give them other names in Kotlin.
 - No SKIE-only API tricks: sealed types, Flow, suspend only.
