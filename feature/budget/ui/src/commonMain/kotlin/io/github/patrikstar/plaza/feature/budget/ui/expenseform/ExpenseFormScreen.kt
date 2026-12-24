@@ -43,13 +43,13 @@ import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.feature.budget.presentation.BudgetTitleError
 import io.github.patrikstar.plaza.feature.budget.presentation.CategoryLabel
 import io.github.patrikstar.plaza.feature.budget.presentation.CategoryOption
-import io.github.patrikstar.plaza.feature.budget.presentation.TitleError
-import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.ExpenseFormDialog
-import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.ExpenseFormIntent
-import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.ExpenseFormUiState
-import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.ExpenseFormViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.BudgetExpenseFormDialog
+import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.BudgetExpenseFormIntent
+import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.BudgetExpenseFormUiState
+import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.BudgetExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.budget.ui.categoryChips
 import io.github.patrikstar.plaza.feature.budget.ui.resources.Res
@@ -75,7 +75,7 @@ import org.koin.core.parameter.parametersOf
 public fun ExpenseFormRoute(
     route: BudgetRoute.ExpenseForm,
     modifier: Modifier = Modifier,
-    viewModel: ExpenseFormViewModel = koinViewModel(key = route.toString()) { parametersOf(route) },
+    viewModel: BudgetExpenseFormViewModel = koinViewModel(key = route.toString()) { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
@@ -87,11 +87,11 @@ public fun ExpenseFormRoute(
         onAction = viewModel::onDialogAction,
         featureDialog = { dialog, onDismiss ->
             when (dialog) {
-                ExpenseFormDialog.ConfirmDelete -> ConfirmDialog(
+                BudgetExpenseFormDialog.ConfirmDelete -> ConfirmDialog(
                     title = stringResource(Res.string.expense_form_delete_title),
                     body = stringResource(Res.string.expense_form_delete_body),
                     confirmText = stringResource(Res.string.expense_form_delete_confirm),
-                    onConfirm = { viewModel.onIntent(ExpenseFormIntent.DeleteConfirmed) },
+                    onConfirm = { viewModel.onIntent(BudgetExpenseFormIntent.DeleteConfirmed) },
                     onDismiss = onDismiss,
                     isDestructive = true,
                 )
@@ -102,8 +102,8 @@ public fun ExpenseFormRoute(
 
 @Composable
 internal fun ExpenseFormScreen(
-    state: ExpenseFormUiState,
-    onIntent: (ExpenseFormIntent) -> Unit,
+    state: BudgetExpenseFormUiState,
+    onIntent: (BudgetExpenseFormIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier = modifier.fillMaxWidth().imePadding()) {
@@ -111,9 +111,9 @@ internal fun ExpenseFormScreen(
             title = stringResource(
                 if (state.isEditing) Res.string.expense_form_title_edit else Res.string.expense_form_title,
             ),
-            onCancel = { onIntent(ExpenseFormIntent.CloseClicked) },
+            onCancel = { onIntent(BudgetExpenseFormIntent.CloseClicked) },
             confirmText = stringResource(Res.string.expense_form_save),
-            onConfirm = { onIntent(ExpenseFormIntent.SaveClicked) },
+            onConfirm = { onIntent(BudgetExpenseFormIntent.SaveClicked) },
             confirmEnabled = state.canSave,
         )
         if (state.isLoading) {
@@ -132,7 +132,7 @@ internal fun ExpenseFormScreen(
 /** Local text state, as in Split's expense form: a field whose value lags behind the keyboard drops characters. */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
-private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Unit) {
+private fun Form(state: BudgetExpenseFormUiState, onIntent: (BudgetExpenseFormIntent) -> Unit) {
     var title by rememberSaveable { mutableStateOf(state.title) }
     var amount by rememberSaveable { mutableStateOf(state.amount) }
     val titleFocus = remember { FocusRequester() }
@@ -149,7 +149,7 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
             value = title,
             onValueChange = {
                 title = it
-                onIntent(ExpenseFormIntent.TitleChanged(it))
+                onIntent(BudgetExpenseFormIntent.TitleChanged(it))
             },
             label = stringResource(Res.string.expense_form_title_label),
             modifier = Modifier.focusRequester(titleFocus),
@@ -163,7 +163,7 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
             value = amount,
             onValueChange = {
                 amount = it
-                onIntent(ExpenseFormIntent.AmountChanged(it))
+                onIntent(BudgetExpenseFormIntent.AmountChanged(it))
             },
             label = stringResource(Res.string.expense_form_amount_label),
             suffix = state.currencyCode,
@@ -187,13 +187,13 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
             verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
         ) {
             categoryChips(state.categories, state.selectedCategoryId) {
-                onIntent(ExpenseFormIntent.CategorySelected(it))
+                onIntent(BudgetExpenseFormIntent.CategorySelected(it))
             }
         }
 
         if (state.isEditing) {
             TextButton(
-                onClick = { onIntent(ExpenseFormIntent.DeleteClicked) },
+                onClick = { onIntent(BudgetExpenseFormIntent.DeleteClicked) },
                 modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.md),
             ) {
                 Text(
@@ -206,7 +206,7 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
     }
 }
 
-private val previewState = ExpenseFormUiState(
+private val previewState = BudgetExpenseFormUiState(
     isLoading = false,
     title = "Silpo",
     amount = "1240",
@@ -242,7 +242,7 @@ private fun ExpenseFormErrorsPreview() {
         ExpenseFormScreen(
             state = previewState.copy(
                 title = "",
-                titleError = TitleError.Required,
+                titleError = BudgetTitleError.Required,
                 amount = "12,345",
                 amountError = AmountInputError.TooManyFractionDigits,
                 canSave = false,

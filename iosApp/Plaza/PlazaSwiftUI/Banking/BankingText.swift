@@ -34,24 +34,16 @@ extension HistoryItemDayHeader {
     }
 
     fileprivate func date(hour: Int32 = 12, minute: Int32 = 0) -> Date {
-        localDate(year: year, month: month, day: day, hour: hour, minute: minute)
+        Date.local(year: year, month: month, day: day, hour: hour, minute: minute)
     }
 }
 
 extension LocalTimeUi {
     /// "December 18, 2026 at 14:05".
     var text: String {
-        localDate(year: year, month: month, day: day, hour: hour, minute: minute)
+        Date.local(year: year, month: month, day: day, hour: hour, minute: minute)
             .formatted(date: .long, time: .shortened)
     }
-}
-
-/// Kotlin counts in the ISO calendar, whatever calendar the phone shows.
-private func localDate(year: Int32, month: Int32, day: Int32, hour: Int32, minute: Int32) -> Date {
-    let components = DateComponents(
-        year: Int(year), month: Int(month), day: Int(day), hour: Int(hour), minute: Int(minute)
-    )
-    return Calendar(identifier: .gregorian).date(from: components) ?? .distantPast
 }
 
 extension HistoryItemTransaction {

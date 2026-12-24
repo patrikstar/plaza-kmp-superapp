@@ -120,6 +120,10 @@ private struct RouteView: View {
             SettingsView()
         } else if let banking = route as? any BankingRoute {
             BankingDestination(route: banking)
+        } else if let budget = route as? any BudgetRoute {
+            BudgetDestination(route: budget)
+        } else if let rates = route as? any RatesRoute {
+            RatesDestination(route: rates)
         } else if let split = route as? any SplitRoute {
             SplitDestination(route: split)
         } else if let tab = Shell.shared.tabs().first(where: { RouteKey($0.route) == RouteKey(route) }) {

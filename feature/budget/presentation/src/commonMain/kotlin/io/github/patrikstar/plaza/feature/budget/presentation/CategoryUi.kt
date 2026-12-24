@@ -24,7 +24,7 @@ internal fun BudgetCategory.toLabel(): CategoryLabel =
 internal fun BudgetCategory.toOption(): CategoryOption = CategoryOption(id = id.value, label = toLabel())
 
 /** [code]: ADR-009 field validation code. */
-public enum class TitleError(public val code: String) {
+public enum class BudgetTitleError(public val code: String) {
     Required("validation.required"),
     TooLong("validation.too_long"),
 }
@@ -32,11 +32,11 @@ public enum class TitleError(public val code: String) {
 /** Titles and category names fit one line of a list row. */
 public const val NAME_MAX_LENGTH: Int = 40
 
-internal fun validateTitle(text: String): TitleError? {
+internal fun validateTitle(text: String): BudgetTitleError? {
     val trimmed = text.trim()
     return when {
-        trimmed.isEmpty() -> TitleError.Required
-        trimmed.length > NAME_MAX_LENGTH -> TitleError.TooLong
+        trimmed.isEmpty() -> BudgetTitleError.Required
+        trimmed.length > NAME_MAX_LENGTH -> BudgetTitleError.TooLong
         else -> null
     }
 }

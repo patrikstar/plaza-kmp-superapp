@@ -7,7 +7,7 @@ import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpense
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseDraft
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseId
-import io.github.patrikstar.plaza.feature.budget.presentation.TitleError
+import io.github.patrikstar.plaza.feature.budget.presentation.BudgetTitleError
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.FakeBudgetRepository
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.GROCERIES
@@ -23,15 +23,15 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.datetime.LocalDate
 
-class ExpenseFormViewModelTest : MainDispatcherTest() {
+class BudgetExpenseFormViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeBudgetRepository()
     private val navigator = Navigator(Home)
 
-    private fun open(route: BudgetRoute.ExpenseForm): ExpenseFormViewModel {
+    private fun open(route: BudgetRoute.ExpenseForm): BudgetExpenseFormViewModel {
         navigator.navigate(BudgetRoute.Month)
         navigator.navigate(route)
-        return ExpenseFormViewModel(route, repository, { TODAY }, navigator)
+        return BudgetExpenseFormViewModel(route, repository, { TODAY }, navigator)
     }
 
     @Test
@@ -51,11 +51,11 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
     fun savingAValidExpenseAddsItAndCloses() {
         val viewModel = open(BudgetRoute.AddExpense)
 
-        viewModel.onIntent(ExpenseFormIntent.TitleChanged(" Vet "))
-        viewModel.onIntent(ExpenseFormIntent.AmountChanged("120,50"))
-        viewModel.onIntent(ExpenseFormIntent.CategorySelected(PETS.id.value))
+        viewModel.onIntent(BudgetExpenseFormIntent.TitleChanged(" Vet "))
+        viewModel.onIntent(BudgetExpenseFormIntent.AmountChanged("120,50"))
+        viewModel.onIntent(BudgetExpenseFormIntent.CategorySelected(PETS.id.value))
         assertTrue(viewModel.state.value.canSave)
-        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
+        viewModel.onIntent(BudgetExpenseFormIntent.SaveClicked)
 
         assertEquals(listOf(BudgetExpenseDraft(PETS.id, "Vet", uah(120_50), TODAY)), repository.added)
         assertEquals(BudgetRoute.Month, navigator.current)
@@ -65,9 +65,9 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
     fun saveShowsEveryErrorOfAnIncompleteForm() {
         val viewModel = open(BudgetRoute.AddExpense)
 
-        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
+        viewModel.onIntent(BudgetExpenseFormIntent.SaveClicked)
 
-        assertEquals(TitleError.Required, viewModel.state.value.titleError)
+        assertEquals(BudgetTitleError.Required, viewModel.state.value.titleError)
         assertEquals(AmountInputError.Required, viewModel.state.value.amountError)
         assertTrue(repository.added.isEmpty())
     }
@@ -80,17 +80,17 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
         assertEquals("300", viewModel.state.value.amount)
         assertEquals(OTHER.id.value, viewModel.state.value.selectedCategoryId)
 
-        viewModel.onIntent(ExpenseFormIntent.AmountChanged("310"))
-        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
+        viewModel.onIntent(BudgetExpenseFormIntent.AmountChanged("310"))
+        viewModel.onIntent(BudgetExpenseFormIntent.SaveClicked)
         assertEquals(
             listOf(BudgetExpenseId(5) to BudgetExpenseDraft(OTHER.id, "Taxi", uah(310_00), date)),
             repository.updated,
         )
 
         navigator.navigate(BudgetRoute.EditExpense(5))
-        viewModel.onIntent(ExpenseFormIntent.DeleteClicked)
-        assertEquals(ExpenseFormDialog.ConfirmDelete, viewModel.overlays.value.dialog)
-        viewModel.onIntent(ExpenseFormIntent.DeleteConfirmed)
+        viewModel.onIntent(BudgetExpenseFormIntent.DeleteClicked)
+        assertEquals(BudgetExpenseFormDialog.ConfirmDelete, viewModel.overlays.value.dialog)
+        viewModel.onIntent(BudgetExpenseFormIntent.DeleteConfirmed)
         assertEquals(listOf(BudgetExpenseId(5)), repository.deleted)
     }
 

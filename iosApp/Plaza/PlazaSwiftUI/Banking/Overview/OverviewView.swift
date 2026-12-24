@@ -303,6 +303,14 @@ private struct MiniAppAppearance {
             title = "Split"
             systemImage = "person.2"
             tint = .coral
+        case RatesMiniApp.shared.ID:
+            title = String(localized: "Exchange rates")
+            systemImage = "arrow.left.arrow.right"
+            tint = .mint
+        case BudgetMiniApp.shared.ID:
+            title = String(localized: "Budget")
+            systemImage = "chart.pie"
+            tint = .amber
         default:
             return nil
         }

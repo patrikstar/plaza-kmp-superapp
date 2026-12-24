@@ -22,6 +22,16 @@ import io.github.patrikstar.plaza.feature.banking.presentation.overview.Overview
 import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentDetailsViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.send.SendMoneyViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.transfer.TransferViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.bankimport.ImportFromBankViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.categories.CategoriesViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.categoryform.CategoryFormViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.expenseform.BudgetExpenseFormViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.month.MonthViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
+import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.ImportFromSplitViewModel
+import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.PickSplitGroupViewModel
+import io.github.patrikstar.plaza.feature.rates.presentation.basepicker.BasePickerViewModel
+import io.github.patrikstar.plaza.feature.rates.presentation.rates.RatesViewModel
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.addmember.AddMemberViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupViewModel
@@ -114,4 +124,29 @@ object ViewModels : KoinComponent {
 
     fun paymentDetails(store: ScreenViewModelStore, paymentId: String): PaymentDetailsViewModel =
         store.getOrCreate(key = paymentId) { get<PaymentDetailsViewModel> { parametersOf(paymentId) } }
+
+    fun rates(store: ScreenViewModelStore): RatesViewModel = store.getOrCreate { get<RatesViewModel>() }
+
+    fun ratesBasePicker(store: ScreenViewModelStore): BasePickerViewModel =
+        store.getOrCreate { get<BasePickerViewModel>() }
+
+    fun budgetMonth(store: ScreenViewModelStore): MonthViewModel = store.getOrCreate { get<MonthViewModel>() }
+
+    fun budgetExpenseForm(store: ScreenViewModelStore, route: BudgetRoute.ExpenseForm): BudgetExpenseFormViewModel =
+        store.getOrCreate(key = route.toString()) { get<BudgetExpenseFormViewModel> { parametersOf(route) } }
+
+    fun budgetCategories(store: ScreenViewModelStore): CategoriesViewModel =
+        store.getOrCreate { get<CategoriesViewModel>() }
+
+    fun budgetCategoryForm(store: ScreenViewModelStore, route: BudgetRoute.CategoryForm): CategoryFormViewModel =
+        store.getOrCreate(key = route.toString()) { get<CategoryFormViewModel> { parametersOf(route) } }
+
+    fun pickSplitGroup(store: ScreenViewModelStore): PickSplitGroupViewModel =
+        store.getOrCreate { get<PickSplitGroupViewModel>() }
+
+    fun importFromSplit(store: ScreenViewModelStore, groupId: String): ImportFromSplitViewModel =
+        store.getOrCreate(key = groupId) { get<ImportFromSplitViewModel> { parametersOf(groupId) } }
+
+    fun importFromBank(store: ScreenViewModelStore): ImportFromBankViewModel =
+        store.getOrCreate { get<ImportFromBankViewModel>() }
 }

@@ -3,8 +3,8 @@ package io.github.patrikstar.plaza.feature.budget.ui
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.feature.budget.presentation.BudgetTitleError
 import io.github.patrikstar.plaza.feature.budget.presentation.CategoryLabel
-import io.github.patrikstar.plaza.feature.budget.presentation.TitleError
 import io.github.patrikstar.plaza.feature.budget.ui.resources.Res
 import io.github.patrikstar.plaza.feature.budget.ui.resources.category_dining
 import io.github.patrikstar.plaza.feature.budget.ui.resources.category_entertainment
@@ -64,7 +64,7 @@ internal fun monthName(month: Int): String = stringArrayResource(Res.array.month
 internal fun monthTitle(year: Int, month: Int): String = stringResource(Res.string.month_title, monthName(month), year)
 
 @Composable
-internal fun titleErrorText(error: TitleError, maxLength: Int): String = when (error) {
-    TitleError.Required -> stringResource(Res.string.name_error_required)
-    TitleError.TooLong -> stringResource(Res.string.name_error_too_long, maxLength)
+internal fun titleErrorText(error: BudgetTitleError, maxLength: Int): String = when (error) {
+    BudgetTitleError.Required -> stringResource(Res.string.name_error_required)
+    BudgetTitleError.TooLong -> stringResource(Res.string.name_error_too_long, maxLength)
 }

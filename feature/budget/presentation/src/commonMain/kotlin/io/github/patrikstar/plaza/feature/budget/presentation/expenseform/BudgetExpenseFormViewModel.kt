@@ -31,13 +31,13 @@ import org.koin.core.annotation.InjectedParam
  * The expense sheet (ADR-018, ADR-026): adds an expense dated today ([BudgetRoute.AddExpense]) or edits and deletes
  * one ([BudgetRoute.EditExpense]), which keeps its date. A snapshot taken when the sheet opens, like Split's form.
  */
-public class ExpenseFormViewModel internal constructor(
+public class BudgetExpenseFormViewModel internal constructor(
     @InjectedParam private val route: BudgetRoute.ExpenseForm,
     private val repository: BudgetRepository,
     private val today: Today,
     private val navigator: Navigator,
-) : MviViewModel<ExpenseFormUiState, ExpenseFormIntent, ExpenseFormEffect>(
-    ExpenseFormUiState(isEditing = route is BudgetRoute.EditExpense),
+) : MviViewModel<BudgetExpenseFormUiState, BudgetExpenseFormIntent, BudgetExpenseFormEffect>(
+    BudgetExpenseFormUiState(isEditing = route is BudgetRoute.EditExpense),
 ) {
 
     private val editedId: BudgetExpenseId? = (route as? BudgetRoute.EditExpense)?.let { BudgetExpenseId(it.expenseId) }
@@ -62,25 +62,28 @@ public class ExpenseFormViewModel internal constructor(
         )
     }
 
-    override fun onIntent(intent: ExpenseFormIntent) {
+    override fun onIntent(intent: BudgetExpenseFormIntent) {
         when (intent) {
-            is ExpenseFormIntent.TitleChanged -> {
+            is BudgetExpenseFormIntent.TitleChanged -> {
                 titleTouched = true
                 updateForm { copy(title = intent.title) }
             }
-            is ExpenseFormIntent.AmountChanged -> {
+            is BudgetExpenseFormIntent.AmountChanged -> {
                 amountTouched = true
                 updateForm { copy(amount = intent.amount) }
             }
-            is ExpenseFormIntent.CategorySelected -> if (currentState.categories.any { it.id == intent.categoryId }) {
+            is BudgetExpenseFormIntent.CategorySelected -> if (currentState.categories.any {
+                    it.id == intent.categoryId
+                }
+            ) {
                 updateForm { copy(selectedCategoryId = intent.categoryId) }
             }
-            ExpenseFormIntent.SaveClicked -> save()
-            ExpenseFormIntent.CloseClicked -> navigator.back()
-            ExpenseFormIntent.DeleteClicked -> if (editedId != null && !currentState.isLoading) {
-                showDialog(ExpenseFormDialog.ConfirmDelete)
+            BudgetExpenseFormIntent.SaveClicked -> save()
+            BudgetExpenseFormIntent.CloseClicked -> navigator.back()
+            BudgetExpenseFormIntent.DeleteClicked -> if (editedId != null && !currentState.isLoading) {
+                showDialog(BudgetExpenseFormDialog.ConfirmDelete)
             }
-            ExpenseFormIntent.DeleteConfirmed -> delete()
+            BudgetExpenseFormIntent.DeleteConfirmed -> delete()
         }
     }
 
@@ -134,7 +137,7 @@ public class ExpenseFormViewModel internal constructor(
     }
 
     private fun delete() {
-        dismiss<ExpenseFormDialog.ConfirmDelete>()
+        dismiss<BudgetExpenseFormDialog.ConfirmDelete>()
         val id = editedId ?: return
         launchWithLoading {
             repository.deleteExpense(id)
@@ -153,7 +156,7 @@ public class ExpenseFormViewModel internal constructor(
     }
 
     /** Applies [change], then recomputes the errors the user may already see and whether Save is enabled. */
-    private fun updateForm(change: ExpenseFormUiState.() -> ExpenseFormUiState) {
+    private fun updateForm(change: BudgetExpenseFormUiState.() -> BudgetExpenseFormUiState) {
         reduce { change() }
         val parsed = currency?.let { AmountParser.parse(currentState.amount, it) }
         reduce {
