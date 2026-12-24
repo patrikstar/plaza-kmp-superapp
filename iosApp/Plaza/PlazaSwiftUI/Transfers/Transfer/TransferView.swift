@@ -6,7 +6,7 @@ typealias TransferModel = KotlinScreenModel<TransferUiState, any TransferIntent,
 
 /// The sheet for money between my own accounts (ADR-029) — the twin of Compose `TransferRoute`.
 struct TransferView: View {
-    let route: BankingRouteTransfer
+    let route: TransfersRouteBetweenAccounts
     @State private var model: TransferModel?
 
     var body: some View {

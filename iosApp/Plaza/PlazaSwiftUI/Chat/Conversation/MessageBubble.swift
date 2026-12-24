@@ -37,7 +37,7 @@ struct MessageBubble: View {
         .accessibilityLabel(Text(verbatim: spokenText))
         .accessibilityActions {
             if isFailed { Button("Send again", action: retry) }
-            if message.canPay { Button("Pay", action: pay) }
+            if let money = message.money as? MoneyUiKnown { requestButtons(money) }
             if message.hasMenu { Button("What can be done with it", action: openMenu) }
         }
     }
@@ -75,22 +75,41 @@ struct MessageBubble: View {
         .contentShape(shape)
     }
 
-    /// What it is, how much, and how far it got; "Pay" when I am the one to pay.
-    private func moneyCard(_ money: MoneyUi) -> some View {
-        VStack(alignment: .leading, spacing: PlazaSpacing.xxs) {
-            Text(verbatim: money.kindText)
-                .plazaTextStyle(.caption)
+    /// What it is, how much, how far it got, and what can be done with a request. Paying it comes with the sheet of
+    /// Transfers (ADR-047).
+    @ViewBuilder
+    private func moneyCard(_ money: any MoneyUi) -> some View {
+        switch onEnum(of: money) {
+        case .unknown:
+            Text(verbatim: money.summary)
+                .plazaTextStyle(.body)
                 .foregroundStyle(detailColor)
-            Text(verbatim: money.amount)
-                .plazaTextStyle(.title)
-                .foregroundStyle(textColor)
-            Text(verbatim: money.statusText)
-                .plazaTextStyle(.caption)
-                .foregroundStyle(detailColor)
-            if message.canPay {
-                Button("Pay", action: pay)
-                    .buttonStyle(PlazaButtonStyle(.primary))
+        case .known(let known):
+            VStack(alignment: .leading, spacing: PlazaSpacing.xxs) {
+                Text(verbatim: known.kindText)
+                    .plazaTextStyle(.caption)
+                    .foregroundStyle(detailColor)
+                Text(verbatim: known.amount)
+                    .plazaTextStyle(.title)
+                    .foregroundStyle(textColor)
+                if let status = money.statusText {
+                    Text(verbatim: status)
+                        .plazaTextStyle(.caption)
+                        .foregroundStyle(detailColor)
+                }
+                requestButtons(known)
+                    .buttonStyle(PlazaButtonStyle(.secondary))
             }
+        }
+    }
+
+    @ViewBuilder
+    private func requestButtons(_ money: MoneyUiKnown) -> some View {
+        if money.canAnswer {
+            Button("Decline") { send(ConversationIntentDeclineClicked(transferId: money.transferId)) }
+        }
+        if money.canCancel {
+            Button("Take back") { send(ConversationIntentCancelRequestClicked(transferId: money.transferId)) }
         }
     }
 
@@ -114,7 +133,6 @@ struct MessageBubble: View {
     }
 
     private func retry() { send(ConversationIntentRetryClicked(messageId: message.id)) }
-    private func pay() { send(ConversationIntentPayClicked(messageId: message.id)) }
 
     private func openMenu() {
         menuCount += 1
@@ -169,7 +187,7 @@ private struct QuoteBlock: View {
             message: ConversationItemMessage(
                 id: "1", text: "Hi all!", myStatus: nil, authorName: "Olena", hour: 14, minute: 4, isEdited: false,
                 isDeleted: false, quote: nil, reactions: [ReactionUi(emoji: "👍", count: 2, isMine: true)],
-                canReply: true, canReact: true, canChange: false, money: nil, canPay: false
+                canReply: true, canReact: true, canChange: false, money: nil
             ),
             authorName: "Olena", send: { _ in }
         )
@@ -177,7 +195,7 @@ private struct QuoteBlock: View {
             message: ConversationItemMessage(
                 id: "2", text: "Hey", myStatus: .read, authorName: nil, hour: 14, minute: 5, isEdited: true,
                 isDeleted: false, quote: QuoteUi(authorName: "Olena", text: "Hi all!", isDeleted: false, money: nil),
-                reactions: [], canReply: true, canReact: true, canChange: true, money: nil, canPay: false
+                reactions: [], canReply: true, canReact: true, canChange: true, money: nil
             ),
             authorName: nil, send: { _ in }
         )

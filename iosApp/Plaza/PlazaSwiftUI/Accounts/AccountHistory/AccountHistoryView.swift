@@ -9,7 +9,7 @@ typealias AccountHistoryModel = KotlinScreenModel<
 /// One account's balance and history, or what one of its cards paid (ADR-029) — the twin of Compose `AccountHistoryRoute`.
 /// The history is paged and has its own flow next to the state: `PagedItems` turns it into a list.
 struct AccountHistoryView: View {
-    let route: BankingRouteAccountHistory
+    let route: AccountsRouteAccountHistory
     @State private var model: AccountHistoryModel?
     @State private var items: PagedItems<any HistoryItem>?
     @State private var history = PagedItemsState<any HistoryItem>(items: [], status: .loading)

@@ -7,7 +7,7 @@ typealias SendMoneyModel = KotlinScreenModel<SendMoneyUiState, any SendMoneyInte
 /// Money to another person (ADR-030) — the twin of Compose `SendMoneyRoute`. The form, the review and the code are steps
 /// of one screen in Kotlin, not three routes.
 struct SendMoneyView: View {
-    let route: BankingRouteSendMoney
+    let route: TransfersRouteSendMoney
     @State private var model: SendMoneyModel?
 
     var body: some View {

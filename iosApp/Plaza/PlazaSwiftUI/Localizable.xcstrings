@@ -687,12 +687,12 @@
         }
       }
     },
-    "Ask for it" : {
+    "Arrived" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попросити"
+            "value" : "Зараховано"
           }
         }
       }
@@ -844,16 +844,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вбудовані категорії зберігають свою назву."
-          }
-        }
-      }
-    },
-    "Came back" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Повернулося"
           }
         }
       }
@@ -1335,6 +1325,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дата: %@"
+          }
+        }
+      }
+    },
+    "Decline" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відхилити"
+          }
+        }
+      }
+    },
+    "Declined" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відхилено"
           }
         }
       }
@@ -3548,16 +3558,6 @@
         }
       }
     },
-    "On its way" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У дорозі"
-          }
-        }
-      }
-    },
     "One-time code" : {
       "localizations" : {
         "uk" : {
@@ -3768,16 +3768,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пароль"
-          }
-        }
-      }
-    },
-    "Pay" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сплатити"
           }
         }
       }
@@ -4448,16 +4438,6 @@
         }
       }
     },
-    "Send or ask for money" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Надіслати або попросити гроші"
-          }
-        }
-      }
-    },
     "Sending" : {
       "localizations" : {
         "uk" : {
@@ -4765,6 +4745,16 @@
         }
       }
     },
+    "Take back" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати"
+          }
+        }
+      }
+    },
     "Take it again" : {
       "localizations" : {
         "uk" : {
@@ -4781,6 +4771,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зробити фото"
+          }
+        }
+      }
+    },
+    "Taken back" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасовано"
           }
         }
       }
@@ -5893,16 +5893,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ви платите %@"
-          }
-        }
-      }
-    },
-    "You send money in Banking. The other person sees a request here." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Гроші надсилаються в Банкінгу. Запит співрозмовник побачить тут."
           }
         }
       }
