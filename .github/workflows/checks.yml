@@ -62,7 +62,9 @@ jobs:
             # main: always check everything — it's the state everyone builds on.
             printf 'android=true\nios=true\nserver=true\n' >> "$GITHUB_OUTPUT"
           else
-            gh pr diff "$PR" --name-only | GITHUB_OUTPUT=changes.txt scripts/ci/detect-changes.sh
+            # Not `gh pr diff`: GitHub refuses a diff of more than 300 files.
+            gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/files" --jq '.[].filename' > files.txt
+            GITHUB_OUTPUT=changes.txt scripts/ci/detect-changes.sh < files.txt
             # The iOS job takes a macOS runner (slow to get, minutes to run): on PRs it's opt-in.
             if [ "$IOS_LABEL" != "true" ] && grep -q '^ios=true' changes.txt; then
               sed -i 's/^ios=true$/ios=false/' changes.txt
