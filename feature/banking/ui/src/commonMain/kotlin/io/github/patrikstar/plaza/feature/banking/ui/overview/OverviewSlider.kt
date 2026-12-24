@@ -31,6 +31,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -96,16 +97,37 @@ internal fun OverviewSlider(
 }
 
 /**
- * Brings an account or a card to the front when it is new: the currency decides where it lands, not where the user looks.
+ * Keeps the right slide in front when accounts or cards come and go, also while another screen is open: the pager alone
+ * remembers only a page number, and after a change that may be the number of something else.
  */
 @Composable
-internal fun ShowNewSlide(pagerState: PagerState, slides: List<OverviewSlide>) {
-    val keys = slides.filter { it is OverviewSlide.Account || it is OverviewSlide.Card }.map { it.key }
+internal fun FollowSlides(pagerState: PagerState, slides: List<OverviewSlide>) {
+    val keys = slides.map { it.key }
     var known by rememberSaveable { mutableStateOf(keys) }
+    var inFront by rememberSaveable { mutableStateOf<String?>(null) }
     LaunchedEffect(keys) {
-        val new = keys.lastOrNull { it !in known }
+        val target = keys.indexOf(slideToShow(known, inFront, slides))
         known = keys
-        if (new != null) pagerState.scrollToPage(slides.indexOfFirst { it.key == new })
+        if (target >= 0 && target != pagerState.currentPage) pagerState.scrollToPage(target)
+        // Only after the move: until then the page may show what took the place of a closed account.
+        snapshotFlow { pagerState.settledPage }.collect { page -> inFront = keys.getOrNull(page) }
+    }
+}
+
+/**
+ * The key of the slide to have in front, now that [known] became [slides]; `null` leaves the slider where it is.
+ *
+ * Something new comes to the front: the currency decides where it lands, not where the user looks. In place of a closed
+ * account comes the one before it, or else the next one, and not the "+" that moved up to its page.
+ */
+internal fun slideToShow(known: List<String>, inFront: String?, slides: List<OverviewSlide>): String? {
+    val mine = slides.filter { it is OverviewSlide.Account || it is OverviewSlide.Card }.map { it.key }
+    val new = mine.lastOrNull { it !in known }
+    val place = known.indexOf(inFront)
+    return when {
+        new != null -> new
+        place < 0 || slides.any { it.key == inFront } -> inFront
+        else -> known.take(place).lastOrNull { it in mine } ?: known.drop(place + 1).firstOrNull { it in mine }
     }
 }
 

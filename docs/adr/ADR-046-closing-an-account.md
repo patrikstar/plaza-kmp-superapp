@@ -29,7 +29,8 @@ An account could be opened in every currency, but never closed.
 
 ### App
 - The account's history has "Close account", which asks first, or says what is in the way. After closing, the main screen
-  opens, not the previous one: that may be a card that has just closed.
+  opens, not the previous one: that may be a card that has just closed. The slider shows the account before the closed one, or
+  else the next one.
 - "Closed accounts" is at the end of the main screen, only when there are any. A closed account opens its history, without
   transfers.
 
