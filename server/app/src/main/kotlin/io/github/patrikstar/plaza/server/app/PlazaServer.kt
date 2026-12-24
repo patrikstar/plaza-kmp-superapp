@@ -1,15 +1,16 @@
 package io.github.patrikstar.plaza.server.app
 
+import io.github.patrikstar.plaza.server.accounts.accountsFeature
 import io.github.patrikstar.plaza.server.app.health.HealthCheck
 import io.github.patrikstar.plaza.server.app.health.healthRoutes
 import io.github.patrikstar.plaza.server.auth.authFeature
 import io.github.patrikstar.plaza.server.auth.authLimit
-import io.github.patrikstar.plaza.server.banking.bankingFeature
-import io.github.patrikstar.plaza.server.banking.bankingLimit
 import io.github.patrikstar.plaza.server.chat.chatFeature
 import io.github.patrikstar.plaza.server.chat.chatLimit
 import io.github.patrikstar.plaza.server.common.problemDetails
 import io.github.patrikstar.plaza.server.kyc.kycFeature
+import io.github.patrikstar.plaza.server.transfers.transfersFeature
+import io.github.patrikstar.plaza.server.transfers.transfersLimit
 import io.ktor.serialization.kotlinx.json.json
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -52,8 +53,8 @@ internal fun Application.configureServer() {
     // Installed once for the whole server; each feature has limits of its own.
     install(RateLimit) {
         authLimit()
-        bankingLimit()
         chatLimit()
+        transfersLimit()
     }
 
     val healthCheck = get<HealthCheck>()
@@ -61,9 +62,10 @@ internal fun Application.configureServer() {
         healthRoutes(healthCheck)
     }
     authFeature()
-    bankingFeature()
+    accountsFeature()
     chatFeature()
     kycFeature()
+    transfersFeature()
 }
 
 /** The same name as in `logback.xml`. */

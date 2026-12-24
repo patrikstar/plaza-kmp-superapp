@@ -12,10 +12,12 @@ import io.github.patrikstar.plaza.feature.chat.contract.PersonResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ReactionResponse
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.PersonTransferListener
 import io.github.patrikstar.plaza.server.common.User
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.github.patrikstar.plaza.server.common.notFound
 import io.github.patrikstar.plaza.server.common.parseUuid
+import io.github.patrikstar.plaza.server.common.uuid
 import io.github.patrikstar.plaza.server.common.validationFailed
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.FieldError
@@ -30,13 +32,16 @@ import java.util.UUID
  * came after 5.
  *
  * Every write can be repeated: an app that never got the answer sends it again.
+ *
+ * A message can also be a transfer (ADR-047). Only the server writes those, and only the transfer's id: what it is worth
+ * and how it stands belongs to transfers.
  */
 internal class ChatService(
     private val store: ChatStore,
     private val users: UserDirectory,
     private val live: LiveConnections,
     private val clock: Clock,
-) {
+) : PersonTransferListener {
     suspend fun conversations(userId: UUID): ConversationsResponse {
         val conversations = store.transaction { listedConversations(userId) }
         val people = users.find(conversations.map { it.other(userId).userId })
@@ -98,8 +103,7 @@ internal class ChatService(
                     conversationId = conversation.id,
                     senderId = userId,
                     text = text,
-                    // Two messages in one millisecond, or a clock set back, must not change the order.
-                    sentAt = maxOf(clock.millis(), lastSentAt(conversation.id) + 1),
+                    sentAt = nextSentAt(conversation.id),
                     version = version,
                     replyToId = replyToId,
                 ).also {
@@ -107,6 +111,7 @@ internal class ChatService(
                     conversation.members.forEach { member -> list(conversation.id, member.userId) }
                 }
                 existing.isDeleted || existing.text == text -> existing
+                existing.transferId != null -> throw messageTaken()
                 else -> existing.copy(text = text, isEdited = true, version = version).also(::updateMessage)
             }
             Change(isMade = saved !== existing, saved.toResponse(reactions(listOf(id))))
@@ -118,6 +123,8 @@ internal class ChatService(
         change(userId, conversationId) { conversation, version ->
             val message = findMessage(uuid(messageId))?.also { requireMine(it, userId, conversation) }
             if (message == null || message.isDeleted) return@change Change(isMade = false, Unit)
+            // The money has moved, whatever happens to the message.
+            if (message.transferId != null) throw messageTaken()
             updateMessage(message.copy(text = "", isDeleted = true, version = version))
             deleteReactions(message.id)
             Change(isMade = true, Unit)
@@ -154,6 +161,32 @@ internal class ChatService(
         val other = store.transaction { findConversation(id, userId) }?.other(userId) ?: return
         if (other.isListed) live.send(other.userId, LiveSignal.Typing(conversationId).encode())
     }
+
+    /** The message has the transfer's id, so hearing of it again adds nothing. */
+    override suspend fun onPersonTransfer(transferId: UUID, authorId: UUID, otherId: UUID) {
+        // Someone may have deleted their account meanwhile, and the conversation with it.
+        if (users.find(listOf(authorId, otherId)).size < 2) return
+        val conversationId = store.transaction { conversationBetween(authorId, otherId) }
+        change(authorId, conversationId.toString()) { conversation, version ->
+            val message = MessageRecord(
+                id = transferId,
+                conversationId = conversation.id,
+                senderId = authorId,
+                text = "",
+                sentAt = nextSentAt(conversation.id),
+                version = version,
+                replyToId = null,
+                transferId = transferId,
+            )
+            val isAdded = addMessage(message)
+            if (isAdded) conversation.members.forEach { member -> list(conversation.id, member.userId) }
+            Change(isAdded, Unit)
+        }
+    }
+
+    /** Two messages in one millisecond, or a clock set back, must not change the order. */
+    private fun ChatRecords.nextSentAt(conversationId: UUID): Long =
+        maxOf(clock.millis(), lastSentAt(conversationId) + 1)
 
     /** Whether anything was changed: if not, the version stays and nobody is told. */
     private class Change<R>(val isMade: Boolean, val result: R)
@@ -214,15 +247,13 @@ internal class ChatService(
         isEdited = isEdited,
         isDeleted = isDeleted,
         reactions = reactions.map { ReactionResponse(it.userId.toString(), it.emoji) },
+        transferId = transferId?.toString(),
     )
 
     private companion object {
         const val PAGE_SIZE = 200
     }
 }
-
-private fun uuid(value: String): UUID = parseUuid(value)
-    ?: throw ApiException(HttpStatusCode.BadRequest, ApiErrorCodes.REQUEST_MALFORMED, "'$value' is not a UUID")
 
 private fun conversationNotFound() = notFound("This conversation")
 

@@ -1,8 +1,8 @@
 package io.github.patrikstar.plaza.server.app
 
 import io.github.patrikstar.plaza.server.auth.AuthConfig
-import io.github.patrikstar.plaza.server.banking.BankingConfig
 import io.github.patrikstar.plaza.server.common.MailConfig
+import io.github.patrikstar.plaza.server.transfers.TransfersConfig
 import java.security.SecureRandom
 import java.util.Base64
 
@@ -18,7 +18,7 @@ internal class ServerConfig(
     val database: DatabaseConfig,
     val mail: MailConfig,
     val auth: AuthConfig,
-    val banking: BankingConfig,
+    val transfers: TransfersConfig,
 ) {
     companion object {
         fun from(environment: Map<String, String>): ServerConfig = ServerConfig(
@@ -37,7 +37,7 @@ internal class ServerConfig(
                 password = environment["PLAZA_SMTP_PASSWORD"],
             ),
             auth = AuthConfig(tokenSecret = environment["PLAZA_TOKEN_SECRET"] ?: randomSecret()),
-            banking = BankingConfig(ratesUrl = environment["PLAZA_RATES_URL"] ?: "https://api.frankfurter.dev"),
+            transfers = TransfersConfig(ratesUrl = environment["PLAZA_RATES_URL"] ?: "https://api.frankfurter.dev"),
         )
 
         private fun Map<String, String>.port(variable: String, default: Int): Int {

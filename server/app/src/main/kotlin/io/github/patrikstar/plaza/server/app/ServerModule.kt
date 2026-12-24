@@ -1,18 +1,19 @@
 package io.github.patrikstar.plaza.server.app
 
 import com.zaxxer.hikari.HikariDataSource
+import io.github.patrikstar.plaza.server.accounts.accountsModule
 import io.github.patrikstar.plaza.server.app.health.DatabaseHealthCheck
 import io.github.patrikstar.plaza.server.app.health.HealthCheck
 import io.github.patrikstar.plaza.server.app.storage.migrate
 import io.github.patrikstar.plaza.server.app.storage.openDataSource
 import io.github.patrikstar.plaza.server.auth.AuthConfig
 import io.github.patrikstar.plaza.server.auth.authModule
-import io.github.patrikstar.plaza.server.banking.BankingConfig
-import io.github.patrikstar.plaza.server.banking.bankingModule
 import io.github.patrikstar.plaza.server.chat.chatModule
 import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.MailConfig
 import io.github.patrikstar.plaza.server.kyc.kycModule
+import io.github.patrikstar.plaza.server.transfers.TransfersConfig
+import io.github.patrikstar.plaza.server.transfers.transfersModule
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -22,11 +23,11 @@ import org.koin.plugin.module.dsl.single
 
 /** The server's Koin graph (ADR-007). A new feature module of the server is added here once. */
 internal val serverModule: Module = module {
-    includes(authModule, bankingModule, chatModule, kycModule)
+    includes(accountsModule, authModule, chatModule, kycModule, transfersModule)
     single<ServerConfig> { create(::serverConfig) }
     single<MailConfig> { create(::mailConfig) }
     single<AuthConfig> { create(::authConfig) }
-    single<BankingConfig> { create(::bankingConfig) }
+    single<TransfersConfig> { create(::transfersConfig) }
     single<LiveConnections>()
     // Closed with Koin when the server stops, so PostgreSQL gets its connections back at once.
     single<HikariDataSource> { create(::dataSource) } onClose { it?.close() }
@@ -38,7 +39,7 @@ private fun mailConfig(config: ServerConfig): MailConfig = config.mail
 
 private fun authConfig(config: ServerConfig): AuthConfig = config.auth
 
-private fun bankingConfig(config: ServerConfig): BankingConfig = config.banking
+private fun transfersConfig(config: ServerConfig): TransfersConfig = config.transfers
 
 private fun dataSource(config: ServerConfig): HikariDataSource = openDataSource(config.database)
 
