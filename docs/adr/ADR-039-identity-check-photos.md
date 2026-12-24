@@ -36,6 +36,16 @@ data Plaza has, and they are needed only until the answer, which comes seconds a
 - **Platform code** is small: `rememberCameraAccess` and `CameraView` in `feature/kyc/ui`; the screen around them is shared.
 
 ## Consequences
-- iOS-Compose has no camera yet, so nobody can finish the identity check there. It comes with the rest of iOS.
+- iOS got its camera later (Amendment 1).
 - An app from before the camera can't send an application any more.
 - Photos of a draft that is never sent stay until the account is deleted.
+
+## Amendment 1 (2026-12-24): the camera on iOS
+Both iOS apps use AVFoundation, the system's own framework: a session with one camera, a layer that shows it, and a photo output.
+The picture is prepared as on Android: upright, at most 1600 pixels, encoded anew without the metadata, in memory only.
+- **Written twice**: in Swift for the SwiftUI app, and in Kotlin for iOS-Compose, where it is the `actual` of `CameraView`. One Kotlin class for
+  both would hide the most iOS-like code of the app behind an interface made for Compose.
+- **The permission** is asked for once by the system; after a refusal the screen leads to the settings. The reason in the system's dialog is
+  `NSCameraUsageDescription`, translated in each app's `InfoPlist.xcstrings`.
+- **The simulator has no camera.** The SwiftUI app takes a drawn picture there, so the check can be finished; iOS-Compose says that there is no
+  camera.

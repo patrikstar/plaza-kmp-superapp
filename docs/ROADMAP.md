@@ -198,8 +198,8 @@ SwiftUI client catches up here, on the same shared core: picked up again on 2026
 - [x] Banking search: `.searchable` in the history, period and amount filters (ADR-029).
 - [ ] Chat: chat list, new chat, conversation with the message menu and money cards (`ChatRoute`, three
       ViewModels), "Group chat" in group details, the badge on its icon (ADR-031).
-- [ ] Identity check: status and the six-step form (`KycRoute`, two ViewModels), Banking's empty state (ADR-037). The camera
-      for both iOS apps (ADR-039).
+- [x] Identity check: status and the six-step form (`KycRoute`, two ViewModels), Banking's empty state (ADR-037). The camera
+      for both iOS apps (ADR-039 Amendment 1).
 - [ ] App lock: the gate, the PIN screens and its settings (`AppLockRoute`, four ViewModels), Face ID and Touch ID for both iOS
       apps (ADR-042).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).

@@ -122,6 +122,8 @@ private struct RouteView: View {
             BankingDestination(route: banking)
         } else if let budget = route as? any BudgetRoute {
             BudgetDestination(route: budget)
+        } else if let kyc = route as? any KycRoute {
+            KycDestination(route: kyc)
         } else if let rates = route as? any RatesRoute {
             RatesDestination(route: rates)
         } else if let split = route as? any SplitRoute {

@@ -30,6 +30,8 @@ import io.github.patrikstar.plaza.feature.budget.presentation.month.MonthViewMod
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.ImportFromSplitViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.splitimport.PickSplitGroupViewModel
+import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormViewModel
+import io.github.patrikstar.plaza.feature.kyc.presentation.status.KycStatusViewModel
 import io.github.patrikstar.plaza.feature.rates.presentation.basepicker.BasePickerViewModel
 import io.github.patrikstar.plaza.feature.rates.presentation.rates.RatesViewModel
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
@@ -149,4 +151,8 @@ object ViewModels : KoinComponent {
 
     fun importFromBank(store: ScreenViewModelStore): ImportFromBankViewModel =
         store.getOrCreate { get<ImportFromBankViewModel>() }
+
+    fun kycStatus(store: ScreenViewModelStore): KycStatusViewModel = store.getOrCreate { get<KycStatusViewModel>() }
+
+    fun kycForm(store: ScreenViewModelStore): KycFormViewModel = store.getOrCreate { get<KycFormViewModel>() }
 }

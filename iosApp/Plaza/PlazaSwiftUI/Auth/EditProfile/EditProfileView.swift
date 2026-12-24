@@ -135,7 +135,7 @@ private struct EditProfileFields: View {
 
     private var birthDateSection: some View {
         Section {
-            BirthDateField(title: "Date of birth", epochDay: state.birthDate?.epochDay) {
+            DateField(title: "Date of birth", epochDay: state.birthDate?.epochDay) {
                 send(EditProfileIntentBirthDateSelected(epochDay: $0))
             }
         } footer: {

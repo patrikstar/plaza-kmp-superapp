@@ -52,7 +52,7 @@ struct SignUpScreen: View {
         ) {
             nameSections
             Section {
-                BirthDateField(title: "Date of birth", epochDay: state.birthDate?.epochDay) {
+                DateField(title: "Date of birth", epochDay: state.birthDate?.epochDay) {
                     focusedField = nil
                     send(SignUpIntentBirthDateSelected(epochDay: $0))
                 }

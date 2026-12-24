@@ -1,11 +1,12 @@
 import PlazaDesignSystem
 import SwiftUI
 
-/// A date of birth: a form row with the date, and a wheel that opens under it, as in Apple's Contacts. Dates are days since
+/// A date far from today, such as a date of birth: a form row with the date, and a wheel that opens under it, as in Apple's Contacts. Dates are days since
 /// 1970-01-01, as in the shared code.
-struct BirthDateField: View {
+struct DateField: View {
     let title: LocalizedStringKey
     let epochDay: Int64?
+    var range: DateFieldRange = .past
     let onSelect: (Int64) -> Void
 
     @State private var isPicking = false
@@ -27,10 +28,10 @@ struct BirthDateField: View {
             DatePicker(
                 title,
                 selection: Binding(
-                    get: { Date(epochDay: epochDay ?? Self.firstShown) },
+                    get: { Date(epochDay: epochDay ?? range.firstShown) },
                     set: { onSelect($0.epochDay) }
                 ),
-                in: ...Date.now,
+                in: range.dates,
                 displayedComponents: .date
             )
             .datePickerStyle(.wheel)
@@ -43,12 +44,35 @@ struct BirthDateField: View {
 
     private func togglePicker() {
         // The wheel can't show "no date", so opening it chooses the one it starts with, visible in the row above.
-        if !isPicking, epochDay == nil { onSelect(Self.firstShown) }
+        if !isPicking, epochDay == nil { onSelect(range.firstShown) }
+        // The wheel would open under the keyboard of the field before it.
+        UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
         withAnimation { isPicking.toggle() }
     }
+}
 
-    /// January 1, 1995: a few turns of the wheel from most adults.
-    private static let firstShown: Int64 = 9131
+/// What the wheel lets choose, and where it starts.
+enum DateFieldRange {
+    /// Up to today, for a date of birth.
+    case past
+    /// From today on, for a document that is still valid.
+    case future
+
+    var dates: ClosedRange<Date> {
+        switch self {
+        case .past: Date.distantPast...Date.now
+        case .future: Date.now...Date.distantFuture
+        }
+    }
+
+    var firstShown: Int64 {
+        switch self {
+        // January 1, 1995: a few turns of the wheel from most adults.
+        case .past: 9131
+        // Documents are given for ten years: half of that is the shortest way to most dates.
+        case .future: Date.now.epochDay + 5 * 365
+        }
+    }
 }
 
 extension Date {
