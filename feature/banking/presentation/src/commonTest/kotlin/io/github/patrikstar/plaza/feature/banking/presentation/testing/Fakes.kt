@@ -36,6 +36,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
@@ -87,6 +88,9 @@ internal class FakeBankingRepository : BankingRepository {
     val cards = MutableStateFlow(listOf(VISA))
     val transactions = MutableStateFlow<List<BankTransaction>>(emptyList())
     val historyChanges = MutableSharedFlow<Unit>()
+
+    /** Thrown to whoever starts to follow the history, like a database that can't be read. */
+    var historyFailure: Exception? = null
     val transfers = mutableListOf<TransferRequest>()
     var transferOutcome: Outcome<Unit>? = null
     var pageRequests = 0
@@ -155,7 +159,8 @@ internal class FakeBankingRepository : BankingRepository {
 
     private fun lastDigits(id: CardId?): String? = cards.value.firstOrNull { it.id == id }?.number?.last4
 
-    override fun observeHistoryChanges(accountId: AccountId): Flow<Unit> = historyChanges
+    override fun observeHistoryChanges(accountId: AccountId): Flow<Unit> =
+        historyChanges.onStart { historyFailure?.let { throw it } }
 
     override suspend fun transfer(request: TransferRequest): Outcome<Unit> {
         transfers += request

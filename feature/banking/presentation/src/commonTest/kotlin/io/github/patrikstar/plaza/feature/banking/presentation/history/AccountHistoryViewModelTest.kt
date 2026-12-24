@@ -5,6 +5,8 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
@@ -27,6 +29,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.testing.uah
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -155,6 +158,25 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
 
         assertTrue(items.count { it is HistoryItem.Transaction } >= 150)
         assertTrue(repository.pageRequests > 1)
+    }
+
+    @Test
+    fun aHistoryThatCantBeFollowedIsUpToDateAfterRetry() = runTest {
+        val old = transaction("1", uah(-90_00), LocalDateTime(2026, 12, 20, 9, 0))
+        repository.transactions.value = listOf(old)
+        repository.historyFailure = IllegalStateException("database")
+        val viewModel = viewModel()
+        val dialog = assertIs<ScreenDialog.LoadFailed>(viewModel.overlays.value.dialog)
+        assertEquals(listOf("1"), viewModel.transactionIds())
+
+        // Nobody was told about this one.
+        repository.transactions.value =
+            listOf(transaction("2", uah(500_00), LocalDateTime(2026, 12, 20, 10, 0)), old)
+        repository.historyFailure = null
+        viewModel.onDialogAction(dialog, ScreenDialogAction.Retry)
+
+        assertNull(viewModel.overlays.value.dialog)
+        assertEquals(listOf("2", "1"), viewModel.transactionIds())
     }
 
     @Test

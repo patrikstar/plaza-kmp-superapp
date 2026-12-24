@@ -39,9 +39,10 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.flow.transform
 import kotlinx.coroutines.launch
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.number
@@ -87,9 +88,15 @@ public class AccountHistoryViewModel internal constructor(
 
     init {
         val cards = wholeHistory.cardId?.let(repository::observeCard) ?: flowOf(null)
-        combine(repository.observeAccounts(), repository.observeClosedAccounts(), cards) { open, closed, card ->
+        val content = combine(
+            repository.observeAccounts(),
+            repository.observeClosedAccounts(),
+            cards,
+        ) { open, closed, card ->
             Triple((open + closed).firstOrNull { it.id.value == accountId }, card, open.size)
         }
+        // Together, so that a failure of either is shown, and Retry starts both again.
+        merge(content, reloadChangedHistory())
             .observeScreenContent(
                 onBack = { navigator.back() },
                 onValue = { (account, card, count) ->
@@ -100,10 +107,12 @@ public class AccountHistoryViewModel internal constructor(
                     }
                 },
             )
-        repository.observeHistoryChanges(AccountId(accountId))
-            .onEach { pagingSources.invalidate() }
-            .launchIn(viewModelScope)
     }
+
+    private fun reloadChangedHistory(): Flow<Nothing> = repository.observeHistoryChanges(AccountId(accountId))
+        // After a Retry the pages may be older than the first change it tells about.
+        .onStart { emit(Unit) }
+        .transform { pagingSources.invalidate() }
 
     override fun onIntent(intent: AccountHistoryIntent) {
         when (intent) {
