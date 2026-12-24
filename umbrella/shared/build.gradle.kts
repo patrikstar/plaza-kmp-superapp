@@ -17,6 +17,8 @@ kotlin {
             export(projects.core.navigation)
             export(projects.core.paging)
             export(projects.core.presentation)
+            export(projects.feature.accounts.api)
+            export(projects.feature.accounts.presentation)
             export(projects.feature.applock.presentation)
             export(projects.feature.auth.presentation)
             export(projects.feature.banking.presentation)
@@ -28,6 +30,8 @@ kotlin {
             export(projects.feature.settings.api)
             export(projects.feature.settings.presentation)
             export(projects.feature.split.presentation)
+            export(projects.feature.transfers.api)
+            export(projects.feature.transfers.presentation)
         }
     }
 
@@ -37,6 +41,8 @@ kotlin {
             api(projects.core.navigation)
             api(projects.core.paging)
             api(projects.core.presentation)
+            api(projects.feature.accounts.api)
+            api(projects.feature.accounts.presentation)
             api(projects.feature.applock.presentation)
             api(projects.feature.auth.presentation)
             api(projects.feature.banking.presentation)
@@ -48,6 +54,8 @@ kotlin {
             api(projects.feature.settings.api)
             api(projects.feature.settings.presentation)
             api(projects.feature.split.presentation)
+            api(projects.feature.transfers.api)
+            api(projects.feature.transfers.presentation)
             implementation(projects.app.graph)
             implementation(projects.core.common)
             implementation(projects.shared.kernel)
@@ -63,7 +71,8 @@ kotlin {
             // The graph needs a DatabaseDirectory from this assembler.
             implementation(projects.core.database)
             implementation(projects.feature.budget.data)
-            implementation(projects.feature.banking.data)
+            implementation(projects.feature.accounts.data)
+            implementation(projects.feature.transfers.data)
             implementation(projects.feature.chat.data)
             implementation(libs.koin.core)
         }

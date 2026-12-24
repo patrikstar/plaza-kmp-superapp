@@ -15,6 +15,9 @@ import io.github.patrikstar.plaza.feature.chat.domain.MessageCursor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
 import io.github.patrikstar.plaza.feature.chat.domain.MessagesPage
+import io.github.patrikstar.plaza.feature.transfers.api.TransferCards
+import io.github.patrikstar.plaza.feature.transfers.api.TransferId
+import io.github.patrikstar.plaza.feature.transfers.api.TransferSummary
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -25,8 +28,13 @@ import kotlinx.datetime.LocalDateTime
 
 internal val TODAY = LocalDate(2026, 12, 21)
 internal val LVIV = Conversation(ConversationId("lviv-chat"), "Weekend in Lviv", true, listOf("Olena", "Taras"))
-internal val MARTA =
-    Conversation(ConversationId("marta-chat"), "Marta", false, listOf("Marta"), "4149620011223344", canUseMoney = true)
+internal val MARTA = Conversation(
+    ConversationId("marta-chat"),
+    "Marta",
+    isGroup = false,
+    participants = listOf("Marta"),
+    person = ContactId("marta"),
+)
 internal val OLENA = MessageAuthor.Other(ContactId("olena"), "Olena")
 internal val ME = MessageAuthor.Me(MessageStatus.Read)
 
@@ -54,7 +62,6 @@ internal class FakeChatRepository : ChatRepository {
     val deleted = mutableListOf<String>()
     val reacted = mutableListOf<Pair<String, String?>>()
     val retried = mutableListOf<String>()
-    val requested = mutableListOf<Money>()
     val pageSizes = mutableListOf<Int>()
     val added = mutableListOf<String>()
     var typingReports = 0
@@ -109,13 +116,6 @@ internal class FakeChatRepository : ChatRepository {
         repliedTo = replyTo?.value
     }
 
-    override suspend fun amountToPay(id: MessageId): Outcome<Money?> =
-        outcome { messages.value.first { it.id == id }.takeIf { it.canPay }?.money?.amount }
-
-    override suspend fun requestMoney(id: ConversationId, amount: Money): Outcome<Unit> = outcome {
-        requested += amount
-    }
-
     override suspend fun editMessage(id: MessageId, text: String): Outcome<Unit> = outcome {
         edited += id.value to text
     }
@@ -133,4 +133,23 @@ internal class FakeChatRepository : ChatRepository {
 
     private inline fun <T> outcome(block: () -> T): Outcome<T> =
         failure?.let { Outcome.Failure(it) } ?: Outcome.Success(block())
+}
+
+internal class FakeTransferCards : TransferCards {
+    val transfers = MutableStateFlow(emptyMap<TransferId, TransferSummary>())
+    val declined = mutableListOf<String>()
+    val cancelled = mutableListOf<String>()
+    var failure: AppError? = null
+
+    override fun observeAll(): Flow<Map<TransferId, TransferSummary>> = transfers
+
+    override suspend fun decline(id: TransferId): Outcome<Unit> {
+        declined += id.value
+        return failure?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
+    }
+
+    override suspend fun cancel(id: TransferId): Outcome<Unit> {
+        cancelled += id.value
+        return failure?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
+    }
 }

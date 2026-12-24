@@ -3,31 +3,31 @@ package io.github.patrikstar.plaza.app.graph
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
-import io.github.patrikstar.plaza.feature.banking.api.CompletedPaymentHandler
-import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
-import io.github.patrikstar.plaza.feature.banking.presentation.navigation.FixedAmount
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.SettlementId
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitDebtPayment
+import io.github.patrikstar.plaza.feature.transfers.api.CompletedPaymentHandler
+import io.github.patrikstar.plaza.feature.transfers.api.FixedAmount
+import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.shared.kernel.Money
 
 /**
- * A Split debt paid through Banking (ADR-030). Neither feature knows the other: Split asks for a payment, Banking
+ * A Split debt paid through Transfers (ADR-030, ADR-047). Neither feature knows the other: Split asks for a payment, Transfers
  * sends it with an opaque reference and reports it back when the recipient's bank completes it, and only here the
  * reference means "this debt in this group".
  */
-internal object SplitBankingBridge {
+internal object SplitTransfersBridge {
     private const val PREFIX = "split"
     private const val SEPARATOR = ':'
 
-    /** Closes the settle-up sheet and opens Banking's send screen over the group, filled in. */
+    /** Closes the settle-up sheet and opens the send screen over the group, filled in. */
     fun payThroughBanking(navigator: Navigator): PayThroughBanking = PayThroughBanking { payment ->
         navigator.back()
         navigator.navigate(
-            BankingRoute.SendMoney(
+            TransfersRoute.SendMoney(
                 recipientName = payment.toName,
                 amount = payment.amount.toFixedAmount(),
                 purpose = "Split · ${payment.groupName}",
@@ -61,4 +61,4 @@ internal object SplitBankingBridge {
     private const val PARTS = 4
 }
 
-internal fun Money.toFixedAmount(): FixedAmount = FixedAmount(amountMinor, currency.code, currency.fractionDigits)
+private fun Money.toFixedAmount(): FixedAmount = FixedAmount(amountMinor, currency.code, currency.fractionDigits)

@@ -1,31 +1,35 @@
 package io.github.patrikstar.plaza.feature.chat.presentation.conversation
 
 import androidx.paging.testing.asSnapshot
+import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
-import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.chat.domain.ContactId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
-import io.github.patrikstar.plaza.feature.chat.domain.MessageId
-import io.github.patrikstar.plaza.feature.chat.domain.MoneyCard
-import io.github.patrikstar.plaza.feature.chat.domain.MoneyCardKind
-import io.github.patrikstar.plaza.feature.chat.domain.MoneyCardStatus
-import io.github.patrikstar.plaza.feature.chat.domain.PaymentReference
 import io.github.patrikstar.plaza.feature.chat.presentation.MoneyKindUi
 import io.github.patrikstar.plaza.feature.chat.presentation.MoneyStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.MoneyUi
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatPayment
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
+import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeTransferCards
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.LVIV
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.MARTA
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.TODAY
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.message
+import io.github.patrikstar.plaza.feature.transfers.api.TransferCards
+import io.github.patrikstar.plaza.feature.transfers.api.TransferId
+import io.github.patrikstar.plaza.feature.transfers.api.TransferKind
+import io.github.patrikstar.plaza.feature.transfers.api.TransferStatus
+import io.github.patrikstar.plaza.feature.transfers.api.TransferSummary
+import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -33,112 +37,104 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 
-/** Sending and asking for money in a direct chat. */
+/** Money in a direct chat: its messages have only the transfer's id, and Transfers has the rest (ADR-047). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class ConversationMoneyTest : MainDispatcherTest() {
 
-    private val repository = FakeChatRepository()
-    private val payments = mutableListOf<ChatPayment>()
-    private val amount = Money(350_00, Currency.UAH)
+    private val repository = FakeChatRepository().apply { conversation.value = MARTA }
+    private val transfers = FakeTransferCards()
+    private val chat = ChatRoute.Conversation(MARTA.id.value)
+    private val navigator = Navigator(chat)
 
-    private fun viewModel(conversation: String = MARTA.id.value) = ConversationViewModel(
-        conversation,
-        repository,
-        { TODAY },
-        FakeMoneyFormatter,
-        payFromChat = { payments += it },
-        navigator = Navigator(ChatRoute.Conversation(conversation)),
+    private fun viewModel(conversation: String = MARTA.id.value) =
+        ConversationViewModel(conversation, repository, transfers, { TODAY }, FakeMoneyFormatter, navigator)
+
+    private fun request(status: TransferStatus, isPayerMe: Boolean = true) = mapOf(
+        TransferId("t") to TransferSummary(TransferKind.Request, Money(350_00, Currency.UAH), isPayerMe, status),
     )
 
-    private fun askedForMoney(status: MoneyCardStatus) = message(
-        "ask",
-        MessageAuthor.Other(ContactId("marta"), "Marta"),
-        LocalDateTime(2026, 12, 21, 9, 0),
-        text = "",
-    ).copy(money = MoneyCard(MoneyCardKind.Request, amount, status))
+    private fun askInMessage() {
+        val marta = MessageAuthor.Other(ContactId("marta"), "Marta")
+        repository.messages.value =
+            listOf(
+                message("ask", marta, LocalDateTime(2026, 12, 21, 9, 0), text = "").copy(transferId = TransferId("t")),
+            )
+    }
+
+    private suspend fun ConversationViewModel.money(): MoneyUi? =
+        messages.asSnapshot().filterIsInstance<ConversationItem.Message>().single().money
 
     @Test
     fun aGroupHasNoMoney() {
+        repository.conversation.value = LVIV
         val viewModel = viewModel(LVIV.id.value)
 
         viewModel.onIntent(ConversationIntent.MoneyClicked)
 
-        assertNull(viewModel.state.value.moneyForm)
+        assertFalse(viewModel.state.value.canUseMoney)
+        assertEquals(chat, navigator.current)
     }
 
     @Test
-    fun aDirectChatHasNoMoneyWhileItCantReachTheOther() {
-        repository.conversation.value = MARTA.copy(canUseMoney = false)
+    fun moneyOpensTheSheetOfTransfersForThisPerson() {
         val viewModel = viewModel()
+        assertTrue(viewModel.state.value.canUseMoney)
 
         viewModel.onIntent(ConversationIntent.MoneyClicked)
 
-        assertNull(viewModel.state.value.moneyForm)
+        assertEquals(TransfersRoute.WithPerson("marta", "Marta"), navigator.current)
     }
 
     @Test
-    fun sendingGoesOnInBankingWithAReferenceToThisChat() {
-        repository.conversation.value = MARTA
+    fun theCardShowsWhatTransfersKnows() = runTest {
+        askInMessage()
         val viewModel = viewModel()
-        viewModel.onIntent(ConversationIntent.MoneyClicked)
-        viewModel.onIntent(ConversationIntent.MoneyCurrencySelected("EUR"))
-        viewModel.onIntent(ConversationIntent.MoneyAmountChanged("12,5"))
+        assertEquals(MoneyUi.Unknown, viewModel.money())
 
-        viewModel.onIntent(ConversationIntent.SendMoneyClicked)
+        transfers.transfers.value = request(TransferStatus.Open)
+        val open = MoneyUi.Known("t", MoneyKindUi.Request, "UAH 35000", MoneyStatusUi.Open, canAnswer = true)
+        assertEquals(open, viewModel.money())
 
-        val payment = payments.single()
-        assertEquals("Marta", payment.recipientName)
-        assertEquals(MARTA.account, payment.recipientAccount)
-        assertEquals(Money(12_50, Currency.EUR), payment.amount)
-        val reference = assertIs<PaymentReference.Transfer>(PaymentReference.parse(payment.reference))
-        assertEquals(MARTA.id, reference.conversationId)
-        assertNull(viewModel.state.value.moneyForm)
+        transfers.transfers.value = request(TransferStatus.Completed)
+        assertEquals(open.copy(status = MoneyStatusUi.Completed, canAnswer = false), viewModel.money())
     }
 
     @Test
-    fun aWrongAmountStaysInTheFormWithItsError() {
-        repository.conversation.value = MARTA
+    fun whatIAskedForICanOnlyTakeBack() = runTest {
+        askInMessage()
+        transfers.transfers.value = request(TransferStatus.Open, isPayerMe = false)
         val viewModel = viewModel()
-        viewModel.onIntent(ConversationIntent.MoneyClicked)
 
-        viewModel.onIntent(ConversationIntent.SendMoneyClicked)
-        assertEquals(AmountInputError.Required, viewModel.state.value.moneyForm?.error)
-        viewModel.onIntent(ConversationIntent.MoneyAmountChanged("0"))
-        assertNull(viewModel.state.value.moneyForm?.error)
-        viewModel.onIntent(ConversationIntent.RequestMoneyClicked)
+        val money = assertIs<MoneyUi.Known>(viewModel.money())
+        assertTrue(money.canCancel)
+        assertFalse(money.canAnswer)
 
-        assertEquals(AmountInputError.NotPositive, viewModel.state.value.moneyForm?.error)
-        assertTrue(payments.isEmpty() && repository.requested.isEmpty())
+        viewModel.onIntent(ConversationIntent.CancelRequestClicked("t"))
+        assertEquals(listOf("t"), transfers.cancelled)
     }
 
     @Test
-    fun aRequestStaysInTheChat() {
-        repository.conversation.value = MARTA
+    fun whatIAmAskedForCanBePaidOrDeclined() {
         val viewModel = viewModel()
-        viewModel.onIntent(ConversationIntent.MoneyClicked)
-        viewModel.onIntent(ConversationIntent.MoneyAmountChanged("350"))
 
-        viewModel.onIntent(ConversationIntent.RequestMoneyClicked)
+        viewModel.onIntent(ConversationIntent.DeclineClicked("t"))
+        assertEquals(listOf("t"), transfers.declined)
+        assertEquals(chat, navigator.current)
 
-        assertEquals(listOf(amount), repository.requested)
-        assertNull(viewModel.state.value.moneyForm)
-        assertTrue(payments.isEmpty())
+        viewModel.onIntent(ConversationIntent.PayClicked("t"))
+        assertEquals(TransfersRoute.PayRequest("t", "marta", "Marta"), navigator.current)
     }
 
     @Test
-    fun whatIAmAskedForCanBePaidOnce() = runTest {
-        repository.conversation.value = MARTA
-        repository.messages.value = listOf(askedForMoney(MoneyCardStatus.Open))
+    fun aRequestAnsweredMeanwhileIsNoErrorButALostConnectionIs() {
         val viewModel = viewModel()
-        val item = viewModel.messages.asSnapshot().filterIsInstance<ConversationItem.Message>().single()
-        assertEquals(MoneyUi(MoneyKindUi.Request, "UAH 35000", MoneyStatusUi.Open), item.money)
-        assertTrue(item.canPay)
 
-        viewModel.onIntent(ConversationIntent.PayClicked("ask"))
-        repository.messages.value = listOf(askedForMoney(MoneyCardStatus.Pending))
-        viewModel.onIntent(ConversationIntent.PayClicked("ask"))
+        transfers.failure = AppError(TransferCards.REQUEST_CLOSED)
+        viewModel.onIntent(ConversationIntent.DeclineClicked("t"))
+        assertNull(viewModel.overlays.value.dialog)
 
-        assertEquals(amount, payments.single().amount)
-        assertEquals(PaymentReference.PaidRequest(MessageId("ask")).value, payments.single().reference)
+        transfers.failure = AppError(ClientErrorCodes.NO_CONNECTION)
+        viewModel.onIntent(ConversationIntent.DeclineClicked("t"))
+        assertEquals(ScreenDialog.NoInternet, viewModel.overlays.value.dialog)
     }
 }

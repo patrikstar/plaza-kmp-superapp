@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.github.patrikstar.plaza.app.shell.PlazaApp
+import io.github.patrikstar.plaza.feature.accounts.ui.navigation.accountsEntries
 import io.github.patrikstar.plaza.feature.applock.ui.AppLockGate
 import io.github.patrikstar.plaza.feature.applock.ui.navigation.appLockEntries
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.accountTabAppearance
@@ -26,6 +27,7 @@ import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsEntries
 import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsTabAppearance
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitMiniAppAppearance
+import io.github.patrikstar.plaza.feature.transfers.ui.navigation.transfersEntries
 
 class MainActivity : ComponentActivity() {
     /**
@@ -65,6 +67,8 @@ class MainActivity : ComponentActivity() {
                             kycMiniAppAppearance,
                         ),
                     )
+                    accountsEntries()
+                    transfersEntries()
                     chatEntries()
                     kycEntries()
                 },

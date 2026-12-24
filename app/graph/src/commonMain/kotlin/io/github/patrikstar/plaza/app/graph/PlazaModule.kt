@@ -11,6 +11,10 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.network.DemoServer
 import io.github.patrikstar.plaza.core.network.di.networkModule
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
+import io.github.patrikstar.plaza.feature.accounts.data.di.accountsDataModule
+import io.github.patrikstar.plaza.feature.accounts.presentation.di.accountsPresentationModule
+import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenBank as OpenBankAfterClosing
+import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenTransfers
 import io.github.patrikstar.plaza.feature.applock.data.di.appLockDataModule
 import io.github.patrikstar.plaza.feature.applock.domain.AppLock
 import io.github.patrikstar.plaza.feature.applock.domain.AppLockRepository
@@ -29,8 +33,6 @@ import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.IdentityState
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.OpenAppSettings
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
-import io.github.patrikstar.plaza.feature.banking.api.CompletedPaymentHandler
-import io.github.patrikstar.plaza.feature.banking.data.di.bankingDataModule
 import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresentationModule
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenIdentityCheck
@@ -41,7 +43,6 @@ import io.github.patrikstar.plaza.feature.budget.presentation.di.budgetPresentat
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.chat.data.di.chatDataModule
 import io.github.patrikstar.plaza.feature.chat.presentation.di.chatPresentationModule
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.PayFromChat
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
 import io.github.patrikstar.plaza.feature.kyc.data.di.kycDataModule
@@ -62,6 +63,10 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
+import io.github.patrikstar.plaza.feature.transfers.api.CompletedPaymentHandler
+import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
+import io.github.patrikstar.plaza.feature.transfers.data.di.transfersDataModule
+import io.github.patrikstar.plaza.feature.transfers.presentation.di.transfersPresentationModule
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -82,11 +87,12 @@ public val plazaModule: Module = module {
         corePresentationModule,
         networkModule,
         plazaDatabaseModule,
+        accountsDataModule,
+        accountsPresentationModule,
         appLockDataModule,
         appLockPresentationModule,
         authDataModule,
         authPresentationModule,
-        bankingDataModule,
         bankingPresentationModule,
         budgetDataModule,
         budgetPresentationModule,
@@ -100,8 +106,10 @@ public val plazaModule: Module = module {
         settingsPresentationModule,
         splitDataModule,
         splitPresentationModule,
+        transfersDataModule,
+        transfersPresentationModule,
     )
-    // Budget, Banking and Chat group by the user's day; the identity check needs it for ages.
+    // Budget, Accounts and Chat group by the user's day; the identity check needs it for ages.
     single<Today> { Today.Device }
     single<CurrentTime> { CurrentTime.Device }
     single<PostSignInNavigation> { create(::openAfterSignIn) }
@@ -119,7 +127,8 @@ public val plazaModule: Module = module {
     single<MoveExpensesToBudget> { create(::moveExpensesToBudget) }
     single<OpenIdentityCheck> { create(::openIdentityCheck) }
     single<OpenBank> { create(::openBank) }
-    single<PayFromChat> { create(::payFromChat) }
+    single<OpenBankAfterClosing> { create(::openBankAfterClosing) }
+    single<OpenTransfers> { create(::openTransfers) }
     single<PayThroughBanking> { create(::payThroughBanking) }
     single<CompletedPaymentHandler> { create(::settleSplitDebts) }
     single<Navigator> { create(::introFirstNavigator) }
@@ -187,16 +196,11 @@ private fun currentAccount(auth: AuthRepository): CurrentAccount = CurrentAccoun
 private fun moveExpensesToBudget(navigator: Navigator): MoveExpensesToBudget =
     MoveExpensesToBudget { groupId -> navigator.navigate(BudgetRoute.ImportFromSplit(groupId)) }
 
-/** Banking's send screen opens over the chat; Back from there, or from the sent payment, returns to it (ADR-031). */
-private fun payFromChat(navigator: Navigator): PayFromChat = PayFromChat { payment ->
-    navigator.navigate(
-        BankingRoute.SendMoney(
-            recipientName = payment.recipientName,
-            recipientAccount = payment.recipientAccount,
-            amount = payment.amount.toFixedAmount(),
-            reference = payment.reference,
-        ),
-    )
+/** From an account: a transfer from it, or the payment behind a line of its history. Back returns to it (ADR-047). */
+private fun openTransfers(navigator: Navigator): OpenTransfers = object : OpenTransfers {
+    override fun transfer(fromAccountId: String) = navigator.navigate(TransfersRoute.BetweenAccounts(fromAccountId))
+
+    override fun payment(paymentId: String) = navigator.navigate(TransfersRoute.PaymentDetails(paymentId))
 }
 
 /** Banking has no account to show yet: the identity check opens over it, so Back returns there (ADR-037). */
@@ -207,9 +211,16 @@ private fun openIdentityCheck(navigator: Navigator): OpenIdentityCheck =
 private fun openBank(navigator: Navigator): OpenBank =
     OpenBank { navigator.replaceAll(listOf(BankingRoute.Overview)) }
 
-private fun payThroughBanking(navigator: Navigator): PayThroughBanking = SplitBankingBridge.payThroughBanking(navigator)
+/** The account is gone, and so is everything opened from it. */
+private fun openBankAfterClosing(navigator: Navigator): OpenBankAfterClosing =
+    OpenBankAfterClosing { navigator.replaceAll(listOf(BankingRoute.Overview)) }
 
-private fun settleSplitDebts(groups: GroupRepository): CompletedPaymentHandler = SplitBankingBridge.settleDebts(groups)
+private fun payThroughBanking(navigator: Navigator): PayThroughBanking =
+    SplitTransfersBridge.payThroughBanking(navigator)
+
+private fun settleSplitDebts(groups: GroupRepository): CompletedPaymentHandler = SplitTransfersBridge.settleDebts(
+    groups,
+)
 
 private fun appLockState(repository: AppLockRepository): AppLockState =
     AppLockState { repository.protection.map { it.hasPin } }
