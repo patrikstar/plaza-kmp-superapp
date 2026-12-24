@@ -1,19 +1,34 @@
 # Plaza roadmap
 
-> Updated 2026-12-21. Ordering: "portfolio slice first" (a complete, demoable app before the backend).
+> Updated 2026-12-24. Ordering: Android first, and first what lets somebody else try the app and trust its code.
 > Long-term vision and product scope: [ADR-001](adr/ADR-001-product-scope.md). This file is the
 > working plan: what is done, what is next, in which order.
 
 ## How to use this file
 
-- Milestones run top to bottom; inside a milestone the order is a suggestion.
-- One item ≈ one PR (or a small series). Since 2026-12-18 features ship Android-first: iOS-Compose
-  shares the Compose UI and must keep building; iOS-SwiftUI is deferred and caught up later on the same
-  shared core (temporary relaxation of ADR-011 feature parity).
+- "Next" is the order of work; the milestones below group everything by topic, with what is done.
+- One item ≈ one PR (or a small series). Features ship on Android first: its CI is faster and needs no Xcode.
+  iOS-Compose shares the Compose UI and must keep building; iOS-SwiftUI has every feature up to 2026-12-24 and catches
+  up with later ones in batches, on the same shared core (relaxation of ADR-011 feature parity).
 - Status: `[ ]` todo, `[~]` in progress, `[x]` done (link the PR). Decisions that need an ADR are
   marked **ADR**.
 - When an item is done, tick it here in the same PR. When the plan changes, edit this file in a
   `docs:` PR and say why in the commit.
+
+## Next
+
+1. Android UI tests of the main flows, and screenshot tests that run locally, not in CI yet ([M5](#m5-quality-showcase)).
+2. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
+   ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
+3. Finish what is half there: closing a single card, money in direct chats, changing the password
+   ([M6](#m6-backend-and-networking)).
+4. Split sync with the server, then Split group chats.
+5. Push notifications for Chat, deep links into mini-apps.
+6. Bank products: deposits, a credit card, loans.
+7. SwiftUI catches up with the above.
+
+Small gaps to take in between: the last exchange rates offline, errors after the first value, restoring the
+screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (M5).
 
 ## Done so far
 
@@ -115,12 +130,13 @@
 
 ## M5. Quality showcase
 
-- [ ] Screenshot tests: Compose (Roborazzi or Paparazzi) and SwiftUI (swift-snapshot-testing).
-      **ADR**
-- [ ] UI tests: Compose UI test on the main flow, XCUITest on SwiftUI.
+- [ ] Android screenshot tests from the existing `@Preview`s, run locally and not in CI for now. **ADR**
+- [ ] Android UI tests: Compose UI test on the main flows, on the in-app demo. **ADR**
+- [ ] The same for SwiftUI (swift-snapshot-testing, XCUITest), with its next catch-up.
 - [ ] Coverage report (Kover). (Konsist architecture tests: done in M0.)
 - [ ] Debug panel with component catalog (postponed earlier).
-- [ ] README: screenshots / short video of the three clients side by side.
+- [x] README: screenshots of Android and iOS side by side (#83).
+- [ ] README: a short video.
 
 ## M6. Backend and networking
 
@@ -141,8 +157,8 @@
   - [x] The phone's password manager in sign-in and sign-up (ADR-021 Amendment 1). Credential Manager and passkeys need a
         domain that vouches for the app: later.
   - [x] Password reset: a code by email, then a new password (ADR-043).
-  - [~] Country of residence (ADR-044): in sign-up and the profile, sets the first currency and the phone format.
-        The profile can be changed on the server; the account page comes next.
+  - [x] Country of residence (ADR-044): in sign-up and the profile, sets the first currency and the phone format;
+        changed on the account page.
   - [ ] Change the password in Settings, while signed in.
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.
@@ -161,18 +177,21 @@
   - [x] Navigation: Banking is the main screen, the mini-apps are icons on it (ADR-041).
   - [x] Tabs at the bottom: Home, Chat, Account, Settings; the account page (ADR-045).
   - [x] Account page: phone, country and date of birth, each changed in a sheet (ADR-045).
-  - [ ] Look of the app, reworked.
+  - [x] Look of the app: warm indigo, recent transactions, a personal header (#62, #63).
+  - [x] Accounts before cards on the main screen, any number of cards for an account (ADR-041 Amendments 3 and 4).
+  - [ ] Close a single card.
   - [ ] Deposits.
   - [ ] Credit card, then loans.
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
 
 ## SwiftUI catch-up
 
-Since 2026-12-18 features ship Android-first (iOS-Compose shares the UI and keeps building). The native
-SwiftUI client catches up here, on the same shared core: picked up again on 2026-12-24, one PR per part.
+Features ship on Android first (iOS-Compose shares the UI and keeps building). The native SwiftUI client caught up
+on 2026-12-24 with everything shipped since 2026-12-18 (#73–#82). What ships on Android after that is listed here as it
+lands and is caught up later, on the same shared core.
 
 - [x] Animated splash after the launch screen (ADR-013 Amendment 1).
-- [x] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
+- [x] Split, sign-in and the account:
   - [x] Create group, add member, remove member with the shares choice (M1).
   - [x] Expense form: split modes (equally, exact, shares, percent) with per-person values (M1).
   - [x] Expense form: edit and delete (`ViewModels.expenseForm(route:)` replaces `addExpense(groupId:)`) (M1).
