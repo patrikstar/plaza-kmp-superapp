@@ -36,7 +36,7 @@ struct GroupsView: View {
 
 private extension GroupsUiState {
     /// Kotlin default arguments aren't visible from Swift, so the initial state is spelled out once here.
-    static let loading = GroupsUiState(isLoading: true, groups: [])
+    static let loading = GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: [])
 }
 
 /// Stateless rendering — the twin of Compose `GroupsScreen`: state in, events out. Previews use it directly.
@@ -123,15 +123,15 @@ private let previewGroups: [GroupItem] = [
 
 #Preview("Content") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: previewGroups), onGroupTap: { _ in }) }
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: previewGroups, owedToMe: [], owedByMe: []), onGroupTap: { _ in }) }
 }
 
 #Preview("Loading") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: true, groups: []), onGroupTap: { _ in }) }
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: []), onGroupTap: { _ in }) }
 }
 
 #Preview("Empty") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: []), onGroupTap: { _ in }) }
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: [], owedToMe: [], owedByMe: []), onGroupTap: { _ in }) }
 }

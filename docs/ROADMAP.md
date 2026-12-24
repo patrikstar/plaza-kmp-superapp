@@ -166,10 +166,10 @@
   - [ ] Credit card, then loans.
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
 
-## SwiftUI catch-up (deferred)
+## SwiftUI catch-up
 
 Since 2026-12-18 features ship Android-first (iOS-Compose shares the UI and keeps building). The native
-SwiftUI client catches up here, on the same shared core, when it is picked up again.
+SwiftUI client catches up here, on the same shared core: picked up again on 2026-12-24, one PR per part.
 
 - [ ] Animated splash after the launch screen (ADR-013 Amendment 1).
 - [ ] Every feature shipped Android-first since 2026-12-18 (list them here as they land):
