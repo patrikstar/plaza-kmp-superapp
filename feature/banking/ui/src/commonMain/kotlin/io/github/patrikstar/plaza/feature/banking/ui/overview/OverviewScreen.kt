@@ -134,7 +134,7 @@ internal fun OverviewScreen(
     val slides = rememberUpdatedState(state.slides)
     val pagerState = rememberPagerState { slides.value.size }
     val inFront = state.slides.getOrNull(pagerState.currentPage)
-    if (!state.isLoading && !state.isEmpty) ShowNewSlide(pagerState, state.slides)
+    if (!state.isLoading && !state.isEmpty) FollowSlides(pagerState, state.slides)
 
     PlazaScreenScaffold(
         title = state.firstName.orEmpty(),
