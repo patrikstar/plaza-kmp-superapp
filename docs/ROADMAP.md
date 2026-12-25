@@ -143,14 +143,14 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
 - [~] `server/` Ktor modular monolith, PostgreSQL via Docker (ADR-032): `server/app` starts, migrates and answers
       `/health`.
 - [~] Feature `contract` modules shared by client and server (ADR-004): `shared/contract` and
-      `feature/auth/contract` (ADR-033), `feature/chat/contract` (ADR-035), `feature/accounts/contract` and `feature/transfers/contract` (ADR-036, ADR-047),
+      `feature/auth/contract` (ADR-033), `feature/profile/contract` (ADR-048), `feature/chat/contract` (ADR-035), `feature/accounts/contract` and `feature/transfers/contract` (ADR-036, ADR-047),
       `feature/kyc/contract` (ADR-037); the other
       mini-apps' come with their sync.
 - [x] `core:network` (Ktor client): done with M3 (ADR-023); Problem Details errors and `ServerClient` (ADR-034).
 - [x] Accounts and sign-in (ADR-033):
   - [x] Server: registration, sign-in with a one-time code by email, JWT + refresh rotation, profile, account deletion.
   - [x] App: sign in through the server, encrypted tokens, refresh on 401, sign-out wipes local data (ADR-034).
-  - [x] App: registration, delete account (ADR-034), on the account page since ADR-045.
+  - [x] App: registration, deleting the user (ADR-034), on the profile page since ADR-045.
   - [x] Intro with log in, sign up and a demo without a server; sign-up asks for the person and leads to the identity
         check (ADR-040).
   - [x] App lock: PIN, biometrics, "Are you still here?" after 10 minutes (ADR-042).
@@ -158,7 +158,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
         domain that vouches for the app: later.
   - [x] Password reset: a code by email, then a new password (ADR-043).
   - [x] Country of residence (ADR-044): in sign-up and the profile, sets the first currency and the phone format;
-        changed on the account page.
+        changed on the profile page.
   - [ ] Change the password in Settings, while signed in.
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.
@@ -175,8 +175,9 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [x] Photos of the document and a selfie (ADR-039), with CameraX on Android.
   - [x] More accounts in other currencies, closing an empty one (ADR-046).
   - [x] Navigation: Banking is the main screen, the mini-apps are icons on it (ADR-041).
-  - [x] Tabs at the bottom: Home, Chat, Account, Settings; the account page (ADR-045).
-  - [x] Account page: phone, country and date of birth, each changed in a sheet (ADR-045).
+  - [x] Tabs at the bottom: Home, Chat, Profile, Settings; the profile page (ADR-045).
+  - [x] Profile page: phone, country and date of birth, each changed in a sheet (ADR-045); a feature of its own, apart
+        from sign-in (ADR-048).
   - [x] Look of the app: warm indigo, recent transactions, a personal header (#62, #63).
   - [x] Accounts before cards on the main screen, any number of cards for an account (ADR-041 Amendments 3 and 4).
   - [ ] Close a single card.
@@ -200,7 +201,7 @@ lands and is caught up later, on the same shared core.
   - [x] Sign-in: intro with the demo (ADR-040), sign-in, sign-up, the code and the password reset (ADR-043); the assembler uses
         `plazaModule`.
   - [x] Tabs at the bottom (ADR-045 Amendment 1).
-  - [x] The account page, `EditProfile` and `DeleteAccount` (ADR-044, ADR-045).
+  - [x] The profile page, `EditProfile` and `DeleteProfile` (ADR-044, ADR-045, ADR-048).
 - [x] Exchange rates: rates list with converter and the base currency sheet (`RatesRoute`, `RatesViewModel`,
       `BasePickerViewModel`) (ADR-023).
 - [x] Banking as the main screen with the mini-app icons (`OverviewViewModel`, a SwiftUI twin of `MiniAppShortcut`); Split

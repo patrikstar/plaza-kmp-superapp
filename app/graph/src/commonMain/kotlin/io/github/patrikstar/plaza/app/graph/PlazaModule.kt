@@ -27,10 +27,8 @@ import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.DemoData
 import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
 import io.github.patrikstar.plaza.feature.auth.presentation.di.authPresentationModule
-import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AccountIdentity
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AppEntry
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
-import io.github.patrikstar.plaza.feature.auth.presentation.navigation.IdentityState
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.OpenAppSettings
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.PostSignInNavigation
 import io.github.patrikstar.plaza.feature.banking.presentation.di.bankingPresentationModule
@@ -49,14 +47,20 @@ import io.github.patrikstar.plaza.feature.kyc.data.di.kycDataModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.di.kycPresentationModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.KycRoute
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.OpenBank
+import io.github.patrikstar.plaza.feature.profile.data.di.profileDataModule
+import io.github.patrikstar.plaza.feature.profile.domain.ProfileRepository
+import io.github.patrikstar.plaza.feature.profile.presentation.di.profilePresentationModule
+import io.github.patrikstar.plaza.feature.profile.presentation.navigation.IdentityState
+import io.github.patrikstar.plaza.feature.profile.presentation.navigation.ProfileIdentity
+import io.github.patrikstar.plaza.feature.profile.presentation.navigation.ProfileRoute
 import io.github.patrikstar.plaza.feature.rates.data.di.ratesDataModule
 import io.github.patrikstar.plaza.feature.rates.presentation.di.ratesPresentationModule
 import io.github.patrikstar.plaza.feature.settings.data.di.settingsDataModule
 import io.github.patrikstar.plaza.feature.settings.presentation.di.settingsPresentationModule
-import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AppLockState
-import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentAccount
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentProfile
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenAppLock
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.ProfileKind
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
@@ -100,6 +104,8 @@ public val plazaModule: Module = module {
         chatPresentationModule,
         kycDataModule,
         kycPresentationModule,
+        profileDataModule,
+        profilePresentationModule,
         ratesDataModule,
         ratesPresentationModule,
         settingsDataModule,
@@ -115,7 +121,7 @@ public val plazaModule: Module = module {
     single<PostSignInNavigation> { create(::openAfterSignIn) }
     single<OpenProfile> { create(::openProfile) }
     single<OpenAppSettings> { create(::openAppSettings) }
-    single<CurrentAccount> { create(::currentAccount) }
+    single<CurrentProfile> { create(::currentProfile) }
     single<AppLockState> { create(::appLockState) }
     single<IdentityState> { create(::identityState) }
     single<OpenAppLock> { create(::openAppLock) }
@@ -142,8 +148,8 @@ private fun sessionAppStart(auth: AuthRepository, appLock: AppLock, navigator: N
     SessionAppStart(auth, appLock, navigator)
 
 /** Never cancelled: lives as long as the app. */
-private fun sessionWatch(auth: AuthRepository, navigator: Navigator): SessionWatch =
-    SessionWatch(auth, navigator).also { watch ->
+private fun sessionWatch(auth: AuthRepository, profile: ProfileRepository, navigator: Navigator): SessionWatch =
+    SessionWatch(auth, profile, navigator).also { watch ->
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch { watch.run() }
     }
 
@@ -176,18 +182,18 @@ private fun openAppLock(navigator: Navigator): OpenAppLock =
     OpenAppLock { navigator.navigate(AppLockRoute.Settings) }
 
 /** The name on the main screen is another way to the tab with the user's own page (ADR-045). */
-private fun openProfile(navigator: Navigator): OpenProfile = OpenProfile { navigator.selectTab(AuthRoute.Account) }
+private fun openProfile(navigator: Navigator): OpenProfile = OpenProfile { navigator.selectTab(ProfileRoute.Profile) }
 
 /** The intro's gear opens the same Settings, but over the intro: signed out there are no tabs. */
 private fun openAppSettings(navigator: Navigator): OpenAppSettings =
     OpenAppSettings { navigator.navigate(SettingsRoute.Settings) }
 
-private fun currentAccount(auth: AuthRepository): CurrentAccount = CurrentAccount {
+private fun currentProfile(auth: AuthRepository): CurrentProfile = CurrentProfile {
     auth.session.map { session ->
         when {
-            session == null -> AccountKind.None
-            session.isDemo -> AccountKind.Demo
-            else -> AccountKind.Own
+            session == null -> ProfileKind.None
+            session.isDemo -> ProfileKind.Demo
+            else -> ProfileKind.Own
         }
     }
 }
@@ -228,9 +234,9 @@ private fun appLockState(repository: AppLockRepository): AppLockState =
 private fun identityState(source: IdentityStatusSource): IdentityState = IdentityState {
     source.status.map { status ->
         when (status) {
-            IdentityStatus.Unconfirmed -> AccountIdentity.Unconfirmed
-            IdentityStatus.InReview -> AccountIdentity.InReview
-            IdentityStatus.Confirmed -> AccountIdentity.Confirmed
+            IdentityStatus.Unconfirmed -> ProfileIdentity.Unconfirmed
+            IdentityStatus.InReview -> ProfileIdentity.InReview
+            IdentityStatus.Confirmed -> ProfileIdentity.Confirmed
         }
     }
 }

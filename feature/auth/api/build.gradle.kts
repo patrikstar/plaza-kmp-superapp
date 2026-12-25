@@ -1,4 +1,4 @@
-// Auth's public surface for other features (ADR-004): who the app is talking to. Pure Kotlin.
+// Auth's public surface for other features (ADR-004): who the app is talking to, and the end of their session. Pure Kotlin.
 plugins {
     alias(libs.plugins.plaza.kmp.library)
 }

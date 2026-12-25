@@ -10,7 +10,7 @@
   each mini-app's `ui` exposes a `MiniAppAppearance`, the assemblers (`MainActivity`, `MainViewController`) list them.
 - `graph/`: `plazaModule`, the Koin graph shared by all three assemblers (start route `AuthRoute.Intro` + every
   core/feature module). A new feature module is added
-  here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Banking, a new account on to the identity check (ADR-040, ADR-041), `OpenAppSettings`, `CurrentAccount` and `AppLockState`
+  here once (ADR-007 Amendment 2). It also binds `PostSignInNavigation`: sign-in leads to Banking, a new account on to the identity check (ADR-040, ADR-041), `OpenAppSettings`, `CurrentProfile` and `AppLockState`
   (ADR-025), `MoveExpensesToBudget` (Split → Budget, ADR-026), `OpenTransfers` (Accounts → Transfers, ADR-047), `AppStart`: the stored session picks Banking or
   the intro before the first frame (ADR-028), `SessionWatch`: the end of a session opens the intro, and `LocalUserData`:
   sign-out empties the database (ADR-034), `OpenAppLock`, `OpenProfile` and `IdentityState` (ADR-045), and `ProtectedSession` + `AppLock`, which `AppStart` starts first (ADR-042). So no repository may remember what is in the database.

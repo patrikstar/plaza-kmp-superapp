@@ -3,8 +3,8 @@ package io.github.patrikstar.plaza.app.graph
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.applock.domain.ActionMark
 import io.github.patrikstar.plaza.feature.applock.domain.AppLock
+import io.github.patrikstar.plaza.feature.auth.api.Session
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
-import io.github.patrikstar.plaza.feature.auth.domain.Session
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute

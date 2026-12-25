@@ -2,11 +2,12 @@ package io.github.patrikstar.plaza.feature.auth.presentation.testing
 
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.feature.auth.api.Session
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
 import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
-import io.github.patrikstar.plaza.feature.auth.domain.Session
+import io.github.patrikstar.plaza.shared.kernel.Country
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.flow.Flow
@@ -104,15 +105,7 @@ internal class FakeAuthRepository : AuthRepository {
         return Outcome.Success(Unit)
     }
 
-    override suspend fun refreshProfile(): Outcome<Unit> = Outcome.Success(Unit)
-
-    val deletePasswords = mutableListOf<String>()
-    var deleteResult: Outcome<Unit> = Outcome.Success(Unit)
-
-    override suspend fun deleteAccount(password: String): Outcome<Unit> {
-        deletePasswords += password
-        return deleteResult
-    }
+    override suspend fun updateUser(userId: String, name: String, email: String, country: Country?) = Unit
 
     override suspend fun signOut() {
         mutableSession.value = null

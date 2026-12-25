@@ -9,10 +9,6 @@ import io.github.patrikstar.plaza.feature.accounts.contract.AccountsSignal
 import io.github.patrikstar.plaza.feature.accounts.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileApi
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
-import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ChangesResponse as ChatChangesResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ChatApi
 import io.github.patrikstar.plaza.feature.chat.contract.ConversationsResponse
@@ -22,6 +18,10 @@ import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
 import io.github.patrikstar.plaza.feature.kyc.contract.KycApi
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileApi
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.MoneyRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.OwnTransferRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentRequest

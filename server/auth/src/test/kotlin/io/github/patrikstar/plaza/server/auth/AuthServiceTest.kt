@@ -2,19 +2,20 @@ package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
-import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
 import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
-import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyResetCodeRequest
+import io.github.patrikstar.plaza.feature.profile.contract.DeleteProfileRequest
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileApiErrorCodes
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.Mail
@@ -67,10 +68,14 @@ class AuthServiceTest {
     fun aRegisteredUserIsSignedIn() = runTest {
         val session = register(email = "  Olena@Example.com ")
 
-        assertEquals("Olena Koval", session.profile.name)
-        assertEquals("olena@example.com", session.profile.email)
-        assertEquals("UA" to "+380501234567", session.profile.country to session.profile.phone)
-        assertSameProfile(session.profile, service.profile(UUID.fromString(session.profile.id)))
+        assertEquals("Olena Koval", session.user.name)
+        assertEquals("olena@example.com", session.user.email)
+        assertEquals("UA", session.user.country)
+        val profile = service.profile(UUID.fromString(session.user.id))
+        assertEquals(
+            listOf("Olena Koval", "olena@example.com", "UA", "+380501234567"),
+            listOf(profile.name, profile.email, profile.country, profile.phone),
+        )
     }
 
     @Test
@@ -296,9 +301,9 @@ class AuthServiceTest {
     @Test
     fun aDeletedAccountIsGoneWithItsSessions() = runTest {
         val session = register()
-        val userId = UUID.fromString(session.profile.id)
+        val userId = UUID.fromString(session.user.id)
 
-        service.deleteAccount(userId, DeleteAccountRequest(PASSWORD))
+        service.deleteAccount(userId, DeleteProfileRequest(PASSWORD))
 
         assertFailsWithCode(AuthApiErrorCodes.SESSION_REVOKED) { service.profile(userId) }
         assertFailsWithCode(AuthApiErrorCodes.SESSION_REVOKED) { refresh(session.tokens) }
@@ -309,22 +314,23 @@ class AuthServiceTest {
     @Test
     fun deletingAnAccountNeedsItsPassword() = runTest {
         val session = register()
-        val userId = UUID.fromString(session.profile.id)
+        val userId = UUID.fromString(session.user.id)
+        val before = service.profile(userId)
 
         assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) {
-            service.deleteAccount(userId, DeleteAccountRequest("wrong password"))
+            service.deleteAccount(userId, DeleteProfileRequest("wrong password"))
         }
 
-        assertSameProfile(session.profile, service.profile(userId))
+        assertSameProfile(before, service.profile(userId))
     }
 
     @Test
     fun aForgottenPasswordIsReplacedAndSignsIn() = runTest {
-        val profile = register().profile
+        val user = register().user
 
         val session = completeReset(permission())
 
-        assertSameProfile(profile, session.profile)
+        assertEquals(user.id, session.user.id)
         refresh(session.tokens)
         assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) { signIn() }
         service.signIn(SignInRequest(EMAIL, NEW_PASSWORD))
@@ -459,7 +465,7 @@ class AuthServiceTest {
 
     @Test
     fun aProfileChangesOnlyWhereItIsAsked() = runTest {
-        val userId = UUID.fromString(register().profile.id)
+        val userId = UUID.fromString(register().user.id)
 
         val moved = service.updateProfile(userId, UpdateProfileRequest(country = "DE", phone = "+4915123456789"))
         assertEquals(listOf("DE", "+4915123456789", "Olena Koval"), listOf(moved.country, moved.phone, moved.name))
@@ -472,8 +478,8 @@ class AuthServiceTest {
 
     @Test
     fun aWrongFieldChangesNothing() = runTest {
-        val before = register().profile
-        val userId = UUID.fromString(before.id)
+        val userId = UUID.fromString(register().user.id)
+        val before = service.profile(userId)
 
         val error = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) {
             val request = UpdateProfileRequest("Olha", " ", "2008-12-23", "PL", "+38050123456")
@@ -494,14 +500,14 @@ class AuthServiceTest {
 
     @Test
     fun whatTheBankWasToldStays() = runTest {
-        val userId = UUID.fromString(register().profile.id)
+        val userId = UUID.fromString(register().user.id)
         isIdentityCheckSent = true
         assertEquals(listOf(ProfileFields.PHONE), service.profile(userId).editable)
 
         val error = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) {
             service.updateProfile(userId, UpdateProfileRequest(country = "DE", phone = "+380671234567"))
         }
-        assertEquals(listOf(FieldError("country", AuthApiErrorCodes.PROFILE_FIELD_LOCKED)), error.fieldErrors)
+        assertEquals(listOf(FieldError("country", ProfileApiErrorCodes.FIELD_LOCKED)), error.fieldErrors)
         assertEquals("+380501234567", service.profile(userId).phone)
 
         // The same value isn't a change.

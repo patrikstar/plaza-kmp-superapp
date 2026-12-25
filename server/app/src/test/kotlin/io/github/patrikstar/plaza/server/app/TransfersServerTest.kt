@@ -3,10 +3,10 @@ package io.github.patrikstar.plaza.server.app
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsSignal
 import io.github.patrikstar.plaza.feature.accounts.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
-import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
 import io.github.patrikstar.plaza.feature.chat.contract.LiveSignal
 import io.github.patrikstar.plaza.feature.chat.contract.MessageRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ReactionRequest
+import io.github.patrikstar.plaza.feature.profile.contract.DeleteProfileRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.OwnTransferRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentResponse
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentStatuses
@@ -263,7 +263,7 @@ class TransfersServerTest {
         val to = taras.opened("Main", "UAH")
         olena.pay(from, iban(to.iban), 100_00).expect(HttpStatusCode.NoContent)
 
-        olena.call(HttpMethod.Post, "/v1/profile/delete", DeleteAccountRequest(Person.PASSWORD))
+        olena.call(HttpMethod.Post, "/v1/profile/delete", DeleteProfileRequest(Person.PASSWORD))
             .expect(HttpStatusCode.NoContent)
 
         assertEquals(50_100_00, taras.changes().accounts.single().balanceMinor)

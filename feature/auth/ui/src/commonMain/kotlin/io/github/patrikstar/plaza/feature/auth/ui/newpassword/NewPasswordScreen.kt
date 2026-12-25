@@ -29,6 +29,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
+import io.github.patrikstar.plaza.core.designsystem.effect.SavePasswordEffect
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -37,7 +38,6 @@ import io.github.patrikstar.plaza.feature.auth.presentation.newpassword.NewPassw
 import io.github.patrikstar.plaza.feature.auth.presentation.newpassword.NewPasswordUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.newpassword.NewPasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.NewPasswordError
-import io.github.patrikstar.plaza.feature.auth.ui.form.SavePasswordEffect
 import io.github.patrikstar.plaza.feature.auth.ui.form.newPasswordErrorText
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.new_password_expired

@@ -4,7 +4,7 @@
     <string name="overview_greeting_morning">Доброго ранку</string>
     <string name="overview_greeting_afternoon">Доброго дня</string>
     <string name="overview_greeting_evening">Доброго вечора</string>
-    <string name="overview_open_profile">відкрити ваш акаунт</string>
+    <string name="overview_open_profile">відкрити ваш профіль</string>
     <string name="home_tab_title">Головна</string>
     <string name="overview_loading">Завантажуємо ваші рахунки</string>
     <string name="overview_recent_account">Останні операції: %1$s</string>

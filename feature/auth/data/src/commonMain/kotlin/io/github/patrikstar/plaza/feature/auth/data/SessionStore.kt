@@ -7,12 +7,11 @@ import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.SessionTokens
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.auth.api.ResidenceSource
+import io.github.patrikstar.plaza.feature.auth.api.Session
 import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
-import io.github.patrikstar.plaza.feature.auth.domain.Session
 import io.github.patrikstar.plaza.shared.kernel.Country
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -53,12 +52,12 @@ internal class SessionStore(
     }
 
     suspend fun start(session: SessionResponse) {
-        file.updateData { StoredSession.of(session.profile, session.tokens) }
+        file.updateData { StoredSession.of(session.user, session.tokens) }
     }
 
-    suspend fun updateProfile(profile: ProfileResponse) {
+    suspend fun updateUser(userId: String, name: String, email: String, country: Country?) {
         // Signed out, or in as someone else, while the request was on its way: nothing to update.
-        file.updateData { if (it.userId == profile.id) it.withProfile(profile) else it }
+        file.updateData { if (it.userId == userId) it.withUser(name, email, country?.code.orEmpty()) else it }
     }
 
     suspend fun signOut() {

@@ -1,18 +1,8 @@
 package io.github.patrikstar.plaza.server.app
 
-import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
-import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
-import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
-import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
-import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
-import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
-import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
-import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.ProblemDetails
 import io.ktor.client.request.bearerAuth
-import io.ktor.client.request.get
 import io.ktor.client.request.post
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.HttpResponse
@@ -22,14 +12,9 @@ import io.ktor.http.HttpStatusCode
 import io.ktor.http.contentType
 import io.ktor.server.application.install
 import io.ktor.server.testing.ApplicationTestBuilder
-import io.ktor.server.testing.testApplication
 import java.net.URI
-import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
-import kotlinx.coroutines.async
-import kotlinx.coroutines.awaitAll
-import kotlinx.coroutines.coroutineScope
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive

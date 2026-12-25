@@ -12,7 +12,7 @@ kotlin {
             // The demo speaks the server's API, so the features' data layers run as they are.
             implementation(projects.shared.contract)
             implementation(projects.feature.accounts.contract)
-            implementation(projects.feature.auth.contract)
+            implementation(projects.feature.profile.contract)
             implementation(projects.feature.chat.contract)
             implementation(projects.feature.kyc.contract)
             implementation(projects.feature.transfers.contract)

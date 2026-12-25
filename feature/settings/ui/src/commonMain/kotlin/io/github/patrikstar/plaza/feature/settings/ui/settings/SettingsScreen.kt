@@ -39,7 +39,7 @@ import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
 import io.github.patrikstar.plaza.core.presentation.ContentError
 import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
-import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.ProfileKind
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.AppSetting
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsDialog
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsIntent
@@ -259,7 +259,7 @@ private fun SettingsPreview() {
                 language = AppLanguage.Ukrainian,
                 currencyCode = "UAH",
                 currencyCodes = listOf("UAH", "EUR", "USD"),
-                account = AccountKind.Own,
+                account = ProfileKind.Own,
                 isAppLockOn = true,
             ),
             onIntent = {},

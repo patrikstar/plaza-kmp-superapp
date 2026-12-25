@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Профіль</string>
+    <string name="profile_loading">Завантаження профілю</string>
+    <string name="profile_identity_unconfirmed">Особу не підтверджено</string>
+    <string name="profile_identity_in_review">Особу перевіряють</string>
+    <string name="profile_identity_confirmed">Особу підтверджено</string>
+    <string name="profile_demo">Демо</string>
+    <string name="profile_contacts">Контакти</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_personal_data">Особисті дані</string>
+    <string name="profile_name">Ім’я</string>
+    <string name="profile_leave_demo">Вийти з демо</string>
+    <string name="profile_leave_demo_title">Вийти з демо?</string>
+    <string name="profile_leave_demo_body">Усе, що ви тут зробили, буде стерто. Наступне демо почнеться спочатку.</string>
+    <string name="profile_sign_out">Вийти</string>
+    <string name="profile_sign_out_title">Вийти з профілю?</string>
+    <string name="profile_sign_out_body">Усе, що Plaza зберігає на цьому телефоні, буде стерто. Рахунки й чати повернуться після входу, крім повідомлень, які ще не надіслано. Груп і бюджету на сервері поки немає, тож повернути їх не вийде.</string>
+    <string name="profile_delete">Видалити профіль</string>
+    <string name="profile_value_missing">Не вказано</string>
+    <string name="profile_unavailable">Не вдалося завантажити решту ваших даних.</string>
+    <string name="profile_retry">Спробувати ще раз</string>
+    <string name="profile_locked_note">Банк отримав вашу верифікацію, тому дані з неї тут не змінити.</string>
+    <string name="edit_profile_save">Зберегти</string>
+    <string name="edit_profile_loading">Завантаження даних</string>
+    <string name="edit_profile_locked">Це вже не змінити: банк отримав вашу верифікацію.</string>
+    <string name="delete_profile_title">Видалення профілю</string>
+    <string name="delete_profile_body">Ваш профіль і все, що Plaza зберігає на цьому телефоні, буде видалено. Скасувати це неможливо. Щоб підтвердити, введіть пароль.</string>
+    <string name="delete_profile_password_wrong">Неправильний пароль</string>
+    <string name="delete_profile_submit">Видалити профіль назавжди</string>
+    <string name="delete_profile_password_label">Пароль</string>
+    <string name="delete_profile_password_required">Введіть пароль</string>
+</resources>

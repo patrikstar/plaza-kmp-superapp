@@ -1,23 +1,22 @@
 package io.github.patrikstar.plaza.app.graph
 
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.feature.auth.api.Session
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
 import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
-import io.github.patrikstar.plaza.feature.auth.domain.Session
+import io.github.patrikstar.plaza.shared.kernel.Country
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 
 internal val DEMO_SESSION = Session("user-1", "Demo User", "demo@plaza.dev")
 
-/** Only [session] and [refreshProfile] matter to the graph; the rest is never called. */
+/** Only [session] matters to the graph; the rest is never called. */
 internal class StoredAuth(
     session: Session? = null,
     private val sessionFlow: Flow<Session?> = MutableStateFlow(session),
 ) : AuthRepository {
-    var profileRefreshes = 0
-
     override val session: Flow<Session?> get() = sessionFlow
 
     override suspend fun signUp(account: NewAccount): Outcome<ChallengeId> = error("unused")
@@ -36,12 +35,9 @@ internal class StoredAuth(
 
     override suspend fun resetPassword(id: ChallengeId, newPassword: String): Outcome<Unit> = error("unused")
 
-    override suspend fun refreshProfile(): Outcome<Unit> {
-        profileRefreshes++
-        return Outcome.Success(Unit)
-    }
-
-    override suspend fun deleteAccount(password: String): Outcome<Unit> = error("unused")
+    override suspend fun updateUser(userId: String, name: String, email: String, country: Country?): Unit = error(
+        "unused",
+    )
 
     override suspend fun signOut(): Unit = error("unused")
 

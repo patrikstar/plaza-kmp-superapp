@@ -3,13 +3,13 @@ package io.github.patrikstar.plaza.feature.auth.data
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.feature.auth.api.Session
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
 import io.github.patrikstar.plaza.feature.auth.domain.AccountRules
 import io.github.patrikstar.plaza.feature.auth.domain.AuthErrorCodes
 import io.github.patrikstar.plaza.feature.auth.domain.ChallengeId
 import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
-import io.github.patrikstar.plaza.feature.auth.domain.Session
 import io.github.patrikstar.plaza.shared.kernel.Country
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
@@ -99,7 +99,7 @@ class ServerAuthRepositoryTest {
         server.isDown = true
         server.expireAccessToken()
 
-        assertEquals(failure(CommonErrorCodes.SERVER_UNAVAILABLE), repository.refreshProfile())
+        assertEquals(failure(CommonErrorCodes.SERVER_UNAVAILABLE), auth.askServer())
 
         assertEquals(demoSession, repository.session.first())
     }
@@ -110,7 +110,7 @@ class ServerAuthRepositoryTest {
 
         repeat(2) {
             server.expireAccessToken()
-            assertEquals(Outcome.Success(Unit), repository.refreshProfile())
+            assertEquals(Outcome.Success(Unit), auth.askServer())
         }
 
         val stored = auth.file.data.first()
@@ -124,7 +124,7 @@ class ServerAuthRepositoryTest {
         server.refreshToken = null
         server.expireAccessToken()
 
-        repository.refreshProfile()
+        auth.askServer()
 
         assertNull(repository.session.first())
         assertEquals(erasedAtSignIn, auth.erasedCount)
@@ -277,35 +277,29 @@ class ServerAuthRepositoryTest {
     }
 
     @Test
-    fun deletingTheAccountSignsOutAndErasesTheData() = runTest {
+    fun theServersNewsAboutTheUserReachEveryone() = runTest {
         auth.signIn()
-        server.expireAccessToken()
-        val before = auth.erasedCount
 
-        assertEquals(Outcome.Success(Unit), repository.deleteAccount("plaza-demo"))
+        repository.updateUser("user-1", "New Name", "new@plaza.dev", Country.DE)
 
-        assertEquals("""POST /v1/profile/delete {"password":"plaza-demo"}""", server.requests.last())
-        assertNull(repository.session.first())
-        assertEquals(before + 1, auth.erasedCount)
+        assertEquals(Session("user-1", "New Name", "new@plaza.dev"), repository.session.first())
+        assertEquals("New Name" to Country.DE, auth.store.name.first() to auth.store.country.first())
+        assertEquals("access-1", auth.store.accessToken())
     }
 
     @Test
-    fun aFailedDeletionKeepsEverything() = runTest {
+    fun newsAboutSomebodyElseChangeNothing() = runTest {
         auth.signIn()
-        val before = auth.erasedCount
-
-        assertEquals(failure(AuthErrorCodes.CREDENTIALS_INVALID), repository.deleteAccount("wrong"))
-        server.isDown = true
-        assertEquals(failure(CommonErrorCodes.SERVER_UNAVAILABLE), repository.deleteAccount("plaza-demo"))
-
+        repository.updateUser("user-2", "New Name", "new@plaza.dev", Country.DE)
         assertEquals(demoSession, repository.session.first())
-        assertEquals(before, auth.erasedCount)
+
+        repository.signOut()
+        repository.updateUser("user-1", "New Name", "new@plaza.dev", Country.DE)
+        assertNull(repository.session.first())
     }
 
     @Test
     fun accountRulesAreTheServers() {
-        assertEquals(SignUpRules.MAX_NAME_LENGTH, AccountRules.MAX_NAME_LENGTH)
-        assertEquals(SignUpRules.MIN_AGE_YEARS, AccountRules.MIN_AGE_YEARS)
         assertEquals(SignUpRules.MAX_EMAIL_LENGTH, AccountRules.MAX_EMAIL_LENGTH)
         assertEquals(SignUpRules.MIN_PASSWORD_LENGTH, AccountRules.MIN_PASSWORD_LENGTH)
         assertEquals(SignUpRules.MAX_PASSWORD_LENGTH, AccountRules.MAX_PASSWORD_LENGTH)
@@ -326,7 +320,7 @@ class ServerAuthRepositoryTest {
         auth.signIn()
         server.refreshToken = null
         server.expireAccessToken()
-        repository.refreshProfile()
+        auth.askServer()
         assertNull(repository.session.first())
     }
 
@@ -341,7 +335,6 @@ class ServerAuthRepositoryTest {
         assertEquals(true, fixture.repository.session.first()?.isDemo)
         assertEquals("Olena Koval", fixture.store.name.first())
         assertEquals("demo", fixture.client.http.get("/v1/profile").bodyAsText())
-        assertEquals(Outcome.Success(Unit), fixture.repository.refreshProfile())
         assertEquals(emptyList(), fixture.server.requests)
         // A new process reads only the file.
         assertNull(AuthFixture(fixture.file).repository.session.first())
@@ -360,7 +353,7 @@ class ServerAuthRepositoryTest {
         fixture.signIn()
         fixture.server.expireAccessToken()
         fixture.server.refreshToken = null
-        fixture.repository.refreshProfile()
+        fixture.askServer()
 
         assertNull(fixture.repository.session.first())
         assertTrue(fixture.repository.hasWaitingData())

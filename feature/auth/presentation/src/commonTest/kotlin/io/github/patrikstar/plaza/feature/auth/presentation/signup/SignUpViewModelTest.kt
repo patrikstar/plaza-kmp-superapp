@@ -6,6 +6,10 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.person.BirthDateError
+import io.github.patrikstar.plaza.core.presentation.person.BirthDateUi
+import io.github.patrikstar.plaza.core.presentation.person.PersonNameError
+import io.github.patrikstar.plaza.core.presentation.person.PhoneError
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose

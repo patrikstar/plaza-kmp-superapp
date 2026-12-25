@@ -1,8 +1,8 @@
 package io.github.patrikstar.plaza.app.demo
 
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
-import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.kernel.PhoneNumber
 import io.ktor.http.HttpMethod

@@ -8,7 +8,7 @@ import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.domain.SettingsRepository
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AppLockState
-import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentAccount
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentProfile
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenAppLock
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
@@ -19,7 +19,7 @@ import kotlinx.coroutines.launch
  */
 public class SettingsViewModel internal constructor(
     private val repository: SettingsRepository,
-    account: CurrentAccount,
+    account: CurrentProfile,
     appLock: AppLockState,
     private val openAppLock: OpenAppLock,
     private val navigator: Navigator,

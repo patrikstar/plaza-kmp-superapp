@@ -99,6 +99,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [045](docs/adr/ADR-045-tabs-and-account-page.md) | Tabs at the bottom and the account page |
 | [046](docs/adr/ADR-046-closing-an-account.md) | Closing an empty account: its history stays, its cards close with it |
 | [047](docs/adr/ADR-047-accounts-transfers-and-money-in-chat.md) | Accounts and transfers as modules of their own, money in a chat |
+| [048](docs/adr/ADR-048-the-profile-apart-from-sign-in.md) | The user’s profile as a feature of its own, apart from sign-in and from bank accounts |
 
 ## Getting started
 

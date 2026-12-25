@@ -13,9 +13,6 @@ import io.github.patrikstar.plaza.feature.applock.presentation.navigation.PinGoa
 import io.github.patrikstar.plaza.feature.applock.presentation.offer.LockOfferViewModel
 import io.github.patrikstar.plaza.feature.applock.presentation.pin.EnterPinViewModel
 import io.github.patrikstar.plaza.feature.applock.presentation.settings.LockSettingsViewModel
-import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountViewModel
-import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeleteAccountViewModel
-import io.github.patrikstar.plaza.feature.auth.presentation.editprofile.EditProfileViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.forgotpassword.ForgotPasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.intro.IntroViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
@@ -38,6 +35,10 @@ import io.github.patrikstar.plaza.feature.chat.presentation.conversation.Convers
 import io.github.patrikstar.plaza.feature.chat.presentation.newchat.NewChatViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.status.KycStatusViewModel
+import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeleteProfileViewModel
+import io.github.patrikstar.plaza.feature.profile.presentation.editprofile.EditProfileViewModel
+import io.github.patrikstar.plaza.feature.profile.presentation.navigation.ProfileRoute
+import io.github.patrikstar.plaza.feature.profile.presentation.profile.ProfileViewModel
 import io.github.patrikstar.plaza.feature.rates.presentation.basepicker.BasePickerViewModel
 import io.github.patrikstar.plaza.feature.rates.presentation.rates.RatesViewModel
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
@@ -80,13 +81,13 @@ object ViewModels : KoinComponent {
     fun choosePassword(store: ScreenViewModelStore, route: AuthRoute.NewPassword): NewPasswordViewModel =
         store.getOrCreate(key = route.toString()) { get<NewPasswordViewModel> { parametersOf(route) } }
 
-    fun account(store: ScreenViewModelStore): AccountViewModel = store.getOrCreate { get<AccountViewModel>() }
+    fun profile(store: ScreenViewModelStore): ProfileViewModel = store.getOrCreate { get<ProfileViewModel>() }
 
-    fun editProfile(store: ScreenViewModelStore, route: AuthRoute.EditProfile): EditProfileViewModel =
+    fun editProfile(store: ScreenViewModelStore, route: ProfileRoute.EditProfile): EditProfileViewModel =
         store.getOrCreate(key = route.toString()) { get<EditProfileViewModel> { parametersOf(route) } }
 
-    fun deleteAccount(store: ScreenViewModelStore): DeleteAccountViewModel =
-        store.getOrCreate { get<DeleteAccountViewModel>() }
+    fun deleteProfile(store: ScreenViewModelStore): DeleteProfileViewModel =
+        store.getOrCreate { get<DeleteProfileViewModel>() }
 
     fun settings(store: ScreenViewModelStore): SettingsViewModel = store.getOrCreate { get<SettingsViewModel>() }
 

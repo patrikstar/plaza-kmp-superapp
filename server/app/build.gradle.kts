@@ -41,6 +41,7 @@ dependencies {
     testImplementation(libs.ktor.server.testHost)
     testImplementation(projects.feature.accounts.contract)
     testImplementation(projects.feature.auth.contract)
+    testImplementation(projects.feature.profile.contract)
     testImplementation(projects.feature.chat.contract)
     testImplementation(projects.feature.kyc.contract)
     testImplementation(projects.feature.transfers.contract)

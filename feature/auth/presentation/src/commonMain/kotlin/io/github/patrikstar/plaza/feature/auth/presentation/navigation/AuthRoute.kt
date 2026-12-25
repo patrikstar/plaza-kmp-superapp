@@ -1,6 +1,5 @@
 package io.github.patrikstar.plaza.feature.auth.presentation.navigation
 
-import io.github.patrikstar.plaza.core.navigation.ModalRoute
 import io.github.patrikstar.plaza.core.navigation.Route
 
 /**
@@ -30,23 +29,6 @@ public sealed interface AuthRoute : Route {
      * @property email whose password it is.
      */
     public data class NewPassword(val challengeId: String, val email: String) : AuthRoute
-
-    /** The signed-in user's own page, a tab (ADR-045). */
-    public data object Account : AuthRoute
-
-    /** A sheet over [Account] that changes one [part] of the profile. */
-    public data class EditProfile(val part: ProfilePart) : AuthRoute, ModalRoute
-
-    /** [Account] opens it. */
-    public data object DeleteAccount : AuthRoute
-}
-
-/** What the account page changes at once: a row there and a sheet. */
-public enum class ProfilePart {
-    Name,
-    BirthDate,
-    Country,
-    Phone,
 }
 
 /** What the code from the email is for. */

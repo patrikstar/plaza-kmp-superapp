@@ -5,7 +5,7 @@
     <string name="overview_greeting_morning">Good morning</string>
     <string name="overview_greeting_afternoon">Good afternoon</string>
     <string name="overview_greeting_evening">Good evening</string>
-    <string name="overview_open_profile">open your account</string>
+    <string name="overview_open_profile">open your profile</string>
     <!-- The first tab of the bar at the bottom. -->
     <string name="home_tab_title">Home</string>
     <string name="overview_loading">Loading your accounts</string>

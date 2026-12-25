@@ -2,6 +2,7 @@
 
 - **Status:** Accepted (Amendment 1: tabs in SwiftUI, 2026-12-24)
 - **Date:** 2026-12-23
+- **Amended by:** [ADR-048](ADR-048-the-profile-apart-from-sign-in.md): the account page is the profile page, in `feature/profile`; `ProfileRoute`, `ProfileTab`
 - **Amends:** [ADR-041](ADR-041-banking-is-the-main-screen.md) (Banking is now the first tab; Chat is no icon on it any more;
   the header opens the account page), [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (badges are the tabs' now),
   [ADR-031](ADR-031-chat-outbox-and-simulated-people.md) (Chat is a tab, not a mini-app)

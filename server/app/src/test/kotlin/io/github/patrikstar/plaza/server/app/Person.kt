@@ -67,7 +67,7 @@ internal suspend fun ApplicationTestBuilder.signUp(
 ): Person {
     val challenge = post<ChallengeResponse>("/v1/auth/sign-up", signUpRequest(name, email))
     val session = post<SessionResponse>(verify(challenge), VerifyCodeRequest(mailpit.lastCode(), "Pixel"))
-    return Person(this, mailpit, session.profile.id, session.tokens.accessToken)
+    return Person(this, mailpit, session.user.id, session.tokens.accessToken)
 }
 
 private fun emailOf(name: String) = "${name.lowercase()}@example.com"

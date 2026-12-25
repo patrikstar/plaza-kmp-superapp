@@ -26,16 +26,16 @@ import kotlinx.datetime.toLocalDateTime
  * How a recipient's account is stored: a kind key and its value (IBAN without spaces, the card's
  * digits, or the user's id).
  */
-internal enum class AccountKind(val key: String) {
+internal enum class ProfileKind(val key: String) {
     Iban("iban"),
     Card("card"),
     Person("person"),
 }
 
-internal fun RecipientAccount.kind(): AccountKind = when (this) {
-    is RecipientAccount.BankAccount -> AccountKind.Iban
-    is RecipientAccount.Card -> AccountKind.Card
-    is RecipientAccount.Person -> AccountKind.Person
+internal fun RecipientAccount.kind(): ProfileKind = when (this) {
+    is RecipientAccount.BankAccount -> ProfileKind.Iban
+    is RecipientAccount.Card -> ProfileKind.Card
+    is RecipientAccount.Person -> ProfileKind.Person
 }
 
 internal fun RecipientAccount.storedValue(): String = when (this) {
@@ -46,9 +46,9 @@ internal fun RecipientAccount.storedValue(): String = when (this) {
 
 /** `null` for a kind from a newer app version, or a value that no longer parses. */
 internal fun recipientAccount(kind: String, value: String): RecipientAccount? = when (kind) {
-    AccountKind.Iban.key -> Iban.parse(value)?.let(RecipientAccount::BankAccount)
-    AccountKind.Card.key -> value.takeIf(CardNumber::isLuhnValid)?.let { RecipientAccount.Card(CardNumber(it)) }
-    AccountKind.Person.key -> RecipientAccount.Person(value)
+    ProfileKind.Iban.key -> Iban.parse(value)?.let(RecipientAccount::BankAccount)
+    ProfileKind.Card.key -> value.takeIf(CardNumber::isLuhnValid)?.let { RecipientAccount.Card(CardNumber(it)) }
+    ProfileKind.Person.key -> RecipientAccount.Person(value)
     else -> null
 }
 

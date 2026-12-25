@@ -5,10 +5,6 @@ import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsApiErrorCodes
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsRules
 import io.github.patrikstar.plaza.feature.accounts.contract.OpenAccountRequest
-import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
-import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationDetails
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
@@ -17,6 +13,10 @@ import io.github.patrikstar.plaza.feature.kyc.contract.KycApiErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.contract.KycRules
 import io.github.patrikstar.plaza.feature.kyc.contract.KycSignal
 import io.github.patrikstar.plaza.feature.kyc.contract.PhotoKinds
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileApiErrorCodes
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.ProblemDetails
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
@@ -102,7 +102,7 @@ class KycServerTest {
         olena.submit().expect(HttpStatusCode.NoContent)
         assertEquals("DE", olena.answer().details.country)
         assertEquals(
-            mapOf(ProfileFields.COUNTRY to AuthApiErrorCodes.PROFILE_FIELD_LOCKED),
+            mapOf(ProfileFields.COUNTRY to ProfileApiErrorCodes.FIELD_LOCKED),
             olena.change(country = "FR").fieldErrors(),
         )
         val profile = olena.change(phone = "+48512345678").read<ProfileResponse>()
