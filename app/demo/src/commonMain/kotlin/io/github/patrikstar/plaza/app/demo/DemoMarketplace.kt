@@ -18,13 +18,17 @@ import io.ktor.http.Parameters
 import kotlin.time.Clock
 
 /** The marketplace of the demo (ADR-050): a few people sell things, and the user can, too. */
-internal class DemoMarketplace(private val clock: Clock, private val accounts: DemoAccounts) {
+internal class DemoMarketplace(
+    private val clock: Clock,
+    private val accounts: DemoAccounts,
+    private val demoPhotos: DemoPhotos,
+) {
     private val listings = demoListings(clock.now()).associateByTo(LinkedHashMap()) { it.id }
 
     /** The user's own, by id and size. */
     private val photos = mutableMapOf<Pair<String, String>, ByteArray>()
 
-    fun answer(request: DemoRequest): DemoAnswer {
+    suspend fun answer(request: DemoRequest): DemoAnswer {
         val id = request.path.getOrNull(3)
         return when (request.path.getOrNull(2)) {
             "listings" -> when (id) {
@@ -107,26 +111,20 @@ internal class DemoMarketplace(private val clock: Clock, private val accounts: D
         return DemoAnswer.done
     }
 
-    private fun photo(id: String, size: String, request: DemoRequest): DemoAnswer = when (request.method) {
+    private suspend fun photo(id: String, size: String, request: DemoRequest): DemoAnswer = when (request.method) {
         HttpMethod.Put -> {
             photos.getOrPut(id to size) { request.body }
             DemoAnswer.done
         }
         HttpMethod.Get -> photos[id to size]?.let { DemoAnswer.picture(ContentType.Image.JPEG, it) }
-            ?: demoPictures[id]?.let { picture ->
-                val side = if (size == PhotoSizes.FULL) FULL_SIDE else PREVIEW_SIDE
-                DemoAnswer.picture(ContentType.Image.PNG, picture.toPng(side))
-            }
+            // They are small enough to be their own previews.
+            ?: id.takeIf { it in demoPhotoIds }?.let { demoPhotos.read(it) }
+                ?.let { DemoAnswer.picture(ContentType.Image.WEBP, it) }
             ?: DemoAnswer.notFound
         else -> DemoAnswer.notFound
     }
 
     private fun removePhoto(id: String) = PhotoSizes.ALL.forEach { photos.remove(id to it) }
-
-    private companion object {
-        const val FULL_SIDE = 480
-        const val PREVIEW_SIDE = 240
-    }
 }
 
 private fun Parameters.allows(name: String, value: String): Boolean = this[name].let { it == null || it == value }

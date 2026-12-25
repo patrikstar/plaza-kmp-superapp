@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.app.graph
 
 import io.github.patrikstar.plaza.app.database.PlazaDatabase
 import io.github.patrikstar.plaza.app.database.di.plazaDatabaseModule
+import io.github.patrikstar.plaza.app.demo.DemoPhotos
 import io.github.patrikstar.plaza.app.demo.InAppDemoServer
 import io.github.patrikstar.plaza.app.demo.LocalDemoData
 import io.github.patrikstar.plaza.core.common.time.CurrentTime
@@ -86,7 +87,7 @@ import org.koin.plugin.module.dsl.create
 
 /**
  * Everything except what only an assembler knows (ADR-007 Amendment 2): a new feature module goes here once. Assemblers add
- * `AppInfo`, `ServerAddress`, `DataStoreDirectory` and `DatabaseDirectory`.
+ * `AppInfo`, `DemoPhotos`, `ServerAddress`, `DataStoreDirectory` and `DatabaseDirectory`.
  * The back stack starts on the intro; [AppStart] moves it to Banking before the first frame if a session is stored on the
  * device (ADR-028), and [SessionWatch] back to the intro when the session ends.
  */
@@ -257,7 +258,8 @@ private fun localUserData(database: PlazaDatabase, images: ServerImages): LocalU
 }
 
 /** Never cancelled: lives as long as the app. */
-private fun demoServer(): DemoServer = InAppDemoServer(CoroutineScope(SupervisorJob() + Dispatchers.Default))
+private fun demoServer(photos: DemoPhotos): DemoServer =
+    InAppDemoServer(CoroutineScope(SupervisorJob() + Dispatchers.Default), photos)
 
 private fun demoData(groups: GroupRepository, budget: BudgetRepository, today: Today): DemoData {
     val local = LocalDemoData(groups, budget, today)

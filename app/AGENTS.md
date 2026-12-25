@@ -19,7 +19,8 @@
   DAO. Schema in `schemas/`, checked by `PlazaDatabaseSchemaTest`; a change is a new version with
   a migration in `Migrations.kt` (ADR-047). A feature with tables adds them here once.
 - `demo/`: the demo (ADR-040): `InAppDemoServer` answers for our server from memory, `LocalDemoData` fills Split and
-  Budget. A new endpoint that a screen needs also needs an answer here. The pictures of its listings are drawn in code (`DemoPicture`).
-- `android/`: assembler. Starts Koin with `plazaModule` plus its own `AppInfo`, `ServerAddress`, `DataStoreDirectory` and `DatabaseDirectory` definitions (needed for the
+  Budget. A new endpoint that a screen needs also needs an answer here. The photos of its listings are files in `demoPhotos/`
+  (Compose resources, so not in the SwiftUI app); every one needs a free license and a line in `PHOTOS.md`.
+- `android/`: assembler. Starts Koin with `plazaModule` plus its own `AppInfo`, `DemoPhotos`, `ServerAddress`, `DataStoreDirectory` and `DatabaseDirectory` definitions (needed for the
   Koin compile-time graph check, ADR-007). Build number comes from `-Pplaza.buildNumber` (ADR-015), never hard-coded.
 - `catalog/`: design-system showcase; add every new shared component here.

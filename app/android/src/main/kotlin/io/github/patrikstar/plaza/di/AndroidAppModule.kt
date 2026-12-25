@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.di
 import android.content.Context
 import android.os.Build
 import io.github.patrikstar.plaza.BuildConfig
+import io.github.patrikstar.plaza.app.demo.DemoPhotos
+import io.github.patrikstar.plaza.app.demophotos.ResourceDemoPhotos
 import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.database.DatabaseDirectory
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
@@ -17,6 +19,7 @@ import org.koin.plugin.module.dsl.create
  */
 internal val androidAppModule: Module = module {
     single<AppInfo> { create(::androidAppInfo) }
+    single<DemoPhotos> { create(::demoPhotos) }
     single<DataStoreDirectory> { create(::androidDataStoreDirectory) }
     single<DatabaseDirectory> { create(::androidDatabaseDirectory) }
     single<ServerAddress> { create(::serverAddress) }
@@ -36,6 +39,8 @@ private fun androidDatabaseDirectory(context: Context): DatabaseDirectory {
 }
 
 private fun serverAddress(): ServerAddress = ServerAddress(BuildConfig.SERVER_URL)
+
+private fun demoPhotos(): DemoPhotos = ResourceDemoPhotos()
 
 private fun androidAppInfo(): AppInfo = AppInfo(
     platform = AppInfo.Platform.Android,

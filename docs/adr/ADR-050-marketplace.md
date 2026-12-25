@@ -93,7 +93,7 @@ Nobody knows the marketplace. `feature/marketplace` has `contract`, `domain`, `d
 
 ### Everything else
 - `marketplace_changed` in the live connection tells both people's apps that an order has changed.
-- **The demo** has listings with drawn pictures, a seller who answers, and an order in each state.
+- **The demo** has listings with photos (CC0, in `app/demoPhotos`), a seller who answers, and an order in each state.
 - New versions with migrations: the server's tables, and the app's database.
 - **Android first.** iOS-Compose gets it through shared code, with a photo picker of its own. SwiftUI catches up later.
 

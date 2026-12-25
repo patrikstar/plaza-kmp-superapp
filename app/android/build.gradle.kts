@@ -55,6 +55,7 @@ androidComponents {
 }
 
 dependencies {
+    implementation(projects.app.demoPhotos)
     implementation(projects.app.graph)
     implementation(projects.app.shell)
     implementation(projects.core.common)

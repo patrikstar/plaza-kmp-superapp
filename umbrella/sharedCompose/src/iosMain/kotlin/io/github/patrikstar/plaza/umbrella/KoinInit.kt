@@ -1,5 +1,7 @@
 package io.github.patrikstar.plaza.umbrella
 
+import io.github.patrikstar.plaza.app.demo.DemoPhotos
+import io.github.patrikstar.plaza.app.demophotos.ResourceDemoPhotos
 import io.github.patrikstar.plaza.app.graph.plazaModule
 import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.common.iosAppInfo
@@ -33,9 +35,12 @@ fun initKoin() {
 /** What only this assembler knows; also gives the Koin Compiler Plugin a local definition (see KOIN-W013). */
 private val iosComposeAppModule: Module = module {
     single<AppInfo> { create(::iosComposeAppInfo) }
+    single<DemoPhotos> { create(::demoPhotos) }
     single<DataStoreDirectory> { create(::iosDataStoreDirectory) }
     single<DatabaseDirectory> { create(::iosDatabaseDirectory) }
     single<ServerAddress> { create(::iosServerAddress) }
 }
+
+private fun demoPhotos(): DemoPhotos = ResourceDemoPhotos()
 
 private fun iosComposeAppInfo(): AppInfo = iosAppInfo(AppInfo.Platform.IosCompose)
