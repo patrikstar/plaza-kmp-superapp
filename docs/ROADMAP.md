@@ -8,7 +8,7 @@
 
 - "Next" is the order of work; the milestones below group everything by topic, with what is done.
 - One item ≈ one PR (or a small series). Features ship on Android first: its CI is faster and needs no Xcode.
-  iOS-Compose shares the Compose UI and must keep building; iOS-SwiftUI has every feature up to 2026-12-24 and catches
+  iOS-Compose shares the Compose UI and must keep building; iOS-SwiftUI has every feature up to 2026-12-25 and catches
   up with later ones in batches, on the same shared core (relaxation of ADR-011 feature parity).
 - Status: `[ ]` todo, `[~]` in progress, `[x]` done (link the PR). Decisions that need an ADR are
   marked **ADR**.
@@ -25,7 +25,7 @@
 4. Split sync with the server, then Split group chats.
 5. Push notifications for Chat, deep links into mini-apps.
 6. Bank products: deposits, a credit card, loans.
-7. SwiftUI catches up with the above, and with the sheet that sends money from a chat (ADR-047).
+7. SwiftUI catches up with the above.
 
 Small gaps to take in between: the last exchange rates offline, errors after the first value, restoring the
 screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (M5).
@@ -222,6 +222,8 @@ lands and is caught up later, on the same shared core.
       for both iOS apps (ADR-039 Amendment 1).
 - [x] App lock: the gate, the PIN screens and its settings (`AppLockRoute`, four ViewModels), Face ID and Touch ID for both iOS
       apps (ADR-042 Amendment 1).
+- [x] Money in a chat: the sheet that sends, asks and pays (`PersonTransferViewModel`), "Pay" on a request (ADR-047); the slide that
+      stays in front after an account closes (ADR-046).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [x] Root screen inline load error (ADR-017 Amendment 2): `ContentErrorView`, used by Groups.
 

@@ -5,10 +5,11 @@ import SwiftUI
 /// A sheet has no navigation bar of its own, so this brings a `NavigationStack` for it.
 struct SheetScreen<Content: View>: View {
     let title: Text
-    let confirm: Text
+    /// `nil` for a sheet that has its buttons in the form.
+    var confirm: Text?
     var canConfirm = true
     let onCancel: () -> Void
-    let onConfirm: () -> Void
+    var onConfirm: () -> Void = {}
     @ViewBuilder let content: Content
 
     var body: some View {
@@ -22,9 +23,11 @@ struct SheetScreen<Content: View>: View {
                     ToolbarItem(placement: .cancellationAction) {
                         Button("Cancel", action: onCancel)
                     }
-                    ToolbarItem(placement: .confirmationAction) {
-                        Button(action: onConfirm) { confirm }
-                            .disabled(!canConfirm)
+                    if let confirm {
+                        ToolbarItem(placement: .confirmationAction) {
+                            Button(action: onConfirm) { confirm }
+                                .disabled(!canConfirm)
+                        }
                     }
                 }
         }

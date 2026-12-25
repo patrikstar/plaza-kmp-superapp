@@ -71,5 +71,5 @@ chat ──► transfers:api
 ## Consequences
 - An app from before this ADR can't talk to the new server: `/v1/banking` is gone. There is no release yet.
 - Split still pays through the app graph (`SplitTransfersBridge`); it may use `transfers:api` directly later.
-- iOS-Compose gets the screens through shared code. In SwiftUI the routes and names follow; cards show, and a request can be declined
-  or taken back, but the sheet that sends and pays isn't there yet. Neither was built when this was written.
+- iOS-Compose gets the screens through shared code. The native SwiftUI app caught up on 2026-12-25, with a sheet of its own
+  (`PersonTransferView`).

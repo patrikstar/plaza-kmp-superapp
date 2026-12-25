@@ -37,7 +37,10 @@ struct MessageBubble: View {
         .accessibilityLabel(Text(verbatim: spokenText))
         .accessibilityActions {
             if isFailed { Button("Send again", action: retry) }
-            if let money = message.money as? MoneyUiKnown { requestButtons(money) }
+            if let money = message.money as? MoneyUiKnown {
+                if money.canAnswer { payButton(money) }
+                closeButton(money)
+            }
             if message.hasMenu { Button("What can be done with it", action: openMenu) }
         }
     }
@@ -75,8 +78,7 @@ struct MessageBubble: View {
         .contentShape(shape)
     }
 
-    /// What it is, how much, how far it got, and what can be done with a request. Paying it comes with the sheet of
-    /// Transfers (ADR-047).
+    /// What it is, how much, how far it got, and what can be done with a request.
     @ViewBuilder
     private func moneyCard(_ money: any MoneyUi) -> some View {
         switch onEnum(of: money) {
@@ -97,14 +99,37 @@ struct MessageBubble: View {
                         .plazaTextStyle(.caption)
                         .foregroundStyle(detailColor)
                 }
-                requestButtons(known)
-                    .buttonStyle(PlazaButtonStyle(.secondary))
+                if known.canAnswer || known.canCancel {
+                    // One under the other when large text leaves no room.
+                    ViewThatFits(in: .horizontal) {
+                        HStack(spacing: PlazaSpacing.xs) { requestButtons(known) }
+                        VStack(alignment: .leading, spacing: PlazaSpacing.xs) { requestButtons(known) }
+                    }
+                    .padding(.top, PlazaSpacing.xxs)
+                }
             }
         }
     }
 
     @ViewBuilder
     private func requestButtons(_ money: MoneyUiKnown) -> some View {
+        if money.canAnswer { payButton(money).buttonStyle(PlazaButtonStyle(.primary)) }
+        closeButton(money)
+            .buttonStyle(PlazaButtonStyle(.secondary))
+            // The outlined button's dark text can't be read on my bubble's brand color.
+            .background(
+                message.isMine ? Color.plazaSurfaceMuted : .clear,
+                in: RoundedRectangle(cornerRadius: PlazaRadius.md, style: .continuous)
+            )
+    }
+
+    private func payButton(_ money: MoneyUiKnown) -> some View {
+        Button("Pay") { send(ConversationIntentPayClicked(transferId: money.transferId)) }
+    }
+
+    /// Ends a request without money.
+    @ViewBuilder
+    private func closeButton(_ money: MoneyUiKnown) -> some View {
         if money.canAnswer {
             Button("Decline") { send(ConversationIntentDeclineClicked(transferId: money.transferId)) }
         }

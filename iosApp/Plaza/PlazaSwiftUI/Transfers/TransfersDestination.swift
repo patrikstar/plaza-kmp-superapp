@@ -13,9 +13,16 @@ struct TransfersDestination: View {
             SendMoneyView(route: sendMoney)
         case .paymentDetails(let paymentDetails):
             PaymentDetailsView(paymentId: paymentDetails.paymentId)
-        case .withPerson, .payRequest:
-            // Android first (ADR-047): the chat shows no button that leads here yet.
-            let _ = assertionFailure("No screen for \(route)")
+        case .withPerson(let person):
+            PersonTransferView(
+                target: PersonTransfer(personId: person.personId, personName: person.personName, requestId: nil)
+            )
+        case .payRequest(let request):
+            PersonTransferView(
+                target: PersonTransfer(
+                    personId: request.personId, personName: request.personName, requestId: request.transferId
+                )
+            )
         }
     }
 }

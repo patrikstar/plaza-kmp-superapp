@@ -10,6 +10,7 @@ struct CodeField: View {
     var isWrong = false
 
     @FocusState private var isFocused: Bool
+    @Environment(\.isEnabled) private var isEnabled
 
     var body: some View {
         HStack(spacing: PlazaSpacing.xs) {
@@ -31,6 +32,8 @@ struct CodeField: View {
                 .contentShape(Rectangle())
         }
         .onAppear { isFocused = true }
+        // Disabled while the code is checked, the field loses the keyboard; after a wrong one it's needed again.
+        .onChange(of: isEnabled) { if isEnabled { isFocused = true } }
     }
 
     private var digits: Binding<String> {

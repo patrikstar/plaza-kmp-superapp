@@ -39,5 +39,4 @@ profile ──► auth:api
 
 ## Consequences
 - One more feature with five modules, for one tab. In return neither feature has to change for the other's sake.
-- iOS-Compose gets it through shared code. The SwiftUI screens moved to `Profile/`, with new names and texts. Neither was built when
-  this was written.
+- iOS-Compose gets it through shared code. The SwiftUI screens moved to `Profile/`, with new names and texts.

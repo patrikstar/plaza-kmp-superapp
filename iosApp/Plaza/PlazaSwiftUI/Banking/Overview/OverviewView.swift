@@ -143,18 +143,16 @@ struct OverviewScreen: View {
         }
     }
 
-    /// Brings a new account or card to the front: the currency decides where it lands, not where the user looks. When
-    /// the page in front is gone, its neighbor takes the place.
+    /// Something new comes to the front: the currency decides where it lands, not where the user looks. In place of a closed
+    /// account comes the one before it, or else the next one, and not the "+" that moved up to its page. Twin of Compose
+    /// `slideToShow`.
     private func keepInFront(old: [String], new: [String]) {
         guard !old.isEmpty else { return }
-        let added = state.slides.last { slide in
-            !old.contains(slide.key) && (slide is OverviewSlideAccount || slide is OverviewSlideCard)
-        }
-        if let added {
-            withAnimation { frontKey = added.key }
-        } else if let frontKey, !new.contains(frontKey), !new.isEmpty {
-            let index = old.firstIndex(of: frontKey) ?? 0
-            self.frontKey = new[min(index, new.count - 1)]
+        let mine = state.slides.filter { $0 is OverviewSlideAccount || $0 is OverviewSlideCard }.map(\.key)
+        if let added = mine.last(where: { !old.contains($0) }) {
+            withAnimation { frontKey = added }
+        } else if let frontKey, !new.contains(frontKey), let place = old.firstIndex(of: frontKey) {
+            self.frontKey = old[..<place].last(where: mine.contains) ?? old[place...].first(where: mine.contains)
         }
     }
 }
