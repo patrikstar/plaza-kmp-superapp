@@ -6,7 +6,8 @@ import kotlinx.coroutines.flow.Flow
 
 /**
  * My chats (ADR-031, ADR-035). Everything shown comes from the device's database, which follows the server; sending only
- * queues a message, so it works offline and survives a restart.
+ * queues a message, so it works offline and survives a restart. Money is not sent from here: Transfers does that, and the
+ * server writes the message about it (ADR-047).
  */
 public interface ChatRepository {
     /** The chat list, the latest message first; groups nobody wrote in yet come last, by name. */
@@ -49,15 +50,6 @@ public interface ChatRepository {
 
     /** Adds my message as [MessageStatus.Sending] and queues it. [text] must pass [MessageText.normalize]. */
     public suspend fun sendMessage(id: ConversationId, text: String, replyTo: MessageId? = null): Outcome<Unit>
-
-    /** What the message [id] asks me for right now; `null` once that is paid or on its way ([Message.canPay]). */
-    public suspend fun amountToPay(id: MessageId): Outcome<Money?>
-
-    /**
-     * Asks the other person of a direct chat for [amount]. Sending money has no call here: it is a payment in Banking
-     * with a [PaymentReference], and its message appears by itself.
-     */
-    public suspend fun requestMoney(id: ConversationId, amount: Money): Outcome<Unit>
 
     /** Changes my message for everyone. Nothing happens if it was deleted meanwhile, or the text is the same. */
     public suspend fun editMessage(id: MessageId, text: String): Outcome<Unit>

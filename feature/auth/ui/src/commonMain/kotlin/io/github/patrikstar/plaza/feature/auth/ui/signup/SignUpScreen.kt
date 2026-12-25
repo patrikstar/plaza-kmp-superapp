@@ -23,55 +23,42 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.contentType
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.patrikstar.plaza.core.designsystem.component.BirthDateField
+import io.github.patrikstar.plaza.core.designsystem.component.FirstNameField
+import io.github.patrikstar.plaza.core.designsystem.component.LastNameField
+import io.github.patrikstar.plaza.core.designsystem.component.PersonLabels
+import io.github.patrikstar.plaza.core.designsystem.component.PersonPhoneField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCountryField
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaPhoneField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
+import io.github.patrikstar.plaza.core.designsystem.effect.SavePasswordEffect
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
-import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.presentation.person.BirthDateError
+import io.github.patrikstar.plaza.core.presentation.person.PersonNameError
+import io.github.patrikstar.plaza.core.presentation.person.PhoneError
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.EmailError
-import io.github.patrikstar.plaza.feature.auth.presentation.signup.BirthDateError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.NewPasswordError
-import io.github.patrikstar.plaza.feature.auth.presentation.signup.PersonNameError
-import io.github.patrikstar.plaza.feature.auth.presentation.signup.PhoneError
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpIntent
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpViewModel
-import io.github.patrikstar.plaza.feature.auth.ui.form.SavePasswordEffect
 import io.github.patrikstar.plaza.feature.auth.ui.form.emailErrorText
 import io.github.patrikstar.plaza.feature.auth.ui.form.newPasswordErrorText
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_email_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_password_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_submit
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_future
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_label
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_required
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_birth_date_too_young
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_country_label
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_country_required
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_first_name_label
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_first_name_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_have_account
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_last_name_label
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_last_name_required
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_name_too_long
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_phone_invalid
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_phone_label
-import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_phone_required
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_subtitle
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_up_title
-import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 
@@ -128,45 +115,43 @@ private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, m
             style = PlazaTheme.typography.body,
             color = PlazaTheme.colors.textSecondary,
         )
-        NameField(
+        FirstNameField(
             value = firstName,
             onValueChange = {
                 firstName = it
                 onIntent(SignUpIntent.FirstNameChanged(it))
             },
-            label = stringResource(Res.string.sign_up_first_name_label),
-            autofill = ContentType.PersonFirstName,
-            errorText = state.firstNameError?.let {
-                nameErrorText(it, Res.string.sign_up_first_name_required, state.maxNameLength)
-            },
+            error = state.firstNameError,
+            maxLength = state.maxNameLength,
         )
-        NameField(
+        LastNameField(
             value = lastName,
             onValueChange = {
                 lastName = it
                 onIntent(SignUpIntent.LastNameChanged(it))
             },
-            label = stringResource(Res.string.sign_up_last_name_label),
-            autofill = ContentType.PersonLastName,
-            errorText = state.lastNameError?.let {
-                nameErrorText(it, Res.string.sign_up_last_name_required, state.maxNameLength)
-            },
+            error = state.lastNameError,
+            maxLength = state.maxNameLength,
         )
-        BirthDateField(state, onIntent)
+        BirthDateField(
+            date = state.birthDate,
+            onSelect = { onIntent(SignUpIntent.BirthDateSelected(it)) },
+            error = state.birthDateError,
+            minAge = state.minAge,
+        )
         PlazaCountryField(
             countryCode = state.countryCode,
-            label = stringResource(Res.string.sign_up_country_label),
+            label = PersonLabels.country,
             onSelect = { onIntent(SignUpIntent.CountrySelected(it)) },
             errorText = state.countryError?.let { stringResource(Res.string.sign_up_country_required) },
         )
-        PlazaPhoneField(
+        PersonPhoneField(
             value = phone,
             onValueChange = {
                 phone = it
                 onIntent(SignUpIntent.PhoneChanged(it))
             },
-            label = stringResource(Res.string.sign_up_phone_label),
-            errorText = state.phoneError?.let { phoneErrorText(it) },
+            error = state.phoneError,
         )
         PlazaTextField(
             value = email,
@@ -209,58 +194,6 @@ private fun SignUpForm(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit, m
             modifier = Modifier.fillMaxWidth(),
         )
     }
-}
-
-@Composable
-internal fun NameField(
-    value: String,
-    onValueChange: (String) -> Unit,
-    label: String,
-    autofill: ContentType,
-    errorText: String?,
-) {
-    PlazaTextField(
-        value = value,
-        onValueChange = onValueChange,
-        label = label,
-        modifier = Modifier.semantics { contentType = autofill },
-        errorText = errorText,
-        keyboardOptions = KeyboardOptions(
-            capitalization = KeyboardCapitalization.Words,
-            imeAction = ImeAction.Next,
-        ),
-    )
-}
-
-@Composable
-private fun BirthDateField(state: SignUpUiState, onIntent: (SignUpIntent) -> Unit) {
-    val date = state.birthDate
-    PlazaDateField(
-        epochDay = date?.epochDay,
-        text = date?.let { PlazaStrings.longDate(it.day, it.month, it.year) }.orEmpty(),
-        label = stringResource(Res.string.sign_up_birth_date_label),
-        onSelect = { onIntent(SignUpIntent.BirthDateSelected(it)) },
-        errorText = state.birthDateError?.let { birthDateErrorText(it, state.minAge) },
-    )
-}
-
-@Composable
-internal fun nameErrorText(error: PersonNameError, required: StringResource, maxLength: Int): String = when (error) {
-    PersonNameError.Required -> stringResource(required)
-    PersonNameError.TooLong -> stringResource(Res.string.sign_up_name_too_long, maxLength)
-}
-
-@Composable
-internal fun birthDateErrorText(error: BirthDateError, minAge: Int): String = when (error) {
-    BirthDateError.Required -> stringResource(Res.string.sign_up_birth_date_required)
-    BirthDateError.InTheFuture -> stringResource(Res.string.sign_up_birth_date_future)
-    BirthDateError.TooYoung -> stringResource(Res.string.sign_up_birth_date_too_young, minAge)
-}
-
-@Composable
-internal fun phoneErrorText(error: PhoneError): String = when (error) {
-    PhoneError.Required -> stringResource(Res.string.sign_up_phone_required)
-    PhoneError.InvalidFormat -> stringResource(Res.string.sign_up_phone_invalid)
 }
 
 @Preview

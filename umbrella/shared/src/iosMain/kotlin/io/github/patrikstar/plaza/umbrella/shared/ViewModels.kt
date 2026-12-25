@@ -1,14 +1,18 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
 import io.github.patrikstar.plaza.core.paging.PagedItems
+import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
+import io.github.patrikstar.plaza.feature.accounts.presentation.card.CardDetailsViewModel
+import io.github.patrikstar.plaza.feature.accounts.presentation.closed.ClosedAccountsViewModel
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.AccountHistoryViewModel
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.HistoryItem
+import io.github.patrikstar.plaza.feature.accounts.presentation.issue.IssueCardViewModel
+import io.github.patrikstar.plaza.feature.accounts.presentation.open.OpenAccountViewModel
 import io.github.patrikstar.plaza.feature.applock.presentation.lock.LockViewModel
 import io.github.patrikstar.plaza.feature.applock.presentation.navigation.PinGoal
 import io.github.patrikstar.plaza.feature.applock.presentation.offer.LockOfferViewModel
 import io.github.patrikstar.plaza.feature.applock.presentation.pin.EnterPinViewModel
 import io.github.patrikstar.plaza.feature.applock.presentation.settings.LockSettingsViewModel
-import io.github.patrikstar.plaza.feature.auth.presentation.account.AccountViewModel
-import io.github.patrikstar.plaza.feature.auth.presentation.deleteaccount.DeleteAccountViewModel
-import io.github.patrikstar.plaza.feature.auth.presentation.editprofile.EditProfileViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.forgotpassword.ForgotPasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.intro.IntroViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
@@ -16,17 +20,7 @@ import io.github.patrikstar.plaza.feature.auth.presentation.newpassword.NewPassw
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.signup.SignUpViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.verifycode.VerifyCodeViewModel
-import io.github.patrikstar.plaza.feature.banking.presentation.card.CardDetailsViewModel
-import io.github.patrikstar.plaza.feature.banking.presentation.closed.ClosedAccountsViewModel
-import io.github.patrikstar.plaza.feature.banking.presentation.history.AccountHistoryViewModel
-import io.github.patrikstar.plaza.feature.banking.presentation.history.HistoryItem
-import io.github.patrikstar.plaza.feature.banking.presentation.issue.IssueCardViewModel
-import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
-import io.github.patrikstar.plaza.feature.banking.presentation.open.OpenAccountViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
-import io.github.patrikstar.plaza.feature.banking.presentation.payment.PaymentDetailsViewModel
-import io.github.patrikstar.plaza.feature.banking.presentation.send.SendMoneyViewModel
-import io.github.patrikstar.plaza.feature.banking.presentation.transfer.TransferViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.bankimport.ImportFromBankViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.categories.CategoriesViewModel
 import io.github.patrikstar.plaza.feature.budget.presentation.categoryform.CategoryFormViewModel
@@ -41,6 +35,10 @@ import io.github.patrikstar.plaza.feature.chat.presentation.conversation.Convers
 import io.github.patrikstar.plaza.feature.chat.presentation.newchat.NewChatViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.status.KycStatusViewModel
+import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeleteProfileViewModel
+import io.github.patrikstar.plaza.feature.profile.presentation.editprofile.EditProfileViewModel
+import io.github.patrikstar.plaza.feature.profile.presentation.navigation.ProfileRoute
+import io.github.patrikstar.plaza.feature.profile.presentation.profile.ProfileViewModel
 import io.github.patrikstar.plaza.feature.rates.presentation.basepicker.BasePickerViewModel
 import io.github.patrikstar.plaza.feature.rates.presentation.rates.RatesViewModel
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
@@ -51,6 +49,10 @@ import io.github.patrikstar.plaza.feature.split.presentation.expenseform.Expense
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpViewModel
+import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
+import io.github.patrikstar.plaza.feature.transfers.presentation.payment.PaymentDetailsViewModel
+import io.github.patrikstar.plaza.feature.transfers.presentation.send.SendMoneyViewModel
+import io.github.patrikstar.plaza.feature.transfers.presentation.transfer.TransferViewModel
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.get
 import org.koin.core.parameter.parametersOf
@@ -79,13 +81,13 @@ object ViewModels : KoinComponent {
     fun choosePassword(store: ScreenViewModelStore, route: AuthRoute.NewPassword): NewPasswordViewModel =
         store.getOrCreate(key = route.toString()) { get<NewPasswordViewModel> { parametersOf(route) } }
 
-    fun account(store: ScreenViewModelStore): AccountViewModel = store.getOrCreate { get<AccountViewModel>() }
+    fun profile(store: ScreenViewModelStore): ProfileViewModel = store.getOrCreate { get<ProfileViewModel>() }
 
-    fun editProfile(store: ScreenViewModelStore, route: AuthRoute.EditProfile): EditProfileViewModel =
+    fun editProfile(store: ScreenViewModelStore, route: ProfileRoute.EditProfile): EditProfileViewModel =
         store.getOrCreate(key = route.toString()) { get<EditProfileViewModel> { parametersOf(route) } }
 
-    fun deleteAccount(store: ScreenViewModelStore): DeleteAccountViewModel =
-        store.getOrCreate { get<DeleteAccountViewModel>() }
+    fun deleteProfile(store: ScreenViewModelStore): DeleteProfileViewModel =
+        store.getOrCreate { get<DeleteProfileViewModel>() }
 
     fun settings(store: ScreenViewModelStore): SettingsViewModel = store.getOrCreate { get<SettingsViewModel>() }
 
@@ -114,7 +116,7 @@ object ViewModels : KoinComponent {
     fun cardDetails(store: ScreenViewModelStore, cardId: String): CardDetailsViewModel =
         store.getOrCreate(key = cardId) { get<CardDetailsViewModel> { parametersOf(cardId) } }
 
-    fun accountHistory(store: ScreenViewModelStore, route: BankingRoute.AccountHistory): AccountHistoryViewModel =
+    fun accountHistory(store: ScreenViewModelStore, route: AccountsRoute.AccountHistory): AccountHistoryViewModel =
         store.getOrCreate(key = route.toString()) { get<AccountHistoryViewModel> { parametersOf(route) } }
 
     /** The history itself: it isn't in the ViewModel's state. One per screen, like the ViewModel. */
@@ -127,10 +129,10 @@ object ViewModels : KoinComponent {
     fun closedAccounts(store: ScreenViewModelStore): ClosedAccountsViewModel =
         store.getOrCreate { get<ClosedAccountsViewModel>() }
 
-    fun transfer(store: ScreenViewModelStore, route: BankingRoute.Transfer): TransferViewModel =
+    fun transfer(store: ScreenViewModelStore, route: TransfersRoute.BetweenAccounts): TransferViewModel =
         store.getOrCreate(key = route.toString()) { get<TransferViewModel> { parametersOf(route) } }
 
-    fun sendMoney(store: ScreenViewModelStore, route: BankingRoute.SendMoney): SendMoneyViewModel =
+    fun sendMoney(store: ScreenViewModelStore, route: TransfersRoute.SendMoney): SendMoneyViewModel =
         store.getOrCreate(key = route.toString()) { get<SendMoneyViewModel> { parametersOf(route) } }
 
     fun paymentDetails(store: ScreenViewModelStore, paymentId: String): PaymentDetailsViewModel =

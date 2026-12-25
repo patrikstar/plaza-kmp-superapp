@@ -124,6 +124,8 @@ private struct RouteView: View {
             AuthDestination(route: auth)
         } else if route is any SettingsRoute {
             SettingsView()
+        } else if let accounts = route as? any AccountsRoute {
+            AccountsDestination(route: accounts)
         } else if let banking = route as? any BankingRoute {
             BankingDestination(route: banking)
         } else if let budget = route as? any BudgetRoute {
@@ -132,10 +134,14 @@ private struct RouteView: View {
             ChatDestination(route: chat)
         } else if let kyc = route as? any KycRoute {
             KycDestination(route: kyc)
+        } else if let profile = route as? any ProfileRoute {
+            ProfileDestination(route: profile)
         } else if let rates = route as? any RatesRoute {
             RatesDestination(route: rates)
         } else if let split = route as? any SplitRoute {
             SplitDestination(route: split)
+        } else if let transfers = route as? any TransfersRoute {
+            TransfersDestination(route: transfers)
         } else {
             let _ = assertionFailure("No screen for \(route)")
         }

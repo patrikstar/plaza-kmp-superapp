@@ -1,26 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Banking. Every string also in values-uk (ADR-025). -->
 <resources>
-
-    <!-- Day, month in a date, year. -->
-    <string name="date_long">%2$s %1$d, %3$d</string>
-    <string name="date_today">Today</string>
-    <string name="date_yesterday">Yesterday</string>
-
-    <string name="card_frozen">Frozen</string>
-    <string name="card_expiry_label">Valid thru</string>
-    <string name="card_cvv_label">CVV</string>
-    <string name="card_network_visa">VISA</string>
-    <string name="card_network_mastercard">Mastercard</string>
-    <!-- Screen reader: network, last digits, frozen or not. -->
-    <string name="card_accessibility">%1$s card %2$s</string>
-    <string name="card_accessibility_frozen">%1$s card %2$s, frozen</string>
-
     <string name="overview_title">Banking</string>
     <string name="overview_greeting_morning">Good morning</string>
     <string name="overview_greeting_afternoon">Good afternoon</string>
     <string name="overview_greeting_evening">Good evening</string>
-    <string name="overview_open_profile">open your account</string>
+    <string name="overview_open_profile">open your profile</string>
     <!-- The first tab of the bar at the bottom. -->
     <string name="home_tab_title">Home</string>
     <string name="overview_loading">Loading your accounts</string>
@@ -29,7 +14,6 @@
     <string name="overview_recent_account_empty">Nothing on this account yet</string>
     <string name="overview_recent_card_empty">No payments with this card yet</string>
     <string name="overview_show_all">All</string>
-    <string name="overview_card_from">Pays from %1$s</string>
     <string name="overview_empty_title">No accounts yet</string>
     <string name="overview_empty_body">Tell the bank who you are, and it opens your first account: with a welcome bonus.</string>
     <string name="overview_empty_review_body">The bank is checking your details. Your first account will show up here.</string>
@@ -44,156 +28,7 @@
     <string name="overview_transfer">Transfer</string>
     <string name="overview_open_card">open the card</string>
     <string name="overview_open_history">open the history</string>
-
-    <string name="close_account">Close account</string>
-    <string name="close_account_title">Close “%1$s”?</string>
-    <string name="close_account_body">All its cards stop working. This can’t be undone. The history stays under “Closed accounts”.</string>
-    <string name="close_account_confirm">Close</string>
-    <string name="close_account_not_empty_title">There is money on the account</string>
-    <string name="close_account_not_empty_body">Move it to another account or send it to someone. An empty account can be closed.</string>
-    <string name="close_account_pending_title">A payment is on its way</string>
-    <string name="close_account_pending_body">Its money may still come back. Close the account when the payment is completed.</string>
-    <string name="account_closed_on">Closed · %1$s</string>
     <string name="closed_accounts_title">Closed accounts</string>
-    <string name="closed_accounts_empty_title">No closed accounts</string>
-    <string name="closed_accounts_empty_body">The history of accounts you close appears here.</string>
-
-    <string name="open_account_title">New account</string>
-    <string name="open_account_confirm">Open</string>
-    <string name="open_account_name">Name</string>
-    <string name="open_account_name_too_long">At most %1$d characters</string>
-    <string name="open_account_currency">Currency</string>
-    <string name="open_account_currency_taken">You already have an account in this currency.</string>
-
-    <string name="issue_card_title">New card</string>
-    <string name="issue_card_confirm">Issue</string>
-    <string name="issue_card_account">Pays from</string>
-    <string name="issue_card_network">Card</string>
-    <string name="issue_card_name">Name (optional)</string>
-    <string name="issue_card_name_too_long">At most %1$d characters</string>
-    <string name="issue_card_note">A virtual card: it works right away. A name helps you tell your cards apart.</string>
-
-    <string name="card_title">Card</string>
-    <string name="card_loading">Loading the card</string>
-    <string name="card_show_details">Show card details</string>
-    <string name="card_hide_details">Hide card details</string>
-    <string name="card_details_hint">The details hide again in 30 seconds.</string>
-    <string name="card_flip_hint">Tap the card to see its back.</string>
-    <string name="card_freeze">Freeze card</string>
-    <string name="card_freeze_body">A frozen card declines payments. Transfers between your accounts still work.</string>
-    <string name="card_frozen_done">Card frozen</string>
-    <string name="card_unfrozen_done">Card unfrozen</string>
-    <string name="card_history">Account history</string>
-
-    <string name="history_loading">Loading the history</string>
-    <string name="history_balance">Balance</string>
-    <string name="history_filter_all">All</string>
-    <string name="history_filter_in">Money in</string>
-    <string name="history_filter_out">Money out</string>
-    <string name="history_empty_title">Nothing here yet</string>
-    <string name="history_empty_body">Transactions of this account appear here.</string>
-    <string name="history_error">The history didn’t load.</string>
-    <string name="history_transfer">Transfer from this account</string>
-    <string name="kind_card_payment">Card %1$s</string>
-    <string name="kind_welcome_bonus">Welcome bonus</string>
-    <string name="kind_income">Income</string>
-    <string name="kind_transfer_in">Transfer from your account</string>
-    <string name="kind_transfer_out">Transfer to your account</string>
-    <!-- Kind, then local time. -->
-    <string name="history_row_subtitle">%1$s · %2$s</string>
-
-    <string name="transfer_title">Transfer</string>
-    <string name="transfer_send">Send</string>
-    <string name="transfer_loading">Loading your accounts</string>
-    <string name="transfer_from">From</string>
-    <string name="transfer_to">To</string>
-    <string name="transfer_amount">Amount</string>
-    <!-- Account name, its balance. -->
-    <string name="transfer_account_chip">%1$s · %2$s</string>
-    <string name="transfer_receive">Arrives: %1$s</string>
-    <string name="transfer_rate">Today’s rate: %1$s</string>
-    <string name="transfer_rate_changed">The rate has changed. Check the amount and send again.</string>
-    <string name="transfer_quoting">Checking the rate…</string>
-    <string name="transfer_error_insufficient_funds">Not enough money on the account.</string>
-    <string name="transfer_error_too_small">Too small to convert: it would arrive as nothing.</string>
-    <string name="transfer_error_rate">Today’s rate couldn’t be loaded. Check the connection and try again.</string>
     <!-- Payments to other people (ADR-030) -->
     <string name="overview_send">Send</string>
-    <string name="kind_payment_out">Payment</string>
-    <string name="kind_payment_in">Received</string>
-    <string name="kind_refund">Refund</string>
-    <string name="history_row_status_subtitle">%1$s · %2$s · %3$s</string>
-    <string name="history_open_payment">Open the payment</string>
-    <string name="payment_status_pending">Processing</string>
-    <string name="payment_status_completed">Completed</string>
-    <string name="payment_status_rejected">Rejected</string>
-    <string name="send_title">Send money</string>
-    <string name="send_loading">Loading your accounts</string>
-    <string name="send_recipients">Recent</string>
-    <string name="send_people">From Split</string>
-    <string name="send_new_recipient">New recipient</string>
-    <string name="send_change_recipient">Change</string>
-    <string name="send_to">To</string>
-    <string name="send_name">Recipient’s name</string>
-    <string name="send_name_error">Enter the recipient’s name</string>
-    <string name="send_account">IBAN or card number</string>
-    <string name="send_account_error_required">Enter an IBAN or a card number</string>
-    <string name="send_account_error_invalid">Not a valid IBAN or card number</string>
-    <string name="send_account_error_currency">This account can’t receive %1$s</string>
-    <string name="send_save_recipient">Keep for next time</string>
-    <string name="send_from">From</string>
-    <string name="send_amount">Amount</string>
-    <string name="send_amount_fixed">The amount of the debt in Split</string>
-    <string name="send_purpose">For: %1$s</string>
-    <string name="send_error_insufficient">Not enough money on this account</string>
-    <string name="send_error_no_account">None of your accounts is in %1$s</string>
-    <string name="send_error_recipient_not_found">Nobody in Plaza has this account. Check the number.</string>
-    <string name="send_error_recipient_currency">The recipient’s account isn’t in %1$s</string>
-    <string name="send_error_same_account">The money would go to the account it comes from</string>
-    <string name="send_continue">Continue</string>
-    <string name="send_review_title">Check the payment</string>
-    <string name="send_review_to">To</string>
-    <string name="send_review_account">Account</string>
-    <string name="send_review_from">From</string>
-    <string name="send_review_amount">Amount</string>
-    <string name="send_review_purpose">For</string>
-    <string name="send_code_note">An amount this large needs a one-time code.</string>
-    <string name="send_send">Send</string>
-    <string name="send_get_code">Get a code</string>
-    <string name="send_code_title">Enter the code</string>
-    <string name="send_code_label">One-time code</string>
-    <string name="send_code_emailed">We’ve emailed you a code.</string>
-    <string name="send_code_invalid">Wrong code</string>
-    <string name="send_code_expired">This code no longer works. Get a new one.</string>
-    <string name="send_new_code">Send a new code</string>
-    <string name="send_simulated">No real money moves. People in Plaza get it at once; other banks are simulated.</string>
-    <string name="payment_title">Payment</string>
-    <string name="payment_loading">Loading the payment</string>
-    <string name="payment_pending_body">The recipient’s bank is processing the payment.</string>
-    <string name="payment_completed_body">The money is on the recipient’s account.</string>
-    <string name="payment_rejected_body">The recipient’s account is closed. The money is back on %1$s.</string>
-    <string name="payment_to">To</string>
-    <string name="payment_account">Account</string>
-    <string name="payment_from">From</string>
-    <string name="payment_purpose">For</string>
-    <string name="payment_sent_at">Sent</string>
-    <string name="payment_settled_at">Settled</string>
-    <string name="payment_done">Done</string>
-    <string name="date_time">%1$s, %2$s</string>
-    <!-- Search in the history -->
-    <string name="search_open">Search the history</string>
-    <string name="search_placeholder">Name or purpose</string>
-    <string name="search_empty_title">Nothing found</string>
-    <string name="search_empty_body">Try other words, a longer period or another amount.</string>
-    <string name="search_clear">Clear</string>
-    <string name="search_apply">Apply</string>
-    <string name="search_period">Period</string>
-    <string name="search_amount">Amount</string>
-    <!-- Both ends of a period or of an amount range, already formatted. -->
-    <string name="search_range">%1$s – %2$s</string>
-    <string name="search_range_from">From %1$s</string>
-    <string name="search_range_to">Up to %1$s</string>
-    <string name="search_amount_from">From</string>
-    <string name="search_amount_to">To</string>
-    <string name="search_amount_reversed">“From” is more than “To”</string>
 </resources>

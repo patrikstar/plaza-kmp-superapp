@@ -2,28 +2,29 @@ package io.github.patrikstar.plaza.app.demo
 
 import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.chat.contract.PersonResponse
+import io.github.patrikstar.plaza.feature.transfers.contract.PersonTransferKinds
+import io.github.patrikstar.plaza.feature.transfers.contract.PersonTransferResponse
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
 
 /** The chats a demo starts with; the last lines of Kateryna are unread. */
 internal fun demoConversations(now: Instant): List<DemoConversation> = listOf(
-    conversation("marta", "Marta Shevchenko", end = now - 3.hours, martaTalks, martaAnswers),
-    conversation("danylo", "Danylo Bondar", end = now - 1.days, danyloTalks, danyloAnswers),
-    conversation("kateryna", "Kateryna Moroz", end = now - 20.minutes, katerynaTalks, katerynaAnswers, unread = 2),
+    conversation("marta", demoMarta, end = now - MARTA_CHAT_ENDED, martaTalks, martaAnswers),
+    conversation("danylo", demoDanylo, end = now - 1.days, danyloTalks, danyloAnswers),
+    conversation("kateryna", demoKateryna, end = now - 20.minutes, katerynaTalks, katerynaAnswers, unread = 2),
 )
 
 /** One talk a day, the last one ending at [end], a line every two minutes. */
 private fun conversation(
     key: String,
-    name: String,
+    who: DemoPerson,
     end: Instant,
     talks: List<List<Line>>,
     answers: List<String>,
     unread: Int = 0,
 ): DemoConversation {
-    val person = PersonResponse(id = "demo-$key", name = name, email = "$key@plaza.example")
+    val person = PersonResponse(who.id, who.name, who.email)
     val history = talks.flatMapIndexed { talk, lines ->
         lines.mapIndexed { index, line ->
             val sentAt = end - (talks.lastIndex - talk).days - (2 * (lines.lastIndex - index)).minutes
@@ -33,6 +34,7 @@ private fun conversation(
                 text = line.text,
                 sentAt = sentAt.toEpochMilliseconds(),
                 version = 0,
+                transferId = line.transferId,
             )
         }
     }
@@ -45,11 +47,17 @@ private fun conversation(
     )
 }
 
-private class Line(val text: String, val isMine: Boolean)
+private class Line(val text: String, val isMine: Boolean, val transferId: String? = null)
 
 private fun me(text: String) = Line(text, isMine = true)
 
 private fun them(text: String) = Line(text, isMine = false)
+
+/** Whoever sent the money, or asked for it, says so. */
+private fun money(transfer: PersonTransferResponse): Line {
+    val authorId = if (transfer.kind == PersonTransferKinds.SENT) transfer.payerId else transfer.receiverId
+    return Line(text = "", isMine = authorId == DEMO_USER, transferId = transfer.id)
+}
 
 private val martaTalks = listOf(
     listOf(
@@ -80,6 +88,8 @@ private val martaTalks = listOf(
         them("Any plans for the holidays?"),
         me("Family first, then a few days in the mountains"),
         them("Sounds perfect. Send photos"),
+        me("I will! And here is my half of the lunch"),
+        money(demoSentToMarta),
     ),
 )
 
@@ -99,6 +109,8 @@ private val danyloTalks = listOf(
         them("Good game! My legs disagree"),
         me("Same time next week?"),
         them("If I can walk by then"),
+        them("The court was 800, so half of it from you"),
+        money(demoAskedByDanylo),
     ),
 )
 
@@ -108,6 +120,8 @@ private val katerynaTalks = listOf(
     listOf(
         me("Hi! Did the parcel arrive?"),
         them("Not yet, it says tomorrow"),
+        me("I paid the courier for both of us"),
+        money(demoAskedOfKateryna),
     ),
     listOf(
         them("The parcel is here!"),

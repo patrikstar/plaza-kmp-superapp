@@ -1,9 +1,11 @@
 package io.github.patrikstar.plaza.feature.auth.data
 
 import androidx.datastore.core.DataStore
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.DemoServer
 import io.github.patrikstar.plaza.core.network.LiveSocket
 import io.github.patrikstar.plaza.core.network.ServerAddress
+import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.core.network.plazaHttpClient
 import io.github.patrikstar.plaza.core.network.serverHttpClient
 import io.github.patrikstar.plaza.core.network.signedInServerClient
@@ -13,6 +15,7 @@ import io.ktor.client.engine.mock.MockRequestHandleScope
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.client.request.HttpResponseData
+import io.ktor.client.request.get
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
@@ -51,7 +54,6 @@ internal class AuthFixture(
 
     val repository = ServerAuthRepository(
         server = authServer,
-        client = client,
         store = store,
         localData = { erasedCount++ },
         demoServer = demoServer,
@@ -64,6 +66,9 @@ internal class AuthFixture(
         repository.signIn("demo@plaza.dev", "plaza-demo")
         repository.verifyCode(ChallengeId(FakeServer.CHALLENGE), FakeServer.CODE)
     }
+
+    /** Any request as the signed-in user: how the app finds out what became of the session. */
+    suspend fun askServer(): Outcome<Unit> = networkCall { client.http.get("/v1/profile") }
 }
 
 /** Answers like the real one (`server/auth`), as far as the app can tell: exact JSON, statuses and codes. */
@@ -72,7 +77,6 @@ internal class FakeServer {
     val requests = mutableListOf<String>()
 
     var userId = "user-1"
-    var country = "UA"
     var isDown = false
     var canReset = true
 
@@ -97,7 +101,7 @@ internal class FakeServer {
                 }
             "/v1/auth/sign-up", "/v1/auth/password-reset", "/v1/auth/challenges/$CHALLENGE/resend" -> challenge()
             "/v1/auth/challenges/$CHALLENGE/verify" -> if (CODE in body) {
-                json("""{"profile":${profile()},"tokens":${tokens()}}""")
+                json("""{"profile":${user()},"tokens":${tokens()}}""")
             } else {
                 problem(HttpStatusCode.UnprocessableEntity, "auth.otp.invalid")
             }
@@ -107,22 +111,15 @@ internal class FakeServer {
                 problem(HttpStatusCode.BadRequest, "auth.otp.invalid")
             }
             "/v1/auth/password-reset/complete" -> if (canReset) {
-                json("""{"profile":${profile()},"tokens":${tokens()}}""")
+                json("""{"profile":${user()},"tokens":${tokens()}}""")
             } else {
                 problem(HttpStatusCode.BadRequest, "auth.password_reset.expired")
             }
             "/v1/auth/refresh" -> refresh(body)
             "/v1/profile" -> if (request.headers[HttpHeaders.Authorization] == "Bearer $accessToken") {
-                COUNTRY.find(body)?.let { country = it.groupValues[1] }
-                json(profile())
+                json(user())
             } else {
                 problem(HttpStatusCode.Unauthorized, "auth.token.invalid")
-            }
-            "/v1/profile/delete" -> when {
-                request.headers[HttpHeaders.Authorization] != "Bearer $accessToken" ->
-                    problem(HttpStatusCode.Unauthorized, "auth.token.invalid")
-                "plaza-demo" !in body -> problem(HttpStatusCode.Forbidden, "auth.credentials.invalid")
-                else -> respond("", HttpStatusCode.NoContent)
             }
             else -> problem(HttpStatusCode.NotFound, "common.resource.not_found")
         }
@@ -142,8 +139,7 @@ internal class FakeServer {
         return json(tokens())
     }
 
-    private fun profile() = """{"id":"$userId","name":"Demo User","email":"demo@plaza.dev",""" +
-        """"country":"$country","editable":["country","phone"]}"""
+    private fun user() = """{"id":"$userId","name":"Demo User","email":"demo@plaza.dev","country":"UA"}"""
 
     private fun tokens() =
         """{"accessToken":"$accessToken","accessExpiresInSeconds":900,"refreshToken":"$refreshToken"}"""
@@ -164,6 +160,5 @@ internal class FakeServer {
         const val CHALLENGE = "challenge-1"
         const val CODE = "123456"
         const val RESET_TOKEN = "reset-1"
-        private val COUNTRY = Regex("\"country\":\"(..)\"")
     }
 }

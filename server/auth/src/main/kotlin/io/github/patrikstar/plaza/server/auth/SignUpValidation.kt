@@ -1,14 +1,16 @@
 package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
-import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileApiErrorCodes
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
+import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.server.common.validationFailed
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.github.patrikstar.plaza.shared.kernel.Country
+import io.github.patrikstar.plaza.shared.kernel.PersonRules
 import io.github.patrikstar.plaza.shared.kernel.PhoneNumber
 import java.time.LocalDate
 import java.time.format.DateTimeParseException
@@ -62,7 +64,7 @@ internal fun PersonalData.changedBy(
     ).filter { (field, new) -> new != null && new != value(field) }
     val errors = changes.keys.mapNotNull { field ->
         val code = if (field !in editable) {
-            AuthApiErrorCodes.PROFILE_FIELD_LOCKED
+            ProfileApiErrorCodes.FIELD_LOCKED
         } else {
             when (field) {
                 ProfileFields.FIRST_NAME -> nameError(firstName.orEmpty())
@@ -109,7 +111,7 @@ internal fun normalizeEmail(email: String): String = email.trim().lowercase()
 
 private fun nameError(name: String): String? = when {
     name.isEmpty() -> ValidationCodes.REQUIRED
-    name.length > SignUpRules.MAX_NAME_LENGTH -> ValidationCodes.TOO_LONG
+    name.length > PersonRules.MAX_NAME_LENGTH -> ValidationCodes.TOO_LONG
     name.any(Char::isISOControl) -> ValidationCodes.INVALID_FORMAT
     else -> null
 }
@@ -122,7 +124,7 @@ private fun parseDate(text: String): LocalDate? = try {
 
 private fun birthDateError(date: LocalDate?, today: LocalDate): String? = when {
     date == null || date.isAfter(today) || date.year < EARLIEST_BIRTH_YEAR -> ValidationCodes.INVALID_FORMAT
-    date.plusYears(SignUpRules.MIN_AGE_YEARS.toLong()).isAfter(today) -> AuthApiErrorCodes.TOO_YOUNG
+    date.plusYears(PersonRules.MIN_AGE_YEARS.toLong()).isAfter(today) -> AuthApiErrorCodes.TOO_YOUNG
     else -> null
 }
 

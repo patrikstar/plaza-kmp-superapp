@@ -1,43 +1,28 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.testing
 
-import io.github.patrikstar.plaza.core.common.error.AppError
-import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Route
-import io.github.patrikstar.plaza.feature.banking.domain.AccountId
-import io.github.patrikstar.plaza.feature.banking.domain.BankAccount
-import io.github.patrikstar.plaza.feature.banking.domain.BankCard
-import io.github.patrikstar.plaza.feature.banking.domain.BankTransaction
-import io.github.patrikstar.plaza.feature.banking.domain.BankingErrorCodes
-import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
-import io.github.patrikstar.plaza.feature.banking.domain.CardExpiry
-import io.github.patrikstar.plaza.feature.banking.domain.CardId
-import io.github.patrikstar.plaza.feature.banking.domain.CardNetwork
-import io.github.patrikstar.plaza.feature.banking.domain.Payment
-import io.github.patrikstar.plaza.feature.banking.domain.PaymentCode
-import io.github.patrikstar.plaza.feature.banking.domain.PaymentId
-import io.github.patrikstar.plaza.feature.banking.domain.PaymentRequest
-import io.github.patrikstar.plaza.feature.banking.domain.Recipient
-import io.github.patrikstar.plaza.feature.banking.domain.RecipientAccount
-import io.github.patrikstar.plaza.feature.banking.domain.RecipientId
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionCursor
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionFilter
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionId
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionKind
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionPage
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
-import io.github.patrikstar.plaza.feature.banking.domain.TransferRequest
+import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
+import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
+import io.github.patrikstar.plaza.feature.accounts.api.BankCard
+import io.github.patrikstar.plaza.feature.accounts.api.BankTransaction
+import io.github.patrikstar.plaza.feature.accounts.api.CardExpiry
+import io.github.patrikstar.plaza.feature.accounts.api.CardId
+import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionCursor
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionFilter
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionId
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionKind
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionPage
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
 import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
-import io.github.patrikstar.plaza.shared.kernel.ExchangeRate
-import io.github.patrikstar.plaza.shared.kernel.Iban
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.flow.update
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 
@@ -82,7 +67,7 @@ internal fun transaction(
 )
 
 /** In memory; history pages are cut from [transactions] (newest first) like the real keyset pages. */
-internal class FakeBankingRepository : BankingRepository {
+internal class FakeAccounts : AccountsSource {
     val accounts = MutableStateFlow(listOf(EVERYDAY, TRAVEL, SAVINGS))
     val closedAccounts = MutableStateFlow(emptyList<BankAccount>())
     val cards = MutableStateFlow(listOf(VISA))
@@ -91,33 +76,10 @@ internal class FakeBankingRepository : BankingRepository {
 
     /** Thrown to whoever starts to follow the history, like a database that can't be read. */
     var historyFailure: Exception? = null
-    val transfers = mutableListOf<TransferRequest>()
-    var transferOutcome: Outcome<Unit>? = null
     var pageRequests = 0
 
     /** What each page was asked with; only the filter, the text and the card narrow the fake's answer. */
     val queries = mutableListOf<TransactionQuery>()
-    val recipients = MutableStateFlow(listOf(OLENA))
-    val payments = MutableStateFlow<List<Payment>>(emptyList())
-    val payRequests = mutableListOf<PaymentRequest>()
-    val codeRequests = mutableListOf<PaymentRequest>()
-    var codeOutcome: Outcome<PaymentCode> = Outcome.Success(PaymentCode(length = CODE.length))
-    val opened = mutableListOf<BankAccount>()
-
-    /** Answers the next [closeAccount] calls in order; once empty, every one succeeds. */
-    val closeOutcomes = ArrayDeque<Outcome<Unit>>()
-
-    val issued = mutableListOf<IssuedCard>()
-
-    /** Answers the next [issueCard] calls in order; once empty, every one succeeds. */
-    val issueOutcomes = ArrayDeque<Outcome<Unit>>()
-
-    /** Answers the next openings in order; once empty, every one succeeds. */
-    val openOutcomes = ArrayDeque<Outcome<Unit>>()
-    var rate: Outcome<ExchangeRate> = Outcome.Success(ExchangeRate.parse(Currency.UAH, Currency.EUR, "0.0206"))
-
-    /** Answers the next sends in order; once empty, every send succeeds with `p<n>`. */
-    val sendOutcomes = ArrayDeque<Outcome<PaymentId>>()
 
     override fun observeAccounts(): Flow<List<BankAccount>> = accounts
 
@@ -125,13 +87,7 @@ internal class FakeBankingRepository : BankingRepository {
 
     override fun observeCards(): Flow<List<BankCard>> = cards
 
-    override fun observeCard(id: CardId): Flow<BankCard?> = cards.map { cards -> cards.firstOrNull { it.id == id } }
-
-    override suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit> {
-        if (cards.value.none { it.id == id }) return Outcome.Failure(AppError(CommonErrorCodes.NOT_FOUND))
-        cards.update { cards -> cards.map { if (it.id == id) it.copy(isFrozen = isFrozen) else it } }
-        return Outcome.Success(Unit)
-    }
+    override suspend fun refresh(): Outcome<Unit> = Outcome.Success(Unit)
 
     override suspend fun transactionsPage(
         accountId: AccountId,
@@ -161,63 +117,4 @@ internal class FakeBankingRepository : BankingRepository {
 
     override fun observeHistoryChanges(accountId: AccountId): Flow<Unit> =
         historyChanges.onStart { historyFailure?.let { throw it } }
-
-    override suspend fun transfer(request: TransferRequest): Outcome<Unit> {
-        transfers += request
-        transferOutcome?.let { return it }
-        if (request.quote.debit > accounts.value.first { it.id == request.from }.balance) {
-            return Outcome.Failure(AppError(BankingErrorCodes.INSUFFICIENT_FUNDS))
-        }
-        return Outcome.Success(Unit)
-    }
-
-    override fun observeRecipients(): Flow<List<Recipient>> = recipients
-
-    override fun observePayment(id: PaymentId): Flow<Payment?> = payments.map { all -> all.firstOrNull { it.id == id } }
-
-    override suspend fun requestPaymentCode(request: PaymentRequest): Outcome<PaymentCode> {
-        codeRequests += request
-        return codeOutcome
-    }
-
-    override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> {
-        opened += BankAccount(id, name, "UA21", Money(0, currency))
-        return openOutcomes.removeFirstOrNull() ?: Outcome.Success(Unit)
-    }
-
-    override suspend fun closeAccount(id: AccountId): Outcome<Unit> {
-        closeOutcomes.removeFirstOrNull()?.let { return it }
-        val account = accounts.value.first { it.id == id }
-        closedAccounts.update { listOf(account.copy(closedOn = TODAY)) + it }
-        accounts.update { it - account }
-        cards.update { cards -> cards.filter { it.accountId != id } }
-        return Outcome.Success(Unit)
-    }
-
-    override suspend fun issueCard(
-        id: CardId,
-        accountId: AccountId,
-        network: CardNetwork,
-        name: String?,
-    ): Outcome<Unit> {
-        issued += IssuedCard(id, accountId, network, name)
-        return issueOutcomes.removeFirstOrNull() ?: Outcome.Success(Unit)
-    }
-
-    override suspend fun rate(from: Currency, to: Currency): Outcome<ExchangeRate> = rate
-
-    override suspend fun sendPayment(request: PaymentRequest): Outcome<PaymentId> {
-        payRequests += request
-        return sendOutcomes.removeFirstOrNull() ?: Outcome.Success(PaymentId("p${payRequests.size}"))
-    }
 }
-
-internal data class IssuedCard(val id: CardId, val accountId: AccountId, val network: CardNetwork, val name: String?)
-
-internal const val CODE = "123456"
-
-internal val OLENA = Recipient(
-    id = RecipientId("olena"),
-    name = "Olena Kovalenko",
-    account = RecipientAccount.BankAccount(Iban.parse("UA213223130000026007233566001")!!),
-)

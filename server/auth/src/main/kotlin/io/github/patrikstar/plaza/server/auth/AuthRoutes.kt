@@ -2,7 +2,7 @@ package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApi
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileApi
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileApi
 import io.github.patrikstar.plaza.server.common.ACCESS_TOKEN
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.SignedInUser

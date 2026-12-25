@@ -3,6 +3,8 @@
 - **Status:** Accepted (amended: per-feature contract modules, see "Amendment 1"; feature `database` modules,
   "Amendment 2", changed by ADR-027)
 - **Date:** 2026-12-09
+- **Amended by:** [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): `accounts`, `transfers` and a thin `banking`; routes may live in
+  `api`; Banking may use the `presentation` and `ui` of Accounts. [ADR-048](ADR-048-the-profile-apart-from-sign-in.md): `profile`
 
 ## Context
 Plaza starts with one mini-app (Split) and grows into a super app (ADR-001). Layer rules from ADR-003 should be enforced by the compiler. Server and clients share `kernel` and contract modules (ADR-002).

@@ -9,12 +9,9 @@ import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.ignoringFailure
 import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
-import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatReactionEntity
 import io.github.patrikstar.plaza.feature.chat.database.OutgoingRow
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
-import io.github.patrikstar.plaza.feature.chat.domain.MoneyCardKind
-import io.github.patrikstar.plaza.feature.chat.domain.MoneyCardStatus
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -31,7 +28,6 @@ internal enum class OutboxKind(val key: String) {
 
     /** Its message is the newest one I have read. */
     Read("read"),
-    Payment("payment"),
     ;
 
     companion object {
@@ -90,22 +86,11 @@ internal class OutboxSender(
             kind == OutboxKind.Read -> OutgoingAction.Read(conversationId, message.id, message.sentAt)
             message.isDeleted -> null
             kind == OutboxKind.Message ->
-                OutgoingAction.Message(conversationId, message.id, message.text, message.replyToId, message.sentMoney())
+                OutgoingAction.Message(conversationId, message.id, message.text, message.replyToId)
             kind == OutboxKind.Edit -> OutgoingAction.Edit(conversationId, message.id, message.text)
-            kind == OutboxKind.Payment -> when (message.money?.status) {
-                MoneyCardStatus.Completed.key ->
-                    OutgoingAction.PaymentSettled(conversationId, message.id, isCompleted = true)
-                MoneyCardStatus.Rejected.key ->
-                    OutgoingAction.PaymentSettled(conversationId, message.id, isCompleted = false)
-                // Being paid again already: that payment will have its own news.
-                else -> null
-            }
             else -> OutgoingAction.React(conversationId, message.id, dao.reaction(message.id, ChatReactionEntity.ME))
         }
     }
-
-    private fun ChatMessageEntity.sentMoney(): SentMoney? =
-        money?.let { SentMoney(it.amount(), isRequest = it.kind == MoneyCardKind.Request.key) }
 
     private suspend fun accept(row: OutgoingRow, message: MessageResponse?) = transactions.write {
         if (row.entry.kind == OutboxKind.Message.key && message != null) dao.markSent(message.id, message.sentAt)

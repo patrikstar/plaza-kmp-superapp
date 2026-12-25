@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
+- **Amended by:** [ADR-048](ADR-048-the-profile-apart-from-sign-in.md): the profile has its own feature and contract
 - **Amends:** [ADR-040](ADR-040-intro-sign-up-and-demo.md) (what sign-up asks for),
   [ADR-037](ADR-037-identity-check-and-first-account.md) (the country in the application),
   [ADR-025](ADR-025-settings-and-typed-datastore.md) (the default currency)

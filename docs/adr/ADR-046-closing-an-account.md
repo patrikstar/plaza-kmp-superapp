@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
+- **Amended by:** [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): the routes and error codes are now `/v1/accounts/{id}/closed` and
+  `accounts.*`
 - **Refines:** [ADR-038](ADR-038-bank-products-on-one-ledger.md) (one account per currency),
   [ADR-041](ADR-041-banking-is-the-main-screen.md) (what the main screen shows)
 

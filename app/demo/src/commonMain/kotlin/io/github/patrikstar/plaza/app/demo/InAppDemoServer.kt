@@ -50,8 +50,9 @@ public class InAppDemoServer(
 
     /** Requests come in parallel, and the state isn't made for that. */
     private val mutex = Mutex()
-    private var bank = newBank()
+    private var accounts = newAccounts()
     private var chats = newChats()
+    private var transfers = newTransfers()
     private var profile = DemoProfile()
 
     override val engine: HttpClientEngine = MockEngine { request ->
@@ -70,15 +71,19 @@ public class InAppDemoServer(
     override suspend fun restart() {
         events.coroutineContext.job.cancelChildren()
         mutex.withLock {
-            bank = newBank()
+            accounts = newAccounts()
             chats = newChats()
+            transfers = newTransfers()
             profile = DemoProfile()
         }
     }
 
-    private fun newBank() = DemoBank(clock, timeZone(), ::happen)
+    private fun newAccounts() = DemoAccounts(clock, timeZone(), ::happen)
 
     private fun newChats() = DemoChats(clock, ::happen)
+
+    /** After the accounts and the chats: it moves money in the ones, and shows it in the others. */
+    private fun newTransfers() = DemoTransfers(clock, accounts, ::happen, chats::showMoney)
 
     /** Runs [event] by itself; its steps change the state only inside `step`. */
     private fun happen(event: suspend DemoEvent.() -> Unit) {
@@ -86,7 +91,8 @@ public class InAppDemoServer(
     }
 
     private fun answer(request: DemoRequest): DemoAnswer = when (request.path.getOrNull(1)) {
-        "banking" -> bank.answer(request)
+        "accounts" -> accounts.answer(request)
+        "transfers" -> transfers.answer(request)
         "chat" -> chats.answer(request)
         "profile" -> profile.answer(request)
         "kyc" -> if (request.method == HttpMethod.Get) {

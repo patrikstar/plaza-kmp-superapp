@@ -13,6 +13,8 @@ kotlin {
             implementation(projects.core.presentation)
             // ObserveEffects: repeatOnLifecycle + LocalLifecycleOwner.
             implementation(libs.androidx.lifecycle.runtimeCompose)
+            // SavePasswordEffect: whether the screen is leaving.
+            implementation(libs.androidx.navigation3.ui)
         }
     }
 }

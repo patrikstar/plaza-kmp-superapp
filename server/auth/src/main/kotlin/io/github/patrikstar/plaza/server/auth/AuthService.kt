@@ -2,20 +2,21 @@ package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
-import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
 import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
 import io.github.patrikstar.plaza.feature.auth.contract.ResetPermissionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRules
+import io.github.patrikstar.plaza.feature.auth.contract.SignedInUser
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
-import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyResetCodeRequest
+import io.github.patrikstar.plaza.feature.profile.contract.DeleteProfileRequest
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.Mailer
@@ -216,7 +217,7 @@ internal class AuthService(
     }
 
     /** Asks for the password again: an unlocked phone in the wrong hands must not be enough. */
-    suspend fun deleteAccount(userId: UUID, request: DeleteAccountRequest) {
+    suspend fun deleteAccount(userId: UUID, request: DeleteProfileRequest) {
         val user = requireUser(userId)
         countAttempt(user.email)
         // Not 401: the access token is fine, and the app would answer a 401 by refreshing it.
@@ -394,7 +395,10 @@ internal class AuthService(
         resendInSeconds = AuthRules.RESEND_COOLDOWN.inWholeSeconds,
     )
 
-    private suspend fun StartedSession.toResponse() = SessionResponse(user.toProfile(), tokens)
+    private fun StartedSession.toResponse() = SessionResponse(
+        user = SignedInUser(user.id.toString(), user.name, user.email, user.person.country.code),
+        tokens = tokens,
+    )
 
     private suspend fun UserRecord.toProfile() = ProfileResponse(
         id = id.toString(),

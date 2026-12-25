@@ -5,8 +5,6 @@ import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.database.transactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
-import io.github.patrikstar.plaza.feature.banking.api.ReferencedPayment
-import io.github.patrikstar.plaza.feature.banking.api.ReferencedPaymentsSource
 import io.github.patrikstar.plaza.feature.chat.contract.PersonResponse
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
 import io.github.patrikstar.plaza.feature.chat.domain.Message
@@ -15,9 +13,7 @@ import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Instant
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.datetime.TimeZone
 
 /** The whole data layer on one in-memory database, with a hand-driven clock and server. */
@@ -36,7 +32,6 @@ internal class ChatFixture {
     val sync = ChatSync(dao, transactions, server, currentUser, typing)
     val live = LiveUpdates(server, sync, dao, typing)
     val outbox = OutboxSender(dao, transactions, server, isConnected, currentUser)
-    val moneyCards = MoneyCards(FakePayments, dao, transactions, clock)
     val repository = RoomChatRepository(
         dao, transactions, typing, server, sync, live, currentUser, clock, { TimeZone.UTC }, { "id-${++ids}" },
     )
@@ -70,9 +65,4 @@ internal class FakeClock(var time: Instant = Instant.parse("2026-12-21T12:00:00Z
     operator fun plusAssign(duration: Duration) {
         time += duration
     }
-}
-
-/** The tests hand the payments over themselves. */
-private object FakePayments : ReferencedPaymentsSource {
-    override fun observePayments(referencePrefix: String): Flow<List<ReferencedPayment>> = emptyFlow()
 }

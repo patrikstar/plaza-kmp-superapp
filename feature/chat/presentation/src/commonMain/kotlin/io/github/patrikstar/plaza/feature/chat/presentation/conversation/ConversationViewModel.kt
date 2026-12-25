@@ -13,25 +13,23 @@ import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
-import io.github.patrikstar.plaza.core.presentation.format.AmountParseResult
-import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
+import io.github.patrikstar.plaza.feature.chat.domain.ContactId
 import io.github.patrikstar.plaza.feature.chat.domain.Conversation
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageText
-import io.github.patrikstar.plaza.feature.chat.domain.MoneyCard
-import io.github.patrikstar.plaza.feature.chat.domain.PaymentReference
 import io.github.patrikstar.plaza.feature.chat.domain.Reaction
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatPayment
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.PayFromChat
+import io.github.patrikstar.plaza.feature.chat.presentation.moneyOf
 import io.github.patrikstar.plaza.feature.chat.presentation.toChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.toUi
-import io.github.patrikstar.plaza.shared.kernel.Money
-import kotlin.uuid.Uuid
+import io.github.patrikstar.plaza.feature.transfers.api.TransferCards
+import io.github.patrikstar.plaza.feature.transfers.api.TransferId
+import io.github.patrikstar.plaza.feature.transfers.api.TransferSummary
+import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.combine
@@ -46,29 +44,35 @@ import org.koin.core.annotation.InjectedParam
 /**
  * One conversation (ADR-031). Sending only writes to the database, so it is instant and works offline; the message's
  * way to the other side shows up as its status, through the same pages as everything else.
+ *
+ * A message about money has only the transfer's id (ADR-047): amount and status come from [transfers], so an answer to a
+ * request shows on its card without another message.
  */
 public class ConversationViewModel internal constructor(
     @InjectedParam conversationId: String,
     private val repository: ChatRepository,
+    private val transfers: TransferCards,
     private val today: Today,
     private val moneyFormatter: MoneyFormatter,
-    private val payFromChat: PayFromChat,
     private val navigator: Navigator,
 ) : MviViewModel<ConversationUiState, ConversationIntent, ConversationEffect>(ConversationUiState()) {
 
     private val id = ConversationId(conversationId)
     private val isVisible = MutableStateFlow(false)
 
-    /** Of the other person, for Banking; not something this screen shows. */
-    private var account: String? = null
+    /** The other one in a direct chat: whom money goes to; not something this screen shows. */
+    private var person: ContactId? = null
     private val pagingSources = InvalidatingPagingSourceFactory { MessagesPagingSource(repository, id) }
 
     /** Newest first. Collect once per screen; survives configuration changes (cached in the ViewModel's scope). */
     public val messages: Flow<PagingData<ConversationItem>> =
         Pager(PagingConfig(pageSize = PAGE_SIZE, enablePlaceholders = false), pagingSourceFactory = pagingSources)
             .flow
-            .map { page -> page.map { it.toItem() }.withDayHeaders(today()) }
+            // Before the money is added: a transfer that changes redraws the loaded pages, and loads none again.
             .cachedIn(viewModelScope)
+            .combine(transfers.observeAll()) { page, transfers ->
+                page.map { it.toItem(transfers) }.withDayHeaders(today())
+            }
 
     init {
         val content = combine(
@@ -114,20 +118,15 @@ public class ConversationViewModel internal constructor(
             }
             is ConversationIntent.DeleteConfirmed -> delete(intent.messageId)
             ConversationIntent.DraftCancelled -> reduce { withoutDraft() }
-            ConversationIntent.MoneyClicked -> if (currentState.canUseMoney) {
-                val currencies = MoneyCard.Currencies.map { it.code }
-                reduce { copy(moneyForm = MoneyForm(currencyCode = currencies.first(), currencies = currencies)) }
+            ConversationIntent.MoneyClicked -> person?.let { person ->
+                navigator.navigate(TransfersRoute.WithPerson(person.value, currentState.title))
             }
-            ConversationIntent.MoneyFormDismissed -> reduce { copy(moneyForm = null) }
-            is ConversationIntent.MoneyAmountChanged ->
-                changeMoneyForm { copy(amount = intent.text, error = null) }
-            is ConversationIntent.MoneyCurrencySelected ->
-                changeMoneyForm { copy(currencyCode = intent.code, error = null) }
-            ConversationIntent.SendMoneyClicked -> withTypedAmount { amount ->
-                pay(amount, PaymentReference.Transfer(id, MessageId(Uuid.random().toString())))
+            is ConversationIntent.PayClicked -> person?.let { person ->
+                navigator.navigate(TransfersRoute.PayRequest(intent.transferId, person.value, currentState.title))
             }
-            ConversationIntent.RequestMoneyClicked -> withTypedAmount(::requestMoney)
-            is ConversationIntent.PayClicked -> payRequest(MessageId(intent.messageId))
+            is ConversationIntent.DeclineClicked -> closeRequest { transfers.decline(TransferId(intent.transferId)) }
+            is ConversationIntent.CancelRequestClicked ->
+                closeRequest { transfers.cancel(TransferId(intent.transferId)) }
             ConversationIntent.BackClicked -> navigator.back()
         }
     }
@@ -138,38 +137,14 @@ public class ConversationViewModel internal constructor(
         if (isWriting) repository.reportTyping(id)
     }
 
-    private fun changeMoneyForm(change: MoneyForm.() -> MoneyForm) =
-        reduce { copy(moneyForm = moneyForm?.change()) }
-
-    /** Closes the form and goes on with its amount, or shows what is wrong with it. */
-    private fun withTypedAmount(action: (Money) -> Unit) {
-        val form = currentState.moneyForm ?: return
-        val currency = MoneyCard.Currencies.first { it.code == form.currencyCode }
-        when (val amount = AmountParser.parse(form.amount, currency)) {
-            is AmountParseResult.Invalid -> changeMoneyForm { copy(error = amount.error) }
-            is AmountParseResult.Valid -> {
-                reduce { copy(moneyForm = null) }
-                action(amount.money)
+    private fun closeRequest(close: suspend () -> Outcome<Unit>) {
+        launchWithLoading {
+            close().onError { error ->
+                // The other one was first: the card already says what happened.
+                if (error.code != TransferCards.REQUEST_CLOSED) showError(error)
             }
         }
     }
-
-    private fun requestMoney(amount: Money) {
-        viewModelScope.launch { repository.requestMoney(id, amount).onError(::showError) }
-    }
-
-    /** By the stored message, not the one on screen: it may have been paid since that was drawn. */
-    private fun payRequest(messageId: MessageId) {
-        viewModelScope.launch {
-            when (val amount = repository.amountToPay(messageId)) {
-                is Outcome.Success -> amount.value?.let { pay(it, PaymentReference.PaidRequest(messageId)) }
-                is Outcome.Failure -> showError(amount.error)
-            }
-        }
-    }
-
-    private fun pay(amount: Money, reference: PaymentReference) =
-        payFromChat.open(ChatPayment(currentState.title, account, amount, reference.value))
 
     private fun openMenu(message: ConversationItem.Message) {
         if (!message.hasMenu) return
@@ -222,7 +197,7 @@ public class ConversationViewModel internal constructor(
     )
 
     private fun show(conversation: Conversation, typing: List<String>, isOnline: Boolean) {
-        account = conversation.account
+        person = conversation.person
         reduce {
             copy(
                 isLoading = false,
@@ -231,7 +206,7 @@ public class ConversationViewModel internal constructor(
                 participants = conversation.participants,
                 typing = typing,
                 isOnline = isOnline,
-                canUseMoney = conversation.canUseMoney,
+                canUseMoney = conversation.person != null,
             )
         }
     }
@@ -256,7 +231,7 @@ public class ConversationViewModel internal constructor(
         }
     }
 
-    private fun Message.toItem() = Dated(
+    private fun Message.toItem(transfers: Map<TransferId, TransferSummary>) = Dated(
         date = sentAt.date,
         item = ConversationItem.Message(
             id = id.value,
@@ -267,13 +242,15 @@ public class ConversationViewModel internal constructor(
             minute = sentAt.minute,
             isEdited = isEdited,
             isDeleted = isDeleted,
-            quote = quote?.let { QuoteUi(it.authorName, it.text, it.isDeleted, it.money?.toUi(moneyFormatter)) },
+            quote = quote?.let { quote ->
+                val money = quote.transferId?.let { transfers.moneyOf(it, moneyFormatter) }
+                QuoteUi(quote.authorName, quote.text, quote.isDeleted, money)
+            },
             reactions = reactions.map { ReactionUi(it.emoji, it.count, it.isMine) },
             canReply = canReply,
             canReact = canReact,
             canChange = canChange,
-            money = money?.toUi(moneyFormatter),
-            canPay = canPay,
+            money = transferId?.let { transfers.moneyOf(it, moneyFormatter) },
         ),
     )
 

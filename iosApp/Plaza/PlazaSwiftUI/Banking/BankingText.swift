@@ -83,6 +83,16 @@ extension RecentTransaction {
     }
 }
 
+extension TransactionStatusUi {
+    var text: String {
+        switch self {
+        case .pending: String(localized: "Processing")
+        case .completed: String(localized: "Completed")
+        case .rejected: String(localized: "Rejected")
+        }
+    }
+}
+
 extension PaymentStatusUi {
     var text: String {
         switch self {

@@ -4,8 +4,8 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Route
-import io.github.patrikstar.plaza.feature.banking.api.CardPayment
-import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource
+import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
+import io.github.patrikstar.plaza.feature.accounts.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.budget.domain.BankImport
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetCategory
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpense

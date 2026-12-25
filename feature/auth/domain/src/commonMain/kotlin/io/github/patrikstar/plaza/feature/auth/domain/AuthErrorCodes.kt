@@ -5,7 +5,7 @@ package io.github.patrikstar.plaza.feature.auth.domain
  * layer sees (ADR-033). An unknown challenge is `CommonErrorCodes.NOT_FOUND`.
  */
 public object AuthErrorCodes {
-    /** Wrong email or password, deliberately not saying which (ADR-021). At account deletion: wrong password. */
+    /** Wrong email or password, deliberately not saying which (ADR-021). */
     public const val CREDENTIALS_INVALID: String = "auth.credentials.invalid"
     public const val OTP_INVALID: String = "auth.otp.invalid"
     public const val OTP_EXPIRED: String = "auth.otp.expired"

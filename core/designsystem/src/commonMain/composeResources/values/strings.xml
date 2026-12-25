@@ -73,4 +73,18 @@
         <item>ES Spain</item>
         <item>UA Ukraine</item>
     </string-array>
+    <!-- What a person says about themselves: sign-up and the profile ask it in the same words. -->
+    <string name="plaza_person_first_name">First name</string>
+    <string name="plaza_person_first_name_required">Enter your first name</string>
+    <string name="plaza_person_last_name">Last name</string>
+    <string name="plaza_person_last_name_required">Enter your last name</string>
+    <string name="plaza_person_birth_date">Date of birth</string>
+    <string name="plaza_person_birth_date_required">Pick your date of birth</string>
+    <string name="plaza_person_birth_date_future">This date is in the future</string>
+    <string name="plaza_person_birth_date_too_young">You have to be at least %1$d years old</string>
+    <string name="plaza_person_country">Country of residence</string>
+    <string name="plaza_person_phone">Phone number</string>
+    <string name="plaza_person_phone_required">Enter your phone number</string>
+    <string name="plaza_person_phone_invalid">Check the number and its country code, like +380 50 123 45 67</string>
+    <string name="plaza_person_name_too_long">At most %1$d characters</string>
 </resources>

@@ -4,7 +4,7 @@ import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
-import io.github.patrikstar.plaza.feature.banking.api.CardPayment
+import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
 import io.github.patrikstar.plaza.feature.budget.domain.ImportCardPayments
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.FakeBudgetRepository

@@ -1,6 +1,5 @@
 package io.github.patrikstar.plaza.server.app
 
-import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
 import io.github.patrikstar.plaza.feature.chat.contract.AddPersonRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ChangesResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ChatApiErrorCodes
@@ -12,6 +11,7 @@ import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ReactionRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ReactionResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ReadRequest
+import io.github.patrikstar.plaza.feature.profile.contract.DeleteProfileRequest
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.ktor.client.plugins.websocket.DefaultClientWebSocketSession
 import io.ktor.http.HttpMethod
@@ -197,7 +197,7 @@ class ChatServerTest {
         val conversation = olena.add("taras@example.com")
         olena.send(conversation, "Hi")
 
-        olena.call(HttpMethod.Post, "/v1/profile/delete", DeleteAccountRequest(Person.PASSWORD))
+        olena.call(HttpMethod.Post, "/v1/profile/delete", DeleteProfileRequest(Person.PASSWORD))
             .expect(HttpStatusCode.NoContent)
 
         assertEquals(emptyList(), taras.conversations())

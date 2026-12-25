@@ -1,11 +1,11 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
-import io.github.patrikstar.plaza.feature.banking.domain.AccountId
-import io.github.patrikstar.plaza.feature.banking.domain.BankTransaction
-import io.github.patrikstar.plaza.feature.banking.domain.BankingRepository
-import io.github.patrikstar.plaza.feature.banking.domain.CardId
-import io.github.patrikstar.plaza.feature.banking.domain.TransactionQuery
+import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
+import io.github.patrikstar.plaza.feature.accounts.api.BankTransaction
+import io.github.patrikstar.plaza.feature.accounts.api.CardId
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -26,7 +26,7 @@ internal class RecentTransactions(
  * from one to the next never waits. Where a history can't be read there are none: its own screen says what is wrong.
  */
 @OptIn(ExperimentalCoroutinesApi::class)
-internal fun BankingRepository.observeRecentTransactions(limit: Int): Flow<RecentTransactions> {
+internal fun AccountsSource.observeRecentTransactions(limit: Int): Flow<RecentTransactions> {
     // Freezing a card changes the card, not its payments.
     val cardOwners = observeCards().map { cards -> cards.map { it.id to it.accountId } }.distinctUntilChanged()
     return combine(observeAccounts(), cardOwners, ::Pair).flatMapLatest { (accounts, cards) ->
@@ -51,7 +51,7 @@ internal fun BankingRepository.observeRecentTransactions(limit: Int): Flow<Recen
     }
 }
 
-private suspend fun BankingRepository.newest(
+private suspend fun AccountsSource.newest(
     accountId: AccountId,
     query: TransactionQuery,
     limit: Int,

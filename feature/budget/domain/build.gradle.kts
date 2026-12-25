@@ -16,7 +16,7 @@ kotlin {
             api(projects.feature.split.api)
             api(projects.feature.rates.api)
             // Card payments are imported too (ADR-029).
-            api(projects.feature.banking.api)
+            api(projects.feature.accounts.api)
         }
         commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)

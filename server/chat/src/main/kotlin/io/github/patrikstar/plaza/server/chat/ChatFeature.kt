@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.chat
 
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.PersonTransferListener
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -16,10 +17,14 @@ import org.koin.dsl.module
 import org.koin.ktor.ext.get
 import org.koin.plugin.module.dsl.create
 
-/** Needs a [Database] and [LiveConnections] from the assembler, [UserDirectory] and [Clock] from `server:auth`. */
+/**
+ * Needs a [Database] and [LiveConnections] from the assembler, [UserDirectory] and [Clock] from `server:auth`. Whoever
+ * moves money between people gets the [PersonTransferListener].
+ */
 val chatModule: Module = module {
     single<ChatStore> { create(::chatStore) }
     single<ChatService> { create(::chatService) }
+    single<PersonTransferListener> { create(::transferListener) }
 }
 
 /** The routes of chats. Needs [chatLimit] installed. */
@@ -39,6 +44,8 @@ private fun chatStore(database: Database) = ChatStore(database)
 
 private fun chatService(store: ChatStore, users: UserDirectory, live: LiveConnections, clock: Clock) =
     ChatService(store, users, live, clock)
+
+private fun transferListener(chat: ChatService): PersonTransferListener = chat
 
 private val PING_PERIOD = 20.seconds
 

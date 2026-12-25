@@ -9,8 +9,8 @@ kotlin {
         commonMain.dependencies {
             // `api`: models expose dates and Flow; the repository returns Outcome (ADR-009).
             api(projects.core.common)
-            // `api`: a message can carry Money.
-            api(projects.shared.kernel)
+            // `api`: a message about money has the id of its transfer (ADR-047).
+            api(projects.feature.transfers.api)
             api(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.datetime)
         }

@@ -159,7 +159,7 @@ struct OverviewScreen: View {
     }
 }
 
-/// The logo's dots, a greeting and the first name (ADR-041 Amendment 2); all of it opens the account page.
+/// The logo's dots, a greeting and the first name (ADR-041 Amendment 2); all of it opens the profile page.
 private struct PersonalHeader: View {
     let name: String
     let partOfDay: PartOfDay
@@ -189,7 +189,7 @@ private struct PersonalHeader: View {
         .buttonStyle(.plain)
         .background(Color.plazaBgCanvas.ignoresSafeArea(edges: .top))
         .accessibilityElement(children: .combine)
-        .accessibilityHint(Text("open your account"))
+        .accessibilityHint(Text("open your profile"))
     }
 
     private var greeting: Text {

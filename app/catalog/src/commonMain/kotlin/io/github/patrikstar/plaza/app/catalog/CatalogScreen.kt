@@ -38,6 +38,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.MiniAppShortcut
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaChipRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCodeField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
@@ -173,7 +174,7 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
         Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
             PlazaTint.entries.forEach { TintTile(symbol = it.name.take(1), tint = it) }
         }
-        Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
+        PlazaChipRow {
             PlazaFilterChip(selected = true, onClick = {}, label = { Text("All") })
             PlazaFilterChip(selected = false, onClick = {}, label = { Text("Money in") })
         }

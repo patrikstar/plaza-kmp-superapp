@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.app.graph
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
+import io.github.patrikstar.plaza.feature.profile.domain.ProfileRepository
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.dropWhile
@@ -14,6 +15,7 @@ import kotlinx.coroutines.flow.map
  */
 internal class SessionWatch(
     private val auth: AuthRepository,
+    private val profile: ProfileRepository,
     private val navigator: Navigator,
 ) {
     /** Never returns. */
@@ -25,7 +27,7 @@ internal class SessionWatch(
             .collectLatest { isSignedIn ->
                 if (isSignedIn) {
                     // Finds out about a session that ended while the app was closed. Offline it stays as it is.
-                    auth.refreshProfile()
+                    profile.refresh()
                 } else {
                     navigator.replaceAll(listOf(AuthRoute.Intro))
                 }

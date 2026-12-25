@@ -4,13 +4,11 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.network.DemoServer
-import io.github.patrikstar.plaza.core.network.ServerClient
 import io.github.patrikstar.plaza.core.network.networkCall
+import io.github.patrikstar.plaza.feature.auth.api.Session
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
-import io.github.patrikstar.plaza.feature.auth.contract.DeleteAccountRequest
 import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileApi
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
@@ -23,11 +21,7 @@ import io.github.patrikstar.plaza.feature.auth.domain.CodeChallenge
 import io.github.patrikstar.plaza.feature.auth.domain.DemoData
 import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
 import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
-import io.github.patrikstar.plaza.feature.auth.domain.Session
-import io.ktor.client.call.body
-import io.ktor.client.plugins.resources.get
-import io.ktor.client.plugins.resources.post
-import io.ktor.client.request.setBody
+import io.github.patrikstar.plaza.shared.kernel.Country
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -43,12 +37,9 @@ import kotlinx.coroutines.withContext
 /**
  * Signs in through the server (ADR-033, ADR-034). The server owns the rules for codes; here is only what the code
  * screen shows about a challenge, in memory: after a restart the user signs in again.
- *
- * @param client for requests as the signed-in user; [server] is for becoming one.
  */
 internal class ServerAuthRepository(
     private val server: AuthServer,
-    private val client: ServerClient,
     private val store: SessionStore,
     private val localData: LocalUserData,
     private val demoServer: DemoServer,
@@ -132,16 +123,8 @@ internal class ServerAuthRepository(
         }
     }
 
-    override suspend fun refreshProfile(): Outcome<Unit> = networkCall {
-        // There is no profile on any server that could have changed.
-        if (store.isDemo) return@networkCall
-        store.updateProfile(client.http.get(ProfileApi()).body())
-    }
-
-    override suspend fun deleteAccount(password: String): Outcome<Unit> = networkCall {
-        client.http.post(ProfileApi.Delete()) { setBody(DeleteAccountRequest(password)) }
-        signOut()
-    }
+    override suspend fun updateUser(userId: String, name: String, email: String, country: Country?) =
+        store.updateUser(userId, name, email, country)
 
     /**
      * The session goes first: if erasing fails or the app is killed in between, the data has no owner and is erased
@@ -159,7 +142,7 @@ internal class ServerAuthRepository(
     }
 
     private suspend fun start(session: SessionResponse) {
-        if (store.dataOwnerId() != session.profile.id) localData.erase()
+        if (store.dataOwnerId() != session.user.id) localData.erase()
         store.start(session)
     }
 

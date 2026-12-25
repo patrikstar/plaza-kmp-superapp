@@ -13,11 +13,12 @@ application {
 }
 
 dependencies {
+    implementation(projects.server.accounts)
     implementation(projects.server.auth)
-    implementation(projects.server.banking)
     implementation(projects.server.chat)
     implementation(projects.server.common)
     implementation(projects.server.kyc)
+    implementation(projects.server.transfers)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
     implementation(libs.ktor.server.callId)
@@ -38,9 +39,11 @@ dependencies {
     runtimeOnly(libs.logback.classic)
 
     testImplementation(libs.ktor.server.testHost)
+    testImplementation(projects.feature.accounts.contract)
     testImplementation(projects.feature.auth.contract)
-    testImplementation(projects.feature.banking.contract)
+    testImplementation(projects.feature.profile.contract)
     testImplementation(projects.feature.chat.contract)
     testImplementation(projects.feature.kyc.contract)
+    testImplementation(projects.feature.transfers.contract)
     testImplementation(libs.testcontainers.postgresql)
 }

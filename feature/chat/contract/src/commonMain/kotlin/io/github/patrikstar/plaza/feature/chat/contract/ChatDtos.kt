@@ -38,10 +38,12 @@ public data class ChangesResponse(
 /**
  * A message as it is now.
  *
- * @property text empty once deleted.
+ * @property text empty once deleted, and for a transfer.
  * @property sentAt the server's time in epoch milliseconds. Different for every message of a conversation, so it is
  *   their order too.
  * @property version of the conversation when the message last changed.
+ * @property transferId money that [senderId] has sent or asked for: the transfer in `TransfersApi`. The server writes
+ *   such a message itself; it can't be edited or deleted.
  */
 @Serializable
 public data class MessageResponse(
@@ -54,6 +56,7 @@ public data class MessageResponse(
     val isEdited: Boolean = false,
     val isDeleted: Boolean = false,
     val reactions: List<ReactionResponse> = emptyList(),
+    val transferId: String? = null,
 )
 
 @Serializable

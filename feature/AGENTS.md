@@ -1,18 +1,22 @@
 # feature/*
 
-Features: `auth`, `settings`, `applock` (platform), `split`, `rates`, `budget`, `banking`, `chat`, `kyc` (mini-apps; `banking` is the main screen, ADR-041; `chat` is a tab, ADR-045). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
+Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with cards), `transfers`, `split`, `rates`, `budget`, `banking`, `chat`, `kyc` (mini-apps; `banking` is only the main screen over `accounts` and `transfers`, ADR-041, ADR-047; `chat` is a tab, ADR-045). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
 read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030),
-`rates:api`: `ExchangeRateSource`, ADR-026; `banking:api`: `CardPaymentsSource`, ADR-029, `CompletedPaymentHandler`, ADR-030, `ReferencedPaymentsSource`, ADR-031;
-`kyc:api`: `IdentityStatusSource`, ADR-037; `auth:api`: `SignedInUserSource`, ADR-041); `database` for a Room schema (ADR-026, seen only by its `data`);
-`contract` for the API shared with the server (ADR-032; `auth`, `banking`, `chat`, `kyc`), seen only by its `data`.
+`rates:api`: `ExchangeRateSource`, ADR-026; `accounts:api`: `AccountsSource`, `CardPaymentsSource`, `AccountsRoute`; `transfers:api`: `TransferCards`, `CompletedPaymentHandler`, `TransfersRoute`, ADR-047;
+`kyc:api`: `IdentityStatusSource`, ADR-037; `auth:api`: `UserSession` (ADR-048), `SignedInUserSource`, `ResidenceSource`, ADR-041); `database` for a Room schema (ADR-026, seen only by its `data`);
+`contract` for the API shared with the server (ADR-032; `accounts`, `auth`, `chat`, `kyc`, `profile`, `transfers`), seen only by its `data`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
-  (`PostSignInNavigation`, `OpenProfile`, `OpenAppSettings`, `CurrentAccount`, `AppLockState`, `IdentityState`, `MoveExpensesToBudget`, `PayThroughBanking`,
-  `PayFromChat`, `OpenIdentityCheck`, `OpenBank`, `OpenAppLock`).
+  (`PostSignInNavigation`, `OpenProfile`, `OpenAppSettings`, `CurrentProfile`, `AppLockState`, `IdentityState`, `MoveExpensesToBudget`, `PayThroughBanking`,
+  `OpenTransfers`, `OpenIdentityCheck`, `OpenBank`, `OpenAppLock`). One exception: Banking shows cards and ledger lines with the
+  `presentation` and `ui` of Accounts (ADR-047).
+- An account is a bank account; the user has a `profile` (ADR-048). `profile` → `auth:api`, never the other way.
+- Dependencies go one way: `banking` → `transfers` → `accounts`. Accounts knows neither of the other two. To move money, open a
+  `TransfersRoute`; never build a second form for it.
 - A mini-app (ADR-022): `object XxxMiniApp : MiniApp` next to its routes, bound in its presentation module
   (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` (with its own `PlazaTint`) in `ui` that the assemblers pass to
-  `bankingEntries()`; the main screen shows it as an icon (ADR-041). Platform features (`auth`, `settings`, `applock`), Banking and Chat have none.
-- A tab (ADR-045; Banking, Chat, Auth's account page, Settings): `XxxTab : AppTab` bound in Koin, plus `xxxTabAppearance` in `ui` that the
+  `bankingEntries()`; the main screen shows it as an icon (ADR-041). Platform features (`auth`, `profile`, `settings`, `applock`), Banking and Chat have none.
+- A tab (ADR-045; Banking, Chat, the user's profile, Settings): `XxxTab : AppTab` bound in Koin, plus `xxxTabAppearance` in `ui` that the
   assemblers pass to `PlazaApp()`. Its screen has `PlazaAppBar.Centered`, no back arrow, and loads with `onBack = null`.
 - Start screens with `./gradlew newScreen`; paste the printed registrations.
 - ViewModels: `internal constructor`, created only by Koin (`viewModel<T>()`, `@InjectedParam` for route args).

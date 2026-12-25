@@ -4,6 +4,7 @@
   password reset, with a limit of its own: [ADR-043](ADR-043-password-reset.md);
   the profile has a country and can be changed: [ADR-044](ADR-044-country-of-residence.md))
 - **Date:** 2026-12-22
+- **Amended by:** [ADR-048](ADR-048-the-profile-apart-from-sign-in.md): `/v1/profile` belongs to `feature/profile/contract`
 - **Refines:** [ADR-021](ADR-021-sign-in-email-password-otp.md) (the server side of its flow),
   [ADR-032](ADR-032-server-foundation.md) (the first feature module)
 - **Amends:** [ADR-009](ADR-009-error-handling.md) (`common.request.malformed`)

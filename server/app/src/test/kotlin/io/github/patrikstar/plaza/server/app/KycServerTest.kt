@@ -1,14 +1,10 @@
 package io.github.patrikstar.plaza.server.app
 
-import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileFields
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
-import io.github.patrikstar.plaza.feature.auth.contract.UpdateProfileRequest
-import io.github.patrikstar.plaza.feature.banking.contract.AccountKinds
-import io.github.patrikstar.plaza.feature.banking.contract.BankingApiErrorCodes
-import io.github.patrikstar.plaza.feature.banking.contract.BankingRules
-import io.github.patrikstar.plaza.feature.banking.contract.ChangesResponse
-import io.github.patrikstar.plaza.feature.banking.contract.OpenAccountRequest
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountChangesResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountsApiErrorCodes
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountsRules
+import io.github.patrikstar.plaza.feature.accounts.contract.OpenAccountRequest
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationDetails
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
@@ -17,6 +13,10 @@ import io.github.patrikstar.plaza.feature.kyc.contract.KycApiErrorCodes
 import io.github.patrikstar.plaza.feature.kyc.contract.KycRules
 import io.github.patrikstar.plaza.feature.kyc.contract.KycSignal
 import io.github.patrikstar.plaza.feature.kyc.contract.PhotoKinds
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileApiErrorCodes
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.ProblemDetails
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
@@ -102,7 +102,7 @@ class KycServerTest {
         olena.submit().expect(HttpStatusCode.NoContent)
         assertEquals("DE", olena.answer().details.country)
         assertEquals(
-            mapOf(ProfileFields.COUNTRY to AuthApiErrorCodes.PROFILE_FIELD_LOCKED),
+            mapOf(ProfileFields.COUNTRY to ProfileApiErrorCodes.FIELD_LOCKED),
             olena.change(country = "FR").fieldErrors(),
         )
         val profile = olena.change(phone = "+48512345678").read<ProfileResponse>()
@@ -241,14 +241,14 @@ class KycServerTest {
 
     @Test
     fun theBankOpensAccountsOnlyForPeopleItKnows() = kyc { olena ->
-        assertProblem(olena.openAccount("UAH"), HttpStatusCode.Forbidden, BankingApiErrorCodes.IDENTITY_REQUIRED)
+        assertProblem(olena.openAccount("UAH"), HttpStatusCode.Forbidden, AccountsApiErrorCodes.IDENTITY_REQUIRED)
         olena.fillIn(details())
         olena.submit().expect(HttpStatusCode.NoContent)
-        assertProblem(olena.openAccount("UAH"), HttpStatusCode.Forbidden, BankingApiErrorCodes.IDENTITY_REQUIRED)
+        assertProblem(olena.openAccount("UAH"), HttpStatusCode.Forbidden, AccountsApiErrorCodes.IDENTITY_REQUIRED)
         assertEquals(ApplicationStatuses.APPROVED, olena.answer().status)
 
         olena.openAccount("UAH").expect(HttpStatusCode.NoContent)
-        assertProblem(olena.openAccount("EUR"), HttpStatusCode.Conflict, BankingApiErrorCodes.CURRENCY_TAKEN)
+        assertProblem(olena.openAccount("EUR"), HttpStatusCode.Conflict, AccountsApiErrorCodes.CURRENCY_TAKEN)
 
         val bank = olena.bank()
         assertEquals(listOf("EUR", "UAH"), bank.accounts.map { it.currency })
@@ -272,7 +272,7 @@ class KycServerTest {
 
     @Test
     fun theBankHasEveryCurrencyOfTheApplication() {
-        assertTrue(BankingRules.CURRENCIES.containsAll(KycRules.CURRENCIES))
+        assertTrue(AccountsRules.CURRENCIES.containsAll(KycRules.CURRENCIES))
     }
 
     private fun kyc(test: suspend (olena: Person) -> Unit) = kycWithDatabase { olena, _ -> test(olena) }
@@ -316,10 +316,10 @@ class KycServerTest {
     private suspend fun Person.submit() = call(HttpMethod.Post, "$KYC/submit")
 
     private suspend fun Person.openAccount(currency: String): HttpResponse =
-        call(HttpMethod.Put, "/v1/banking/accounts/${UUID.randomUUID()}", OpenAccountRequest("More", currency))
+        call(HttpMethod.Put, "/v1/accounts/${UUID.randomUUID()}", OpenAccountRequest("More", currency))
 
-    private suspend fun Person.bank(): ChangesResponse =
-        call(HttpMethod.Get, "/v1/banking/changes?after=0").read()
+    private suspend fun Person.bank(): AccountChangesResponse =
+        call(HttpMethod.Get, "/v1/accounts/changes?after=0").read()
 
     /** Waits for the end of the review. */
     private suspend fun Person.answer(): ApplicationResponse = withTimeout(15.seconds) {

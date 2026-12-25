@@ -67,4 +67,17 @@
         <item>FR Франція</item>
         <item>HR Хорватія</item>
     </string-array>
+    <string name="plaza_person_first_name">Ім’я</string>
+    <string name="plaza_person_first_name_required">Введіть ім’я</string>
+    <string name="plaza_person_last_name">Прізвище</string>
+    <string name="plaza_person_last_name_required">Введіть прізвище</string>
+    <string name="plaza_person_birth_date">Дата народження</string>
+    <string name="plaza_person_birth_date_required">Виберіть дату народження</string>
+    <string name="plaza_person_birth_date_future">Ця дата ще не настала</string>
+    <string name="plaza_person_birth_date_too_young">Мінімальний вік: %1$d років</string>
+    <string name="plaza_person_country">Країна проживання</string>
+    <string name="plaza_person_phone">Номер телефону</string>
+    <string name="plaza_person_phone_required">Введіть номер телефону</string>
+    <string name="plaza_person_phone_invalid">Перевірте номер і код країни, наприклад +380 50 123 45 67</string>
+    <string name="plaza_person_name_too_long">Максимальна кількість символів: %1$d</string>
 </resources>

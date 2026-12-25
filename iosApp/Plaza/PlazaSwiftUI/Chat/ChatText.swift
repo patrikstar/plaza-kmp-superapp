@@ -72,24 +72,34 @@ struct MessageStatusIcon: View {
 }
 
 extension MoneyUi {
+    /// "Transfer: ₴ 350,00", where a message is shown in one line.
+    var summary: String {
+        switch onEnum(of: self) {
+        case .known(let money): "\(money.kindText): \(money.amount)"
+        case .unknown: String(localized: "Money")
+        }
+    }
+
+    /// `nil` until the transfer itself is here.
+    var statusText: String? { (self as? MoneyUiKnown)?.knownStatusText }
+}
+
+extension MoneyUiKnown {
     var kindText: String {
         switch kind {
-        case .transfer: String(localized: "Payment")
+        case .transfer: String(localized: "Transfer")
         case .request: String(localized: "Request for money")
         }
     }
 
-    var statusText: String {
+    fileprivate var knownStatusText: String {
         switch status {
         case .open: String(localized: "Not paid yet")
-        case .pending: String(localized: "On its way")
-        case .completed: kind == .request ? String(localized: "Paid") : String(localized: "Received")
-        case .rejected: String(localized: "Came back")
+        case .completed: kind == .request ? String(localized: "Paid") : String(localized: "Arrived")
+        case .declined: String(localized: "Declined")
+        case .cancelled: String(localized: "Taken back")
         }
     }
-
-    /// "Payment: ₴ 350,00", where a message is shown in one line.
-    var summary: String { "\(kindText): \(amount)" }
 }
 
 enum ChatText {

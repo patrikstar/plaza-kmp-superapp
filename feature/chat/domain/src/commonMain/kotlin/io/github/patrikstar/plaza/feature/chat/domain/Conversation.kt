@@ -18,15 +18,12 @@ public data class ConversationSummary(
 
 /**
  * @property participants everyone but me who can still write, by name.
- * @property account where to send money to the other person of a direct chat, as an IBAN or a card number; `null` when
- *   not known, and for a group.
- * @property canUseMoney `false` until Banking is on the server too (ADR-035): a payment here would never reach them.
+ * @property person the other one in a direct chat; `null` for a group.
  */
 public data class Conversation(
     val id: ConversationId,
     val title: String,
     val isGroup: Boolean,
     val participants: List<String>,
-    val account: String? = null,
-    val canUseMoney: Boolean = false,
+    val person: ContactId? = null,
 )

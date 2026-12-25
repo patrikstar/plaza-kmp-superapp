@@ -17,20 +17,23 @@ kotlin {
         commonMain.dependencies {
             // `api`: the graph gets DAOs typed by the feature modules; data-layer tests open the database.
             api(projects.core.database)
-            api(projects.feature.banking.database)
+            api(projects.feature.accounts.database)
             api(projects.feature.budget.database)
             api(projects.feature.chat.database)
             api(projects.feature.split.database)
+            api(projects.feature.transfers.database)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {
             implementation(libs.kotlinx.coroutines.test)
         }
-        // The schema test runs on the bundled driver's desktop build: Android's own SQLite only exists on a device.
+        // The schema and migration tests run on the bundled driver's desktop build: Android's own SQLite only exists on a device.
         // Not Room's MigrationTestHelper: its Android build needs instrumentation (a device), and host tests get
         // the Android build.
         getByName("androidHostTest").dependencies {
             implementation(libs.sqlite.bundledJvm)
+            // The migration test reads the exported schemas.
+            implementation(libs.kotlinx.serialization.json)
         }
     }
 }

@@ -1,8 +1,8 @@
 package io.github.patrikstar.plaza.feature.auth.data
 
-import io.github.patrikstar.plaza.feature.auth.contract.ProfileResponse
+import io.github.patrikstar.plaza.feature.auth.api.Session
+import io.github.patrikstar.plaza.feature.auth.contract.SignedInUser
 import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
-import io.github.patrikstar.plaza.feature.auth.domain.Session
 import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.protobuf.ProtoNumber
@@ -34,16 +34,8 @@ internal class StoredSession(
     fun withTokens(tokens: TokensResponse) =
         StoredSession(email, userId, name, tokens.accessToken, tokens.refreshToken, dataOwnerId, countryCode)
 
-    fun withProfile(profile: ProfileResponse) =
-        StoredSession(
-            profile.email,
-            profile.id,
-            profile.name,
-            accessToken,
-            refreshToken,
-            dataOwnerId,
-            profile.country,
-        )
+    fun withUser(name: String, email: String, countryCode: String) =
+        StoredSession(email, userId, name, accessToken, refreshToken, dataOwnerId, countryCode)
 
     /** The session ended by itself. The user didn't sign out, so their data waits for them. */
     fun ended() = StoredSession(dataOwnerId = dataOwnerId)
@@ -51,14 +43,14 @@ internal class StoredSession(
     companion object {
         val SignedOut = StoredSession()
 
-        fun of(profile: ProfileResponse, tokens: TokensResponse) = StoredSession(
-            email = profile.email,
-            userId = profile.id,
-            name = profile.name,
+        fun of(user: SignedInUser, tokens: TokensResponse) = StoredSession(
+            email = user.email,
+            userId = user.id,
+            name = user.name,
             accessToken = tokens.accessToken,
             refreshToken = tokens.refreshToken,
-            dataOwnerId = profile.id,
-            countryCode = profile.country,
+            dataOwnerId = user.id,
+            countryCode = user.country,
         )
     }
 }

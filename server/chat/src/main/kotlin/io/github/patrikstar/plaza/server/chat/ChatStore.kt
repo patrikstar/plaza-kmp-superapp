@@ -43,6 +43,7 @@ internal data class MessageRecord(
     val replyToId: UUID?,
     val isEdited: Boolean = false,
     val isDeleted: Boolean = false,
+    val transferId: UUID? = null,
 )
 
 internal class ReactionRecord(val messageId: UUID, val userId: UUID, val emoji: String)
@@ -183,6 +184,7 @@ internal object ChatRecords {
         this[Messages.replyToId] = message.replyToId
         this[Messages.isEdited] = message.isEdited
         this[Messages.isDeleted] = message.isDeleted
+        this[Messages.transferId] = message.transferId
     }
 
     private fun ResultRow.toMessage() = MessageRecord(
@@ -195,6 +197,7 @@ internal object ChatRecords {
         replyToId = this[Messages.replyToId],
         isEdited = this[Messages.isEdited],
         isDeleted = this[Messages.isDeleted],
+        transferId = this[Messages.transferId],
     )
 }
 
@@ -222,6 +225,7 @@ private object Messages : Table("chat_message") {
     val replyToId = javaUUID("reply_to_id").nullable()
     val isEdited = bool("is_edited")
     val isDeleted = bool("is_deleted")
+    val transferId = javaUUID("transfer_id").nullable()
 }
 
 private object Reactions : Table("chat_reaction") {

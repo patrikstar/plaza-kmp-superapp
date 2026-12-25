@@ -86,9 +86,6 @@ public interface ChatDao {
     )
     public fun observeParticipants(conversationId: String): Flow<List<ChatContactEntity>>
 
-    @Query("SELECT name FROM chat_contact WHERE id = :id")
-    public suspend fun contactName(id: String): String?
-
     @Query("SELECT contact_id FROM chat_participant WHERE conversation_id = :conversationId AND is_removed = 0")
     public suspend fun participantIds(conversationId: String): List<String>
 
@@ -104,15 +101,12 @@ public interface ChatDao {
     @Query("SELECT MAX(sent_at) FROM chat_message WHERE conversation_id = :conversationId")
     public suspend fun lastSentAt(conversationId: String): Long?
 
-    /** One page, newest first, older than the cursor (keyset paging, as in Banking's history, ADR-029). */
+    /** One page, newest first, older than the cursor (keyset paging, as in an account's history, ADR-029). */
     @Query(
         """
         SELECT m.*, s.name AS sender_name,
             q.id AS q_id, q.text AS q_text, q.is_deleted AS q_is_deleted, qs.name AS q_sender_name,
-            q.money_kind AS q_money_kind, q.money_amount_minor AS q_money_amount_minor,
-            q.money_currency_code AS q_money_currency_code,
-            q.money_currency_fraction_digits AS q_money_currency_fraction_digits,
-            q.money_status AS q_money_status
+            q.transfer_id AS q_transfer_id
         FROM chat_message m
         LEFT JOIN chat_contact s ON s.id = m.sender_id
         LEFT JOIN chat_message q ON q.id = m.reply_to_id
@@ -201,15 +195,6 @@ public interface ChatDao {
 
     @Query("UPDATE chat_message SET text = :text, is_edited = :isEdited WHERE id = :id")
     public suspend fun updateText(id: String, text: String, isEdited: Boolean)
-
-    /** `0` when it already has that status. */
-    @Query(
-        """
-        UPDATE chat_message SET money_status = :status
-        WHERE id = :id AND money_kind IS NOT NULL AND money_status != :status
-        """,
-    )
-    public suspend fun updateMoneyStatus(id: String, status: String): Int
 
     /** The text goes, the place in the conversation stays. */
     @Query("UPDATE chat_message SET text = '', is_deleted = 1 WHERE id = :id")

@@ -123,7 +123,7 @@ internal class ChatSync(
             replyToId = message.replyToId,
             isEdited = changedHere?.isEdited ?: message.isEdited,
             isDeleted = isDeleted,
-            money = stored?.money,
+            transferId = message.transferId,
         )
         if (stored == null) dao.insertMessages(listOf(updated)) else dao.updateMessage(updated)
         if (stored == null && !isMine) typing.set(conversation.id, message.senderId, isTyping = false)

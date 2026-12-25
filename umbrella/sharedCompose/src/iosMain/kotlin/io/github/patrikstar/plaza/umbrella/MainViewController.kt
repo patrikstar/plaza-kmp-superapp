@@ -2,9 +2,9 @@ package io.github.patrikstar.plaza.umbrella
 
 import androidx.compose.ui.window.ComposeUIViewController
 import io.github.patrikstar.plaza.app.shell.PlazaApp
+import io.github.patrikstar.plaza.feature.accounts.ui.navigation.accountsEntries
 import io.github.patrikstar.plaza.feature.applock.ui.AppLockGate
 import io.github.patrikstar.plaza.feature.applock.ui.navigation.appLockEntries
-import io.github.patrikstar.plaza.feature.auth.ui.navigation.accountTabAppearance
 import io.github.patrikstar.plaza.feature.auth.ui.navigation.authEntries
 import io.github.patrikstar.plaza.feature.banking.ui.navigation.bankingEntries
 import io.github.patrikstar.plaza.feature.banking.ui.navigation.homeTabAppearance
@@ -14,12 +14,15 @@ import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatEntries
 import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatTabAppearance
 import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycEntries
 import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycMiniAppAppearance
+import io.github.patrikstar.plaza.feature.profile.ui.navigation.profileEntries
+import io.github.patrikstar.plaza.feature.profile.ui.navigation.profileTabAppearance
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesEntries
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesMiniAppAppearance
 import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsEntries
 import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsTabAppearance
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitMiniAppAppearance
+import io.github.patrikstar.plaza.feature.transfers.ui.navigation.transfersEntries
 import platform.UIKit.UIViewController
 
 /**
@@ -49,10 +52,13 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
                     kycMiniAppAppearance,
                 ),
             )
+            accountsEntries()
+            transfersEntries()
             chatEntries()
             kycEntries()
+            profileEntries()
         },
-        tabs = listOf(homeTabAppearance, chatTabAppearance, accountTabAppearance, settingsTabAppearance),
+        tabs = listOf(homeTabAppearance, chatTabAppearance, profileTabAppearance, settingsTabAppearance),
         gate = { screens -> AppLockGate(screens) },
     )
 }

@@ -1,7 +1,7 @@
 package io.github.patrikstar.plaza.app.graph
 
 import io.github.patrikstar.plaza.core.navigation.Navigator
-import io.github.patrikstar.plaza.feature.auth.domain.Session
+import io.github.patrikstar.plaza.feature.auth.api.Session
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.CodePurpose
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
@@ -20,10 +20,11 @@ class SessionWatchTest {
 
     private val session = MutableStateFlow<Session?>(null)
     private val auth = StoredAuth(sessionFlow = session)
+    private val profile = CheckedProfile()
     private val navigator = Navigator(startRoute = AuthRoute.Intro)
 
     private fun TestScope.startWatch() {
-        backgroundScope.launch { SessionWatch(auth, navigator).run() }
+        backgroundScope.launch { SessionWatch(auth, profile, navigator).run() }
         runCurrent()
     }
 
@@ -49,7 +50,7 @@ class SessionWatchTest {
             listOf(AuthRoute.Intro, AuthRoute.VerifyCode("challenge-1", CodePurpose.SignIn)),
             navigator.backStack.value,
         )
-        assertEquals(0, auth.profileRefreshes)
+        assertEquals(0, profile.refreshes)
     }
 
     @Test
@@ -60,6 +61,6 @@ class SessionWatchTest {
         session.value = DEMO_SESSION.copy(name = "New name")
         runCurrent()
 
-        assertEquals(1, auth.profileRefreshes)
+        assertEquals(1, profile.refreshes)
     }
 }

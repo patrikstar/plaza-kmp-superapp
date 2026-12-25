@@ -21,7 +21,7 @@ import org.koin.plugin.module.dsl.create
 
 /**
  * Needs a [Database] and [LiveConnections] from the assembler, [Clock] and [RegisteredPersons] from `server:auth` and [FirstAccount] from
- * `server:banking`. Gives [VerifiedIdentities] to the bank and [IdentityChecks] to `server:auth`.
+ * `server:accounts`. Gives [VerifiedIdentities] to the bank and [IdentityChecks] to `server:auth`.
  */
 val kycModule: Module = module {
     single<KycStore> { create(::kycStore) }

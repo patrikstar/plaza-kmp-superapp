@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="profile_title">Profile</string>
+    <string name="profile_loading">Loading your profile</string>
+    <string name="profile_identity_unconfirmed">Identity not confirmed</string>
+    <string name="profile_identity_in_review">Identity is being checked</string>
+    <string name="profile_identity_confirmed">Identity confirmed</string>
+    <string name="profile_demo">Demo</string>
+    <string name="profile_contacts">Contacts</string>
+    <string name="profile_email">Email</string>
+    <string name="profile_personal_data">Personal data</string>
+    <string name="profile_name">Name</string>
+    <string name="profile_leave_demo">Leave the demo</string>
+    <string name="profile_leave_demo_title">Leave the demo?</string>
+    <string name="profile_leave_demo_body">Everything you did here will be erased. The next demo starts from the beginning.</string>
+    <string name="profile_sign_out">Sign out</string>
+    <string name="profile_sign_out_title">Sign out?</string>
+    <string name="profile_sign_out_body">Everything Plaza keeps on this phone will be erased. Your accounts and chats come back when you sign in again, but not messages that are still waiting to be sent. Groups and budget aren’t saved on the server yet, so they can’t be brought back.</string>
+    <string name="profile_delete">Delete profile</string>
+    <string name="profile_value_missing">Not set</string>
+    <string name="profile_unavailable">The rest of your data couldn’t be loaded.</string>
+    <string name="profile_retry">Try again</string>
+    <string name="profile_locked_note">The bank has your identity check, so what it says can’t be changed here.</string>
+    <string name="edit_profile_save">Save</string>
+    <string name="edit_profile_loading">Loading your data</string>
+    <string name="edit_profile_locked">This can’t be changed any more: the bank has your identity check.</string>
+    <string name="delete_profile_title">Delete profile</string>
+    <string name="delete_profile_body">Your profile and everything Plaza keeps on this phone will be deleted. This can’t be undone. Enter your password to confirm.</string>
+    <string name="delete_profile_password_wrong">Wrong password</string>
+    <string name="delete_profile_submit">Delete profile for good</string>
+    <string name="delete_profile_password_label">Password</string>
+    <string name="delete_profile_password_required">Enter your password</string>
+</resources>

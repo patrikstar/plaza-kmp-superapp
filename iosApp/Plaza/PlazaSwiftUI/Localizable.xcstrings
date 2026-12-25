@@ -438,16 +438,6 @@
         }
       }
     },
-    "Account" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Акаунт"
-          }
-        }
-      }
-    },
     "Account history" : {
       "localizations" : {
         "uk" : {
@@ -687,12 +677,12 @@
         }
       }
     },
-    "Ask for it" : {
+    "Arrived" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Попросити"
+            "value" : "Зараховано"
           }
         }
       }
@@ -713,23 +703,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Максимальна кількість символів: %lld"
-          }
-        }
-      }
-    },
-    "auth.deleteAccount.title" : {
-      "extractionState" : "extracted_with_value",
-      "localizations" : {
-        "en" : {
-          "stringUnit" : {
-            "state" : "new",
-            "value" : "Delete account"
-          }
-        },
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Видалення акаунта"
           }
         }
       }
@@ -844,16 +817,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вбудовані категорії зберігають свою назву."
-          }
-        }
-      }
-    },
-    "Came back" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Повернулося"
           }
         }
       }
@@ -1339,6 +1302,26 @@
         }
       }
     },
+    "Decline" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відхилити"
+          }
+        }
+      }
+    },
+    "Declined" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відхилено"
+          }
+        }
+      }
+    },
     "Default currency" : {
       "localizations" : {
         "uk" : {
@@ -1359,32 +1342,32 @@
         }
       }
     },
-    "Delete account" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Видалити акаунт"
-          }
-        }
-      }
-    },
-    "Delete account for good" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Видалити акаунт назавжди"
-          }
-        }
-      }
-    },
     "Delete expense" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Видалити витрату"
+          }
+        }
+      }
+    },
+    "Delete profile" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити профіль"
+          }
+        }
+      }
+    },
+    "Delete profile for good" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити профіль назавжди"
           }
         }
       }
@@ -2724,16 +2707,6 @@
         }
       }
     },
-    "Loading your account" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Завантаження акаунта"
-          }
-        }
-      }
-    },
     "Loading your accounts" : {
       "localizations" : {
         "uk" : {
@@ -2780,6 +2753,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завантаження даних"
+          }
+        }
+      }
+    },
+    "Loading your profile" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження профілю"
           }
         }
       }
@@ -3548,16 +3531,6 @@
         }
       }
     },
-    "On its way" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "У дорозі"
-          }
-        }
-      }
-    },
     "One-time code" : {
       "localizations" : {
         "uk" : {
@@ -3638,22 +3611,22 @@
         }
       }
     },
-    "open your account" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "відкрити ваш акаунт"
-          }
-        }
-      }
-    },
     "Open your first account" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрийте перший рахунок"
+          }
+        }
+      }
+    },
+    "open your profile" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "відкрити ваш профіль"
           }
         }
       }
@@ -3768,16 +3741,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Пароль"
-          }
-        }
-      }
-    },
-    "Pay" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Сплатити"
           }
         }
       }
@@ -4092,6 +4055,33 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Обробляється"
+          }
+        }
+      }
+    },
+    "Profile" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Профіль"
+          }
+        }
+      }
+    },
+    "profile.delete.title" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Delete profile"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалення профілю"
           }
         }
       }
@@ -4448,16 +4438,6 @@
         }
       }
     },
-    "Send or ask for money" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Надіслати або попросити гроші"
-          }
-        }
-      }
-    },
     "Sending" : {
       "localizations" : {
         "uk" : {
@@ -4620,7 +4600,7 @@
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Вийти з акаунта?"
+            "value" : "Вийти з профілю?"
           }
         }
       }
@@ -4765,6 +4745,16 @@
         }
       }
     },
+    "Take back" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати"
+          }
+        }
+      }
+    },
     "Take it again" : {
       "localizations" : {
         "uk" : {
@@ -4781,6 +4771,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зробити фото"
+          }
+        }
+      }
+    },
+    "Taken back" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасовано"
           }
         }
       }
@@ -5897,16 +5897,6 @@
         }
       }
     },
-    "You send money in Banking. The other person sees a request here." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Гроші надсилаються в Банкінгу. Запит співрозмовник побачить тут."
-          }
-        }
-      }
-    },
     "You’ll be logged out in %lld s to keep your money safe." : {
       "localizations" : {
         "uk" : {
@@ -5923,16 +5913,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Знадобляться пароль і код з листа. Ваші дані залишаться на цьому телефоні, а PIN-код можна буде створити новий."
-          }
-        }
-      }
-    },
-    "Your account and everything Plaza keeps on this phone will be deleted. This can’t be undone. Enter your password to confirm." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Ваш акаунт і все, що Plaza зберігає на цьому телефоні, буде видалено. Скасувати це неможливо. Щоб підтвердити, введіть пароль."
           }
         }
       }
@@ -5973,6 +5953,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вашу особу підтверджено"
+          }
+        }
+      }
+    },
+    "Your profile and everything Plaza keeps on this phone will be deleted. This can’t be undone. Enter your password to confirm." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваш профіль і все, що Plaza зберігає на цьому телефоні, буде видалено. Скасувати це неможливо. Щоб підтвердити, введіть пароль."
           }
         }
       }

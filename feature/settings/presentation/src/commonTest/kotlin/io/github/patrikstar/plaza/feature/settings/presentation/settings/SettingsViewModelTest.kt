@@ -11,7 +11,7 @@ import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
 import io.github.patrikstar.plaza.feature.settings.domain.SettingsRepository
-import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.ProfileKind
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.test.Test
@@ -31,7 +31,7 @@ class SettingsViewModelTest : MainDispatcherTest() {
     private val navigator = Navigator(Home).apply { navigate(SettingsRoute.Settings) }
     private var appLockOpened = 0
 
-    private val account = MutableStateFlow(AccountKind.Own)
+    private val account = MutableStateFlow(ProfileKind.Own)
     private val isAppLockOn = MutableStateFlow(false)
 
     private fun viewModel() =
@@ -59,10 +59,10 @@ class SettingsViewModelTest : MainDispatcherTest() {
     @Test
     fun followsWhoseAppItIs() {
         val viewModel = viewModel()
-        assertEquals(AccountKind.Own, viewModel.state.value.account)
+        assertEquals(ProfileKind.Own, viewModel.state.value.account)
 
-        account.value = AccountKind.None
-        assertEquals(AccountKind.None, viewModel.state.value.account)
+        account.value = ProfileKind.None
+        assertEquals(ProfileKind.None, viewModel.state.value.account)
     }
 
     @Test
@@ -83,19 +83,19 @@ class SettingsViewModelTest : MainDispatcherTest() {
 
     @Test
     fun onlyAnOwnAccountCanBeLocked() {
-        val canLock = AccountKind.entries.filter {
+        val canLock = ProfileKind.entries.filter {
             account.value = it
             viewModel().state.value.canLockApp
         }
 
-        assertEquals(listOf(AccountKind.Own), canLock)
+        assertEquals(listOf(ProfileKind.Own), canLock)
     }
 
     @Test
     fun aTabHasNoWayBackButSettingsOverTheIntroHas() {
         assertFalse(viewModel().state.value.canGoBack)
 
-        account.value = AccountKind.None
+        account.value = ProfileKind.None
 
         assertTrue(viewModel().state.value.canGoBack)
     }

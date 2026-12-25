@@ -1,4 +1,4 @@
-// Banking Compose UI (shared by Android and the iOS-Compose app). The SwiftUI app will get its own screens in Swift.
+// Banking Compose UI (shared by Android and the iOS-Compose app); the SwiftUI app has its own screens in Swift.
 plugins {
     alias(libs.plugins.plaza.kmp.compose)
 }
@@ -6,13 +6,12 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            implementation(projects.core.designsystem)
             implementation(projects.feature.banking.presentation)
+            // The cards and ledger lines on the main screen are the ones of Accounts (ADR-047).
+            implementation(projects.feature.accounts.ui)
             implementation(libs.androidx.lifecycle.runtimeCompose)
-            implementation(libs.androidx.paging.compose)
             implementation(libs.koin.composeViewmodel)
-            // `api`: bankingEntries() extends Navigation 3's EntryProviderScope; bankingMiniAppAppearance is a
-            // design-system type.
+            // `api`: bankingEntries() extends Navigation 3's EntryProviderScope and takes design-system types.
             api(libs.androidx.navigation3.ui)
             api(projects.core.designsystem)
         }

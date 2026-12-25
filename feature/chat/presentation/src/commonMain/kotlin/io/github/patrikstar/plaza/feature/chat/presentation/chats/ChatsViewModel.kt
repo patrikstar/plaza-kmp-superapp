@@ -8,14 +8,19 @@ import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationSummary
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
+import io.github.patrikstar.plaza.feature.chat.presentation.moneyOf
 import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.toChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.toUi
+import io.github.patrikstar.plaza.feature.transfers.api.TransferCards
+import io.github.patrikstar.plaza.feature.transfers.api.TransferId
+import io.github.patrikstar.plaza.feature.transfers.api.TransferSummary
 import kotlinx.coroutines.flow.combine
 
 /** My conversations, the latest first (ADR-031). */
 public class ChatsViewModel internal constructor(
     repository: ChatRepository,
+    transfers: TransferCards,
     private val today: Today,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
@@ -26,10 +31,11 @@ public class ChatsViewModel internal constructor(
             repository.observeConversations(),
             repository.observeTyping(),
             repository.observeIsOnline(),
-        ) { conversations, typing, isOnline ->
+            transfers.observeAll(),
+        ) { conversations, typing, isOnline, transfers ->
             ChatsUiState(
                 isLoading = false,
-                chats = conversations.map { it.toItem(typing[it.id].orEmpty()) },
+                chats = conversations.map { it.toItem(typing[it.id].orEmpty(), transfers) },
                 isOnline = isOnline,
             )
         }.observeScreenContent(
@@ -46,16 +52,19 @@ public class ChatsViewModel internal constructor(
         }
     }
 
-    private fun ConversationSummary.toItem(typing: List<String>) = ChatItem(
+    private fun ConversationSummary.toItem(
+        typing: List<String>,
+        transfers: Map<TransferId, TransferSummary>,
+    ) = ChatItem(
         id = id.value,
         title = title,
         isGroup = isGroup,
-        lastMessage = lastMessage?.toUi(isGroup),
+        lastMessage = lastMessage?.toUi(isGroup, transfers),
         unreadCount = unreadCount,
         typing = typing,
     )
 
-    private fun Message.toUi(isGroup: Boolean) = LastMessage(
+    private fun Message.toUi(isGroup: Boolean, transfers: Map<TransferId, TransferSummary>) = LastMessage(
         text = text,
         myStatus = (author as? MessageAuthor.Me)?.status?.toUi(),
         authorName = (author as? MessageAuthor.Other)?.name?.takeIf { isGroup },
@@ -63,6 +72,6 @@ public class ChatsViewModel internal constructor(
         hour = sentAt.hour,
         minute = sentAt.minute,
         isDeleted = isDeleted,
-        money = money?.toUi(moneyFormatter),
+        money = transferId?.let { transfers.moneyOf(it, moneyFormatter) },
     )
 }

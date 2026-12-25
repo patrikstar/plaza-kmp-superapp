@@ -1,0 +1,42 @@
+package io.github.patrikstar.plaza.feature.accounts.domain
+
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
+import io.github.patrikstar.plaza.feature.accounts.api.BankCard
+import io.github.patrikstar.plaza.feature.accounts.api.CardId
+import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
+import io.github.patrikstar.plaza.shared.kernel.Currency
+import kotlinx.coroutines.flow.Flow
+
+/**
+ * [AccountsSource] with what only this feature does: it opens and closes accounts, and issues and freezes cards. Whatever
+ * changes something needs the network, and shows here before it returns.
+ *
+ * Failures are [Outcome.Failure] with an ADR-009 code, never exceptions; a missing account or card is
+ * `CommonErrorCodes.NOT_FOUND`.
+ */
+public interface AccountsRepository : AccountsSource {
+    /** `null` when there is no such card, or its account is closed. */
+    public fun observeCard(id: CardId): Flow<BankCard?>
+
+    /**
+     * Opens an account; cards for it come from [issueCard]. [id] is a new UUID, the same one for a retry. Fails with
+     * [AccountsErrorCodes.CURRENCY_TAKEN] or [AccountsErrorCodes.IDENTITY_REQUIRED].
+     */
+    public suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit>
+
+    /**
+     * Closes an empty account and its cards for good; its history stays. Closing it again changes nothing. Fails with
+     * [AccountsErrorCodes.NOT_EMPTY] or [AccountsErrorCodes.PAYMENT_PENDING].
+     */
+    public suspend fun closeAccount(id: AccountId): Outcome<Unit>
+
+    /**
+     * Issues one more card for the account; it works at once. [id] is a new UUID, the same one for a retry. [name] is
+     * `null` or follows [CardRules]. Fails with [AccountsErrorCodes.IDENTITY_REQUIRED].
+     */
+    public suspend fun issueCard(id: CardId, accountId: AccountId, network: CardNetwork, name: String?): Outcome<Unit>
+
+    public suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit>
+}

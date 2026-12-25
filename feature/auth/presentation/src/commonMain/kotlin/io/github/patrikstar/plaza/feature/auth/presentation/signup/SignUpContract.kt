@@ -1,7 +1,12 @@
 package io.github.patrikstar.plaza.feature.auth.presentation.signup
 
+import io.github.patrikstar.plaza.core.presentation.person.BirthDateError
+import io.github.patrikstar.plaza.core.presentation.person.BirthDateUi
+import io.github.patrikstar.plaza.core.presentation.person.PersonNameError
+import io.github.patrikstar.plaza.core.presentation.person.PhoneError
 import io.github.patrikstar.plaza.feature.auth.domain.AccountRules
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.EmailError
+import io.github.patrikstar.plaza.shared.kernel.PersonRules
 
 /**
  * Registration: the form, then the same code step as sign-in (ADR-021). Field errors work as at sign-in, and the
@@ -28,8 +33,8 @@ public data class SignUpUiState(
     val canSubmit: Boolean = true,
     val canSavePassword: Boolean = false,
 ) {
-    val maxNameLength: Int get() = AccountRules.MAX_NAME_LENGTH
-    val minAge: Int get() = AccountRules.MIN_AGE_YEARS
+    val maxNameLength: Int get() = PersonRules.MAX_NAME_LENGTH
+    val minAge: Int get() = PersonRules.MIN_AGE_YEARS
     val minPasswordLength: Int get() = AccountRules.MIN_PASSWORD_LENGTH
     val maxPasswordLength: Int get() = AccountRules.MAX_PASSWORD_LENGTH
 
@@ -44,9 +49,6 @@ public data class SignUpUiState(
             passwordError,
         ).any { it != null }
 }
-
-/** [month] `1..12`; [epochDay] (days since 1970-01-01) is what date pickers count in. */
-public data class BirthDateUi(val epochDay: Long, val year: Int, val month: Int, val day: Int)
 
 public sealed interface SignUpIntent {
     public data class FirstNameChanged(val name: String) : SignUpIntent

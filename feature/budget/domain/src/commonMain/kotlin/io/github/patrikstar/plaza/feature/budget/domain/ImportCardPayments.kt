@@ -6,8 +6,8 @@ import io.github.patrikstar.plaza.core.common.outcome.flatMap
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.common.usecase.SuspendUseCase
-import io.github.patrikstar.plaza.feature.banking.api.CardPayment
-import io.github.patrikstar.plaza.feature.banking.api.CardPaymentsSource
+import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
+import io.github.patrikstar.plaza.feature.accounts.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.rates.api.ExchangeRateSource
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money

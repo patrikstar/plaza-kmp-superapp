@@ -7,6 +7,8 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            // `api`: the repository is a UserSession.
+            api(projects.feature.auth.api)
             // `api`: the repository exposes StateFlow / Flow.
             api(libs.kotlinx.coroutines.core)
             // `api`: the repository returns Outcome (ADR-009).

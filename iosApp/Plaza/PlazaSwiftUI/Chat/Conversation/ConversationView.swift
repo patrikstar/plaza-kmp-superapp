@@ -121,7 +121,6 @@ struct ConversationScreen: View {
                 if !state.isLoading { MessageField(state: state, latestInput: latestInput, send: send) }
             }
             .modifier(MessageMenuSheet(menu: state.menu, send: send))
-            .modifier(MoneySheet(form: state.moneyForm, send: send))
     }
 
     /// What matters most right now: no connection, someone writing, or who is in the group.

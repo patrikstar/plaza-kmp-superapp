@@ -16,6 +16,8 @@ kotlin {
             implementation(projects.core.navigation)
             implementation(projects.core.network)
             implementation(projects.core.presentation)
+            implementation(projects.feature.accounts.data)
+            implementation(projects.feature.accounts.presentation)
             implementation(projects.feature.applock.data)
             // The graph gives the lock its session (Auth) and starts it (ADR-042).
             implementation(projects.feature.applock.domain)
@@ -24,9 +26,9 @@ kotlin {
             // SignOut is implemented here with AuthRepository (assemblers may see a feature's domain, ADR-004).
             implementation(projects.feature.auth.domain)
             implementation(projects.feature.auth.presentation)
-            // Split pays debts through Banking: the graph links Banking's completed payments to Split (ADR-030).
-            implementation(projects.feature.banking.api)
-            implementation(projects.feature.banking.data)
+            implementation(projects.feature.profile.data)
+            implementation(projects.feature.profile.domain)
+            implementation(projects.feature.profile.presentation)
             implementation(projects.feature.banking.presentation)
             implementation(projects.feature.budget.data)
             implementation(projects.feature.budget.domain)
@@ -43,6 +45,10 @@ kotlin {
             implementation(projects.feature.split.data)
             implementation(projects.feature.split.domain)
             implementation(projects.feature.split.presentation)
+            // Split pays debts through Transfers: the graph links completed payments to Split (ADR-030).
+            implementation(projects.feature.transfers.api)
+            implementation(projects.feature.transfers.data)
+            implementation(projects.feature.transfers.presentation)
             // `api`: plazaModule is a Koin Module.
             api(libs.koin.core)
         }

@@ -9,13 +9,11 @@ import androidx.sqlite.SQLiteDriver
 import io.github.patrikstar.plaza.core.database.DatabaseDirectory
 import io.github.patrikstar.plaza.core.database.buildPlazaDatabase
 import io.github.patrikstar.plaza.core.database.databaseBuilder
-import io.github.patrikstar.plaza.feature.banking.database.BankingAccountEntity
-import io.github.patrikstar.plaza.feature.banking.database.BankingCardEntity
-import io.github.patrikstar.plaza.feature.banking.database.BankingDao
-import io.github.patrikstar.plaza.feature.banking.database.BankingPaymentEntity
-import io.github.patrikstar.plaza.feature.banking.database.BankingRecipientEntity
-import io.github.patrikstar.plaza.feature.banking.database.BankingSyncEntity
-import io.github.patrikstar.plaza.feature.banking.database.BankingTransactionEntity
+import io.github.patrikstar.plaza.feature.accounts.database.AccountEntity
+import io.github.patrikstar.plaza.feature.accounts.database.AccountsDao
+import io.github.patrikstar.plaza.feature.accounts.database.AccountsSyncEntity
+import io.github.patrikstar.plaza.feature.accounts.database.CardEntity
+import io.github.patrikstar.plaza.feature.accounts.database.TransactionEntity
 import io.github.patrikstar.plaza.feature.budget.database.BudgetDao
 import io.github.patrikstar.plaza.feature.budget.database.BudgetEntity
 import io.github.patrikstar.plaza.feature.budget.database.CategoryEntity
@@ -33,22 +31,25 @@ import io.github.patrikstar.plaza.feature.split.database.SplitGroupEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitMemberEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitParticipantEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
+import io.github.patrikstar.plaza.feature.transfers.database.PaymentEntity
+import io.github.patrikstar.plaza.feature.transfers.database.PersonTransferEntity
+import io.github.patrikstar.plaza.feature.transfers.database.RecipientEntity
+import io.github.patrikstar.plaza.feature.transfers.database.TransfersDao
+import io.github.patrikstar.plaza.feature.transfers.database.TransfersSyncEntity
 
 /**
  * The app's one database file (ADR-027): every mini-app's tables, each prefixed with the feature's name. A feature
  * sees only its own DAO.
  *
- * No migrations while the app is in development: the version stays 1 and a schema change needs the app's data
- * cleared. The first release starts migrations; there is no destructive fallback, so a missing one fails loudly.
+ * A schema change is a new version with its migration in [plazaMigrations]; there is no destructive fallback, so a missing
+ * one fails loudly.
  */
 @Database(
     entities = [
-        BankingAccountEntity::class,
-        BankingCardEntity::class,
-        BankingTransactionEntity::class,
-        BankingPaymentEntity::class,
-        BankingRecipientEntity::class,
-        BankingSyncEntity::class,
+        AccountEntity::class,
+        CardEntity::class,
+        TransactionEntity::class,
+        AccountsSyncEntity::class,
         BudgetEntity::class,
         CategoryEntity::class,
         ExpenseEntity::class,
@@ -63,13 +64,17 @@ import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
         SplitExpenseEntity::class,
         SplitParticipantEntity::class,
         SplitSettlementEntity::class,
+        PaymentEntity::class,
+        PersonTransferEntity::class,
+        RecipientEntity::class,
+        TransfersSyncEntity::class,
     ],
     version = PlazaDatabase.VERSION,
     exportSchema = true,
 )
 @ConstructedBy(PlazaDatabaseConstructor::class)
 public abstract class PlazaDatabase : RoomDatabase() {
-    public abstract fun bankingDao(): BankingDao
+    public abstract fun accountsDao(): AccountsDao
 
     public abstract fun budgetDao(): BudgetDao
 
@@ -77,9 +82,11 @@ public abstract class PlazaDatabase : RoomDatabase() {
 
     public abstract fun splitDao(): SplitDao
 
+    public abstract fun transfersDao(): TransfersDao
+
     public companion object {
         public const val FILE_NAME: String = "plaza.db"
-        public const val VERSION: Int = 1
+        public const val VERSION: Int = 2
     }
 }
 
@@ -91,7 +98,9 @@ public expect object PlazaDatabaseConstructor : RoomDatabaseConstructor<PlazaDat
 
 /** Open once for the life of the app (a Koin `single`). */
 public fun DatabaseDirectory.plazaDatabase(): PlazaDatabase =
-    databaseBuilder(PlazaDatabase.FILE_NAME, PlazaDatabaseConstructor::initialize).buildPlazaDatabase()
+    databaseBuilder(PlazaDatabase.FILE_NAME, PlazaDatabaseConstructor::initialize)
+        .addMigrations(*plazaMigrations)
+        .buildPlazaDatabase()
 
 /** A fresh database in memory on [driver], for data-layer tests: the queries and constraints are the real ones. */
 public fun inMemoryPlazaDatabase(driver: SQLiteDriver): PlazaDatabase =

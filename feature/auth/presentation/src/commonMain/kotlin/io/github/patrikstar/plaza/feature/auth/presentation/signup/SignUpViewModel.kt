@@ -5,6 +5,10 @@ import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import io.github.patrikstar.plaza.core.presentation.person.toUi
+import io.github.patrikstar.plaza.core.presentation.person.validateBirthDate
+import io.github.patrikstar.plaza.core.presentation.person.validateName
+import io.github.patrikstar.plaza.core.presentation.person.validatePhone
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
 import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
@@ -108,5 +112,3 @@ public class SignUpViewModel internal constructor(
         }
     }
 }
-
-internal fun LocalDate.toUi() = BirthDateUi(epochDay = toEpochDays(), year = year, month = month.number, day = day)

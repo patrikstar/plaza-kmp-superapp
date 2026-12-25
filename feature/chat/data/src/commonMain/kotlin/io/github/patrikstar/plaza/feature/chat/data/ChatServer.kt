@@ -1,6 +1,5 @@
 package io.github.patrikstar.plaza.feature.chat.data
 
-import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
@@ -15,7 +14,6 @@ import io.github.patrikstar.plaza.feature.chat.contract.MessageRequest
 import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ReactionRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ReadRequest
-import io.github.patrikstar.plaza.shared.kernel.Money
 import io.ktor.client.call.body
 import io.ktor.client.plugins.resources.delete
 import io.ktor.client.plugins.resources.get
@@ -53,7 +51,6 @@ internal sealed interface OutgoingAction {
         override val messageId: String,
         val text: String,
         val replyToId: String? = null,
-        val money: SentMoney? = null,
     ) : OutgoingAction
 
     data class Edit(
@@ -78,17 +75,7 @@ internal sealed interface OutgoingAction {
         override val messageId: String,
         val sentAt: Long,
     ) : OutgoingAction
-
-    /** My payment got to them, or came back: the one [messageId] is about, or the one it asked for. */
-    data class PaymentSettled(
-        override val conversationId: String,
-        override val messageId: String,
-        val isCompleted: Boolean,
-    ) : OutgoingAction
 }
-
-/** [isRequest]: I ask for the money; otherwise I am sending it. */
-internal data class SentMoney(val amount: Money, val isRequest: Boolean)
 
 internal class KtorChatServer(
     private val client: ServerClient,
@@ -109,11 +96,7 @@ internal class KtorChatServer(
         val conversation = ChatApi.Conversation(action.conversationId)
         val message = ChatApi.Conversation.Message(conversation, action.messageId)
         return when (action) {
-            is OutgoingAction.Message -> if (action.money == null) {
-                put(message, MessageRequest(action.text, action.replyToId))
-            } else {
-                moneyNotSupported
-            }
+            is OutgoingAction.Message -> put(message, MessageRequest(action.text, action.replyToId))
             is OutgoingAction.Edit -> put(message, MessageRequest(action.text))
             is OutgoingAction.Delete -> networkCall {
                 http.delete(message)
@@ -127,7 +110,6 @@ internal class KtorChatServer(
                 http.put(ChatApi.Conversation.Read(conversation)) { setBody(ReadRequest(action.sentAt)) }
                 null
             }
-            is OutgoingAction.PaymentSettled -> moneyNotSupported
         }
     }
 
@@ -136,9 +118,4 @@ internal class KtorChatServer(
 
     override suspend fun listen(outgoing: Flow<LiveSignal>, onSignal: suspend (LiveSignal) -> Unit) =
         live.listen(outgoing.map { it.encode() }) { frame -> LiveSignal.decode(frame)?.let { onSignal(it) } }
-
-    private companion object {
-        /** Until money cards go through the server; no screen offers it (`Conversation.canUseMoney`). */
-        val moneyNotSupported = Outcome.Failure(AppError("chat.money.not_supported"))
-    }
 }

@@ -4,7 +4,7 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.settings.api.AppLanguage
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.ThemeMode
-import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AccountKind
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.ProfileKind
 
 /** What is set now, and what each setting can be, in the order shown. */
 public data class SettingsUiState(
@@ -16,13 +16,13 @@ public data class SettingsUiState(
     val currencyCodes: List<String> = AppSettings.defaultCurrencyChoices.map { it.code },
     val currencyCode: String = "",
     /** `null` until it is known. */
-    val account: AccountKind? = null,
+    val account: ProfileKind? = null,
     val isAppLockOn: Boolean = false,
 ) {
     /** Signed in, Settings is a tab (ADR-045); from the intro it is a screen to come back from. */
-    val canGoBack: Boolean get() = account == AccountKind.None
+    val canGoBack: Boolean get() = account == ProfileKind.None
 
-    val canLockApp: Boolean get() = account == AccountKind.Own
+    val canLockApp: Boolean get() = account == ProfileKind.Own
 }
 
 /** The settings chosen from a list. */

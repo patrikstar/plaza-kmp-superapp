@@ -35,6 +35,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
+import io.github.patrikstar.plaza.core.designsystem.effect.SavePasswordEffect
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -43,7 +44,6 @@ import io.github.patrikstar.plaza.feature.auth.presentation.signin.PasswordError
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInIntent
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInUiState
 import io.github.patrikstar.plaza.feature.auth.presentation.signin.SignInViewModel
-import io.github.patrikstar.plaza.feature.auth.ui.form.SavePasswordEffect
 import io.github.patrikstar.plaza.feature.auth.ui.form.emailErrorText
 import io.github.patrikstar.plaza.feature.auth.ui.resources.Res
 import io.github.patrikstar.plaza.feature.auth.ui.resources.sign_in_credentials_rejected

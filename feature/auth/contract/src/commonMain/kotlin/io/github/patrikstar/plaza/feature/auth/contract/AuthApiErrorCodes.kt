@@ -1,8 +1,8 @@
 package io.github.patrikstar.plaza.feature.auth.contract
 
-/** Error codes of [AuthApi] and [ProfileApi] (the ADR-009 catalog). */
+/** Error codes of [AuthApi] (the ADR-009 catalog). */
 public object AuthApiErrorCodes {
-    /** 401 at sign-in, deliberately not saying whether the email or the password is wrong; 403 at account deletion. */
+    /** 401 at sign-in, deliberately not saying whether the email or the password is wrong. */
     public const val CREDENTIALS_INVALID: String = "auth.credentials.invalid"
     public const val OTP_INVALID: String = "auth.otp.invalid"
     public const val OTP_EXPIRED: String = "auth.otp.expired"
@@ -21,9 +21,6 @@ public object AuthApiErrorCodes {
     /** The access token is missing, wrong or expired: refresh it. Also a refresh token that isn't one. */
     public const val TOKEN_INVALID: String = "auth.token.invalid"
 
-    /** A field code: it isn't in [ProfileResponse.editable]. */
-    public const val PROFILE_FIELD_LOCKED: String = "auth.profile.field_locked"
-
-    /** A field code: the person is younger than [SignUpRules.MIN_AGE_YEARS]. */
+    /** A field code: the person is younger than the kernel's `PersonRules.MIN_AGE_YEARS`. */
     public const val TOO_YOUNG: String = "auth.sign_up.too_young"
 }

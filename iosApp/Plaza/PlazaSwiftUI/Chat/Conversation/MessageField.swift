@@ -2,8 +2,8 @@ import PlazaDesignSystem
 import Shared
 import SwiftUI
 
-/// Where I write. Return makes a new line, as in a message it should. Above it, the message I answer or change; next to it,
-/// money, when I write with one person.
+/// Where I write. Return makes a new line, as in a message it should. Above it, the message I answer or change.
+/// Money comes with the sheet of Transfers (ADR-047).
 struct MessageField: View {
     let state: ConversationUiState
     /// Kotlin's text at this very moment. `state.input` comes a moment later, when I may already have typed another letter.
@@ -17,12 +17,6 @@ struct MessageField: View {
         VStack(spacing: PlazaSpacing.xs) {
             if let draft = state.draft { DraftRow(draft: draft) { send(ConversationIntentDraftCancelled.shared) } }
             HStack(alignment: .bottom, spacing: PlazaSpacing.xs) {
-                if state.canUseMoney {
-                    Button("Send or ask for money", systemImage: "plus") { send(ConversationIntentMoneyClicked.shared) }
-                        .labelStyle(.iconOnly)
-                        .font(.title3)
-                        .frame(width: 36, height: 40)
-                }
                 TextField("Message", text: $text.onSet(report), axis: .vertical)
                     .lineLimit(1...5)
                     .plazaTextStyle(.body)

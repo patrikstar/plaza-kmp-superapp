@@ -3,8 +3,8 @@ package io.github.patrikstar.plaza.feature.auth.data
 import io.github.patrikstar.plaza.core.datastore.DataStoreDirectory
 import io.github.patrikstar.plaza.core.datastore.ProtoBufSerializer
 import io.github.patrikstar.plaza.core.datastore.protoDataStore
+import io.github.patrikstar.plaza.feature.auth.api.Session
 import io.github.patrikstar.plaza.feature.auth.data.di.SESSION_FILE
-import io.github.patrikstar.plaza.feature.auth.domain.Session
 import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
