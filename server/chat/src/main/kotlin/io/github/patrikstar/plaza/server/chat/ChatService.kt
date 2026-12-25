@@ -55,14 +55,29 @@ internal class ChatService(
 
     /** The other person learns about it from the first message, not from being added. */
     suspend fun addPerson(userId: UUID, email: String): ConversationResponse {
-        val person = users.findByEmail(email)
-            ?: throw ApiException(HttpStatusCode.NotFound, ChatApiErrorCodes.PERSON_NOT_FOUND, "Nobody has this email")
+        val person = users.findByEmail(email) ?: throw personNotFound()
+        return conversationWith(userId, person) { conversationId -> rememberEmail(conversationId, userId) }
+    }
+
+    /** With somebody met elsewhere in Plaza: neither learns the other's email (ADR-050). */
+    suspend fun openConversation(userId: UUID, personId: String): ConversationResponse {
+        val id = uuid(personId)
+        val person = users.find(listOf(id))[id] ?: throw personNotFound()
+        return conversationWith(userId, person)
+    }
+
+    private suspend fun conversationWith(
+        userId: UUID,
+        person: User,
+        onOpened: ChatRecords.(conversationId: UUID) -> Unit = {},
+    ): ConversationResponse {
         if (person.id == userId) {
-            throw ApiException(HttpStatusCode.Conflict, ChatApiErrorCodes.PERSON_IS_ME, "The caller's own email")
+            throw ApiException(HttpStatusCode.Conflict, ChatApiErrorCodes.PERSON_IS_ME, "This is the caller")
         }
         val conversation = store.transaction {
             val id = conversationBetween(userId, person.id)
             list(id, userId)
+            onOpened(id)
             requireConversation(findConversation(id, userId))
         }
         return conversation.toResponse(userId, person)
@@ -231,7 +246,7 @@ internal class ChatService(
 
     private fun ConversationRecord.toResponse(userId: UUID, person: User) = ConversationResponse(
         id = id.toString(),
-        person = PersonResponse(person.id.toString(), person.name, person.email),
+        person = PersonResponse(person.id.toString(), person.name, person.email.takeIf { member(userId).knowsEmail }),
         version = version,
         myReadUpTo = member(userId).readUpTo,
         theirReadUpTo = other(userId).readUpTo,
@@ -254,6 +269,9 @@ internal class ChatService(
         const val PAGE_SIZE = 200
     }
 }
+
+private fun personNotFound() =
+    ApiException(HttpStatusCode.NotFound, ChatApiErrorCodes.PERSON_NOT_FOUND, "Nobody has this email or id")
 
 private fun conversationNotFound() = notFound("This conversation")
 

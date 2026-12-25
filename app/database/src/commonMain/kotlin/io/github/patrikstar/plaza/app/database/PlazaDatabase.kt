@@ -91,7 +91,7 @@ public abstract class PlazaDatabase : RoomDatabase() {
 
     public companion object {
         public const val FILE_NAME: String = "plaza.db"
-        public const val VERSION: Int = 3
+        public const val VERSION: Int = 4
     }
 }
 

@@ -2,11 +2,11 @@ package io.github.patrikstar.plaza.feature.chat.presentation.chats
 
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationSummary
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeTransferCards

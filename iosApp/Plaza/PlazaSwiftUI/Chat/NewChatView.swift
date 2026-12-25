@@ -80,7 +80,7 @@ struct NewChatScreen: View {
             Section {
                 ForEach(state.contacts, id: \.id) { contact in
                     Button { send(NewChatIntentContactClicked(id: contact.id)) } label: {
-                        PlazaListRow(title: Text(verbatim: contact.name), subtitle: Text(verbatim: contact.email)) {
+                        PlazaListRow(title: Text(verbatim: contact.name), subtitle: Text(verbatim: contact.email ?? "")) {
                             InitialAvatar(name: contact.name)
                         } trailing: {
                             EmptyView()

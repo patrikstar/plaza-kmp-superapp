@@ -9,6 +9,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.feature.chat.domain)
+            implementation(projects.feature.chat.api)
             implementation(projects.feature.chat.database)
             implementation(projects.feature.chat.contract)
             implementation(projects.core.network)

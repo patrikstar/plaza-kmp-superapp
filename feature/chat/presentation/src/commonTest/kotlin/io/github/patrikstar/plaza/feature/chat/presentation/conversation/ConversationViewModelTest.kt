@@ -9,12 +9,12 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.domain.Message
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
 import io.github.patrikstar.plaza.feature.chat.domain.MessageText
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeTransferCards
@@ -40,8 +40,26 @@ class ConversationViewModelTest : MainDispatcherTest() {
     private val navigator =
         Navigator(ChatRoute.Chats).apply { navigate(ChatRoute.Conversation(LVIV.id.value)) }
 
-    private fun viewModel(id: String = LVIV.id.value) =
-        ConversationViewModel(id, repository, FakeTransferCards(), { TODAY }, FakeMoneyFormatter, navigator)
+    private fun viewModel(id: String = LVIV.id.value, firstText: String = "") = ConversationViewModel(
+        ChatRoute.Conversation(id, firstText),
+        repository,
+        FakeTransferCards(),
+        { TODAY },
+        FakeMoneyFormatter,
+        navigator,
+    )
+
+    @Test
+    fun aTextToStartFromIsNotSentByItself() {
+        val viewModel = viewModel(firstText = "Is it still for sale?")
+
+        assertEquals("Is it still for sale?", viewModel.state.value.input)
+        assertEquals(emptyList(), repository.sent)
+
+        viewModel.onIntent(ConversationIntent.SendClicked)
+        assertEquals(listOf("Is it still for sale?"), repository.sent)
+        assertEquals("", viewModel.state.value.input)
+    }
 
     @Test
     fun showsWhoIsInTheGroupAndWhoIsWriting() {

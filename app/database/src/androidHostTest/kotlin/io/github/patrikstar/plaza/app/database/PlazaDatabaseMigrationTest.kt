@@ -57,6 +57,30 @@ class PlazaDatabaseMigrationTest {
         assertEquals(emptyList(), query("SELECT id FROM marketplace_listing"))
     }
 
+    @Test
+    fun version3KeepsTheChatsWithTheirContacts() = runTest {
+        createDatabase(version = 3) {
+            execSQL("INSERT INTO chat_contact (id, name, email) VALUES ('danylo', 'Danylo', 'danylo@example.com')")
+            execSQL("INSERT INTO chat_conversation (id, contact_id, synced_version) VALUES ('chat', 'danylo', 1)")
+            execSQL(
+                "INSERT INTO chat_message " +
+                    "(id, conversation_id, sender_id, text, sent_at, is_unread, is_edited, is_deleted) " +
+                    "VALUES ('hi', 'chat', 'danylo', 'Hi', 1, 0, 0, 0)",
+            )
+        }
+
+        assertEquals(listOf("danylo@example.com"), query("SELECT email FROM chat_contact"))
+        assertEquals(
+            listOf("Danylo"),
+            query("SELECT c.name FROM chat_message m JOIN chat_contact c ON c.id = m.sender_id"),
+        )
+        assertEquals(
+            listOf("chat_contact"),
+            query("SELECT DISTINCT \"table\" FROM pragma_foreign_key_list('chat_conversation')"),
+        )
+        assertEquals(emptyList(), query("SELECT \"table\" FROM pragma_foreign_key_check"))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

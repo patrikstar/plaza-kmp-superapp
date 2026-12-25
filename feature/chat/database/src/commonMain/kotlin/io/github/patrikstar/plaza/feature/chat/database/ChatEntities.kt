@@ -6,12 +6,12 @@ import androidx.room3.ForeignKey
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
-/** Someone with an account I can write to (ADR-035). [id]: their user id on the server. */
+/** Someone with an account I can write to (ADR-035). [id]: their user id on the server. [email]: if I added them by it. */
 @Entity(tableName = "chat_contact")
 public data class ChatContactEntity(
     @PrimaryKey val id: String,
     val name: String,
-    val email: String,
+    val email: String?,
 )
 
 /**

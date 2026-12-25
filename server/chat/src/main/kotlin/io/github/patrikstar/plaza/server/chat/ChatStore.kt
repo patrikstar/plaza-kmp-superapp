@@ -31,7 +31,8 @@ internal class ConversationRecord(val id: UUID, val version: Long, val members: 
     fun other(userId: UUID): MemberRecord = members.first { it.userId != userId }
 }
 
-internal class MemberRecord(val userId: UUID, val isListed: Boolean, val readUpTo: Long)
+/** @property knowsEmail whether they added the other one by email, and so may see it. */
+internal class MemberRecord(val userId: UUID, val isListed: Boolean, val readUpTo: Long, val knowsEmail: Boolean)
 
 internal data class MessageRecord(
     val id: UUID,
@@ -82,6 +83,7 @@ internal object ChatRecords {
             this[Members.userId] = member
             this[Members.isListed] = false
             this[Members.readUpTo] = 0
+            this[Members.knowsEmail] = false
         }
         return newId
     }
@@ -108,6 +110,10 @@ internal object ChatRecords {
 
     fun list(conversationId: UUID, userId: UUID) {
         Members.update({ isMember(conversationId, userId) }) { it[isListed] = true }
+    }
+
+    fun rememberEmail(conversationId: UUID, userId: UUID) {
+        Members.update({ isMember(conversationId, userId) }) { it[knowsEmail] = true }
     }
 
     fun updateReadUpTo(conversationId: UUID, userId: UUID, readUpTo: Long) {
@@ -170,7 +176,9 @@ internal object ChatRecords {
         val versions = associate { it[Conversations.id] to it[Conversations.version] }
         val members = Members.selectAll().where { Members.conversationId inList versions.keys }.groupBy(
             keySelector = { it[Members.conversationId] },
-            valueTransform = { MemberRecord(it[Members.userId], it[Members.isListed], it[Members.readUpTo]) },
+            valueTransform = {
+                MemberRecord(it[Members.userId], it[Members.isListed], it[Members.readUpTo], it[Members.knowsEmail])
+            },
         )
         return versions.map { (id, version) -> ConversationRecord(id, version, members.getValue(id)) }
     }
@@ -213,6 +221,7 @@ private object Members : Table("chat_member") {
     val userId = javaUUID("user_id")
     val isListed = bool("is_listed")
     val readUpTo = long("read_up_to")
+    val knowsEmail = bool("knows_email")
 }
 
 private object Messages : Table("chat_message") {

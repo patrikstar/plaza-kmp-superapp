@@ -36,7 +36,10 @@ public interface ChatRepository {
      */
     public suspend fun addPerson(email: String): Outcome<ConversationId>
 
-    /** The conversation with this person. */
+    /**
+     * The conversation with this person, whether I have written to them before or not. Needs the server only when this
+     * device doesn't have it. Fails with [ChatErrorCodes].
+     */
     public suspend fun openDirectChat(contact: ContactId): Outcome<ConversationId>
 
     /** I am writing in this conversation right now. Call as often as the text changes. */

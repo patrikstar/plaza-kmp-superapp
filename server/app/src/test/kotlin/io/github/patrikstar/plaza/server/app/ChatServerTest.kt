@@ -23,6 +23,7 @@ import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
@@ -44,6 +45,46 @@ class ChatServerTest {
         val seenByTaras = taras.conversations().single()
         assertEquals(conversation.id to "Olena Koval", seenByTaras.id to seenByTaras.person.name)
         assertEquals(conversation.id, taras.add("olena@example.com").id)
+    }
+
+    @Test
+    fun aPersonMetElsewhereIsWrittenToWithoutAnyEmail() = chat { olena, taras ->
+        val conversation = olena.open(taras.id)
+
+        assertEquals("Taras Koval" to null, conversation.person.name to conversation.person.email)
+        assertEquals(conversation, olena.open(taras.id))
+        assertEquals(emptyList(), taras.conversations())
+
+        olena.send(conversation, "Is it still for sale?")
+
+        assertNull(taras.conversations().single().person.email)
+        assertEquals(conversation.id, taras.open(olena.id).id)
+    }
+
+    @Test
+    fun onlyWhoTypedAnEmailSeesIt() = chat { olena, taras ->
+        val conversation = olena.open(taras.id)
+
+        assertEquals("taras@example.com", olena.add("taras@example.com").person.email)
+        assertEquals("taras@example.com", olena.open(taras.id).person.email)
+        olena.send(conversation, "Hi")
+        assertNull(taras.conversations().single().person.email)
+    }
+
+    @Test
+    fun onlySomeoneElseWithAnAccountCanBeWrittenTo() = chat { olena, _ ->
+        val nobody = olena.call(HttpMethod.Post, personPath(UUID.randomUUID().toString()))
+        assertProblem(nobody, HttpStatusCode.NotFound, ChatApiErrorCodes.PERSON_NOT_FOUND)
+        val notAnId = olena.call(HttpMethod.Post, personPath("1"))
+        assertProblem(notAnId, HttpStatusCode.BadRequest, ApiErrorCodes.REQUEST_MALFORMED)
+        val myself = olena.call(HttpMethod.Post, personPath(olena.id))
+        assertProblem(myself, HttpStatusCode.Conflict, ChatApiErrorCodes.PERSON_IS_ME)
+
+        // The same limit as for adding by email: 20 together.
+        val byEmail = List(10) { olena.call(HttpMethod.Post, CONVERSATIONS, AddPersonRequest("a$it@b.cd")).status }
+        val byId = List(10) { olena.call(HttpMethod.Post, personPath(UUID.randomUUID().toString())).status }
+        assertEquals(HttpStatusCode.NotFound, byEmail.last())
+        assertEquals(HttpStatusCode.TooManyRequests, byId.last())
     }
 
     @Test
@@ -209,6 +250,9 @@ class ChatServerTest {
     private suspend fun Person.add(email: String): ConversationResponse =
         call(HttpMethod.Post, CONVERSATIONS, AddPersonRequest(email)).read()
 
+    private suspend fun Person.open(personId: String): ConversationResponse =
+        call(HttpMethod.Post, personPath(personId)).read()
+
     private suspend fun Person.conversations(): List<ConversationResponse> =
         call(HttpMethod.Get, CONVERSATIONS).read<ConversationsResponse>().conversations
 
@@ -241,6 +285,8 @@ class ChatServerTest {
 
     private companion object {
         const val CONVERSATIONS = "/v1/chat/conversations"
+
+        fun personPath(personId: String) = "/v1/chat/people/$personId/conversation"
 
         fun path(conversation: ConversationResponse, message: MessageResponse) =
             "$CONVERSATIONS/${conversation.id}/messages/${message.id}"

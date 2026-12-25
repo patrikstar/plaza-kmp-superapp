@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
+import io.github.patrikstar.plaza.feature.chat.contract.ConversationResponse
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
 import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatOutboxEntity
@@ -40,7 +41,7 @@ import kotlinx.datetime.toLocalDateTime
 
 /**
  * Chats in the app database (ADR-031). What I do is queued for [OutboxSender]; what comes from the server is written by
- * [ChatSync] and shows up through the same Flows. Only adding a person asks the server directly.
+ * [ChatSync] and shows up through the same Flows. Only a new conversation asks the server directly.
  */
 internal class RoomChatRepository(
     private val dao: ChatDao,
@@ -111,14 +112,19 @@ internal class RoomChatRepository(
         dao.observeUnreadCount(id.value).distinctUntilChanged()
 
     override suspend fun openDirectChat(contact: ContactId): Outcome<ConversationId> = outcomeOf {
-        ConversationId(dao.directConversationId(contact.value) ?: throw NotFound("contact ${contact.value}"))
+        dao.directConversationId(contact.value)?.let(::ConversationId)
+            ?: start { server.openConversation(contact.value) }
     }
 
     override suspend fun addPerson(email: String): Outcome<ConversationId> = outcomeOf {
+        start { server.addPerson(email.trim()) }
+    }
+
+    private suspend fun start(ask: suspend () -> Outcome<ConversationResponse>): ConversationId {
         val userId = checkNotNull(currentUser.id.first()) { "Nobody is signed in" }
-        val conversation = server.addPerson(email.trim()).getOrThrow()
+        val conversation = ask().getOrThrow()
         sync.add(userId, conversation)
-        ConversationId(conversation.id)
+        return ConversationId(conversation.id)
     }
 
     override fun reportTyping(id: ConversationId) = live.reportTyping(id.value)

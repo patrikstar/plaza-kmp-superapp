@@ -37,7 +37,7 @@ internal class ChatFixture {
     )
 
     suspend fun addPerson(person: PersonResponse = FakeChatServer.DANYLO): ConversationId =
-        repository.addPerson(person.email).getOrThrow()
+        repository.addPerson(checkNotNull(person.email)).getOrThrow()
 
     /** Danylo writes, and the message gets here. */
     suspend fun receive(id: ConversationId, messageId: String, text: String, replyToId: String? = null) {

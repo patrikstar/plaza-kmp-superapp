@@ -118,10 +118,20 @@ internal class FakeChatServer(private val clock: FakeClock) : ChatServer {
         return Outcome.Success(answer)
     }
 
+    var openRequests = 0
+        private set
+
     override suspend fun addPerson(email: String): Outcome<ConversationResponse> {
         val person = listOf(DANYLO, MARTA).firstOrNull { it.email == email }
             ?: return Outcome.Failure(AppError(ChatErrorCodes.PERSON_NOT_FOUND))
         return Outcome.Success(conversations.getValue(addConversation(person)))
+    }
+
+    override suspend fun openConversation(personId: String): Outcome<ConversationResponse> {
+        openRequests++
+        val person = listOf(DANYLO, MARTA).firstOrNull { it.id == personId }
+            ?: return Outcome.Failure(AppError(ChatErrorCodes.PERSON_NOT_FOUND))
+        return Outcome.Success(conversations.getValue(addConversation(person.copy(email = null))))
     }
 
     override suspend fun changes(conversationId: String, after: Long): Outcome<ChangesResponse> {

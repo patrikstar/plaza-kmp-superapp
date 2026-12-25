@@ -9,8 +9,9 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             api(projects.core.presentation)
-            // `api`: ChatRoute implements Route, and UIs work with both.
+            // `api`: the screens of Chat are routes of its api, and UIs work with both.
             api(projects.core.navigation)
+            api(projects.feature.chat.api)
             // `api`: the conversation ViewModel exposes Flow<PagingData<…>>, which the UIs collect.
             api(libs.androidx.paging.common)
             // `implementation`: domain types stay out of the public API (ViewModel constructors are internal).

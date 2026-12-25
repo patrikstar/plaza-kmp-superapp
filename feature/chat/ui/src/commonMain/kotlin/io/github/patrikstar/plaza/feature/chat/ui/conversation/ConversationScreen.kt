@@ -42,6 +42,7 @@ import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationDialog
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationIntent
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationItem
@@ -66,9 +67,9 @@ import org.koin.core.parameter.parametersOf
 
 @Composable
 public fun ConversationRoute(
-    conversationId: String,
+    route: ChatRoute.Conversation,
     modifier: Modifier = Modifier,
-    viewModel: ConversationViewModel = koinViewModel(key = conversationId) { parametersOf(conversationId) },
+    viewModel: ConversationViewModel = koinViewModel(key = route.toString()) { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()

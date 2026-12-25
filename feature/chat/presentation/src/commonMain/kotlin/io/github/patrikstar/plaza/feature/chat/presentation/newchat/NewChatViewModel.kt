@@ -6,11 +6,11 @@ import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.domain.ChatErrorCodes
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.ContactId
 import io.github.patrikstar.plaza.feature.chat.domain.ConversationId
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 
 /**
  * Picks a person, or adds one by their email (ADR-035); their conversation takes this sheet's place, so Back returns to
