@@ -42,13 +42,15 @@ Nobody knows the marketplace. `feature/marketplace` has `contract`, `domain`, `d
 
 ### Listings
 - Title (80 characters), description (4000), price in UAH, EUR or USD, category, new or used, city, 1 to 8 photos.
-- States: `active`, `reserved` (somebody has paid), `sold`, `removed`. A reserved one can't be edited or removed.
+- States: `active`, `reserved` (somebody has paid), `sold`, `removed`. A reserved one can't be edited or removed. A sold one can be
+  removed, but keeps its photos: the order still shows one.
 - **Selling needs an open account in the currency of the price**, so there is somewhere for the money to go.
 - **Search** is in title and description with PostgreSQL's `pg_trgm`: it finds parts of words in any language, while PostgreSQL has no
   Ukrainian dictionary. Filters: category, price with its currency, new or used. Order: newest, or cheapest within a currency.
 - **Pages** go by the last listing seen, not by number: a new listing doesn't shift the next page.
 - **In the app** every page of the unfiltered feed is written to Room, up to 200 listings. Without a connection those are shown,
-  with a note that they may be old. My listings and my orders are kept completely.
+  with a note that they may be old. My listings and my orders are kept completely, and followed from the start of the app: a buyer
+  may come while its owner is on another screen.
 
 ### Photos
 - Chosen in the system's photo picker, which needs no permission. The app makes two JPEGs of each: 1600 px (1 MB at most) and 400 px
@@ -78,12 +80,13 @@ Nobody knows the marketplace. `feature/marketplace` has `contract`, `domain`, `d
                 cancelled                                             money back to the buyer
 ```
 - `TransfersRoute.PayHeld` opens the payment sheet with the seller, the amount and what it is for. The app makes the order's id, which is
-  the payment's too, so a request can be repeated.
-- **Server:** Transfers writes a pending payment, as for another bank, and calls `HeldPaymentListener` (`server/common`) in the same
-  transaction. The marketplace checks that the listing is active and seller and price are right, reserves it and writes
-  the order, or throws, and then no money has moved. Of two buyers one gets it.
-- The marketplace ends the hold through `HeldPayments` (`server/common`, implemented by Transfers): `release` or `refund`, in the
-  transaction that changes the order. Locks are always taken in one order: ledger, transfers, listing.
+  the payment's too, and keeps it until the order appears, so a lost answer can't pay twice.
+- **Server:** Transfers writes a pending payment, as for another bank, and calls `HeldPaymentListener.onHeld` (`server/common`) in the
+  same transaction. The marketplace checks that the listing is active and seller and price are right, reserves it and writes
+  the order, or refuses, and then no money has moved. Of two buyers one gets it. `accepts` asks the same before a code is emailed.
+- The marketplace ends the hold through `HeldPayments.end` (`server/common`, implemented by Transfers). It decides under the locks
+  whether the money is released or refunded, in the transaction that changes the order. Locks are always taken in one order: money,
+  order, listing.
 - **Nobody waits forever:** not handed over in 7 days, the money goes back; not confirmed in 14 days after that, it goes to the seller.
   The order says the date. A loop reads what is due from the database, as for payments to other banks.
 - **Money on its way holds its people:** neither account can be closed, and neither profile deleted, until the order is over. Accounts and
@@ -100,7 +103,7 @@ Nobody knows the marketplace. `feature/marketplace` has `contract`, `domain`, `d
 ### Three pull requests, each usable
 1. Listings with photos, the feed, search, my listings. **Done**; the photo picker for iOS is written, but not built or tried yet.
 2. `chat:api` and writing to the seller. **Done.**
-3. Holding money, orders, deadlines.
+3. Holding money, orders, deadlines. **Done.** The SwiftUI app shows held and returned payments, but has no marketplace yet.
 
 ## Consequences
 - Without disputes a seller can say "handed over" and send nothing: the buyer has 14 days to write, but nobody decides. Disputes are the
