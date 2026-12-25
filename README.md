@@ -100,6 +100,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [046](docs/adr/ADR-046-closing-an-account.md) | Closing an empty account: its history stays, its cards close with it |
 | [047](docs/adr/ADR-047-accounts-transfers-and-money-in-chat.md) | Accounts and transfers as modules of their own, money in a chat |
 | [048](docs/adr/ADR-048-the-profile-apart-from-sign-in.md) | The user’s profile as a feature of its own, apart from sign-in and from bank accounts |
+| [049](docs/adr/ADR-049-android-ui-and-screenshot-tests.md) | Android UI tests on Robolectric, screenshots of every preview |
 
 ## Getting started
 
@@ -109,6 +110,8 @@ Xcode 27 (see [`docs/ios-setup.md`](docs/ios-setup.md)).
 ```sh
 ./gradlew :app:android:installDebug                  # build and install the Android app
 ./gradlew assembleDebug testAndroidHostTest jvmTest  # Android build + all shared tests on the JVM
+./gradlew :app:android:testDebugUnitTest             # main flows through the real app, no emulator
+./gradlew :tests:screenshots:verifyRoborazziDebug    # screenshots of every @Preview
 ./gradlew ktlintCheck :app:android:lintDebug         # code style (ktlint) + Android Lint, as in CI
 ./gradlew iosSimulatorArm64Test                      # shared tests on the iOS simulator
 ```

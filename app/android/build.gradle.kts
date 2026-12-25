@@ -21,6 +21,11 @@ android {
         // Off by default since AGP 8; needed for AppInfo (version, debug flag) and the server's address.
         buildConfig = true
     }
+
+    testOptions {
+        // The UI tests run the real app on Robolectric (ADR-049): fonts and strings are Android assets.
+        unitTests.isIncludeAndroidResources = true
+    }
 }
 
 // ADR-015. versionCode = the build number CI reserves (-Pplaza.buildNumber=<n>). Locally it's 1; a CI build without
@@ -103,4 +108,10 @@ dependencies {
     implementation(libs.compose.foundation)
     implementation(libs.compose.ui)
     implementation(libs.compose.material3)
+
+    testImplementation(libs.compose.uiTestJunit4)
+    testImplementation(libs.junit4)
+    testImplementation(libs.robolectric)
+    // The bundled SQLite for the JVM: Android's build of it only loads on a device.
+    testImplementation(libs.sqlite.bundledJvm)
 }

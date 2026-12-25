@@ -27,6 +27,8 @@ you touch; if a change contradicts one, propose an ADR amendment first. Director
 ./gradlew assembleDebug testAndroidHostTest jvmTest   # Android build + all commonTest on JVM
 ./gradlew :<module>:testAndroidHostTest               # one module
 ./gradlew :tests:architecture:test                    # layer rules as Konsist tests (ADR-003/004/007)
+./gradlew :app:android:testDebugUnitTest              # main flows through the real app on Robolectric (ADR-049), not in CI
+./gradlew :tests:screenshots:verifyRoborazziDebug     # screenshots of every @Preview, not in CI; record… after a UI change
 ./gradlew :server:app:check :server:accounts:check :server:auth:check :server:chat:check :server:kyc:check :server:transfers:check         # server tests; the first needs Docker (docs/guides/run-server.md)
 ./gradlew ktlintFormat ktlintCheck :app:android:lintDebug   # code style (.editorconfig) + Android Lint
 ./gradlew iosSimulatorArm64Test                       # commonTest on iOS simulator
