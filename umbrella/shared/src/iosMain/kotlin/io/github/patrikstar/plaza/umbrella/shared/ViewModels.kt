@@ -51,6 +51,8 @@ import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRou
 import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpViewModel
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.feature.transfers.presentation.payment.PaymentDetailsViewModel
+import io.github.patrikstar.plaza.feature.transfers.presentation.person.PersonTransfer
+import io.github.patrikstar.plaza.feature.transfers.presentation.person.PersonTransferViewModel
 import io.github.patrikstar.plaza.feature.transfers.presentation.send.SendMoneyViewModel
 import io.github.patrikstar.plaza.feature.transfers.presentation.transfer.TransferViewModel
 import org.koin.core.component.KoinComponent
@@ -134,6 +136,9 @@ object ViewModels : KoinComponent {
 
     fun sendMoney(store: ScreenViewModelStore, route: TransfersRoute.SendMoney): SendMoneyViewModel =
         store.getOrCreate(key = route.toString()) { get<SendMoneyViewModel> { parametersOf(route) } }
+
+    fun personTransfer(store: ScreenViewModelStore, target: PersonTransfer): PersonTransferViewModel =
+        store.getOrCreate(key = target.toString()) { get<PersonTransferViewModel> { parametersOf(target) } }
 
     fun paymentDetails(store: ScreenViewModelStore, paymentId: String): PaymentDetailsViewModel =
         store.getOrCreate(key = paymentId) { get<PaymentDetailsViewModel> { parametersOf(paymentId) } }

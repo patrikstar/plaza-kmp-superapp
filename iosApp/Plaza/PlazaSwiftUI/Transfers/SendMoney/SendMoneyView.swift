@@ -77,7 +77,11 @@ struct SendMoneyScreen: View {
                     PaymentReviewView(review: review, isSending: state.isSending) { send(SendMoneyIntentSendClicked.shared) }
                 }
             case .code:
-                PaymentCodeView(state: state, send: send)
+                PaymentCodeForm(
+                    code: state.code, length: Int(state.codeLength), error: state.codeError, isSending: state.isSending,
+                    onCodeChange: { send(SendMoneyIntentCodeChanged(code: $0)) },
+                    onNewCode: { send(SendMoneyIntentNewCodeClicked.shared) }
+                )
             }
         }
     }
@@ -111,62 +115,12 @@ private struct PaymentReviewView: View {
     }
 }
 
-private struct PaymentCodeView: View {
-    let state: SendMoneyUiState
-    let send: (any SendMoneyIntent) -> Void
-
-    @State private var code = ""
-
-    var body: some View {
-        Form {
-            Section {
-                CodeField(
-                    title: "One-time code",
-                    code: $code.onSet { send(SendMoneyIntentCodeChanged(code: $0)) },
-                    length: Int(state.codeLength),
-                    isWrong: state.codeError != nil
-                )
-                .disabled(state.isSending || state.codeError == .expired)
-                .plazaButtonRow()
-            } header: {
-                Text("We’ve emailed you a code.").textCase(nil)
-            } footer: {
-                if let error = state.codeError { FieldErrorText(error.message) }
-            }
-            Section {
-                Button("Send a new code") { send(SendMoneyIntentNewCodeClicked.shared) }
-                    .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
-                    .disabled(state.isSending)
-                    .plazaButtonRow()
-            }
-        }
-        .plazaListStyle()
-        // Sends by itself once all the digits are in. An emptied field is Kotlin's own doing: no need to report it, and
-        // the error under the field has to stay.
-        .onChange(of: state.code) { _, new in if new.isEmpty { code = "" } }
-        .onChange(of: state.codeError) { _, error in
-            guard let error else { return }
-            code = ""
-            AccessibilityNotification.Announcement(error.message).post()
-        }
-    }
-}
-
 /// The same words on the review and on the payment's own screen.
 enum PaymentText {
     static var to: Text { Text(String(localized: "payment.to", defaultValue: "To")) }
     static var account: Text { Text(String(localized: "payment.account", defaultValue: "Account")) }
     static var from: Text { Text(String(localized: "payment.from", defaultValue: "From")) }
     static var purpose: Text { Text(String(localized: "payment.purpose", defaultValue: "For")) }
-}
-
-private extension PaymentCodeError {
-    var message: String {
-        switch self {
-        case .invalid: String(localized: "Wrong code")
-        case .expired: String(localized: "This code no longer works. Get a new one.")
-        }
-    }
 }
 
 #Preview("Review") {
