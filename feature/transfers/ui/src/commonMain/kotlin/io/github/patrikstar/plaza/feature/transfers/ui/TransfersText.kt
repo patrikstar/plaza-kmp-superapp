@@ -8,16 +8,20 @@ import io.github.patrikstar.plaza.feature.transfers.ui.resources.Res
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.date_long
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.date_time
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_status_completed
+import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_status_held
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_status_pending
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_status_rejected
+import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_status_returned
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 internal fun paymentStatusText(status: PaymentStatusUi): String = stringResource(
     when (status) {
         PaymentStatusUi.Pending -> Res.string.payment_status_pending
+        PaymentStatusUi.Held -> Res.string.payment_status_held
         PaymentStatusUi.Completed -> Res.string.payment_status_completed
         PaymentStatusUi.RejectedAccountClosed -> Res.string.payment_status_rejected
+        PaymentStatusUi.Returned -> Res.string.payment_status_returned
     },
 )
 

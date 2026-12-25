@@ -9,7 +9,8 @@ public data class PaymentId(val value: String)
 
 /**
  * A payment to another person (ADR-030). To an account of Plaza it arrives at once. Another bank takes its time
- * ([PaymentStatus.Pending]), then completes it or rejects it, and a rejected payment is refunded to the account.
+ * ([PaymentStatus.Pending]), then completes it or rejects it, and a rejected payment is refunded to the account. One that
+ * [isHeld] waits for a purchase to be over instead (ADR-050).
  *
  * @property purpose what it is for, shown in the history (`Split · Weekend in Lviv`); `null` for none.
  * @property sentAt and [settledAt] in the device's time zone; [settledAt] is `null` while pending.
@@ -31,6 +32,9 @@ public data class Payment(
         require((status == PaymentStatus.Rejected) == (rejection != null)) { "Only a rejected payment has a reason" }
         require((status == PaymentStatus.Pending) == (settledAt == null)) { "Only a pending payment isn't settled" }
     }
+
+    /** Whether the money waits between me and another user of Plaza, who would have it at once otherwise. */
+    val isHeld: Boolean get() = status == PaymentStatus.Pending && recipientAccount is RecipientAccount.Person
 }
 
 /** [key] is stored: never renamed once released. */
@@ -50,6 +54,9 @@ public enum class PaymentStatus(public val key: String) {
 public enum class PaymentRejection(public val key: String) {
     /** The account or card was closed: nobody can receive there. */
     AccountClosed("account_closed"),
+
+    /** The money was held, and what it was for didn't happen. */
+    Returned("returned"),
     ;
 
     public companion object {
@@ -64,6 +71,7 @@ public enum class PaymentRejection(public val key: String) {
  *   completes (ADR-030); `null` for a plain payment.
  * @property saveRecipient keep [recipientName] and [recipientAccount] for next time.
  * @property requestId the `TransferId` of the request for money it pays; `null` for none.
+ * @property heldFor what a user of Plaza sells me, by its id: the money is held until the purchase is over; `null` for none.
  * @property code the one-time code, when [PaymentConfirmation.needsCode] says the amount needs one.
  */
 public data class PaymentRequest(
@@ -76,6 +84,7 @@ public data class PaymentRequest(
     val reference: String? = null,
     val saveRecipient: Boolean = false,
     val requestId: String? = null,
+    val heldFor: String? = null,
     val code: String? = null,
 )
 

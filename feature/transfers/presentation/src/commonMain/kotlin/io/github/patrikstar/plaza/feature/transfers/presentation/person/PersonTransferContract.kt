@@ -1,14 +1,19 @@
 package io.github.patrikstar.plaza.feature.transfers.presentation.person
 
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.feature.transfers.presentation.send.PaymentCodeError
 import io.github.patrikstar.plaza.feature.transfers.presentation.transfer.AccountOption
 
-/** What the sheet is opened for: money to or from a user of Plaza, or the request [requestId] of theirs to pay. */
+/**
+ * What the sheet is opened for: money to or from a user of Plaza, the request [requestId] of theirs to pay, or what they
+ * sell ([held]).
+ */
 public data class PersonTransfer(
     val personId: String,
     val personName: String,
     val requestId: String? = null,
+    val held: TransfersRoute.PayHeld? = null,
 )
 
 /**
@@ -18,8 +23,10 @@ public data class PersonTransfer(
 public data class PersonTransferUiState(
     val personName: String,
     val isLoading: Boolean = true,
-    /** Of the request being paid, formatted; `null`: any amount can be sent, or asked for. */
+    /** Of the request or the purchase being paid, formatted; `null`: any amount can be sent, or asked for. */
     val askedAmount: String? = null,
+    /** What I buy: the money is held until I have it. */
+    val purchase: String? = null,
     /** Mine: the money leaves the chosen one, or arrives there when I ask for it. */
     val accounts: List<AccountOption> = emptyList(),
     val accountId: String? = null,
@@ -56,6 +63,9 @@ public enum class PersonTransferError {
 
     /** The request was paid, declined or cancelled meanwhile. */
     RequestClosed,
+
+    /** Somebody else has bought it, or its price has changed. */
+    NotForSale,
 }
 
 public sealed interface PersonTransferIntent {

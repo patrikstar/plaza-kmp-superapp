@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.transfers.api.FixedAmount
 import io.github.patrikstar.plaza.feature.transfers.api.TransferId
 import io.github.patrikstar.plaza.feature.transfers.api.TransferKind
 import io.github.patrikstar.plaza.feature.transfers.api.TransferStatus
@@ -49,6 +50,19 @@ class PersonTransferViewModelTest : MainDispatcherTest() {
         FakeMoneyFormatter,
         navigator,
     )
+
+    private fun buying(amount: Money = uah(350_00)): PersonTransferViewModel {
+        val purchase = TransfersRoute.PayHeld(
+            paymentId = "order",
+            personId = "marta",
+            personName = "Marta",
+            amount = with(amount) { FixedAmount(amountMinor, currency.code, currency.fractionDigits) },
+            title = "City bike",
+            heldFor = "bike",
+        )
+        val target = PersonTransfer("marta", "Marta", held = purchase)
+        return PersonTransferViewModel(target, accounts, repository, FakeMoneyFormatter, navigator)
+    }
 
     private fun viewModelWith(amount: String) =
         viewModel().apply { onIntent(PersonTransferIntent.AmountChanged(amount)) }
@@ -247,5 +261,32 @@ class PersonTransferViewModelTest : MainDispatcherTest() {
     @Test
     fun aRequestThatIsNotHereIsNotFound() {
         assertEquals(ScreenDialog.NotFound, viewModel(requestId = "gone").overlays.value.dialog)
+    }
+
+    @Test
+    fun paysExactlyThePriceOfWhatIsBought() {
+        val viewModel = buying(eur(20_00))
+        assertEquals("EUR 2000" to "City bike", viewModel.state.value.askedAmount to viewModel.state.value.purchase)
+        assertEquals(listOf(TRAVEL.id.value), viewModel.state.value.accounts.map { it.id })
+        assertFalse(viewModel.state.value.canRequest)
+
+        viewModel.onIntent(PersonTransferIntent.AmountChanged("1"))
+        viewModel.onIntent(PersonTransferIntent.SendClicked)
+
+        val payment = repository.payRequests.single()
+        assertEquals("order" to "bike", payment.key.value to payment.heldFor)
+        assertEquals(eur(20_00) to "City bike", payment.amount to payment.purpose)
+        assertEquals(Home, navigator.current)
+    }
+
+    @Test
+    fun saysWhenSomebodyWasFasterToBuy() {
+        repository.sendOutcomes += Outcome.Failure(AppError(TransfersErrorCodes.HOLD_REFUSED))
+        val viewModel = buying()
+
+        viewModel.onIntent(PersonTransferIntent.SendClicked)
+
+        assertEquals(PersonTransferError.NotForSale, viewModel.state.value.error)
+        assertNotEquals(Home, navigator.current)
     }
 }

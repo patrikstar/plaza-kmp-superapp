@@ -7,11 +7,13 @@ import io.github.patrikstar.plaza.feature.transfers.api.TransferId
 import io.github.patrikstar.plaza.feature.transfers.api.TransferKind
 import io.github.patrikstar.plaza.feature.transfers.api.TransferStatus
 import io.github.patrikstar.plaza.feature.transfers.api.TransferSummary
+import io.github.patrikstar.plaza.feature.transfers.contract.PaymentResponse
 import io.github.patrikstar.plaza.feature.transfers.contract.PersonTransferKinds
 import io.github.patrikstar.plaza.feature.transfers.contract.PersonTransferResponse
 import io.github.patrikstar.plaza.feature.transfers.contract.PersonTransferStatuses
 import io.github.patrikstar.plaza.feature.transfers.contract.TransfersApiErrorCodes
 import io.github.patrikstar.plaza.feature.transfers.domain.MoneyRequest
+import io.github.patrikstar.plaza.feature.transfers.domain.PaymentRejection
 import io.github.patrikstar.plaza.feature.transfers.domain.TransferKey
 import io.github.patrikstar.plaza.feature.transfers.domain.TransfersErrorCodes
 import kotlin.test.AfterTest
@@ -116,6 +118,8 @@ class PersonTransfersTest {
     @Test
     fun theAppSpeaksTheServersLanguage() {
         assertEquals(TransfersApiErrorCodes.REQUEST_CLOSED, TransfersErrorCodes.REQUEST_CLOSED)
+        assertEquals(TransfersApiErrorCodes.HOLD_REFUSED, TransfersErrorCodes.HOLD_REFUSED)
+        assertEquals(PaymentResponse.REJECTION_RETURNED, PaymentRejection.Returned.key)
         assertEquals(TransfersApiErrorCodes.RECIPIENT_CURRENCY, TransfersErrorCodes.RECIPIENT_CURRENCY)
         assertEquals(
             setOf(PersonTransferKinds.SENT, PersonTransferKinds.REQUEST),

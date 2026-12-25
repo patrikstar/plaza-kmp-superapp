@@ -20,8 +20,10 @@
     <string name="transfer_error_too_small">Too small to convert: it would arrive as nothing.</string>
     <string name="transfer_error_rate">Today’s rate couldn’t be loaded. Check the connection and try again.</string>
     <string name="payment_status_pending">Processing</string>
+    <string name="payment_status_held">Held</string>
     <string name="payment_status_completed">Completed</string>
     <string name="payment_status_rejected">Rejected</string>
+    <string name="payment_status_returned">Returned</string>
     <string name="send_title">Send money</string>
     <string name="send_loading">Loading your accounts</string>
     <string name="send_recipients">Recent</string>
@@ -64,8 +66,10 @@
     <string name="payment_title">Payment</string>
     <string name="payment_loading">Loading the payment</string>
     <string name="payment_pending_body">The recipient’s bank is processing the payment.</string>
+    <string name="payment_held_body">Plaza holds the money until the purchase is over. Then it goes to %1$s, or comes back to you.</string>
     <string name="payment_completed_body">The money is on the recipient’s account.</string>
     <string name="payment_rejected_body">The recipient’s account is closed. The money is back on %1$s.</string>
+    <string name="payment_returned_body">The purchase was cancelled. The money is back on %1$s.</string>
     <string name="payment_to">To</string>
     <string name="payment_account">Account</string>
     <string name="payment_from">From</string>
@@ -81,9 +85,11 @@
     <string name="person_request">Ask for it</string>
     <string name="person_pay">Pay</string>
     <string name="person_note">No real money moves. It arrives at once.</string>
+    <string name="person_held_note">No real money moves. Plaza holds the money: %1$s gets it when you say you have your purchase.</string>
     <!-- Name, currency. -->
     <string name="person_error_currency">%1$s has no account in %2$s. Choose another account.</string>
     <string name="person_error_no_account">You need an account first. Open one on the main screen.</string>
     <string name="person_error_offline">No connection. Check it and try again: nothing is sent twice.</string>
     <string name="person_error_request_closed">This request is no longer open.</string>
+    <string name="person_error_not_for_sale">It can’t be bought any more: somebody was faster, or the price has changed.</string>
 </resources>

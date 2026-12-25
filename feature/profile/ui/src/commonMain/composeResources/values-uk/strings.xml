@@ -30,4 +30,6 @@
     <string name="delete_profile_submit">Видалити профіль назавжди</string>
     <string name="delete_profile_password_label">Пароль</string>
     <string name="delete_profile_password_required">Введіть пароль</string>
+    <string name="delete_profile_money_held_title">Покупку або продаж не завершено</string>
+    <string name="delete_profile_money_held_body">Гроші за них утримуються. Завершіть або скасуйте їх у маркетплейсі, а потім видаліть профіль.</string>
 </resources>

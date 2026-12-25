@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import io.github.patrikstar.plaza.feature.profile.domain.ProfileErrorCodes
 import io.github.patrikstar.plaza.feature.profile.domain.ProfileRepository
 
 /** Navigates nowhere after success: the session is over, and the app graph leads to sign-in (ADR-034). */
@@ -34,10 +35,10 @@ public class DeleteProfileViewModel internal constructor(
         launchWithLoading {
             try {
                 repository.delete(password).onError { error ->
-                    if (error.code == DeletePasswordError.Wrong.code) {
-                        reduce { copy(passwordError = DeletePasswordError.Wrong) }
-                    } else {
-                        showError(error)
+                    when (error.code) {
+                        DeletePasswordError.Wrong.code -> reduce { copy(passwordError = DeletePasswordError.Wrong) }
+                        ProfileErrorCodes.MONEY_HELD -> showDialog(DeleteProfileDialog.MoneyHeld)
+                        else -> showError(error)
                     }
                 }
             } finally {

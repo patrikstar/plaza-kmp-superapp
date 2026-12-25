@@ -26,15 +26,19 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.effect.SavePasswordEffect
+import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeletePasswordError
+import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeleteProfileDialog
 import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeleteProfileIntent
 import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeleteProfileUiState
 import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeleteProfileViewModel
 import io.github.patrikstar.plaza.feature.profile.ui.resources.Res
 import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_body
+import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_money_held_body
+import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_money_held_title
 import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_password_label
 import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_password_required
 import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_password_wrong
@@ -54,7 +58,20 @@ public fun DeleteProfileRoute(
     DeleteProfileScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
     // Nobody needs the password of a deleted profile.
     SavePasswordEffect(canSave = false)
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
+    ScreenOverlays(
+        overlays,
+        onDismiss = viewModel::onDialogDismissed,
+        onAction = viewModel::onDialogAction,
+        featureDialog = { dialog, onDismiss ->
+            if (dialog == DeleteProfileDialog.MoneyHeld) {
+                MessageDialog(
+                    title = stringResource(Res.string.delete_profile_money_held_title),
+                    body = stringResource(Res.string.delete_profile_money_held_body),
+                    onDismiss = onDismiss,
+                )
+            }
+        },
+    )
 }
 
 @Composable

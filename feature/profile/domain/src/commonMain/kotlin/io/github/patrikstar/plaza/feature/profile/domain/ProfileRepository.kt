@@ -18,8 +18,8 @@ public interface ProfileRepository {
     public suspend fun refresh(): Outcome<Unit>
 
     /**
-     * Deletes the user on the server for good, then signs out. A wrong password is [ProfileErrorCodes.PASSWORD_WRONG];
-     * after any failure the profile and the session are still there.
+     * Deletes the user on the server for good, then signs out. A wrong password is [ProfileErrorCodes.PASSWORD_WRONG], a
+     * purchase or a sale that isn't over [ProfileErrorCodes.MONEY_HELD]; after any failure the profile and the session are still there.
      */
     public suspend fun delete(password: String): Outcome<Unit>
 }

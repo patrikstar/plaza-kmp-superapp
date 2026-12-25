@@ -39,4 +39,7 @@ public object TransfersErrorCodes {
 
     /** The request for money was paid, declined or cancelled meanwhile. */
     public const val REQUEST_CLOSED: String = TransferCards.REQUEST_CLOSED
+
+    /** What the money would be held for can't be had any more, or not for this amount. */
+    public const val HOLD_REFUSED: String = "transfers.hold_refused"
 }

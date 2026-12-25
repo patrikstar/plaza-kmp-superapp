@@ -15,12 +15,18 @@ struct TransfersDestination: View {
             PaymentDetailsView(paymentId: paymentDetails.paymentId)
         case .withPerson(let person):
             PersonTransferView(
-                target: PersonTransfer(personId: person.personId, personName: person.personName, requestId: nil)
+                target: PersonTransfer(personId: person.personId, personName: person.personName, requestId: nil, held: nil)
             )
         case .payRequest(let request):
             PersonTransferView(
                 target: PersonTransfer(
-                    personId: request.personId, personName: request.personName, requestId: request.transferId
+                    personId: request.personId, personName: request.personName, requestId: request.transferId, held: nil
+                )
+            )
+        case .payHeld(let purchase):
+            PersonTransferView(
+                target: PersonTransfer(
+                    personId: purchase.personId, personName: purchase.personName, requestId: nil, held: purchase
                 )
             )
         }

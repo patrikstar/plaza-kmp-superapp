@@ -18,6 +18,15 @@ struct DeleteProfileView: View {
             onDismiss: { model?.dismiss($0) },
             onAction: { model?.onDialogAction($0, $1) }
         )
+        .alert(
+            Text("A purchase or a sale isn’t over"),
+            isPresented: (model?.overlays ?? .empty)
+                .presents(DeleteProfileDialogMoneyHeld.self, onDismiss: { model?.dismiss($0) })
+        ) {
+            Button("OK", role: .cancel) {}
+        } message: {
+            Text("Its money is held. Finish it in the marketplace, or cancel it, and then delete the profile.")
+        }
         .task {
             let model = model ?? DeleteProfileModel { ViewModels.shared.deleteProfile(store: $0) }
             self.model = model

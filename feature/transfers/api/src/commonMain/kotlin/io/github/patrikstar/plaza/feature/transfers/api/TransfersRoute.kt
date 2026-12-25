@@ -38,6 +38,23 @@ public sealed interface TransfersRoute : Route {
         val personId: String,
         val personName: String,
     ) : TransfersRoute, ModalRoute
+
+    /**
+     * Pays another user for what they sell (ADR-050): the money leaves my account, but waits until the purchase is over.
+     * Whoever opens it finds out through its own server that the purchase was made.
+     *
+     * @property paymentId a new UUID, which becomes the purchase's id, too.
+     * @property title what is bought, to show.
+     * @property heldFor its id; opaque to Transfers.
+     */
+    public data class PayHeld(
+        val paymentId: String,
+        val personId: String,
+        val personName: String,
+        val amount: FixedAmount,
+        val title: String,
+        val heldFor: String,
+    ) : TransfersRoute, ModalRoute
 }
 
 /** An amount that can't be changed on the send screen, as plain values: routes stay simple to save and to map. */

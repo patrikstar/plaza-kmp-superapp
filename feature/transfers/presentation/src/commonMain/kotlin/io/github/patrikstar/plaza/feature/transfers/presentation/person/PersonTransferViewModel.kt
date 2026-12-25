@@ -13,6 +13,7 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
+import io.github.patrikstar.plaza.feature.transfers.api.FixedAmount
 import io.github.patrikstar.plaza.feature.transfers.api.TransferId
 import io.github.patrikstar.plaza.feature.transfers.api.TransferStatus
 import io.github.patrikstar.plaza.feature.transfers.api.TransferSummary
@@ -26,6 +27,7 @@ import io.github.patrikstar.plaza.feature.transfers.domain.TransfersErrorCodes
 import io.github.patrikstar.plaza.feature.transfers.domain.TransfersRepository
 import io.github.patrikstar.plaza.feature.transfers.presentation.send.PaymentCodeError
 import io.github.patrikstar.plaza.feature.transfers.presentation.transfer.AccountOption
+import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow
@@ -36,8 +38,8 @@ import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
 
 /**
- * Sends money to another user of Plaza, asks them for it, or pays what they asked for (ADR-047). It closes once the bank
- * has done it; what became of it shows wherever the transfer is shown. The keys are made once per sheet, so a double tap or
+ * Sends money to another user of Plaza, asks them for it, or pays what they asked for (ADR-047) or sell (ADR-050). It
+ * closes once the bank has done it; what became of it shows wherever the transfer is shown. The keys are made once per sheet, so a double tap or
  * a retry after a lost answer does nothing twice.
  */
 public class PersonTransferViewModel internal constructor(
@@ -47,12 +49,14 @@ public class PersonTransferViewModel internal constructor(
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
 ) : MviViewModel<PersonTransferUiState, PersonTransferIntent, PersonTransferEffect>(
-    PersonTransferUiState(personName = target.personName),
+    PersonTransferUiState(personName = target.personName, purchase = target.held?.title),
 ) {
-    private val paymentKey = TransferKey(Uuid.random().toString())
+    private val paymentKey = TransferKey(target.held?.paymentId ?: Uuid.random().toString())
     private val requestKey = TransferKey(Uuid.random().toString())
     private var accounts: List<BankAccount> = emptyList()
-    private var asked: Money? = null
+
+    /** The amount there is no choice about. */
+    private var asked: Money? = target.held?.amount?.toMoney()
     private var isRequestClosed = false
 
     /** What the person can receive; `null` until the server has told. */
@@ -74,7 +78,7 @@ public class PersonTransferViewModel internal constructor(
                 if (target.requestId != null && request == null) showNotFound() else show(accounts, request)
             },
         )
-        if (target.requestId == null) {
+        if (target.requestId == null && target.held == null) {
             viewModelScope.launch {
                 learnPersonCurrencies().onError { error ->
                     // Any other failure waits: nothing was asked for yet, and this is asked again before sending.
@@ -114,14 +118,14 @@ public class PersonTransferViewModel internal constructor(
     private fun show(accounts: List<BankAccount>, request: TransferSummary?) {
         // The sheet is on its way out: that the request is paid now is its own doing.
         if (isDone) return
-        asked = request?.amount
+        if (request != null) asked = request.amount
         isRequestClosed = request != null && request.status != TransferStatus.Open
-        this.accounts = accounts.filter { request == null || it.currency == request.amount.currency }
+        this.accounts = accounts.filter { it.currency == (asked?.currency ?: it.currency) }
         updateForm {
             copy(
                 isLoading = false,
-                askedAmount = request?.amount?.let(moneyFormatter::formatAbsolute),
-                amount = request?.amount?.let(AmountParser::toInput) ?: amount,
+                askedAmount = asked?.let(moneyFormatter::formatAbsolute),
+                amount = asked?.let(AmountParser::toInput) ?: amount,
                 accounts = this@PersonTransferViewModel.accounts.map { it.toOption() },
             )
         }
@@ -198,7 +202,9 @@ public class PersonTransferViewModel internal constructor(
                 ?: target.personName.take(RecipientName.MAX_LENGTH),
             recipientAccount = RecipientAccount.Person(target.personId),
             amount = amount,
+            purpose = target.held?.title,
             requestId = target.requestId,
+            heldFor = target.held?.heldFor,
         )
         if (PaymentConfirmation.needsCode(amount)) requestCode(payment) else pay(payment)
     }
@@ -258,6 +264,7 @@ public class PersonTransferViewModel internal constructor(
             TransfersErrorCodes.INSUFFICIENT_FUNDS -> refuse(PersonTransferError.InsufficientFunds)
             TransfersErrorCodes.RECIPIENT_CURRENCY -> refuse(PersonTransferError.PersonCurrency)
             TransfersErrorCodes.REQUEST_CLOSED -> refuse(PersonTransferError.RequestClosed)
+            TransfersErrorCodes.HOLD_REFUSED -> refuse(PersonTransferError.NotForSale)
             else -> showError(error)
         }
     }
@@ -275,3 +282,5 @@ public class PersonTransferViewModel internal constructor(
         currencyCode = currency.code,
     )
 }
+
+private fun FixedAmount.toMoney() = Money(minor, Currency(currencyCode, fractionDigits))
