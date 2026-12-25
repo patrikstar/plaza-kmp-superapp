@@ -70,5 +70,5 @@ tests and the container image. `server/**` and `compose.yaml` run only this job;
 - **One macOS job for everything** — simpler, but slower and wastes macOS minutes on work Linux does faster.
 
 ## Consequences
-- No device/UI tests yet (emulator/simulator runs come with UI tests).
+- UI and screenshot tests exist on Android but run by hand (ADR-049); nothing runs on an emulator or a device yet.
 - `setup-gradle@v6` caching is a closed-source component under Gradle's Terms of Use; acceptable for this project.

@@ -1,0 +1,127 @@
+package io.github.patrikstar.plaza
+
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.ExperimentalTestApi
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollToNodeAction
+import androidx.compose.ui.test.hasSetTextAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTextInput
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipeLeft
+import org.junit.After
+import org.junit.Before
+import org.junit.BeforeClass
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.koin.core.context.stopKoin
+import org.robolectric.RobolectricTestRunner
+
+/**
+ * The main flows through the real app: its activity, its Koin graph, navigation and database (ADR-049). They run in the
+ * demo (ADR-040), so they need no server and no network.
+ */
+@OptIn(ExperimentalTestApi::class)
+@RunWith(RobolectricTestRunner::class)
+class MainFlowsTest {
+
+    @get:Rule
+    val compose = createAndroidComposeRule<MainActivity>()
+
+    @Before
+    fun openTheDemo() {
+        click(hasText("View demo"))
+        waitFor(hasText("Transfer"))
+    }
+
+    /** Robolectric makes a new Application for every test, and each one starts Koin. */
+    @After
+    fun stopTheGraph() = stopKoin()
+
+    @Test
+    fun aTransferShowsOnTheAccount() {
+        click(hasText("Transfer"))
+        type("Amount", "10")
+        click(hasText("Send") and isInSheet)
+
+        waitFor(hasContentDescription("Today", substring = true) and hasContentDescription("−€10.00", substring = true))
+    }
+
+    @Test
+    fun aNewExpenseShowsInItsGroup() {
+        click(hasText("Split"))
+        click(hasText("Weekend in Vienna", substring = true))
+        click(hasText("Add expense"))
+        type("Title", "Boat trip")
+        type("Amount", "45")
+        click(hasText("Save"))
+
+        waitFor(hasScrollToNodeAction())
+        compose.onNode(hasScrollToNodeAction())
+            .performScrollToNode(hasContentDescription("Boat trip, Paid by you, €45.00"))
+        compose.onNode(hasContentDescription("Boat trip, Paid by you, €45.00")).assertIsDisplayed()
+    }
+
+    /** The "+" moves up to the page of a closed last account, and the slider must not stop there. */
+    @Test
+    fun closingTheLastAccountShowsTheOneBeforeIt() {
+        val hryvnias = hasContentDescription("Regular account, UAH", substring = true)
+        swipeSlider(from = "Currency account, €")
+        swipeSlider(from = "Currency account, $")
+        waitFor(hasText("Recent on Regular account"))
+        val balance = compose.onNode(
+            hryvnias,
+        ).fetchSemanticsNode().config[SemanticsProperties.ContentDescription].first()
+            .substringAfter("UAH").substringBefore(", UA").replace(",", "")
+
+        click(hasText("Transfer"))
+        type("Amount", balance)
+        click(hasText("Send") and isInSheet)
+        click(hasContentDescription("Regular account, UAH0.00", substring = true))
+        click(hasText("Close account"))
+        click(hasText("Close"))
+
+        waitFor(hasContentDescription("Open another account", substring = true))
+        waitFor(hasText("Recent on Currency account"))
+    }
+
+    private fun swipeSlider(from: String) {
+        val slide = hasContentDescription(from, substring = true)
+        waitFor(slide)
+        compose.onNode(slide).performTouchInput { swipeLeft() }
+    }
+
+    private fun waitFor(matcher: SemanticsMatcher) = compose.waitUntilAtLeastOneExists(matcher, TIMEOUT_MILLIS)
+
+    private fun click(matcher: SemanticsMatcher) {
+        waitFor(matcher and hasClickAction())
+        compose.onAllNodes(matcher and hasClickAction()).onFirst().performClick()
+    }
+
+    private fun type(label: String, text: String) {
+        val field = hasText(label) and hasSetTextAction()
+        waitFor(field)
+        compose.onNode(field).performTextInput(text)
+    }
+
+    private companion object {
+        /** Data comes from real background threads. */
+        const val TIMEOUT_MILLIS = 10_000L
+
+        val isInSheet = hasAnyAncestor(isDialog())
+
+        @BeforeClass
+        @JvmStatic
+        fun installKeyStore() = InMemoryAndroidKeyStore.install()
+    }
+}

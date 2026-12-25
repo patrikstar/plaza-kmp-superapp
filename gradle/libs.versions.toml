@@ -70,6 +70,11 @@ koin-plugin = "1.2.3"                 # Koin Compiler Plugin, own version; verif
 turbine = "1.2.1"
 
 # --- Architecture tests (checked 2026-12-18) ---
+robolectric = "4.18.1"                # latest stable; Android's framework on the JVM, for UI and screenshot tests (ADR-049)
+roborazzi = "1.83.0"                  # latest stable; screenshots of the @Previews, tested with AGP 9.5 (ADR-049)
+previewScanner = "0.11.1"             # finds the @Previews for Roborazzi
+junit4 = "4.13.2"                     # Robolectric's runner is a JUnit 4 one
+
 konsist = "0.18.1"                    # latest stable; 1.0.0 is beta. Parses Kotlin with its own compiler.
 
 # --- Code style (checked 2026-12-18) ---
@@ -190,6 +195,13 @@ koin-composeViewmodel = { module = "io.insert-koin:koin-compose-viewmodel", vers
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 
 # --- Compose Multiplatform (direct coordinates; plugin aliases like compose.ui are deprecated since CMP 1.10) ---
+junit4 = { module = "junit:junit", version.ref = "junit4" }
+robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
+roborazzi-core = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
+roborazzi-compose = { module = "io.github.takahirom.roborazzi:roborazzi-compose", version.ref = "roborazzi" }
+roborazzi-previewScannerSupport = { module = "io.github.takahirom.roborazzi:roborazzi-compose-preview-scanner-support", version.ref = "roborazzi" }
+previewScanner = { module = "io.github.sergio-sastre.ComposablePreviewScanner:android", version.ref = "previewScanner" }
+
 compose-runtime = { module = "org.jetbrains.compose.runtime:runtime", version.ref = "compose-multiplatform" }
 compose-foundation = { module = "org.jetbrains.compose.foundation:foundation", version.ref = "compose-multiplatform" }
 compose-ui = { module = "org.jetbrains.compose.ui:ui", version.ref = "compose-multiplatform" }
@@ -197,6 +209,7 @@ compose-material3 = { module = "org.jetbrains.compose.material3:material3", vers
 compose-components-resources = { module = "org.jetbrains.compose.components:components-resources", version.ref = "compose-multiplatform" }
 # Multiplatform @Preview (androidx.compose.ui.tooling.preview.Preview). Alias is camelCase on purpose:
 # "compose-ui-tooling-preview" would turn `libs.compose.ui` into a group instead of a library.
+compose-uiTestJunit4 = { module = "org.jetbrains.compose.ui:ui-test-junit4", version.ref = "compose-multiplatform" }
 compose-uiToolingPreview = { module = "org.jetbrains.compose.ui:ui-tooling-preview", version.ref = "compose-multiplatform" }
 # Preview renderer used by Android Studio; needed only at Android runtime, never in production code.
 compose-uiTooling = { module = "org.jetbrains.compose.ui:ui-tooling", version.ref = "compose-multiplatform" }
@@ -211,6 +224,7 @@ ktlint-gradlePlugin = { module = "org.jlleitschuh.gradle:ktlint-gradle", version
 [plugins]
 # --- Third-party plugins ---
 android-application = { id = "com.android.application", version.ref = "agp" }
+android-library = { id = "com.android.library", version.ref = "agp" }
 android-kmp-library = { id = "com.android.kotlin.multiplatform.library", version.ref = "agp" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 # Plain JVM modules (tests/architecture).
@@ -227,6 +241,7 @@ koin-compiler = { id = "io.insert-koin.compiler.plugin", version.ref = "koin-plu
 # SKIE: sealed -> Swift enums (onEnum), Flow -> AsyncSequence, suspend -> async. Only on umbrella/shared.
 skie = { id = "co.touchlab.skie", version.ref = "skie" }
 # Kotlin code style (ktlint), applied through plaza.ktlint.
+roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }
 jlleitschuh-ktlint = { id = "org.jlleitschuh.gradle.ktlint", version.ref = "ktlintGradle" }
 
 # --- Plaza convention plugins (build-logic) ---

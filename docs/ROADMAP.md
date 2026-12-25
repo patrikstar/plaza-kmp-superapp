@@ -17,15 +17,14 @@
 
 ## Next
 
-1. Android UI tests of the main flows, and screenshot tests that run locally, not in CI yet ([M5](#m5-quality-showcase)).
-2. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
+1. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
-3. Finish what is half there: closing a single card, changing the password
+2. Finish what is half there: closing a single card, changing the password
    ([M6](#m6-backend-and-networking)).
-4. Split sync with the server, then Split group chats.
-5. Push notifications for Chat, deep links into mini-apps.
-6. Bank products: deposits, a credit card, loans.
-7. SwiftUI catches up with the above.
+3. Split sync with the server, then Split group chats.
+4. Push notifications for Chat, deep links into mini-apps.
+5. Bank products: deposits, a credit card, loans.
+6. SwiftUI catches up with the above.
 
 Small gaps to take in between: the last exchange rates offline, errors after the first value, restoring the
 screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (M5).
@@ -130,8 +129,8 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
 
 ## M5. Quality showcase
 
-- [ ] Android screenshot tests from the existing `@Preview`s, run locally and not in CI for now. **ADR**
-- [ ] Android UI tests: Compose UI test on the main flows, on the in-app demo. **ADR**
+- [x] Android screenshot tests from the `@Preview`s, run locally and not in CI for now (ADR-049).
+- [~] Android UI tests on the in-app demo, also run locally (ADR-049): a transfer, a Split expense, closing an account; more flows as they come.
 - [ ] The same for SwiftUI (swift-snapshot-testing, XCUITest), with its next catch-up.
 - [ ] Coverage report (Kover). (Konsist architecture tests: done in M0.)
 - [ ] Debug panel with component catalog (postponed earlier).
