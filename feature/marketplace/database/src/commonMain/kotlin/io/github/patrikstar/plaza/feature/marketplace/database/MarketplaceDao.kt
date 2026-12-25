@@ -23,4 +23,16 @@ public interface MarketplaceDao {
 
     @Query("DELETE FROM marketplace_listing WHERE list = :list")
     public suspend fun deleteAll(list: String)
+
+    @Query("SELECT * FROM marketplace_order ORDER BY created_at DESC, id DESC")
+    public suspend fun orders(): List<OrderEntity>
+
+    @Query("SELECT * FROM marketplace_order ORDER BY created_at DESC, id DESC")
+    public fun observeOrders(): Flow<List<OrderEntity>>
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    public suspend fun saveOrders(orders: List<OrderEntity>)
+
+    @Query("DELETE FROM marketplace_order")
+    public suspend fun deleteOrders()
 }

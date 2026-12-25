@@ -3,11 +3,13 @@ package io.github.patrikstar.plaza.app.demo
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingSorts
+import io.github.patrikstar.plaza.feature.marketplace.contract.ListingStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingSummaryResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingsResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApiErrorCodes
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceRules
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.MyOrdersResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.PhotoSizes
 import io.github.patrikstar.plaza.feature.marketplace.contract.SellerResponse
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
@@ -22,8 +24,11 @@ internal class DemoMarketplace(
     private val clock: Clock,
     private val accounts: DemoAccounts,
     private val demoPhotos: DemoPhotos,
+    happen: Happen,
+    endHold: (paymentId: String, isReleased: Boolean) -> Unit,
 ) {
     private val listings = demoListings(clock.now()).associateByTo(LinkedHashMap()) { it.id }
+    val orders = DemoOrders(clock, listings, accounts, happen, endHold)
 
     /** The user's own, by id and size. */
     private val photos = mutableMapOf<Pair<String, String>, ByteArray>()
@@ -36,6 +41,11 @@ internal class DemoMarketplace(
                 "mine" -> DemoAnswer.ok(MyListingsResponse.serializer(), MyListingsResponse(mine()))
                 else -> listing(id, request)
             }
+            "orders" -> if (id == null) {
+                DemoAnswer.ok(MyOrdersResponse.serializer(), orders.mine())
+            } else {
+                orders.answer(id, step = request.path.getOrNull(4).orEmpty())
+            }
             "photos" -> photo(id.orEmpty(), request.path.getOrNull(4).orEmpty(), request)
             else -> DemoAnswer.notFound
         }
@@ -45,7 +55,7 @@ internal class DemoMarketplace(
         val words = query["q"].orEmpty().lowercase().split(' ').filter(String::isNotEmpty)
         val found = listings.values.filter { listing ->
             val text = "${listing.title} ${listing.description}".lowercase()
-            words.all(text::contains) &&
+            listing.status == ListingStatuses.ACTIVE && words.all(text::contains) &&
                 query.allows("category", listing.category) &&
                 query.allows("condition", listing.condition) &&
                 query.allows("currency", listing.currency) &&
@@ -76,9 +86,12 @@ internal class DemoMarketplace(
             request.method == HttpMethod.Get ->
                 existing?.let { DemoAnswer.ok(ListingResponse.serializer(), it) } ?: DemoAnswer.notFound
             !isMine -> DemoAnswer.notFound
+            existing?.status == ListingStatuses.RESERVED ->
+                DemoAnswer.problem(HttpStatusCode.Conflict, MarketplaceApiErrorCodes.LISTING_RESERVED)
             request.method == HttpMethod.Put -> save(id, existing, request.read(ListingRequest.serializer()))
             request.method == HttpMethod.Delete -> {
-                listings.remove(id)?.photoIds?.forEach(::removePhoto)
+                // The order still shows what was sold.
+                listings.remove(id)?.takeIf { it.status != ListingStatuses.SOLD }?.photoIds?.forEach(::removePhoto)
                 DemoAnswer.done
             }
             else -> DemoAnswer.notFound
@@ -139,6 +152,7 @@ private fun ListingResponse.toSummary() = ListingSummaryResponse(
     city = city,
     coverPhotoId = photoIds.first(),
     publishedAt = publishedAt,
+    status = status,
 )
 
 /** The id is the one Auth gives the demo's session: the app compares them to know the user's own listings. */

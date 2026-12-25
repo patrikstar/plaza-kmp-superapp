@@ -128,10 +128,11 @@ public class ListingFormViewModel internal constructor(
                         if (isNew) navigator.replaceCurrent(MarketplaceRoute.Listing(id.value)) else navigator.back()
                     }
                     .onError { error ->
-                        if (error.code == MarketplaceErrorCodes.ACCOUNT_NEEDED) {
-                            showDialog(ListingFormDialog.AccountNeeded(draft.price.currency.code))
-                        } else {
-                            showError(error)
+                        when (error.code) {
+                            MarketplaceErrorCodes.ACCOUNT_NEEDED ->
+                                showDialog(ListingFormDialog.AccountNeeded(draft.price.currency.code))
+                            MarketplaceErrorCodes.LISTING_RESERVED -> showDialog(ListingFormDialog.Reserved)
+                            else -> showError(error)
                         }
                     }
             } finally {

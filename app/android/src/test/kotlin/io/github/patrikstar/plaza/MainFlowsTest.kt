@@ -114,7 +114,7 @@ class MainFlowsTest {
     fun aSellerIsWrittenToAndAnswers() {
         click(hasText("Marketplace"))
         click(hasText("City bike, 28 inch"))
-        click(hasText("Write to the seller"))
+        click(hasText("Write"))
         waitFor(hasSetTextAction() and hasText("Hello! Is “City bike, 28 inch” still for sale?"))
         click(hasContentDescription("Send"))
 
@@ -130,7 +130,25 @@ class MainFlowsTest {
         compose.onNode(hasText("Take down the listing")).performScrollTo().performClick()
         click(hasText("Take down"))
 
-        waitFor(hasText("You aren’t selling anything"))
+        compose.waitUntilDoesNotExist(hasText("Film camera"), TIMEOUT_MILLIS)
+        waitFor(hasText("Two-seat sofa"))
+    }
+
+    @Test
+    fun aPurchaseIsPaidHandedOverAndConfirmed() {
+        click(hasText("Marketplace"))
+        click(hasText("City bike, 28 inch"))
+        click(hasText("Buy"))
+        waitFor(hasText("Plaza holds the money", substring = true))
+        click(hasText("Pay") and isInSheet)
+        click(hasText("Open the order"))
+        waitFor(hasText("Paid"))
+
+        // The seller of the demo needs a few seconds.
+        compose.waitUntilAtLeastOneExists(hasText("I have it"), 2 * TIMEOUT_MILLIS)
+        click(hasText("I have it"))
+        click(hasText("Pay"))
+        waitFor(hasText("Completed"))
     }
 
     private fun swipeSlider(from: String) {

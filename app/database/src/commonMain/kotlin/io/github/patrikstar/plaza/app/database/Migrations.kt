@@ -6,7 +6,7 @@ import androidx.sqlite.execSQL
 
 /** Every step from one version to the next; a user may come from any of them. */
 internal val plazaMigrations: Array<Migration> =
-    arrayOf(AccountsAndTransfersMigration, MarketplaceMigration, ContactEmailMigration)
+    arrayOf(AccountsAndTransfersMigration, MarketplaceMigration, ContactEmailMigration, OrdersMigration)
 
 /**
  * Banking's tables became those of Accounts and Transfers, and a chat message has a transfer's id (ADR-047). They only
@@ -79,6 +79,33 @@ internal object ContactEmailMigration : Migration(startVersion = 3, endVersion =
         connection.execSQL("INSERT INTO chat_contact_new (id, name, email) SELECT id, name, email FROM chat_contact")
         connection.execSQL("DROP TABLE chat_contact")
         connection.execSQL("ALTER TABLE chat_contact_new RENAME TO chat_contact")
+    }
+}
+
+/** The marketplace knows orders, and whether a listing is still for sale (ADR-050). The SQL is that of `schemas/…/5.json`. */
+internal object OrdersMigration : Migration(startVersion = 4, endVersion = 5) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE marketplace_listing ADD COLUMN status TEXT NOT NULL DEFAULT 'active'")
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS marketplace_order (
+                id TEXT NOT NULL,
+                listing_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                cover_photo_id TEXT,
+                price_minor INTEGER NOT NULL,
+                currency_code TEXT NOT NULL,
+                is_mine_to_sell INTEGER NOT NULL,
+                person_id TEXT NOT NULL,
+                person_name TEXT NOT NULL,
+                status TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                deadline INTEGER,
+                ended_by TEXT,
+                PRIMARY KEY(id)
+            )
+            """.trimIndent(),
+        )
     }
 }
 

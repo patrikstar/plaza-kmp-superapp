@@ -17,6 +17,8 @@ kotlin {
             implementation(projects.feature.marketplace.domain)
             // Writing to the seller (ADR-050).
             implementation(projects.feature.chat.api)
+            // Buying: Transfers has the sheet that pays, and holds the money (ADR-050).
+            implementation(projects.feature.transfers.api)
             implementation(libs.koin.coreViewmodel)
             // @InjectedParam (routes as ViewModel parameters).
             implementation(libs.koin.annotations)

@@ -80,6 +80,9 @@ public sealed interface ListingFormDialog : ScreenDialog.FeatureDialog {
     /** The money for the listing would have nowhere to go. */
     public data class AccountNeeded(val currencyCode: String) : ListingFormDialog
 
+    /** Somebody has just paid for the listing, so it stays as it is. */
+    public data object Reserved : ListingFormDialog
+
     /** Some of the picked photos can't be read. */
     public data object PhotosUnreadable : ListingFormDialog
 

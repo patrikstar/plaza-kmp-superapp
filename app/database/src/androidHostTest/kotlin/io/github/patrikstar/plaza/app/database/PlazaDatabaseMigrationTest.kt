@@ -81,6 +81,21 @@ class PlazaDatabaseMigrationTest {
         assertEquals(emptyList(), query("SELECT \"table\" FROM pragma_foreign_key_check"))
     }
 
+    @Test
+    fun version4KeepsTheListingsAsForSaleAndGetsOrders() = runTest {
+        createDatabase(version = 4) {
+            execSQL(
+                "INSERT INTO marketplace_listing " +
+                    "(list, id, title, price_minor, currency_code, category, condition, city, cover_photo_id, " +
+                    "published_at) " +
+                    "VALUES ('mine', 'bike', 'Bike', 1, 'UAH', 'sport', 'used', 'Lviv', 'photo', 1)",
+            )
+        }
+
+        assertEquals(listOf("active"), query("SELECT status FROM marketplace_listing"))
+        assertEquals(emptyList(), query("SELECT id FROM marketplace_order"))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

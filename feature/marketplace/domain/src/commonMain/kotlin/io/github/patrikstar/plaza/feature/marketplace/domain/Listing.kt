@@ -11,7 +11,15 @@ public enum class ListingCategory { Electronics, Home, Clothes, Kids, Sport, Tra
 
 public enum class ListingCondition { New, Used }
 
-/** A listing in a list. */
+public enum class ListingStatus {
+    Active,
+
+    /** Somebody has paid for it, and the order isn't over. */
+    Reserved,
+    Sold,
+}
+
+/** A listing in a list. Only mine can have another [status] than active there. */
 public data class ListingSummary(
     val id: ListingId,
     val title: String,
@@ -20,6 +28,7 @@ public data class ListingSummary(
     val condition: ListingCondition,
     val city: String,
     val coverUrl: String,
+    val status: ListingStatus = ListingStatus.Active,
 )
 
 /**
@@ -40,6 +49,7 @@ public data class Listing(
     val city: String,
     val photos: List<ListingPhoto>,
     val publishedOn: LocalDate,
+    val status: ListingStatus = ListingStatus.Active,
 )
 
 /** A photo on the server; what is under its addresses never changes. */

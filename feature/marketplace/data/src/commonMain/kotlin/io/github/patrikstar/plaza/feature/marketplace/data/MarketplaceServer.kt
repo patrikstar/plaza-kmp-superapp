@@ -1,13 +1,16 @@
 package io.github.patrikstar.plaza.feature.marketplace.data
 
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingsResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
+import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceSignal
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.MyOrdersResponse
 import io.ktor.client.call.body
 import io.ktor.client.plugins.resources.delete
 import io.ktor.client.plugins.resources.get
@@ -32,9 +35,26 @@ internal interface MarketplaceServer {
 
     /** @param size one of `PhotoSizes`. */
     suspend fun savePhoto(id: String, size: String, jpeg: ByteArray): Outcome<Unit>
+
+    suspend fun orders(): Outcome<MyOrdersResponse>
+
+    suspend fun handOver(orderId: String): Outcome<Unit>
+
+    suspend fun confirmReceived(orderId: String): Outcome<Unit>
+
+    suspend fun cancel(orderId: String): Outcome<Unit>
+
+    /**
+     * Calls [onChange] whenever one of my orders may have changed, first of all when the connection opens. Throws when it
+     * can't be opened, or is lost.
+     */
+    suspend fun listen(onChange: suspend () -> Unit)
 }
 
-internal class KtorMarketplaceServer(private val client: ServerClient) : MarketplaceServer {
+internal class KtorMarketplaceServer(
+    private val client: ServerClient,
+    private val live: LiveConnection,
+) : MarketplaceServer {
     private val http get() = client.http
 
     override suspend fun listings(query: MarketplaceApi.Listings): Outcome<ListingsResponse> =
@@ -58,6 +78,26 @@ internal class KtorMarketplaceServer(private val client: ServerClient) : Marketp
             timeout { requestTimeoutMillis = UPLOAD_TIMEOUT.inWholeMilliseconds }
             contentType(ContentType.Image.JPEG)
             setBody(jpeg)
+        }
+    }
+
+    override suspend fun orders(): Outcome<MyOrdersResponse> =
+        networkCall { http.get(MarketplaceApi.MyOrders()).body() }
+
+    override suspend fun handOver(orderId: String): Outcome<Unit> =
+        networkCall { http.put(MarketplaceApi.Order.HandedOver(MarketplaceApi.Order(orderId))) }
+
+    override suspend fun confirmReceived(orderId: String): Outcome<Unit> =
+        networkCall { http.put(MarketplaceApi.Order.Received(MarketplaceApi.Order(orderId))) }
+
+    override suspend fun cancel(orderId: String): Outcome<Unit> =
+        networkCall { http.put(MarketplaceApi.Order.Cancelled(MarketplaceApi.Order(orderId))) }
+
+    override suspend fun listen(onChange: suspend () -> Unit) {
+        var isFirst = true
+        live.listen { frame ->
+            if (isFirst || frame == MarketplaceSignal.CHANGED) onChange()
+            isFirst = false
         }
     }
 }

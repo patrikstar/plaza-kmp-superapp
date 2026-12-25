@@ -5,7 +5,10 @@ import io.github.patrikstar.plaza.feature.accounts.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.CardResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.OrderResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentResponse
+import io.github.patrikstar.plaza.feature.transfers.contract.PaymentStatuses
 import io.github.patrikstar.plaza.shared.kernel.Iban
 import kotlin.random.Random
 import kotlin.time.Instant
@@ -28,7 +31,7 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
     private val today = now.toLocalDateTime(timeZone).date
 
     private val regular = account(REGULAR, "Regular account", "UAH", "2600700012345678901")
-    private val euros = account("euros", "Currency account", "EUR", "2600700012345678902")
+    private val euros = account(EUROS, "Currency account", "EUR", "2600700012345678902")
     private val dollars = account("dollars", "Currency account", "USD", "2600700012345678903")
 
     val accounts: List<AccountResponse> = listOf(regular, euros, dollars)
@@ -56,7 +59,11 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
         }
         // Today's story ends now.
         removeAll { it.occurredAt > now.toEpochMilliseconds() }
-        demoPayments(now).forEach { add(payment(it)) }
+        (demoPayments(now) + demoOrderPayments(now)).forEach {
+            add(payment(it))
+            if (it.status == PaymentStatuses.REJECTED) add(refund(it))
+        }
+        demoOrders(now).filter { it.isMineToSell && it.status == OrderStatuses.COMPLETED }.forEach { add(sale(it)) }
     }
 
     private fun purchase(account: AccountResponse, date: LocalDate, merchant: Merchant): TransactionResponse {
@@ -77,6 +84,23 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
         paymentId = payment.id,
         status = payment.status,
         purpose = payment.purpose,
+    )
+
+    private fun refund(payment: PaymentResponse) = payment(payment).copy(
+        id = "demo-line-${payment.id}-refund",
+        amountMinor = payment.amountMinor,
+        kind = TransactionKinds.REFUND,
+        occurredAt = checkNotNull(payment.settledAt),
+    )
+
+    private fun sale(order: OrderResponse) = TransactionResponse(
+        id = "demo-line-${order.id}",
+        accountId = accounts.first { it.currency == order.currency }.id,
+        amountMinor = order.priceMinor,
+        kind = TransactionKinds.PAYMENT_IN,
+        title = order.personName,
+        occurredAt = order.createdAt,
+        version = 0,
     )
 
     private var lineCount = 0
@@ -147,6 +171,7 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
 }
 
 internal const val REGULAR = "regular"
+internal const val EUROS = "euros"
 
 internal fun demoAccountId(key: String) = "demo-$key"
 

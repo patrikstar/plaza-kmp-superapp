@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.marketplace.presentation.listing
 
+import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
@@ -13,21 +14,26 @@ import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.api.DirectChats
 import io.github.patrikstar.plaza.feature.marketplace.domain.Listing
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingId
+import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceErrorCodes
 import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceRepository
+import io.github.patrikstar.plaza.feature.marketplace.domain.Order
+import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
 import io.github.patrikstar.plaza.feature.marketplace.presentation.toUi
+import io.github.patrikstar.plaza.feature.transfers.api.FixedAmount
+import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
+import kotlin.uuid.Uuid
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.launchIn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
-import kotlinx.datetime.DatePeriod
-import kotlinx.datetime.LocalDate
-import kotlinx.datetime.minus
-import kotlinx.datetime.number
 import org.koin.core.annotation.InjectedParam
 
 /**
- * One listing, asked for anew whenever I change one. Its seller can edit it or take it down, anybody else can write to
- * the seller (ADR-050).
+ * One listing, asked for anew whenever I change one or an order moves on. Its seller can edit it or take it down, anybody
+ * else can buy it or write to the seller (ADR-050).
  */
 public class ListingViewModel internal constructor(
     @InjectedParam private val route: MarketplaceRoute.Listing,
@@ -40,8 +46,13 @@ public class ListingViewModel internal constructor(
 
     private val id = ListingId(route.listingId)
 
-    /** Known once the listing is loaded. */
-    private var sellerId: String? = null
+    private var listing: Listing? = null
+
+    /**
+     * Becomes the order's id. The same one until there is that order: after a lost answer the user may start again, and
+     * must not pay twice.
+     */
+    private var purchaseId = Uuid.random().toString()
 
     /** From here on the screen is only waiting to close: "not found" would be no news. */
     private var isTakingDown = false
@@ -55,15 +66,19 @@ public class ListingViewModel internal constructor(
                 onBack = { navigator.back() },
                 onValue = { listing -> if (listing == null) showNotFound() else show(listing) },
             )
+        // Without them the listing still opens.
+        repository.observeOrders().onEach(::show).catch {}.launchIn(viewModelScope)
     }
 
     override fun onIntent(intent: ListingIntent) {
         when (intent) {
             is ListingIntent.WriteClicked -> write(intent.text)
-            ListingIntent.EditClicked -> if (currentState.isMine) {
+            ListingIntent.BuyClicked -> buy()
+            ListingIntent.OrderClicked -> currentState.orderId?.let { navigator.navigate(MarketplaceRoute.Order(it)) }
+            ListingIntent.EditClicked -> if (currentState.canEdit) {
                 navigator.navigate(MarketplaceRoute.Form(route.listingId))
             }
-            ListingIntent.TakeDownClicked -> if (currentState.isMine) {
+            ListingIntent.TakeDownClicked -> if (currentState.canTakeDown) {
                 showDialog(ListingDialog.ConfirmTakeDown(currentState.title))
             }
             ListingIntent.TakeDownConfirmed -> takeDown()
@@ -79,11 +94,31 @@ public class ListingViewModel internal constructor(
     }
 
     private fun show(listing: Listing) {
-        sellerId = listing.sellerId
-        reduce { listing.toUi() }
+        this.listing = listing
+        reduce { listing.toUi(orderId) }
     }
 
-    private fun Listing.toUi() = ListingUiState(
+    private fun show(orders: List<Order>) {
+        if (orders.any { it.id.value == purchaseId }) purchaseId = Uuid.random().toString()
+        val order = orders.firstOrNull { it.listingId == id && it.status != OrderStatus.Cancelled }
+        reduce { copy(orderId = order?.id?.value) }
+    }
+
+    private fun buy() {
+        val listing = listing?.takeIf { currentState.canBuy } ?: return
+        navigator.navigate(
+            TransfersRoute.PayHeld(
+                paymentId = purchaseId,
+                personId = listing.sellerId,
+                personName = listing.sellerName,
+                amount = with(listing.price) { FixedAmount(amountMinor, currency.code, currency.fractionDigits) },
+                title = listing.title,
+                heldFor = listing.id.value,
+            ),
+        )
+    }
+
+    private fun Listing.toUi(orderId: String?) = ListingUiState(
         isLoading = false,
         title = title,
         price = moneyFormatter.formatAbsolute(price),
@@ -95,10 +130,12 @@ public class ListingViewModel internal constructor(
         isMine = isMine,
         photoUrls = photos.map { it.fullUrl },
         publishedOn = publishedOn.toUi(today()),
+        status = status.toUi(),
+        orderId = orderId,
     )
 
     private fun write(text: String) {
-        val personId = sellerId?.takeUnless { currentState.isMine } ?: return
+        val personId = listing?.takeUnless { it.isMine }?.sellerId ?: return
         launchWithLoading {
             directChats.open(personId)
                 .onSuccess { conversationId ->
@@ -114,23 +151,19 @@ public class ListingViewModel internal constructor(
 
     private fun takeDown() {
         dismiss<ListingDialog.ConfirmTakeDown>()
-        if (isTakingDown || !currentState.isMine) return
+        if (isTakingDown || !currentState.canTakeDown) return
         isTakingDown = true
         launchWithLoading {
             repository.takeDown(id)
                 .onSuccess { navigator.back() }
                 .onError { error ->
                     isTakingDown = false
-                    showError(error)
+                    if (error.code == MarketplaceErrorCodes.LISTING_RESERVED) {
+                        showDialog(ListingDialog.Reserved)
+                    } else {
+                        showError(error)
+                    }
                 }
         }
     }
 }
-
-private fun LocalDate.toUi(today: LocalDate) = ListingDay(
-    year = year,
-    month = month.number,
-    day = day,
-    isToday = this == today,
-    isYesterday = this == today.minus(DatePeriod(days = 1)),
-)
