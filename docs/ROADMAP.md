@@ -17,14 +17,16 @@
 
 ## Next
 
-1. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
+1. The marketplace between people (ADR-050): listings with photos, the feed and search are done; next writing to the seller,
+   then buying with the money held until the thing arrives.
+2. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
-2. Finish what is half there: closing a single card, changing the password
+3. Finish what is half there: closing a single card, changing the password
    ([M6](#m6-backend-and-networking)).
-3. Split sync with the server, then Split group chats.
-4. Push notifications for Chat, deep links into mini-apps.
-5. Bank products: deposits, a credit card, loans.
-6. SwiftUI catches up with the above.
+4. Split sync with the server, then Split group chats.
+5. Push notifications for Chat, deep links into mini-apps.
+6. Bank products: deposits, a credit card, loans.
+7. SwiftUI catches up with the above.
 
 Small gaps to take in between: the last exchange rates offline, errors after the first value, restoring the
 screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (M5).

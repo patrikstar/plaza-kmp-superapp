@@ -56,7 +56,9 @@ Nobody knows the marketplace. `feature/marketplace` has `contract`, `domain`, `d
 - `PUT /v1/marketplace/photos/{id}` before the listing is saved; the listing then names its photos in order. One that no listing
   names within a day is deleted. As in ADR-039 the server checks the size and the first bytes, and decodes nothing.
 - A table of their own, so a query of listings never reads them. A photo never changes under its id: the app may keep it forever.
-- Coil 3 loads them, with the client that adds the access token.
+- Coil 3 loads them, with the client that adds the access token: `core:images` asks for the client on every request, because a demo
+  may start or end while Coil lives on. Screens only see `PlazaPhoto` of the design system. Sign-out deletes the pictures from the device.
+- Coil stays at a version built with our Compose Multiplatform: a newer one raises Compose for the whole app without a word.
 
 ### Writing to the seller
 - **`chat:api`** is new: `ChatRoute` moves there, and `DirectChats` opens the conversation with a person by id. The marketplace opens it
@@ -94,7 +96,7 @@ Nobody knows the marketplace. `feature/marketplace` has `contract`, `domain`, `d
 - **Android first.** iOS-Compose gets it through shared code, with a photo picker of its own. SwiftUI catches up later.
 
 ### Three pull requests, each usable
-1. Listings with photos, the feed, search, my listings.
+1. Listings with photos, the feed, search, my listings. **Done**; the photo picker for iOS is written, but not built or tried yet.
 2. `chat:api` and writing to the seller.
 3. Holding money, orders, deadlines.
 
