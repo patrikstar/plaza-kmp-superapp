@@ -12,6 +12,7 @@ import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.VerifiedIdentities
 import io.github.patrikstar.plaza.server.common.conflict
 import io.github.patrikstar.plaza.server.common.notFound
@@ -31,6 +32,7 @@ import java.util.random.RandomGenerator
 internal class AccountsService(
     private val store: AccountsStore,
     private val identities: VerifiedIdentities,
+    private val unsettled: UnsettledMoney,
     private val live: LiveConnections,
     private val clock: Clock,
     random: RandomGenerator,
@@ -84,7 +86,8 @@ internal class AccountsService(
             val customer = lock(userId)
             val account = requireOwnAccount(id, userId)
             if (account.isOpen) {
-                if (hasPendingPayment(id)) {
+                // Also money that is held for them: it must have somewhere to go (ADR-050).
+                if (hasPendingPayment(id) || account.currency in unsettled.currenciesOf(userId)) {
                     throw conflict(AccountsApiErrorCodes.PAYMENT_PENDING, "A payment is on its way")
                 }
                 if ((balances(listOf(id))[id] ?: 0) != 0L) {

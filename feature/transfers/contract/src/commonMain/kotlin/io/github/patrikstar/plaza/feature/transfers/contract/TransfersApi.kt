@@ -98,6 +98,9 @@ public object TransfersApiErrorCodes {
 
     /** 409: the request for money was paid, declined or cancelled meanwhile. */
     public const val REQUEST_CLOSED: String = "transfers.request_closed"
+
+    /** 409: what the money would be held for can't be had any more, or not for this amount. */
+    public const val HOLD_REFUSED: String = "transfers.hold_refused"
 }
 
 /** What the server accepts. */

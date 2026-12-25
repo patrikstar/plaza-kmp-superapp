@@ -24,6 +24,7 @@ import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.github.patrikstar.plaza.shared.kernel.Country
+import io.github.patrikstar.plaza.shared.kernel.Currency
 import java.io.IOException
 import java.security.SecureRandom
 import java.time.Clock
@@ -51,6 +52,7 @@ class AuthServiceTest {
     private val mails = mutableListOf<Mail>()
     private var isMailServerUp = true
     private var isIdentityCheckSent = false
+    private var heldMoney = emptySet<Currency>()
     private val service = AuthService(
         store = InMemoryAuthStore(),
         hasher = PlainHasher,
@@ -60,6 +62,7 @@ class AuthServiceTest {
             override suspend fun isSent(userId: UUID) = isIdentityCheckSent
             override suspend fun profileChanged(userId: UUID) = Unit
         },
+        unsettled = { heldMoney },
         clock = clock,
         random = SecureRandom(),
     )
@@ -309,6 +312,20 @@ class AuthServiceTest {
         assertFailsWithCode(AuthApiErrorCodes.SESSION_REVOKED) { refresh(session.tokens) }
         assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) { signIn() }
         register()
+    }
+
+    @Test
+    fun anAccountStaysWhileMoneyIsHeldForIt() = runTest {
+        val userId = UUID.fromString(register().user.id)
+        heldMoney = setOf(Currency.UAH)
+
+        assertFailsWithCode(ProfileApiErrorCodes.MONEY_HELD) {
+            service.deleteAccount(userId, DeleteProfileRequest(PASSWORD))
+        }
+        service.profile(userId)
+
+        heldMoney = emptySet()
+        service.deleteAccount(userId, DeleteProfileRequest(PASSWORD))
     }
 
     @Test

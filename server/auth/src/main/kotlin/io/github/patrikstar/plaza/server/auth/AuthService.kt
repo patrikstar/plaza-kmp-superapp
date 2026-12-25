@@ -15,12 +15,15 @@ import io.github.patrikstar.plaza.feature.auth.contract.TokensResponse
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyResetCodeRequest
 import io.github.patrikstar.plaza.feature.profile.contract.DeleteProfileRequest
+import io.github.patrikstar.plaza.feature.profile.contract.ProfileApiErrorCodes
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.Mailer
 import io.github.patrikstar.plaza.server.common.SecretHasher
+import io.github.patrikstar.plaza.server.common.UnsettledMoney
+import io.github.patrikstar.plaza.server.common.conflict
 import io.github.patrikstar.plaza.server.common.notFound
 import io.github.patrikstar.plaza.server.common.parseUuid
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
@@ -50,6 +53,7 @@ internal class AuthService(
     private val accessTokens: AccessTokens,
     private val mailer: Mailer,
     private val identityChecks: IdentityChecks,
+    private val unsettled: UnsettledMoney,
     private val clock: Clock,
     private val random: SecureRandom,
 ) {
@@ -222,7 +226,13 @@ internal class AuthService(
         countAttempt(user.email)
         // Not 401: the access token is fine, and the app would answer a 401 by refreshing it.
         if (!passwordMatches(request.password, user)) throw wrongCredentials(HttpStatusCode.Forbidden)
-        store.transaction { deleteUser(userId) }
+        store.transaction {
+            // The other person would lose their purchase, or their money.
+            if (unsettled.currenciesOf(userId).isNotEmpty()) {
+                throw conflict(ProfileApiErrorCodes.MONEY_HELD, "A purchase isn't over")
+            }
+            deleteUser(userId)
+        }
     }
 
     private suspend fun startChallenge(

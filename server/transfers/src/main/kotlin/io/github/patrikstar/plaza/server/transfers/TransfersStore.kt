@@ -12,12 +12,16 @@ import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
+import org.jetbrains.exposed.v1.core.isNotNull
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.lessEq
+import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.Database
+import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
 import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
+import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
@@ -43,7 +47,11 @@ internal class OwnTransferRecord(
     val occurredAt: Long,
 )
 
-/** @property requestId the request for money it paid. */
+/**
+ * @property requestId the request for money it paid.
+ * @property heldFor what it buys, while pending: the money waits for `HeldPayments.end`.
+ * @property settlesAt when another bank answers; `null` for a held one.
+ */
 internal data class PaymentRecord(
     val id: UUID,
     val userId: UUID,
@@ -56,8 +64,9 @@ internal data class PaymentRecord(
     val purpose: String?,
     val reference: String?,
     val requestId: UUID?,
+    val heldFor: UUID?,
     val sentAt: Long,
-    val settlesAt: Long,
+    val settlesAt: Long?,
     val settledAt: Long?,
     val version: Long,
 )
@@ -148,10 +157,17 @@ internal object TransfersRecords {
         .limit(limit)
         .map { it.toPayment() }
 
+    /** Whose bank answers by [now]; a held payment waits for no bank. */
     fun duePayments(now: Long): List<PaymentRecord> = Payments.selectAll()
         .where { (Payments.status eq PaymentStatuses.PENDING) and (Payments.settlesAt lessEq now) }
         .orderBy(Payments.settlesAt)
         .map { it.toPayment() }
+
+    /** The currencies of what is held from [userId] or for them. */
+    fun heldCurrencies(userId: UUID): Set<String> = Payments.select(Payments.currencyCode)
+        .where { (Payments.status eq PaymentStatuses.PENDING) and Payments.heldFor.isNotNull() }
+        .andWhere { (Payments.userId eq userId) or (Payments.recipientValue eq userId.toString()) }
+        .mapTo(mutableSetOf()) { it[Payments.currencyCode] }
 
     fun addPayment(payment: PaymentRecord) {
         Payments.insert {
@@ -168,6 +184,7 @@ internal object TransfersRecords {
             it[purpose] = payment.purpose
             it[reference] = payment.reference
             it[requestId] = payment.requestId
+            it[heldFor] = payment.heldFor
             it[sentAt] = payment.sentAt
             it[settlesAt] = payment.settlesAt
             it[settledAt] = payment.settledAt
@@ -306,6 +323,7 @@ internal object TransfersRecords {
         purpose = this[Payments.purpose],
         reference = this[Payments.reference],
         requestId = this[Payments.requestId],
+        heldFor = this[Payments.heldFor],
         sentAt = this[Payments.sentAt],
         settlesAt = this[Payments.settlesAt],
         settledAt = this[Payments.settledAt],
@@ -365,8 +383,9 @@ private object Payments : Table("transfers_payment") {
     val purpose = text("purpose").nullable()
     val reference = text("reference").nullable()
     val requestId = javaUUID("request_id").nullable()
+    val heldFor = javaUUID("held_for").nullable()
     val sentAt = long("sent_at")
-    val settlesAt = long("settles_at")
+    val settlesAt = long("settles_at").nullable()
     val settledAt = long("settled_at").nullable()
     val version = long("version")
 }

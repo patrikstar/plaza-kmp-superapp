@@ -8,6 +8,9 @@ public object ProfileApiErrorCodes {
     /** A field code: the person is younger than the kernel's `PersonRules.MIN_AGE_YEARS`. */
     public const val TOO_YOUNG: String = "auth.sign_up.too_young"
 
+    /** 409 at the deletion: money is held from the person or for them, until a purchase is over (ADR-050). */
+    public const val MONEY_HELD: String = "auth.profile.money_held"
+
     /** 403 at the deletion. */
     public const val PASSWORD_WRONG: String = "auth.credentials.invalid"
 }
