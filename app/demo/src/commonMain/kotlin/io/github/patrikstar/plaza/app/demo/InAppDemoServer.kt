@@ -12,7 +12,6 @@ import io.ktor.client.engine.HttpClientEngine
 import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
-import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -33,8 +32,8 @@ import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
 
 /**
- * The part of our server that a demo needs, in memory: a bank that settles payments, people who answer in Chat, a
- * profile and a passed identity check. Everybody in it is made up.
+ * The part of our server that a demo needs, in memory: a bank that settles payments, people who answer in Chat and
+ * sell things, a profile and a passed identity check. Everybody in it is made up.
  *
  * @param scope what goes on by itself runs here: an answer in a chat, the other bank's decision.
  */
@@ -54,14 +53,14 @@ public class InAppDemoServer(
     private var chats = newChats()
     private var transfers = newTransfers()
     private var profile = DemoProfile()
+    private var marketplace = newMarketplace()
 
     override val engine: HttpClientEngine = MockEngine { request ->
-        val body = request.body.toByteArray().decodeToString()
+        val body = request.body.toByteArray()
         val answer = mutex.withLock {
             answer(DemoRequest(request.method, request.url.segments, request.url.parameters, body))
         }
-        val type = if (answer.status.value < 400) ContentType.Application.Json else ContentType.Application.ProblemJson
-        respond(answer.body, answer.status, headersOf(HttpHeaders.ContentType, type.toString()))
+        respond(answer.body, answer.status, headersOf(HttpHeaders.ContentType, answer.type.toString()))
     }
 
     override val live: LiveSocket = LiveSocket { _, onFrame ->
@@ -75,12 +74,15 @@ public class InAppDemoServer(
             chats = newChats()
             transfers = newTransfers()
             profile = DemoProfile()
+            marketplace = newMarketplace()
         }
     }
 
     private fun newAccounts() = DemoAccounts(clock, timeZone(), ::happen)
 
     private fun newChats() = DemoChats(clock, ::happen)
+
+    private fun newMarketplace() = DemoMarketplace(clock, accounts)
 
     /** After the accounts and the chats: it moves money in the ones, and shows it in the others. */
     private fun newTransfers() = DemoTransfers(clock, accounts, ::happen, chats::showMoney)
@@ -95,6 +97,7 @@ public class InAppDemoServer(
         "transfers" -> transfers.answer(request)
         "chat" -> chats.answer(request)
         "profile" -> profile.answer(request)
+        "marketplace" -> marketplace.answer(request)
         "kyc" -> if (request.method == HttpMethod.Get) {
             DemoAnswer.ok(ApplicationResponse.serializer(), approvedApplication)
         } else {

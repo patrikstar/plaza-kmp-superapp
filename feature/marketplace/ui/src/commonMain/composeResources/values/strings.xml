@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="marketplace_title">Marketplace</string>
+    <string name="sell">Sell something</string>
+    <string name="date_today">Today</string>
+    <string name="date_yesterday">Yesterday</string>
+
+    <string name="category">Category</string>
+    <string name="category_all">All</string>
+    <string name="category_electronics">Electronics</string>
+    <string name="category_home">Home</string>
+    <string name="category_clothes">Clothes</string>
+    <string name="category_kids">For children</string>
+    <string name="category_sport">Sport</string>
+    <string name="category_transport">Transport</string>
+    <string name="category_books">Books</string>
+    <string name="category_other">Other</string>
+    <string name="condition">Condition</string>
+    <string name="condition_new">New</string>
+    <string name="condition_used">Used</string>
+
+    <string name="feed_search_open">Search listings</string>
+    <string name="feed_search_placeholder">What are you looking for?</string>
+    <string name="feed_saved">No connection. These listings are from your last visit.</string>
+    <string name="feed_error">The listings didn’t load.</string>
+    <string name="feed_empty_title">Nothing for sale yet</string>
+    <string name="feed_empty_body">Be the first: publish a listing.</string>
+    <string name="feed_not_found_title">Nothing found</string>
+    <string name="feed_not_found_body">Try other words or fewer filters.</string>
+
+    <string name="filters">Filters</string>
+    <string name="filters_active">Filters · %1$d</string>
+    <string name="filters_apply">Apply</string>
+    <string name="filters_clear">Clear filters</string>
+    <string name="filters_any">Any</string>
+    <string name="filters_currency">Currency</string>
+    <string name="filters_currency_hint">Choose a currency to filter by price and to see the cheapest first.</string>
+    <string name="filters_price_from">Price from</string>
+    <string name="filters_price_to">Price to</string>
+    <string name="filters_price_reversed">Must not be lower than “from”</string>
+    <string name="filters_order">Order</string>
+    <string name="filters_newest">Newest first</string>
+    <string name="filters_cheapest">Cheapest first</string>
+
+    <string name="listing_title">Listing</string>
+    <string name="listing_mine">My listing</string>
+    <string name="listing_loading">Loading the listing</string>
+    <string name="listing_open">open the listing</string>
+    <string name="listing_photo">Photo %1$d of %2$d</string>
+    <string name="listing_seller">Seller</string>
+    <string name="listing_edit">Edit</string>
+    <string name="listing_take_down">Take down the listing</string>
+    <string name="listing_take_down_title">Take down “%1$s”?</string>
+    <string name="listing_take_down_body">Nobody will see it any more, and it can’t be brought back.</string>
+    <string name="listing_take_down_confirm">Take down</string>
+
+    <string name="my_listings_title">My listings</string>
+    <string name="my_listings_loading">Loading your listings</string>
+    <string name="my_listings_empty_title">You aren’t selling anything</string>
+    <string name="my_listings_empty_body">Your listings will be here.</string>
+
+    <string name="form_title_new">New listing</string>
+    <string name="form_title_edit">Edit the listing</string>
+    <string name="form_publish">Publish</string>
+    <string name="form_save">Save</string>
+    <string name="form_photos">Photos · %1$d of %2$d</string>
+    <string name="form_photos_add">Add photos</string>
+    <string name="form_photos_hint">Tap a photo to make it the cover.</string>
+    <string name="form_photos_required">Add at least one photo</string>
+    <string name="form_photo">Photo %1$d</string>
+    <string name="form_photo_cover">Cover</string>
+    <string name="form_photo_make_cover">make it the cover</string>
+    <string name="form_photo_remove">Remove photo %1$d</string>
+    <string name="form_title_label">What are you selling?</string>
+    <string name="form_description">Description</string>
+    <string name="form_price">Price</string>
+    <string name="form_city">City</string>
+    <string name="form_required">Fill this in</string>
+    <string name="form_too_long">Too long</string>
+    <string name="form_category_required">Choose a category</string>
+    <string name="form_account_needed_title">You need an account in %1$s</string>
+    <string name="form_account_needed_body">The money for the sale will go there. Open one on the main screen, or choose another currency.</string>
+    <string name="form_unreadable_title">Some photos can’t be read</string>
+    <string name="form_unreadable_body">Check the connection if they are in the cloud, or pick others.</string>
+    <string name="form_too_many_photos_title">Too many photos</string>
+    <string name="form_too_many_photos_body">A listing can have up to %1$d. The rest weren’t added.</string>
+    <string name="form_leave_title">Leave without saving?</string>
+    <string name="form_leave_body">What you changed here will be lost.</string>
+    <string name="form_leave_confirm">Leave</string>
+</resources>

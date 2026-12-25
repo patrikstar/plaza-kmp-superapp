@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.app.demo
 
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.ProblemDetails
+import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.Parameters
@@ -14,23 +15,29 @@ internal class DemoRequest(
     val method: HttpMethod,
     val path: List<String>,
     val query: Parameters,
-    private val body: String,
+    val body: ByteArray,
 ) {
-    fun <T> read(type: DeserializationStrategy<T>): T = DemoJson.decodeFromString(type, body)
+    fun <T> read(type: DeserializationStrategy<T>): T = DemoJson.decodeFromString(type, body.decodeToString())
 }
 
-internal class DemoAnswer private constructor(val status: HttpStatusCode, val body: String) {
+internal class DemoAnswer private constructor(val status: HttpStatusCode, val type: ContentType, val body: ByteArray) {
     companion object {
-        val done = DemoAnswer(HttpStatusCode.NoContent, "")
+        val done = json(HttpStatusCode.NoContent, "")
         val notFound = problem(HttpStatusCode.NotFound, ApiErrorCodes.NOT_FOUND)
 
         fun <T> ok(type: SerializationStrategy<T>, value: T) =
-            DemoAnswer(HttpStatusCode.OK, DemoJson.encodeToString(type, value))
+            json(HttpStatusCode.OK, DemoJson.encodeToString(type, value))
+
+        fun picture(type: ContentType, file: ByteArray) = DemoAnswer(HttpStatusCode.OK, type, file)
 
         fun problem(status: HttpStatusCode, code: String): DemoAnswer {
             val problem = ProblemDetails(type = "about:blank", title = "Demo", status = status.value, code = code)
-            return DemoAnswer(status, DemoJson.encodeToString(ProblemDetails.serializer(), problem))
+            val body = DemoJson.encodeToString(ProblemDetails.serializer(), problem)
+            return DemoAnswer(status, ContentType.Application.ProblemJson, body.encodeToByteArray())
         }
+
+        private fun json(status: HttpStatusCode, body: String) =
+            DemoAnswer(status, ContentType.Application.Json, body.encodeToByteArray())
     }
 }
 

@@ -1,0 +1,16 @@
+package io.github.patrikstar.plaza.feature.marketplace.presentation.navigation
+
+import io.github.patrikstar.plaza.core.navigation.Route
+
+/** Public and sealed for the SwiftUI app, like the other features' routes (ADR-008). */
+public sealed interface MarketplaceRoute : Route {
+    /** The start screen: everything for sale, and the search. */
+    public data object Feed : MarketplaceRoute
+
+    public data class Listing(val listingId: String) : MarketplaceRoute
+
+    /** @property listingId the one to change; `null` for a new one. */
+    public data class Form(val listingId: String? = null) : MarketplaceRoute
+
+    public data object MyListings : MarketplaceRoute
+}

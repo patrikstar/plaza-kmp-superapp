@@ -6,9 +6,11 @@ import io.github.patrikstar.plaza.app.demo.InAppDemoServer
 import io.github.patrikstar.plaza.app.demo.LocalDemoData
 import io.github.patrikstar.plaza.core.common.time.CurrentTime
 import io.github.patrikstar.plaza.core.common.time.Today
+import io.github.patrikstar.plaza.core.images.ServerImages
 import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.network.DemoServer
+import io.github.patrikstar.plaza.core.network.ServerClient
 import io.github.patrikstar.plaza.core.network.di.networkModule
 import io.github.patrikstar.plaza.core.presentation.di.corePresentationModule
 import io.github.patrikstar.plaza.feature.accounts.data.di.accountsDataModule
@@ -47,6 +49,8 @@ import io.github.patrikstar.plaza.feature.kyc.data.di.kycDataModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.di.kycPresentationModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.KycRoute
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.OpenBank
+import io.github.patrikstar.plaza.feature.marketplace.data.di.marketplaceDataModule
+import io.github.patrikstar.plaza.feature.marketplace.presentation.di.marketplacePresentationModule
 import io.github.patrikstar.plaza.feature.profile.data.di.profileDataModule
 import io.github.patrikstar.plaza.feature.profile.domain.ProfileRepository
 import io.github.patrikstar.plaza.feature.profile.presentation.di.profilePresentationModule
@@ -104,6 +108,8 @@ public val plazaModule: Module = module {
         chatPresentationModule,
         kycDataModule,
         kycPresentationModule,
+        marketplaceDataModule,
+        marketplacePresentationModule,
         profileDataModule,
         profilePresentationModule,
         ratesDataModule,
@@ -127,6 +133,7 @@ public val plazaModule: Module = module {
     single<OpenAppLock> { create(::openAppLock) }
     single<ProtectedSession> { create(::protectedSession) }
     single<AppLock> { create(::appLock) }
+    single<ServerImages> { create(::serverImages) }
     single<LocalUserData> { create(::localUserData) }
     single<DemoServer> { create(::demoServer) }
     single<DemoData> { create(::demoData) }
@@ -242,7 +249,12 @@ private fun identityState(source: IdentityStatusSource): IdentityState = Identit
 }
 
 /** Every mini-app's tables are in the one database (ADR-027). Theme and language are the device's, not the user's. */
-private fun localUserData(database: PlazaDatabase): LocalUserData = LocalUserData { database.clearAllTables() }
+private fun serverImages(server: ServerClient): ServerImages = ServerImages(server)
+
+private fun localUserData(database: PlazaDatabase, images: ServerImages): LocalUserData = LocalUserData {
+    database.clearAllTables()
+    images.clear()
+}
 
 /** Never cancelled: lives as long as the app. */
 private fun demoServer(): DemoServer = InAppDemoServer(CoroutineScope(SupervisorJob() + Dispatchers.Default))

@@ -1,0 +1,90 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="marketplace_title">Маркетплейс</string>
+    <string name="sell">Продати щось</string>
+    <string name="date_today">Сьогодні</string>
+    <string name="date_yesterday">Учора</string>
+
+    <string name="category">Категорія</string>
+    <string name="category_all">Усі</string>
+    <string name="category_electronics">Електроніка</string>
+    <string name="category_home">Дім</string>
+    <string name="category_clothes">Одяг</string>
+    <string name="category_kids">Для дітей</string>
+    <string name="category_sport">Спорт</string>
+    <string name="category_transport">Транспорт</string>
+    <string name="category_books">Книжки</string>
+    <string name="category_other">Інше</string>
+    <string name="condition">Стан</string>
+    <string name="condition_new">Нове</string>
+    <string name="condition_used">Вживане</string>
+
+    <string name="feed_search_open">Шукати оголошення</string>
+    <string name="feed_search_placeholder">Що шукаєте?</string>
+    <string name="feed_saved">Немає з’єднання. Це оголошення з вашого останнього візиту.</string>
+    <string name="feed_error">Оголошення не завантажились.</string>
+    <string name="feed_empty_title">Поки нічого не продають</string>
+    <string name="feed_empty_body">Будьте першими: опублікуйте оголошення.</string>
+    <string name="feed_not_found_title">Нічого не знайдено</string>
+    <string name="feed_not_found_body">Спробуйте інші слова або менше фільтрів.</string>
+
+    <string name="filters">Фільтри</string>
+    <string name="filters_active">Фільтри · %1$d</string>
+    <string name="filters_apply">Застосувати</string>
+    <string name="filters_clear">Скинути фільтри</string>
+    <string name="filters_any">Будь-який</string>
+    <string name="filters_currency">Валюта</string>
+    <string name="filters_currency_hint">Виберіть валюту, щоб шукати за ціною і бачити спочатку найдешевші.</string>
+    <string name="filters_price_from">Ціна від</string>
+    <string name="filters_price_to">Ціна до</string>
+    <string name="filters_price_reversed">Має бути не менше, ніж «від»</string>
+    <string name="filters_order">Порядок</string>
+    <string name="filters_newest">Спочатку нові</string>
+    <string name="filters_cheapest">Спочатку дешевші</string>
+
+    <string name="listing_title">Оголошення</string>
+    <string name="listing_mine">Моє оголошення</string>
+    <string name="listing_loading">Завантажуємо оголошення</string>
+    <string name="listing_open">відкрити оголошення</string>
+    <string name="listing_photo">Фото %1$d із %2$d</string>
+    <string name="listing_seller">Продавець</string>
+    <string name="listing_edit">Редагувати</string>
+    <string name="listing_take_down">Зняти оголошення</string>
+    <string name="listing_take_down_title">Зняти «%1$s»?</string>
+    <string name="listing_take_down_body">Його більше ніхто не побачить, і повернути його не можна.</string>
+    <string name="listing_take_down_confirm">Зняти</string>
+
+    <string name="my_listings_title">Мої оголошення</string>
+    <string name="my_listings_loading">Завантажуємо ваші оголошення</string>
+    <string name="my_listings_empty_title">Ви нічого не продаєте</string>
+    <string name="my_listings_empty_body">Тут будуть ваші оголошення.</string>
+
+    <string name="form_title_new">Нове оголошення</string>
+    <string name="form_title_edit">Редагування</string>
+    <string name="form_publish">Опублікувати</string>
+    <string name="form_save">Зберегти</string>
+    <string name="form_photos">Фото · %1$d із %2$d</string>
+    <string name="form_photos_add">Додати фото</string>
+    <string name="form_photos_hint">Торкніться фото, щоб зробити його обкладинкою.</string>
+    <string name="form_photos_required">Додайте хоча б одне фото</string>
+    <string name="form_photo">Фото %1$d</string>
+    <string name="form_photo_cover">Обкладинка</string>
+    <string name="form_photo_make_cover">зробити обкладинкою</string>
+    <string name="form_photo_remove">Прибрати фото %1$d</string>
+    <string name="form_title_label">Що продаєте?</string>
+    <string name="form_description">Опис</string>
+    <string name="form_price">Ціна</string>
+    <string name="form_city">Місто</string>
+    <string name="form_required">Заповніть це поле</string>
+    <string name="form_too_long">Задовгий текст</string>
+    <string name="form_category_required">Виберіть категорію</string>
+    <string name="form_account_needed_title">Потрібен рахунок у %1$s</string>
+    <string name="form_account_needed_body">На нього прийдуть гроші за продаж. Відкрийте його на головному екрані або виберіть іншу валюту.</string>
+    <string name="form_unreadable_title">Деякі фото не вдалося прочитати</string>
+    <string name="form_unreadable_body">Перевірте з’єднання, якщо вони у хмарі, або виберіть інші.</string>
+    <string name="form_too_many_photos_title">Забагато фото</string>
+    <string name="form_too_many_photos_body">В оголошенні може бути до %1$d. Решту не додано.</string>
+    <string name="form_leave_title">Вийти без збереження?</string>
+    <string name="form_leave_body">Зміни на цьому екрані буде втрачено.</string>
+    <string name="form_leave_confirm">Вийти</string>
+</resources>

@@ -18,10 +18,12 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import coil3.compose.LocalPlatformContext
 import io.github.patrikstar.plaza.app.shell.splash.AnimatedSplash
 import io.github.patrikstar.plaza.core.designsystem.component.TabAppearance
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaMotion
+import io.github.patrikstar.plaza.core.images.ServerImages
 import io.github.patrikstar.plaza.core.navigation.AppStart
 import io.github.patrikstar.plaza.core.navigation.AppTab
 import io.github.patrikstar.plaza.core.navigation.ModalRoute
@@ -58,10 +60,13 @@ public fun PlazaApp(
     appTabs: List<AppTab> = getKoin().let { koin -> remember(koin) { koin.getAll() } },
     settingsSource: AppSettingsSource = koinInject(),
     appStart: AppStart = koinInject(),
+    images: ServerImages = koinInject(),
     onDarkThemeChanged: (isDark: Boolean) -> Unit = {},
     onReadyToDraw: () -> Unit = {},
 ) {
     val allTabs = remember(appTabs) { AppTabs(appTabs, tabs) }
+    val imageContext = LocalPlatformContext.current
+    remember(images) { images.apply { install(imageContext) } }
     LaunchedEffect(appStart) { appStart.start() }
     // Saveable: a rotated Activity, or one the system restores from the recents, doesn't play the splash again.
     // Kept outside ProvideAppLanguage, which starts its content over when the language changes.

@@ -25,6 +25,8 @@ import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatOutboxEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatParticipantEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatReactionEntity
+import io.github.patrikstar.plaza.feature.marketplace.database.ListingEntity
+import io.github.patrikstar.plaza.feature.marketplace.database.MarketplaceDao
 import io.github.patrikstar.plaza.feature.split.database.SplitDao
 import io.github.patrikstar.plaza.feature.split.database.SplitExpenseEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitGroupEntity
@@ -59,6 +61,7 @@ import io.github.patrikstar.plaza.feature.transfers.database.TransfersSyncEntity
         ChatMessageEntity::class,
         ChatReactionEntity::class,
         ChatOutboxEntity::class,
+        ListingEntity::class,
         SplitGroupEntity::class,
         SplitMemberEntity::class,
         SplitExpenseEntity::class,
@@ -80,13 +83,15 @@ public abstract class PlazaDatabase : RoomDatabase() {
 
     public abstract fun chatDao(): ChatDao
 
+    public abstract fun marketplaceDao(): MarketplaceDao
+
     public abstract fun splitDao(): SplitDao
 
     public abstract fun transfersDao(): TransfersDao
 
     public companion object {
         public const val FILE_NAME: String = "plaza.db"
-        public const val VERSION: Int = 2
+        public const val VERSION: Int = 3
     }
 }
 

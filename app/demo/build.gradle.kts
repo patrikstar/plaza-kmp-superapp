@@ -15,6 +15,7 @@ kotlin {
             implementation(projects.feature.profile.contract)
             implementation(projects.feature.chat.contract)
             implementation(projects.feature.kyc.contract)
+            implementation(projects.feature.marketplace.contract)
             implementation(projects.feature.transfers.contract)
             // `api`: LocalDemoData fills these repositories.
             api(projects.feature.budget.domain)

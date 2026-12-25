@@ -47,6 +47,16 @@ class PlazaDatabaseMigrationTest {
         assertEquals(emptyList(), query("SELECT name FROM sqlite_master WHERE name LIKE 'banking%'"))
     }
 
+    @Test
+    fun version2KeepsEverythingAndGetsTheMarketplace() = runTest {
+        createDatabase(version = 2) {
+            execSQL("INSERT INTO chat_contact (id, name, email) VALUES ('danylo', 'Danylo', 'danylo@example.com')")
+        }
+
+        assertEquals(listOf("danylo"), query("SELECT id FROM chat_contact"))
+        assertEquals(emptyList(), query("SELECT id FROM marketplace_listing"))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

@@ -5,7 +5,7 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 /** Every step from one version to the next; a user may come from any of them. */
-internal val plazaMigrations: Array<Migration> = arrayOf(AccountsAndTransfersMigration)
+internal val plazaMigrations: Array<Migration> = arrayOf(AccountsAndTransfersMigration, MarketplaceMigration)
 
 /**
  * Banking's tables became those of Accounts and Transfers, and a chat message has a transfer's id (ADR-047). They only
@@ -34,6 +34,35 @@ internal object AccountsAndTransfersMigration : Migration(startVersion = 1, endV
     override suspend fun migrate(connection: SQLiteConnection) {
         replacedTables.forEach { connection.execSQL("DROP TABLE IF EXISTS $it") }
         version2Tables.forEach { connection.execSQL(it.trimIndent()) }
+    }
+}
+
+/** The marketplace's table is new, and nothing else changes (ADR-050). The SQL is that of `schemas/…/3.json`. */
+internal object MarketplaceMigration : Migration(startVersion = 2, endVersion = 3) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS marketplace_listing (
+                list TEXT NOT NULL,
+                id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                price_minor INTEGER NOT NULL,
+                currency_code TEXT NOT NULL,
+                category TEXT NOT NULL,
+                condition TEXT NOT NULL,
+                city TEXT NOT NULL,
+                cover_photo_id TEXT NOT NULL,
+                published_at INTEGER NOT NULL,
+                PRIMARY KEY(list, id)
+            )
+            """.trimIndent(),
+        )
+        connection.execSQL(
+            """
+            CREATE INDEX IF NOT EXISTS index_marketplace_listing_list_published_at_id
+                ON marketplace_listing (list, published_at, id)
+            """.trimIndent(),
+        )
     }
 }
 

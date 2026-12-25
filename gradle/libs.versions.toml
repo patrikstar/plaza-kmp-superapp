@@ -43,6 +43,7 @@ sqlite = "2.7.1"                      # androidx.sqlite drivers, latest stable; 
 ksp = "2.3.16"                        # KSP2, versioned apart from Kotlin since 2.3.0; runs the Room compiler
 
 # --- Paging (ADR-029, checked 2026-12-20) ---
+androidx-exifinterface = "1.4.2"       # latest stable (checked 2026-12-25); which way up a picked photo is; Android only
 androidx-paging = "3.5.3"             # latest stable; KMP (Android + iOS), paging-compose included
 
 # --- Dates (ADR-026, checked 2026-12-19) ---
@@ -50,6 +51,11 @@ kotlinx-datetime = "0.9.0"            # latest stable; LocalDate, YearMonth
 
 # --- Networking (ADR-023, checked 2026-12-19) ---
 ktor = "3.6.3"                        # latest stable; built with Kotlin 2.3.21 and coroutines 1.11.0 (ours)
+
+# --- Images (ADR-050, checked 2026-12-25) ---
+# 3.7.0 is out, but it is built with Compose Multiplatform 1.13 and would raise ours past the version chosen above:
+# upgrade the two together.
+coil = "3.6.3"                        # latest for CMP 1.12; loads pictures by URL, KMP (Android + iOS)
 
 # --- Server (ADR-032, checked 2026-12-21) ---
 exposed = "1.6.2"                     # latest stable; SQL as Kotlin code over JDBC
@@ -127,6 +133,8 @@ sqlite-bundledJvm = { module = "androidx.sqlite:sqlite-bundled-jvm", version.ref
 # --- Paging (ADR-029) ---
 # PagingSource, Pager, PagingData: pure Kotlin, used by presentation.
 androidx-paging-common = { module = "androidx.paging:paging-common", version.ref = "androidx-paging" }
+# Reads a photo's orientation (the marketplace's photo picker).
+androidx-exifinterface = { module = "androidx.exifinterface:exifinterface", version.ref = "androidx-exifinterface" }
 # collectAsLazyPagingItems() for Compose UIs.
 androidx-paging-compose = { module = "androidx.paging:paging-compose", version.ref = "androidx-paging" }
 # asSnapshot() for ViewModel tests of paged lists.
@@ -149,6 +157,14 @@ ktor-client-okhttp = { module = "io.ktor:ktor-client-okhttp", version.ref = "kto
 ktor-client-darwin = { module = "io.ktor:ktor-client-darwin", version.ref = "ktor" }
 # MockEngine: answers without a network, in tests and in the demo (ADR-040).
 ktor-client-mock = { module = "io.ktor:ktor-client-mock", version.ref = "ktor" }
+
+# --- Images (ADR-050) ---
+# The loader and its caches; no Compose, no network of its own.
+coil-loader = { module = "io.coil-kt.coil3:coil", version.ref = "coil" }
+# AsyncImage.
+coil-composeUi = { module = "io.coil-kt.coil3:coil-compose", version.ref = "coil" }
+# Loads through a Ktor client, ours with the access token.
+coil-networkKtor = { module = "io.coil-kt.coil3:coil-network-ktor3", version.ref = "coil" }
 
 # --- Server (ADR-032) ---
 ktor-server-core = { module = "io.ktor:ktor-server-core", version.ref = "ktor" }
