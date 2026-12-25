@@ -29,6 +29,9 @@ internal interface ChatServer {
 
     suspend fun addPerson(email: String): Outcome<ConversationResponse>
 
+    /** With the person of this user id. */
+    suspend fun openConversation(personId: String): Outcome<ConversationResponse>
+
     suspend fun changes(conversationId: String, after: Long): Outcome<ChangesResponse>
 
     /**
@@ -88,6 +91,9 @@ internal class KtorChatServer(
 
     override suspend fun addPerson(email: String): Outcome<ConversationResponse> =
         networkCall { http.post(ChatApi.Conversations()) { setBody(AddPersonRequest(email)) }.body() }
+
+    override suspend fun openConversation(personId: String): Outcome<ConversationResponse> =
+        networkCall { http.post(ChatApi.PersonConversation(personId)).body() }
 
     override suspend fun changes(conversationId: String, after: Long): Outcome<ChangesResponse> =
         networkCall { http.get(ChatApi.Conversation.Changes(ChatApi.Conversation(conversationId), after)).body() }

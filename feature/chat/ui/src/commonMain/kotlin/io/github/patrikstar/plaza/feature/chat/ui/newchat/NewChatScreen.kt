@@ -168,7 +168,9 @@ private fun ContactRow(contact: ContactItem, onClick: () -> Unit) {
         InitialAvatar(contact.name)
         Column {
             Text(contact.name, style = PlazaTheme.typography.body, color = PlazaTheme.colors.textPrimary)
-            Text(contact.email, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
+            contact.email?.let {
+                Text(it, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
+            }
         }
     }
 }
@@ -182,7 +184,7 @@ private fun NewChatPreview() {
                 isLoading = false,
                 contacts = listOf(
                     ContactItem("1", "Marta Shevchenko", "marta@example.com"),
-                    ContactItem("2", "Olena", "olena@example.com"),
+                    ContactItem("2", "Olena", email = null),
                 ),
             ),
             onIntent = {},

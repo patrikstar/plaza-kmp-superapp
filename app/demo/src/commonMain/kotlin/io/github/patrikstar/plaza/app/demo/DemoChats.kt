@@ -23,10 +23,11 @@ import kotlinx.coroutines.delay
 
 /** Conversations as in `server/chat` (ADR-035), with people who read, type and answer by themselves. */
 internal class DemoChats(private val clock: Clock, private val happen: Happen) {
-    private val conversations: Map<String, DemoConversation> =
-        demoConversations(clock.now()).associateBy { it.id }
+    private val conversations: MutableMap<String, DemoConversation> =
+        demoConversations(clock.now()).associateByTo(LinkedHashMap()) { it.id }
 
     fun answer(request: DemoRequest): DemoAnswer {
+        if (request.path.getOrNull(COLLECTION) == "people") return open(request.path.getOrNull(PERSON))
         val conversationId = request.path.getOrNull(CONVERSATION) ?: return allOrAdd(request)
         val conversation = conversations[conversationId] ?: return DemoAnswer.notFound
         return when (request.path.getOrNull(ACTION)) {
@@ -46,7 +47,8 @@ internal class DemoChats(private val clock: Clock, private val happen: Happen) {
     /** As on the server: money between two people is a message in their chat, from whoever sent it or asked for it. */
     fun showMoney(transfer: PersonTransferResponse) {
         val authorId = if (transfer.kind == PersonTransferKinds.SENT) transfer.payerId else transfer.receiverId
-        val conversation = conversations.values.first { it.person.id in listOf(transfer.payerId, transfer.receiverId) }
+        val personId = if (transfer.payerId == DEMO_USER) transfer.receiverId else transfer.payerId
+        val conversation = checkNotNull(conversationWith(personId)) { "Nobody has the id $personId" }
         conversation.addMoney(transfer.id, authorId, now())
         happen { step { conversation.changed() } }
     }
@@ -57,10 +59,20 @@ internal class DemoChats(private val clock: Clock, private val happen: Happen) {
             return DemoAnswer.ok(ConversationsResponse.serializer(), all)
         }
         val email = request.read(AddPersonRequest.serializer()).email.trim()
-        return conversations.values.firstOrNull { it.person.email.equals(email, ignoreCase = true) }
+        return conversations.values.firstOrNull { it.person.email?.equals(email, ignoreCase = true) == true }
             ?.let { DemoAnswer.ok(ConversationResponse.serializer(), it.toResponse()) }
             ?: DemoAnswer.problem(HttpStatusCode.NotFound, ChatApiErrorCodes.PERSON_NOT_FOUND)
     }
+
+    private fun open(personId: String?): DemoAnswer = conversationWith(personId)
+        ?.let { DemoAnswer.ok(ConversationResponse.serializer(), it.toResponse()) }
+        ?: DemoAnswer.problem(HttpStatusCode.NotFound, ChatApiErrorCodes.PERSON_NOT_FOUND)
+
+    /** `null` if nobody has this id. */
+    private fun conversationWith(personId: String?): DemoConversation? =
+        conversations.values.firstOrNull { it.person.id == personId }
+            ?: demoPeople.firstOrNull { it.id == personId }?.let(::newDemoConversation)
+                ?.also { conversations[it.id] = it }
 
     private fun message(conversation: DemoConversation, request: DemoRequest): DemoAnswer {
         val id = request.path.getOrNull(MESSAGE) ?: return DemoAnswer.notFound
@@ -98,6 +110,10 @@ internal class DemoChats(private val clock: Clock, private val happen: Happen) {
     private fun now() = clock.now().toEpochMilliseconds()
 
     private companion object {
+        /** Of `/v1/chat/people/{id}/conversation`. */
+        const val COLLECTION = 2
+        const val PERSON = 3
+
         /** Of `/v1/chat/conversations/{id}/messages/{id}/reaction`. */
         const val CONVERSATION = 3
         const val ACTION = 4

@@ -19,6 +19,13 @@ public class ChatApi {
     @Resource("conversations")
     public class Conversations(public val parent: ChatApi = ChatApi())
 
+    /**
+     * `POST` → [ConversationResponse]: the conversation with the person whose user id is [id], for someone who met them
+     * elsewhere in Plaza (ADR-050); the same one every time, and the same limit as for adding by email.
+     */
+    @Resource("people/{id}/conversation")
+    public class PersonConversation(public val id: String, public val parent: ChatApi = ChatApi())
+
     @Resource("conversations/{id}")
     public class Conversation(public val id: String, public val parent: ChatApi = ChatApi()) {
 
@@ -46,10 +53,10 @@ public class ChatApi {
 
 /** Error codes of [ChatApi] (the ADR-009 catalog). */
 public object ChatApiErrorCodes {
-    /** 404: no account has this email. */
+    /** 404: no account has this email, or this id. */
     public const val PERSON_NOT_FOUND: String = "chat.person.not_found"
 
-    /** 409: it's the caller's own email. */
+    /** 409: it's the caller. */
     public const val PERSON_IS_ME: String = "chat.person.is_me"
 }
 

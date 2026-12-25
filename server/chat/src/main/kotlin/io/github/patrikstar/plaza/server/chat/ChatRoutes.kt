@@ -36,6 +36,9 @@ internal fun Route.chatRoutes(chat: ChatService, live: LiveConnections) {
             post<ChatApi.Conversations> {
                 call.respond(chat.addPerson(call.signedInUser().id, call.receive<AddPersonRequest>().email))
             }
+            post<ChatApi.PersonConversation> {
+                call.respond(chat.openConversation(call.signedInUser().id, it.id))
+            }
         }
         get<ChatApi.Conversation.Changes> {
             call.respond(chat.changes(call.signedInUser().id, it.parent.id, it.after))

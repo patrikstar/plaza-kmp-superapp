@@ -4,7 +4,7 @@ Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with 
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
 read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030),
 `rates:api`: `ExchangeRateSource`, ADR-026; `accounts:api`: `AccountsSource`, `CardPaymentsSource`, `AccountsRoute`; `transfers:api`: `TransferCards`, `CompletedPaymentHandler`, `TransfersRoute`, ADR-047;
-`kyc:api`: `IdentityStatusSource`, ADR-037; `auth:api`: `UserSession` (ADR-048), `SignedInUserSource`, `ResidenceSource`, ADR-041); `database` for a Room schema (ADR-026, seen only by its `data`);
+`chat:api`: `DirectChats`, `ChatRoute`, ADR-050; `kyc:api`: `IdentityStatusSource`, ADR-037; `auth:api`: `UserSession` (ADR-048), `SignedInUserSource`, `ResidenceSource`, ADR-041); `database` for a Room schema (ADR-026, seen only by its `data`);
 `contract` for the API shared with the server (ADR-032; `accounts`, `auth`, `chat`, `kyc`, `marketplace`, `profile`, `transfers`), seen only by its `data`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
   (`PostSignInNavigation`, `OpenProfile`, `OpenAppSettings`, `CurrentProfile`, `AppLockState`, `IdentityState`, `MoveExpensesToBudget`, `PayThroughBanking`,
@@ -18,6 +18,8 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
   `bankingEntries()`; the main screen shows it as an icon (ADR-041). Platform features (`auth`, `profile`, `settings`, `applock`), Banking and Chat have none.
 - Marketplace (ADR-050): only the unfiltered feed and my listings are kept in Room; a search needs the network. Pictures of our
   server go through `PlazaPhoto`, which loads them with the signed-in client (`core:images`).
+- To write to a person known by id: `DirectChats.open`, then `ChatRoute.Conversation` with a text to start from. It tells nobody's
+  email, so `Contact.email` may be `null`.
 - A tab (ADR-045; Banking, Chat, the user's profile, Settings): `XxxTab : AppTab` bound in Koin, plus `xxxTabAppearance` in `ui` that the
   assemblers pass to `PlazaApp()`. Its screen has `PlazaAppBar.Centered`, no back arrow, and loads with `onBack = null`.
 - Start screens with `./gradlew newScreen`; paste the printed registrations.

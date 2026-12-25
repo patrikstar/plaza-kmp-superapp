@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.chat.presentation.navigation
 
 import io.github.patrikstar.plaza.core.navigation.AppTab
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import kotlinx.coroutines.flow.Flow
 

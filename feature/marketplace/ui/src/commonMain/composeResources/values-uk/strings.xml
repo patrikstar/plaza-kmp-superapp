@@ -48,6 +48,8 @@
     <string name="listing_open">відкрити оголошення</string>
     <string name="listing_photo">Фото %1$d із %2$d</string>
     <string name="listing_seller">Продавець</string>
+    <string name="listing_write">Написати продавцю</string>
+    <string name="listing_greeting">Вітаю! «%1$s» ще продається?</string>
     <string name="listing_edit">Редагувати</string>
     <string name="listing_take_down">Зняти оголошення</string>
     <string name="listing_take_down_title">Зняти «%1$s»?</string>

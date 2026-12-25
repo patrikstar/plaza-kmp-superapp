@@ -6,12 +6,12 @@ import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.domain.ContactId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.presentation.MoneyKindUi
 import io.github.patrikstar.plaza.feature.chat.presentation.MoneyStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.MoneyUi
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeTransferCards
@@ -47,7 +47,14 @@ class ConversationMoneyTest : MainDispatcherTest() {
     private val navigator = Navigator(chat)
 
     private fun viewModel(conversation: String = MARTA.id.value) =
-        ConversationViewModel(conversation, repository, transfers, { TODAY }, FakeMoneyFormatter, navigator)
+        ConversationViewModel(
+            ChatRoute.Conversation(conversation),
+            repository,
+            transfers,
+            { TODAY },
+            FakeMoneyFormatter,
+            navigator,
+        )
 
     private fun request(status: TransferStatus, isPayerMe: Boolean = true) = mapOf(
         TransferId("t") to TransferSummary(TransferKind.Request, Money(350_00, Currency.UAH), isPayerMe, status),

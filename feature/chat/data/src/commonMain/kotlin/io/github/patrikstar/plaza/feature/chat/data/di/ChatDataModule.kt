@@ -4,12 +4,14 @@ import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
+import io.github.patrikstar.plaza.feature.chat.api.DirectChats
 import io.github.patrikstar.plaza.feature.chat.data.ChatBackground
 import io.github.patrikstar.plaza.feature.chat.data.ChatServer
 import io.github.patrikstar.plaza.feature.chat.data.ChatSync
 import io.github.patrikstar.plaza.feature.chat.data.KtorChatServer
 import io.github.patrikstar.plaza.feature.chat.data.LiveUpdates
 import io.github.patrikstar.plaza.feature.chat.data.OutboxSender
+import io.github.patrikstar.plaza.feature.chat.data.RepositoryDirectChats
 import io.github.patrikstar.plaza.feature.chat.data.RoomChatRepository
 import io.github.patrikstar.plaza.feature.chat.data.TypingPeople
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
@@ -36,10 +38,13 @@ public val chatDataModule: Module = module {
     single<ChatSync>()
     single<LiveUpdates>()
     single<ChatRepository> { create(::roomChatRepository) }
+    single<DirectChats> { create(::directChats) }
     single<ChatBackground>(createdAtStart = true) { create(::chatBackground) }
 }
 
 private fun chatServer(client: ServerClient, live: LiveConnection): ChatServer = KtorChatServer(client, live)
+
+private fun directChats(repository: ChatRepository): DirectChats = RepositoryDirectChats(repository)
 
 /** The device's time zone is read on every use: it changes when the user travels. */
 private fun roomChatRepository(

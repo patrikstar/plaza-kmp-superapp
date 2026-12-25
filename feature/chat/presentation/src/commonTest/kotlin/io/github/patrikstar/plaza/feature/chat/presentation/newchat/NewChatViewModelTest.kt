@@ -4,10 +4,10 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.domain.ChatErrorCodes
 import io.github.patrikstar.plaza.feature.chat.domain.Contact
 import io.github.patrikstar.plaza.feature.chat.domain.ContactId
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
 import kotlin.test.Test
 import kotlin.test.assertEquals

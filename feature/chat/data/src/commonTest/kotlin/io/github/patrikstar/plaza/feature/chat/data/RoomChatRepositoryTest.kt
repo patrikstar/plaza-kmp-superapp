@@ -77,7 +77,22 @@ class RoomChatRepositoryTest {
     fun anUnknownContactIsNotFound() = runTest {
         val outcome = repository.openDirectChat(ContactId("nobody"))
 
-        assertEquals(CommonErrorCodes.NOT_FOUND, assertIs<Outcome.Failure>(outcome).error.code)
+        assertEquals(ChatErrorCodes.PERSON_NOT_FOUND, assertIs<Outcome.Failure>(outcome).error.code)
+    }
+
+    @Test
+    fun aPersonMetElsewhereIsAskedForOnceAndHasNoEmail() = runTest {
+        val directChats = RepositoryDirectChats(repository)
+
+        val id = directChats.open(DANYLO.id).getOrThrow()
+
+        assertEquals(id, directChats.open(DANYLO.id).getOrThrow())
+        assertEquals(1, chat.server.openRequests)
+        assertEquals(
+            listOf(Contact(ContactId(DANYLO.id), DANYLO.name, email = null)),
+            repository.observeContacts().first(),
+        )
+        assertTrue(repository.observeConversations().first().isEmpty())
     }
 
     @Test

@@ -14,6 +14,7 @@ import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
 import io.github.patrikstar.plaza.feature.chat.domain.ContactId
 import io.github.patrikstar.plaza.feature.chat.domain.Conversation
@@ -49,15 +50,17 @@ import org.koin.core.annotation.InjectedParam
  * request shows on its card without another message.
  */
 public class ConversationViewModel internal constructor(
-    @InjectedParam conversationId: String,
+    @InjectedParam route: ChatRoute.Conversation,
     private val repository: ChatRepository,
     private val transfers: TransferCards,
     private val today: Today,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
-) : MviViewModel<ConversationUiState, ConversationIntent, ConversationEffect>(ConversationUiState()) {
+) : MviViewModel<ConversationUiState, ConversationIntent, ConversationEffect>(
+    ConversationUiState(input = route.firstText.take(MessageText.MAX_LENGTH)),
+) {
 
-    private val id = ConversationId(conversationId)
+    private val id = ConversationId(route.conversationId)
     private val isVisible = MutableStateFlow(false)
 
     /** The other one in a direct chat: whom money goes to; not something this screen shows. */

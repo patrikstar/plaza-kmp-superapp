@@ -23,8 +23,8 @@ public enum class PersonEmailError {
     Me,
 }
 
-/** @property email tells namesakes apart. */
-public data class ContactItem(val id: String, val name: String, val email: String)
+/** @property email tells namesakes apart; `null` for people I met elsewhere in Plaza. */
+public data class ContactItem(val id: String, val name: String, val email: String?)
 
 public sealed interface NewChatIntent {
     public data class EmailChanged(val email: String) : NewChatIntent

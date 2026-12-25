@@ -4,13 +4,13 @@ import androidx.paging.testing.asSnapshot
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.domain.MessageAuthor
 import io.github.patrikstar.plaza.feature.chat.domain.MessageId
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
 import io.github.patrikstar.plaza.feature.chat.domain.Quote
 import io.github.patrikstar.plaza.feature.chat.domain.Reaction
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
-import io.github.patrikstar.plaza.feature.chat.presentation.navigation.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeChatRepository
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.feature.chat.presentation.testing.FakeTransferCards
@@ -38,7 +38,7 @@ class ConversationActionsTest : MainDispatcherTest() {
     // Lazy: the base class sets the main dispatcher only after this class is created.
     private val viewModel by lazy {
         ConversationViewModel(
-            LVIV.id.value,
+            ChatRoute.Conversation(LVIV.id.value),
             repository,
             FakeTransferCards(),
             { TODAY },

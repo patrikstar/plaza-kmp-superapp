@@ -15,6 +15,15 @@ internal fun demoConversations(now: Instant): List<DemoConversation> = listOf(
     conversation("kateryna", demoKateryna, end = now - 20.minutes, katerynaTalks, katerynaAnswers, unread = 2),
 )
 
+/** Nobody has written yet. As on the server, whoever is met by their id keeps their email to themselves (ADR-050). */
+internal fun newDemoConversation(who: DemoPerson) = DemoConversation(
+    id = "demo-chat-${who.id}",
+    person = PersonResponse(who.id, who.name),
+    answers = sellerAnswers,
+    history = emptyList(),
+    myReadUpTo = 0,
+)
+
 /** One talk a day, the last one ending at [end], a line every two minutes. */
 private fun conversation(
     key: String,
@@ -97,6 +106,12 @@ private val martaAnswers = listOf(
     "Sounds good!",
     "Tell me more over lunch?",
     "I’ll think about it and write you tomorrow",
+)
+
+private val sellerAnswers = listOf(
+    "Hi! Yes, it’s still for sale",
+    "I can meet you after six, or on Saturday",
+    "Sure, no problem",
 )
 
 private val danyloTalks = listOf(

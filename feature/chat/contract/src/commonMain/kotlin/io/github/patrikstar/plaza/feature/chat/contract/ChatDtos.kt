@@ -24,8 +24,9 @@ public data class ConversationResponse(
     val theirReadUpTo: Long,
 )
 
+/** @property email `null` unless the caller has added them by it: nobody else is told (ADR-050). */
 @Serializable
-public data class PersonResponse(val id: String, val name: String, val email: String)
+public data class PersonResponse(val id: String, val name: String, val email: String? = null)
 
 /** @property hasMore ask again after the last message's [MessageResponse.version]; if not, after the conversation's. */
 @Serializable

@@ -111,6 +111,17 @@ class MainFlowsTest {
     }
 
     @Test
+    fun aSellerIsWrittenToAndAnswers() {
+        click(hasText("Marketplace"))
+        click(hasText("City bike, 28 inch"))
+        click(hasText("Write to the seller"))
+        waitFor(hasSetTextAction() and hasText("Hello! Is “City bike, 28 inch” still for sale?"))
+        click(hasContentDescription("Send"))
+
+        waitFor(hasContentDescription("Hi! Yes, it’s still for sale", substring = true))
+    }
+
+    @Test
     fun myListingIsTakenDown() {
         click(hasText("Marketplace"))
         click(hasContentDescription("My listings"))

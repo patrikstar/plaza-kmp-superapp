@@ -100,9 +100,11 @@ internal fun demoListings(now: Instant): List<ListingResponse> {
     )
 }
 
-private val Marko = SellerResponse("demo-marko", "Marko")
-private val Sofia = SellerResponse("demo-sofia", "Sofia")
-private val Danylo = SellerResponse("demo-danylo", "Danylo")
+private val Marko = demoMarko.toSeller()
+private val Sofia = demoSofia.toSeller()
+private val Danylo = demoDanylo.toSeller()
+
+private fun DemoPerson.toSeller() = SellerResponse(id, name)
 
 private const val INK = 0x2B2D42
 private const val STEEL = 0x8D99AE

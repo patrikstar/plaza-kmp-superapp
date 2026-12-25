@@ -5,7 +5,8 @@ import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 
 /** Every step from one version to the next; a user may come from any of them. */
-internal val plazaMigrations: Array<Migration> = arrayOf(AccountsAndTransfersMigration, MarketplaceMigration)
+internal val plazaMigrations: Array<Migration> =
+    arrayOf(AccountsAndTransfersMigration, MarketplaceMigration, ContactEmailMigration)
 
 /**
  * Banking's tables became those of Accounts and Transfers, and a chat message has a transfer's id (ADR-047). They only
@@ -63,6 +64,21 @@ internal object MarketplaceMigration : Migration(startVersion = 2, endVersion = 
                 ON marketplace_listing (list, published_at, id)
             """.trimIndent(),
         )
+    }
+}
+
+/**
+ * A contact may have no email (ADR-050). SQLite can't change a column, so the table is made anew with what it had: messages
+ * still waiting to be sent refer to it. Room turns foreign keys on only after the migrations.
+ */
+internal object ContactEmailMigration : Migration(startVersion = 3, endVersion = 4) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE chat_contact_new (id TEXT NOT NULL, name TEXT NOT NULL, email TEXT, PRIMARY KEY(id))",
+        )
+        connection.execSQL("INSERT INTO chat_contact_new (id, name, email) SELECT id, name, email FROM chat_contact")
+        connection.execSQL("DROP TABLE chat_contact")
+        connection.execSQL("ALTER TABLE chat_contact_new RENAME TO chat_contact")
     }
 }
 

@@ -60,6 +60,7 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.resources.Res
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.date_today
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.date_yesterday
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_edit
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_greeting
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_loading
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_mine
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_photo
@@ -69,6 +70,7 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_take_
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_take_down_confirm
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_take_down_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_title
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_write
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -109,16 +111,21 @@ internal fun ListingScreen(state: ListingUiState, onIntent: (ListingIntent) -> U
         modifier = modifier,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(ListingIntent.BackClicked) },
-        actionBar = if (state.isMine) {
+        actionBar = if (state.isLoading) {
+            null
+        } else {
             {
+                val greeting = stringResource(Res.string.listing_greeting, state.title)
                 PlazaButton(
-                    text = stringResource(Res.string.listing_edit),
-                    onClick = { onIntent(ListingIntent.EditClicked) },
+                    text = stringResource(if (state.isMine) Res.string.listing_edit else Res.string.listing_write),
+                    onClick = {
+                        onIntent(
+                            if (state.isMine) ListingIntent.EditClicked else ListingIntent.WriteClicked(greeting),
+                        )
+                    },
                     modifier = Modifier.weight(1f),
                 )
             }
-        } else {
-            null
         },
     ) { contentPadding ->
         if (state.isLoading) {
