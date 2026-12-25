@@ -84,7 +84,7 @@ struct ConversationView: View {
 private extension ConversationUiState {
     static let loading = ConversationUiState(
         isLoading: true, title: "", isGroup: false, participants: [], typing: [], isOnline: true, input: "", draft: nil,
-        menu: nil, moneyForm: nil, canUseMoney: false
+        menu: nil, canUseMoney: false
     )
 }
 
