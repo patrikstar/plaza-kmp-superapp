@@ -9,6 +9,8 @@ import io.github.patrikstar.plaza.server.chat.chatFeature
 import io.github.patrikstar.plaza.server.chat.chatLimit
 import io.github.patrikstar.plaza.server.common.problemDetails
 import io.github.patrikstar.plaza.server.kyc.kycFeature
+import io.github.patrikstar.plaza.server.marketplace.marketplaceFeature
+import io.github.patrikstar.plaza.server.marketplace.marketplaceLimit
 import io.github.patrikstar.plaza.server.transfers.transfersFeature
 import io.github.patrikstar.plaza.server.transfers.transfersLimit
 import io.ktor.serialization.kotlinx.json.json
@@ -54,6 +56,7 @@ internal fun Application.configureServer() {
     install(RateLimit) {
         authLimit()
         chatLimit()
+        marketplaceLimit()
         transfersLimit()
     }
 
@@ -65,6 +68,7 @@ internal fun Application.configureServer() {
     accountsFeature()
     chatFeature()
     kycFeature()
+    marketplaceFeature()
     transfersFeature()
 }
 

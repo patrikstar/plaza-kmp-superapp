@@ -18,6 +18,7 @@ dependencies {
     implementation(projects.server.chat)
     implementation(projects.server.common)
     implementation(projects.server.kyc)
+    implementation(projects.server.marketplace)
     implementation(projects.server.transfers)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
@@ -44,6 +45,7 @@ dependencies {
     testImplementation(projects.feature.profile.contract)
     testImplementation(projects.feature.chat.contract)
     testImplementation(projects.feature.kyc.contract)
+    testImplementation(projects.feature.marketplace.contract)
     testImplementation(projects.feature.transfers.contract)
     testImplementation(libs.testcontainers.postgresql)
 }

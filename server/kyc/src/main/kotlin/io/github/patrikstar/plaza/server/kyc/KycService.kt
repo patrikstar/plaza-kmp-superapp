@@ -12,6 +12,7 @@ import io.github.patrikstar.plaza.server.common.FirstAccount
 import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.RegisteredPerson
 import io.github.patrikstar.plaza.server.common.RegisteredPersons
+import io.github.patrikstar.plaza.server.common.isJpeg
 import io.github.patrikstar.plaza.server.common.notFound
 import io.ktor.http.HttpStatusCode
 import java.time.Clock
@@ -141,12 +142,6 @@ private fun RegisteredPerson?.toDetails() = ApplicationDetails(
  * document isn't confirmed.
  */
 private val ApplicationDetails.isRejectedInSandbox: Boolean get() = documentNumber.orEmpty().endsWith("0000")
-
-private val ByteArray.isJpeg: Boolean
-    get() = size > JPEG_START.size && JPEG_START.indices.all { this[it] == JPEG_START[it] }
-
-/** The marker every JPEG begins with. */
-private val JPEG_START = byteArrayOf(0xFF.toByte(), 0xD8.toByte(), 0xFF.toByte())
 
 private fun photoTooLarge() = ApiException(
     HttpStatusCode.PayloadTooLarge,
