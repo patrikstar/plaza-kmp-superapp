@@ -6,7 +6,7 @@ typealias EditProfileModel = KotlinScreenModel<EditProfileUiState, any EditProfi
 
 /// A sheet that changes one part of the profile (ADR-045) — the twin of Compose `EditProfileRoute`.
 struct EditProfileView: View {
-    let route: AuthRouteEditProfile
+    let route: ProfileRouteEditProfile
 
     @State private var model: EditProfileModel?
 

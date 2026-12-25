@@ -2,14 +2,14 @@ import PlazaDesignSystem
 import Shared
 import SwiftUI
 
-typealias AccountModel = KotlinScreenModel<AccountUiState, any AccountIntent, any AccountEffect>
+typealias ProfileModel = KotlinScreenModel<ProfileUiState, any ProfileIntent, any ProfileEffect>
 
-/// The user's own page, a tab (ADR-045) — the twin of Compose `AccountRoute`.
-struct AccountView: View {
-    @State private var model: AccountModel?
+/// The user's own page, a tab (ADR-045) — the twin of Compose `ProfileScreenRoute`.
+struct ProfileView: View {
+    @State private var model: ProfileModel?
 
     var body: some View {
-        AccountScreen(
+        ProfileScreen(
             state: model?.state ?? .loading,
             contentError: model?.overlays.contentError,
             onRetry: { model?.retryContent() },
@@ -23,12 +23,12 @@ struct AccountView: View {
         .alert(
             isDemo ? Text("Leave the demo?") : Text("Sign out?"),
             isPresented: (model?.overlays ?? .empty).presents(
-                AccountDialogConfirmSignOut.self,
+                ProfileDialogConfirmSignOut.self,
                 onDismiss: { model?.dismiss($0) }
             )
         ) {
             Button(role: .destructive) {
-                model?.send(AccountIntentSignOutConfirmed.shared)
+                model?.send(ProfileIntentSignOutConfirmed.shared)
             } label: {
                 isDemo ? Text("Leave the demo") : Text("Sign out")
             }
@@ -39,7 +39,7 @@ struct AccountView: View {
                 : Text("Everything Plaza keeps on this phone will be erased. Your accounts and chats come back when you sign in again, but not messages that are still waiting to be sent. Groups and budget aren’t saved on the server yet, so they can’t be brought back.")
         }
         .task {
-            let model = model ?? AccountModel { ViewModels.shared.account(store: $0) }
+            let model = model ?? ProfileModel { ViewModels.shared.profile(store: $0) }
             self.model = model
             await model.observe()
         }
@@ -48,22 +48,22 @@ struct AccountView: View {
     private var isDemo: Bool { model?.state.isDemo ?? false }
 }
 
-private extension AccountUiState {
-    static let loading = AccountUiState(
+private extension ProfileUiState {
+    static let loading = ProfileUiState(
         isLoading: true, name: "", email: "", isDemo: false, identity: nil, profile: ProfileContentLoading.shared
     )
 }
 
-struct AccountScreen: View {
-    let state: AccountUiState
+struct ProfileScreen: View {
+    let state: ProfileUiState
     var contentError: ContentError?
     var onRetry: () -> Void = {}
-    let send: (any AccountIntent) -> Void
+    let send: (any ProfileIntent) -> Void
 
     var body: some View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
-            .plazaScreen(title: Text("Account"))
+            .plazaScreen(title: Text("Profile"))
     }
 
     @ViewBuilder
@@ -71,7 +71,7 @@ struct AccountScreen: View {
         if let contentError {
             ContentErrorView(error: contentError, onRetry: onRetry)
         } else if state.isLoading {
-            ProgressView("Loading your account")
+            ProgressView("Loading your profile")
         } else {
             page
         }
@@ -133,7 +133,7 @@ struct AccountScreen: View {
             title: part.title,
             value: value ?? String(localized: "Not set"),
             isLocked: !canChange,
-            action: canChange ? { send(AccountIntentPartClicked(part: part)) } : nil
+            action: canChange ? { send(ProfileIntentPartClicked(part: part)) } : nil
         )
     }
 
@@ -149,7 +149,7 @@ struct AccountScreen: View {
         case .unavailable:
             VStack(alignment: .leading, spacing: PlazaSpacing.xs) {
                 Text("The rest of your data couldn’t be loaded.")
-                Button("Try again") { send(AccountIntentProfileRetryClicked.shared) }
+                Button("Try again") { send(ProfileIntentProfileRetryClicked.shared) }
                     .font(.footnote.weight(.semibold))
             }
         case .loaded(let profile):
@@ -161,15 +161,15 @@ struct AccountScreen: View {
 
     private var waysOut: some View {
         Section {
-            Button { send(AccountIntentSignOutClicked.shared) } label: {
+            Button { send(ProfileIntentSignOutClicked.shared) } label: {
                 (state.isDemo ? Text("Leave the demo") : Text("Sign out"))
                     .frame(maxWidth: .infinity)
                     // A line starts where the text above it starts, and that one is in the middle.
                     .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             }
             if !state.isDemo {
-                Button(role: .destructive) { send(AccountIntentDeleteAccountClicked.shared) } label: {
-                    Text("Delete account").frame(maxWidth: .infinity)
+                Button(role: .destructive) { send(ProfileIntentDeleteProfileClicked.shared) } label: {
+                    Text("Delete profile").frame(maxWidth: .infinity)
                 }
             }
         }
@@ -178,7 +178,7 @@ struct AccountScreen: View {
 }
 
 extension ProfilePart {
-    /// The same words on the account page and in the sheet that changes it.
+    /// The same words on the profile page and in the sheet that changes it.
     var title: Text {
         switch self {
         case .name: Text("Name")
@@ -189,7 +189,7 @@ extension ProfilePart {
     }
 }
 
-private extension AccountIdentity {
+private extension ProfileIdentity {
     var label: Text {
         switch self {
         case .unconfirmed: Text("Identity not confirmed")
@@ -210,8 +210,8 @@ private extension AccountIdentity {
 #Preview {
     let _ = PlazaFonts.register()
     NavigationStack {
-        AccountScreen(
-            state: AccountUiState(
+        ProfileScreen(
+            state: ProfileUiState(
                 isLoading: false, name: "Olena Koval", email: "demo@plaza.dev", isDemo: false, identity: .confirmed,
                 profile: ProfileContentLoaded(
                     birthDate: BirthDateUi(epochDay: 9131, year: 1995, month: 1, day: 1), countryCode: "UA",

@@ -2,15 +2,15 @@ import PlazaDesignSystem
 import Shared
 import SwiftUI
 
-typealias DeleteAccountModel = KotlinScreenModel<DeleteAccountUiState, any DeleteAccountIntent, any DeleteAccountEffect>
+typealias DeleteProfileModel = KotlinScreenModel<DeleteProfileUiState, any DeleteProfileIntent, any DeleteProfileEffect>
 
-/// Typing the password is the confirmation (ADR-034) — the twin of Compose `DeleteAccountRoute`.
-struct DeleteAccountView: View {
-    @State private var model: DeleteAccountModel?
+/// Typing the password is the confirmation (ADR-034) — the twin of Compose `DeleteProfileRoute`.
+struct DeleteProfileView: View {
+    @State private var model: DeleteProfileModel?
 
     var body: some View {
-        DeleteAccountScreen(
-            state: model?.state ?? DeleteAccountUiState(passwordError: nil, canSubmit: true),
+        DeleteProfileScreen(
+            state: model?.state ?? DeleteProfileUiState(passwordError: nil, canSubmit: true),
             send: { model?.send($0) }
         )
         .plazaOverlays(
@@ -19,30 +19,30 @@ struct DeleteAccountView: View {
             onAction: { model?.onDialogAction($0, $1) }
         )
         .task {
-            let model = model ?? DeleteAccountModel { ViewModels.shared.deleteAccount(store: $0) }
+            let model = model ?? DeleteProfileModel { ViewModels.shared.deleteProfile(store: $0) }
             self.model = model
             await model.observe()
         }
     }
 }
 
-struct DeleteAccountScreen: View {
-    let state: DeleteAccountUiState
-    let send: (any DeleteAccountIntent) -> Void
+struct DeleteProfileScreen: View {
+    let state: DeleteProfileUiState
+    let send: (any DeleteProfileIntent) -> Void
 
     @State private var password = ""
     @FocusState private var isFocused: Bool
 
     var body: some View {
         AuthForm(
-            title: Text(verbatim: String(localized: "auth.deleteAccount.title", defaultValue: "Delete account")),
-            subtitle: Text("Your account and everything Plaza keeps on this phone will be deleted. This can’t be undone. Enter your password to confirm.")
+            title: Text(verbatim: String(localized: "profile.delete.title", defaultValue: "Delete profile")),
+            subtitle: Text("Your profile and everything Plaza keeps on this phone will be deleted. This can’t be undone. Enter your password to confirm.")
         ) {
             Section {
                 // Return only closes the keyboard: deleting takes a tap on the button.
                 PasswordField(
                     title: "Password",
-                    text: $password.onSet { send(DeleteAccountIntentPasswordChanged(password: $0)) },
+                    text: $password.onSet { send(DeleteProfileIntentPasswordChanged(password: $0)) },
                     contentType: .password
                 )
                     .focused($isFocused)
@@ -51,9 +51,9 @@ struct DeleteAccountScreen: View {
             }
             .plazaRowBackground()
             Section {
-                Button("Delete account for good", role: .destructive) {
+                Button("Delete profile for good", role: .destructive) {
                     isFocused = false
-                    send(DeleteAccountIntentSubmitClicked.shared)
+                    send(DeleteProfileIntentSubmitClicked.shared)
                 }
                 .buttonStyle(PlazaButtonStyle(.primary, fullWidth: true))
                 .disabled(!state.canSubmit)
@@ -75,6 +75,6 @@ private extension DeletePasswordError {
 #Preview {
     let _ = PlazaFonts.register()
     NavigationStack {
-        DeleteAccountScreen(state: DeleteAccountUiState(passwordError: .wrong, canSubmit: true), send: { _ in })
+        DeleteProfileScreen(state: DeleteProfileUiState(passwordError: .wrong, canSubmit: true), send: { _ in })
     }
 }

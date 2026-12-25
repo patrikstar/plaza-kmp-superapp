@@ -19,12 +19,6 @@ struct AuthDestination: View {
             ForgotPasswordView(route: forgotPassword)
         case .newPassword(let newPassword):
             NewPasswordView(route: newPassword)
-        case .account:
-            AccountView()
-        case .editProfile(let editProfile):
-            EditProfileView(route: editProfile)
-        case .deleteAccount:
-            DeleteAccountView()
         }
     }
 }

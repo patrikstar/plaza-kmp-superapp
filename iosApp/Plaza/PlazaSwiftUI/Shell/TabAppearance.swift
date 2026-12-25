@@ -13,8 +13,8 @@ struct TabAppearance {
         case "chat":
             title = String(localized: "Chat")
             systemImage = "bubble.left.and.bubble.right"
-        case "account":
-            title = String(localized: "Account")
+        case "profile":
+            title = String(localized: "Profile")
             systemImage = "person.crop.circle"
         case "settings":
             title = String(localized: "Settings")
