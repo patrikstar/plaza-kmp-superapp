@@ -69,6 +69,7 @@ internal fun ListingEntity.toDomain(photos: PhotoUrls) = ListingSummary(
 
 internal fun ListingResponse.toDomain(photos: PhotoUrls, myId: String?, timeZone: TimeZone) = Listing(
     id = ListingId(id),
+    sellerId = seller.id,
     sellerName = seller.name,
     isMine = seller.id == myId,
     title = title,

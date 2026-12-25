@@ -15,6 +15,8 @@ kotlin {
             api(libs.androidx.paging.common)
             // `implementation`: domain types stay out of the public API (ViewModel constructors are internal).
             implementation(projects.feature.marketplace.domain)
+            // Writing to the seller (ADR-050).
+            implementation(projects.feature.chat.api)
             implementation(libs.koin.coreViewmodel)
             // @InjectedParam (routes as ViewModel parameters).
             implementation(libs.koin.annotations)

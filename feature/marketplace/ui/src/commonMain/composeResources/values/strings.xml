@@ -48,6 +48,8 @@
     <string name="listing_open">open the listing</string>
     <string name="listing_photo">Photo %1$d of %2$d</string>
     <string name="listing_seller">Seller</string>
+    <string name="listing_write">Write to the seller</string>
+    <string name="listing_greeting">Hello! Is “%1$s” still for sale?</string>
     <string name="listing_edit">Edit</string>
     <string name="listing_take_down">Take down the listing</string>
     <string name="listing_take_down_title">Take down “%1$s”?</string>

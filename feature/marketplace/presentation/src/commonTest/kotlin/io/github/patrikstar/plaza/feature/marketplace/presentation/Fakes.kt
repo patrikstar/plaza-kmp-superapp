@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.feature.chat.api.DirectChats
 import io.github.patrikstar.plaza.feature.marketplace.domain.Listing
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingCategory
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingCondition
@@ -39,6 +40,7 @@ internal fun summary(id: String, title: String = id) = ListingSummary(
 
 internal val BIKE = Listing(
     id = ListingId("bike"),
+    sellerId = "marko",
     sellerName = "Marko",
     isMine = false,
     title = "City bike",
@@ -94,4 +96,18 @@ internal class FakeMarketplaceRepository : MarketplaceRepository {
     }
 
     suspend fun change() = changes.emit(Unit)
+}
+
+internal class FakeDirectChats : DirectChats {
+    val opened = mutableListOf<String>()
+    var failure: AppError? = null
+
+    /** Runs before the answer: what happens while the user waits. */
+    var onOpen: () -> Unit = {}
+
+    override suspend fun open(personId: String): Outcome<String> {
+        opened += personId
+        onOpen()
+        return failure?.let { Outcome.Failure(it) } ?: Outcome.Success("$personId-chat")
+    }
 }

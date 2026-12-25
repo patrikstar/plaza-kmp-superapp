@@ -23,11 +23,13 @@ public data class ListingSummary(
 )
 
 /**
+ * @property sellerId their user id.
  * @property photos in the seller's order, the cover first.
  * @property publishedOn the day where the user is; an edit doesn't change it.
  */
 public data class Listing(
     val id: ListingId,
+    val sellerId: String,
     val sellerName: String,
     val isMine: Boolean,
     val title: String,

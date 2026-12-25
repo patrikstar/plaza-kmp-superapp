@@ -201,6 +201,7 @@ class ServerMarketplaceRepositoryTest {
         )
         val mine = repository.listing(ListingId("bike")).getOrThrow()
         assertTrue(mine.isMine)
+        assertEquals("me" to "Olena", mine.sellerId to mine.sellerName)
         assertEquals(LocalDate(1970, 1, 2), mine.publishedOn)
         assertEquals("http://localhost:8080/v1/marketplace/photos/2/full", mine.photos[1].fullUrl)
         assertEquals(ListingCategory.Other, mine.category, "A newer server may know more of them")

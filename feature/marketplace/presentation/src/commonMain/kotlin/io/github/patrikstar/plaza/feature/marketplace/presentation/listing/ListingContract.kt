@@ -29,6 +29,8 @@ public data class ListingDay(
 )
 
 public sealed interface ListingIntent {
+    /** @property text to start from, in the user's language. */
+    public data class WriteClicked(val text: String) : ListingIntent
     public data object EditClicked : ListingIntent
     public data object TakeDownClicked : ListingIntent
     public data object TakeDownConfirmed : ListingIntent

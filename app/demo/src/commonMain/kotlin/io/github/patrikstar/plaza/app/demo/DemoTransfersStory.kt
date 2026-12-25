@@ -22,7 +22,11 @@ internal class DemoPerson(key: String, val name: String, val currencies: List<St
 internal val demoMarta = DemoPerson("marta", "Marta Shevchenko", listOf("UAH", "EUR"))
 internal val demoDanylo = DemoPerson("danylo", "Danylo Bondar", listOf("UAH"))
 internal val demoKateryna = DemoPerson("kateryna", "Kateryna Moroz", listOf("UAH"))
-internal val demoPeople = listOf(demoMarta, demoDanylo, demoKateryna)
+
+/** They only sell things: the user meets them in the marketplace (ADR-050). */
+internal val demoMarko = DemoPerson("marko", "Marko Lysenko", listOf("UAH", "EUR"))
+internal val demoSofia = DemoPerson("sofia", "Sofia Tkachenko", listOf("UAH", "EUR"))
+internal val demoPeople = listOf(demoMarta, demoDanylo, demoKateryna, demoMarko, demoSofia)
 
 /** Money in the chats a demo starts with: sent, asked of me, and asked by me. */
 internal val demoSentToMarta = PersonTransferResponse(

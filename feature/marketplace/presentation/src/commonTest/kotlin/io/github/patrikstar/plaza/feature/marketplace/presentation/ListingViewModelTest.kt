@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingDialog
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingIntent
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingViewModel
@@ -21,13 +22,14 @@ import kotlinx.coroutines.test.runTest
 class ListingViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeMarketplaceRepository().apply { listings[BIKE.id] = BIKE }
+    private val directChats = FakeDirectChats()
     private val route = MarketplaceRoute.Listing(BIKE.id.value)
     private val navigator = Navigator(Home).apply {
         navigate(MarketplaceRoute.Feed)
         navigate(route)
     }
 
-    private fun viewModel() = ListingViewModel(route, repository, FakeMoneyFormatter, { TODAY }, navigator)
+    private fun viewModel() = ListingViewModel(route, repository, directChats, FakeMoneyFormatter, { TODAY }, navigator)
 
     @Test
     fun showsTheListing() {
@@ -56,6 +58,44 @@ class ListingViewModelTest : MainDispatcherTest() {
 
         assertNotNull(viewModel.overlays.value.dialog)
         assertTrue(viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun writingToTheSellerOpensTheirChatWithTheText() {
+        viewModel().onIntent(ListingIntent.WriteClicked("Hello!"))
+
+        assertEquals(listOf("marko"), directChats.opened)
+        assertEquals(ChatRoute.Conversation("marko-chat", firstText = "Hello!"), navigator.current)
+    }
+
+    @Test
+    fun nobodyWritesToThemselves() {
+        repository.listings[BIKE.id] = BIKE.copy(isMine = true)
+        viewModel().onIntent(ListingIntent.WriteClicked("Hello!"))
+
+        assertEquals(emptyList(), directChats.opened)
+        assertEquals(route, navigator.current)
+    }
+
+    @Test
+    fun whoeverLeftMeanwhileStaysWhereTheyAre() {
+        directChats.onOpen = { navigator.back() }
+        viewModel().onIntent(ListingIntent.WriteClicked("Hello!"))
+
+        assertEquals(MarketplaceRoute.Feed, navigator.current)
+    }
+
+    @Test
+    fun aChatThatDidNotOpenSaysSoAndCanBeRepeated() {
+        val viewModel = viewModel()
+        directChats.failure = AppError(ClientErrorCodes.NO_CONNECTION)
+        viewModel.onIntent(ListingIntent.WriteClicked("Hello!"))
+        assertNotNull(viewModel.overlays.value.dialog)
+        assertEquals(route, navigator.current)
+
+        directChats.failure = null
+        viewModel.onIntent(ListingIntent.WriteClicked("Hello!"))
+        assertEquals(ChatRoute.Conversation("marko-chat", "Hello!"), navigator.current)
     }
 
     @Test

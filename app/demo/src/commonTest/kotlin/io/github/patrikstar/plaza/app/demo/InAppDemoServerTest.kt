@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.chat.contract.ChangesResponse as ChatChangesResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ChatApi
+import io.github.patrikstar.plaza.feature.chat.contract.ConversationResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ConversationsResponse
 import io.github.patrikstar.plaza.feature.chat.contract.LiveSignal
 import io.github.patrikstar.plaza.feature.chat.contract.MessageRequest
@@ -47,6 +48,7 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.plugins.resources.delete
 import io.ktor.client.plugins.resources.get
 import io.ktor.client.plugins.resources.patch
+import io.ktor.client.plugins.resources.post
 import io.ktor.client.plugins.resources.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
@@ -328,6 +330,23 @@ class InAppDemoServerTest {
         assertEquals(LiveSignal.Connected, signals.first())
         assertContains(signals, LiveSignal.Typing(chat.id))
         assertContains(signals, LiveSignal.Changed(chat.id, fixture.chats().first().version))
+    }
+
+    @Test
+    fun everySellerCanBeWrittenToAndAnswers() = demo { fixture ->
+        val sellers = demoListings(now).map { it.seller }.filter { it.id != DEMO_USER }.distinct()
+        assertEquals(3, sellers.size)
+        for (seller in sellers) {
+            val chat = fixture.http.post(ChatApi.PersonConversation(seller.id)).body<ConversationResponse>()
+            assertEquals(chat, fixture.http.post(ChatApi.PersonConversation(seller.id)).body())
+            assertEquals(seller.id to seller.name, chat.person.id to chat.person.name)
+            fixture.http.put(ChatApi.Conversation.Message(ChatApi.Conversation(chat.id), "to-${seller.id}")) {
+                setBody(MessageRequest("Is it still for sale?"))
+            }
+            fixture.passAMinute()
+
+            assertEquals(seller.id, fixture.messages(chat.id).last().senderId)
+        }
     }
 
     @Test
