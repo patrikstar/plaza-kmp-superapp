@@ -49,8 +49,13 @@ import org.jetbrains.compose.resources.stringResource
 
 /** The first photo is the cover; a tap on another one makes it the cover. */
 @Composable
-internal fun FormPhotos(state: ListingFormUiState, picker: PhotoPicker, onIntent: (ListingFormIntent) -> Unit) {
-    Column(verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
+internal fun FormPhotos(
+    state: ListingFormUiState,
+    picker: PhotoPicker,
+    onIntent: (ListingFormIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
         SectionHeader(stringResource(Res.string.form_photos, state.photos.size, state.maxPhotos))
         Row(
             modifier = Modifier.horizontalScroll(rememberScrollState()),

@@ -20,6 +20,7 @@ kotlin {
             implementation(libs.koin.annotations)
         }
         commonTest.dependencies {
+            implementation(libs.turbine)
             implementation(projects.core.testing)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.androidx.paging.testing)

@@ -121,16 +121,18 @@ internal fun FeedScreen(
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(FeedIntent.BackClicked) },
         actions = {
-            PlazaRoundButton(
-                icon = painterResource(Res.drawable.ic_my_listings),
-                contentDescription = stringResource(Res.string.my_listings_title),
-                onClick = { onIntent(FeedIntent.MyListingsClicked) },
-            )
-            PlazaRoundButton(
-                icon = painterResource(Res.drawable.ic_search),
-                contentDescription = stringResource(Res.string.feed_search_open),
-                onClick = { onIntent(FeedIntent.SearchClicked) },
-            )
+            if (!state.isSearching) {
+                PlazaRoundButton(
+                    icon = painterResource(Res.drawable.ic_my_listings),
+                    contentDescription = stringResource(Res.string.my_listings_title),
+                    onClick = { onIntent(FeedIntent.MyListingsClicked) },
+                )
+                PlazaRoundButton(
+                    icon = painterResource(Res.drawable.ic_search),
+                    contentDescription = stringResource(Res.string.feed_search_open),
+                    onClick = { onIntent(FeedIntent.SearchClicked) },
+                )
+            }
         },
         searchField = if (state.isSearching) ({ FeedSearchField(state, onIntent) }) else null,
         actionBar = if (state.isSearching) {

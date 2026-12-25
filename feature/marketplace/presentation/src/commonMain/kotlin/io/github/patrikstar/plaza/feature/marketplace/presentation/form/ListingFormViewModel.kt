@@ -117,6 +117,7 @@ public class ListingFormViewModel internal constructor(
         if (isSaving) return
         showsErrors = true
         change { this }
+        currentState.errors.keys.minOrNull()?.let { emit(ListingFormEffect.FieldNeedsFixing(it)) }
         val draft = currentState.toDraft() ?: return
         isSaving = true
         launchWithLoading {

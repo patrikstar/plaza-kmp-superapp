@@ -43,6 +43,7 @@ public sealed interface FormPhoto {
 /** A photo from this device as two JPEGs, small enough for the server and without the place where it was taken. */
 public class PickedPhoto(public val full: ByteArray, public val preview: ByteArray)
 
+/** In the order of the screen: the first one that is wrong is shown first. */
 public enum class ListingField { Photos, Title, Description, Price, Category, City }
 
 public enum class ListingFieldError {
@@ -70,7 +71,10 @@ public sealed interface ListingFormIntent {
     public data object LeaveConfirmed : ListingFormIntent
 }
 
-public sealed interface ListingFormEffect
+public sealed interface ListingFormEffect {
+    /** The listing can't be saved until this field is right, and it may be out of sight. */
+    public data class FieldNeedsFixing(val field: ListingField) : ListingFormEffect
+}
 
 public sealed interface ListingFormDialog : ScreenDialog.FeatureDialog {
     /** The money for the listing would have nowhere to go. */

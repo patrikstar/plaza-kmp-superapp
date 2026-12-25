@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.marketplace.presentation
 
+import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
@@ -10,6 +11,7 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceErrorCod
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingField
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFieldError
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormDialog
+import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormEffect
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormIntent
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.PickedPhoto
@@ -21,6 +23,7 @@ import kotlin.test.assertIs
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
 
 class ListingFormViewModelTest : MainDispatcherTest() {
 
@@ -79,6 +82,23 @@ class ListingFormViewModelTest : MainDispatcherTest() {
         assertEquals(ListingFieldError.AmountTooLarge, viewModel.state.value.errors[ListingField.Price])
         viewModel.type(ListingField.Price, "10000000")
         assertNull(viewModel.state.value.errors[ListingField.Price])
+    }
+
+    /** It may be out of sight, and then the button would seem to do nothing. */
+    @Test
+    fun showsTheFirstMistake() = runTest {
+        val viewModel = viewModel()
+        viewModel.fillIn()
+        viewModel.type(ListingField.City, "")
+        viewModel.type(ListingField.Price, "0")
+        viewModel.effects.test {
+            viewModel.onIntent(ListingFormIntent.SaveClicked)
+            assertEquals(ListingFormEffect.FieldNeedsFixing(ListingField.Price), awaitItem())
+
+            viewModel.type(ListingField.Price, "1")
+            viewModel.onIntent(ListingFormIntent.SaveClicked)
+            assertEquals(ListingFormEffect.FieldNeedsFixing(ListingField.City), awaitItem())
+        }
     }
 
     /** The answer to the first try may be lost, and the listing must not be there twice. */

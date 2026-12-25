@@ -5,7 +5,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
@@ -32,6 +31,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.effect.ObserveEffects
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
@@ -45,6 +45,7 @@ import io.github.patrikstar.plaza.feature.marketplace.presentation.form.FormPhot
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingField
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFieldError
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormDialog
+import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormEffect
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormIntent
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormUiState
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormViewModel
@@ -95,7 +96,14 @@ internal fun ListingFormRoute(
         viewModel.onIntent(ListingFormIntent.PhotosPicked(photos, unreadable))
     }
 
-    ListingFormScreen(state = state, picker = picker, onIntent = viewModel::onIntent, modifier = modifier)
+    val scroll = rememberFormScroll()
+    ObserveEffects(viewModel.effects) { effect ->
+        when (effect) {
+            is ListingFormEffect.FieldNeedsFixing -> scroll.show(effect.field)
+        }
+    }
+
+    ListingFormScreen(state, picker, scroll, onIntent = viewModel::onIntent, modifier = modifier)
     ScreenOverlays(
         overlays,
         onDismiss = viewModel::onDialogDismissed,
@@ -139,6 +147,7 @@ private fun FormDialog(dialog: ListingFormDialog, onIntent: (ListingFormIntent) 
 internal fun ListingFormScreen(
     state: ListingFormUiState,
     picker: PhotoPicker,
+    scroll: FormScroll,
     onIntent: (ListingFormIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -169,12 +178,12 @@ internal fun ListingFormScreen(
                 modifier = Modifier
                     .fillMaxSize()
                     .imePadding()
-                    .verticalScroll(rememberScrollState())
+                    .verticalScroll(scroll.state)
                     .padding(contentPadding),
                 verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
             ) {
-                FormPhotos(state, picker, onIntent)
-                Fields(state, onIntent)
+                FormPhotos(state, picker, onIntent, Modifier.formField(scroll, ListingField.Photos))
+                Fields(state, scroll, onIntent)
             }
         }
     }
@@ -187,9 +196,21 @@ internal fun ListingFormScreen(
 }
 
 @Composable
-private fun Fields(state: ListingFormUiState, onIntent: (ListingFormIntent) -> Unit) {
+private fun Fields(
+    state: ListingFormUiState,
+    scroll: FormScroll,
+    onIntent: (ListingFormIntent) -> Unit,
+) {
     val sentences = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences, imeAction = ImeAction.Next)
-    FormField(state, ListingField.Title, state.title, stringResource(Res.string.form_title_label), onIntent, sentences)
+    FormField(
+        state = state,
+        field = ListingField.Title,
+        initialText = state.title,
+        label = stringResource(Res.string.form_title_label),
+        onIntent = onIntent,
+        keyboardOptions = sentences,
+        modifier = Modifier.formField(scroll, ListingField.Title),
+    )
     FormField(
         state = state,
         field = ListingField.Description,
@@ -198,6 +219,7 @@ private fun Fields(state: ListingFormUiState, onIntent: (ListingFormIntent) -> U
         onIntent = onIntent,
         // No "next": the key starts a new line.
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Sentences),
+        modifier = Modifier.formField(scroll, ListingField.Description),
         minLines = 4,
         maxLines = 10,
     )
@@ -208,6 +230,7 @@ private fun Fields(state: ListingFormUiState, onIntent: (ListingFormIntent) -> U
         label = stringResource(Res.string.form_price),
         onIntent = onIntent,
         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Next),
+        modifier = Modifier.formField(scroll, ListingField.Price),
         suffix = state.currencyCode,
     )
     SectionHeader(stringResource(Res.string.filters_currency))
@@ -216,15 +239,20 @@ private fun Fields(state: ListingFormUiState, onIntent: (ListingFormIntent) -> U
             TextChip(code, code == state.currencyCode) { onIntent(ListingFormIntent.CurrencySelected(code)) }
         }
     }
-    SectionHeader(stringResource(Res.string.category))
-    PlazaChipRow {
-        CategoryUi.entries.forEach { category ->
-            TextChip(categoryText(category), category == state.category) {
-                onIntent(ListingFormIntent.CategorySelected(category))
+    Column(
+        modifier = Modifier.formField(scroll, ListingField.Category),
+        verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+    ) {
+        SectionHeader(stringResource(Res.string.category))
+        PlazaChipRow {
+            CategoryUi.entries.forEach { category ->
+                TextChip(categoryText(category), category == state.category) {
+                    onIntent(ListingFormIntent.CategorySelected(category))
+                }
             }
         }
+        if (ListingField.Category in state.errors) FormError(stringResource(Res.string.form_category_required))
     }
-    if (ListingField.Category in state.errors) FormError(stringResource(Res.string.form_category_required))
     SectionHeader(stringResource(Res.string.condition))
     PlazaChipRow {
         ConditionUi.entries.forEach { condition ->
@@ -240,7 +268,7 @@ private fun Fields(state: ListingFormUiState, onIntent: (ListingFormIntent) -> U
         label = stringResource(Res.string.form_city),
         onIntent = onIntent,
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Done),
-        modifier = Modifier.padding(top = PlazaSpacing.md),
+        modifier = Modifier.formField(scroll, ListingField.City).padding(top = PlazaSpacing.md),
     )
 }
 
@@ -307,6 +335,7 @@ private fun ListingFormPreview() {
                 ),
             ),
             picker = PhotoPicker(isReading = false, open = {}),
+            scroll = rememberFormScroll(),
             onIntent = {},
         )
     }
