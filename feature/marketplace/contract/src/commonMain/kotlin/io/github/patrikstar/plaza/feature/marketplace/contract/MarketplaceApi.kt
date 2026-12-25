@@ -37,9 +37,11 @@ public class MarketplaceApi {
     public class MyListings(public val parent: MarketplaceApi = MarketplaceApi())
 
     /**
-     * - `GET` → [ListingResponse]
+     * - `GET` → [ListingResponse], also one that is reserved or sold.
      * - `PUT` [ListingRequest] → 204: puts it up for sale, or changes mine. The app makes the [id], so it can be repeated.
-     * - `DELETE` → 204: takes mine down, with its photos. It can be repeated.
+     * - `DELETE` → 204: takes mine down. It can be repeated.
+     *
+     * One that somebody has paid for can't be changed: [MarketplaceApiErrorCodes.LISTING_RESERVED].
      */
     @Resource("listings/{id}")
     public class Listing(public val id: String, public val parent: MarketplaceApi = MarketplaceApi())
@@ -56,12 +58,49 @@ public class MarketplaceApi {
         public val size: String,
         public val parent: MarketplaceApi = MarketplaceApi(),
     )
+
+    /** `GET` → [MyOrdersResponse]: everything I have bought or sold. */
+    @Resource("orders")
+    public class MyOrders(public val parent: MarketplaceApi = MarketplaceApi())
+
+    /**
+     * A purchase. It begins with a payment that is held for the listing (`PaymentRequest.heldFor` of transfers), and has
+     * its [id]. Each step is a `PUT` without a body → 204 and can be repeated; one that isn't possible any more is
+     * [MarketplaceApiErrorCodes.ORDER_MOVED_ON].
+     */
+    @Resource("orders/{id}")
+    public class Order(public val id: String, public val parent: MarketplaceApi = MarketplaceApi()) {
+
+        /** The seller has given or sent it to the buyer. */
+        @Resource("handed-over")
+        public class HandedOver(public val parent: Order)
+
+        /** The buyer has it: the money goes to the seller. */
+        @Resource("received")
+        public class Received(public val parent: Order)
+
+        /** The money goes back to the buyer. After [HandedOver] only the seller can. */
+        @Resource("cancelled")
+        public class Cancelled(public val parent: Order)
+    }
+}
+
+/** Text frames the server sends through the live connection (ADR-035) that belong to the marketplace. */
+public object MarketplaceSignal {
+    /** One of my orders is new or has changed: ask for [MarketplaceApi.MyOrders] and [MarketplaceApi.MyListings]. */
+    public const val CHANGED: String = """{"type":"marketplace_changed"}"""
 }
 
 /** Error codes of [MarketplaceApi] (the ADR-009 catalog). */
 public object MarketplaceApiErrorCodes {
     /** 409: no open account in the currency of the price, so the money would have nowhere to go. */
     public const val ACCOUNT_NEEDED: String = "marketplace.listing.account_needed"
+
+    /** 409: somebody has paid for it. */
+    public const val LISTING_RESERVED: String = "marketplace.listing.reserved"
+
+    /** 409: the order was cancelled, or is a step further, maybe by the other person: ask for it again. */
+    public const val ORDER_MOVED_ON: String = "marketplace.order.moved_on"
 
     /** For the field `photoIds`: a photo isn't here in both sizes, or belongs to something else. */
     public const val PHOTO_MISSING: String = "marketplace.photo.missing"

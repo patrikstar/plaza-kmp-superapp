@@ -217,18 +217,18 @@ class MarketplaceServerTest {
     }
 }
 
-private suspend fun Person.search(query: String = ""): ListingsResponse =
+internal suspend fun Person.search(query: String = ""): ListingsResponse =
     call(HttpMethod.Get, "$LISTINGS?$query").read()
 
 private suspend fun Person.titles(query: String): List<String> = search(query).listings.map { it.title }
 
-private suspend fun Person.mine() = call(HttpMethod.Get, "$LISTINGS/mine").read<MyListingsResponse>().listings
+internal suspend fun Person.mine() = call(HttpMethod.Get, "$LISTINGS/mine").read<MyListingsResponse>().listings
 
-private suspend fun Person.listing(id: String): HttpResponse = call(HttpMethod.Get, "$LISTINGS/$id")
+internal suspend fun Person.listing(id: String): HttpResponse = call(HttpMethod.Get, "$LISTINGS/$id")
 
-private suspend fun Person.takeDown(id: String): HttpResponse = call(HttpMethod.Delete, "$LISTINGS/$id")
+internal suspend fun Person.takeDown(id: String): HttpResponse = call(HttpMethod.Delete, "$LISTINGS/$id")
 
-private suspend fun Person.publish(
+internal suspend fun Person.publish(
     request: ListingRequest,
     id: String = UUID.randomUUID().toString(),
 ): HttpResponse = call(HttpMethod.Put, "$LISTINGS/$id", request)
@@ -253,17 +253,17 @@ private suspend fun Person.sell(
 }
 
 /** The id of a photo in both sizes. */
-private suspend fun Person.uploadPhoto(): String = UUID.randomUUID().toString().also { id ->
+internal suspend fun Person.uploadPhoto(): String = UUID.randomUUID().toString().also { id ->
     PhotoSizes.ALL.forEach { size -> upload(id, size, jpeg(1)).expect(HttpStatusCode.NoContent) }
 }
 
 private suspend fun Person.upload(id: String, size: String, jpeg: ByteArray): HttpResponse =
     upload("$PHOTOS/$id/$size", jpeg, ContentType.Image.JPEG)
 
-private suspend fun Person.photo(id: String, size: String = PhotoSizes.PREVIEW): HttpResponse =
+internal suspend fun Person.photo(id: String, size: String = PhotoSizes.PREVIEW): HttpResponse =
     call(HttpMethod.Get, "$PHOTOS/$id/$size")
 
-private fun listing(title: String, photoIds: List<String>) = ListingRequest(
+internal fun listing(title: String, photoIds: List<String>) = ListingRequest(
     title = title,
     description = "Works",
     priceMinor = 100_00,

@@ -27,7 +27,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.minutes
 import kotlinx.io.readByteArray
 
-internal fun Route.marketplaceRoutes(listings: ListingsService, photos: PhotosService) {
+internal fun Route.marketplaceRoutes(listings: ListingsService, photos: PhotosService, orders: OrdersService) {
     authenticate(ACCESS_TOKEN) {
         get<MarketplaceApi.Listings> { call.respond(listings.search(it)) }
         get<MarketplaceApi.MyListings> { call.respond(listings.mine(call.signedInUser().id)) }
@@ -44,6 +44,19 @@ internal fun Route.marketplaceRoutes(listings: ListingsService, photos: PhotosSe
             val jpeg = photos.photo(call.signedInUser().id, it.id, it.size)
             call.response.header(HttpHeaders.CacheControl, FOREVER)
             call.respondBytes(jpeg, ContentType.Image.JPEG)
+        }
+        get<MarketplaceApi.MyOrders> { call.respond(orders.mine(call.signedInUser().id)) }
+        put<MarketplaceApi.Order.HandedOver> {
+            orders.handOver(call.signedInUser().id, it.parent.id)
+            call.respond(HttpStatusCode.NoContent)
+        }
+        put<MarketplaceApi.Order.Received> {
+            orders.receive(call.signedInUser().id, it.parent.id)
+            call.respond(HttpStatusCode.NoContent)
+        }
+        put<MarketplaceApi.Order.Cancelled> {
+            orders.cancel(call.signedInUser().id, it.parent.id)
+            call.respond(HttpStatusCode.NoContent)
         }
         rateLimit(PHOTO_LIMIT) {
             put<MarketplaceApi.Photo> {

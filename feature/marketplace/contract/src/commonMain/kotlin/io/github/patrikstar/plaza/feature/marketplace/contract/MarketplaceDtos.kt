@@ -14,6 +14,7 @@ public data class MyListingsResponse(val listings: List<ListingSummaryResponse>)
  *
  * @property coverPhotoId its first photo.
  * @property publishedAt epoch milliseconds; an edit doesn't change it.
+ * @property status one of [ListingStatuses]; only mine can be anything but active here.
  */
 @Serializable
 public data class ListingSummaryResponse(
@@ -26,9 +27,13 @@ public data class ListingSummaryResponse(
     val city: String,
     val coverPhotoId: String,
     val publishedAt: Long,
+    val status: String = ListingStatuses.ACTIVE,
 )
 
-/** @property photoIds in the seller's order, the cover first. */
+/**
+ * @property photoIds in the seller's order, the cover first.
+ * @property status one of [ListingStatuses].
+ */
 @Serializable
 public data class ListingResponse(
     val id: String,
@@ -42,10 +47,43 @@ public data class ListingResponse(
     val city: String,
     val photoIds: List<String>,
     val publishedAt: Long,
+    val status: String = ListingStatuses.ACTIVE,
 )
 
 @Serializable
 public data class SellerResponse(val id: String, val name: String)
+
+/** @property orders the newest first; always complete. */
+@Serializable
+public data class MyOrdersResponse(val orders: List<OrderResponse>)
+
+/**
+ * A purchase, as both people see it.
+ *
+ * @property title of the listing when it was bought.
+ * @property coverPhotoId `null` once the listing and its photos are gone.
+ * @property personId the user id of the other one: the seller of what I bought, or the buyer of what I sold.
+ * @property status one of [OrderStatuses].
+ * @property deadline when the order ends by itself: money for what nobody handed over goes back, for what nobody
+ *   confirmed to the seller. `null` once it is over.
+ * @property endedBy one of [OrderEnders]; `null` until it is over.
+ */
+@Serializable
+public data class OrderResponse(
+    val id: String,
+    val listingId: String,
+    val title: String,
+    val coverPhotoId: String?,
+    val priceMinor: Long,
+    val currency: String,
+    val isMineToSell: Boolean,
+    val personId: String,
+    val personName: String,
+    val status: String,
+    val createdAt: Long,
+    val deadline: Long? = null,
+    val endedBy: String? = null,
+)
 
 /**
  * @property currency one of [MarketplaceRules.CURRENCIES].
@@ -83,6 +121,39 @@ public object ListingConditions {
     public const val NEW: String = "new"
     public const val USED: String = "used"
     public val ALL: List<String> = listOf(NEW, USED)
+}
+
+/** Values of [ListingResponse.status]. */
+public object ListingStatuses {
+    public const val ACTIVE: String = "active"
+
+    /** Somebody has paid for it, and the order isn't over. */
+    public const val RESERVED: String = "reserved"
+    public const val SOLD: String = "sold"
+}
+
+/** Values of [OrderResponse.status], in their order. */
+public object OrderStatuses {
+    /** The money is held, and the seller has to hand it over. */
+    public const val PAID: String = "paid"
+
+    /** The buyer has to confirm that they have it. */
+    public const val HANDED_OVER: String = "handed_over"
+
+    /** The seller has the money. */
+    public const val COMPLETED: String = "completed"
+
+    /** The buyer has the money back. */
+    public const val CANCELLED: String = "cancelled"
+}
+
+/** Values of [OrderResponse.endedBy]. */
+public object OrderEnders {
+    public const val BUYER: String = "buyer"
+    public const val SELLER: String = "seller"
+
+    /** Nobody did anything until [OrderResponse.deadline]. */
+    public const val DEADLINE: String = "deadline"
 }
 
 /** Values of [MarketplaceApi.Listings.sort]. */

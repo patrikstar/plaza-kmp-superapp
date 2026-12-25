@@ -75,15 +75,25 @@ internal suspend fun Person.pay(
     id: String = UUID.randomUUID().toString(),
     code: String? = null,
     requestId: String? = null,
-): HttpResponse = call(HttpMethod.Put, "$TRANSFERS/payments/$id", payment(from, to, amountMinor, code, requestId))
+    heldFor: String? = null,
+): HttpResponse =
+    call(HttpMethod.Put, "$TRANSFERS/payments/$id", payment(from, to, amountMinor, code, requestId, heldFor))
 
 internal suspend fun Person.requestCode(
     from: AccountResponse,
     to: RecipientAccountDto,
     amountMinor: Long,
     id: String,
-): PaymentCodeResponse =
-    call(HttpMethod.Post, "$TRANSFERS/payments/$id/code", payment(from, to, amountMinor, code = null)).read()
+): PaymentCodeResponse = tryRequestCode(from, to, amountMinor, id).read()
+
+internal suspend fun Person.tryRequestCode(
+    from: AccountResponse,
+    to: RecipientAccountDto,
+    amountMinor: Long,
+    id: String,
+    heldFor: String? = null,
+): HttpResponse =
+    call(HttpMethod.Post, "$TRANSFERS/payments/$id/code", payment(from, to, amountMinor, null, heldFor = heldFor))
 
 private fun payment(
     from: AccountResponse,
@@ -91,7 +101,17 @@ private fun payment(
     amountMinor: Long,
     code: String?,
     requestId: String? = null,
-) = PaymentRequest(from.id, "Friend", to, amountMinor, saveRecipient = true, requestId = requestId, code = code)
+    heldFor: String? = null,
+) = PaymentRequest(
+    fromAccountId = from.id,
+    recipientName = "Friend",
+    recipient = to,
+    amountMinor = amountMinor,
+    saveRecipient = true,
+    requestId = requestId,
+    heldFor = heldFor,
+    code = code,
+)
 
 /** The currencies [other] can receive. */
 internal suspend fun Person.canReceive(other: Person): List<String> =
@@ -136,6 +156,12 @@ internal fun bank(test: suspend (olena: Person, taras: Person) -> Unit) = withSe
     test(olena, olena.signUp("Taras").also { postgres.confirmIdentity(it, "Taras") })
 }
 
+/** With the database, to change what only time changes. */
+internal fun bankWithDatabase(test: suspend (olena: Person, taras: Person, postgres: PostgreSQLContainer) -> Unit) =
+    withServer { olena, _, postgres ->
+        test(olena, olena.signUp("Taras").also { postgres.confirmIdentity(it, "Taras") }, postgres)
+    }
+
 internal fun bankWithMail(test: suspend (olena: Person, mailpit: GenericContainer<*>) -> Unit) =
     withServer { olena, mailpit, _ -> test(olena, mailpit) }
 
@@ -155,7 +181,7 @@ private fun withServer(
     }
 
 /** As after a passed check, which takes a while and is tested in [KycServerTest]. */
-private fun PostgreSQLContainer.confirmIdentity(person: Person, firstName: String) {
+internal fun PostgreSQLContainer.confirmIdentity(person: Person, firstName: String) {
     DriverManager.getConnection(jdbcUrl, username, password).use { connection ->
         val sql = "INSERT INTO kyc_application (user_id, id, status, first_name, last_name) " +
             "VALUES (?::uuid, gen_random_uuid(), 'approved', ?, 'Koval')"
