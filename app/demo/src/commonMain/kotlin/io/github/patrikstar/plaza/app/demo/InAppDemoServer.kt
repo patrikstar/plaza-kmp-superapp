@@ -39,6 +39,7 @@ import kotlinx.datetime.TimeZoneContext
  */
 public class InAppDemoServer(
     scope: CoroutineScope,
+    private val photos: DemoPhotos,
     private val clock: Clock = Clock.System,
     private val timeZone: () -> TimeZone = { TimeZoneContext.System.currentTimeZone() },
 ) : DemoServer {
@@ -82,7 +83,7 @@ public class InAppDemoServer(
 
     private fun newChats() = DemoChats(clock, ::happen)
 
-    private fun newMarketplace() = DemoMarketplace(clock, accounts)
+    private fun newMarketplace() = DemoMarketplace(clock, accounts, photos)
 
     /** After the accounts and the chats: it moves money in the ones, and shows it in the others. */
     private fun newTransfers() = DemoTransfers(clock, accounts, ::happen, chats::showMoney)
@@ -92,7 +93,7 @@ public class InAppDemoServer(
         events.launch { DemoEvent(mutex, signals::emit).event() }
     }
 
-    private fun answer(request: DemoRequest): DemoAnswer = when (request.path.getOrNull(1)) {
+    private suspend fun answer(request: DemoRequest): DemoAnswer = when (request.path.getOrNull(1)) {
         "accounts" -> accounts.answer(request)
         "transfers" -> transfers.answer(request)
         "chat" -> chats.answer(request)

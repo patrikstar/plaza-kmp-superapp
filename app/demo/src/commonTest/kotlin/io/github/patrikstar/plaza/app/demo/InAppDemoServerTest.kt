@@ -85,6 +85,7 @@ class InAppDemoServerTest {
         private val events = TestScope()
         val server = InAppDemoServer(
             scope = events.backgroundScope,
+            photos = { it.encodeToByteArray() },
             clock = object : Clock {
                 override fun now() = now
             },
@@ -395,13 +396,13 @@ class InAppDemoServerTest {
     }
 
     @Test
-    fun everyListingHasItsPicture() = demo { fixture ->
-        val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47)
+    fun everyListingHasItsPhoto() = demo { fixture ->
         val listings = fixture.http.get(MarketplaceApi.Listings()).body<ListingsResponse>().listings
+        assertEquals(demoPhotoIds, listings.map { it.coverPhotoId }.toSet())
         for (size in PhotoSizes.ALL) {
             for (listing in listings) {
                 val photo = fixture.http.get(MarketplaceApi.Photo(listing.coverPhotoId, size)).body<ByteArray>()
-                assertContentEquals(png, photo.copyOf(png.size), listing.title)
+                assertEquals(listing.coverPhotoId, photo.decodeToString(), listing.title)
             }
         }
     }

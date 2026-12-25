@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
+import io.github.patrikstar.plaza.app.demo.DemoPhotos
 import io.github.patrikstar.plaza.app.graph.plazaModule
 import io.github.patrikstar.plaza.core.common.AppInfo
 import io.github.patrikstar.plaza.core.common.iosAppInfo
@@ -31,9 +32,13 @@ fun initKoin() {
 /** What only this assembler knows; also gives the Koin Compiler Plugin a local definition (KOIN-W013). */
 private val iosSwiftUIAppModule: Module = module {
     single<AppInfo> { create(::iosSwiftUIAppInfo) }
+    single<DemoPhotos> { create(::noDemoPhotos) }
     single<DataStoreDirectory> { create(::iosDataStoreDirectory) }
     single<DatabaseDirectory> { create(::iosDatabaseDirectory) }
     single<ServerAddress> { create(::iosServerAddress) }
 }
+
+/** The marketplace has no SwiftUI screens yet (ADR-050); they will bring the photos in the app's own bundle. */
+private fun noDemoPhotos(): DemoPhotos = DemoPhotos { null }
 
 private fun iosSwiftUIAppInfo(): AppInfo = iosAppInfo(AppInfo.Platform.IosSwiftUI)

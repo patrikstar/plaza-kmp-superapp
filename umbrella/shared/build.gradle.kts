@@ -60,6 +60,7 @@ kotlin {
             api(projects.feature.split.presentation)
             api(projects.feature.transfers.api)
             api(projects.feature.transfers.presentation)
+            implementation(projects.app.demo)
             implementation(projects.app.graph)
             implementation(projects.core.common)
             implementation(projects.shared.kernel)
