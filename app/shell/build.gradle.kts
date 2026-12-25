@@ -9,6 +9,7 @@ kotlin {
     sourceSets {
         commonMain.dependencies {
             implementation(projects.core.designsystem)
+            implementation(projects.core.images)
             implementation(projects.feature.settings.api)
             // `api`: PlazaApp's parameter is EntryProviderScope<Route> — callers need both types.
             api(projects.core.navigation)
@@ -16,6 +17,8 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.androidx.lifecycle.viewmodelNavigation3)
             implementation(libs.koin.compose)
+            // LocalPlatformContext, to install the image loader.
+            implementation(libs.coil.composeUi)
         }
     }
 }

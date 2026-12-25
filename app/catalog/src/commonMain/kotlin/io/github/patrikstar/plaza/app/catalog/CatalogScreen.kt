@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
@@ -46,6 +47,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaGroupedRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaMark
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaPhoto
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSearchField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
@@ -200,6 +202,9 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             val isLocked = label == "Name"
             PlazaValueRow(label, value, onClick = if (isLocked) null else ({}), isLocked = isLocked)
         }
+
+        SectionHeader("Photo (not loaded yet)")
+        PlazaPhoto(url = "", contentDescription = null, modifier = Modifier.size(96.dp))
 
         SectionHeader("Loading skeleton")
         SkeletonCard(listOf(DpSize(80.dp, 12.dp), DpSize(180.dp, 36.dp)))

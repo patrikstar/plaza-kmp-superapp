@@ -49,6 +49,7 @@ class PlazaDatabaseSchemaTest {
                     "chat_message",
                     "chat_reaction",
                     "chat_outbox",
+                    "marketplace_listing",
                     "split_group",
                     "split_member",
                     "split_expense",

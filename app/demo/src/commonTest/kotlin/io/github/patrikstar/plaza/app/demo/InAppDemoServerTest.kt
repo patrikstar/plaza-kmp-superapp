@@ -18,6 +18,13 @@ import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
 import io.github.patrikstar.plaza.feature.kyc.contract.KycApi
+import io.github.patrikstar.plaza.feature.marketplace.contract.ListingCategories
+import io.github.patrikstar.plaza.feature.marketplace.contract.ListingConditions
+import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
+import io.github.patrikstar.plaza.feature.marketplace.contract.ListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
+import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.PhotoSizes
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileApi
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
@@ -37,15 +44,20 @@ import io.github.patrikstar.plaza.feature.transfers.contract.TransfersSignal
 import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.ktor.client.call.body
 import io.ktor.client.plugins.ResponseException
+import io.ktor.client.plugins.resources.delete
 import io.ktor.client.plugins.resources.get
 import io.ktor.client.plugins.resources.patch
 import io.ktor.client.plugins.resources.put
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
+import io.ktor.http.ContentType
+import io.ktor.http.contentType
 import kotlin.test.Test
 import kotlin.test.assertContains
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 import kotlin.time.Clock
@@ -343,5 +355,70 @@ class InAppDemoServerTest {
         fixture.passAMinute()
 
         assertEquals(before, fixture.bank().copy(cards = before.cards))
+    }
+
+    @Test
+    fun theMarketplaceCanBeSearched() = demo { fixture ->
+        suspend fun titles(query: MarketplaceApi.Listings) =
+            fixture.http.get(query).body<ListingsResponse>().listings.map { it.title }
+        val first = fixture.http.get(MarketplaceApi.Listings(limit = 3)).body<ListingsResponse>()
+        val rest = fixture.http.get(MarketplaceApi.Listings(after = first.next)).body<ListingsResponse>()
+
+        assertEquals("City bike, 28 inch", first.listings.first().title)
+        assertEquals(titles(MarketplaceApi.Listings()), (first.listings + rest.listings).map { it.title })
+        assertEquals(listOf("City bike, 28 inch"), titles(MarketplaceApi.Listings(text = "BIKE tyres")))
+        assertEquals(
+            listOf("Desk lamp", "Film camera"),
+            titles(
+                MarketplaceApi.Listings(currency = "UAH", minPrice = 400_00, maxPrice = 3_000_00, sort = "cheapest"),
+            ),
+        )
+    }
+
+    @Test
+    fun everyListingHasItsPicture() = demo { fixture ->
+        val png = byteArrayOf(0x89.toByte(), 0x50, 0x4E, 0x47)
+        val listings = fixture.http.get(MarketplaceApi.Listings()).body<ListingsResponse>().listings
+        for (size in PhotoSizes.ALL) {
+            for (listing in listings) {
+                val photo = fixture.http.get(MarketplaceApi.Photo(listing.coverPhotoId, size)).body<ByteArray>()
+                assertContentEquals(png, photo.copyOf(png.size), listing.title)
+            }
+        }
+    }
+
+    @Test
+    fun theUserSellsAThing() = demo { fixture ->
+        suspend fun mine() = fixture.http.get(MarketplaceApi.MyListings()).body<MyListingsResponse>().listings
+        val request = ListingRequest(
+            title = "Skates",
+            description = "Size 39",
+            priceMinor = 900_00,
+            currency = "UAH",
+            category = ListingCategories.SPORT,
+            condition = ListingConditions.USED,
+            city = "Lviv",
+            photoIds = listOf("photo"),
+        )
+        suspend fun publish() = fixture.http.put(MarketplaceApi.Listing("skates")) { setBody(request) }
+        assertFailsWith<ResponseException>("The photo isn't there") { publish() }
+
+        for (size in PhotoSizes.ALL) {
+            fixture.http.put(MarketplaceApi.Photo("photo", size)) {
+                contentType(ContentType.Image.JPEG)
+                setBody(byteArrayOf(0xFF.toByte(), 0xD8.toByte()))
+            }
+        }
+        publish()
+        assertEquals("Skates", mine().first().title)
+        val photo = fixture.http.get(MarketplaceApi.Photo("photo", PhotoSizes.FULL)).body<ByteArray>()
+        assertContentEquals(byteArrayOf(0xFF.toByte(), 0xD8.toByte()), photo)
+
+        assertFailsWith<ResponseException>("Not the user's") {
+            fixture.http.delete(MarketplaceApi.Listing("demo-bike"))
+        }
+        fixture.http.delete(MarketplaceApi.Listing("skates"))
+        assertFalse(mine().any { it.title == "Skates" })
+        assertFailsWith<ResponseException> { fixture.http.get(MarketplaceApi.Listing("skates")) }
     }
 }

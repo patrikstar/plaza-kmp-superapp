@@ -14,6 +14,8 @@ import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatEntries
 import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatTabAppearance
 import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycEntries
 import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycMiniAppAppearance
+import io.github.patrikstar.plaza.feature.marketplace.ui.navigation.marketplaceEntries
+import io.github.patrikstar.plaza.feature.marketplace.ui.navigation.marketplaceMiniAppAppearance
 import io.github.patrikstar.plaza.feature.profile.ui.navigation.profileEntries
 import io.github.patrikstar.plaza.feature.profile.ui.navigation.profileTabAppearance
 import io.github.patrikstar.plaza.feature.rates.ui.navigation.ratesEntries
@@ -49,6 +51,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
                     splitMiniAppAppearance,
                     ratesMiniAppAppearance,
                     budgetMiniAppAppearance,
+                    marketplaceMiniAppAppearance,
                     kycMiniAppAppearance,
                 ),
             )
@@ -56,6 +59,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
             transfersEntries()
             chatEntries()
             kycEntries()
+            marketplaceEntries()
             profileEntries()
         },
         tabs = listOf(homeTabAppearance, chatTabAppearance, profileTabAppearance, settingsTabAppearance),

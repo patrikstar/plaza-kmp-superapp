@@ -56,6 +56,7 @@ dependencies {
     testImplementation(projects.feature.budget.ui)
     testImplementation(projects.feature.chat.ui)
     testImplementation(projects.feature.kyc.ui)
+    testImplementation(projects.feature.marketplace.ui)
     testImplementation(projects.feature.profile.ui)
     testImplementation(projects.feature.rates.ui)
     testImplementation(projects.feature.settings.ui)

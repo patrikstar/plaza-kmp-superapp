@@ -14,6 +14,7 @@ import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
@@ -93,6 +94,32 @@ class MainFlowsTest {
 
         waitFor(hasContentDescription("Open another account", substring = true))
         waitFor(hasText("Recent on Currency account"))
+    }
+
+    @Test
+    fun aListingIsFoundAndOpened() {
+        click(hasText("Marketplace"))
+        waitFor(hasText("City bike, 28 inch"))
+        click(hasContentDescription("Search listings"))
+        compose.onNode(hasSetTextAction()).performTextInput("lamp")
+        compose.waitUntilDoesNotExist(hasText("City bike, 28 inch"), TIMEOUT_MILLIS)
+        click(hasText("Desk lamp"))
+
+        waitFor(hasText("Warm light", substring = true))
+        waitFor(hasText("Seller"))
+        compose.onNode(hasText("Take down the listing")).assertDoesNotExist()
+    }
+
+    @Test
+    fun myListingIsTakenDown() {
+        click(hasText("Marketplace"))
+        click(hasContentDescription("My listings"))
+        click(hasText("Film camera"))
+        waitFor(hasText("Take down the listing"))
+        compose.onNode(hasText("Take down the listing")).performScrollTo().performClick()
+        click(hasText("Take down"))
+
+        waitFor(hasText("You aren’t selling anything"))
     }
 
     private fun swipeSlider(from: String) {

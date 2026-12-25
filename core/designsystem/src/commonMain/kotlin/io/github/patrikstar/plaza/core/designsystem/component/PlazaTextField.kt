@@ -18,8 +18,8 @@ import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.window.reportingTyping
 
 /**
- * A single-line form field: Material 3 outlined text field with Plaza shape and type (colors come from the theme's
- * Material color scheme). The SwiftUI twin is a system `TextField` inside a `Form` section.
+ * A form field, of a single line unless [maxLines] says otherwise: Material 3 outlined text field with Plaza shape and
+ * type (colors come from the theme's Material color scheme). The SwiftUI twin is a system `TextField` inside a `Form` section.
  *
  * [errorText] `null` = valid; otherwise it replaces the supporting text and the field is drawn in the error color.
  * [suffix]: a unit after the value, e.g. the currency code. [visualTransformation] and [trailing] are for fields
@@ -38,6 +38,8 @@ public fun PlazaTextField(
     visualTransformation: VisualTransformation = VisualTransformation.None,
     trailing: (@Composable () -> Unit)? = null,
     readOnly: Boolean = false,
+    minLines: Int = 1,
+    maxLines: Int = 1,
 ) {
     OutlinedTextField(
         value = value,
@@ -50,7 +52,9 @@ public fun PlazaTextField(
         },
         supportingText = errorText?.let { { Text(it) } },
         isError = errorText != null,
-        singleLine = true,
+        singleLine = maxLines == 1,
+        minLines = minLines,
+        maxLines = maxLines,
         keyboardOptions = keyboardOptions,
         keyboardActions = keyboardActions,
         visualTransformation = visualTransformation,

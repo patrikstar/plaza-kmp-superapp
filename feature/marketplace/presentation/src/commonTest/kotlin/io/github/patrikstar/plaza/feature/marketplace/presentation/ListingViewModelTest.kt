@@ -1,0 +1,107 @@
+package io.github.patrikstar.plaza.feature.marketplace.presentation
+
+import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
+import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
+import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingDialog
+import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingIntent
+import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.mine.MyListingsViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertNotNull
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
+import kotlinx.coroutines.test.runTest
+
+class ListingViewModelTest : MainDispatcherTest() {
+
+    private val repository = FakeMarketplaceRepository().apply { listings[BIKE.id] = BIKE }
+    private val route = MarketplaceRoute.Listing(BIKE.id.value)
+    private val navigator = Navigator(Home).apply {
+        navigate(MarketplaceRoute.Feed)
+        navigate(route)
+    }
+
+    private fun viewModel() = ListingViewModel(route, repository, FakeMoneyFormatter, { TODAY }, navigator)
+
+    @Test
+    fun showsTheListing() {
+        val state = viewModel().state.value
+
+        assertEquals("City bike" to "UAH 650000", state.title to state.price)
+        assertEquals(listOf("full/1", "full/2"), state.photoUrls)
+        assertTrue(state.publishedOn!!.isYesterday)
+        assertFalse(state.isMine)
+    }
+
+    @Test
+    fun followsMyChanges() = runTest {
+        repository.listings[BIKE.id] = BIKE.copy(isMine = true)
+        val viewModel = viewModel()
+        repository.listings[BIKE.id] = BIKE.copy(isMine = true, title = "Red bike")
+        repository.change()
+
+        assertEquals("Red bike", viewModel.state.value.title)
+    }
+
+    @Test
+    fun aListingThatIsGoneSaysSo() {
+        repository.listings.clear()
+        val viewModel = viewModel()
+
+        assertNotNull(viewModel.overlays.value.dialog)
+        assertTrue(viewModel.state.value.isLoading)
+    }
+
+    @Test
+    fun onlyMineCanBeTakenDown() {
+        val viewModel = viewModel()
+        viewModel.onIntent(ListingIntent.TakeDownClicked)
+        viewModel.onIntent(ListingIntent.TakeDownConfirmed)
+        viewModel.onIntent(ListingIntent.EditClicked)
+
+        assertNull(viewModel.overlays.value.dialog)
+        assertEquals(route, navigator.current)
+        assertTrue(BIKE.id in repository.listings)
+    }
+
+    @Test
+    fun takingDownLeavesWithoutANotFound() {
+        repository.listings[BIKE.id] = BIKE.copy(isMine = true)
+        val viewModel = viewModel()
+        viewModel.onIntent(ListingIntent.TakeDownClicked)
+        assertEquals(ListingDialog.ConfirmTakeDown("City bike"), viewModel.overlays.value.dialog)
+
+        viewModel.onIntent(ListingIntent.TakeDownConfirmed)
+        assertNull(viewModel.overlays.value.dialog)
+        assertEquals(MarketplaceRoute.Feed, navigator.current)
+    }
+
+    @Test
+    fun aFailedTakeDownCanBeRepeated() {
+        repository.listings[BIKE.id] = BIKE.copy(isMine = true)
+        val viewModel = viewModel()
+        repository.failure = AppError(ClientErrorCodes.NO_CONNECTION)
+        viewModel.onIntent(ListingIntent.TakeDownConfirmed)
+        assertNotNull(viewModel.overlays.value.dialog)
+        assertEquals(route, navigator.current)
+
+        repository.failure = null
+        viewModel.onIntent(ListingIntent.TakeDownConfirmed)
+        assertEquals(MarketplaceRoute.Feed, navigator.current)
+    }
+
+    @Test
+    fun myListingsOpenAndFollowChanges() {
+        val viewModel = MyListingsViewModel(repository, FakeMoneyFormatter, navigator)
+        assertFalse(viewModel.state.value.isLoading)
+
+        repository.mine.value = listOf(summary("bike"))
+        assertEquals(listOf("bike"), viewModel.state.value.listings.map { it.id })
+    }
+}
