@@ -64,7 +64,9 @@ Nobody knows the marketplace. `feature/marketplace` has `contract`, `domain`, `d
 - **`chat:api`** is new: `ChatRoute` moves there, and `DirectChats` opens the conversation with a person by id. The marketplace opens it
   with a text to start from, which the buyer can change: "Hello! Is "…" still for sale?".
 - **Such a conversation tells nobody's email.** Until now each side got the other's. `PersonResponse.email` becomes optional, and only
-  whoever typed the address gets it. Conversations that exist stay as they are.
+  whoever typed the address gets it, which the server remembers per member. Conversations that exist stay as they are.
+- `POST /v1/chat/people/{id}/conversation` opens it, the same one every time; the app asks only when it has none yet. The other person
+  hears of it from the first message.
 - Starting one counts towards the same limit as adding by email.
 
 ### Buying
@@ -97,7 +99,7 @@ Nobody knows the marketplace. `feature/marketplace` has `contract`, `domain`, `d
 
 ### Three pull requests, each usable
 1. Listings with photos, the feed, search, my listings. **Done**; the photo picker for iOS is written, but not built or tried yet.
-2. `chat:api` and writing to the seller.
+2. `chat:api` and writing to the seller. **Done.**
 3. Holding money, orders, deadlines.
 
 ## Consequences
