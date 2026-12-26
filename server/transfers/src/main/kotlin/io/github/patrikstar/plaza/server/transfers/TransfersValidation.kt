@@ -23,6 +23,7 @@ internal data class ValidPayment(
     val saveRecipient: Boolean,
     val requestId: UUID?,
     val heldFor: UUID?,
+    val heldTerms: String?,
     val code: String?,
 )
 
@@ -41,6 +42,8 @@ internal fun PaymentRequest.validated(): ValidPayment {
         // Only somebody in Plaza can be waited for, and a request for money is paid at once.
         FieldError("heldFor", ValidationCodes.INVALID_FORMAT)
             .takeIf { heldFor != null && (number?.personId == null || requestId != null) },
+        heldTerms?.let { textError(it, TransfersRules.MAX_HELD_TERMS_LENGTH) }?.let { FieldError("heldTerms", it) },
+        FieldError("heldTerms", ValidationCodes.INVALID_FORMAT).takeIf { heldTerms != null && heldFor == null },
     )
     if (number == null || errors.isNotEmpty()) throw validationFailed(errors)
     return ValidPayment(
@@ -54,6 +57,7 @@ internal fun PaymentRequest.validated(): ValidPayment {
         saveRecipient = saveRecipient && number.personId == null,
         requestId = requestId?.let(::uuid),
         heldFor = heldFor?.let(::uuid),
+        heldTerms = heldTerms,
         code = code,
     )
 }

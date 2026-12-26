@@ -4,6 +4,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
+import kotlin.time.Duration.Companion.seconds
 
 class ServerConfigTest {
 
@@ -47,6 +48,20 @@ class ServerConfigTest {
     @Test
     fun aShortTokenSecretIsRefused() {
         assertFailsWith<IllegalArgumentException> { ServerConfig.from(mapOf("PLAZA_TOKEN_SECRET" to "short")) }
+    }
+
+    @Test
+    fun parcelsCanBeFasterOrSlower() {
+        assertEquals(40.seconds, ServerConfig.from(emptyMap()).delivery.stepTime)
+        assertEquals(
+            5.seconds,
+            ServerConfig.from(mapOf("PLAZA_DELIVERY_STEP_SECONDS" to "5")).delivery.stepTime,
+        )
+        listOf("0", "-1", "soon").forEach { time ->
+            assertFailsWith<IllegalArgumentException> {
+                ServerConfig.from(mapOf("PLAZA_DELIVERY_STEP_SECONDS" to time))
+            }
+        }
     }
 
     @Test

@@ -79,6 +79,8 @@ internal fun ApplicationTestBuilder.serverOn(
             put("PLAZA_DB_URL", postgres.jdbcUrl)
             put("PLAZA_DB_USER", postgres.username)
             put("PLAZA_DB_PASSWORD", postgres.password)
+            // Parcels hurry.
+            put("PLAZA_DELIVERY_STEP_SECONDS", "1")
             if (ratesUrl != null) put("PLAZA_RATES_URL", ratesUrl)
             if (mailpit != null) {
                 put("PLAZA_SMTP_HOST", mailpit.host)

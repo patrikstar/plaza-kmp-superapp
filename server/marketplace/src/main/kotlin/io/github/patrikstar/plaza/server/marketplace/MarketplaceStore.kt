@@ -58,6 +58,7 @@ internal enum class ListingStatus(val key: String) {
 
 /**
  * @property id the held payment's, too.
+ * @property isByParcel the delivery service has a parcel with the same id.
  * @property deadline `null` once it is over, when [endedBy] is one of `OrderEnders`.
  */
 internal data class OrderRecord(
@@ -67,6 +68,7 @@ internal data class OrderRecord(
     val buyerId: UUID,
     val title: String,
     val price: Money,
+    val isByParcel: Boolean,
     val status: OrderStatus,
     val createdAt: Long,
     val deadline: Long?,
@@ -76,6 +78,7 @@ internal data class OrderRecord(
 /** [key] is stored, and one of `OrderStatuses`. */
 internal enum class OrderStatus(val key: String) {
     Paid(OrderStatuses.PAID),
+    Shipped(OrderStatuses.SHIPPED),
     HandedOver(OrderStatuses.HANDED_OVER),
     Completed(OrderStatuses.COMPLETED),
     Cancelled(OrderStatuses.CANCELLED),
@@ -237,6 +240,7 @@ internal object MarketplaceRecords {
             it[title] = order.title
             it[priceMinor] = order.price.amountMinor
             it[currencyCode] = order.price.currency.code
+            it[byParcel] = order.isByParcel
             it[status] = order.status.key
             it[createdAt] = order.createdAt
             it[deadline] = order.deadline
@@ -265,6 +269,7 @@ internal object MarketplaceRecords {
         buyerId = this[Orders.buyerId],
         title = this[Orders.title],
         price = Money(this[Orders.priceMinor], bankCurrency(this[Orders.currencyCode])),
+        isByParcel = this[Orders.byParcel],
         status = OrderStatus.entries.first { it.key == this[Orders.status] },
         createdAt = this[Orders.createdAt],
         deadline = this[Orders.deadline],
@@ -356,6 +361,7 @@ private object Orders : Table("marketplace_order") {
     val priceMinor = long("price_minor")
     val currencyCode = text("currency_code")
     val status = text("status")
+    val byParcel = bool("by_parcel")
     val createdAt = long("created_at")
     val deadline = long("deadline").nullable()
     val endedBy = text("ended_by").nullable()

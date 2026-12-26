@@ -140,6 +140,7 @@ public data class OwnTransferRequest(
  * @property requestId the request for money it pays: of the same person, amount and currency.
  * @property heldFor what a user of Plaza sells me, by its id (ADR-050): the money leaves my account, but waits until the
  *   purchase is over. Only to a [RecipientAccountDto.KIND_PERSON], and not together with [requestId].
+ * @property heldTerms how the purchase changes hands (ADR-051). Only whoever sells understands it; needs [heldFor].
  */
 @Serializable
 public class PaymentRequest(
@@ -152,6 +153,7 @@ public class PaymentRequest(
     public val saveRecipient: Boolean = false,
     public val requestId: String? = null,
     public val heldFor: String? = null,
+    public val heldTerms: String? = null,
     public val code: String? = null,
 )
 
