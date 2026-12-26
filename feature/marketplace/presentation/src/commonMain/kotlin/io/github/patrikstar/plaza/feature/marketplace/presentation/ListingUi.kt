@@ -29,7 +29,7 @@ public enum class ConditionUi { New, Used }
 public enum class ListingStatusUi { Active, Reserved, Sold }
 
 /** @property month 1 to 12. */
-public data class DayUi(
+public data class MarketplaceDayUi(
     val year: Int,
     val month: Int,
     val day: Int,
@@ -38,7 +38,7 @@ public data class DayUi(
 )
 
 /** @property time 24-hour, `14:05`: the format both of the app's languages use. */
-public data class MomentUi(val day: DayUi, val time: String)
+public data class MomentUi(val day: MarketplaceDayUi, val time: String)
 
 internal fun LocalDateTime.toUi(today: LocalDate) = MomentUi(
     day = date.toUi(today),
@@ -81,7 +81,7 @@ internal fun ListingStatus.toUi(): ListingStatusUi = when (this) {
     ListingStatus.Sold -> ListingStatusUi.Sold
 }
 
-internal fun LocalDate.toUi(today: LocalDate) = DayUi(
+internal fun LocalDate.toUi(today: LocalDate) = MarketplaceDayUi(
     year = year,
     month = month.number,
     day = day,

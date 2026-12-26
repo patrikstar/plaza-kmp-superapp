@@ -85,7 +85,7 @@ public class ListingFormViewModel internal constructor(
                 isLoading = false,
                 photos = listing.photos.map { FormPhoto.Published(it.id, it.previewUrl) },
                 title = listing.title,
-                description = listing.description,
+                descriptionText = listing.description,
                 price = AmountParser.toInput(listing.price),
                 currencyCode = listing.price.currency.code,
                 category = listing.category.toUi(),
@@ -144,11 +144,11 @@ public class ListingFormViewModel internal constructor(
 
 /** What the user fills in, to tell whether anything has changed. */
 private fun ListingFormUiState.toContent(): List<Any?> =
-    listOf(photos.map { it.id }, title, description, price, currencyCode, category, condition, city)
+    listOf(photos.map { it.id }, title, descriptionText, price, currencyCode, category, condition, city)
 
 private fun ListingFormUiState.with(field: ListingField, text: String) = when (field) {
     ListingField.Title -> copy(title = text)
-    ListingField.Description -> copy(description = text)
+    ListingField.Description -> copy(descriptionText = text)
     ListingField.Price -> copy(price = text)
     ListingField.City -> copy(city = text)
     ListingField.Photos, ListingField.Category -> this
@@ -164,7 +164,7 @@ private fun ListingFormUiState.findErrors(): Map<ListingField, ListingFieldError
     if (photos.isEmpty()) put(ListingField.Photos, ListingFieldError.Required)
     if (category == null) put(ListingField.Category, ListingFieldError.Required)
     textError(title, ListingRules.MAX_TITLE_LENGTH)?.let { put(ListingField.Title, it) }
-    textError(description, ListingRules.MAX_DESCRIPTION_LENGTH)?.let { put(ListingField.Description, it) }
+    textError(descriptionText, ListingRules.MAX_DESCRIPTION_LENGTH)?.let { put(ListingField.Description, it) }
     textError(city, ListingRules.MAX_CITY_LENGTH)?.let { put(ListingField.City, it) }
     (parsePrice() as? AmountParseResult.Invalid)?.let { put(ListingField.Price, it.error.toFieldError()) }
 }
@@ -189,7 +189,7 @@ private fun ListingFormUiState.toDraft(): ListingDraft? {
     val price: Money = (parsePrice() as? AmountParseResult.Valid)?.money ?: return null
     return ListingDraft(
         title = title.trim(),
-        description = description.trim(),
+        description = descriptionText.trim(),
         price = price,
         category = category?.toDomain() ?: return null,
         condition = condition.toDomain(),

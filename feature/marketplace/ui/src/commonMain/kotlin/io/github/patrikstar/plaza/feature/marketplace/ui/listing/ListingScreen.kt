@@ -50,8 +50,8 @@ import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.marketplace.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ConditionUi
-import io.github.patrikstar.plaza.feature.marketplace.presentation.DayUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ListingStatusUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.MarketplaceDayUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingDialog
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingIntent
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingUiState
@@ -237,7 +237,7 @@ private fun Details(state: ListingUiState) {
         Caption(listOfNotNull(state.city, state.publishedOn?.let { dayText(it) }).joinToString(" · "))
     }
     PlazaCard(Modifier.fillMaxWidth()) {
-        SelectionContainer { Text(state.description, style = PlazaTheme.typography.body) }
+        SelectionContainer { Text(state.descriptionText, style = PlazaTheme.typography.body) }
     }
 }
 
@@ -252,13 +252,13 @@ private val previewState = ListingUiState(
     isLoading = false,
     title = "City bike with a basket",
     price = "₴ 6 500,00",
-    description = "Seven gears, new tyres. Ready to ride.",
+    descriptionText = "Seven gears, new tyres. Ready to ride.",
     category = CategoryUi.Sport,
     condition = ConditionUi.Used,
     city = "Lviv",
     sellerName = "Olena",
     photoUrls = listOf("1", "2"),
-    publishedOn = DayUi(2026, 12, 18, isToday = false, isYesterday = false),
+    publishedOn = MarketplaceDayUi(2026, 12, 18, isToday = false, isYesterday = false),
 )
 
 @Preview

@@ -14,9 +14,9 @@ import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.feature.marketplace.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ConditionUi
-import io.github.patrikstar.plaza.feature.marketplace.presentation.DayUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ListingItem
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ListingStatusUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.MarketplaceDayUi
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.Res
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.category_books
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.category_clothes
@@ -66,7 +66,7 @@ internal fun listingStatusText(status: ListingStatusUi): String? = when (status)
 }
 
 @Composable
-internal fun dayText(day: DayUi): String = when {
+internal fun dayText(day: MarketplaceDayUi): String = when {
     day.isToday -> stringResource(Res.string.date_today)
     day.isYesterday -> stringResource(Res.string.date_yesterday)
     else -> longDayText(day)
@@ -74,7 +74,7 @@ internal fun dayText(day: DayUi): String = when {
 
 /** Inside a sentence. */
 @Composable
-internal fun longDayText(day: DayUi): String = PlazaStrings.longDate(day.day, day.month, day.year)
+internal fun longDayText(day: MarketplaceDayUi): String = PlazaStrings.longDate(day.day, day.month, day.year)
 
 /** One choice of several, as a chip with nothing but text. */
 @Composable

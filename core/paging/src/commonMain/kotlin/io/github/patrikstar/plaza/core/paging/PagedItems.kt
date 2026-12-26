@@ -5,6 +5,9 @@ import androidx.paging.LoadState
 import androidx.paging.PagingData
 import androidx.paging.PagingDataEvent
 import androidx.paging.PagingDataPresenter
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -13,6 +16,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * The pages of a Paging 3 flow as one plain list: what `collectAsLazyPagingItems()` is for Compose, for SwiftUI.
@@ -48,9 +52,37 @@ public class PagedItems<T : Any>(private val pages: Flow<PagingData<T>>) {
         presenter.retry()
     }
 
+    /** Loads everything again from the first page, and returns when it is there or has failed. Needs [keepLoading] running. */
+    public suspend fun refresh() {
+        withContext(Dispatchers.Main) {
+            val finished = CompletableDeferred<Unit>()
+            var hasStarted = false
+            // Not `loadStateFlow`: a quick load could start and end between two of its values.
+            val listener = { states: CombinedLoadStates ->
+                if (states.refresh is LoadState.Loading) {
+                    hasStarted = true
+                } else if (hasStarted) {
+                    finished.complete(Unit)
+                }
+            }
+            presenter.addLoadStateListener(listener)
+            try {
+                presenter.refresh()
+                withTimeoutOrNull(MAX_REFRESH) { finished.await() }
+            } finally {
+                presenter.removeLoadStateListener(listener)
+            }
+        }
+    }
+
     private fun publish() {
         val items = presenter.snapshot().items
         _state.value = PagedItemsState(items, statusOf(presenter.loadStateFlow.value, hasItems = items.isNotEmpty()))
+    }
+
+    private companion object {
+        /** The list goes on loading; only the spinner of "pull to refresh" must not turn for ever. */
+        val MAX_REFRESH: Duration = 30.seconds
     }
 }
 

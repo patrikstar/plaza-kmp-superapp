@@ -3,10 +3,11 @@ package io.github.patrikstar.plaza.feature.marketplace.presentation.listing
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.marketplace.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ConditionUi
-import io.github.patrikstar.plaza.feature.marketplace.presentation.DayUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ListingStatusUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.MarketplaceDayUi
 
 /**
+ * @property descriptionText not just `description`: every Objective-C object has one already, so Swift would get another name.
  * @property photoUrls the cover first.
  * @property orderId of my purchase or sale of it; `null` for none, or a cancelled one.
  */
@@ -14,14 +15,14 @@ public data class ListingUiState(
     val isLoading: Boolean = true,
     val title: String = "",
     val price: String = "",
-    val description: String = "",
+    val descriptionText: String = "",
     val category: CategoryUi = CategoryUi.Other,
     val condition: ConditionUi = ConditionUi.Used,
     val city: String = "",
     val sellerName: String = "",
     val isMine: Boolean = false,
     val photoUrls: List<String> = emptyList(),
-    val publishedOn: DayUi? = null,
+    val publishedOn: MarketplaceDayUi? = null,
     val status: ListingStatusUi = ListingStatusUi.Active,
     val orderId: String? = null,
 ) {

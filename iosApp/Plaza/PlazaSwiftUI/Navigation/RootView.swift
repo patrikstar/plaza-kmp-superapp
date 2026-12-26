@@ -75,6 +75,10 @@ private struct ScreensView: View {
         }
         // Lives as long as the root view (= the app): keeps Swift in sync with every Kotlin back stack change.
         .task { await router.observe() }
+        // Kotlin has removed the files of the pictures (ADR-034).
+        .onChange(of: router.selectedTab == nil) { _, isSignedOut in
+            if isSignedOut { PictureCache.clear() }
+        }
         // Here and not on each tab, whose `.task` runs only while it is open.
         .task {
             for await newCounts in Shell.shared.tabCounts() {
@@ -134,6 +138,8 @@ private struct RouteView: View {
             ChatDestination(route: chat)
         } else if let kyc = route as? any KycRoute {
             KycDestination(route: kyc)
+        } else if let marketplace = route as? any MarketplaceRoute {
+            MarketplaceDestination(route: marketplace)
         } else if let profile = route as? any ProfileRoute {
             ProfileDestination(route: profile)
         } else if let rates = route as? any RatesRoute {

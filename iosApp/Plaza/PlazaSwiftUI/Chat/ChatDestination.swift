@@ -12,7 +12,7 @@ struct ChatDestination: View {
         case .newChat:
             NewChatView()
         case .conversation(let conversation):
-            ConversationView(conversationId: conversation.conversationId)
+            ConversationView(route: conversation)
         }
     }
 }

@@ -490,6 +490,16 @@
         }
       }
     },
+    "A listing can have up to %lld. The rest weren’t added." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "В оголошенні може бути до %lld. Решту не додано."
+          }
+        }
+      }
+    },
     "A payment is on its way" : {
       "localizations" : {
         "uk" : {
@@ -577,6 +587,16 @@
         }
       }
     },
+    "Add at least one photo" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додайте хоча б одне фото"
+          }
+        }
+      }
+    },
     "Add by hand" : {
       "localizations" : {
         "uk" : {
@@ -635,6 +655,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Додайте витрату самі або перенесіть її зі Split чи з Банкінгу."
+          }
+        }
+      }
+    },
+    "Add photos" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Додати фото"
           }
         }
       }
@@ -775,6 +805,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Для такої суми потрібен одноразовий код."
+          }
+        }
+      }
+    },
+    "Any" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будь-який"
           }
         }
       }
@@ -953,6 +993,26 @@
         }
       }
     },
+    "Be the first: publish a listing." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Будьте першими: опублікуйте оголошення."
+          }
+        }
+      }
+    },
+    "Books" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Книжки"
+          }
+        }
+      }
+    },
     "Budget" : {
       "localizations" : {
         "uk" : {
@@ -969,6 +1029,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вбудовані категорії зберігають свою назву."
+          }
+        }
+      }
+    },
+    "Buy" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Купити"
           }
         }
       }
@@ -1122,6 +1192,26 @@
         }
       }
     },
+    "Cheapest first" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку дешевші"
+          }
+        }
+      }
+    },
+    "Check the connection if they are in the cloud, or pick others." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перевірте з’єднання, якщо вони у хмарі, або виберіть інші."
+          }
+        }
+      }
+    },
     "Check the number and its country code, like +380 50 123 45 67" : {
       "localizations" : {
         "uk" : {
@@ -1182,6 +1272,26 @@
         }
       }
     },
+    "Choose a category" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть категорію"
+          }
+        }
+      }
+    },
+    "Choose a currency to filter by price and to see the cheapest first." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть валюту, щоб шукати за ціною і бачити спочатку найдешевші."
+          }
+        }
+      }
+    },
     "Choose at least one person" : {
       "localizations" : {
         "uk" : {
@@ -1218,6 +1328,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Очистити"
+          }
+        }
+      }
+    },
+    "Clear filters" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скинути фільтри"
           }
         }
       }
@@ -1272,12 +1392,32 @@
         }
       }
     },
+    "Clothes" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Одяг"
+          }
+        }
+      }
+    },
     "Completed" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Виконано"
+          }
+        }
+      }
+    },
+    "Condition" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Стан"
           }
         }
       }
@@ -1368,6 +1508,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Країна проживання"
+          }
+        }
+      }
+    },
+    "Cover" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обкладинка"
           }
         }
       }
@@ -1584,6 +1734,16 @@
         }
       }
     },
+    "Description" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Опис"
+          }
+        }
+      }
+    },
     "Dining out" : {
       "localizations" : {
         "uk" : {
@@ -1664,6 +1824,16 @@
         }
       }
     },
+    "Edit the listing" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редагування"
+          }
+        }
+      }
+    },
     "Edit: %@" : {
       "localizations" : {
         "uk" : {
@@ -1690,6 +1860,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Редагування"
+          }
+        }
+      }
+    },
+    "Electronics" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Електроніка"
           }
         }
       }
@@ -2069,12 +2249,42 @@
         }
       }
     },
+    "Fill this in" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заповніть це поле"
+          }
+        }
+      }
+    },
     "Filter" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Фільтр"
+          }
+        }
+      }
+    },
+    "Filters" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фільтри"
+          }
+        }
+      }
+    },
+    "Filters · %lld" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фільтри · %lld"
           }
         }
       }
@@ -2142,6 +2352,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "До будь-якого рахунку, безкоштовно"
+          }
+        }
+      }
+    },
+    "For children" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Для дітей"
           }
         }
       }
@@ -2385,6 +2605,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Утримується"
+          }
+        }
+      }
+    },
+    "Hello! Is “%@” still for sale?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вітаю! «%@» ще продається?"
           }
         }
       }
@@ -2815,6 +3045,33 @@
         }
       }
     },
+    "Listing" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оголошення"
+          }
+        }
+      }
+    },
+    "listing.edit" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Edit"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Редагувати"
+          }
+        }
+      }
+    },
     "Loading" : {
       "localizations" : {
         "uk" : {
@@ -2989,6 +3246,16 @@
         }
       }
     },
+    "Loading the listing" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажуємо оголошення"
+          }
+        }
+      }
+    },
     "Loading the payment" : {
       "localizations" : {
         "uk" : {
@@ -3069,6 +3336,16 @@
         }
       }
     },
+    "Loading your listings" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажуємо ваші оголошення"
+          }
+        }
+      }
+    },
     "Loading your profile" : {
       "localizations" : {
         "uk" : {
@@ -3145,6 +3422,43 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зробіть коротшою"
+          }
+        }
+      }
+    },
+    "Make it the cover" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зробити обкладинкою"
+          }
+        }
+      }
+    },
+    "Marketplace" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Маркетплейс"
+          }
+        }
+      }
+    },
+    "marketplace.category.home" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Home"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дім"
           }
         }
       }
@@ -3331,12 +3645,42 @@
         }
       }
     },
+    "Must not be lower than “from”" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Має бути не менше, ніж «від»"
+          }
+        }
+      }
+    },
     "My details are correct, and I agree that the bank checks them." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Мої дані правильні, і я погоджуюся на їх перевірку банком."
+          }
+        }
+      }
+    },
+    "My listing" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Моє оголошення"
+          }
+        }
+      }
+    },
+    "My listings" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мої оголошення"
           }
         }
       }
@@ -3377,6 +3721,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Назви й логотипи належать їхнім власникам. Plaza з ними не повʼязана."
+          }
+        }
+      }
+    },
+    "New" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нове"
           }
         }
       }
@@ -3441,6 +3795,16 @@
         }
       }
     },
+    "New listing" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нове оголошення"
+          }
+        }
+      }
+    },
     "New password" : {
       "localizations" : {
         "uk" : {
@@ -3467,6 +3831,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Нова підписка"
+          }
+        }
+      }
+    },
+    "Newest first" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку нові"
           }
         }
       }
@@ -3527,6 +3901,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Немає зв’язку. Зараз повідомлення не надсилаються."
+          }
+        }
+      }
+    },
+    "No connection. These listings are from your last visit." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає з’єднання. Це оголошення з вашого останнього візиту."
           }
         }
       }
@@ -3725,6 +4109,16 @@
         }
       }
     },
+    "Nobody will see it any more, and it can’t be brought back." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Його більше ніхто не побачить, і повернути його не можна."
+          }
+        }
+      }
+    },
     "None of your accounts is in %@" : {
       "localizations" : {
         "uk" : {
@@ -3741,6 +4135,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Це не схоже на IBAN або номер картки"
+          }
+        }
+      }
+    },
+    "Not chosen" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вибрано"
           }
         }
       }
@@ -3863,6 +4267,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вказано"
+          }
+        }
+      }
+    },
+    "Nothing for sale yet" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поки нічого не продають"
           }
         }
       }
@@ -4053,6 +4467,26 @@
         }
       }
     },
+    "Open the listing" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити оголошення"
+          }
+        }
+      }
+    },
+    "Open the order" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити замовлення"
+          }
+        }
+      }
+    },
     "Open the payment" : {
       "localizations" : {
         "uk" : {
@@ -4101,6 +4535,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Або надішліть гроші з банківського рахунку: платіж з’явиться тут, коли банк його завершить."
+          }
+        }
+      }
+    },
+    "Order" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Порядок"
           }
         }
       }
@@ -4435,12 +4879,54 @@
         }
       }
     },
+    "Photo %lld" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото %lld"
+          }
+        }
+      }
+    },
+    "Photo %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Photo %1$lld of %2$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото %lld із %lld"
+          }
+        }
+      }
+    },
     "Photos" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Фото"
+          }
+        }
+      }
+    },
+    "Photos · %lld of %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Photos · %1$lld of %2$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фото · %lld із %lld"
           }
         }
       }
@@ -4621,6 +5107,36 @@
         }
       }
     },
+    "Price" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ціна"
+          }
+        }
+      }
+    },
+    "Price from" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ціна від"
+          }
+        }
+      }
+    },
+    "Price to" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ціна до"
+          }
+        }
+      }
+    },
     "Processing" : {
       "localizations" : {
         "uk" : {
@@ -4668,12 +5184,32 @@
         }
       }
     },
+    "Publish" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Опублікувати"
+          }
+        }
+      }
+    },
     "Pull down to load them again." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Потягніть униз, щоб завантажити їх знову."
+          }
+        }
+      }
+    },
+    "Purchases and sales" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупки й продажі"
           }
         }
       }
@@ -4808,6 +5344,16 @@
         }
       }
     },
+    "Remove photo %lld" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прибрати фото %lld"
+          }
+        }
+      }
+    },
     "Remove subscription" : {
       "localizations" : {
         "uk" : {
@@ -4884,6 +5430,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запит на гроші"
+          }
+        }
+      }
+    },
+    "Reserved" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зарезервовано"
           }
         }
       }
@@ -4966,6 +5522,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Селфі"
+          }
+        }
+      }
+    },
+    "Sell something" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продати щось"
+          }
+        }
+      }
+    },
+    "Seller" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продавець"
           }
         }
       }
@@ -5217,6 +5793,36 @@
         }
       }
     },
+    "Sold" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продано"
+          }
+        }
+      }
+    },
+    "Some photos can’t be read" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Деякі фото не вдалося прочитати"
+          }
+        }
+      }
+    },
+    "Somebody has just bought it" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це щойно купили"
+          }
+        }
+      }
+    },
     "Someone in the group already has this name" : {
       "localizations" : {
         "uk" : {
@@ -5297,6 +5903,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Поділити його частки між іншими"
+          }
+        }
+      }
+    },
+    "Sport" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спорт"
           }
         }
       }
@@ -5421,6 +6037,36 @@
         }
       }
     },
+    "Take down" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зняти"
+          }
+        }
+      }
+    },
+    "Take down “%@”?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зняти «%@»?"
+          }
+        }
+      }
+    },
+    "Take down the listing" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зняти оголошення"
+          }
+        }
+      }
+    },
     "Take it again" : {
       "localizations" : {
         "uk" : {
@@ -5447,6 +6093,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скасовано"
+          }
+        }
+      }
+    },
+    "Tap a photo to make it the cover." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться фото, щоб зробити його обкладинкою."
           }
         }
       }
@@ -5643,12 +6299,32 @@
         }
       }
     },
+    "The listings didn’t load." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оголошення не завантажились."
+          }
+        }
+      }
+    },
     "The messages didn’t load." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося завантажити повідомлення."
+          }
+        }
+      }
+    },
+    "The money for the sale will go there. Open one on the main screen, or choose another currency." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На нього прийдуть гроші за продаж. Відкрийте його на головному екрані або виберіть іншу валюту."
           }
         }
       }
@@ -5749,6 +6425,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося завантажити решту ваших даних."
+          }
+        }
+      }
+    },
+    "Their money is held for your listing, so it stays as it is. You can cancel the sale in the order." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші покупця утримуються за ваше оголошення, тому воно лишається як є. Продаж можна скасувати в замовленні."
           }
         }
       }
@@ -6004,6 +6690,16 @@
         }
       }
     },
+    "Too long" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Задовгий текст"
+          }
+        }
+      }
+    },
     "Too many digits after the decimal separator" : {
       "comment" : "Error message when the amount has too many digits after the decimal separator.",
       "isCommentAutoGenerated" : true,
@@ -6012,6 +6708,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Забагато цифр після десяткового роздільника"
+          }
+        }
+      }
+    },
+    "Too many photos" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Забагато фото"
           }
         }
       }
@@ -6145,6 +6851,16 @@
         }
       }
     },
+    "Try other words or fewer filters." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спробуйте інші слова або менше фільтрів."
+          }
+        }
+      }
+    },
     "Try other words, a longer period or another amount." : {
       "localizations" : {
         "uk" : {
@@ -6253,6 +6969,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Використати це фото"
+          }
+        }
+      }
+    },
+    "Used" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вживане"
           }
         }
       }
@@ -6387,6 +7113,26 @@
         }
       }
     },
+    "What are you looking for?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Що шукаєте?"
+          }
+        }
+      }
+    },
+    "What are you selling?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Що продаєте?"
+          }
+        }
+      }
+    },
     "What can be done with it" : {
       "localizations" : {
         "uk" : {
@@ -6403,6 +7149,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "На що"
+          }
+        }
+      }
+    },
+    "What you changed here will be lost." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зміни на цьому екрані буде втрачено."
           }
         }
       }
@@ -6437,12 +7193,32 @@
         }
       }
     },
+    "Write" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написати"
+          }
+        }
+      }
+    },
     "Write the first one." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Напишіть перше."
+          }
+        }
+      }
+    },
+    "Write to the seller" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Написати продавцю"
           }
         }
       }
@@ -6571,6 +7347,16 @@
         }
       }
     },
+    "You aren’t selling anything" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви нічого не продаєте"
+          }
+        }
+      }
+    },
     "You have no card in this currency." : {
       "localizations" : {
         "uk" : {
@@ -6617,6 +7403,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спершу потрібен рахунок. Відкрийте його на головному екрані."
+          }
+        }
+      }
+    },
+    "You need an account in %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потрібен рахунок у %@"
           }
         }
       }
@@ -6729,6 +7525,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вашу особу підтверджено"
+          }
+        }
+      }
+    },
+    "Your listings will be here." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут будуть ваші оголошення."
           }
         }
       }

@@ -228,6 +228,8 @@ lands and is caught up later, on the same shared core.
       apps (ADR-042 Amendment 1).
 - [x] Subscriptions: the list with the totals, the catalogue, the form with paying from a card, and the number on the mini-app's icon
       (ADR-052).
+- [x] Marketplace, part 1: the feed with search and filters, a listing, my listings, the form with photos, writing to the seller
+      (ADR-050). The mini-app's icon comes with part 2: buying, orders and parcels.
 - [x] Money in a chat: the sheet that sends, asks and pays (`PersonTransferViewModel`), "Pay" on a request (ADR-047); the slide that
       stays in front after an account closes (ADR-046).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).

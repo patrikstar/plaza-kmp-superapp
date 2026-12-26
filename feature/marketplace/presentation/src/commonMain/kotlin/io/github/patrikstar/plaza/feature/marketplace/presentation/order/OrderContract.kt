@@ -1,7 +1,7 @@
 package io.github.patrikstar.plaza.feature.marketplace.presentation.order
 
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
-import io.github.patrikstar.plaza.feature.marketplace.presentation.DayUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.MarketplaceDayUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.MomentUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.orders.OrderStatusUi
 
@@ -19,8 +19,8 @@ public data class OrderUiState(
     val isMineToSell: Boolean = false,
     val personName: String = "",
     val status: OrderStatusUi = OrderStatusUi.Paid,
-    val createdOn: DayUi? = null,
-    val deadline: DayUi? = null,
+    val createdOn: MarketplaceDayUi? = null,
+    val deadline: MarketplaceDayUi? = null,
     val endedBy: OrderEnderUi? = null,
     val parcel: ParcelUi? = null,
     val canHandOver: Boolean = false,
@@ -42,7 +42,7 @@ public data class ParcelUi(
     val city: String,
     val address: String,
     val steps: List<ParcelStepUi>,
-    val collectBy: DayUi? = null,
+    val collectBy: MarketplaceDayUi? = null,
 )
 
 /** @property at `null` for one that is still to come. */
