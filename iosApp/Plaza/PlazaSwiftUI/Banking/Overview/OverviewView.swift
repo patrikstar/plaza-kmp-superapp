@@ -330,7 +330,7 @@ private struct MiniAppAppearance {
     NavigationStack {
         OverviewScreen(
             state: OverviewUiState(
-                isLoading: false, userName: "Olena Koval", partOfDay: .morning, miniApps: [MiniAppItem(id: SplitMiniApp.shared.ID)],
+                isLoading: false, userName: "Olena Koval", partOfDay: .morning, miniApps: [MiniAppItem(id: SplitMiniApp.shared.ID, badge: 0)],
                 slides: [
                     OverviewSlideAccount(
                         accountId: "a", name: "Regular account", iban: "UA90 … 6789", balance: "₴ 48 210,50",

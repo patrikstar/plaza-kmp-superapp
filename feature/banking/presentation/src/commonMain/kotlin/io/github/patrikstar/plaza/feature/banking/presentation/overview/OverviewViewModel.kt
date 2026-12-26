@@ -4,6 +4,7 @@ import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.common.time.CurrentTime
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.MiniApp
+import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
@@ -36,13 +37,14 @@ import kotlinx.datetime.LocalDate
 
 /**
  * The first tab (ADR-041, ADR-045): my accounts and cards (ADR-029), and the way to every mini-app. Follows every change, a
- * transfer or a frozen card shows at once. [miniApps] are all `MiniApp` bindings in Koin, fixed at build time.
+ * transfer or a frozen card shows at once. [miniApps] and [badges] are all bindings of their type in Koin, fixed at build time.
  */
 public class OverviewViewModel internal constructor(
     accounts: AccountsSource,
     identity: IdentityStatusSource,
     user: SignedInUserSource,
     miniApps: List<MiniApp>,
+    badges: List<MiniAppBadge>,
     private val moneyFormatter: MoneyFormatter,
     private val today: Today,
     private val currentTime: CurrentTime,
@@ -57,6 +59,7 @@ public class OverviewViewModel internal constructor(
         require(miniAppsById.size == miniApps.size) { "Two mini-apps share an id: ${miniApps.map { it.id }}" }
         val items = miniApps.sortedBy { it.order }.map { MiniAppItem(it.id) }
         reduce { copy(miniApps = items, partOfDay = currentTime().partOfDay()) }
+        badges.forEach(::observe)
         observeName(user)
 
         // Accounts are here offline, too: they don't wait for the identity.
@@ -132,6 +135,16 @@ public class OverviewViewModel internal constructor(
         val recent = slide.recent?.firstOrNull { it.transaction.id == intent.transactionId } ?: return
         val paymentId = recent.transaction.paymentId
         if (paymentId != null) navigator.navigate(TransfersRoute.PaymentDetails(paymentId)) else openHistory(slide)
+    }
+
+    private fun observe(badge: MiniAppBadge) {
+        badge.count
+            // The screen works without the number.
+            .catch { emit(0) }
+            .onEach { count ->
+                reduce { copy(miniApps = miniApps.map { if (it.id == badge.id) it.copy(badge = count) else it }) }
+            }
+            .launchIn(viewModelScope)
     }
 
     private fun observeName(user: SignedInUserSource) {

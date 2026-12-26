@@ -11,6 +11,7 @@ public enum class PlazaTint {
     Amber,
     Indigo,
     Pink,
+    Sky,
     ;
 
     public val container: Color
@@ -21,6 +22,7 @@ public enum class PlazaTint {
             Amber -> PlazaTheme.colors.tintAmber
             Indigo -> PlazaTheme.colors.tintIndigo
             Pink -> PlazaTheme.colors.tintPink
+            Sky -> PlazaTheme.colors.tintSky
         }
 
     /** Icons and letters on [container]. */
@@ -32,10 +34,14 @@ public enum class PlazaTint {
             Amber -> PlazaTheme.colors.onTintAmber
             Indigo -> PlazaTheme.colors.onTintIndigo
             Pink -> PlazaTheme.colors.onTintPink
+            Sky -> PlazaTheme.colors.onTintSky
         }
 
     public companion object {
+        /** Fixed: with one more, almost every person and group would change its color. */
+        private val ofNames = listOf(Coral, Mint, Amber, Indigo, Pink)
+
         /** The same name always gets the same tint, on every screen and device. */
-        public fun of(name: String): PlazaTint = entries[name.hashCode().mod(entries.size)]
+        public fun of(name: String): PlazaTint = ofNames[name.hashCode().mod(ofNames.size)]
     }
 }

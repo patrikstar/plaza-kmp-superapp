@@ -234,6 +234,7 @@ private fun LazyListScope.shortcuts(
                 MiniAppShortcut(
                     appearance = appearanceById.requireAppearance(item),
                     onClick = { onIntent(OverviewIntent.MiniAppClicked(item.id)) },
+                    badge = item.badge,
                 )
             }
         }
