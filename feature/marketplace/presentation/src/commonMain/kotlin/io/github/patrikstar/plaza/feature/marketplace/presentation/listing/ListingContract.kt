@@ -3,8 +3,13 @@ package io.github.patrikstar.plaza.feature.marketplace.presentation.listing
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.marketplace.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ConditionUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.DayUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.ListingStatusUi
 
-/** @property photoUrls the cover first. */
+/**
+ * @property photoUrls the cover first.
+ * @property orderId of my purchase or sale of it; `null` for none, or a cancelled one.
+ */
 public data class ListingUiState(
     val isLoading: Boolean = true,
     val title: String = "",
@@ -16,19 +21,22 @@ public data class ListingUiState(
     val sellerName: String = "",
     val isMine: Boolean = false,
     val photoUrls: List<String> = emptyList(),
-    val publishedOn: ListingDay? = null,
-)
+    val publishedOn: DayUi? = null,
+    val status: ListingStatusUi = ListingStatusUi.Active,
+    val orderId: String? = null,
+) {
+    val canBuy: Boolean get() = !isLoading && !isMine && status == ListingStatusUi.Active && orderId == null
 
-/** @property month 1 to 12. */
-public data class ListingDay(
-    val year: Int,
-    val month: Int,
-    val day: Int,
-    val isToday: Boolean,
-    val isYesterday: Boolean,
-)
+    /** Not while somebody's money is held for it, and a sale stays what it was. */
+    val canEdit: Boolean get() = !isLoading && isMine && status == ListingStatusUi.Active
+
+    val canTakeDown: Boolean get() = !isLoading && isMine && status != ListingStatusUi.Reserved
+}
 
 public sealed interface ListingIntent {
+    public data object BuyClicked : ListingIntent
+    public data object OrderClicked : ListingIntent
+
     /** @property text to start from, in the user's language. */
     public data class WriteClicked(val text: String) : ListingIntent
     public data object EditClicked : ListingIntent
@@ -41,4 +49,7 @@ public sealed interface ListingEffect
 
 public sealed interface ListingDialog : ScreenDialog.FeatureDialog {
     public data class ConfirmTakeDown(val title: String) : ListingDialog
+
+    /** Somebody has just paid for it, so it stays. */
+    public data object Reserved : ListingDialog
 }

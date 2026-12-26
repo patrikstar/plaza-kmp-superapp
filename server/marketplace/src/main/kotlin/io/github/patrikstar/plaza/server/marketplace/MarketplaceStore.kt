@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.server.marketplace
 
+import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
 import io.github.patrikstar.plaza.server.common.bankCurrency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import java.util.UUID
@@ -19,12 +20,14 @@ import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.core.like
+import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.core.plus
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.andWhere
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
+import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -45,8 +48,37 @@ internal data class ListingRecord(
 internal enum class ListingStatus(val key: String) {
     Active("active"),
 
+    /** Somebody has paid for it, and the order isn't over: it stays as it was bought. */
+    Reserved("reserved"),
+    Sold("sold"),
+
     /** Taken down by its seller: nobody sees it any more. */
     Removed("removed"),
+}
+
+/**
+ * @property id the held payment's, too.
+ * @property deadline `null` once it is over, when [endedBy] is one of `OrderEnders`.
+ */
+internal data class OrderRecord(
+    val id: UUID,
+    val listingId: UUID,
+    val sellerId: UUID,
+    val buyerId: UUID,
+    val title: String,
+    val price: Money,
+    val status: OrderStatus,
+    val createdAt: Long,
+    val deadline: Long?,
+    val endedBy: String? = null,
+)
+
+/** [key] is stored, and one of `OrderStatuses`. */
+internal enum class OrderStatus(val key: String) {
+    Paid(OrderStatuses.PAID),
+    HandedOver(OrderStatuses.HANDED_OVER),
+    Completed(OrderStatuses.COMPLETED),
+    Cancelled(OrderStatuses.CANCELLED),
 }
 
 /** @property sizes those that are here, of `PhotoSizes`. */
@@ -95,9 +127,9 @@ internal object MarketplaceRecords {
             .withCovers()
     }
 
-    /** The newest first. */
+    /** Those that weren't removed, the newest first. */
     fun listingsOf(sellerId: UUID): List<ListingRecord> = Listings.selectAll()
-        .where { (Listings.sellerId eq sellerId) and (Listings.status eq ListingStatus.Active.key) }
+        .where { (Listings.sellerId eq sellerId) and (Listings.status neq ListingStatus.Removed.key) }
         .orderBy(Listings.publishedAt to SortOrder.DESC, Listings.id to SortOrder.DESC)
         .map { it.toListing() }
         .withCovers()
@@ -180,6 +212,65 @@ internal object MarketplaceRecords {
         if (ids.isNotEmpty()) Photos.deleteWhere { id inList ids }
     }
 
+    /** The first photo of each of [listingIds] that has one. */
+    fun covers(listingIds: List<UUID>): Map<UUID, UUID> =
+        photosOf(listingIds, onlyCovers = true).mapValues { (_, photoIds) -> photoIds.first() }
+
+    /** Bought or sold by [userId], the newest first. */
+    fun ordersOf(userId: UUID): List<OrderRecord> = Orders.selectAll()
+        .where { (Orders.buyerId eq userId) or (Orders.sellerId eq userId) }
+        .orderBy(Orders.createdAt to SortOrder.DESC, Orders.id to SortOrder.DESC)
+        .map { it.toOrder() }
+
+    fun findOrder(id: UUID): OrderRecord? = Orders.selectAll().where { Orders.id eq id }.singleOrNull()?.toOrder()
+
+    /** Like [findOrder]; nobody else can change it until the transaction ends. */
+    fun lockOrder(id: UUID): OrderRecord? =
+        Orders.selectAll().where { Orders.id eq id }.forUpdate().singleOrNull()?.toOrder()
+
+    fun addOrder(order: OrderRecord) {
+        Orders.insert {
+            it[id] = order.id
+            it[listingId] = order.listingId
+            it[sellerId] = order.sellerId
+            it[buyerId] = order.buyerId
+            it[title] = order.title
+            it[priceMinor] = order.price.amountMinor
+            it[currencyCode] = order.price.currency.code
+            it[status] = order.status.key
+            it[createdAt] = order.createdAt
+            it[deadline] = order.deadline
+            it[endedBy] = order.endedBy
+        }
+    }
+
+    /** Only how far it is: what was bought never changes. */
+    fun updateOrder(order: OrderRecord) {
+        Orders.update({ Orders.id eq order.id }) {
+            it[status] = order.status.key
+            it[deadline] = order.deadline
+            it[endedBy] = order.endedBy
+        }
+    }
+
+    /** Those that end by themselves, the longest overdue first. */
+    fun dueOrders(now: Long): List<UUID> = Orders.select(Orders.id).where { Orders.deadline lessEq now }
+        .orderBy(Orders.deadline)
+        .map { it[Orders.id] }
+
+    private fun ResultRow.toOrder() = OrderRecord(
+        id = this[Orders.id],
+        listingId = this[Orders.listingId],
+        sellerId = this[Orders.sellerId],
+        buyerId = this[Orders.buyerId],
+        title = this[Orders.title],
+        price = Money(this[Orders.priceMinor], bankCurrency(this[Orders.currencyCode])),
+        status = OrderStatus.entries.first { it.key == this[Orders.status] },
+        createdAt = this[Orders.createdAt],
+        deadline = this[Orders.deadline],
+        endedBy = this[Orders.endedBy],
+    )
+
     private fun photosOf(listingIds: List<UUID>, onlyCovers: Boolean = false): Map<UUID, List<UUID>> {
         val photos = Photos.select(Photos.id, Photos.listingId).where { Photos.listingId inList listingIds }
         if (onlyCovers) photos.andWhere { Photos.position eq 0 }
@@ -254,4 +345,18 @@ private object PhotoFiles : Table("marketplace_photo_file") {
     val photoId = javaUUID("photo_id")
     val size = text("size")
     val jpeg = binary("jpeg")
+}
+
+private object Orders : Table("marketplace_order") {
+    val id = javaUUID("id")
+    val listingId = javaUUID("listing_id")
+    val sellerId = javaUUID("seller_id")
+    val buyerId = javaUUID("buyer_id")
+    val title = text("title")
+    val priceMinor = long("price_minor")
+    val currencyCode = text("currency_code")
+    val status = text("status")
+    val createdAt = long("created_at")
+    val deadline = long("deadline").nullable()
+    val endedBy = text("ended_by").nullable()
 }

@@ -41,7 +41,7 @@ public data class PersonResponse(val currencies: List<String>)
  *
  * @property accountId where the money came from, in its [currency].
  * @property status one of [PaymentStatuses].
- * @property rejection why, when it was rejected: [REJECTION_ACCOUNT_CLOSED].
+ * @property rejection why, when it was rejected: [REJECTION_ACCOUNT_CLOSED] or [REJECTION_RETURNED].
  * @property settledAt `null` while pending.
  */
 @Serializable
@@ -61,12 +61,15 @@ public data class PaymentResponse(
 ) {
     public companion object {
         public const val REJECTION_ACCOUNT_CLOSED: String = "account_closed"
+
+        /** It was held ([PaymentRequest.heldFor]), and what it was for didn't happen. */
+        public const val REJECTION_RETURNED: String = "returned"
     }
 }
 
 /** Values of [PaymentResponse.status]. */
 public object PaymentStatuses {
-    /** Taken from the account; the recipient's bank hasn't answered yet. */
+    /** Taken from the account; the recipient's bank hasn't answered yet, or the money is held. */
     public const val PENDING: String = "pending"
     public const val COMPLETED: String = "completed"
     public const val REJECTED: String = "rejected"
@@ -135,6 +138,8 @@ public data class OwnTransferRequest(
  * @property reference what another mini-app pays with it, given back in [PaymentResponse.reference].
  * @property saveRecipient keep the recipient in [TransferChangesResponse.recipients]; a person isn't kept.
  * @property requestId the request for money it pays: of the same person, amount and currency.
+ * @property heldFor what a user of Plaza sells me, by its id (ADR-050): the money leaves my account, but waits until the
+ *   purchase is over. Only to a [RecipientAccountDto.KIND_PERSON], and not together with [requestId].
  */
 @Serializable
 public class PaymentRequest(
@@ -146,6 +151,7 @@ public class PaymentRequest(
     public val reference: String? = null,
     public val saveRecipient: Boolean = false,
     public val requestId: String? = null,
+    public val heldFor: String? = null,
     public val code: String? = null,
 )
 

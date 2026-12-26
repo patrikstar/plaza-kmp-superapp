@@ -18,4 +18,7 @@ public fun EntryProviderScope<Route>.transfersEntries() {
     entry<TransfersRoute.PayRequest> { route ->
         PersonTransferRoute(PersonTransfer(route.personId, route.personName, requestId = route.transferId))
     }
+    entry<TransfersRoute.PayHeld> { route ->
+        PersonTransferRoute(PersonTransfer(route.personId, route.personName, held = route))
+    }
 }

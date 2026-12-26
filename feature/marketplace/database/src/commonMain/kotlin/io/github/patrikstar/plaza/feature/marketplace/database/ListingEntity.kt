@@ -9,7 +9,7 @@ import androidx.room3.Index
  * both, and each list is replaced without touching the other.
  *
  * @property list a stable key, one of [Lists].
- * @property category a stable key, like [condition]; a newer server may send one this app doesn't know.
+ * @property category a stable key, like [condition] and [status]; a newer server may send one this app doesn't know.
  */
 @Entity(
     tableName = "marketplace_listing",
@@ -27,6 +27,7 @@ public data class ListingEntity(
     val city: String,
     @ColumnInfo(name = "cover_photo_id") val coverPhotoId: String,
     @ColumnInfo(name = "published_at") val publishedAt: Long,
+    val status: String,
 ) {
     public object Lists {
         /** The newest of everybody's. */

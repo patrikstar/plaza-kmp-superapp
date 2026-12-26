@@ -42,10 +42,12 @@ import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_account
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_completed_body
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_done
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_from
+import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_held_body
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_loading
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_pending_body
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_purpose
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_rejected_body
+import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_returned_body
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_sent_at
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_settled_at
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_title
@@ -126,7 +128,8 @@ private fun Status(state: PaymentDetailsUiState) {
             text = paymentStatusText(state.status),
             style = PlazaTheme.typography.label,
             color = when (state.status) {
-                PaymentStatusUi.Pending -> PlazaTheme.colors.textSecondary
+                PaymentStatusUi.Pending, PaymentStatusUi.Held, PaymentStatusUi.Returned ->
+                    PlazaTheme.colors.textSecondary
                 PaymentStatusUi.Completed -> PlazaTheme.colors.amountPositive
                 PaymentStatusUi.RejectedAccountClosed -> PlazaTheme.colors.amountNegative
             },
@@ -137,9 +140,11 @@ private fun Status(state: PaymentDetailsUiState) {
         Text(
             text = when (state.status) {
                 PaymentStatusUi.Pending -> stringResource(Res.string.payment_pending_body)
+                PaymentStatusUi.Held -> stringResource(Res.string.payment_held_body, state.recipientName)
                 PaymentStatusUi.Completed -> stringResource(Res.string.payment_completed_body)
                 PaymentStatusUi.RejectedAccountClosed ->
                     stringResource(Res.string.payment_rejected_body, state.fromAccountName)
+                PaymentStatusUi.Returned -> stringResource(Res.string.payment_returned_body, state.fromAccountName)
             },
             style = PlazaTheme.typography.body,
             color = PlazaTheme.colors.textPrimary,

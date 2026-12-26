@@ -18,10 +18,16 @@ public data class PaymentDetailsUiState(
 
 public enum class PaymentStatusUi {
     Pending,
+
+    /** It waits until a purchase is over (ADR-050). */
+    Held,
     Completed,
 
     /** The account was closed: the money is back on the account. */
     RejectedAccountClosed,
+
+    /** It was held for a purchase that didn't happen: the money is back on the account. */
+    Returned,
 }
 
 /** A date and time to show; [month] `1..12`. */

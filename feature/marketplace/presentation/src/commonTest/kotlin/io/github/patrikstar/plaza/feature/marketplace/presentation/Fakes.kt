@@ -15,6 +15,9 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.ListingPhoto
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingQuery
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingSummary
 import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceRepository
+import io.github.patrikstar.plaza.feature.marketplace.domain.Order
+import io.github.patrikstar.plaza.feature.marketplace.domain.OrderId
+import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
@@ -53,6 +56,21 @@ internal val BIKE = Listing(
     publishedOn = LocalDate(2026, 12, 24),
 )
 
+internal val PURCHASE = Order(
+    id = OrderId("order"),
+    listingId = BIKE.id,
+    title = "City bike",
+    price = uah(6_500_00),
+    coverUrl = "preview/1",
+    isMineToSell = false,
+    personId = "marko",
+    personName = "Marko",
+    status = OrderStatus.Paid,
+    createdOn = LocalDate(2026, 12, 24),
+    deadline = LocalDate(2026, 12, 31),
+    endedBy = null,
+)
+
 /** Answers with what is set. A page's cursor is the index of the listing after it. */
 internal class FakeMarketplaceRepository : MarketplaceRepository {
     var onSale = emptyList<ListingSummary>()
@@ -61,6 +79,10 @@ internal class FakeMarketplaceRepository : MarketplaceRepository {
     val mine = MutableStateFlow(emptyList<ListingSummary>())
     val listings = mutableMapOf<ListingId, Listing>()
     val saved = mutableListOf<Pair<ListingId, ListingDraft>>()
+    val orders = MutableStateFlow(emptyList<Order>())
+
+    /** What was done with an order, in order. */
+    val steps = mutableListOf<String>()
     var failure: AppError? = null
     private val changes = MutableSharedFlow<Unit>()
 
@@ -93,6 +115,19 @@ internal class FakeMarketplaceRepository : MarketplaceRepository {
         listings -= id
         change()
         return Outcome.Success(Unit)
+    }
+
+    override fun observeOrders(): Flow<List<Order>> = orders
+
+    override suspend fun handOver(id: OrderId): Outcome<Unit> = step("handOver", id)
+
+    override suspend fun confirmReceived(id: OrderId): Outcome<Unit> = step("confirmReceived", id)
+
+    override suspend fun cancel(id: OrderId): Outcome<Unit> = step("cancel", id)
+
+    private fun step(name: String, id: OrderId): Outcome<Unit> {
+        steps += "$name ${id.value}"
+        return failure?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
     }
 
     suspend fun change() = changes.emit(Unit)

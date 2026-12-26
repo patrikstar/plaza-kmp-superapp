@@ -42,7 +42,8 @@ public interface TransfersRepository : TransferCards {
      * Sends money to another person (ADR-030): somebody in Plaza has it at once, another bank takes a while. Idempotent
      * by [PaymentRequest.key], like [transfer]. Fails with [TransfersErrorCodes.RECIPIENT_NOT_FOUND],
      * [TransfersErrorCodes.RECIPIENT_CURRENCY], [TransfersErrorCodes.SAME_ACCOUNT],
-     * [TransfersErrorCodes.INSUFFICIENT_FUNDS], [TransfersErrorCodes.REQUEST_CLOSED] or a code error.
+     * [TransfersErrorCodes.INSUFFICIENT_FUNDS], [TransfersErrorCodes.REQUEST_CLOSED], [TransfersErrorCodes.HOLD_REFUSED]
+     * or a code error.
      */
     public suspend fun sendPayment(request: PaymentRequest): Outcome<PaymentId>
 

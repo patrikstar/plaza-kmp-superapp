@@ -86,7 +86,7 @@ struct PaymentDetailsScreen: View {
 
     private var statusColor: Color {
         switch state.status {
-        case .pending: .plazaTextSecondary
+        case .pending, .held, .returned: .plazaTextSecondary
         case .completed: .plazaAmountPositive
         case .rejectedAccountClosed: .plazaAmountNegative
         }
@@ -95,9 +95,15 @@ struct PaymentDetailsScreen: View {
     private var explanation: String {
         switch state.status {
         case .pending: String(localized: "The recipient’s bank is processing the payment.")
+        case .held:
+            String(
+                localized: "Plaza holds the money until the purchase is over. Then it goes to \(state.recipientName), or comes back to you."
+            )
         case .completed: String(localized: "The money is on the recipient’s account.")
         case .rejectedAccountClosed:
             String(localized: "The recipient’s account is closed. The money is back on \(state.fromAccountName).")
+        case .returned:
+            String(localized: "The purchase was cancelled. The money is back on \(state.fromAccountName).")
         }
     }
 

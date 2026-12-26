@@ -75,4 +75,14 @@ class DeleteProfileViewModelTest : MainDispatcherTest() {
         assertEquals(listOf<Route>(Settings), navigator.backStack.value)
         assertTrue(repository.deletePasswords.isEmpty())
     }
+
+    @Test
+    fun saysWhenMoneyIsStillHeld() {
+        repository.deleteResult = Outcome.Failure(AppError(ProfileErrorCodes.MONEY_HELD))
+        viewModel.onIntent(DeleteProfileIntent.PasswordChanged("plaza-demo"))
+
+        viewModel.onIntent(DeleteProfileIntent.SubmitClicked)
+
+        assertEquals(DeleteProfileDialog.MoneyHeld, viewModel.overlays.value.dialog)
+    }
 }

@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.server.accounts
 import io.github.patrikstar.plaza.server.common.FirstAccount
 import io.github.patrikstar.plaza.server.common.Ledger
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.VerifiedIdentities
 import io.ktor.server.application.Application
 import io.ktor.server.routing.routing
@@ -16,7 +17,8 @@ import org.koin.plugin.module.dsl.create
 
 /**
  * Needs a [Database] and [LiveConnections] from the assembler, a [Clock] from `server:auth` and [VerifiedIdentities]
- * from `server:kyc`, which gets [FirstAccount] from here. Whoever moves money gets the [Ledger].
+ * from `server:kyc`, which gets [FirstAccount] from here. Whoever moves money gets the [Ledger]; [UnsettledMoney] comes
+ * from `server:transfers`.
  */
 val accountsModule: Module = module {
     single<AccountsStore> { create(::accountsStore) }
@@ -36,9 +38,10 @@ private fun accountsStore(database: Database) = AccountsStore(database)
 private fun accountsService(
     store: AccountsStore,
     identities: VerifiedIdentities,
+    unsettled: UnsettledMoney,
     live: LiveConnections,
     clock: Clock,
-) = AccountsService(store, identities, live, clock, SecureRandom())
+) = AccountsService(store, identities, unsettled, live, clock, SecureRandom())
 
 private fun firstAccount(service: AccountsService) = FirstAccount(service::openFirstAccount)
 

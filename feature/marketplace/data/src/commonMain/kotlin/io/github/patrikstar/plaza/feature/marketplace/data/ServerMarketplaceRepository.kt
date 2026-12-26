@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
+import io.github.patrikstar.plaza.core.network.retryingForever
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingSummaryResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.PhotoSizes
 import io.github.patrikstar.plaza.feature.marketplace.database.ListingEntity
@@ -23,9 +24,13 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.ListingId
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingPage
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingQuery
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingSummary
+import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceErrorCodes
 import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceRepository
+import io.github.patrikstar.plaza.feature.marketplace.domain.Order
+import io.github.patrikstar.plaza.feature.marketplace.domain.OrderId
 import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.FlowCollector
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -34,10 +39,13 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.TimeZone
 
 /**
- * Reads ask the server; Room has the last answers for when there is no connection (ADR-050).
+ * Reads ask the server; Room has the last answers for when there is no connection (ADR-050). My listings and orders are
+ * there completely, and [run] keeps them as the server has them.
  *
  * @param timeZone read on every call: it changes when the user travels.
  */
@@ -53,6 +61,19 @@ internal class ServerMarketplaceRepository(
     /** One waiting change says as much as ten. */
     private val changes =
         MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** One at a time, or an older answer could replace a newer one. */
+    private val refreshing = Mutex()
+
+    /** Follows the signed-in user's orders. Never returns. */
+    suspend fun run(): Nothing = retryingForever { works ->
+        // A request first: it renews an expired token, and works where WebSockets are blocked.
+        refresh().getOrThrow()
+        server.listen {
+            works()
+            refresh().getOrThrow()
+        }
+    }
 
     override suspend fun page(query: ListingQuery, after: String?, limit: Int): Outcome<ListingPage> {
         val userId = currentUser.id.first()
@@ -73,12 +94,19 @@ internal class ServerMarketplaceRepository(
     override fun observeChanges(): Flow<Unit> = changes.asSharedFlow()
 
     override fun observeMine(): Flow<List<ListingSummary>> = flow {
-        val known = dao.listings(Lists.MINE)
-        // What is known shows at once, and the server's answer replaces it.
-        if (known.isEmpty()) refreshMine().getOrThrow() else emit(known)
-        val refresh = flow<List<ListingEntity>> { if (known.isNotEmpty()) refreshMine() }
-        emitAll(merge(dao.observeListings(Lists.MINE), refresh))
+        emitRefreshed(known = dao.listings(Lists.MINE), dao.observeListings(Lists.MINE))
     }.distinctUntilChanged().map { rows -> rows.map { it.toDomain(photos) } }
+
+    override fun observeOrders(): Flow<List<Order>> = flow {
+        emitRefreshed(known = dao.orders(), dao.observeOrders())
+    }.distinctUntilChanged().map { rows -> rows.map { it.toDomain(photos, timeZone()) } }
+
+    /** What is [known] shows at once, and the server's answer replaces it. */
+    private suspend fun <T> FlowCollector<List<T>>.emitRefreshed(known: List<T>, saved: Flow<List<T>>) {
+        if (known.isEmpty()) refresh().getOrThrow() else emit(known)
+        val refresh = flow<List<T>> { if (known.isNotEmpty()) refresh() }
+        emitAll(merge(saved, refresh))
+    }
 
     override suspend fun listing(id: ListingId): Outcome<Listing> =
         server.listing(id.value).map { it.toDomain(photos, currentUser.id.first(), timeZone()) }
@@ -94,21 +122,39 @@ internal class ServerMarketplaceRepository(
 
     override suspend fun takeDown(id: ListingId): Outcome<Unit> = server.delete(id.value).thenShown()
 
+    override suspend fun handOver(id: OrderId): Outcome<Unit> = server.handOver(id.value).thenShownAnyway()
+
+    override suspend fun confirmReceived(id: OrderId): Outcome<Unit> =
+        server.confirmReceived(id.value).thenShownAnyway()
+
+    override suspend fun cancel(id: OrderId): Outcome<Unit> = server.cancel(id.value).thenShownAnyway()
+
     /** When only this fails the change is still made: my listings are asked for whenever they are opened. */
     private suspend fun Outcome<Unit>.thenShown(): Outcome<Unit> = onSuccess {
-        refreshMine()
+        refresh()
         changes.tryEmit(Unit)
     }
 
-    private suspend fun refreshMine(): Outcome<Unit> {
-        val userId = currentUser.id.first()
-        return server.myListings().flatMap { answer ->
-            outcomeOf {
-                saveFor(userId) {
-                    dao.deleteAll(Lists.MINE)
-                    dao.save(answer.listings.map { it.toEntity(Lists.MINE) })
-                }
+    /** A step that isn't possible means that this device is behind. */
+    private suspend fun Outcome<Unit>.thenShownAnyway(): Outcome<Unit> = also { answer ->
+        if (answer !is Outcome.Failure || answer.error.code == MarketplaceErrorCodes.ORDER_MOVED_ON) refresh()
+    }
+
+    private suspend fun refresh(): Outcome<Unit> = refreshing.withLock {
+        outcomeOf {
+            val userId = currentUser.id.first() ?: return@outcomeOf
+            val listings = server.myListings().getOrThrow().listings.map { it.toEntity(Lists.MINE) }
+            val orders = server.orders().getOrThrow().orders.map { it.toEntity() }
+            var haveOrdersChanged = false
+            saveFor(userId) {
+                haveOrdersChanged = dao.orders().toSet() != orders.toSet()
+                dao.deleteAll(Lists.MINE)
+                dao.save(listings)
+                dao.deleteOrders()
+                dao.saveOrders(orders)
             }
+            // What is bought or sold has left the feed, or is back.
+            if (haveOrdersChanged) changes.tryEmit(Unit)
         }
     }
 

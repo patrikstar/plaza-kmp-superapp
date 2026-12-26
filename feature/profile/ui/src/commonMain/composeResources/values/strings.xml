@@ -30,4 +30,6 @@
     <string name="delete_profile_submit">Delete profile for good</string>
     <string name="delete_profile_password_label">Password</string>
     <string name="delete_profile_password_required">Enter your password</string>
+    <string name="delete_profile_money_held_title">A purchase or a sale isn’t over</string>
+    <string name="delete_profile_money_held_body">Its money is held. Finish it in the marketplace, or cancel it, and then delete the profile.</string>
 </resources>

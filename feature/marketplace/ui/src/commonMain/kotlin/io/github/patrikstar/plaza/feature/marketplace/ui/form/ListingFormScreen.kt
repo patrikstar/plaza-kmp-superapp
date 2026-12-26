@@ -80,6 +80,8 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.resources.form_too_many
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.form_unreadable_body
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.form_unreadable_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_loading
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_reserved_body
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_reserved_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -120,6 +122,11 @@ private fun FormDialog(dialog: ListingFormDialog, onIntent: (ListingFormIntent) 
         is ListingFormDialog.AccountNeeded -> MessageDialog(
             title = stringResource(Res.string.form_account_needed_title, dialog.currencyCode),
             body = stringResource(Res.string.form_account_needed_body),
+            onDismiss = onDismiss,
+        )
+        ListingFormDialog.Reserved -> MessageDialog(
+            title = stringResource(Res.string.listing_reserved_title),
+            body = stringResource(Res.string.listing_reserved_body),
             onDismiss = onDismiss,
         )
         ListingFormDialog.PhotosUnreadable -> MessageDialog(

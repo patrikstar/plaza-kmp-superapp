@@ -22,6 +22,7 @@ internal data class ValidPayment(
     val reference: String?,
     val saveRecipient: Boolean,
     val requestId: UUID?,
+    val heldFor: UUID?,
     val code: String?,
 )
 
@@ -37,6 +38,9 @@ internal fun PaymentRequest.validated(): ValidPayment {
         amountError(amountMinor)?.let { FieldError("amountMinor", it) },
         purpose?.let { textError(it, TransfersRules.MAX_PURPOSE_LENGTH) }?.let { FieldError("purpose", it) },
         reference?.let { textError(it, TransfersRules.MAX_REFERENCE_LENGTH) }?.let { FieldError("reference", it) },
+        // Only somebody in Plaza can be waited for, and a request for money is paid at once.
+        FieldError("heldFor", ValidationCodes.INVALID_FORMAT)
+            .takeIf { heldFor != null && (number?.personId == null || requestId != null) },
     )
     if (number == null || errors.isNotEmpty()) throw validationFailed(errors)
     return ValidPayment(
@@ -49,6 +53,7 @@ internal fun PaymentRequest.validated(): ValidPayment {
         // A person is found in the chat with them, not among account numbers.
         saveRecipient = saveRecipient && number.personId == null,
         requestId = requestId?.let(::uuid),
+        heldFor = heldFor?.let(::uuid),
         code = code,
     )
 }

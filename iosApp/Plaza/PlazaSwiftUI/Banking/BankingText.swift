@@ -97,8 +97,10 @@ extension PaymentStatusUi {
     var text: String {
         switch self {
         case .pending: String(localized: "Processing")
+        case .held: String(localized: "Held")
         case .completed: String(localized: "Completed")
         case .rejectedAccountClosed: String(localized: "Rejected")
+        case .returned: String(localized: "Returned")
         }
     }
 }

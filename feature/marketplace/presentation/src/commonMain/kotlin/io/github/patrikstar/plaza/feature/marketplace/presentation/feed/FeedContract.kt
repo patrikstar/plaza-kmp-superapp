@@ -65,6 +65,7 @@ public sealed interface FeedIntent {
     public data class ListingClicked(val listingId: String) : FeedIntent
     public data object SellClicked : FeedIntent
     public data object MyListingsClicked : FeedIntent
+    public data object OrdersClicked : FeedIntent
     public data object BackClicked : FeedIntent
 }
 

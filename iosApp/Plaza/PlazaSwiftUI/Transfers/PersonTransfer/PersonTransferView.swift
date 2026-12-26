@@ -30,8 +30,8 @@ struct PersonTransferView: View {
 private extension PersonTransferUiState {
     static func loading(_ target: PersonTransfer) -> PersonTransferUiState {
         PersonTransferUiState(
-            personName: target.personName, isLoading: true, askedAmount: nil, accounts: [], accountId: nil, amount: "",
-            amountError: nil, currencyCode: "", error: nil, isOffline: false, isCodeStep: false, code: "", codeLength: 0,
+            personName: target.personName, isLoading: true, askedAmount: nil, purchase: target.held?.title, accounts: [],
+            accountId: nil, amount: "", amountError: nil, currencyCode: "", error: nil, isOffline: false, isCodeStep: false, code: "", codeLength: 0,
             codeError: nil, isSending: false
         )
     }
@@ -80,6 +80,8 @@ struct PersonTransferScreen: View {
         case .personCurrency:
             String(localized: "\(state.personName) has no account in \(state.currencyCode). Choose another account.")
         case .requestClosed: String(localized: "This request is no longer open.")
+        case .notForSale:
+            String(localized: "It can’t be bought any more: somebody was faster, or the price has changed.")
         }
     }
 }
@@ -105,7 +107,7 @@ private struct PersonTransferForm: View {
             Section {
                 if let askedAmount = state.askedAmount {
                     VStack(alignment: .leading, spacing: PlazaSpacing.xxs) {
-                        Text("\(state.personName) asks you for")
+                        (state.purchase.map { Text(verbatim: $0) } ?? Text("\(state.personName) asks you for"))
                             .plazaTextStyle(.caption)
                             .foregroundStyle(Color.plazaTextSecondary)
                         Text(verbatim: askedAmount)
@@ -159,7 +161,13 @@ private struct PersonTransferForm: View {
                 }
                 .plazaButtonRow()
             } footer: {
-                Text("No real money moves. It arrives at once.")
+                if state.purchase == nil {
+                    Text("No real money moves. It arrives at once.")
+                } else {
+                    Text(
+                        "No real money moves. Plaza holds the money: \(state.personName) gets it when you say you have your purchase."
+                    )
+                }
             }
         }
         .onAppear { isAmountFocused = state.askedAmount == nil }
@@ -169,7 +177,7 @@ private struct PersonTransferForm: View {
 private extension PersonTransferUiState {
     static func preview(askedAmount: String? = nil, isOffline: Bool = false) -> PersonTransferUiState {
         PersonTransferUiState(
-            personName: "Marta", isLoading: false, askedAmount: askedAmount,
+            personName: "Marta", isLoading: false, askedAmount: askedAmount, purchase: nil,
             accounts: [
                 AccountOption(id: "a", name: "Regular account", balance: "₴ 48 210,50", currencyCode: "UAH"),
                 AccountOption(id: "b", name: "Currency account", balance: "€ 1 640,00", currencyCode: "EUR"),

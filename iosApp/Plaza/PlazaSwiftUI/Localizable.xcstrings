@@ -444,6 +444,16 @@
         }
       }
     },
+    "A purchase or a sale isn’t over" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупку або продаж не завершено"
+          }
+        }
+      }
+    },
     "A virtual card: it works right away. A name helps you tell your cards apart." : {
       "localizations" : {
         "uk" : {
@@ -2213,6 +2223,16 @@
         }
       }
     },
+    "Held" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Утримується"
+          }
+        }
+      }
+    },
     "Hide" : {
       "localizations" : {
         "uk" : {
@@ -2419,6 +2439,16 @@
         }
       }
     },
+    "It can’t be bought any more: somebody was faster, or the price has changed." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це вже не можна купити: хтось випередив вас або змінилася ціна."
+          }
+        }
+      }
+    },
     "It disappears from the budget. This can’t be undone." : {
       "localizations" : {
         "uk" : {
@@ -2455,6 +2485,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Воно зникне для всіх у чаті."
+          }
+        }
+      }
+    },
+    "Its money is held. Finish it in the marketplace, or cancel it, and then delete the profile." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші за них утримуються. Завершіть або скасуйте їх у маркетплейсі, а потім видаліть профіль."
           }
         }
       }
@@ -3329,6 +3369,16 @@
         }
       }
     },
+    "No real money moves. Plaza holds the money: %@ gets it when you say you have your purchase." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Справжні гроші не рухаються. Plaza утримує гроші: %@ отримає їх, коли ви підтвердите, що покупка у вас."
+          }
+        }
+      }
+    },
     "No spending" : {
       "localizations" : {
         "uk" : {
@@ -4055,6 +4105,16 @@
         }
       }
     },
+    "Plaza holds the money until the purchase is over. Then it goes to %@, or comes back to you." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Plaza утримує гроші, доки покупку не завершено. Потім їх отримає %@ або вони повернуться до вас."
+          }
+        }
+      }
+    },
     "Plaza is a demo: please don’t enter real data. A document number that ends with 0000 is rejected." : {
       "localizations" : {
         "uk" : {
@@ -4378,6 +4438,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Запит на гроші"
+          }
+        }
+      }
+    },
+    "Returned" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернено"
           }
         }
       }
@@ -5099,6 +5169,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "PIN-коди не збігаються. Почніть спочатку."
+          }
+        }
+      }
+    },
+    "The purchase was cancelled. The money is back on %@." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупку скасовано. Гроші повернулися на рахунок «%@»."
           }
         }
       }

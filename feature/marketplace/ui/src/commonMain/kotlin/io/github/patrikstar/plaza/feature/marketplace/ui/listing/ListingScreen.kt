@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -34,6 +35,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPhoto
@@ -41,14 +43,15 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
+import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
-import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.marketplace.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ConditionUi
-import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingDay
+import io.github.patrikstar.plaza.feature.marketplace.presentation.DayUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.ListingStatusUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingDialog
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingIntent
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingUiState
@@ -56,14 +59,18 @@ import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.Listi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
 import io.github.patrikstar.plaza.feature.marketplace.ui.categoryText
 import io.github.patrikstar.plaza.feature.marketplace.ui.conditionText
+import io.github.patrikstar.plaza.feature.marketplace.ui.dayText
+import io.github.patrikstar.plaza.feature.marketplace.ui.listingStatusText
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.Res
-import io.github.patrikstar.plaza.feature.marketplace.ui.resources.date_today
-import io.github.patrikstar.plaza.feature.marketplace.ui.resources.date_yesterday
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_buy
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_edit
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_greeting
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_loading
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_mine
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_order_open
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_photo
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_reserved_body
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_reserved_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_seller
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_take_down
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_take_down_body
@@ -71,6 +78,7 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_take_
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_take_down_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_write
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_write_short
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -90,18 +98,28 @@ internal fun ListingRoute(
         onDismiss = viewModel::onDialogDismissed,
         onAction = viewModel::onDialogAction,
         featureDialog = { dialog, onDismiss ->
-            if (dialog is ListingDialog.ConfirmTakeDown) {
-                ConfirmDialog(
-                    title = stringResource(Res.string.listing_take_down_title, dialog.title),
-                    body = stringResource(Res.string.listing_take_down_body),
-                    confirmText = stringResource(Res.string.listing_take_down_confirm),
-                    onConfirm = { viewModel.onIntent(ListingIntent.TakeDownConfirmed) },
-                    onDismiss = onDismiss,
-                    isDestructive = true,
-                )
-            }
+            if (dialog is ListingDialog) Dialog(dialog, viewModel::onIntent, onDismiss)
         },
     )
+}
+
+@Composable
+private fun Dialog(dialog: ListingDialog, onIntent: (ListingIntent) -> Unit, onDismiss: () -> Unit) {
+    when (dialog) {
+        is ListingDialog.ConfirmTakeDown -> ConfirmDialog(
+            title = stringResource(Res.string.listing_take_down_title, dialog.title),
+            body = stringResource(Res.string.listing_take_down_body),
+            confirmText = stringResource(Res.string.listing_take_down_confirm),
+            onConfirm = { onIntent(ListingIntent.TakeDownConfirmed) },
+            onDismiss = onDismiss,
+            isDestructive = true,
+        )
+        ListingDialog.Reserved -> MessageDialog(
+            title = stringResource(Res.string.listing_reserved_title),
+            body = stringResource(Res.string.listing_reserved_body),
+            onDismiss = onDismiss,
+        )
+    }
 }
 
 @Composable
@@ -111,21 +129,11 @@ internal fun ListingScreen(state: ListingUiState, onIntent: (ListingIntent) -> U
         modifier = modifier,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(ListingIntent.BackClicked) },
-        actionBar = if (state.isLoading) {
+        // My own sold listing without its order has nothing to offer.
+        actionBar = if (state.isLoading || (state.isMine && !state.canEdit && state.orderId == null)) {
             null
         } else {
-            {
-                val greeting = stringResource(Res.string.listing_greeting, state.title)
-                PlazaButton(
-                    text = stringResource(if (state.isMine) Res.string.listing_edit else Res.string.listing_write),
-                    onClick = {
-                        onIntent(
-                            if (state.isMine) ListingIntent.EditClicked else ListingIntent.WriteClicked(greeting),
-                        )
-                    },
-                    modifier = Modifier.weight(1f),
-                )
-            }
+            { Actions(state, onIntent) }
         },
     ) { contentPadding ->
         if (state.isLoading) {
@@ -140,7 +148,14 @@ internal fun ListingScreen(state: ListingUiState, onIntent: (ListingIntent) -> U
             ) {
                 Photos(state.photoUrls)
                 Details(state)
-                if (state.isMine) {
+                if (!state.isMine) {
+                    PlazaListRow(
+                        title = state.sellerName,
+                        subtitle = stringResource(Res.string.listing_seller),
+                        leading = { InitialAvatar(state.sellerName) },
+                    )
+                }
+                if (state.canTakeDown) {
                     TextButton(
                         onClick = { onIntent(ListingIntent.TakeDownClicked) },
                         modifier = Modifier.fillMaxWidth(),
@@ -151,15 +166,32 @@ internal fun ListingScreen(state: ListingUiState, onIntent: (ListingIntent) -> U
                             color = PlazaTheme.colors.amountNegative,
                         )
                     }
-                } else {
-                    PlazaListRow(
-                        title = state.sellerName,
-                        subtitle = stringResource(Res.string.listing_seller),
-                        leading = { InitialAvatar(state.sellerName) },
-                    )
                 }
             }
         }
+    }
+}
+
+/** What the user most likely wants next, and beside it writing to the seller. */
+@Composable
+private fun RowScope.Actions(state: ListingUiState, onIntent: (ListingIntent) -> Unit) {
+    val main = when {
+        state.orderId != null -> Res.string.listing_order_open to ListingIntent.OrderClicked
+        state.canEdit -> Res.string.listing_edit to ListingIntent.EditClicked
+        state.canBuy -> Res.string.listing_buy to ListingIntent.BuyClicked
+        else -> null
+    }
+    if (!state.isMine) {
+        val greeting = stringResource(Res.string.listing_greeting, state.title)
+        PlazaButton(
+            text = stringResource(if (main == null) Res.string.listing_write else Res.string.listing_write_short),
+            onClick = { onIntent(ListingIntent.WriteClicked(greeting)) },
+            modifier = Modifier.weight(1f),
+            style = if (main == null) PlazaButtonStyle.Primary else PlazaButtonStyle.Secondary,
+        )
+    }
+    main?.let { (text, intent) ->
+        PlazaButton(stringResource(text), onClick = { onIntent(intent) }, modifier = Modifier.weight(1f))
     }
 }
 
@@ -196,6 +228,9 @@ private fun Photos(urls: List<String>) {
 @Composable
 private fun Details(state: ListingUiState) {
     PlazaCard(Modifier.fillMaxWidth()) {
+        listingStatusText(state.status)?.let {
+            Text(it, style = PlazaTheme.typography.label, color = PlazaTheme.colors.statusWarning)
+        }
         Text(state.price, style = PlazaTheme.typography.headline)
         Text(state.title, style = PlazaTheme.typography.title, modifier = Modifier.semantics { heading() })
         Caption("${categoryText(state.category)} · ${conditionText(state.condition)}")
@@ -211,13 +246,6 @@ private fun Caption(text: String) {
     Text(text, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
 }
 
-@Composable
-private fun dayText(day: ListingDay): String = when {
-    day.isToday -> stringResource(Res.string.date_today)
-    day.isYesterday -> stringResource(Res.string.date_yesterday)
-    else -> PlazaStrings.longDate(day.day, day.month, day.year)
-}
-
 private const val PHOTO_RATIO = 4f / 3f
 
 private val previewState = ListingUiState(
@@ -230,7 +258,7 @@ private val previewState = ListingUiState(
     city = "Lviv",
     sellerName = "Olena",
     photoUrls = listOf("1", "2"),
-    publishedOn = ListingDay(2026, 12, 18, isToday = false, isYesterday = false),
+    publishedOn = DayUi(2026, 12, 18, isToday = false, isYesterday = false),
 )
 
 @Preview
@@ -242,5 +270,10 @@ private fun ListingPreview() {
 @Preview
 @Composable
 private fun MyListingPreview() {
-    PlazaTheme(darkTheme = true) { ListingScreen(previewState.copy(isMine = true), onIntent = {}) }
+    PlazaTheme(darkTheme = true) {
+        ListingScreen(
+            previewState.copy(isMine = true, status = ListingStatusUi.Reserved, orderId = "order"),
+            onIntent = {},
+        )
+    }
 }

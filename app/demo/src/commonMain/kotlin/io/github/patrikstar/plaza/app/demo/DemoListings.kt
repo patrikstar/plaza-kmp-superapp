@@ -3,13 +3,14 @@ package io.github.patrikstar.plaza.app.demo
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingCategories
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingConditions
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.ListingStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.SellerResponse
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/** What is for sale when a demo starts; one of them is the user's. The people are made up. */
+/** What is for sale when a demo starts; two are the user's, and two are in [demoOrders]. The people are made up. */
 internal fun demoListings(now: Instant): List<ListingResponse> {
     fun listing(
         photo: String,
@@ -21,6 +22,7 @@ internal fun demoListings(now: Instant): List<ListingResponse> {
         city: String,
         age: Duration,
         condition: String = ListingConditions.USED,
+        status: String = ListingStatuses.ACTIVE,
     ) = ListingResponse(
         id = "demo-$photo",
         seller = seller,
@@ -33,6 +35,7 @@ internal fun demoListings(now: Instant): List<ListingResponse> {
         city = city,
         photoIds = listOf(photo),
         publishedAt = (now - age).toEpochMilliseconds(),
+        status = status,
     )
 
     return listOf(
@@ -59,6 +62,7 @@ internal fun demoListings(now: Instant): List<ListingResponse> {
             ListingCategories.ELECTRONICS,
             "Lviv",
             1.days,
+            status = ListingStatuses.RESERVED,
         ),
         listing(
             "books",
@@ -72,13 +76,14 @@ internal fun demoListings(now: Instant): List<ListingResponse> {
         ),
         listing(
             "sofa",
-            Sofia,
+            DemoUser,
             "Two-seat sofa",
             "160 cm wide. The cover comes off and can be washed. Third floor, with a lift.",
             120_00L to "EUR",
             ListingCategories.HOME,
-            "Kyiv",
+            "Lviv",
             3.days,
+            status = ListingStatuses.RESERVED,
         ),
         listing(
             "camera",

@@ -1,10 +1,13 @@
 package io.github.patrikstar.plaza.server.transfers
 
 import io.github.patrikstar.plaza.server.common.Argon2Hasher
+import io.github.patrikstar.plaza.server.common.HeldPaymentListener
+import io.github.patrikstar.plaza.server.common.HeldPayments
 import io.github.patrikstar.plaza.server.common.Ledger
 import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.Mailer
 import io.github.patrikstar.plaza.server.common.PersonTransferListener
+import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationStopping
@@ -14,6 +17,7 @@ import java.time.Clock
 import kotlinx.coroutines.launch
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.core.module.Module
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.ktor.ext.get
 import org.koin.plugin.module.dsl.create
@@ -24,7 +28,9 @@ class TransfersConfig(val ratesUrl: String)
 
 /**
  * Needs a [Database], [LiveConnections] and a [TransfersConfig] from the assembler; [UserDirectory], [Mailer] and
- * [Clock] from `server:auth`; the [Ledger] from `server:accounts`; a [PersonTransferListener], which `server:chat` is.
+ * [Clock] from `server:auth`; the [Ledger] from `server:accounts`; a [PersonTransferListener], which `server:chat` is, and
+ * a [HeldPaymentListener], which `server:marketplace` is. That one gets [HeldPayments] from here, and everybody who closes
+ * something the [UnsettledMoney].
  */
 val transfersModule: Module = module {
     single<TransfersStore> { create(::transfersStore) }
@@ -34,6 +40,8 @@ val transfersModule: Module = module {
     single<TransfersService>()
     single<MoneyRequestsService>()
     single<PaymentsService> { create(::paymentsService) }
+    single<HeldPaymentsService>() bind HeldPayments::class
+    single<HeldMoney>() bind UnsettledMoney::class
 }
 
 /**
@@ -67,6 +75,7 @@ private fun paymentsService(
     changes: TransferChanges,
     ledger: Ledger,
     users: UserDirectory,
+    holds: HeldPaymentListener,
     mailer: Mailer,
     clock: Clock,
-) = PaymentsService(store, changes, ledger, users, mailer, Argon2Hasher, clock, SecureRandom())
+) = PaymentsService(store, changes, ledger, users, holds, mailer, Argon2Hasher, clock, SecureRandom())

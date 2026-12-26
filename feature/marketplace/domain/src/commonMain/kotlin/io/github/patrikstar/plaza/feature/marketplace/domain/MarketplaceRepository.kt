@@ -3,7 +3,7 @@ package io.github.patrikstar.plaza.feature.marketplace.domain
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import kotlinx.coroutines.flow.Flow
 
-/** What people sell to each other (ADR-050). The server has it; the device keeps the last of the feed, and all of mine. */
+/** What people sell to each other (ADR-050). The server has it; the device keeps the last of the feed, all of mine and all orders. */
 public interface MarketplaceRepository {
     /**
      * Up to [limit] listings that match [query], after the page that ended with [after] (`null`: from the first). Without
@@ -11,7 +11,10 @@ public interface MarketplaceRepository {
      */
     public suspend fun page(query: ListingQuery, after: String?, limit: Int): Outcome<ListingPage>
 
-    /** Emits whenever I have published, changed or taken down a listing, so loaded pages can be reloaded. */
+    /**
+     * Emits whenever I have published, changed or taken down a listing, or one of my orders has moved on, so loaded
+     * listings can be reloaded.
+     */
     public fun observeChanges(): Flow<Unit>
 
     /**
@@ -28,6 +31,21 @@ public interface MarketplaceRepository {
      */
     public suspend fun save(id: ListingId, draft: ListingDraft): Outcome<Unit>
 
-    /** Nobody sees it any more. It can be repeated. */
+    /** Nobody sees it any more. It can be repeated. Fails with [MarketplaceErrorCodes.LISTING_RESERVED], among others. */
     public suspend fun takeDown(id: ListingId): Outcome<Unit>
+
+    /**
+     * Everything I have bought or sold, the newest first; follows both people's steps. It fails as [observeMine] does. An
+     * order begins with a payment that Transfers holds.
+     */
+    public fun observeOrders(): Flow<List<Order>>
+
+    /** The seller has given or sent it. Each step can be repeated, and fails with [MarketplaceErrorCodes.ORDER_MOVED_ON]. */
+    public suspend fun handOver(id: OrderId): Outcome<Unit>
+
+    /** The buyer has it, and the seller gets the money. */
+    public suspend fun confirmReceived(id: OrderId): Outcome<Unit>
+
+    /** The buyer gets the money back. */
+    public suspend fun cancel(id: OrderId): Outcome<Unit>
 }

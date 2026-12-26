@@ -52,8 +52,10 @@ import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_account
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_asked
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_error_currency
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_error_no_account
+import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_error_not_for_sale
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_error_offline
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_error_request_closed
+import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_held_note
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_note
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_pay
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.person_request
@@ -139,7 +141,7 @@ private fun Form(state: PersonTransferUiState, onIntent: (PersonTransferIntent) 
         AmountField(state, onIntent)
     } else {
         Text(
-            text = stringResource(Res.string.person_asked, state.personName),
+            text = state.purchase ?: stringResource(Res.string.person_asked, state.personName),
             style = PlazaTheme.typography.caption,
             color = PlazaTheme.colors.textSecondary,
         )
@@ -171,7 +173,11 @@ private fun Form(state: PersonTransferUiState, onIntent: (PersonTransferIntent) 
         )
     }
     Text(
-        text = stringResource(Res.string.person_note),
+        text = if (state.purchase == null) {
+            stringResource(Res.string.person_note)
+        } else {
+            stringResource(Res.string.person_held_note, state.personName)
+        },
         style = PlazaTheme.typography.caption,
         color = PlazaTheme.colors.textSecondary,
     )
@@ -219,6 +225,7 @@ private fun errorText(error: PersonTransferError, state: PersonTransferUiState):
     PersonTransferError.PersonCurrency ->
         stringResource(Res.string.person_error_currency, state.personName, state.currencyCode)
     PersonTransferError.RequestClosed -> stringResource(Res.string.person_error_request_closed)
+    PersonTransferError.NotForSale -> stringResource(Res.string.person_error_not_for_sale)
 }
 
 private val previewState = PersonTransferUiState(
@@ -244,5 +251,16 @@ private fun PersonTransferDarkPreview() {
 private fun PersonTransferPayRequestPreview() {
     PlazaTheme(darkTheme = false) {
         PersonTransferScreen(previewState.copy(askedAmount = "₴ 350,00", isOffline = true), onIntent = {})
+    }
+}
+
+@Preview
+@Composable
+private fun PersonTransferPurchasePreview() {
+    PlazaTheme(darkTheme = false) {
+        PersonTransferScreen(
+            previewState.copy(askedAmount = "₴ 6 500,00", purchase = "City bike with a basket"),
+            onIntent = {},
+        )
     }
 }

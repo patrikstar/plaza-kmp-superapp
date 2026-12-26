@@ -88,6 +88,7 @@ public class FeedViewModel internal constructor(
             is FeedIntent.ListingClicked -> navigator.navigate(MarketplaceRoute.Listing(intent.listingId))
             FeedIntent.SellClicked -> navigator.navigate(MarketplaceRoute.Form())
             FeedIntent.MyListingsClicked -> navigator.navigate(MarketplaceRoute.MyListings)
+            FeedIntent.OrdersClicked -> navigator.navigate(MarketplaceRoute.Orders)
             FeedIntent.BackClicked -> if (currentState.isSearching) closeSearch() else navigator.back()
         }
     }

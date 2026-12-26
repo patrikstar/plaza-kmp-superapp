@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.transfers.domain.Payment
 import io.github.patrikstar.plaza.feature.transfers.domain.PaymentId
 import io.github.patrikstar.plaza.feature.transfers.domain.PaymentRejection
 import io.github.patrikstar.plaza.feature.transfers.domain.PaymentStatus
+import io.github.patrikstar.plaza.feature.transfers.domain.RecipientAccount
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.FakeAccounts
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.FakeTransfersRepository
@@ -88,5 +89,18 @@ class PaymentDetailsViewModelTest : MainDispatcherTest() {
         viewModel().onIntent(PaymentDetailsIntent.DoneClicked)
 
         assertEquals(Home, navigator.current)
+    }
+
+    @Test
+    fun moneyBetweenPeopleWaitsUntilThePurchaseIsOver() {
+        val held = pending.copy(recipientAccount = RecipientAccount.Person("marta"))
+        repository.payments.value = listOf(held)
+        val viewModel = viewModel()
+        assertEquals(PaymentStatusUi.Held, viewModel.state.value.status)
+
+        repository.payments.value = listOf(
+            held.copy(status = PaymentStatus.Rejected, rejection = PaymentRejection.Returned, settledAt = sentAt),
+        )
+        assertEquals(PaymentStatusUi.Returned, viewModel.state.value.status)
     }
 }

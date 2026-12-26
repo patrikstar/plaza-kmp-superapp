@@ -12,11 +12,7 @@ import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.ktor.http.HttpStatusCode
 import java.time.Clock
 import java.util.UUID
-import kotlin.coroutines.cancellation.CancellationException
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.hours
-import kotlinx.coroutines.delay
-import org.slf4j.LoggerFactory
 
 /** The pictures of listings (ADR-050). They are kept as they come: nothing here decodes them. */
 internal class PhotosService(private val store: MarketplaceStore, private val clock: Clock) {
@@ -52,25 +48,8 @@ internal class PhotosService(private val store: MarketplaceStore, private val cl
     }
 }
 
-/** Of somebody who began a listing and never published it. */
-internal suspend fun deleteUnusedPhotos(photos: PhotosService) {
-    while (true) {
-        try {
-            photos.deleteUnused()
-        } catch (cancellation: CancellationException) {
-            throw cancellation
-        } catch (exception: Exception) {
-            logger.warn("Unused photos wait for the next try", exception)
-        }
-        delay(CLEANING_PERIOD)
-    }
-}
-
 private fun tooLarge(size: String) = ApiException(
     HttpStatusCode.PayloadTooLarge,
     MarketplaceApiErrorCodes.PHOTO_TOO_LARGE,
     "A photo in the size '$size' has more than ${PhotoSizes.maxBytes(size)} bytes",
 )
-
-private val CLEANING_PERIOD = 1.hours
-private val logger = LoggerFactory.getLogger("io.github.patrikstar.plaza.server.marketplace.Photos")

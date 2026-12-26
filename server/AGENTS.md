@@ -4,7 +4,8 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
 - `app/`: assembler. `Main` starts Netty, `serverModule` is the Koin graph, `ServerConfig` reads `PLAZA_*` environment
   variables with defaults for `compose.yaml`. No settings anywhere else, no secrets in git.
 - A feature is a module next to `app` (`server/auth` ↔ `feature/auth`, `server/accounts` ↔ `feature/accounts`,
-  `server/transfers` ↔ `feature/transfers`, `server/chat` ↔ `feature/chat`, `server/kyc` ↔ `feature/kyc`): routes → service → store. It exposes a Koin
+  `server/transfers` ↔ `feature/transfers`, `server/chat` ↔ `feature/chat`, `server/kyc` ↔ `feature/kyc`,
+  `server/marketplace` ↔ `feature/marketplace`): routes → service → store. It exposes a Koin
   module and an `Application.<name>Feature()`; everything else is `internal`.
 - `common/`: errors, the signed-in user, `UserDirectory` (Auth's users for other features), `FirstAccount` (Accounts', for
   KYC), `VerifiedIdentities` (KYC's, for Accounts), `Ledger` (Accounts', the only way to move money), the listener for money between people (Chat's, ADR-047), emails, hashing of codes and
@@ -16,6 +17,8 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
 - Schema changes: a new SQL file in the owning module's `src/main/resources/db/migration`, named
   `V<yyyyMMddHHmm>__<what>.sql`. Never edit one that is on `main`: Flyway checks the checksums.
 - Money (ADR-036): move it only through `Ledger.change`, which locks the people whose money moves before a balance is checked.
+- Held money (ADR-050, `HeldPayments.kt` in `common/`): a hold begins and ends in one transaction with what it pays for. Lock the
+  money first, then the order, then the listing. Whoever closes an account or deletes a user asks `UnsettledMoney`.
 - JDBC blocks: run Exposed transactions in `withContext(Dispatchers.IO)`.
 - Tests that touch the database use a real PostgreSQL (Testcontainers), so Docker must run. Keep the image version
   equal to `compose.yaml`.

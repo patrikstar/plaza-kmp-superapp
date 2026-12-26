@@ -83,10 +83,19 @@ public class InAppDemoServer(
 
     private fun newChats() = DemoChats(clock, ::happen)
 
-    private fun newMarketplace() = DemoMarketplace(clock, accounts, photos)
+    /** After the transfers, which hold its money. */
+    private fun newMarketplace(): DemoMarketplace =
+        DemoMarketplace(clock, accounts, photos, ::happen, transfers::endHold)
 
     /** After the accounts and the chats: it moves money in the ones, and shows it in the others. */
-    private fun newTransfers() = DemoTransfers(clock, accounts, ::happen, chats::showMoney)
+    private fun newTransfers(): DemoTransfers = DemoTransfers(
+        clock,
+        accounts,
+        ::happen,
+        chats::showMoney,
+        // Asked for only when somebody pays: the marketplace is made after this.
+        buy = { paymentId, request, currency -> marketplace.orders.buy(paymentId, request, currency) },
+    )
 
     /** Runs [event] by itself; its steps change the state only inside `step`. */
     private fun happen(event: suspend DemoEvent.() -> Unit) {

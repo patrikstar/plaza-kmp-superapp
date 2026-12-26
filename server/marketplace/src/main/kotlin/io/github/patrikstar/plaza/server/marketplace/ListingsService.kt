@@ -43,7 +43,7 @@ internal class ListingsService(
 
     suspend fun listing(listingId: String): ListingResponse {
         val id = uuid(listingId)
-        val listing = store.transaction { find(id) }?.takeIf { it.status == ListingStatus.Active }
+        val listing = store.transaction { find(id) }?.takeIf { it.status != ListingStatus.Removed }
             ?: throw listingNotFound()
         val seller = users.find(listOf(listing.sellerId))[listing.sellerId] ?: throw listingNotFound()
         return listing.toResponse(SellerResponse(seller.id.toString(), seller.name))
@@ -66,6 +66,7 @@ internal class ListingsService(
                 }
                 existing.sellerId != userId -> throw idTaken()
                 existing.status == ListingStatus.Removed -> throw listingNotFound()
+                existing.status != ListingStatus.Active -> throw listingReserved()
                 else -> update(existing.copy(details = details))
             }
             val photos = lockPhotos(photoIds)
@@ -86,8 +87,10 @@ internal class ListingsService(
         store.transaction {
             val listing = lock(id) ?: return@transaction
             if (listing.sellerId != userId) throw listingNotFound()
+            if (listing.status == ListingStatus.Reserved) throw listingReserved()
             update(listing.copy(status = ListingStatus.Removed))
-            setPhotos(id, emptyList())
+            // Whoever bought it still sees what it was.
+            if (listing.status != ListingStatus.Sold) setPhotos(id, emptyList())
         }
     }
 }
@@ -102,6 +105,7 @@ private fun ListingRecord.toSummary() = ListingSummaryResponse(
     city = details.city,
     coverPhotoId = photoIds.first().toString(),
     publishedAt = publishedAt,
+    status = status.key,
 )
 
 private fun ListingRecord.toResponse(seller: SellerResponse) = ListingResponse(
@@ -116,8 +120,12 @@ private fun ListingRecord.toResponse(seller: SellerResponse) = ListingResponse(
     city = details.city,
     photoIds = photoIds.map(UUID::toString),
     publishedAt = publishedAt,
+    status = status.key,
 )
 
 private fun listingNotFound() = notFound("This listing")
+
+private fun listingReserved() =
+    conflict(MarketplaceApiErrorCodes.LISTING_RESERVED, "Somebody has paid for this listing")
 
 private fun idTaken() = conflict(ApiErrorCodes.VERSION_CONFLICT, "Another listing has this id")

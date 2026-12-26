@@ -17,8 +17,8 @@
 
 ## Next
 
-1. The marketplace between people (ADR-050): listings with photos, the feed, search and writing to the seller are done;
-   next buying with the money held until the thing arrives.
+1. The marketplace between people (ADR-050): listings, writing to the seller and buying with held money are done;
+   next disputes, then favourites.
 2. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
 3. Finish what is half there: closing a single card, changing the password

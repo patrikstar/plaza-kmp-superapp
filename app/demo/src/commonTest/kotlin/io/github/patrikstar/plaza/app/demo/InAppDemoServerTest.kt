@@ -22,9 +22,14 @@ import io.github.patrikstar.plaza.feature.kyc.contract.KycApi
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingCategories
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingConditions
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
+import io.github.patrikstar.plaza.feature.marketplace.contract.ListingResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.ListingStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingsResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
+import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceSignal
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.MyOrdersResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.PhotoSizes
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileApi
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
@@ -398,7 +403,7 @@ class InAppDemoServerTest {
     @Test
     fun everyListingHasItsPhoto() = demo { fixture ->
         val listings = fixture.http.get(MarketplaceApi.Listings()).body<ListingsResponse>().listings
-        assertEquals(demoPhotoIds, listings.map { it.coverPhotoId }.toSet())
+        assertEquals(demoPhotoIds, demoListings(now).flatMap { it.photoIds }.toSet())
         for (size in PhotoSizes.ALL) {
             for (listing in listings) {
                 val photo = fixture.http.get(MarketplaceApi.Photo(listing.coverPhotoId, size)).body<ByteArray>()
@@ -440,5 +445,89 @@ class InAppDemoServerTest {
         fixture.http.delete(MarketplaceApi.Listing("skates"))
         assertFalse(mine().any { it.title == "Skates" })
         assertFailsWith<ResponseException> { fixture.http.get(MarketplaceApi.Listing("skates")) }
+    }
+
+    private suspend fun Fixture.orders() = http.get(MarketplaceApi.MyOrders()).body<MyOrdersResponse>().orders
+
+    private suspend fun Fixture.listing(id: String) = http.get(MarketplaceApi.Listing(id)).body<ListingResponse>()
+
+    private suspend fun Fixture.balance(currency: String) =
+        bank().accounts.single { it.currency == currency }.balanceMinor
+
+    private suspend fun Fixture.buyTheBike(id: String, amountMinor: Long = 6_500_00) {
+        val person = RecipientAccountDto(RecipientAccountDto.KIND_PERSON, demoMarko.id)
+        val account = bank().accounts.single { it.currency == "UAH" }.id
+        pay(id, PaymentRequest(account, demoMarko.name, person, amountMinor, heldFor = "demo-bike"))
+    }
+
+    @Test
+    fun aDemoStartsWithAnOrderInEveryState() = demo { fixture ->
+        val orders = fixture.orders()
+
+        assertEquals(
+            setOf(
+                OrderStatuses.PAID,
+                OrderStatuses.HANDED_OVER,
+                OrderStatuses.COMPLETED,
+                OrderStatuses.CANCELLED,
+            ),
+            orders.map { it.status }.toSet(),
+        )
+        val payments = fixture.transfers().payments.associateBy { it.id }
+        val lines = fixture.bank().transactions
+        for (order in orders.filter { !it.isMineToSell }) {
+            assertEquals(order.priceMinor, payments.getValue(order.id).amountMinor)
+            val isBack = order.status == OrderStatuses.CANCELLED
+            val moved = lines.filter { it.paymentId == order.id }.sumOf { it.amountMinor }
+            assertEquals(if (isBack) 0 else -order.priceMinor, moved)
+        }
+    }
+
+    @Test
+    fun aPurchaseHoldsTheMoneyUntilItIsConfirmed() = demo { fixture ->
+        val before = fixture.balance("UAH")
+        fixture.buyTheBike("purchase")
+        assertEquals(before - 6_500_00, fixture.balance("UAH"))
+        assertEquals(ListingStatuses.RESERVED, fixture.listing("demo-bike").status)
+        assertEquals(PaymentStatuses.PENDING, fixture.transfers().payments.single { it.id == "purchase" }.status)
+
+        fixture.passAMinute()
+        assertTrue(MarketplaceSignal.CHANGED in fixture.received())
+        assertEquals(OrderStatuses.HANDED_OVER, fixture.orders().first().status)
+
+        fixture.http.put(MarketplaceApi.Order.Received(MarketplaceApi.Order("purchase")))
+        assertEquals(OrderStatuses.COMPLETED, fixture.orders().first().status)
+        assertEquals(PaymentStatuses.COMPLETED, fixture.transfers().payments.single { it.id == "purchase" }.status)
+        assertEquals(ListingStatuses.SOLD, fixture.listing("demo-bike").status)
+        assertEquals(before - 6_500_00, fixture.balance("UAH"))
+    }
+
+    @Test
+    fun aCancelledPurchaseGivesTheMoneyBack() = demo { fixture ->
+        val before = fixture.balance("UAH")
+        assertFailsWith<ResponseException> { fixture.buyTheBike("cheap", amountMinor = 1_00) }
+        fixture.buyTheBike("purchase")
+        assertFailsWith<ResponseException> { fixture.buyTheBike("again") }
+
+        fixture.http.put(MarketplaceApi.Order.Cancelled(MarketplaceApi.Order("purchase")))
+        fixture.passAMinute()
+
+        assertEquals(OrderStatuses.CANCELLED, fixture.orders().first().status)
+        assertEquals(ListingStatuses.ACTIVE, fixture.listing("demo-bike").status)
+        assertEquals(before, fixture.balance("UAH"))
+    }
+
+    @Test
+    fun theBuyerPaysForWhatTheUserHandsOver() = demo { fixture ->
+        val before = fixture.balance("EUR")
+        val sale = fixture.orders().single { it.isMineToSell && it.status == OrderStatuses.PAID }
+        assertFailsWith<ResponseException> { fixture.http.delete(MarketplaceApi.Listing(sale.listingId)) }
+
+        fixture.http.put(MarketplaceApi.Order.HandedOver(MarketplaceApi.Order(sale.id)))
+        assertEquals(before, fixture.balance("EUR"))
+        fixture.passAMinute()
+
+        assertEquals(before + sale.priceMinor, fixture.balance("EUR"))
+        assertEquals(OrderStatuses.COMPLETED, fixture.orders().single { it.id == sale.id }.status)
     }
 }

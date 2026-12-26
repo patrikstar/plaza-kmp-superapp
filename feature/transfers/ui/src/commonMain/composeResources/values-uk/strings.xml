@@ -17,8 +17,10 @@
     <string name="transfer_error_too_small">Замало для конвертації: надійде нуль.</string>
     <string name="transfer_error_rate">Не вдалося завантажити курс. Перевірте з’єднання і спробуйте ще.</string>
     <string name="payment_status_pending">Обробляється</string>
+    <string name="payment_status_held">Утримується</string>
     <string name="payment_status_completed">Виконано</string>
     <string name="payment_status_rejected">Відхилено</string>
+    <string name="payment_status_returned">Повернено</string>
     <string name="send_title">Надіслати гроші</string>
     <string name="send_loading">Завантажуємо рахунки</string>
     <string name="send_recipients">Нещодавні</string>
@@ -61,8 +63,10 @@
     <string name="payment_title">Платіж</string>
     <string name="payment_loading">Завантажуємо платіж</string>
     <string name="payment_pending_body">Банк отримувача обробляє платіж.</string>
+    <string name="payment_held_body">Plaza утримує гроші, доки покупку не завершено. Потім їх отримає %1$s або вони повернуться до вас.</string>
     <string name="payment_completed_body">Гроші зараховано на рахунок отримувача.</string>
     <string name="payment_rejected_body">Рахунок отримувача закрито. Гроші повернулися на рахунок «%1$s».</string>
+    <string name="payment_returned_body">Покупку скасовано. Гроші повернулися на рахунок «%1$s».</string>
     <string name="payment_to">Кому</string>
     <string name="payment_account">Рахунок</string>
     <string name="payment_from">З рахунку</string>
@@ -78,9 +82,11 @@
     <string name="person_request">Попросити</string>
     <string name="person_pay">Сплатити</string>
     <string name="person_note">Справжні гроші не рухаються. Переказ надходить одразу.</string>
+    <string name="person_held_note">Справжні гроші не рухаються. Plaza утримує гроші: %1$s отримає їх, коли ви підтвердите, що покупка у вас.</string>
     <!-- Name, currency. -->
     <string name="person_error_currency">%1$s не має рахунку в %2$s. Виберіть інший рахунок.</string>
     <string name="person_error_no_account">Спершу потрібен рахунок. Відкрийте його на головному екрані.</string>
     <string name="person_error_offline">Немає з’єднання. Перевірте його та спробуйте ще раз: двічі нічого не надішлеться.</string>
     <string name="person_error_request_closed">Цей запит уже закрито.</string>
+    <string name="person_error_not_for_sale">Це вже не можна купити: хтось випередив вас або змінилася ціна.</string>
 </resources>

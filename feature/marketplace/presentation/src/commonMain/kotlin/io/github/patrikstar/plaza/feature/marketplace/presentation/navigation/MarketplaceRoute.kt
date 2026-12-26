@@ -13,4 +13,9 @@ public sealed interface MarketplaceRoute : Route {
     public data class Form(val listingId: String? = null) : MarketplaceRoute
 
     public data object MyListings : MarketplaceRoute
+
+    /** What I have bought and sold. */
+    public data object Orders : MarketplaceRoute
+
+    public data class Order(val orderId: String) : MarketplaceRoute
 }

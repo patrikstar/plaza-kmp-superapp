@@ -2,6 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-24
+- **Amended by:** [ADR-050](ADR-050-marketplace.md): a payment to a person can be held until a purchase is over; no message in the
+  chat tells of it
 - **Amends:** [ADR-029](ADR-029-banking-ledger-cards-and-paging.md), [ADR-030](ADR-030-banking-payments-to-other-people.md) and
   [ADR-036](ADR-036-banking-on-the-server.md) (one `banking` module becomes three),
   [ADR-031](ADR-031-chat-outbox-and-simulated-people.md) (how a chat moves money),

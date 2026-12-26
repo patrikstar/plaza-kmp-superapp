@@ -4,4 +4,7 @@ package io.github.patrikstar.plaza.feature.profile.domain
 public object ProfileErrorCodes {
     /** At the deletion. */
     public const val PASSWORD_WRONG: String = "auth.credentials.invalid"
+
+    /** At the deletion: a purchase or a sale isn't over (ADR-050). */
+    public const val MONEY_HELD: String = "auth.profile.money_held"
 }

@@ -27,6 +27,7 @@ import io.github.patrikstar.plaza.feature.chat.database.ChatParticipantEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatReactionEntity
 import io.github.patrikstar.plaza.feature.marketplace.database.ListingEntity
 import io.github.patrikstar.plaza.feature.marketplace.database.MarketplaceDao
+import io.github.patrikstar.plaza.feature.marketplace.database.OrderEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitDao
 import io.github.patrikstar.plaza.feature.split.database.SplitExpenseEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitGroupEntity
@@ -62,6 +63,7 @@ import io.github.patrikstar.plaza.feature.transfers.database.TransfersSyncEntity
         ChatReactionEntity::class,
         ChatOutboxEntity::class,
         ListingEntity::class,
+        OrderEntity::class,
         SplitGroupEntity::class,
         SplitMemberEntity::class,
         SplitExpenseEntity::class,
@@ -91,7 +93,7 @@ public abstract class PlazaDatabase : RoomDatabase() {
 
     public companion object {
         public const val FILE_NAME: String = "plaza.db"
-        public const val VERSION: Int = 4
+        public const val VERSION: Int = 5
     }
 }
 

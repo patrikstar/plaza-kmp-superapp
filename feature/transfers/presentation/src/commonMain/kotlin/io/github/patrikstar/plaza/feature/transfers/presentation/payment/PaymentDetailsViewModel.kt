@@ -62,10 +62,11 @@ public class PaymentDetailsViewModel internal constructor(
 }
 
 private fun Payment.statusUi(): PaymentStatusUi = when (status) {
-    PaymentStatus.Pending -> PaymentStatusUi.Pending
+    PaymentStatus.Pending -> if (isHeld) PaymentStatusUi.Held else PaymentStatusUi.Pending
     PaymentStatus.Completed -> PaymentStatusUi.Completed
     PaymentStatus.Rejected -> when (rejection) {
         PaymentRejection.AccountClosed, null -> PaymentStatusUi.RejectedAccountClosed
+        PaymentRejection.Returned -> PaymentStatusUi.Returned
     }
 }
 

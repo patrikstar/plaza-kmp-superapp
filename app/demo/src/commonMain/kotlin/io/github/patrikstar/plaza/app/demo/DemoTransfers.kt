@@ -33,12 +33,14 @@ import kotlinx.coroutines.delay
  * they are.
  *
  * @param showInChat a new transfer between me and a person gets its message.
+ * @param buy begins a purchase with a payment to hold; `false` if that can't be bought.
  */
 internal class DemoTransfers(
     private val clock: Clock,
     private val accounts: DemoAccounts,
     private val happen: Happen,
     private val showInChat: (PersonTransferResponse) -> Unit,
+    private val buy: (paymentId: String, request: PaymentRequest, currency: String) -> Boolean,
 ) {
     private val payments = LinkedHashMap<String, Changed<PaymentResponse>>()
     private val personTransfers = LinkedHashMap<String, Changed<PersonTransferResponse>>()
@@ -50,7 +52,7 @@ internal class DemoTransfers(
 
     init {
         demoRecipients(clock.now()).forEach { recipients[it.account] = it }
-        demoPayments(clock.now()).forEach { save(it) }
+        (demoPayments(clock.now()) + demoOrderPayments(clock.now())).forEach { save(it) }
         demoPersonTransfers.forEach { save(it) }
     }
 
@@ -142,7 +144,7 @@ internal class DemoTransfers(
         return changed()
     }
 
-    /** It arrives at once: the other one is in the same bank. */
+    /** It arrives at once: the other one is in the same bank. Unless it is held for what they sell. */
     private fun payPerson(id: String, request: PaymentRequest, from: AccountResponse): DemoAnswer {
         val person = demoPeople.firstOrNull { it.id == request.recipient.value } ?: return DemoAnswer.notFound
         val asked = request.requestId?.let { requestId ->
@@ -155,6 +157,11 @@ internal class DemoTransfers(
         }
         if (from.currency !in person.currencies) return refused(TransfersApiErrorCodes.RECIPIENT_CURRENCY)
         if (from.balanceMinor < request.amountMinor) return insufficientFunds()
+        if (request.heldFor != null) {
+            if (!buy(id, request, from.currency)) return conflict(TransfersApiErrorCodes.HOLD_REFUSED)
+            send(request.toPayment(id, from, person.name, PaymentStatuses.PENDING))
+            return changed()
+        }
         send(request.toPayment(id, from, person.name, PaymentStatuses.COMPLETED))
         if (asked != null) {
             save(asked.copy(status = PersonTransferStatuses.COMPLETED))
@@ -239,13 +246,24 @@ internal class DemoTransfers(
 
     /** As on the server: a number with four zeros at its end is of a closed account, and the money comes back. */
     private fun settle(id: String) {
+        val isClosed = payments.getValue(id).value.recipient.value.endsWith("0000")
+        end(id, rejection = PaymentResponse.REJECTION_ACCOUNT_CLOSED.takeIf { isClosed })
+    }
+
+    /** The purchase is over: the seller gets the money, or I get it back. */
+    fun endHold(id: String, isReleased: Boolean) {
+        end(id, rejection = PaymentResponse.REJECTION_RETURNED.takeIf { !isReleased })
+        happen { step { TransfersSignal.CHANGED } }
+    }
+
+    private fun end(id: String, rejection: String?) {
         val pending = payments.getValue(id).value
-        val isRejected = pending.recipient.value.endsWith("0000")
+        val isRejected = rejection != null
         val status = if (isRejected) PaymentStatuses.REJECTED else PaymentStatuses.COMPLETED
         save(
             pending.copy(
                 status = status,
-                rejection = PaymentResponse.REJECTION_ACCOUNT_CLOSED.takeIf { isRejected },
+                rejection = rejection,
                 settledAt = clock.now().toEpochMilliseconds(),
             ),
         )

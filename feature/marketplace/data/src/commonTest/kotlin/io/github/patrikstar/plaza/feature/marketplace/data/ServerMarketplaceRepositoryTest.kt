@@ -11,12 +11,16 @@ import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.ServerAddress
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.ListingStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingSummaryResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingsResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApiErrorCodes
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceRules
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.MyOrdersResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.OrderResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.PhotoSizes
 import io.github.patrikstar.plaza.feature.marketplace.contract.SellerResponse
 import io.github.patrikstar.plaza.feature.marketplace.domain.DraftPhoto
@@ -27,7 +31,10 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.ListingId
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingPage
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingQuery
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingRules
+import io.github.patrikstar.plaza.feature.marketplace.domain.ListingStatus
 import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceErrorCodes
+import io.github.patrikstar.plaza.feature.marketplace.domain.OrderId
+import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.AfterTest
@@ -36,7 +43,10 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
 import kotlin.test.assertTrue
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.UtcOffset
@@ -211,6 +221,69 @@ class ServerMarketplaceRepositoryTest {
     }
 
     @Test
+    fun ordersShowAtOnceAndThenWhatTheServerSays() = runTest {
+        server.orders = listOf(order("a", OrderStatuses.PAID))
+        repository.observeOrders().test {
+            assertEquals(listOf(OrderStatus.Paid), awaitItem().map { it.status })
+        }
+
+        server.orders = listOf(order("a", OrderStatuses.HANDED_OVER))
+        repository.observeOrders().test {
+            assertEquals(listOf(OrderStatus.Paid), awaitItem().map { it.status })
+            assertEquals(listOf(OrderStatus.HandedOver), awaitItem().map { it.status })
+        }
+
+        server.failure = ClientErrorCodes.NO_CONNECTION
+        val saved = repository.observeOrders().first().single()
+        // 23:30 in UTC.
+        assertEquals(LocalDate(1970, 1, 2) to LocalDate(1970, 1, 2), saved.createdOn to saved.deadline)
+        assertEquals("http://localhost:8080/v1/marketplace/photos/photo/preview", saved.coverUrl)
+    }
+
+    @Test
+    fun aStepShowsWhatItChanged() = runTest {
+        server.orders = listOf(order("a", OrderStatuses.HANDED_OVER))
+        repository.observeOrders().first()
+
+        repository.confirmReceived(OrderId("a")).getOrThrow()
+
+        assertEquals(listOf("received a"), server.steps)
+        assertEquals(OrderStatus.Completed, repository.observeOrders().first().single().status)
+    }
+
+    /** The other person was faster, and their signal hasn't come. */
+    @Test
+    fun aRefusedStepShowsHowTheOrderIsNow() = runTest {
+        server.orders = listOf(order("a", OrderStatuses.PAID))
+        repository.observeOrders().first()
+        server.orders = listOf(order("a", OrderStatuses.CANCELLED))
+        server.stepFailure = MarketplaceErrorCodes.ORDER_MOVED_ON
+
+        assertIs<Outcome.Failure>(repository.handOver(OrderId("a")))
+        assertEquals(OrderStatus.Cancelled, repository.observeOrders().first().single().status)
+    }
+
+    /** What is bought leaves the feed, and is no longer for sale among mine. */
+    @Test
+    fun theServersSignalRefreshesOrdersAndMineAndTellsTheFeed() = runTest {
+        server.mine = listOf(summary("a", 1))
+        backgroundScope.launch { repository.run() }
+        repository.observeMine().first { it.isNotEmpty() }
+
+        repository.observeChanges().test {
+            server.mine = listOf(summary("a", 1).copy(status = ListingStatuses.RESERVED))
+            server.orders = listOf(order("a", OrderStatuses.PAID))
+            server.signals.emit(Unit)
+            awaitItem()
+            // Nothing new: the feed stays where it is.
+            server.signals.emit(Unit)
+            expectNoEvents()
+        }
+        assertEquals(listOf(ListingStatus.Reserved), repository.observeMine().first().map { it.status })
+        assertEquals(1, repository.observeOrders().first().size)
+    }
+
+    @Test
     fun theRulesAreTheServers() {
         assertEquals(MarketplaceRules.MAX_TITLE_LENGTH, ListingRules.MAX_TITLE_LENGTH)
         assertEquals(MarketplaceRules.MAX_DESCRIPTION_LENGTH, ListingRules.MAX_DESCRIPTION_LENGTH)
@@ -220,6 +293,8 @@ class ServerMarketplaceRepositoryTest {
         assertEquals(MarketplaceRules.MAX_PRICE_MINOR, ListingRules.MAX_PRICE_MINOR)
         assertEquals(MarketplaceRules.CURRENCIES, ListingRules.currencies.map { it.code })
         assertEquals(MarketplaceApiErrorCodes.ACCOUNT_NEEDED, MarketplaceErrorCodes.ACCOUNT_NEEDED)
+        assertEquals(MarketplaceApiErrorCodes.LISTING_RESERVED, MarketplaceErrorCodes.LISTING_RESERVED)
+        assertEquals(MarketplaceApiErrorCodes.ORDER_MOVED_ON, MarketplaceErrorCodes.ORDER_MOVED_ON)
     }
 
     private fun draft(photos: List<DraftPhoto>) = ListingDraft(
@@ -245,6 +320,22 @@ private fun summary(id: String, publishedAt: Long) = ListingSummaryResponse(
     publishedAt = publishedAt,
 )
 
+/** From Marko, bought at 23:30 in UTC. */
+private fun order(id: String, status: String) = OrderResponse(
+    id = id,
+    listingId = "bike",
+    title = "Bike",
+    coverPhotoId = "photo",
+    priceMinor = 100_00,
+    currency = "UAH",
+    isMineToSell = false,
+    personId = "marko",
+    personName = "Marko",
+    status = status,
+    createdAt = 84_600_000,
+    deadline = 84_600_000,
+)
+
 /** Pages end at an index of [onSale]. With a [failure] every request fails. */
 private class FakeMarketplaceServer : MarketplaceServer {
     var onSale = emptyList<ListingSummaryResponse>()
@@ -256,6 +347,10 @@ private class FakeMarketplaceServer : MarketplaceServer {
     var lastQuery: MarketplaceApi.Listings? = null
     var lastRequest: ListingRequest? = null
     val saved = mutableListOf<String>()
+    var orders = emptyList<OrderResponse>()
+    var stepFailure: String? = null
+    val steps = mutableListOf<String>()
+    val signals = MutableSharedFlow<Unit>()
 
     private fun <T> answer(value: () -> T): Outcome<T> {
         onRequest()
@@ -281,4 +376,22 @@ private class FakeMarketplaceServer : MarketplaceServer {
     override suspend fun delete(id: String) = answer { mine = mine.filter { it.id != id } }
 
     override suspend fun savePhoto(id: String, size: String, jpeg: ByteArray) = answer { saved += "$id/$size" }
+
+    override suspend fun orders() = answer { MyOrdersResponse(orders) }
+
+    override suspend fun handOver(orderId: String) = step("handed over", orderId, OrderStatuses.HANDED_OVER)
+
+    override suspend fun confirmReceived(orderId: String) = step("received", orderId, OrderStatuses.COMPLETED)
+
+    override suspend fun cancel(orderId: String) = step("cancelled", orderId, OrderStatuses.CANCELLED)
+
+    private fun step(name: String, id: String, status: String): Outcome<Unit> {
+        stepFailure?.let { return Outcome.Failure(AppError(it)) }
+        return answer {
+            steps += "$name $id"
+            orders = orders.map { if (it.id == id) it.copy(status = status) else it }
+        }
+    }
+
+    override suspend fun listen(onChange: suspend () -> Unit) = signals.collect { onChange() }
 }

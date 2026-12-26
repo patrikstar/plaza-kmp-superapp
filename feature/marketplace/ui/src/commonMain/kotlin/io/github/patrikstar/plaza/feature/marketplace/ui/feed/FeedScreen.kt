@@ -88,10 +88,12 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.resources.feed_search_p
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.filters
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.filters_active
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.ic_my_listings
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.ic_orders
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.ic_search
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.listing_open
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.marketplace_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.my_listings_title
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.orders_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.sell
 import kotlinx.coroutines.flow.flowOf
 import org.jetbrains.compose.resources.painterResource
@@ -122,6 +124,11 @@ internal fun FeedScreen(
         onBack = { onIntent(FeedIntent.BackClicked) },
         actions = {
             if (!state.isSearching) {
+                PlazaRoundButton(
+                    icon = painterResource(Res.drawable.ic_orders),
+                    contentDescription = stringResource(Res.string.orders_title),
+                    onClick = { onIntent(FeedIntent.OrdersClicked) },
+                )
                 PlazaRoundButton(
                     icon = painterResource(Res.drawable.ic_my_listings),
                     contentDescription = stringResource(Res.string.my_listings_title),

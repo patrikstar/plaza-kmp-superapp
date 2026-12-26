@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.server.common.Mailer
 import io.github.patrikstar.plaza.server.common.RegisteredPerson
 import io.github.patrikstar.plaza.server.common.RegisteredPersons
 import io.github.patrikstar.plaza.server.common.SmtpMailer
+import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.ktor.server.application.Application
 import io.ktor.server.application.install
@@ -35,8 +36,8 @@ class AuthConfig(val tokenSecret: String) {
 }
 
 /**
- * Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler, and [IdentityChecks] from `server:kyc`. Gives
- * every feature the [UserDirectory] and [RegisteredPersons].
+ * Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler, and [IdentityChecks] from `server:kyc`
+ * and [UnsettledMoney] from `server:transfers`. Gives every feature the [UserDirectory] and [RegisteredPersons].
  */
 val authModule: Module = module {
     single<Clock> { create(::systemClock) }
@@ -77,5 +78,6 @@ private fun authService(
     tokens: AccessTokens,
     mailer: Mailer,
     identityChecks: IdentityChecks,
+    unsettled: UnsettledMoney,
     clock: Clock,
-) = AuthService(store, Argon2Hasher, tokens, mailer, identityChecks, clock, SecureRandom())
+) = AuthService(store, Argon2Hasher, tokens, mailer, identityChecks, unsettled, clock, SecureRandom())

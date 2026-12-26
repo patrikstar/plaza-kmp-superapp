@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile
 
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.profile.domain.ProfileErrorCodes
 
 /** Deleting the profile needs the password, which is also the confirmation (ADR-033). It stays out of the state. */
@@ -21,3 +22,8 @@ public sealed interface DeleteProfileIntent {
 }
 
 public sealed interface DeleteProfileEffect
+
+public sealed interface DeleteProfileDialog : ScreenDialog.FeatureDialog {
+    /** A purchase or a sale isn't over, and its money is held. */
+    public data object MoneyHeld : DeleteProfileDialog
+}

@@ -1,6 +1,9 @@
 package io.github.patrikstar.plaza.server.marketplace
 
+import io.github.patrikstar.plaza.server.common.HeldPaymentListener
+import io.github.patrikstar.plaza.server.common.HeldPayments
 import io.github.patrikstar.plaza.server.common.Ledger
+import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.ktor.server.application.Application
 import io.ktor.server.application.ApplicationStopping
@@ -9,28 +12,35 @@ import java.time.Clock
 import kotlinx.coroutines.launch
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.core.module.Module
+import org.koin.dsl.bind
 import org.koin.dsl.module
 import org.koin.ktor.ext.get
 import org.koin.plugin.module.dsl.create
+import org.koin.plugin.module.dsl.single
 
 /**
- * Needs a [Database] from the assembler, [UserDirectory] and [Clock] from `server:auth`, and the [Ledger] from
- * `server:accounts`.
+ * Needs a [Database] and [LiveConnections] from the assembler, [UserDirectory] and [Clock] from `server:auth`, the [Ledger]
+ * from `server:accounts`, and [HeldPayments] from `server:transfers`, which gets its [HeldPaymentListener] from here.
  */
 val marketplaceModule: Module = module {
     single<MarketplaceStore> { create(::marketplaceStore) }
     single<ListingsService> { create(::listingsService) }
     single<PhotosService> { create(::photosService) }
+    single<OrdersService>() bind HeldPaymentListener::class
 }
 
-/** The routes of the marketplace, and the cleaning of photos nobody published. Needs [marketplaceLimit] installed. */
+/** The routes of the marketplace, the deadlines of orders, and the cleaning of photos nobody published. Needs [marketplaceLimit] installed. */
 fun Application.marketplaceFeature() {
     val listings = get<ListingsService>()
     val photos = get<PhotosService>()
-    routing { marketplaceRoutes(listings, photos) }
-    val cleaning = launch { deleteUnusedPhotos(photos) }
+    val orders = get<OrdersService>()
+    routing { marketplaceRoutes(listings, photos, orders) }
+    val work = launch {
+        launch { deleteUnusedPhotos(photos) }
+        launch { endOverdueOrders(orders) }
+    }
     // Before Koin closes the database.
-    monitor.subscribe(ApplicationStopping) { cleaning.cancel() }
+    monitor.subscribe(ApplicationStopping) { work.cancel() }
 }
 
 private fun marketplaceStore(database: Database) = MarketplaceStore(database)

@@ -6,6 +6,8 @@ import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingF
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.mine.MyListingsViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceMiniApp
+import io.github.patrikstar.plaza.feature.marketplace.presentation.order.OrderViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.orders.OrdersViewModel
 import org.koin.core.module.Module
 import org.koin.dsl.bind
 import org.koin.dsl.module
@@ -19,4 +21,6 @@ public val marketplacePresentationModule: Module = module {
     viewModel<ListingViewModel>()
     viewModel<ListingFormViewModel>()
     viewModel<MyListingsViewModel>()
+    viewModel<OrdersViewModel>()
+    viewModel<OrderViewModel>()
 }

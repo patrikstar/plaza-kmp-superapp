@@ -26,6 +26,9 @@ internal fun insufficientFunds(): ApiException =
 internal fun requestClosed(): ApiException =
     conflict(TransfersApiErrorCodes.REQUEST_CLOSED, "The request was answered already")
 
+internal fun holdRefused(): ApiException =
+    conflict(TransfersApiErrorCodes.HOLD_REFUSED, "What the money is for can't be had any more")
+
 internal fun codeExpired(): ApiException =
     refused(TransfersApiErrorCodes.CODE_EXPIRED, "The code is too old or spent")
 

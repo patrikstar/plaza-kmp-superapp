@@ -12,6 +12,9 @@ import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.EntryKind
 import io.github.patrikstar.plaza.server.common.EntryPayment
 import io.github.patrikstar.plaza.server.common.EntryStatus
+import io.github.patrikstar.plaza.server.common.HeldPayment
+import io.github.patrikstar.plaza.server.common.HeldPaymentListener
+import io.github.patrikstar.plaza.server.common.HeldPayments
 import io.github.patrikstar.plaza.server.common.Ledger
 import io.github.patrikstar.plaza.server.common.LedgerAccount
 import io.github.patrikstar.plaza.server.common.LedgerEntry
@@ -38,6 +41,7 @@ internal class PaymentsService(
     private val changes: TransferChanges,
     private val ledger: Ledger,
     private val users: UserDirectory,
+    private val holds: HeldPaymentListener,
     private val mailer: Mailer,
     private val hasher: SecretHasher,
     private val clock: Clock,
@@ -57,6 +61,7 @@ internal class PaymentsService(
             requireRecipient(payment, from)
             requireOpenRequest(payment, from, userId)
             if (ledger.balance(from) < payment.amountMinor) throw insufficientFunds()
+            if (payment.heldPayment(id, from)?.let(holds::accepts) == false) throw holdRefused()
             records.putCode(
                 PaymentCodeRecord(
                     paymentId = id,
@@ -77,7 +82,7 @@ internal class PaymentsService(
 
     /**
      * To an account of Plaza the money arrives at once. Another bank answers later ([settleDue]); until then the payment
-     * is pending, and the money has already left.
+     * is pending, and the money has already left. So is one that is held for a purchase, until [HeldPayments.end].
      */
     suspend fun pay(userId: UUID, paymentId: String, request: PaymentRequest) {
         val id = uuid(paymentId)
@@ -86,6 +91,7 @@ internal class PaymentsService(
         // Found before the lock: an account never changes hands, and both people are locked at once.
         val recipientId = payment.recipient.personId ?: store.transaction { findByNumber(payment.recipient)?.userId }
         var codeProblem: ApiException? = null
+        var held: HeldPayment? = null
         changes.change(setOfNotNull(userId, recipientId)) {
             records.findPayment(id)?.let { existing ->
                 if (!existing.isFor(payment, userId)) throw idempotencyConflict()
@@ -100,17 +106,24 @@ internal class PaymentsService(
             if (codeProblem != null) return@change
 
             records.deleteCode(id)
-            send(payment.toRecord(id, from, isSettled = to != null, version = nextVersion(userId)), from, to, sender)
+            val hold = payment.heldPayment(id, from)
+            held = hold
+            // Somebody in Plaza has the money at once, unless it is held.
+            val arrivesAt = to.takeIf { hold == null }
+            val sent = payment.toRecord(id, from, isSettled = arrivesAt != null, version = nextVersion(userId))
+            send(sent, from, arrivesAt, sender)
             if (payment.saveRecipient) {
                 val recipient = RecipientRecord(payment.recipient, payment.recipientName, clock.millis())
                 records.putRecipient(userId, recipient)
             }
             when {
+                hold != null -> if (!holds.onHeld(hold)) throw holdRefused()
                 moneyRequest != null -> closeRequest(moneyRequest, PersonTransferStatuses.COMPLETED)
                 to != null && payment.recipient.personId != null -> addSent(id, from, to, payment.amountMinor)
             }
         }
         codeProblem?.let { throw it }
+        held?.let(holds::announce)
     }
 
     /** Lets the other banks answer the payments whose time has come. */
@@ -121,25 +134,11 @@ internal class PaymentsService(
                 // Another server may have been faster.
                 val pending = records.findPayment(payment.id)?.takeIf { it.status == PaymentStatuses.PENDING }
                     ?: return@change
-                val isRejected = pending.recipient.isClosedInSandbox
-                records.settle(
-                    pending.copy(
-                        status = if (isRejected) PaymentStatuses.REJECTED else PaymentStatuses.COMPLETED,
-                        rejection = PaymentResponse.REJECTION_ACCOUNT_CLOSED.takeIf { isRejected },
-                        settledAt = clock.millis(),
-                        version = nextVersion(pending.userId),
-                    ),
-                )
-                val status = if (isRejected) EntryStatus.Rejected else EntryStatus.Completed
-                ledger.settle(pending.userId, pending.id, status)
-                if (isRejected) {
-                    val refund = LedgerEntry(
-                        amountMinor = pending.amount.amountMinor,
-                        kind = EntryKind.Refund,
-                        title = pending.recipientName,
-                        payment = EntryPayment(pending.id, status, pending.purpose),
-                    )
-                    ledger.add(requireAccount(pending.accountId, pending.userId), refund)
+                if (pending.recipient.isClosedInSandbox) {
+                    val from = requireAccount(pending.accountId, pending.userId)
+                    reject(pending, PaymentResponse.REJECTION_ACCOUNT_CLOSED, from, clock.millis())
+                } else {
+                    complete(pending, clock.millis())
                 }
             }
         }
@@ -264,8 +263,13 @@ internal class PaymentsService(
             purpose = purpose,
             reference = reference,
             requestId = requestId,
+            heldFor = heldFor,
             sentAt = now,
-            settlesAt = if (isSettled) now else now + TransferRules.SETTLEMENT_TIME.inWholeMilliseconds,
+            settlesAt = when {
+                heldFor != null -> null
+                isSettled -> now
+                else -> now + TransferRules.SETTLEMENT_TIME.inWholeMilliseconds
+            },
             settledAt = now.takeIf { isSettled },
             version = version,
         )
@@ -274,7 +278,13 @@ internal class PaymentsService(
 
 private fun PaymentRecord.isFor(payment: ValidPayment, userId: UUID): Boolean = this.userId == userId &&
     accountId == payment.fromAccountId && recipient == payment.recipient &&
-    amount.amountMinor == payment.amountMinor && requestId == payment.requestId
+    amount.amountMinor == payment.amountMinor && requestId == payment.requestId && heldFor == payment.heldFor
+
+/** `null` when it goes straight to the recipient. */
+private fun ValidPayment.heldPayment(id: UUID, from: LedgerAccount): HeldPayment? {
+    val receiverId = recipient.personId ?: return null
+    return heldFor?.let { HeldPayment(id, from.userId, receiverId, Money(amountMinor, from.currency), it) }
+}
 
 private fun PaymentCodeRecord.isFor(payment: ValidPayment, userId: UUID): Boolean = this.userId == userId &&
     accountId == payment.fromAccountId && recipientValue == payment.recipient.value &&

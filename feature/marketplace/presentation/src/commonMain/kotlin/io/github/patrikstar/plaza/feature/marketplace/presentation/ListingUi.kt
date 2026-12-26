@@ -3,7 +3,12 @@ package io.github.patrikstar.plaza.feature.marketplace.presentation
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingCategory
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingCondition
+import io.github.patrikstar.plaza.feature.marketplace.domain.ListingStatus
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingSummary
+import kotlinx.datetime.DatePeriod
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.minus
+import kotlinx.datetime.number
 
 /** A listing in the feed or among mine. */
 public data class ListingItem(
@@ -13,11 +18,23 @@ public data class ListingItem(
     val condition: ConditionUi,
     val city: String,
     val coverUrl: String,
+    val status: ListingStatusUi = ListingStatusUi.Active,
 )
 
 public enum class CategoryUi { Electronics, Home, Clothes, Kids, Sport, Transport, Books, Other }
 
 public enum class ConditionUi { New, Used }
+
+public enum class ListingStatusUi { Active, Reserved, Sold }
+
+/** @property month 1 to 12. */
+public data class DayUi(
+    val year: Int,
+    val month: Int,
+    val day: Int,
+    val isToday: Boolean,
+    val isYesterday: Boolean,
+)
 
 internal fun ListingSummary.toItem(moneyFormatter: MoneyFormatter) = ListingItem(
     id = id.value,
@@ -26,6 +43,7 @@ internal fun ListingSummary.toItem(moneyFormatter: MoneyFormatter) = ListingItem
     condition = condition.toUi(),
     city = city,
     coverUrl = coverUrl,
+    status = status.toUi(),
 )
 
 internal fun ListingCategory.toUi(): CategoryUi = when (this) {
@@ -47,3 +65,17 @@ internal fun ListingCondition.toUi(): ConditionUi = when (this) {
 }
 
 internal fun ConditionUi.toDomain(): ListingCondition = ListingCondition.entries.first { it.toUi() == this }
+
+internal fun ListingStatus.toUi(): ListingStatusUi = when (this) {
+    ListingStatus.Active -> ListingStatusUi.Active
+    ListingStatus.Reserved -> ListingStatusUi.Reserved
+    ListingStatus.Sold -> ListingStatusUi.Sold
+}
+
+internal fun LocalDate.toUi(today: LocalDate) = DayUi(
+    year = year,
+    month = month.number,
+    day = day,
+    isToday = this == today,
+    isYesterday = this == today.minus(DatePeriod(days = 1)),
+)
