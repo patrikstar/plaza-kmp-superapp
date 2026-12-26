@@ -72,6 +72,8 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
+import io.github.patrikstar.plaza.feature.subscriptions.data.di.subscriptionsDataModule
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.di.subscriptionsPresentationModule
 import io.github.patrikstar.plaza.feature.transfers.api.CompletedPaymentHandler
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.feature.transfers.data.di.transfersDataModule
@@ -111,6 +113,8 @@ public val plazaModule: Module = module {
         kycPresentationModule,
         marketplaceDataModule,
         marketplacePresentationModule,
+        subscriptionsDataModule,
+        subscriptionsPresentationModule,
         profileDataModule,
         profilePresentationModule,
         ratesDataModule,

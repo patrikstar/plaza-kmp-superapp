@@ -1,11 +1,11 @@
 # feature/*
 
-Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with cards), `transfers`, `split`, `rates`, `budget`, `banking`, `chat`, `kyc`, `marketplace` (mini-apps; `banking` is only the main screen over `accounts` and `transfers`, ADR-041, ADR-047; `chat` is a tab, ADR-045). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
+Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with cards), `transfers`, `split`, `rates`, `budget`, `banking`, `chat`, `kyc`, `marketplace`, `subscriptions` (mini-apps; `banking` is only the main screen over `accounts` and `transfers`, ADR-041, ADR-047; `chat` is a tab, ADR-045). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
 read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030),
 `rates:api`: `ExchangeRateSource`, ADR-026; `accounts:api`: `AccountsSource`, `CardPaymentsSource`, `AccountsRoute`; `transfers:api`: `TransferCards`, `CompletedPaymentHandler`, `TransfersRoute`, ADR-047;
 `chat:api`: `DirectChats`, `ChatRoute`, ADR-050; `kyc:api`: `IdentityStatusSource`, ADR-037; `auth:api`: `UserSession` (ADR-048), `SignedInUserSource`, `ResidenceSource`, ADR-041); `database` for a Room schema (ADR-026, seen only by its `data`);
-`contract` for the API shared with the server (ADR-032; `accounts`, `auth`, `chat`, `kyc`, `marketplace`, `profile`, `transfers`), seen only by its `data`.
+`contract` for the API shared with the server (ADR-032; `accounts`, `auth`, `chat`, `kyc`, `marketplace`, `profile`, `subscriptions`, `transfers`), seen only by its `data`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
   (`PostSignInNavigation`, `OpenProfile`, `OpenAppSettings`, `CurrentProfile`, `AppLockState`, `IdentityState`, `MoveExpensesToBudget`, `PayThroughBanking`,
   `OpenTransfers`, `OpenIdentityCheck`, `OpenBank`, `OpenAppLock`). One exception: Banking shows cards and ledger lines with the
@@ -15,10 +15,13 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
   `TransfersRoute`; never build a second form for it.
 - A mini-app (ADR-022): `object XxxMiniApp : MiniApp` next to its routes, bound in its presentation module
   (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` (with its own `PlazaTint`) in `ui` that the assemblers pass to
-  `bankingEntries()`; the main screen shows it as an icon (ADR-041). Platform features (`auth`, `profile`, `settings`, `applock`), Banking and Chat have none.
+  `bankingEntries()`; the main screen shows it as an icon (ADR-041). A number on that icon is a `MiniAppBadge` bound the same way.
+  Platform features (`auth`, `profile`, `settings`, `applock`), Banking and Chat have none.
 - Marketplace (ADR-050): only the unfiltered feed, my listings and my orders are kept in Room; a search needs the network. Buying opens
   `MarketplaceRoute.Checkout` (meet, or a parcel locker, ADR-051), then `TransfersRoute.PayHeld`; the payment's id is the order's. Pictures of our
   server go through `PlazaPhoto`, which loads them with the signed-in client (`core:images`).
+- Subscriptions (ADR-052): the date of a payment is counted by `BillingSchedule` in `contract`, on the server and here. A service's icon
+  is found by its id (`ServiceIcons.kt`), and every one has a line in `ui/ICONS.md`; without an icon it is a letter on the brand's color.
 - To write to a person known by id: `DirectChats.open`, then `ChatRoute.Conversation` with a text to start from. It tells nobody's
   email, so `Contact.email` may be `null`.
 - A tab (ADR-045; Banking, Chat, the user's profile, Settings): `XxxTab : AppTab` bound in Koin, plus `xxxTabAppearance` in `ui` that the

@@ -48,6 +48,8 @@ kotlin {
             implementation(projects.feature.split.data)
             implementation(projects.feature.split.domain)
             implementation(projects.feature.split.presentation)
+            implementation(projects.feature.subscriptions.data)
+            implementation(projects.feature.subscriptions.presentation)
             // Split pays debts through Transfers: the graph links completed payments to Split (ADR-030).
             implementation(projects.feature.transfers.api)
             implementation(projects.feature.transfers.data)

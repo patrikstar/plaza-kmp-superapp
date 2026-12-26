@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.app
 
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
+import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.ProblemDetails
 import io.ktor.client.request.bearerAuth
 import io.ktor.client.request.post
@@ -46,6 +47,14 @@ internal suspend fun assertProblem(response: HttpResponse, status: HttpStatusCod
     assertEquals(status, response.status)
     assertEquals(code, problem.code)
     assertNotNull(problem.traceId)
+}
+
+/** The code of every field the server refused. */
+internal suspend fun HttpResponse.fieldErrors(): Map<String, String> {
+    val problem = Json.decodeFromString<ProblemDetails>(bodyAsText())
+    assertEquals(HttpStatusCode.UnprocessableEntity, status)
+    assertEquals(ApiErrorCodes.VALIDATION_FAILED, problem.code)
+    return problem.fieldErrors.associate { it.field to it.code }
 }
 
 internal fun withMailpit(test: (GenericContainer<*>) -> Unit) {

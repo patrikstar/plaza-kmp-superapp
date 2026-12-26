@@ -12,6 +12,7 @@ import io.github.patrikstar.plaza.server.delivery.deliveryFeature
 import io.github.patrikstar.plaza.server.kyc.kycFeature
 import io.github.patrikstar.plaza.server.marketplace.marketplaceFeature
 import io.github.patrikstar.plaza.server.marketplace.marketplaceLimit
+import io.github.patrikstar.plaza.server.subscriptions.subscriptionsFeature
 import io.github.patrikstar.plaza.server.transfers.transfersFeature
 import io.github.patrikstar.plaza.server.transfers.transfersLimit
 import io.ktor.serialization.kotlinx.json.json
@@ -71,6 +72,7 @@ internal fun Application.configureServer() {
     deliveryFeature()
     kycFeature()
     marketplaceFeature()
+    subscriptionsFeature()
     transfersFeature()
 }
 

@@ -24,6 +24,8 @@ import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsEntries
 import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsTabAppearance
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitMiniAppAppearance
+import io.github.patrikstar.plaza.feature.subscriptions.ui.navigation.subscriptionsEntries
+import io.github.patrikstar.plaza.feature.subscriptions.ui.navigation.subscriptionsMiniAppAppearance
 import io.github.patrikstar.plaza.feature.transfers.ui.navigation.transfersEntries
 import platform.UIKit.UIViewController
 
@@ -52,6 +54,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
                     ratesMiniAppAppearance,
                     budgetMiniAppAppearance,
                     marketplaceMiniAppAppearance,
+                    subscriptionsMiniAppAppearance,
                     kycMiniAppAppearance,
                 ),
             )
@@ -60,6 +63,7 @@ fun MainViewController(): UIViewController = ComposeUIViewController {
             chatEntries()
             kycEntries()
             marketplaceEntries()
+            subscriptionsEntries()
             profileEntries()
         },
         tabs = listOf(homeTabAppearance, chatTabAppearance, profileTabAppearance, settingsTabAppearance),

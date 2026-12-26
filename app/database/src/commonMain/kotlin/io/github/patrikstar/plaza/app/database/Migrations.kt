@@ -12,6 +12,7 @@ internal val plazaMigrations: Array<Migration> =
         ContactEmailMigration,
         OrdersMigration,
         ParcelsMigration,
+        SubscriptionsMigration,
     )
 
 /**
@@ -124,6 +125,38 @@ internal object ParcelsMigration : Migration(startVersion = 5, endVersion = 6) {
         (texts.map { "$it TEXT" } + times.map { "$it INTEGER" }).forEach { column ->
             connection.execSQL("ALTER TABLE marketplace_order ADD COLUMN parcel_$column")
         }
+    }
+}
+
+/** Subscriptions are new, and nothing else changes (ADR-052). The SQL is that of `schemas/…/7.json`. */
+internal object SubscriptionsMigration : Migration(startVersion = 6, endVersion = 7) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS subscriptions_subscription (
+                id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                amount_minor INTEGER NOT NULL,
+                currency_code TEXT NOT NULL,
+                period TEXT NOT NULL,
+                first_on TEXT NOT NULL,
+                category TEXT NOT NULL,
+                service_id TEXT,
+                PRIMARY KEY(id)
+            )
+            """.trimIndent(),
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS subscriptions_service (
+                id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                category TEXT NOT NULL,
+                color TEXT NOT NULL,
+                PRIMARY KEY(id)
+            )
+            """.trimIndent(),
+        )
     }
 }
 

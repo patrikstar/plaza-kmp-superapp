@@ -37,6 +37,14 @@ import io.github.patrikstar.plaza.feature.profile.contract.ProfileApi
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
+import io.github.patrikstar.plaza.feature.subscriptions.contract.BillingSchedule
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ServicesResponse
+import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionCategories
+import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionPeriods
+import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionRequest
+import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsApi
+import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsResponse
+import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsSignal
 import io.github.patrikstar.plaza.feature.transfers.contract.MoneyRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.OwnTransferRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentRequest
@@ -79,7 +87,11 @@ import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
+import kotlinx.datetime.toLocalDateTime
 
 /** Through the HTTP client that the app uses, so the routes and the JSON are checked too. */
 @OptIn(ExperimentalCoroutinesApi::class)
@@ -133,6 +145,37 @@ class InAppDemoServerTest {
     }
 
     private fun demo(test: suspend (Fixture) -> Unit) = runTest { test(Fixture(now)) }
+
+    @Test
+    fun subscriptionsCanBeChanged() = demo { fixture ->
+        suspend fun mine() = fixture.http.get(SubscriptionsApi()).body<SubscriptionsResponse>().subscriptions
+        val services = fixture.http.get(SubscriptionsApi.Services()).body<ServicesResponse>().services
+        val today = now.toLocalDateTime(TimeZone.UTC).date
+
+        assertTrue(mine().all { it.serviceId == null || services.any { service -> service.id == it.serviceId } })
+        val next = mine().map { BillingSchedule.nextOn(LocalDate.parse(it.firstOn), it.period, from = today) }
+        assertTrue(today.plus(1, DateTimeUnit.DAY) in next, "One is due tomorrow")
+
+        val request = SubscriptionRequest(
+            name = "Cloud",
+            amountMinor = 2_99,
+            currency = "EUR",
+            period = SubscriptionPeriods.MONTH,
+            firstOn = today.toString(),
+            timeZone = "UTC",
+            category = SubscriptionCategories.OTHER,
+        )
+        fixture.received()
+        fixture.http.put(SubscriptionsApi.Subscription("mine")) { setBody(request) }
+        fixture.passAMinute()
+        assertEquals("Cloud", mine().single { it.id == "mine" }.name)
+        assertTrue(SubscriptionsSignal.CHANGED in fixture.received())
+
+        fixture.http.delete(SubscriptionsApi.Subscription("mine"))
+        assertTrue(mine().none { it.id == "mine" })
+        fixture.server.restart()
+        assertEquals(5, mine().size)
+    }
 
     @Test
     fun theBankHasAStoryThatEndsNow() = demo { fixture ->

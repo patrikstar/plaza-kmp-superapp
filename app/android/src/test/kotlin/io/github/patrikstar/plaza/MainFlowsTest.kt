@@ -5,6 +5,7 @@ import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollToNodeAction
@@ -13,6 +14,7 @@ import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.onLast
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
@@ -167,6 +169,36 @@ class MainFlowsTest {
         compose.waitUntilAtLeastOneExists(hasText("Open the locker"), 4 * TIMEOUT_MILLIS)
         click(hasText("Open the locker"))
         waitFor(hasText("I have it"))
+    }
+
+    @Test
+    fun aSubscriptionIsAddedFromTheCatalogueAndRemoved() {
+        openMiniApp("Subscriptions")
+        waitFor(hasText("Soon"))
+        waitFor(hasContentDescription("Netflix, €9.99 per month, next payment: Tomorrow"))
+        click(hasText("Add subscription"))
+        compose.onNode(hasSetTextAction()).performTextInput("strava")
+        compose.waitUntilDoesNotExist(hasText("Netflix"), TIMEOUT_MILLIS)
+        click(hasText("Strava"))
+        type("Amount", "7.99")
+        click(hasText("Add"))
+
+        val strava =
+            hasContentDescription("Strava", substring = true) and hasContentDescription("Today", substring = true)
+        click(strava)
+        waitFor(hasText("Remove subscription"))
+        compose.onNode(hasText("Remove subscription")).performScrollTo().performClick()
+        click(hasText("Remove"))
+        waitFor(hasText("Soon"))
+        compose.waitUntilDoesNotExist(strava, TIMEOUT_MILLIS)
+    }
+
+    /** The last icons are off the screen until the row is scrolled. */
+    private fun openMiniApp(title: String) {
+        val row = hasScrollToNodeAction() and hasAnyDescendant(hasText("Split"))
+        waitFor(row)
+        compose.onAllNodes(row).onLast().performScrollToNode(hasText(title))
+        click(hasText(title))
     }
 
     private fun swipeSlider(from: String) {

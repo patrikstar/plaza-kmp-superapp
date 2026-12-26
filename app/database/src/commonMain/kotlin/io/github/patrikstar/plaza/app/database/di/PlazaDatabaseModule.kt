@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.feature.budget.database.BudgetDao
 import io.github.patrikstar.plaza.feature.chat.database.ChatDao
 import io.github.patrikstar.plaza.feature.marketplace.database.MarketplaceDao
 import io.github.patrikstar.plaza.feature.split.database.SplitDao
+import io.github.patrikstar.plaza.feature.subscriptions.database.SubscriptionsDao
 import io.github.patrikstar.plaza.feature.transfers.database.TransfersDao
 import org.koin.core.module.Module
 import org.koin.dsl.module
@@ -27,6 +28,7 @@ public val plazaDatabaseModule: Module = module {
     single<ChatDao> { create(::chatDao) }
     single<MarketplaceDao> { create(::marketplaceDao) }
     single<SplitDao> { create(::splitDao) }
+    single<SubscriptionsDao> { create(::subscriptionsDao) }
     single<TransfersDao> { create(::transfersDao) }
 }
 
@@ -43,5 +45,7 @@ private fun chatDao(database: PlazaDatabase): ChatDao = database.chatDao()
 private fun marketplaceDao(database: PlazaDatabase): MarketplaceDao = database.marketplaceDao()
 
 private fun splitDao(database: PlazaDatabase): SplitDao = database.splitDao()
+
+private fun subscriptionsDao(database: PlazaDatabase): SubscriptionsDao = database.subscriptionsDao()
 
 private fun transfersDao(database: PlazaDatabase): TransfersDao = database.transfersDao()
