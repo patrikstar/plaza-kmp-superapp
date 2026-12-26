@@ -91,6 +91,6 @@ An app installed before this had an older database: if it crashes at the start, 
   `PLAZA_PORT=8081 ./gradlew :server:app:run`.
 - **Settings** are environment variables: `PLAZA_HOST`, `PLAZA_PORT`, `PLAZA_DB_URL`, `PLAZA_DB_USER`,
   `PLAZA_DB_PASSWORD`, `PLAZA_SMTP_HOST`, `PLAZA_SMTP_PORT`, `PLAZA_SMTP_USER`, `PLAZA_SMTP_PASSWORD`,
-  `PLAZA_MAIL_FROM`, `PLAZA_TOKEN_SECRET`, `PLAZA_RATES_URL`. Unset ones use the local setup above; without a token secret the server makes one up at every start.
+  `PLAZA_MAIL_FROM`, `PLAZA_TOKEN_SECRET`, `PLAZA_RATES_URL`, `PLAZA_DELIVERY_STEP_SECONDS` (how fast parcels move). Unset ones use the local setup above; without a token secret the server makes one up at every start.
 - **Tests** (`./gradlew :server:app:check`) need Docker too, but not `docker compose up`: they start a PostgreSQL
   and a mailbox of their own and remove them afterwards.
