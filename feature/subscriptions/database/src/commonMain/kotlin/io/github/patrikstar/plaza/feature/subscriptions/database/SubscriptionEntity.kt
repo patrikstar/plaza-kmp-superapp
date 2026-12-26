@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.subscriptions.database
 
 import androidx.room3.ColumnInfo
+import androidx.room3.Embedded
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
@@ -21,7 +22,12 @@ public data class SubscriptionEntity(
     @ColumnInfo(name = "first_on") val firstOn: String,
     val category: String,
     @ColumnInfo(name = "service_id") val serviceId: String?,
+    @ColumnInfo(name = "card_id") val cardId: String?,
+    @Embedded(prefix = "charge_") val charge: ChargeEntity?,
 )
+
+/** The last payment from a card. @property dueOn ISO 8601. */
+public data class ChargeEntity(@ColumnInfo(name = "due_on") val dueOn: String, val status: String, val problem: String?)
 
 /** A service of the catalogue. @property color as `#RRGGBB`. */
 @Entity(tableName = "subscriptions_service")

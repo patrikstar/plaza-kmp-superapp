@@ -11,6 +11,8 @@ public data class SubscriptionsResponse(val subscriptions: List<SubscriptionResp
  * @property firstOn the date of the first payment, ISO 8601; [BillingSchedule] counts the others from it.
  * @property category one of [SubscriptionCategories].
  * @property serviceId a service of the catalogue; `null` for one added by hand.
+ * @property cardId my card that the bank charges on every payment day; `null` when I pay in another way.
+ * @property charge the last one that was tried.
  */
 @Serializable
 public data class SubscriptionResponse(
@@ -22,12 +24,25 @@ public data class SubscriptionResponse(
     val firstOn: String,
     val category: String,
     val serviceId: String? = null,
+    val cardId: String? = null,
+    val charge: ChargeResponse? = null,
 )
+
+/**
+ * A payment from a card (ADR-052).
+ *
+ * @property dueOn the day it is for, ISO 8601.
+ * @property status one of [ChargeStatuses].
+ * @property problem one of [ChargeProblems], unless it is paid.
+ */
+@Serializable
+public data class ChargeResponse(val dueOn: String, val status: String, val problem: String? = null)
 
 /**
  * As in [SubscriptionResponse].
  *
  * @property currency one of [SubscriptionsRules.CURRENCIES].
+ * @property cardId its account must be in [currency].
  * @property timeZone the IANA id of the device's: a day begins when it begins for the user.
  */
 @Serializable
@@ -40,6 +55,7 @@ public data class SubscriptionRequest(
     val timeZone: String,
     val category: String,
     val serviceId: String? = null,
+    val cardId: String? = null,
 )
 
 /** @property services by name. */
@@ -52,6 +68,26 @@ public data class ServicesResponse(val services: List<ServiceResponse>)
  */
 @Serializable
 public data class ServiceResponse(val id: String, val name: String, val category: String, val color: String)
+
+/** Values of a charge's `status`. */
+public object ChargeStatuses {
+    public const val PAID: String = "paid"
+
+    /** It is tried again, every hour for three days. */
+    public const val FAILED: String = "failed"
+
+    /** This day is given up; the next one is tried as usual. */
+    public const val MISSED: String = "missed"
+}
+
+/** Values of a charge's `problem`. */
+public object ChargeProblems {
+    public const val NOT_ENOUGH_MONEY: String = "not_enough_money"
+    public const val CARD_FROZEN: String = "card_frozen"
+
+    /** Its account is closed. The subscription has no card any more. */
+    public const val CARD_GONE: String = "card_gone"
+}
 
 /** Values of `period`. */
 public object SubscriptionPeriods {

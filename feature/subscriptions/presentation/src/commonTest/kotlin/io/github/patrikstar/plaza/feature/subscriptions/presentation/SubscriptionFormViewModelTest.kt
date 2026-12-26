@@ -8,9 +8,14 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.subscriptions.domain.BillingPeriod
+import io.github.patrikstar.plaza.feature.subscriptions.domain.Charge
+import io.github.patrikstar.plaza.feature.subscriptions.domain.ChargeProblem
+import io.github.patrikstar.plaza.feature.subscriptions.domain.ChargeStatus
+import io.github.patrikstar.plaza.feature.subscriptions.domain.ObservePayingCards
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionCategory
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionDraft
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionId
+import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionsErrorCodes
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.NameError
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormDialog
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormEffect
@@ -33,6 +38,7 @@ class SubscriptionFormViewModelTest : MainDispatcherTest() {
     private val repository = FakeSubscriptionsRepository(
         subscription("Gym", inDays = 3, price = uah(950_00), period = BillingPeriod.Year),
     )
+    private val accounts = FakeAccounts(card("hryvnias", Currency.UAH), card("euros", Currency.EUR))
     private val navigator = Navigator(Home).apply {
         navigate(SubscriptionsRoute.List)
         navigate(SubscriptionsRoute.Services)
@@ -43,7 +49,14 @@ class SubscriptionFormViewModelTest : MainDispatcherTest() {
         currency: Currency = Currency.UAH,
     ): SubscriptionFormViewModel {
         navigator.navigate(route)
-        return SubscriptionFormViewModel(route, repository, FakeSettings(currency), fixedToday, navigator)
+        return SubscriptionFormViewModel(
+            route,
+            repository,
+            ObservePayingCards(accounts),
+            FakeSettings(currency),
+            fixedToday,
+            navigator,
+        )
     }
 
     @Test
@@ -129,6 +142,46 @@ class SubscriptionFormViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(SubscriptionFormIntent.RemoveConfirmed)
         assertEquals(listOf(SubscriptionId("Gym")), repository.removed)
         assertEquals(SubscriptionsRoute.List, navigator.current)
+    }
+
+    @Test
+    fun onlyACardInTheSameCurrencyPays() {
+        val viewModel = viewModel(SubscriptionsRoute.Form(serviceId = "strava"))
+        assertEquals(listOf("hryvnias"), viewModel.state.value.cards?.map { it.id })
+        viewModel.onIntent(SubscriptionFormIntent.CardSelected("hryvnias"))
+
+        viewModel.onIntent(SubscriptionFormIntent.CurrencySelected("EUR"))
+        assertEquals(listOf("euros"), viewModel.state.value.cards?.map { it.id })
+        assertNull(viewModel.state.value.cardId)
+
+        viewModel.onIntent(SubscriptionFormIntent.CardSelected("euros"))
+        viewModel.onIntent(SubscriptionFormIntent.AmountChanged("10"))
+        viewModel.onIntent(SubscriptionFormIntent.SaveClicked)
+        assertEquals("euros", repository.saved.single().second.cardId)
+    }
+
+    @Test
+    fun aCardThatIsGoneIsNotAChange() {
+        val charge = Charge(today, ChargeStatus.Failed, ChargeProblem.CardFrozen)
+        repository.subscriptions.value =
+            listOf(subscription("Gym", inDays = 0).copy(cardId = "hryvnias", charge = charge))
+        val viewModel = viewModel(SubscriptionsRoute.Form(subscriptionId = "Gym"))
+        assertEquals("hryvnias", viewModel.state.value.cardId)
+        assertEquals(ProblemUi(ProblemReasonUi.CardFrozen, isRetried = true), viewModel.state.value.problem)
+
+        accounts.cards.value = emptyList()
+        assertNull(viewModel.state.value.cardId)
+        assertFalse(viewModel.state.value.hasChanges)
+    }
+
+    @Test
+    fun aRefusedCardIsSaidSo() {
+        repository.error = AppError(SubscriptionsErrorCodes.CARD_UNUSABLE)
+        val viewModel = viewModel(SubscriptionsRoute.Form(serviceId = "strava"))
+        viewModel.onIntent(SubscriptionFormIntent.AmountChanged("10"))
+        viewModel.onIntent(SubscriptionFormIntent.SaveClicked)
+
+        assertEquals<ScreenDialog?>(SubscriptionFormDialog.CardUnusable, viewModel.overlays.value.dialog)
     }
 
     /** The answer may be lost after the server has saved it: the second try must not add another. */

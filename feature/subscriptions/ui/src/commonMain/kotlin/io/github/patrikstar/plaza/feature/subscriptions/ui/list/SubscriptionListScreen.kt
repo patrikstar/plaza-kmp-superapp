@@ -34,6 +34,8 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.PaymentDayUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.PeriodUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemReasonUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ServiceMarkUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.SubscriptionItem
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.list.SubscriptionListIntent
@@ -43,7 +45,9 @@ import io.github.patrikstar.plaza.feature.subscriptions.presentation.list.Totals
 import io.github.patrikstar.plaza.feature.subscriptions.ui.ServiceMark
 import io.github.patrikstar.plaza.feature.subscriptions.ui.dayText
 import io.github.patrikstar.plaza.feature.subscriptions.ui.periodText
+import io.github.patrikstar.plaza.feature.subscriptions.ui.problemText
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.Res
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.by_card
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.ic_subscriptions
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.subscription_description
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.subscription_open
@@ -136,14 +140,18 @@ internal fun SubscriptionListScreen(
 private fun LazyListScope.rows(items: List<SubscriptionItem>, onIntent: (SubscriptionListIntent) -> Unit) {
     items(items, key = { it.id }) { item ->
         val period = periodText(item.period)
-        val day = dayText(item.next)
+        val day = item.problem?.let { problemText(it) } ?: dayText(item.next)
+        val method = if (item.isPaidByCard) stringResource(Res.string.by_card) else null
         PlazaListRow(
             title = item.name,
-            subtitle = "$day · $period",
+            subtitle = listOfNotNull(day, period, method).joinToString(" · "),
             onClick = { onIntent(SubscriptionListIntent.SubscriptionClicked(item.id)) },
             onClickLabel = stringResource(Res.string.subscription_open),
-            contentDescription =
-                stringResource(Res.string.subscription_description, item.name, item.amount, period, day),
+            contentDescription = listOfNotNull(
+                stringResource(Res.string.subscription_description, item.name, item.amount, period, dayText(item.next)),
+                method,
+                item.problem?.let { problemText(it) },
+            ).joinToString(", "),
             leading = { ServiceMark(item.name, item.mark) },
             trailing = { AmountText(item.amount, AmountDirection.Neutral, accessibilityLabel = item.amount) },
         )
@@ -246,6 +254,8 @@ private val previewItems = listOf(
         name = "Gym",
         amount = "₴ 750,00",
         period = PeriodUi.Month,
+        isPaidByCard = true,
+        problem = ProblemUi(ProblemReasonUi.NotEnoughMoney, isRetried = true),
         next = PaymentDayUi(daysLeft = 4, day = 30, month = 12, year = 2026, isThisYear = true),
         mark = null,
     ),

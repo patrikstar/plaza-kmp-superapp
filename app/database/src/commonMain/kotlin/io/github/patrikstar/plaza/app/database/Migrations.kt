@@ -13,6 +13,7 @@ internal val plazaMigrations: Array<Migration> =
         OrdersMigration,
         ParcelsMigration,
         SubscriptionsMigration,
+        CardChargesMigration,
     )
 
 /**
@@ -157,6 +158,15 @@ internal object SubscriptionsMigration : Migration(startVersion = 6, endVersion 
             )
             """.trimIndent(),
         )
+    }
+}
+
+/** Subscriptions can be paid from a card (ADR-052). The next refresh fills the new columns. */
+internal object CardChargesMigration : Migration(startVersion = 7, endVersion = 8) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        listOf("card_id", "charge_due_on", "charge_status", "charge_problem").forEach { column ->
+            connection.execSQL("ALTER TABLE subscriptions_subscription ADD COLUMN $column TEXT")
+        }
     }
 }
 

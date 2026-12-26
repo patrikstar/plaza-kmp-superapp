@@ -1,20 +1,36 @@
 package io.github.patrikstar.plaza.app.demo
 
+import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
+import io.github.patrikstar.plaza.feature.subscriptions.contract.BillingSchedule
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeProblems
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeResponse
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeStatuses
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ServicesResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionCategories
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionPeriods
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionRequest
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionResponse
+import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsApiErrorCodes
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsSignal
 import io.ktor.http.HttpMethod
+import io.ktor.http.HttpStatusCode
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 
-/** What the demo's user pays for again and again (ADR-052). @param today one is always due tomorrow, so the icon has a number. */
-internal class DemoSubscriptions(today: LocalDate, private val happen: Happen) {
+/**
+ * What the demo's user pays for again and again, as in `server/subscriptions` (ADR-052). One is always due tomorrow and one
+ * has lost its card, so the icon has a number.
+ */
+internal class DemoSubscriptions(
+    private val today: LocalDate,
+    private val accounts: DemoAccounts,
+    private val happen: Happen,
+) {
     private val subscriptions = story(today).associateByTo(LinkedHashMap()) { it.id }
 
     fun answer(request: DemoRequest): DemoAnswer {
@@ -23,23 +39,76 @@ internal class DemoSubscriptions(today: LocalDate, private val happen: Happen) {
             id == null ->
                 DemoAnswer.ok(SubscriptionsResponse.serializer(), SubscriptionsResponse(subscriptions.values.toList()))
             id == "services" -> DemoAnswer.ok(ServicesResponse.serializer(), ServicesResponse(demoServices))
-            request.method == HttpMethod.Put -> changed {
-                subscriptions[id] = request.read(SubscriptionRequest.serializer()).toResponse(id)
+            request.method == HttpMethod.Put -> save(id, request.read(SubscriptionRequest.serializer()))
+            request.method == HttpMethod.Delete -> {
+                subscriptions.remove(id)
+                tellTheApp()
             }
-            request.method == HttpMethod.Delete -> changed { subscriptions.remove(id) }
             else -> DemoAnswer.notFound
         }
     }
 
-    private fun changed(change: () -> Unit): DemoAnswer {
-        change()
+    private fun save(id: String, request: SubscriptionRequest): DemoAnswer {
+        val cardId = request.cardId
+        if (cardId != null) {
+            val account = accounts.findCard(cardId)?.let { accounts.findOpen(it.accountId) }
+            if (account?.currency != request.currency) {
+                return DemoAnswer.problem(HttpStatusCode.Conflict, SubscriptionsApiErrorCodes.CARD_UNUSABLE)
+            }
+        }
+        val paid = subscriptions[id]?.charge?.takeIf { it.status == ChargeStatuses.PAID }
+        subscriptions[id] = request.toResponse(id, paid)
+        if (cardId != null) {
+            happen {
+                delay(CHARGE_DELAY)
+                step {
+                    chargeToday(id)
+                    SubscriptionsSignal.CHANGED
+                }
+            }
+        }
+        return tellTheApp()
+    }
+
+    /** The demo is too short for another day to come. */
+    private fun chargeToday(id: String) {
+        val subscription = subscriptions[id] ?: return
+        val card = subscription.cardId?.let(accounts::findCard) ?: return
+        val isDue = BillingSchedule.nextOn(LocalDate.parse(subscription.firstOn), subscription.period, today) == today
+        val isPaid = subscription.charge?.dueOn == today.toString()
+        if (!isDue || isPaid) return
+        val balance = accounts.findOpen(card.accountId)?.balanceMinor ?: 0
+        val problem = when {
+            card.isFrozen -> ChargeProblems.CARD_FROZEN
+            balance < subscription.amountMinor -> ChargeProblems.NOT_ENOUGH_MONEY
+            else -> null
+        }
+        if (problem == null) {
+            accounts.add(
+                accountId = card.accountId,
+                amountMinor = -subscription.amountMinor,
+                kind = TransactionKinds.CARD_PAYMENT,
+                title = subscription.name,
+                card = card,
+                categoryKey = subscription.category,
+            )
+        }
+        val status = if (problem == null) ChargeStatuses.PAID else ChargeStatuses.FAILED
+        subscriptions[id] = subscription.copy(charge = ChargeResponse(today.toString(), status, problem))
+    }
+
+    private fun tellTheApp(): DemoAnswer {
         happen { step { SubscriptionsSignal.CHANGED } }
         return DemoAnswer.done
+    }
+
+    private companion object {
+        val CHARGE_DELAY = 2.seconds
     }
 }
 
 /** The form has already checked it. */
-private fun SubscriptionRequest.toResponse(id: String) = SubscriptionResponse(
+private fun SubscriptionRequest.toResponse(id: String, charge: ChargeResponse?) = SubscriptionResponse(
     id = id,
     name = name,
     amountMinor = amountMinor,
@@ -48,10 +117,13 @@ private fun SubscriptionRequest.toResponse(id: String) = SubscriptionResponse(
     firstOn = firstOn,
     category = category,
     serviceId = serviceId,
+    cardId = cardId,
+    charge = charge,
 )
 
 private fun story(today: LocalDate) = listOf(
-    ofService("netflix", 9_99, "EUR", firstOn = today.plus(1, DateTimeUnit.DAY).minus(1, DateTimeUnit.YEAR)),
+    ofService("netflix", 9_99, "EUR", firstOn = today.plus(1, DateTimeUnit.DAY).minus(1, DateTimeUnit.YEAR))
+        .copy(cardId = "${demoAccountId(EUROS)}-card"),
     SubscriptionResponse(
         id = "demo-gym",
         name = "Gym",
@@ -62,7 +134,13 @@ private fun story(today: LocalDate) = listOf(
         category = SubscriptionCategories.HEALTH,
     ),
     ofService("spotify", 4_99, "USD", firstOn = today.plus(12, DateTimeUnit.DAY)),
-    ofService("kyivstar", 300_00, "UAH", firstOn = today.plus(19, DateTimeUnit.DAY)),
+    ofService("kyivstar", 300_00, "UAH", firstOn = today.minus(2, DateTimeUnit.DAY)).copy(
+        charge = ChargeResponse(
+            dueOn = today.minus(2, DateTimeUnit.DAY).toString(),
+            status = ChargeStatuses.MISSED,
+            problem = ChargeProblems.CARD_GONE,
+        ),
+    ),
     ofService(
         "duolingo",
         2_399_00,

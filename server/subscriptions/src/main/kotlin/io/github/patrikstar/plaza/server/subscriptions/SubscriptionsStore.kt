@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.server.subscriptions
 
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeStatuses
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ServiceResponse
 import io.github.patrikstar.plaza.server.common.bankCurrency
 import io.github.patrikstar.plaza.shared.kernel.Money
@@ -10,8 +11,12 @@ import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
+import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.java.javaUUID
+import org.jetbrains.exposed.v1.core.lessEq
+import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
@@ -20,8 +25,24 @@ import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.jetbrains.exposed.v1.jdbc.update
+import org.jetbrains.exposed.v1.jdbc.upsert
 
-internal data class SubscriptionRecord(val id: UUID, val userId: UUID, val details: SubscriptionDetails)
+/** @property chargeAt when to charge the card next, or to try again; `null` without a card. */
+internal data class SubscriptionRecord(
+    val id: UUID,
+    val userId: UUID,
+    val details: SubscriptionDetails,
+    val chargeAt: Long? = null,
+)
+
+/** @property problem set unless it is paid. */
+internal data class ChargeRecord(
+    val subscriptionId: UUID,
+    val dueOn: LocalDate,
+    val status: String,
+    val problem: String?,
+    val firstTriedAt: Long,
+)
 
 internal class SubscriptionsStore(private val database: Database) {
     /**
@@ -47,28 +68,63 @@ internal object SubscriptionsRecords {
         .orderBy(Subscriptions.id)
         .map { it.toSubscription() }
 
-    /** Whose the subscription is; nobody else can change it until the transaction ends. */
-    fun lockOwner(id: UUID): UUID? = Subscriptions.select(Subscriptions.userId)
+    fun ownerOf(id: UUID): UUID? = Subscriptions.select(Subscriptions.userId)
         .where { Subscriptions.id eq id }
-        .forUpdate()
         .singleOrNull()?.get(Subscriptions.userId)
+
+    /** Nobody else can change it until the transaction ends. */
+    fun lock(id: UUID): SubscriptionRecord? =
+        Subscriptions.selectAll().where { Subscriptions.id eq id }.forUpdate().singleOrNull()?.toSubscription()
 
     /** `false` if there is one with this id. */
     fun add(subscription: SubscriptionRecord): Boolean = Subscriptions.insertIgnore {
         it[id] = subscription.id
         it[userId] = subscription.userId
-        it.write(subscription.details)
+        it.write(subscription)
     }.insertedCount > 0
 
     fun update(subscription: SubscriptionRecord) {
-        Subscriptions.update({ Subscriptions.id eq subscription.id }) { it.write(subscription.details) }
+        Subscriptions.update({ Subscriptions.id eq subscription.id }) { it.write(subscription) }
     }
 
     fun delete(id: UUID) {
         Subscriptions.deleteWhere { Subscriptions.id eq id }
     }
 
-    private fun UpdateBuilder<*>.write(details: SubscriptionDetails) {
+    /** Those whose time has come, the longest waiting first. */
+    fun dueForCharge(now: Long, limit: Int): List<UUID> = Subscriptions.select(Subscriptions.id)
+        .where { Subscriptions.chargeAt lessEq now }
+        .orderBy(Subscriptions.chargeAt)
+        .limit(limit)
+        .map { it[Subscriptions.id] }
+
+    /** By subscription. */
+    fun lastCharges(subscriptionIds: Collection<UUID>): Map<UUID, ChargeRecord> = Charges.selectAll()
+        .where { Charges.subscriptionId inList subscriptionIds }
+        .orderBy(Charges.dueOn)
+        .map { it.toCharge() }
+        .associateBy { it.subscriptionId }
+
+    fun chargeFor(subscriptionId: UUID, dueOn: LocalDate): ChargeRecord? = Charges.selectAll()
+        .where { (Charges.subscriptionId eq subscriptionId) and (Charges.dueOn eq dueOn.toString()) }
+        .singleOrNull()?.toCharge()
+
+    fun saveCharge(charge: ChargeRecord) {
+        Charges.upsert {
+            it[subscriptionId] = charge.subscriptionId
+            it[dueOn] = charge.dueOn.toString()
+            it[status] = charge.status
+            it[problem] = charge.problem
+            it[firstTriedAt] = charge.firstTriedAt
+        }
+    }
+
+    fun deleteUnpaidCharges(subscriptionId: UUID) {
+        Charges.deleteWhere { (Charges.subscriptionId eq subscriptionId) and (status neq ChargeStatuses.PAID) }
+    }
+
+    private fun UpdateBuilder<*>.write(subscription: SubscriptionRecord) {
+        val details = subscription.details
         this[Subscriptions.name] = details.name
         this[Subscriptions.amountMinor] = details.price.amountMinor
         this[Subscriptions.currencyCode] = details.price.currency.code
@@ -77,6 +133,8 @@ internal object SubscriptionsRecords {
         this[Subscriptions.timeZone] = details.timeZone.id
         this[Subscriptions.category] = details.category
         this[Subscriptions.serviceId] = details.serviceId
+        this[Subscriptions.cardId] = details.cardId
+        this[Subscriptions.chargeAt] = subscription.chargeAt
     }
 
     private fun ResultRow.toSubscription() = SubscriptionRecord(
@@ -90,7 +148,17 @@ internal object SubscriptionsRecords {
             timeZone = ZoneId.of(this[Subscriptions.timeZone]),
             category = this[Subscriptions.category],
             serviceId = this[Subscriptions.serviceId],
+            cardId = this[Subscriptions.cardId],
         ),
+        chargeAt = this[Subscriptions.chargeAt],
+    )
+
+    private fun ResultRow.toCharge() = ChargeRecord(
+        subscriptionId = this[Charges.subscriptionId],
+        dueOn = LocalDate.parse(this[Charges.dueOn]),
+        status = this[Charges.status],
+        problem = this[Charges.problem],
+        firstTriedAt = this[Charges.firstTriedAt],
     )
 }
 
@@ -112,4 +180,15 @@ private object Subscriptions : Table("subscriptions_subscription") {
     val timeZone = text("time_zone")
     val category = text("category")
     val serviceId = text("service_id").nullable()
+    val cardId = javaUUID("card_id").nullable()
+    val chargeAt = long("charge_at").nullable()
+}
+
+private object Charges : Table("subscriptions_charge") {
+    val subscriptionId = javaUUID("subscription_id")
+    val dueOn = text("due_on")
+    val status = text("status")
+    val problem = text("problem").nullable()
+    val firstTriedAt = long("first_tried_at")
+    override val primaryKey = PrimaryKey(subscriptionId, dueOn)
 }

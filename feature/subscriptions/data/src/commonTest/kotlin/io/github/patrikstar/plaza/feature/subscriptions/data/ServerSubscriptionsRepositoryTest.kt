@@ -7,20 +7,26 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.database.transactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeProblems
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeResponse
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeStatuses
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ServiceResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ServicesResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionCategories
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionPeriods
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionRequest
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionResponse
+import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsApiErrorCodes
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsRules
 import io.github.patrikstar.plaza.feature.subscriptions.domain.BillingPeriod
+import io.github.patrikstar.plaza.feature.subscriptions.domain.ChargeProblem
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionCategory
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionDraft
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionId
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionRules
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionService
+import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionsErrorCodes
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.AfterTest
@@ -102,6 +108,7 @@ class ServerSubscriptionsRepositoryTest {
             firstOn = LocalDate(2027, 1, 31),
             category = SubscriptionCategory.Entertainment,
             serviceId = "netflix",
+            cardId = "card",
         )
         repository.observeServices().first()
         repository.save(SubscriptionId("a"), draft).getOrThrow()
@@ -117,6 +124,7 @@ class ServerSubscriptionsRepositoryTest {
                 request.timeZone,
             ),
         )
+        assertEquals("card", request.cardId)
         val saved = repository.observeKnown().first().single()
         assertEquals(
             SubscriptionService("netflix", "Netflix", SubscriptionCategory.Entertainment, 0xE50914),
@@ -165,6 +173,33 @@ class ServerSubscriptionsRepositoryTest {
     }
 
     @Test
+    fun whatTheCardHasPaidIsNotNextAnyMore() = runTest {
+        val paid = subscription("gym", firstOn = "2026-12-26")
+            .copy(cardId = "card", charge = ChargeResponse("2026-12-26", ChargeStatuses.PAID))
+        server.subscriptions = listOf(paid)
+
+        val shown = repository.observeSubscriptions().first().single()
+        assertEquals(LocalDate(2027, 1, 26), shown.nextOn)
+        assertEquals("card", shown.cardId)
+        assertNull(shown.problemOn(today))
+    }
+
+    @Test
+    fun aProblemShowsWhileSomethingCanBeDone() = runTest {
+        suspend fun problem(status: String, problem: String, cardId: String? = "card"): ChargeProblem? {
+            val charge = ChargeResponse("2026-12-26", status, problem)
+            server.subscriptions = listOf(subscription("gym").copy(cardId = cardId, charge = charge))
+            repository.remove(SubscriptionId("none")).getOrThrow()
+            return repository.observeKnown().first().single().problemOn(today)?.problem
+        }
+        assertEquals(ChargeProblem.CardFrozen, problem(ChargeStatuses.FAILED, ChargeProblems.CARD_FROZEN))
+        assertEquals(ChargeProblem.CardGone, problem(ChargeStatuses.MISSED, ChargeProblems.CARD_GONE, cardId = null))
+        assertEquals(ChargeProblem.NotEnoughMoney, problem(ChargeStatuses.MISSED, ChargeProblems.NOT_ENOUGH_MONEY))
+        today = LocalDate(2027, 1, 15)
+        assertNull(problem(ChargeStatuses.MISSED, ChargeProblems.NOT_ENOUGH_MONEY))
+    }
+
+    @Test
     fun whatANewerServerSendsDoesNotBreakTheList() = runTest {
         server.subscriptions = listOf(
             subscription("gym").copy(category = "pets", serviceId = "brand-new"),
@@ -191,6 +226,7 @@ class ServerSubscriptionsRepositoryTest {
         assertEquals(SubscriptionsRules.MAX_AMOUNT_MINOR, SubscriptionRules.MAX_AMOUNT_MINOR)
         assertEquals(SubscriptionsRules.FIRST_YEARS, SubscriptionRules.firstYears)
         assertEquals(SubscriptionsRules.CURRENCIES, SubscriptionRules.currencies.map { it.code })
+        assertEquals(SubscriptionsApiErrorCodes.CARD_UNUSABLE, SubscriptionsErrorCodes.CARD_UNUSABLE)
         assertEquals(SubscriptionPeriods.ALL.size, BillingPeriod.entries.size)
         assertEquals(SubscriptionCategories.ALL.size, SubscriptionCategory.entries.size)
     }

@@ -84,7 +84,8 @@ public class InAppDemoServer(
 
     private fun newAccounts() = DemoAccounts(clock, timeZone(), ::happen)
 
-    private fun newSubscriptions() = DemoSubscriptions(clock.now().toLocalDateTime(timeZone()).date, ::happen)
+    private fun newSubscriptions() =
+        DemoSubscriptions(clock.now().toLocalDateTime(timeZone()).date, accounts, ::happen)
 
     private fun newChats() = DemoChats(clock, ::happen)
 

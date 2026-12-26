@@ -1,10 +1,17 @@
 package io.github.patrikstar.plaza.server.app
 
+import io.github.patrikstar.plaza.feature.accounts.contract.CardFrozenRequest
+import io.github.patrikstar.plaza.feature.accounts.contract.CardResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeProblems
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeResponse
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeStatuses
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ServicesResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionCategories
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionPeriods
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionRequest
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionResponse
+import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsApiErrorCodes
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsRules
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsSignal
@@ -14,10 +21,23 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.websocket.close
+import java.sql.DriverManager
+import java.time.LocalDate
+import java.time.ZoneOffset
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.asFlow
+import kotlinx.coroutines.flow.filterNotNull
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
+import kotlinx.coroutines.withTimeout
+import org.testcontainers.postgresql.PostgreSQLContainer
 
 /** Subscriptions on the real server and PostgreSQL (ADR-052). Needs Docker. */
 class SubscriptionsServerTest {
@@ -96,6 +116,123 @@ class SubscriptionsServerTest {
     }
 
     @Test
+    fun aCardPaysOnTheDayAndOnlyOnce() = bank { olena, _ ->
+        val card = olena.issuedCard(olena.opened("Main", "UAH"))
+        val before = olena.balance()
+        val id = UUID.randomUUID().toString()
+        olena.subscribe(gym(card), id).expect(HttpStatusCode.NoContent)
+
+        assertEquals(ChargeResponse(today(), ChargeStatuses.PAID), olena.charged(id))
+        val line = olena.changes().transactions.last()
+        assertEquals(TransactionKinds.CARD_PAYMENT to "Gym", line.kind to line.title)
+        assertEquals(card.id to SubscriptionCategories.HEALTH, line.cardId to line.categoryKey)
+        assertEquals(before - 100_00, olena.balance())
+
+        // Neither a change nor turning it off and on again pays for the same day twice.
+        olena.subscribe(gym(card).copy(amountMinor = 200_00), id).expect(HttpStatusCode.NoContent)
+        olena.subscribe(gym(card).copy(cardId = null), id).expect(HttpStatusCode.NoContent)
+        olena.subscribe(gym(card), id).expect(HttpStatusCode.NoContent)
+        delay(SEVERAL_ROUNDS)
+        assertEquals(before - 100_00, olena.balance())
+
+        // What was paid stays in the history.
+        olena.unsubscribe(id).expect(HttpStatusCode.NoContent)
+        assertEquals(line.id, olena.changes().transactions.last().id)
+    }
+
+    @Test
+    fun earlierDaysAreNotMadeUpFor() = bank { olena, _ ->
+        val card = olena.issuedCard(olena.opened("Main", "UAH"))
+        val before = olena.balance()
+        val yesterday = LocalDate.now(ZoneOffset.UTC).minusDays(1).toString()
+        olena.subscribe(gym(card).copy(firstOn = yesterday)).expect(HttpStatusCode.NoContent)
+        delay(SEVERAL_ROUNDS)
+
+        assertEquals(before, olena.balance())
+        assertEquals(null, olena.subscriptions().single().charge)
+    }
+
+    /** The day passes while the server is away: one payment, however many days there were. */
+    @Test
+    fun afterALongStopOnlyTheLatestDayIsPaid() = bankWithDatabase { olena, _, postgres ->
+        val card = olena.issuedCard(olena.opened("Main", "UAH"))
+        val before = olena.balance()
+        val today = LocalDate.now(ZoneOffset.UTC)
+        val id = UUID.randomUUID().toString()
+        val weekly = gym(card).copy(firstOn = today.minusDays(29).toString(), period = SubscriptionPeriods.WEEK)
+        olena.subscribe(weekly, id).expect(HttpStatusCode.NoContent)
+        postgres.execute("UPDATE subscriptions_subscription SET charge_at = 1")
+
+        assertEquals(ChargeResponse(today.minusDays(1).toString(), ChargeStatuses.PAID), olena.charged(id))
+        delay(SEVERAL_ROUNDS)
+        assertEquals(before - 100_00, olena.balance())
+    }
+
+    @Test
+    fun aFailedOneIsTriedAgainAndThenGivenUp() = bankWithDatabase { olena, _, postgres ->
+        val card = olena.issuedCard(olena.opened("Main", "UAH"))
+        val before = olena.balance()
+        val id = UUID.randomUUID().toString()
+        val expensive = gym(card).copy(amountMinor = before + 1)
+        olena.subscribe(expensive, id).expect(HttpStatusCode.NoContent)
+        assertEquals(
+            ChargeResponse(today(), ChargeStatuses.FAILED, ChargeProblems.NOT_ENOUGH_MONEY),
+            olena.charged(id),
+        )
+
+        olena.freeze(card, isFrozen = true)
+        olena.subscribe(gym(card), id).expect(HttpStatusCode.NoContent)
+        olena.chargedOnce(id) { it.problem == ChargeProblems.CARD_FROZEN }
+
+        // Three days later.
+        postgres.execute("UPDATE subscriptions_charge SET first_tried_at = first_tried_at - 3 * 86400000")
+        postgres.execute("UPDATE subscriptions_subscription SET charge_at = 1")
+        olena.chargedOnce(id) { it.status == ChargeStatuses.MISSED }
+        assertEquals(before, olena.balance())
+        assertEquals(card.id, olena.subscriptions().single().cardId, "The next day is tried as usual")
+    }
+
+    @Test
+    fun aChangeTriesAFailedOneAgainAtOnce() = bank { olena, _ ->
+        val card = olena.issuedCard(olena.opened("Main", "UAH"))
+        val id = UUID.randomUUID().toString()
+        olena.freeze(card, isFrozen = true)
+        olena.subscribe(gym(card), id).expect(HttpStatusCode.NoContent)
+        assertEquals(ChargeStatuses.FAILED, olena.charged(id).status)
+
+        olena.freeze(card, isFrozen = false)
+        olena.subscribe(gym(card), id).expect(HttpStatusCode.NoContent)
+        olena.chargedOnce(id) { it.status == ChargeStatuses.PAID }
+    }
+
+    @Test
+    fun aCardThatIsGoneTurnsPayingOff() = bankWithDatabase { olena, _, postgres ->
+        olena.opened("Main", "UAH")
+        val euros = olena.opened("Euros", "EUR")
+        val id = UUID.randomUUID().toString()
+        val tomorrow = LocalDate.now(ZoneOffset.UTC).plusDays(1).toString()
+        val inEuros = gym(olena.issuedCard(euros)).copy(currency = "EUR", firstOn = tomorrow)
+        olena.subscribe(inEuros, id).expect(HttpStatusCode.NoContent)
+        olena.close(euros).expect(HttpStatusCode.NoContent)
+        postgres.execute("UPDATE subscriptions_subscription SET charge_at = 1, first_on = '${today()}'")
+
+        assertEquals(ChargeResponse(today(), ChargeStatuses.MISSED, ChargeProblems.CARD_GONE), olena.charged(id))
+        assertEquals(null, olena.subscriptions().single().cardId)
+    }
+
+    @Test
+    fun onlyMyCardInTheSameCurrencyPays() = bank { olena, taras ->
+        val mine = olena.issuedCard(olena.opened("Main", "UAH"))
+        val his = taras.issuedCard(taras.opened("Main", "UAH"))
+        val wrong = listOf(gym(his), gym(mine).copy(currency = "EUR"), gym(mine).copy(cardId = "${UUID.randomUUID()}"))
+        for (request in wrong) {
+            val answer = olena.subscribe(request)
+            assertProblem(answer, HttpStatusCode.Conflict, SubscriptionsApiErrorCodes.CARD_UNUSABLE)
+        }
+        assertEquals(emptyList(), olena.subscriptions())
+    }
+
+    @Test
     fun theUsersOtherDevicesAreTold() = bank { olena, _ ->
         val socket = olena.connect()
         socket.nextText() // Listening.
@@ -120,6 +257,41 @@ private val netflix = SubscriptionRequest(
     category = SubscriptionCategories.ENTERTAINMENT,
     serviceId = "netflix",
 )
+
+/** Longer than several looks for what is due. */
+private val SEVERAL_ROUNDS = 3.seconds
+
+private fun today() = LocalDate.now(ZoneOffset.UTC).toString()
+
+private fun gym(card: CardResponse) = SubscriptionRequest(
+    name = "Gym",
+    amountMinor = 100_00,
+    currency = "UAH",
+    period = SubscriptionPeriods.MONTH,
+    firstOn = today(),
+    timeZone = "UTC",
+    category = SubscriptionCategories.HEALTH,
+    cardId = card.id,
+)
+
+private suspend fun Person.freeze(card: CardResponse, isFrozen: Boolean) =
+    call(HttpMethod.Put, "$ACCOUNTS/cards/${card.id}/frozen", CardFrozenRequest(isFrozen))
+        .expect(HttpStatusCode.NoContent)
+
+private suspend fun Person.charged(id: String): ChargeResponse = chargedOnce(id) { true }
+
+private suspend fun Person.chargedOnce(id: String, isExpected: (ChargeResponse) -> Boolean): ChargeResponse =
+    withTimeout(15.seconds) {
+        generateSequence { }.asFlow()
+            .map { subscriptions().single { it.id == id }.charge }
+            .onEach { delay(50.milliseconds) }
+            .filterNotNull()
+            .first(isExpected)
+    }
+
+private fun PostgreSQLContainer.execute(sql: String) {
+    DriverManager.getConnection(jdbcUrl, username, password).use { it.createStatement().use { s -> s.execute(sql) } }
+}
 
 private suspend fun Person.subscriptions(): List<SubscriptionResponse> =
     call(HttpMethod.Get, SUBSCRIPTIONS).read<SubscriptionsResponse>().subscriptions

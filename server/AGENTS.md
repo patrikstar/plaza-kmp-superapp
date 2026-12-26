@@ -5,7 +5,7 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   variables with defaults for `compose.yaml`. No settings anywhere else, no secrets in git.
 - A feature is a module next to `app` (`server/auth` ↔ `feature/auth`, `server/accounts` ↔ `feature/accounts`,
   `server/transfers` ↔ `feature/transfers`, `server/chat` ↔ `feature/chat`, `server/kyc` ↔ `feature/kyc`,
-  `server/marketplace` ↔ `feature/marketplace`): routes → service → store. It exposes a Koin
+  `server/marketplace` ↔ `feature/marketplace`, `server/subscriptions` ↔ `feature/subscriptions`): routes → service → store. It exposes a Koin
   module and an `Application.<name>Feature()`; everything else is `internal`.
 - `common/`: errors, the signed-in user, `UserDirectory` (Auth's users for other features), `FirstAccount` (Accounts', for
   KYC), `VerifiedIdentities` (KYC's, for Accounts), `Ledger` (Accounts', the only way to move money), the listener for money between people (Chat's, ADR-047), emails, hashing of codes and
@@ -21,6 +21,8 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   money first, then the order, then the listing, then the parcel. Whoever closes an account or deletes a user asks `UnsettledMoney`.
 - Delivery (ADR-051): `server/delivery` only simulates it and has no routes; the marketplace knows `DeliveryService` and
   `ParcelListener` in `common/`. Parcels know no people. `PLAZA_DELIVERY_STEP_SECONDS` is their speed.
+- Paying for subscriptions (ADR-052): `CardCharges` reads what is due from `charge_at`. Lock the money first, then the subscription; the row in
+  `subscriptions_charge` is written in the transaction that moves the money.
 - JDBC blocks: run Exposed transactions in `withContext(Dispatchers.IO)`.
 - Tests that touch the database use a real PostgreSQL (Testcontainers), so Docker must run. Keep the image version
   equal to `compose.yaml`.

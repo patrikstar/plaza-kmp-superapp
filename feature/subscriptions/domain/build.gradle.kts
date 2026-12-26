@@ -11,6 +11,8 @@ kotlin {
             api(projects.core.common)
             api(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.datetime)
+            // My cards pay for them.
+            implementation(projects.feature.accounts.api)
             // The totals are in the user's currency, at today's rate.
             implementation(projects.feature.rates.api)
             implementation(projects.feature.settings.api)

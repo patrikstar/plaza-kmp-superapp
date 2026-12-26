@@ -60,6 +60,8 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
     fun findOpenIn(currency: String): AccountResponse? =
         accounts.values.firstOrNull { it.closedAt == null && it.currency == currency }
 
+    fun findCard(id: String): CardResponse? = cards[id]
+
     /** Moves money into the account, or out of it, and tells the app. */
     @OptIn(ExperimentalUuidApi::class)
     fun add(
@@ -68,6 +70,8 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
         kind: String,
         title: String,
         payment: DemoLinePayment? = null,
+        card: CardResponse? = null,
+        categoryKey: String? = null,
     ) {
         save(
             TransactionResponse(
@@ -81,6 +85,8 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
                 paymentId = payment?.id,
                 status = payment?.status,
                 purpose = payment?.purpose,
+                cardId = card?.id,
+                categoryKey = categoryKey,
             ),
         )
         tellTheApp()

@@ -20,8 +20,8 @@
 1. The marketplace between people (ADR-050): listings, writing to the seller, buying with held
    money and a simulated delivery to parcel lockers (ADR-051) are done;
    next disputes, then favourites.
-2. Subscriptions (ADR-052): the list, the catalogue and the totals are done; next paying from a Plaza card, and
-   reminders with push notifications.
+2. Subscriptions (ADR-052): the list, the catalogue, the totals and paying from a Plaza card are done;
+   next reminders with push notifications.
 3. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
 4. Finish what is half there: closing a single card, changing the password

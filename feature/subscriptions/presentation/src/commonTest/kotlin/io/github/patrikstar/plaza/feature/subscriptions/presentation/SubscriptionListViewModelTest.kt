@@ -7,6 +7,9 @@ import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.rates.api.ExchangeRateSource
 import io.github.patrikstar.plaza.feature.subscriptions.domain.BillingPeriod
 import io.github.patrikstar.plaza.feature.subscriptions.domain.CalculateTotals
+import io.github.patrikstar.plaza.feature.subscriptions.domain.Charge
+import io.github.patrikstar.plaza.feature.subscriptions.domain.ChargeProblem
+import io.github.patrikstar.plaza.feature.subscriptions.domain.ChargeStatus
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.list.SubscriptionListIntent
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.list.SubscriptionListViewModel
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.list.TotalsUi
@@ -21,6 +24,7 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
 class SubscriptionListViewModelTest : MainDispatcherTest() {
@@ -56,6 +60,20 @@ class SubscriptionListViewModelTest : MainDispatcherTest() {
         assertEquals(ServiceMarkUi("netflix", 0xE50914), state.soon[1].mark)
         // 1200 + 24 EUR at 50 + 100
         assertEquals(TotalsUi(listOf("UAH 208.33"), listOf("UAH 2500.00"), isConverted = true), state.totals)
+    }
+
+    @Test
+    fun aFailedPaymentIsFirstAndCounted() = runTest {
+        val failed = subscription("Failed", inDays = 25)
+            .copy(cardId = "card", charge = Charge(today, ChargeStatus.Failed, ChargeProblem.NotEnoughMoney))
+        repository.subscriptions.value += failed
+
+        val first = viewModel().state.value.soon.first()
+        assertEquals("Failed", first.name)
+        assertEquals(ProblemUi(ProblemReasonUi.NotEnoughMoney, isRetried = true), first.problem)
+        assertTrue(first.isPaidByCard)
+        // And what is paid today.
+        assertEquals(2, SubscriptionsBadge(repository, fixedToday).count.first())
     }
 
     @Test

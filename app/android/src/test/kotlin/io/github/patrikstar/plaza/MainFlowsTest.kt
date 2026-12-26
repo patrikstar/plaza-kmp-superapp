@@ -8,6 +8,7 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
+import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
@@ -21,6 +22,7 @@ import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
+import androidx.compose.ui.test.swipeUp
 import org.junit.After
 import org.junit.Before
 import org.junit.BeforeClass
@@ -172,22 +174,30 @@ class MainFlowsTest {
     }
 
     @Test
-    fun aSubscriptionIsAddedFromTheCatalogueAndRemoved() {
+    fun aSubscriptionIsAddedPaidFromACardAndRemoved() {
         openMiniApp("Subscriptions")
         waitFor(hasText("Soon"))
-        waitFor(hasContentDescription("Netflix, €9.99 per month, next payment: Tomorrow"))
+        waitFor(hasContentDescription("Netflix, €9.99 per month, next payment: Tomorrow, by card"))
         click(hasText("Add subscription"))
         compose.onNode(hasSetTextAction()).performTextInput("strava")
         compose.waitUntilDoesNotExist(hasText("Netflix"), TIMEOUT_MILLIS)
         click(hasText("Strava"))
         type("Amount", "7.99")
+        compose.onAllNodes(hasText("••••", substring = true)).onFirst().performScrollTo().performClick()
         click(hasText("Add"))
 
-        val strava =
-            hasContentDescription("Strava", substring = true) and hasContentDescription("Today", substring = true)
+        val strava = hasContentDescription("Strava", substring = true)
+        val isDueToday = hasContentDescription("Today", substring = true)
+        waitFor(strava and hasContentDescription("by card", substring = true))
+        // The card is charged in a moment, and the next payment is in a month.
+        compose.waitUntilDoesNotExist(strava and isDueToday, TIMEOUT_MILLIS)
         click(strava)
-        waitFor(hasText("Remove subscription"))
-        compose.onNode(hasText("Remove subscription")).performScrollTo().performClick()
+        // The cards come a moment later and push the button down.
+        waitFor(hasText("••••", substring = true))
+        // To the very end: scrolling only to the button leaves it under Save.
+        val form = hasScrollAction() and hasAnyDescendant(hasText("Remove subscription"))
+        compose.onNode(form).performTouchInput { swipeUp() }
+        click(hasText("Remove subscription"))
         click(hasText("Remove"))
         waitFor(hasText("Soon"))
         compose.waitUntilDoesNotExist(strava, TIMEOUT_MILLIS)

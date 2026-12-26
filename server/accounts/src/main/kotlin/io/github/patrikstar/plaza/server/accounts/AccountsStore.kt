@@ -72,6 +72,8 @@ internal class LedgerLine(
     val version: Long,
     val status: String? = null,
     val purpose: String? = null,
+    val cardId: UUID? = null,
+    val categoryKey: String? = null,
 )
 
 internal class AccountsStore(private val database: Database) {
@@ -193,6 +195,8 @@ internal object AccountsRecords {
             it[version] = line.version
             it[status] = line.status
             it[purpose] = line.purpose
+            it[cardId] = line.cardId
+            it[categoryKey] = line.categoryKey
         }
     }
 
@@ -248,6 +252,8 @@ internal object AccountsRecords {
         version = this[Lines.version],
         status = this[Lines.status],
         purpose = this[Lines.purpose],
+        cardId = this[Lines.cardId],
+        categoryKey = this[Lines.categoryKey],
     )
 }
 
@@ -293,4 +299,6 @@ private object Lines : Table("accounts_transaction") {
     val version = long("version")
     val status = text("status").nullable()
     val purpose = text("purpose").nullable()
+    val cardId = javaUUID("card_id").nullable()
+    val categoryKey = text("category_key").nullable()
 }

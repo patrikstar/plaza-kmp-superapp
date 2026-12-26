@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -44,7 +45,10 @@ import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.PeriodUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemReasonUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ServiceMarkUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.CardItem
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.FormDate
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.NameError
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormDialog
@@ -57,9 +61,17 @@ import io.github.patrikstar.plaza.feature.subscriptions.ui.ServiceMark
 import io.github.patrikstar.plaza.feature.subscriptions.ui.TextChip
 import io.github.patrikstar.plaza.feature.subscriptions.ui.categoryText
 import io.github.patrikstar.plaza.feature.subscriptions.ui.periodChoiceText
+import io.github.patrikstar.plaza.feature.subscriptions.ui.problemText
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.Res
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_add
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_amount
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_card
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_card_none
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_card_note
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_card_off
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_card_unusable_body
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_card_unusable_ok
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_card_unusable_title
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_category
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_currency
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.form_date_out_of_range
@@ -134,6 +146,13 @@ private fun FormDialog(
             onConfirm = { onIntent(SubscriptionFormIntent.LeaveConfirmed) },
             onDismiss = onDismiss,
             isDestructive = true,
+        )
+        SubscriptionFormDialog.CardUnusable -> ConfirmDialog(
+            title = stringResource(Res.string.form_card_unusable_title),
+            body = stringResource(Res.string.form_card_unusable_body),
+            confirmText = stringResource(Res.string.form_card_unusable_ok),
+            onConfirm = onDismiss,
+            onDismiss = onDismiss,
         )
     }
 }
@@ -242,12 +261,39 @@ private fun Fields(state: SubscriptionFormUiState, onIntent: (SubscriptionFormIn
         modifier = Modifier.padding(top = PlazaSpacing.md),
         errorText = if (state.isDateOutOfRange) stringResource(Res.string.form_date_out_of_range) else null,
     )
+    state.cards?.let { Paying(it, state.cardId, state.problem, onIntent) }
     Choice(
         title = stringResource(Res.string.form_category),
         options = CategoryUi.entries,
         selected = state.category,
         text = { categoryText(it) },
         onSelect = { onIntent(SubscriptionFormIntent.CategorySelected(it)) },
+    )
+}
+
+@Composable
+private fun Paying(
+    cards: List<CardItem>,
+    cardId: String?,
+    problem: ProblemUi?,
+    onIntent: (SubscriptionFormIntent) -> Unit,
+) {
+    val none = stringResource(Res.string.form_card_off)
+    Choice(
+        title = stringResource(Res.string.form_card),
+        options = listOf(null) + cards,
+        selected = cards.firstOrNull { it.id == cardId },
+        text = { card -> if (card == null) none else listOfNotNull(card.name, card.number).joinToString(" ") },
+        onSelect = { onIntent(SubscriptionFormIntent.CardSelected(it?.id)) },
+    )
+    if (problem != null) {
+        Text(problemText(problem), style = PlazaTheme.typography.body, color = PlazaTheme.colors.statusWarning)
+    }
+    Text(
+        text = stringResource(if (cards.isEmpty()) Res.string.form_card_none else Res.string.form_card_note),
+        modifier = Modifier.padding(start = PlazaSpacing.xxs),
+        style = PlazaTheme.typography.caption,
+        color = PlazaTheme.colors.textSecondary,
     )
 }
 
@@ -303,6 +349,9 @@ private fun SubscriptionFormPreview() {
                 currencies = listOf("UAH", "EUR", "USD"),
                 firstOn = FormDate(epochDay = 20_813, day = 26, month = 12, year = 2026),
                 category = CategoryUi.Entertainment,
+                cards = listOf(CardItem("1", "•••• 4193", name = null), CardItem("2", "•••• 7708", name = "Online")),
+                cardId = "1",
+                problem = ProblemUi(ProblemReasonUi.CardFrozen, isRetried = true),
                 amountError = AmountInputError.Required,
             ),
             scroll = rememberScrollState(),
