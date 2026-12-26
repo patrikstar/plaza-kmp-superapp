@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.marketplace.presentation.di
 
 import io.github.patrikstar.plaza.core.navigation.MiniApp
+import io.github.patrikstar.plaza.feature.marketplace.presentation.checkout.CheckoutViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingViewModel
@@ -19,6 +20,7 @@ public val marketplacePresentationModule: Module = module {
     single { MarketplaceMiniApp } bind MiniApp::class
     viewModel<FeedViewModel>()
     viewModel<ListingViewModel>()
+    viewModel<CheckoutViewModel>()
     viewModel<ListingFormViewModel>()
     viewModel<MyListingsViewModel>()
     viewModel<OrdersViewModel>()

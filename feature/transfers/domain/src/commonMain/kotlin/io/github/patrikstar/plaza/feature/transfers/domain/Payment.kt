@@ -72,6 +72,7 @@ public enum class PaymentRejection(public val key: String) {
  * @property saveRecipient keep [recipientName] and [recipientAccount] for next time.
  * @property requestId the `TransferId` of the request for money it pays; `null` for none.
  * @property heldFor what a user of Plaza sells me, by its id: the money is held until the purchase is over; `null` for none.
+ * @property heldTerms how the purchase changes hands, which only its seller's side understands (ADR-051).
  * @property code the one-time code, when [PaymentConfirmation.needsCode] says the amount needs one.
  */
 public data class PaymentRequest(
@@ -85,6 +86,7 @@ public data class PaymentRequest(
     val saveRecipient: Boolean = false,
     val requestId: String? = null,
     val heldFor: String? = null,
+    val heldTerms: String? = null,
     val code: String? = null,
 )
 

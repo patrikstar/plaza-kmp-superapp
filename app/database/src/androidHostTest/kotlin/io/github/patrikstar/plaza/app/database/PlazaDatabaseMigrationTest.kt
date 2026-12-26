@@ -96,6 +96,20 @@ class PlazaDatabaseMigrationTest {
         assertEquals(emptyList(), query("SELECT id FROM marketplace_order"))
     }
 
+    @Test
+    fun version5KeepsTheOrdersWithoutParcels() = runTest {
+        createDatabase(version = 5) {
+            execSQL(
+                "INSERT INTO marketplace_order " +
+                    "(id, listing_id, title, price_minor, currency_code, is_mine_to_sell, person_id, person_name, " +
+                    "status, created_at) " +
+                    "VALUES ('order', 'bike', 'Bike', 1, 'UAH', 0, 'marko', 'Marko', 'paid', 1)",
+            )
+        }
+
+        assertEquals(listOf("order"), query("SELECT id FROM marketplace_order WHERE parcel_number IS NULL"))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

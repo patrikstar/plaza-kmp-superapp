@@ -9,6 +9,9 @@ public sealed interface MarketplaceRoute : Route {
 
     public data class Listing(val listingId: String) : MarketplaceRoute
 
+    /** How a purchase gets to me, before I pay for it (ADR-051). */
+    public data class Checkout(val listingId: String) : MarketplaceRoute
+
     /** @property listingId the one to change; `null` for a new one. */
     public data class Form(val listingId: String? = null) : MarketplaceRoute
 

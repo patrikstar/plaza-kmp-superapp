@@ -23,7 +23,10 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.ListingDraft
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingId
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingPage
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingQuery
+import io.github.patrikstar.plaza.feature.marketplace.domain.ListingRules
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingSummary
+import io.github.patrikstar.plaza.feature.marketplace.domain.Locker
+import io.github.patrikstar.plaza.feature.marketplace.domain.LockerId
 import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceErrorCodes
 import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceRepository
 import io.github.patrikstar.plaza.feature.marketplace.domain.Order
@@ -122,7 +125,13 @@ internal class ServerMarketplaceRepository(
 
     override suspend fun takeDown(id: ListingId): Outcome<Unit> = server.delete(id.value).thenShown()
 
+    override suspend fun lockers(text: String): Outcome<List<Locker>> =
+        server.lockers(text.trim().take(ListingRules.MAX_SEARCH_LENGTH).ifEmpty { null })
+            .map { answer -> answer.lockers.map { Locker(LockerId(it.id), it.city, it.address) } }
+
     override suspend fun handOver(id: OrderId): Outcome<Unit> = server.handOver(id.value).thenShownAnyway()
+
+    override suspend fun collect(id: OrderId): Outcome<Unit> = server.collect(id.value).thenShownAnyway()
 
     override suspend fun confirmReceived(id: OrderId): Outcome<Unit> =
         server.confirmReceived(id.value).thenShownAnyway()
