@@ -10,7 +10,7 @@ import kotlin.test.assertEquals
 
 class ServicesViewModelTest : MainDispatcherTest() {
     private val navigator = Navigator(Home)
-    private val viewModel = ServicesViewModel(FakeSubscriptionsRepository(), navigator)
+    private val viewModel by lazy { ServicesViewModel(FakeSubscriptionsRepository(), navigator) }
 
     private fun names() = viewModel.state.value.services.map { it.name }
 
