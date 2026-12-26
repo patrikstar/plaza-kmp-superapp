@@ -6,12 +6,14 @@ import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionReq
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsRules
 import io.github.patrikstar.plaza.server.common.bankCurrency
 import io.github.patrikstar.plaza.server.common.textError
+import io.github.patrikstar.plaza.server.common.uuid
 import io.github.patrikstar.plaza.server.common.validationFailed
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.github.patrikstar.plaza.shared.kernel.Money
 import java.time.DateTimeException
 import java.time.ZoneId
+import java.util.UUID
 import kotlinx.datetime.LocalDate
 
 /** What a user says about a subscription, checked; whether [serviceId] exists only the database knows. */
@@ -23,6 +25,7 @@ internal data class SubscriptionDetails(
     val timeZone: ZoneId,
     val category: String,
     val serviceId: String?,
+    val cardId: UUID? = null,
 )
 
 internal fun SubscriptionRequest.validatedDetails(): SubscriptionDetails {
@@ -47,6 +50,7 @@ internal fun SubscriptionRequest.validatedDetails(): SubscriptionDetails {
         timeZone = zone,
         category = category,
         serviceId = serviceId,
+        cardId = cardId?.let(::uuid),
     )
 }
 

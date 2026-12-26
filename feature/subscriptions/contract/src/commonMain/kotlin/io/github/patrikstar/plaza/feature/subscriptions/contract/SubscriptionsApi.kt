@@ -13,6 +13,7 @@ public class SubscriptionsApi {
     /**
      * - `PUT` [SubscriptionRequest] → 204: adds a subscription, or changes mine. The app makes the [id], a UUID, so it can be
      *   repeated.
+     *   With a card that can't pay for it: [SubscriptionsApiErrorCodes.CARD_UNUSABLE].
      * - `DELETE` → 204: removes mine. It can be repeated.
      */
     @Resource("{id}")
@@ -23,6 +24,12 @@ public class SubscriptionsApi {
 public object SubscriptionsSignal {
     /** One of mine is new, has changed or is gone: ask for [SubscriptionsApi]. */
     public const val CHANGED: String = """{"type":"subscriptions_changed"}"""
+}
+
+/** Values of `code` that only subscriptions answer with. */
+public object SubscriptionsApiErrorCodes {
+    /** The card isn't mine, its account is closed, or it is in another currency. */
+    public const val CARD_UNUSABLE: String = "subscriptions.card_unusable"
 }
 
 /** What the server accepts. */

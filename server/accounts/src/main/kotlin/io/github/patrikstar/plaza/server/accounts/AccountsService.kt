@@ -260,6 +260,8 @@ private fun LedgerLine.toResponse() = TransactionResponse(
     paymentId = paymentId?.toString(),
     status = status,
     purpose = purpose,
+    cardId = cardId?.toString(),
+    categoryKey = categoryKey,
 )
 
 private fun accountNotFound() = notFound("This account")

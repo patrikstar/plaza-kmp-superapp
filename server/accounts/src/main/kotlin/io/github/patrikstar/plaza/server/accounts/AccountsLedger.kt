@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.server.common.EntryKind
 import io.github.patrikstar.plaza.server.common.EntryStatus
 import io.github.patrikstar.plaza.server.common.Ledger
 import io.github.patrikstar.plaza.server.common.LedgerAccount
+import io.github.patrikstar.plaza.server.common.LedgerCard
 import io.github.patrikstar.plaza.server.common.LedgerEntry
 import io.github.patrikstar.plaza.server.common.LedgerWriter
 import io.github.patrikstar.plaza.server.common.LiveConnections
@@ -21,6 +22,10 @@ internal class AccountsLedger(private val live: LiveConnections, private val clo
     override fun findByIban(iban: String): LedgerAccount? = AccountsRecords.findAccountByIban(iban).ifOpen()
 
     override fun findByCard(number: String): LedgerAccount? = AccountsRecords.findAccountByCard(number).ifOpen()
+
+    override fun findCard(cardId: UUID): LedgerCard? = AccountsRecords.findCard(cardId)?.let { card ->
+        AccountsRecords.findAccount(card.accountId).ifOpen()?.let { LedgerCard(card.id, it, card.isFrozen) }
+    }
 
     override fun openAccounts(userId: UUID): List<LedgerAccount> =
         AccountsRecords.accounts(userId).filter { it.isOpen }.map { it.toLedgerAccount() }
@@ -55,6 +60,8 @@ internal class AccountsLedger(private val live: LiveConnections, private val clo
                     version = owner.nextVersion(),
                     status = entry.payment?.status?.toContract(),
                     purpose = entry.payment?.purpose,
+                    cardId = entry.card?.id,
+                    categoryKey = entry.card?.categoryKey,
                 ),
             )
         }
@@ -78,6 +85,7 @@ private fun EntryKind.toContract(): String = when (this) {
     EntryKind.PaymentIn -> TransactionKinds.PAYMENT_IN
     EntryKind.PaymentOut -> TransactionKinds.PAYMENT_OUT
     EntryKind.Refund -> TransactionKinds.REFUND
+    EntryKind.CardPayment -> TransactionKinds.CARD_PAYMENT
 }
 
 private fun EntryStatus.toContract(): String = when (this) {

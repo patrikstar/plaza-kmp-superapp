@@ -70,7 +70,7 @@ public class CardResponse(
  * @property status one of [TransactionStatuses], for a line with a [paymentId].
  * @property purpose what the payment was for.
  * @property cardId the card of a [TransactionKinds.CARD_PAYMENT], and [categoryKey] what the merchant sells
- *   (`groceries`, …). Only the app's demo has them (ADR-040): the bank has no card purchases yet.
+ *   (`groceries`, …). The bank has them for subscriptions (ADR-052), the app's demo also for shops.
  */
 @Serializable
 public data class TransactionResponse(
@@ -107,7 +107,7 @@ public object TransactionKinds {
     /** A rejected payment coming back. */
     public const val REFUND: String = "refund"
 
-    /** Only in the app's demo so far, like [CARD_PAYMENT]. */
+    /** Only in the app's demo so far. */
     public const val INCOME: String = "income"
     public const val CARD_PAYMENT: String = "card_payment"
 }

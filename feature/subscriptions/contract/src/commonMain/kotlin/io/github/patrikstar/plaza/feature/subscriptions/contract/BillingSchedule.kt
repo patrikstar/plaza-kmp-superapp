@@ -27,6 +27,18 @@ public object BillingSchedule {
         return generateSequence(passed) { it + 1 }.map { firstOn.plus(it, step) }.first { it >= from }
     }
 
+    /** The last payment up to [until]; `null` before the first one, and for an unknown [period]. */
+    public fun lastOn(firstOn: LocalDate, period: String, until: LocalDate): LocalDate? {
+        val step = stepOf(period) ?: return null
+        if (until < firstOn) return null
+        val passed = when (step) {
+            is DateTimeUnit.DayBased -> firstOn.daysUntil(until) / step.days
+            is DateTimeUnit.MonthBased -> firstOn.monthsUntil(until) / step.months
+        }
+        // From the 31st to 28 February no whole month has passed, and yet it is a payment.
+        return listOf(passed + 1, passed).map { firstOn.plus(it, step) }.first { it <= until }
+    }
+
     private fun stepOf(period: String): DateTimeUnit.DateBased? = when (period) {
         SubscriptionPeriods.WEEK -> DateTimeUnit.WEEK
         SubscriptionPeriods.MONTH -> DateTimeUnit.MONTH

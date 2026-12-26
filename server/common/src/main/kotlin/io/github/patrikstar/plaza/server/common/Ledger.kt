@@ -12,6 +12,9 @@ data class LedgerAccount(
     val isOpen: Boolean,
 )
 
+/** A card of an open [account]. */
+class LedgerCard(val id: UUID, val account: LedgerAccount, val isFrozen: Boolean)
+
 /**
  * The money on the accounts (ADR-036, ADR-047); `server:accounts` implements it, and only it reads the tables. Every
  * function works inside a transaction the caller has opened on the server's database, so the money and whatever the caller
@@ -26,6 +29,9 @@ interface Ledger {
 
     /** The open account this card spends from. */
     fun findByCard(number: String): LedgerAccount?
+
+    /** `null` also when its account is closed. */
+    fun findCard(cardId: UUID): LedgerCard?
 
     /** The open accounts of [userId]: one in a currency (ADR-038). */
     fun openAccounts(userId: UUID): List<LedgerAccount>
@@ -57,19 +63,24 @@ interface LedgerWriter {
  * A line to write.
  *
  * @property amountMinor negative for money out.
- * @property title the other side: my other account, or a person.
+ * @property title the other side: my other account, a person, or what a card paid for.
  * @property payment set for a payment to somebody else and for its refund.
+ * @property card set for an [EntryKind.CardPayment].
  */
 class LedgerEntry(
     val amountMinor: Long,
     val kind: EntryKind,
     val title: String,
     val payment: EntryPayment? = null,
+    val card: EntryCard? = null,
 )
 
 /** @property id opaque to the ledger; while [status] is pending, the account can't be closed. */
 class EntryPayment(val id: UUID, val status: EntryStatus, val purpose: String?)
 
-enum class EntryKind { TransferIn, TransferOut, PaymentIn, PaymentOut, Refund }
+/** @property categoryKey what it bought, as one of the Budget's preset keys. */
+class EntryCard(val id: UUID, val categoryKey: String)
+
+enum class EntryKind { TransferIn, TransferOut, PaymentIn, PaymentOut, Refund, CardPayment }
 
 enum class EntryStatus { Pending, Completed, Rejected }
