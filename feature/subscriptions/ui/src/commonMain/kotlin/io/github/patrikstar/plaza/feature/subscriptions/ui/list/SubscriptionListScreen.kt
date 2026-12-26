@@ -32,8 +32,8 @@ import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.BillingPeriodUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.PaymentDayUi
-import io.github.patrikstar.plaza.feature.subscriptions.presentation.PeriodUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemReasonUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ServiceMarkUi
@@ -245,7 +245,7 @@ private val previewItems = listOf(
         id = "1",
         name = "Netflix",
         amount = "€ 9,99",
-        period = PeriodUi.Month,
+        period = BillingPeriodUi.Month,
         next = PaymentDayUi(daysLeft = 0, day = 26, month = 12, year = 2026, isThisYear = true),
         mark = ServiceMarkUi("netflix", 0xE50914),
     ),
@@ -253,7 +253,7 @@ private val previewItems = listOf(
         id = "2",
         name = "Gym",
         amount = "₴ 750,00",
-        period = PeriodUi.Month,
+        period = BillingPeriodUi.Month,
         isPaidByCard = true,
         problem = ProblemUi(ProblemReasonUi.NotEnoughMoney, isRetried = true),
         next = PaymentDayUi(daysLeft = 4, day = 30, month = 12, year = 2026, isThisYear = true),
@@ -263,7 +263,7 @@ private val previewItems = listOf(
         id = "3",
         name = "iCloud+",
         amount = "\$ 0,99",
-        period = PeriodUi.Year,
+        period = BillingPeriodUi.Year,
         next = PaymentDayUi(daysLeft = 40, day = 4, month = 2, year = 2027, isThisYear = false),
         mark = ServiceMarkUi("icloud-plus", 0x3693F3),
     ),

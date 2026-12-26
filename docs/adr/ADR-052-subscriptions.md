@@ -89,7 +89,8 @@ Nobody knows Subscriptions. `feature/subscriptions` has `contract`, `domain`, `d
 ### Everything else
 - The demo has subscriptions in every state and pays them itself.
 - New tables on the server, and a new version of the app's database, both with migrations.
-- **Android first.** iOS-Compose gets it through shared code. SwiftUI catches up later.
+- **Android first.** iOS-Compose gets it through shared code. SwiftUI has it since 2026-12-26, with the same icons
+  in its asset catalog.
 
 ### Two pull requests, each usable
 1. The list, the catalogue, totals, "Soon" and the number on the icon.

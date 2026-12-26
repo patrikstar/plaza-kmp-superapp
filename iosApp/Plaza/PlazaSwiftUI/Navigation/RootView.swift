@@ -140,6 +140,8 @@ private struct RouteView: View {
             RatesDestination(route: rates)
         } else if let split = route as? any SplitRoute {
             SplitDestination(route: split)
+        } else if let subscriptions = route as? any SubscriptionsRoute {
+            SubscriptionsDestination(route: subscriptions)
         } else if let transfers = route as? any TransfersRoute {
             TransfersDestination(route: transfers)
         } else {

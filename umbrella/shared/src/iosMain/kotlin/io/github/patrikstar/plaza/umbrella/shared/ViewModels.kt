@@ -50,6 +50,10 @@ import io.github.patrikstar.plaza.feature.split.presentation.expenseform.Expense
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpViewModel
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormViewModel
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.list.SubscriptionListViewModel
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.navigation.SubscriptionsRoute
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.services.ServicesViewModel
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.feature.transfers.presentation.payment.PaymentDetailsViewModel
 import io.github.patrikstar.plaza.feature.transfers.presentation.person.PersonTransfer
@@ -113,6 +117,15 @@ object ViewModels : KoinComponent {
     /** The route → `@InjectedParam route` of the ViewModel. */
     fun settleUp(store: ScreenViewModelStore, route: SplitRoute.SettleUp): SettleUpViewModel =
         store.getOrCreate(key = route.toString()) { get<SettleUpViewModel> { parametersOf(route) } }
+
+    fun subscriptions(store: ScreenViewModelStore): SubscriptionListViewModel =
+        store.getOrCreate { get<SubscriptionListViewModel>() }
+
+    fun subscriptionServices(store: ScreenViewModelStore): ServicesViewModel =
+        store.getOrCreate { get<ServicesViewModel>() }
+
+    fun subscriptionForm(store: ScreenViewModelStore, route: SubscriptionsRoute.Form): SubscriptionFormViewModel =
+        store.getOrCreate(key = route.toString()) { get<SubscriptionFormViewModel> { parametersOf(route) } }
 
     fun bankOverview(store: ScreenViewModelStore): OverviewViewModel = store.getOrCreate { get<OverviewViewModel>() }
 

@@ -32,6 +32,7 @@ kotlin {
             export(projects.feature.settings.api)
             export(projects.feature.settings.presentation)
             export(projects.feature.split.presentation)
+            export(projects.feature.subscriptions.presentation)
             export(projects.feature.transfers.api)
             export(projects.feature.transfers.presentation)
         }
@@ -58,6 +59,7 @@ kotlin {
             api(projects.feature.settings.api)
             api(projects.feature.settings.presentation)
             api(projects.feature.split.presentation)
+            api(projects.feature.subscriptions.presentation)
             api(projects.feature.transfers.api)
             api(projects.feature.transfers.presentation)
             implementation(projects.app.demo)

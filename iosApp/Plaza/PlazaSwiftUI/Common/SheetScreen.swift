@@ -61,6 +61,8 @@ struct AmountField: View {
             Text(verbatim: currencyCode)
                 .foregroundStyle(Color.plazaTextSecondary)
         }
+        // The line under the row would start at the currency.
+        .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
     }
 }
 

@@ -4,11 +4,11 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
-import io.github.patrikstar.plaza.feature.subscriptions.presentation.CategoryUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.BillingPeriodUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.PaymentDayUi
-import io.github.patrikstar.plaza.feature.subscriptions.presentation.PeriodUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemReasonUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.SubscriptionCategoryUi
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.Res
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.category_dining
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.category_entertainment
@@ -37,38 +37,38 @@ import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.problem_ret
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
-internal fun categoryText(category: CategoryUi): String = stringResource(
+internal fun categoryText(category: SubscriptionCategoryUi): String = stringResource(
     when (category) {
-        CategoryUi.Groceries -> Res.string.category_groceries
-        CategoryUi.Dining -> Res.string.category_dining
-        CategoryUi.Transport -> Res.string.category_transport
-        CategoryUi.Housing -> Res.string.category_housing
-        CategoryUi.Health -> Res.string.category_health
-        CategoryUi.Entertainment -> Res.string.category_entertainment
-        CategoryUi.Shopping -> Res.string.category_shopping
-        CategoryUi.Other -> Res.string.category_other
+        SubscriptionCategoryUi.Groceries -> Res.string.category_groceries
+        SubscriptionCategoryUi.Dining -> Res.string.category_dining
+        SubscriptionCategoryUi.Transport -> Res.string.category_transport
+        SubscriptionCategoryUi.Housing -> Res.string.category_housing
+        SubscriptionCategoryUi.Health -> Res.string.category_health
+        SubscriptionCategoryUi.Entertainment -> Res.string.category_entertainment
+        SubscriptionCategoryUi.Shopping -> Res.string.category_shopping
+        SubscriptionCategoryUi.Other -> Res.string.category_other
     },
 )
 
 /** After an amount: "per month". */
 @Composable
-internal fun periodText(period: PeriodUi): String = stringResource(
+internal fun periodText(period: BillingPeriodUi): String = stringResource(
     when (period) {
-        PeriodUi.Week -> Res.string.period_week
-        PeriodUi.Month -> Res.string.period_month
-        PeriodUi.Quarter -> Res.string.period_quarter
-        PeriodUi.Year -> Res.string.period_year
+        BillingPeriodUi.Week -> Res.string.period_week
+        BillingPeriodUi.Month -> Res.string.period_month
+        BillingPeriodUi.Quarter -> Res.string.period_quarter
+        BillingPeriodUi.Year -> Res.string.period_year
     },
 )
 
 /** On its own: "Month". */
 @Composable
-internal fun periodChoiceText(period: PeriodUi): String = stringResource(
+internal fun periodChoiceText(period: BillingPeriodUi): String = stringResource(
     when (period) {
-        PeriodUi.Week -> Res.string.period_choice_week
-        PeriodUi.Month -> Res.string.period_choice_month
-        PeriodUi.Quarter -> Res.string.period_choice_quarter
-        PeriodUi.Year -> Res.string.period_choice_year
+        BillingPeriodUi.Week -> Res.string.period_choice_week
+        BillingPeriodUi.Month -> Res.string.period_choice_month
+        BillingPeriodUi.Quarter -> Res.string.period_choice_quarter
+        BillingPeriodUi.Year -> Res.string.period_choice_year
     },
 )
 

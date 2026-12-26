@@ -7,7 +7,8 @@ Plaza is a sample app, and isn't affiliated with, sponsored or endorsed by any o
 
 A service has its first letter on its color instead where the brand asks for permission first (Apple, Deezer, Discord,
 Dropbox, GitHub, Uber) or the set has no icon (ADR-052). A new icon needs the same check of the brand's rules, a line here, and
-one in `ServiceIcons.kt`. An owner who wants a mark removed: delete the file and both lines, and the letter takes its place.
+one in `ServiceIcons.kt`. The SwiftUI app has the same drawings as SVG in `Assets.xcassets/Services`, each named by the service's id.
+An owner who wants a mark removed: delete both files and both lines, and the letter takes its place.
 
 | File | Mark | Source of the drawing | Brand's rules |
 |---|---|---|---|

@@ -226,6 +226,8 @@ lands and is caught up later, on the same shared core.
       for both iOS apps (ADR-039 Amendment 1).
 - [x] App lock: the gate, the PIN screens and its settings (`AppLockRoute`, four ViewModels), Face ID and Touch ID for both iOS
       apps (ADR-042 Amendment 1).
+- [x] Subscriptions: the list with the totals, the catalogue, the form with paying from a card, and the number on the mini-app's icon
+      (ADR-052).
 - [x] Money in a chat: the sheet that sends, asks and pays (`PersonTransferViewModel`), "Pay" on a request (ADR-047); the slide that
       stays in front after an account closes (ADR-046).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
