@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.app.shell
 
+import androidx.compose.animation.ContentTransform
 import androidx.compose.animation.EnterTransition
 import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.togetherWith
@@ -16,7 +17,6 @@ import androidx.compose.ui.Modifier
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.scene.Scene
-import androidx.navigation3.ui.NavDisplay
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTab
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTabBar
 import io.github.patrikstar.plaza.core.designsystem.component.TabAppearance
@@ -64,9 +64,20 @@ internal fun AppTabs.collectCounts(): State<Map<String, Int>> = remember(this) {
     ) { it.toMap() }
 }.collectAsStateWithLifecycle(emptyMap())
 
+private const val TAB_KEY = "plaza.tab"
+
+/** Marks the entry of a tab for [tabTransition]: entries don't expose their route. */
+internal val tabMetadata: Map<String, Any> = mapOf(TAB_KEY to true)
+
+/** Between tabs nothing moves (ADR-045); `null` for every other change of screens. */
+internal fun tabTransition(from: Scene<Route>, to: Scene<Route>): ContentTransform? {
+    val isBetweenTabs = listOf(from, to).all { scene -> scene.entries.lastOrNull()?.metadata?.get(TAB_KEY) == true }
+    return if (isBetweenTabs) EnterTransition.None togetherWith ExitTransition.None else null
+}
+
 /**
  * The same entry with the bar under its screen. Every tab brings its own bar, so an inner screen slides over it like over the
- * rest; between tabs nothing moves.
+ * rest.
  */
 internal fun NavEntry<Route>.withTabBar(
     route: Route,
@@ -75,17 +86,10 @@ internal fun NavEntry<Route>.withTabBar(
     navigator: Navigator,
 ): NavEntry<Route> {
     val original = this
-    val tabKeys = tabs.all.map { it.route.toString() }.toSet()
-    fun isBetweenTabs(from: Scene<*>, to: Scene<*>) =
-        listOf(from, to).all { scene -> scene.entries.lastOrNull()?.contentKey in tabKeys }
-
-    val noMotion = EnterTransition.None togetherWith ExitTransition.None
     return NavEntry(
         key = route,
         contentKey = original.contentKey,
-        metadata = original.metadata +
-            NavDisplay.transitionSpec { noMotion.takeIf { isBetweenTabs(initialState, targetState) } } +
-            NavDisplay.popTransitionSpec { noMotion.takeIf { isBetweenTabs(initialState, targetState) } },
+        metadata = original.metadata + tabMetadata,
     ) {
         // Decided once: while signing out slides this screen away, it keeps its bar.
         val isBarShown = remember { tabs.isBarShown(navigator.backStack.value) }

@@ -18,6 +18,8 @@ import androidx.navigation3.runtime.NavEntry
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.NavDisplay
+import androidx.navigation3.ui.defaultPopTransitionSpec
+import androidx.navigation3.ui.defaultTransitionSpec
 import coil3.compose.LocalPlatformContext
 import io.github.patrikstar.plaza.app.shell.splash.AnimatedSplash
 import io.github.patrikstar.plaza.core.designsystem.component.TabAppearance
@@ -120,6 +122,8 @@ private fun PlazaNavDisplay(
         framed
     }
     val sceneStrategy = remember { ModalSheetSceneStrategy<Route>() }
+    val push = remember { defaultTransitionSpec<Route>() }
+    val pop = remember { defaultPopTransitionSpec<Route>() }
 
     NavDisplay(
         backStack = backStack,
@@ -131,6 +135,10 @@ private fun PlazaNavDisplay(
             rememberSaveableStateHolderNavEntryDecorator(),
             rememberViewModelStoreNavEntryDecorator(),
         ),
+        // Not in the tabs' metadata: a spec there may return null by its signature, but navigation3 1.2.0 casts the null
+        // away, and Kotlin/Native then crashes. The JVM happens to survive it.
+        transitionSpec = { tabTransition(initialState, targetState) ?: push() },
+        popTransitionSpec = { tabTransition(initialState, targetState) ?: pop() },
         entryProvider = entryProvider,
     )
 }
