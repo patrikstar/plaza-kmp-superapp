@@ -44,8 +44,8 @@ public class SubscriptionListViewModel internal constructor(
     private fun show(subscriptions: List<Subscription>) {
         val day = today()
         val (soon, later) = subscriptions.map { it.toItem(moneyFormatter, day) }
-            .partition { it.next.daysLeft <= SOON_DAYS }
-        reduce { copy(isLoading = false, soon = soon, later = later) }
+            .partition { it.problem != null || it.next.daysLeft <= SOON_DAYS }
+        reduce { copy(isLoading = false, soon = soon.sortedBy { it.problem == null }, later = later) }
 
         counting?.cancel()
         counting = viewModelScope.launch {

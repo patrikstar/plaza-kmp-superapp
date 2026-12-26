@@ -4,7 +4,7 @@ import io.github.patrikstar.plaza.feature.subscriptions.presentation.Subscriptio
 
 /**
  * @property totals `null` until they are counted: the list doesn't wait for the rates.
- * @property soon paid within a week, the next one first.
+ * @property soon payments that failed, then what is paid within a week, the next one first.
  * @property later all the others, in the same order.
  */
 public data class SubscriptionListUiState(

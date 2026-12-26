@@ -8,7 +8,6 @@
     <string name="subscriptions_soon">Скоро</string>
     <string name="subscriptions_later">Пізніше</string>
     <string name="subscriptions_all">Усі підписки</string>
-    <string name="subscriptions_note">Plaza лише нагадує: вона нічого не продовжує й не скасовує в самому сервісі.</string>
     <string name="subscription_open">Редагувати підписку</string>
     <string name="subscription_description">%1$s, %2$s %3$s, наступний платіж: %4$s</string>
     <string name="totals_month">На місяць</string>
@@ -63,4 +62,18 @@
     <string name="form_leave_title">Вийти без збереження?</string>
     <string name="form_leave_body">Зміни буде втрачено.</string>
     <string name="form_leave_confirm">Вийти</string>
+    <string name="subscriptions_note">Plaza нічого не продовжує й не скасовує в самому сервісі.</string>
+    <string name="by_card">з картки</string>
+    <string name="problem_not_enough">Не сплачено: бракує грошей</string>
+    <string name="problem_frozen">Не сплачено: картку заморожено</string>
+    <string name="problem_gone">Картки вже немає, виберіть іншу</string>
+    <string name="problem_other">Не сплачено</string>
+    <string name="problem_retried">%1$s. Спробуємо ще</string>
+    <string name="form_card">Оплата з картки</string>
+    <string name="form_card_off">Лише нагадувати</string>
+    <string name="form_card_note">Plaza списує гроші з картки щоразу в день оплати, навіть якщо це сьогодні. Якщо щось не так, пробує ще 3 дні.</string>
+    <string name="form_card_none">У вас немає картки в цій валюті.</string>
+    <string name="form_card_unusable_title">Ця картка не може платити</string>
+    <string name="form_card_unusable_body">Можливо, її рахунок закрито. Виберіть іншу картку.</string>
+    <string name="form_card_unusable_ok">Гаразд</string>
 </resources>

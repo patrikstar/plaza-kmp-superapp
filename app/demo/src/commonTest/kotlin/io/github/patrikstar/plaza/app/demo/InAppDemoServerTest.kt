@@ -38,6 +38,7 @@ import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.subscriptions.contract.BillingSchedule
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeStatuses
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ServicesResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionCategories
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionPeriods
@@ -175,6 +176,34 @@ class InAppDemoServerTest {
         assertTrue(mine().none { it.id == "mine" })
         fixture.server.restart()
         assertEquals(5, mine().size)
+    }
+
+    @Test
+    fun aCardPaysForASubscriptionDueToday() = demo { fixture ->
+        val bank = fixture.bank()
+        val account = bank.accounts.first()
+        val request = SubscriptionRequest(
+            name = "Pool",
+            amountMinor = 100_00,
+            currency = account.currency,
+            period = SubscriptionPeriods.MONTH,
+            firstOn = now.toLocalDateTime(TimeZone.UTC).date.toString(),
+            timeZone = "UTC",
+            category = SubscriptionCategories.HEALTH,
+            cardId = bank.cards.first { it.accountId == account.id }.id,
+        )
+        assertFailsWith<ResponseException> {
+            fixture.http.put(SubscriptionsApi.Subscription("pool")) { setBody(request.copy(currency = "EUR")) }
+        }
+
+        repeat(2) {
+            fixture.http.put(SubscriptionsApi.Subscription("pool")) { setBody(request) }
+            fixture.passAMinute()
+        }
+        assertEquals(account.balanceMinor - 100_00, fixture.bank().accounts.first().balanceMinor)
+        val charge = fixture.http.get(SubscriptionsApi()).body<SubscriptionsResponse>()
+            .subscriptions.single { it.id == "pool" }.charge
+        assertEquals(ChargeStatuses.PAID, charge?.status)
     }
 
     @Test

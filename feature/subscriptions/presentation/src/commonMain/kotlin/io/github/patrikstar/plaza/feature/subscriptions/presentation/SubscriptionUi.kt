@@ -2,6 +2,9 @@ package io.github.patrikstar.plaza.feature.subscriptions.presentation
 
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.subscriptions.domain.BillingPeriod
+import io.github.patrikstar.plaza.feature.subscriptions.domain.Charge
+import io.github.patrikstar.plaza.feature.subscriptions.domain.ChargeProblem
+import io.github.patrikstar.plaza.feature.subscriptions.domain.ChargeStatus
 import io.github.patrikstar.plaza.feature.subscriptions.domain.Subscription
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionCategory
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionService
@@ -13,7 +16,10 @@ public enum class PeriodUi { Week, Month, Quarter, Year }
 
 public enum class CategoryUi { Groceries, Dining, Transport, Housing, Health, Entertainment, Shopping, Other }
 
-/** @property amount formatted, for one [period]. */
+/**
+ * @property amount formatted, for one [period].
+ * @property isPaidByCard Plaza pays by itself on the day.
+ */
 public data class SubscriptionItem(
     val id: String,
     val name: String,
@@ -21,7 +27,19 @@ public data class SubscriptionItem(
     val period: PeriodUi,
     val next: PaymentDayUi,
     val mark: ServiceMarkUi?,
+    val isPaidByCard: Boolean = false,
+    val problem: ProblemUi? = null,
 )
+
+/**
+ * Why the last payment from the card failed.
+ *
+ * @property isRetried Plaza goes on trying.
+ */
+public data class ProblemUi(val reason: ProblemReasonUi, val isRetried: Boolean)
+
+/** [CardGone]: another card has to be chosen. */
+public enum class ProblemReasonUi { NotEnoughMoney, CardFrozen, CardGone, Other }
 
 /**
  * When the next payment is.
@@ -59,6 +77,18 @@ internal fun Subscription.toItem(formatter: MoneyFormatter, today: LocalDate) = 
         isThisYear = nextOn.year == today.year,
     ),
     mark = service?.toMark(),
+    isPaidByCard = cardId != null,
+    problem = problemOn(today)?.toUi(),
+)
+
+internal fun Charge.toUi() = ProblemUi(
+    reason = when (problem) {
+        ChargeProblem.NotEnoughMoney -> ProblemReasonUi.NotEnoughMoney
+        ChargeProblem.CardFrozen -> ProblemReasonUi.CardFrozen
+        ChargeProblem.CardGone -> ProblemReasonUi.CardGone
+        null -> ProblemReasonUi.Other
+    },
+    isRetried = status == ChargeStatus.Failed,
 )
 
 internal fun SubscriptionService.toMark() = ServiceMarkUi(id, color)

@@ -63,13 +63,14 @@ Nobody knows Subscriptions. `feature/subscriptions` has `contract`, `domain`, `d
   seconds, so it can be shown without waiting a month and without a faster clock.
 - **Never twice:** `subscriptions_charge` has the subscription and the due date as its key, and is written in the transaction that moves
   the money. A crash, or a second server, can't repeat it.
+- Turning it on never pays for earlier days. Any change to a subscription whose last charge failed tries that charge again at once.
 - **After a long stop only the latest due date is charged**, not every one that was missed.
 - Under the lock of the owner's money the server checks the card and the balance. The money is locked first, then the subscription.
 
 | What is wrong | What happens |
 |---|---|
 | Not enough money, or the card is frozen | Tried again every hour for 3 days, then this date counts as missed. The next one is tried as usual |
-| The card is gone with its account | Paying is turned off; the app asks for another card |
+| The card is gone with its account | Noticed on the payment day, which counts as missed. Paying is turned off; the app asks for another card |
 
 - `Ledger` learns to find a card by id, and an entry can be a card payment with its card and category. The app already shows such lines,
   so they appear in the card's history and can be imported into Budget without a change there.

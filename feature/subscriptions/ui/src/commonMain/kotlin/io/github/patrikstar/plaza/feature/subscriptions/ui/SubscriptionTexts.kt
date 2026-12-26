@@ -7,6 +7,8 @@ import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.PaymentDayUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.PeriodUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemReasonUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemUi
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.Res
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.category_dining
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.category_entertainment
@@ -27,6 +29,11 @@ import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.period_mont
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.period_quarter
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.period_week
 import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.period_year
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.problem_frozen
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.problem_gone
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.problem_not_enough
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.problem_other
+import io.github.patrikstar.plaza.feature.subscriptions.ui.resources.problem_retried
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -71,6 +78,19 @@ internal fun dayText(day: PaymentDayUi): String = when {
     day.daysLeft == 1 -> stringResource(Res.string.day_tomorrow)
     day.isThisYear -> stringResource(Res.string.day_and_month, day.day, PlazaStrings.monthInDate(day.month))
     else -> PlazaStrings.longDate(day.day, day.month, day.year)
+}
+
+@Composable
+internal fun problemText(problem: ProblemUi): String {
+    val reason = stringResource(
+        when (problem.reason) {
+            ProblemReasonUi.NotEnoughMoney -> Res.string.problem_not_enough
+            ProblemReasonUi.CardFrozen -> Res.string.problem_frozen
+            ProblemReasonUi.CardGone -> Res.string.problem_gone
+            ProblemReasonUi.Other -> Res.string.problem_other
+        },
+    )
+    return if (problem.isRetried) stringResource(Res.string.problem_retried, reason) else reason
 }
 
 /** One choice of several, as a chip with nothing but text. */

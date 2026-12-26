@@ -54,7 +54,7 @@ internal class CardCharges(
         val details = subscription.details
         // Only the latest day, however long the server was away.
         val dueOn = BillingSchedule.lastOn(details.firstOn, details.period, until = details.dayAt(now)) ?: return
-        val known = lastCharges(listOf(subscription.id))[subscription.id]?.takeIf { it.dueOn == dueOn }
+        val known = chargeFor(subscription.id, dueOn)
         val isDone = known != null && known.status != ChargeStatuses.FAILED
         if (isDone) return update(subscription.waitingAfter(dueOn))
 

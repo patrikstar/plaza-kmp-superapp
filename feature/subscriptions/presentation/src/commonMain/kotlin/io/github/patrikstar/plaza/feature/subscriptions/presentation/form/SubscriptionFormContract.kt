@@ -4,10 +4,14 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.PeriodUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ServiceMarkUi
 
 /**
  * @property mark of the service it is; `null` when it is added by hand.
+ * @property cards mine in the chosen currency; `null` until they are known.
+ * @property cardId the one that pays; `null` when Plaza only reminds.
+ * @property problem of the last payment.
  * @property nameError shown from the first try to save on, and follows the typing after it, like the other errors.
  * @property hasChanges leaving would lose something, so it is asked about.
  */
@@ -22,6 +26,9 @@ public data class SubscriptionFormUiState(
     val period: PeriodUi = PeriodUi.Month,
     val firstOn: FormDate? = null,
     val category: CategoryUi = CategoryUi.Other,
+    val cards: List<CardItem>? = null,
+    val cardId: String? = null,
+    val problem: ProblemUi? = null,
     val nameError: NameError? = null,
     val amountError: AmountInputError? = null,
     val isDateOutOfRange: Boolean = false,
@@ -30,6 +37,9 @@ public data class SubscriptionFormUiState(
 
 /** @property epochDay for the date picker. @property month `1..12`. */
 public data class FormDate(val epochDay: Long, val day: Int, val month: Int, val year: Int)
+
+/** @property number masked. @property name what I call it. */
+public data class CardItem(val id: String, val number: String, val name: String?)
 
 public enum class NameError { Required, TooLong }
 
@@ -40,6 +50,9 @@ public sealed interface SubscriptionFormIntent {
     public data class PeriodSelected(val period: PeriodUi) : SubscriptionFormIntent
     public data class FirstDaySelected(val epochDay: Long) : SubscriptionFormIntent
     public data class CategorySelected(val category: CategoryUi) : SubscriptionFormIntent
+
+    /** @property cardId `null` turns paying off. */
+    public data class CardSelected(val cardId: String?) : SubscriptionFormIntent
     public data object SaveClicked : SubscriptionFormIntent
     public data object RemoveClicked : SubscriptionFormIntent
     public data object RemoveConfirmed : SubscriptionFormIntent
@@ -55,4 +68,7 @@ public sealed interface SubscriptionFormEffect {
 public sealed interface SubscriptionFormDialog : ScreenDialog.FeatureDialog {
     public data class ConfirmRemove(val name: String) : SubscriptionFormDialog
     public data object ConfirmLeave : SubscriptionFormDialog
+
+    /** The card is gone since the form was opened. */
+    public data object CardUnusable : SubscriptionFormDialog
 }

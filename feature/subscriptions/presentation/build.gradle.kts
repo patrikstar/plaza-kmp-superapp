@@ -24,6 +24,7 @@ kotlin {
             implementation(libs.turbine)
             implementation(projects.core.testing)
             implementation(projects.feature.rates.api)
+            implementation(projects.feature.accounts.api)
             implementation(libs.kotlinx.coroutines.test)
         }
     }

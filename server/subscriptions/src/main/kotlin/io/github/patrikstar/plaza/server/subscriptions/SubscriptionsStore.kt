@@ -105,6 +105,10 @@ internal object SubscriptionsRecords {
         .map { it.toCharge() }
         .associateBy { it.subscriptionId }
 
+    fun chargeFor(subscriptionId: UUID, dueOn: LocalDate): ChargeRecord? = Charges.selectAll()
+        .where { (Charges.subscriptionId eq subscriptionId) and (Charges.dueOn eq dueOn.toString()) }
+        .singleOrNull()?.toCharge()
+
     fun saveCharge(charge: ChargeRecord) {
         Charges.upsert {
             it[subscriptionId] = charge.subscriptionId

@@ -8,7 +8,6 @@
     <string name="subscriptions_soon">Soon</string>
     <string name="subscriptions_later">Later</string>
     <string name="subscriptions_all">All subscriptions</string>
-    <string name="subscriptions_note">Plaza only reminds you: it neither renews nor cancels anything with the service itself.</string>
     <string name="subscription_open">Edit subscription</string>
     <string name="subscription_description">%1$s, %2$s %3$s, next payment: %4$s</string>
     <string name="totals_month">Per month</string>
@@ -63,4 +62,18 @@
     <string name="form_leave_title">Leave without saving?</string>
     <string name="form_leave_body">Your changes will be lost.</string>
     <string name="form_leave_confirm">Leave</string>
+    <string name="subscriptions_note">Plaza neither renews nor cancels anything with the service itself.</string>
+    <string name="by_card">by card</string>
+    <string name="problem_not_enough">Not paid: not enough money</string>
+    <string name="problem_frozen">Not paid: the card is frozen</string>
+    <string name="problem_gone">The card is gone, choose another one</string>
+    <string name="problem_other">Not paid</string>
+    <string name="problem_retried">%1$s. Trying again</string>
+    <string name="form_card">Pay from a card</string>
+    <string name="form_card_off">Only remind me</string>
+    <string name="form_card_note">Plaza charges the card on every payment day, today too if it is one. If something is wrong, it tries again for 3 days.</string>
+    <string name="form_card_none">You have no card in this currency.</string>
+    <string name="form_card_unusable_title">This card can't pay</string>
+    <string name="form_card_unusable_body">Its account may be closed. Choose another card.</string>
+    <string name="form_card_unusable_ok">OK</string>
 </resources>

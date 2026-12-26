@@ -17,7 +17,10 @@ public interface SubscriptionsRepository {
     /** The catalogue by name. It fails as [observeSubscriptions] does. */
     public fun observeServices(): Flow<List<SubscriptionService>>
 
-    /** Adds a subscription under a new [id], or changes it. It can be repeated with the same id. */
+    /**
+     * Adds a subscription under a new [id], or changes it. It can be repeated with the same id. Fails with
+     * [SubscriptionsErrorCodes.CARD_UNUSABLE] when its card can't pay for it, among others.
+     */
     public suspend fun save(id: SubscriptionId, draft: SubscriptionDraft): Outcome<Unit>
 
     /** It can be repeated. */

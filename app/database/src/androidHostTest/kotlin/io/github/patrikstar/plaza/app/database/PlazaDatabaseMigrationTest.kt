@@ -121,6 +121,20 @@ class PlazaDatabaseMigrationTest {
         assertEquals(emptyList(), query("SELECT id FROM subscriptions_service"))
     }
 
+    @Test
+    fun version7KeepsTheSubscriptionsWithoutACard() = runTest {
+        createDatabase(version = 7) {
+            execSQL(
+                "INSERT INTO subscriptions_subscription " +
+                    "(id, name, amount_minor, currency_code, period, first_on, category) " +
+                    "VALUES ('gym', 'Gym', 1, 'UAH', 'month', '2026-12-26', 'health')",
+            )
+        }
+
+        val withoutACard = "SELECT id FROM subscriptions_subscription WHERE card_id IS NULL AND charge_status IS NULL"
+        assertEquals(listOf("gym"), query(withoutACard))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

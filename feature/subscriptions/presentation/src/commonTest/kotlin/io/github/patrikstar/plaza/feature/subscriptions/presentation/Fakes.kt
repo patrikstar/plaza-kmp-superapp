@@ -5,6 +5,16 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
+import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
+import io.github.patrikstar.plaza.feature.accounts.api.BankCard
+import io.github.patrikstar.plaza.feature.accounts.api.CardExpiry
+import io.github.patrikstar.plaza.feature.accounts.api.CardId
+import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionCursor
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionPage
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
 import io.github.patrikstar.plaza.feature.subscriptions.domain.BillingPeriod
@@ -14,11 +24,14 @@ import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionDraft
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionId
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionService
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionsRepository
+import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -47,6 +60,41 @@ internal fun subscription(
 internal object PlainFormatter : MoneyFormatter {
     override fun formatAbsolute(money: Money) =
         "${money.currency.code} ${money.amountMinor / 100}.${(money.amountMinor % 100).toString().padStart(2, '0')}"
+}
+
+internal fun card(id: String, currency: Currency): Pair<BankAccount, BankCard> {
+    val account = BankAccount(AccountId("account of $id"), "Account", "UA", Money(0, currency))
+    return account to BankCard(
+        id = CardId(id),
+        accountId = account.id,
+        network = CardNetwork.Visa,
+        number = CardNumber.of("400099123456482"),
+        expiry = CardExpiry(month = 8, year = 2029),
+        cvv = "417",
+        holder = "OLENA KOVAL",
+        isFrozen = false,
+    )
+}
+
+internal class FakeAccounts(vararg cards: Pair<BankAccount, BankCard>) : AccountsSource {
+    val cards = MutableStateFlow(cards.toList())
+
+    override fun observeAccounts() = cards.map { all -> all.map { it.first } }
+
+    override fun observeClosedAccounts() = flowOf(emptyList<BankAccount>())
+
+    override fun observeCards() = cards.map { all -> all.map { it.second } }
+
+    override suspend fun transactionsPage(
+        accountId: AccountId,
+        query: TransactionQuery,
+        after: TransactionCursor?,
+        limit: Int,
+    ): Outcome<TransactionPage> = error("Not read here")
+
+    override fun observeHistoryChanges(accountId: AccountId) = emptyFlow<Unit>()
+
+    override suspend fun refresh() = Outcome.Success(Unit)
 }
 
 internal class FakeSettings(currency: Currency = Currency.UAH) : AppSettingsSource {

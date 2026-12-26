@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.subscriptions.presentation.di
 import io.github.patrikstar.plaza.core.navigation.MiniApp
 import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.feature.subscriptions.domain.CalculateTotals
+import io.github.patrikstar.plaza.feature.subscriptions.domain.ObservePayingCards
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormViewModel
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.list.SubscriptionListViewModel
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.navigation.SubscriptionsBadge
@@ -16,7 +17,7 @@ import org.koin.plugin.module.dsl.single
 import org.koin.plugin.module.dsl.viewModel
 
 /**
- * Lives in this module because the ViewModel constructors are `internal`. Needs `Today` from the app graph,
+ * Lives in this module because the ViewModel constructors are `internal`. Needs `Today` from the app graph, `AccountsSource` from Accounts,
  * `ExchangeRateSource` from Rates and `AppSettingsSource` from Settings.
  */
 public val subscriptionsPresentationModule: Module = module {
@@ -24,6 +25,7 @@ public val subscriptionsPresentationModule: Module = module {
     single { SubscriptionsMiniApp } bind MiniApp::class
     single<SubscriptionsBadge>() bind MiniAppBadge::class
     factory<CalculateTotals>()
+    factory<ObservePayingCards>()
     viewModel<SubscriptionListViewModel>()
     viewModel<ServicesViewModel>()
     viewModel<SubscriptionFormViewModel>()
