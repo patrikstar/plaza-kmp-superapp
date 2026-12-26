@@ -30,6 +30,8 @@ import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsEntries
 import io.github.patrikstar.plaza.feature.settings.ui.navigation.settingsTabAppearance
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitEntries
 import io.github.patrikstar.plaza.feature.split.ui.navigation.splitMiniAppAppearance
+import io.github.patrikstar.plaza.feature.subscriptions.ui.navigation.subscriptionsEntries
+import io.github.patrikstar.plaza.feature.subscriptions.ui.navigation.subscriptionsMiniAppAppearance
 import io.github.patrikstar.plaza.feature.transfers.ui.navigation.transfersEntries
 
 class MainActivity : ComponentActivity() {
@@ -68,6 +70,7 @@ class MainActivity : ComponentActivity() {
                             ratesMiniAppAppearance,
                             budgetMiniAppAppearance,
                             marketplaceMiniAppAppearance,
+                            subscriptionsMiniAppAppearance,
                             kycMiniAppAppearance,
                         ),
                     )
@@ -76,6 +79,7 @@ class MainActivity : ComponentActivity() {
                     chatEntries()
                     kycEntries()
                     marketplaceEntries()
+                    subscriptionsEntries()
                     profileEntries()
                 },
                 tabs = listOf(homeTabAppearance, chatTabAppearance, profileTabAppearance, settingsTabAppearance),

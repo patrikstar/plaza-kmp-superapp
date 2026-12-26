@@ -110,6 +110,17 @@ class PlazaDatabaseMigrationTest {
         assertEquals(listOf("order"), query("SELECT id FROM marketplace_order WHERE parcel_number IS NULL"))
     }
 
+    @Test
+    fun version6KeepsEverythingAndGetsSubscriptions() = runTest {
+        createDatabase(version = 6) {
+            execSQL("INSERT INTO chat_contact (id, name, email) VALUES ('danylo', 'Danylo', 'danylo@example.com')")
+        }
+
+        assertEquals(listOf("danylo"), query("SELECT id FROM chat_contact"))
+        assertEquals(emptyList(), query("SELECT id FROM subscriptions_subscription"))
+        assertEquals(emptyList(), query("SELECT id FROM subscriptions_service"))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

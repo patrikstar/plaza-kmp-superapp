@@ -61,6 +61,7 @@ dependencies {
     testImplementation(projects.feature.rates.ui)
     testImplementation(projects.feature.settings.ui)
     testImplementation(projects.feature.split.ui)
+    testImplementation(projects.feature.subscriptions.ui)
     testImplementation(projects.feature.transfers.ui)
 
     testImplementation(libs.compose.runtime)

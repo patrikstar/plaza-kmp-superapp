@@ -73,6 +73,9 @@ public extension Color {
     /// `color.onTint.pink`
     static let plazaOnTintPink = Color("onTintPink", bundle: .module)
 
+    /// `color.onTint.sky`
+    static let plazaOnTintSky = Color("onTintSky", bundle: .module)
+
     /// `color.status.warning`
     static let plazaStatusWarning = Color("statusWarning", bundle: .module)
 
@@ -105,4 +108,7 @@ public extension Color {
 
     /// `color.tint.pink`
     static let plazaTintPink = Color("tintPink", bundle: .module)
+
+    /// `color.tint.sky`
+    static let plazaTintSky = Color("tintSky", bundle: .module)
 }

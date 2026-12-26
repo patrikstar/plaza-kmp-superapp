@@ -1,6 +1,6 @@
 # Plaza roadmap
 
-> Updated 2026-12-25. Ordering: Android first, and first what lets somebody else try the app and trust its code.
+> Updated 2026-12-26. Ordering: Android first, and first what lets somebody else try the app and trust its code.
 > Long-term vision and product scope: [ADR-001](adr/ADR-001-product-scope.md). This file is the
 > working plan: what is done, what is next, in which order.
 
@@ -20,14 +20,16 @@
 1. The marketplace between people (ADR-050): listings, writing to the seller, buying with held
    money and a simulated delivery to parcel lockers (ADR-051) are done;
    next disputes, then favourites.
-2. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
+2. Subscriptions (ADR-052): the list, the catalogue and the totals are done; next paying from a Plaza card, and
+   reminders with push notifications.
+3. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
-3. Finish what is half there: closing a single card, changing the password
+4. Finish what is half there: closing a single card, changing the password
    ([M6](#m6-backend-and-networking)).
-4. Split sync with the server, then Split group chats.
-5. Push notifications for Chat, deep links into mini-apps.
-6. Bank products: deposits, a credit card, loans.
-7. SwiftUI catches up with the above.
+5. Split sync with the server, then Split group chats.
+6. Push notifications for Chat, deep links into mini-apps.
+7. Bank products: deposits, a credit card, loans.
+8. SwiftUI catches up with the above.
 
 Small gaps to take in between: the last exchange rates offline, errors after the first value, restoring the
 screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (M5).

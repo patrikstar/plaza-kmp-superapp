@@ -30,10 +30,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.toLocalDateTime
 
 /**
  * The part of our server that a demo needs, in memory: a bank that settles payments, people who answer in Chat and
- * sell things, a profile and a passed identity check. Everybody in it is made up.
+ * sell things, subscriptions, a profile and a passed identity check. Everybody in it is made up.
  *
  * @param scope what goes on by itself runs here: an answer in a chat, the other bank's decision.
  */
@@ -55,6 +56,7 @@ public class InAppDemoServer(
     private var transfers = newTransfers()
     private var profile = DemoProfile()
     private var marketplace = newMarketplace()
+    private var subscriptions = newSubscriptions()
 
     override val engine: HttpClientEngine = MockEngine { request ->
         val body = request.body.toByteArray()
@@ -76,10 +78,13 @@ public class InAppDemoServer(
             transfers = newTransfers()
             profile = DemoProfile()
             marketplace = newMarketplace()
+            subscriptions = newSubscriptions()
         }
     }
 
     private fun newAccounts() = DemoAccounts(clock, timeZone(), ::happen)
+
+    private fun newSubscriptions() = DemoSubscriptions(clock.now().toLocalDateTime(timeZone()).date, ::happen)
 
     private fun newChats() = DemoChats(clock, ::happen)
 
@@ -108,6 +113,7 @@ public class InAppDemoServer(
         "chat" -> chats.answer(request)
         "profile" -> profile.answer(request)
         "marketplace" -> marketplace.answer(request)
+        "subscriptions" -> subscriptions.answer(request)
         "kyc" -> if (request.method == HttpMethod.Get) {
             DemoAnswer.ok(ApplicationResponse.serializer(), approvedApplication)
         } else {

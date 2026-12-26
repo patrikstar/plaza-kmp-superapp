@@ -6,7 +6,7 @@ package io.github.patrikstar.plaza.core.designsystem.component
  * flag. A pragmatic subset of Unicode extended grapheme clusters (UAX #29), enough for people's names;
  * scripts that form clusters by other rules (Hangul jamo, Indic conjuncts) may come out shorter.
  */
-internal fun String.firstGrapheme(): String {
+public fun String.firstGrapheme(): String {
     if (isEmpty()) return ""
     var end = codePointEnd(0)
     if (isRegionalIndicator(codePointAt(0))) {

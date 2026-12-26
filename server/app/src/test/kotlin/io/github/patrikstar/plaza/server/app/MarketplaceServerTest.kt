@@ -10,11 +10,9 @@ import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceRules
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.PhotoSizes
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
-import io.github.patrikstar.plaza.shared.contract.ProblemDetails
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsBytes
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
@@ -25,7 +23,6 @@ import kotlin.test.Test
 import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
-import kotlinx.serialization.json.Json
 
 /** The marketplace on the real server and PostgreSQL (ADR-050). Needs Docker. */
 class MarketplaceServerTest {
@@ -277,12 +274,6 @@ internal fun listing(title: String, photoIds: List<String>) = ListingRequest(
 /** Begins like a JPEG, which is all the server looks at. */
 private fun jpeg(content: Byte, size: Int = 10): ByteArray =
     ByteArray(size) { content }.also { byteArrayOf(-1, -40, -1).copyInto(it) }
-
-private suspend fun HttpResponse.fieldErrors(): Map<String, String> {
-    val problem = Json.decodeFromString<ProblemDetails>(bodyAsText())
-    assertEquals(ApiErrorCodes.VALIDATION_FAILED, problem.code)
-    return problem.fieldErrors.associate { it.field to it.code }
-}
 
 private const val LISTINGS = "/v1/marketplace/listings"
 private const val PHOTOS = "/v1/marketplace/photos"

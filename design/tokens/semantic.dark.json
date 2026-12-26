@@ -41,14 +41,16 @@
       "mint": { "$value": "{palette.tintMint.900}" },
       "amber": { "$value": "{palette.tintAmber.900}" },
       "indigo": { "$value": "{palette.tintIndigo.900}" },
-      "pink": { "$value": "{palette.tintPink.900}" }
+      "pink": { "$value": "{palette.tintPink.900}" },
+      "sky": { "$value": "{palette.tintSky.900}" }
     },
     "onTint": {
       "coral": { "$value": "{palette.tintCoral.200}", "$description": "Icons and letters on the tint of the same name" },
       "mint": { "$value": "{palette.tintMint.200}" },
       "amber": { "$value": "{palette.tintAmber.200}" },
       "indigo": { "$value": "{palette.tintIndigo.200}" },
-      "pink": { "$value": "{palette.tintPink.200}" }
+      "pink": { "$value": "{palette.tintPink.200}" },
+      "sky": { "$value": "{palette.tintSky.200}" }
     },
     "bankCard": {
       "visa": { "$value": "{palette.indigo.500}", "$description": "Bank card faces; content on them is on.brand" },

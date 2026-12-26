@@ -22,6 +22,7 @@ kotlin {
             api(projects.feature.chat.database)
             api(projects.feature.marketplace.database)
             api(projects.feature.split.database)
+            api(projects.feature.subscriptions.database)
             api(projects.feature.transfers.database)
             implementation(libs.koin.core)
         }

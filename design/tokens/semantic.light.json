@@ -41,14 +41,16 @@
       "mint": { "$value": "{palette.tintMint.100}" },
       "amber": { "$value": "{palette.tintAmber.100}" },
       "indigo": { "$value": "{palette.tintIndigo.100}" },
-      "pink": { "$value": "{palette.tintPink.100}" }
+      "pink": { "$value": "{palette.tintPink.100}" },
+      "sky": { "$value": "{palette.tintSky.100}" }
     },
     "onTint": {
       "coral": { "$value": "{palette.tintCoral.700}" },
       "mint": { "$value": "{palette.tintMint.700}" },
       "amber": { "$value": "{palette.tintAmber.700}" },
       "indigo": { "$value": "{palette.tintIndigo.700}" },
-      "pink": { "$value": "{palette.tintPink.700}" }
+      "pink": { "$value": "{palette.tintPink.700}" },
+      "sky": { "$value": "{palette.tintSky.700}" }
     },
     "bankCard": {
       "visa": { "$value": "{palette.indigo.600}" },

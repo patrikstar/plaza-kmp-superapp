@@ -18,10 +18,8 @@ import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
-import io.github.patrikstar.plaza.shared.contract.ProblemDetails
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.ktor.client.statement.HttpResponse
-import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
@@ -38,7 +36,6 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
-import kotlinx.serialization.json.Json
 import org.testcontainers.postgresql.PostgreSQLContainer
 
 /** The identity check on the real server and PostgreSQL, up to the first account. Needs Docker. */
@@ -328,13 +325,6 @@ class KycServerTest {
             delay(200.milliseconds)
         }
         error("Unreachable")
-    }
-
-    private suspend fun HttpResponse.fieldErrors(): Map<String, String> {
-        expect(HttpStatusCode.UnprocessableEntity)
-        val problem = Json.decodeFromString<ProblemDetails>(bodyAsText())
-        assertEquals(ApiErrorCodes.VALIDATION_FAILED, problem.code)
-        return problem.fieldErrors.associate { it.field to it.code }
     }
 
     private fun details(firstName: String = "Olena", documentNumber: String = "123456789") = ApplicationDetails(

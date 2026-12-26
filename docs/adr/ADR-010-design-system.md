@@ -68,6 +68,7 @@ Three UIs (Android Compose, iOS Compose, iOS SwiftUI) must share one brand, whil
 | `tint.amber` / `onTint.amber` | #45320C / #FFD273 | #FFE9B8 / #7A4B00 |
 | `tint.indigo` / `onTint.indigo` | #2C2B63 / #BDBCFF | #E2E1FF / #3D3DC4 |
 | `tint.pink` / `onTint.pink` | #4A1D31 / #FFA9CB | #FBDCE7 / #9C1C55 |
+| `tint.sky` / `onTint.sky` | #12384F / #8CD2FF | #D3EAFB / #0B5A8F |
 | `bankCard.visa` | #5B5BF0 | #4B4BE0 |
 | `bankCard.mastercard` | #B8431F | #C94620 |
 

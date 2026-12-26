@@ -56,6 +56,8 @@ class PlazaDatabaseSchemaTest {
                     "split_expense",
                     "split_expense_participant",
                     "split_settlement",
+                    "subscriptions_service",
+                    "subscriptions_subscription",
                     "transfers_payment",
                     "transfers_person_transfer",
                     "transfers_recipient",

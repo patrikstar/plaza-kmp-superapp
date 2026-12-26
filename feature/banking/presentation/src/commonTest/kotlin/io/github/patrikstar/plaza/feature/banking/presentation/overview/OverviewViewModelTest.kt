@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
 import io.github.patrikstar.plaza.core.navigation.MiniApp
+import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
@@ -33,6 +34,7 @@ import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
@@ -51,6 +53,7 @@ class OverviewViewModelTest : MainDispatcherTest() {
     private fun viewModel(
         status: Flow<IdentityStatus> = identity,
         miniApps: List<MiniApp> = listOf(FakeMiniApp("split", order = 10)),
+        badges: List<MiniAppBadge> = emptyList(),
     ) = OverviewViewModel(
         repository,
         object : IdentityStatusSource {
@@ -60,6 +63,7 @@ class OverviewViewModelTest : MainDispatcherTest() {
             override val name = userName
         },
         miniApps,
+        badges,
         FakeMoneyFormatter,
         { TODAY },
         { LocalTime(hour, 0) },
@@ -333,6 +337,33 @@ class OverviewViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun aBadgeFollowsItsCountAndSurvivesAChangeInTheBank() {
+        val count = MutableStateFlow(2)
+        val viewModel = viewModel(
+            miniApps = listOf(FakeMiniApp("split", order = 10), FakeMiniApp("subscriptions", order = 20)),
+            badges = listOf(FakeBadge("subscriptions", count)),
+        )
+
+        repository.accounts.value = emptyList()
+        assertEquals(
+            listOf(MiniAppItem("split"), MiniAppItem("subscriptions", badge = 2)),
+            viewModel.state.value.miniApps,
+        )
+
+        count.value = 0
+        assertEquals(listOf(MiniAppItem("split"), MiniAppItem("subscriptions")), viewModel.state.value.miniApps)
+    }
+
+    @Test
+    fun aBrokenBadgeLeavesTheMiniAppWithoutOne() {
+        val broken = flow<Int> { error("boom") }
+
+        val viewModel = viewModel(badges = listOf(FakeBadge("split", broken)))
+
+        assertEquals(listOf(MiniAppItem("split")), viewModel.state.value.miniApps)
+    }
+
+    @Test
     fun twoMiniAppsWithOneIdFailFast() {
         assertFailsWith<IllegalArgumentException> {
             viewModel(miniApps = listOf(FakeMiniApp("split", order = 10), FakeMiniApp("split", order = 20)))
@@ -349,6 +380,8 @@ class OverviewViewModelTest : MainDispatcherTest() {
     private class FakeMiniApp(override val id: String, override val order: Int) : MiniApp {
         override val entryRoute: Route = FakeRoute(id)
     }
+
+    private class FakeBadge(override val id: String, override val count: Flow<Int>) : MiniAppBadge
 
     private data class FakeRoute(val id: String) : Route
 }
