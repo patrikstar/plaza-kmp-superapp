@@ -264,6 +264,7 @@ internal class PaymentsService(
             reference = reference,
             requestId = requestId,
             heldFor = heldFor,
+            heldTerms = heldTerms,
             sentAt = now,
             settlesAt = when {
                 heldFor != null -> null
@@ -278,12 +279,13 @@ internal class PaymentsService(
 
 private fun PaymentRecord.isFor(payment: ValidPayment, userId: UUID): Boolean = this.userId == userId &&
     accountId == payment.fromAccountId && recipient == payment.recipient &&
-    amount.amountMinor == payment.amountMinor && requestId == payment.requestId && heldFor == payment.heldFor
+    amount.amountMinor == payment.amountMinor && requestId == payment.requestId && heldFor == payment.heldFor &&
+    heldTerms == payment.heldTerms
 
 /** `null` when it goes straight to the recipient. */
 private fun ValidPayment.heldPayment(id: UUID, from: LedgerAccount): HeldPayment? {
     val receiverId = recipient.personId ?: return null
-    return heldFor?.let { HeldPayment(id, from.userId, receiverId, Money(amountMinor, from.currency), it) }
+    return heldFor?.let { HeldPayment(id, from.userId, receiverId, Money(amountMinor, from.currency), it, heldTerms) }
 }
 
 private fun PaymentCodeRecord.isFor(payment: ValidPayment, userId: UUID): Boolean = this.userId == userId &&

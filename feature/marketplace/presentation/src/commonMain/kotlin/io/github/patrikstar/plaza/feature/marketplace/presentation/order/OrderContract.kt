@@ -2,12 +2,14 @@ package io.github.patrikstar.plaza.feature.marketplace.presentation.order
 
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.marketplace.presentation.DayUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.MomentUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.orders.OrderStatusUi
 
 /**
  * @property coverUrl `null` once the listing is gone.
  * @property deadline when the order ends by itself; `null` once it is over.
  * @property endedBy `null` until it is over.
+ * @property parcel `null` when the two people meet.
  */
 public data class OrderUiState(
     val isLoading: Boolean = true,
@@ -20,15 +22,39 @@ public data class OrderUiState(
     val createdOn: DayUi? = null,
     val deadline: DayUi? = null,
     val endedBy: OrderEnderUi? = null,
+    val parcel: ParcelUi? = null,
     val canHandOver: Boolean = false,
+    val canCollect: Boolean = false,
     val canConfirmReceived: Boolean = false,
     val canCancel: Boolean = false,
 )
 
-public enum class OrderEnderUi { Buyer, Seller, Deadline }
+public enum class OrderEnderUi { Buyer, Seller, Deadline, Delivery }
+
+/**
+ * @property lockerId printed on the locker.
+ * @property steps its way so far, and what is still to come.
+ * @property collectBy only while it waits in the locker.
+ */
+public data class ParcelUi(
+    val number: String,
+    val lockerId: String,
+    val city: String,
+    val address: String,
+    val steps: List<ParcelStepUi>,
+    val collectBy: DayUi? = null,
+)
+
+/** @property at `null` for one that is still to come. */
+public data class ParcelStepUi(val kind: ParcelStepKindUi, val at: MomentUi?)
+
+public enum class ParcelStepKindUi { Accepted, InTransit, Ready, Collected }
 
 public sealed interface OrderIntent {
     public data object HandOverClicked : OrderIntent
+
+    /** I stand in front of the locker. */
+    public data object CollectClicked : OrderIntent
     public data object ReceivedClicked : OrderIntent
     public data object ReceivedConfirmed : OrderIntent
     public data object CancelClicked : OrderIntent

@@ -67,6 +67,7 @@ public data class MyOrdersResponse(val orders: List<OrderResponse>)
  * @property deadline when the order ends by itself: money for what nobody handed over goes back, for what nobody
  *   confirmed to the seller. `null` once it is over.
  * @property endedBy one of [OrderEnders]; `null` until it is over.
+ * @property parcel how it gets to the buyer; `null` when the two people meet.
  */
 @Serializable
 public data class OrderResponse(
@@ -83,7 +84,35 @@ public data class OrderResponse(
     val createdAt: Long,
     val deadline: Long? = null,
     val endedBy: String? = null,
+    val parcel: ParcelResponse? = null,
 )
+
+/**
+ * A parcel with a purchase (ADR-051), as the delivery service sees it.
+ *
+ * @property status one of [ParcelStatuses].
+ * @property acceptedAt epoch milliseconds, like the other times; `null` until then.
+ * @property collectBy when it goes back to the seller; only while it waits in the [locker].
+ */
+@Serializable
+public data class ParcelResponse(
+    val number: String,
+    val status: String,
+    val locker: LockerResponse,
+    val acceptedAt: Long? = null,
+    val sentAt: Long? = null,
+    val readyAt: Long? = null,
+    val collectedAt: Long? = null,
+    val collectBy: Long? = null,
+)
+
+/** @property id short, and printed on the locker. */
+@Serializable
+public data class LockerResponse(val id: String, val city: String, val address: String)
+
+/** @property lockers in the order of their cities; not more than a list can show, so a search has to be narrower. */
+@Serializable
+public data class LockersResponse(val lockers: List<LockerResponse>)
 
 /**
  * @property currency one of [MarketplaceRules.CURRENCIES].
@@ -137,7 +166,10 @@ public object OrderStatuses {
     /** The money is held, and the seller has to hand it over. */
     public const val PAID: String = "paid"
 
-    /** The buyer has to confirm that they have it. */
+    /** The delivery service has the parcel, until the buyer collects it. */
+    public const val SHIPPED: String = "shipped"
+
+    /** The buyer has to confirm that they have it, and that it is what they bought. */
     public const val HANDED_OVER: String = "handed_over"
 
     /** The seller has the money. */
@@ -154,6 +186,25 @@ public object OrderEnders {
 
     /** Nobody did anything until [OrderResponse.deadline]. */
     public const val DEADLINE: String = "deadline"
+
+    /** Nobody collected the parcel, and it went back. */
+    public const val DELIVERY: String = "delivery"
+}
+
+/** Values of [ParcelResponse.status], in their order. */
+public object ParcelStatuses {
+    /** The seller has to put it into a locker. */
+    public const val ANNOUNCED: String = "announced"
+    public const val ACCEPTED: String = "accepted"
+    public const val IN_TRANSIT: String = "in_transit"
+
+    /** In the buyer's locker. */
+    public const val READY: String = "ready"
+    public const val COLLECTED: String = "collected"
+    public const val RETURNED: String = "returned"
+
+    /** The order was over before anybody handed it in. */
+    public const val CANCELLED: String = "cancelled"
 }
 
 /** Values of [MarketplaceApi.Listings.sort]. */

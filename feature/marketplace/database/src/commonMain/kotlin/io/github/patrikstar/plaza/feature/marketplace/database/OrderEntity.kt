@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.marketplace.database
 
 import androidx.room3.ColumnInfo
+import androidx.room3.Embedded
 import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 
@@ -9,6 +10,7 @@ import androidx.room3.PrimaryKey
  *
  * @property status a stable key, like [endedBy].
  * @property createdAt epoch milliseconds, like [deadline].
+ * @property parcel `null` when the two people meet (ADR-051).
  */
 @Entity(tableName = "marketplace_order")
 public data class OrderEntity(
@@ -25,4 +27,24 @@ public data class OrderEntity(
     @ColumnInfo(name = "created_at") val createdAt: Long,
     val deadline: Long?,
     @ColumnInfo(name = "ended_by") val endedBy: String?,
+    @Embedded(prefix = "parcel_") val parcel: ParcelColumns?,
+)
+
+/**
+ * The parcel of an order.
+ *
+ * @property status a stable key.
+ * @property acceptedAt epoch milliseconds, like the other times.
+ */
+public data class ParcelColumns(
+    val number: String,
+    val status: String,
+    @ColumnInfo(name = "locker_id") val lockerId: String,
+    val city: String,
+    val address: String,
+    @ColumnInfo(name = "accepted_at") val acceptedAt: Long?,
+    @ColumnInfo(name = "sent_at") val sentAt: Long?,
+    @ColumnInfo(name = "ready_at") val readyAt: Long?,
+    @ColumnInfo(name = "collected_at") val collectedAt: Long?,
+    @ColumnInfo(name = "collect_by") val collectBy: Long?,
 )

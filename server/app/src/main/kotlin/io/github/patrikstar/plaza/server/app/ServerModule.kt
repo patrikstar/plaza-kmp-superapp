@@ -11,6 +11,8 @@ import io.github.patrikstar.plaza.server.auth.authModule
 import io.github.patrikstar.plaza.server.chat.chatModule
 import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.MailConfig
+import io.github.patrikstar.plaza.server.delivery.DeliveryConfig
+import io.github.patrikstar.plaza.server.delivery.deliveryModule
 import io.github.patrikstar.plaza.server.kyc.kycModule
 import io.github.patrikstar.plaza.server.marketplace.marketplaceModule
 import io.github.patrikstar.plaza.server.transfers.TransfersConfig
@@ -24,11 +26,12 @@ import org.koin.plugin.module.dsl.single
 
 /** The server's Koin graph (ADR-007). A new feature module of the server is added here once. */
 internal val serverModule: Module = module {
-    includes(accountsModule, authModule, chatModule, kycModule, marketplaceModule, transfersModule)
+    includes(accountsModule, authModule, chatModule, deliveryModule, kycModule, marketplaceModule, transfersModule)
     single<ServerConfig> { create(::serverConfig) }
     single<MailConfig> { create(::mailConfig) }
     single<AuthConfig> { create(::authConfig) }
     single<TransfersConfig> { create(::transfersConfig) }
+    single<DeliveryConfig> { create(::deliveryConfig) }
     single<LiveConnections>()
     // Closed with Koin when the server stops, so PostgreSQL gets its connections back at once.
     single<HikariDataSource> { create(::dataSource) } onClose { it?.close() }
@@ -41,6 +44,8 @@ private fun mailConfig(config: ServerConfig): MailConfig = config.mail
 private fun authConfig(config: ServerConfig): AuthConfig = config.auth
 
 private fun transfersConfig(config: ServerConfig): TransfersConfig = config.transfers
+
+private fun deliveryConfig(config: ServerConfig): DeliveryConfig = config.delivery
 
 private fun dataSource(config: ServerConfig): HikariDataSource = openDataSource(config.database)
 

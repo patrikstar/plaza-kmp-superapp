@@ -40,8 +40,14 @@ public interface MarketplaceRepository {
      */
     public fun observeOrders(): Flow<List<Order>>
 
-    /** The seller has given or sent it. Each step can be repeated, and fails with [MarketplaceErrorCodes.ORDER_MOVED_ON]. */
+    /** Where a purchase can be sent: those with every word of [text] in the city or the address, or all of them. */
+    public suspend fun lockers(text: String): Outcome<List<Locker>>
+
+    /** The seller has given it, or put the parcel into a locker. Each step can be repeated, and fails with [MarketplaceErrorCodes.ORDER_MOVED_ON]. */
     public suspend fun handOver(id: OrderId): Outcome<Unit>
+
+    /** The buyer takes the parcel out of the locker. */
+    public suspend fun collect(id: OrderId): Outcome<Unit>
 
     /** The buyer has it, and the seller gets the money. */
     public suspend fun confirmReceived(id: OrderId): Outcome<Unit>

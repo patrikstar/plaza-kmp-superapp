@@ -111,6 +111,7 @@ public object TransfersRules {
     public const val MAX_RECIPIENT_NAME_LENGTH: Int = 70
     public const val MAX_PURPOSE_LENGTH: Int = 140
     public const val MAX_REFERENCE_LENGTH: Int = 200
+    public const val MAX_HELD_TERMS_LENGTH: Int = 100
 }
 
 /** Text frames the server sends through the live connection (ADR-035) that belong to transfers. */

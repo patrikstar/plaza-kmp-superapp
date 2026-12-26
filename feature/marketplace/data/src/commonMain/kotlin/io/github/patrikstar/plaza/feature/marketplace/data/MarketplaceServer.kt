@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.LockersResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceSignal
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsResponse
@@ -36,9 +37,13 @@ internal interface MarketplaceServer {
     /** @param size one of `PhotoSizes`. */
     suspend fun savePhoto(id: String, size: String, jpeg: ByteArray): Outcome<Unit>
 
+    suspend fun lockers(text: String?): Outcome<LockersResponse>
+
     suspend fun orders(): Outcome<MyOrdersResponse>
 
     suspend fun handOver(orderId: String): Outcome<Unit>
+
+    suspend fun collect(orderId: String): Outcome<Unit>
 
     suspend fun confirmReceived(orderId: String): Outcome<Unit>
 
@@ -81,11 +86,17 @@ internal class KtorMarketplaceServer(
         }
     }
 
+    override suspend fun lockers(text: String?): Outcome<LockersResponse> =
+        networkCall { http.get(MarketplaceApi.Lockers(text = text)).body() }
+
     override suspend fun orders(): Outcome<MyOrdersResponse> =
         networkCall { http.get(MarketplaceApi.MyOrders()).body() }
 
     override suspend fun handOver(orderId: String): Outcome<Unit> =
         networkCall { http.put(MarketplaceApi.Order.HandedOver(MarketplaceApi.Order(orderId))) }
+
+    override suspend fun collect(orderId: String): Outcome<Unit> =
+        networkCall { http.put(MarketplaceApi.Order.Collected(MarketplaceApi.Order(orderId))) }
 
     override suspend fun confirmReceived(orderId: String): Outcome<Unit> =
         networkCall { http.put(MarketplaceApi.Order.Received(MarketplaceApi.Order(orderId))) }

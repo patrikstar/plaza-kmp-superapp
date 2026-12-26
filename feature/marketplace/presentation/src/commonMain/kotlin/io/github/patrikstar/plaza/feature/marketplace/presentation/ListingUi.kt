@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.ListingStatus
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingSummary
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 
@@ -34,6 +35,14 @@ public data class DayUi(
     val day: Int,
     val isToday: Boolean,
     val isYesterday: Boolean,
+)
+
+/** @property time 24-hour, `14:05`: the format both of the app's languages use. */
+public data class MomentUi(val day: DayUi, val time: String)
+
+internal fun LocalDateTime.toUi(today: LocalDate) = MomentUi(
+    day = date.toUi(today),
+    time = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}",
 )
 
 internal fun ListingSummary.toItem(moneyFormatter: MoneyFormatter) = ListingItem(

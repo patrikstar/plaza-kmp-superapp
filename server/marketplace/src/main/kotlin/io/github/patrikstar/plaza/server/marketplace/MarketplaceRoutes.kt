@@ -50,6 +50,11 @@ internal fun Route.marketplaceRoutes(listings: ListingsService, photos: PhotosSe
             orders.handOver(call.signedInUser().id, it.parent.id)
             call.respond(HttpStatusCode.NoContent)
         }
+        get<MarketplaceApi.Lockers> { call.respond(orders.lockers(it.text.orEmpty())) }
+        put<MarketplaceApi.Order.Collected> {
+            orders.collect(call.signedInUser().id, it.parent.id)
+            call.respond(HttpStatusCode.NoContent)
+        }
         put<MarketplaceApi.Order.Received> {
             orders.receive(call.signedInUser().id, it.parent.id)
             call.respond(HttpStatusCode.NoContent)

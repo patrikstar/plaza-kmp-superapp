@@ -1,7 +1,7 @@
 package io.github.patrikstar.plaza.server.transfers
 
 import io.github.patrikstar.plaza.server.common.PersonTransferListener
-import kotlin.coroutines.cancellation.CancellationException
+import io.github.patrikstar.plaza.server.common.tryNow
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import org.slf4j.LoggerFactory
@@ -12,7 +12,7 @@ import org.slf4j.LoggerFactory
  */
 internal suspend fun settlePayments(payments: PaymentsService) {
     while (true) {
-        tryNow("Payments wait for the next try") { payments.settleDue() }
+        tryNow(logger, "Payments wait for the next try") { payments.settleDue() }
         delay(SETTLEMENT_PERIOD)
     }
 }
@@ -23,10 +23,10 @@ internal suspend fun settlePayments(payments: PaymentsService) {
  */
 internal suspend fun deliverEvents(store: TransfersStore, news: EventNews, listener: PersonTransferListener) {
     while (true) {
-        tryNow("Transfers wait to be told about") {
+        tryNow(logger, "Transfers wait to be told about") {
             store.transaction { events(EVENTS_AT_ONCE) }.forEach { event ->
                 // One that can't be delivered doesn't hold back the others.
-                tryNow("The transfer ${event.transferId} waits to be told about") {
+                tryNow(logger, "The transfer ${event.transferId} waits to be told about") {
                     listener.onPersonTransfer(event.transferId, event.authorId, event.otherId)
                     store.transaction { deleteEvent(event.transferId) }
                 }
@@ -34,14 +34,6 @@ internal suspend fun deliverEvents(store: TransfersStore, news: EventNews, liste
         }
         news.await(EVENT_PERIOD)
     }
-}
-
-private suspend fun tryNow(failure: String, block: suspend () -> Unit) = try {
-    block()
-} catch (cancellation: CancellationException) {
-    throw cancellation
-} catch (exception: Exception) {
-    logger.warn(failure, exception)
 }
 
 private val SETTLEMENT_PERIOD = 1.seconds

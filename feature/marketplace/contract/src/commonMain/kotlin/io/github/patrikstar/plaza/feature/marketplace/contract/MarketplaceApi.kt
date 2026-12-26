@@ -59,27 +59,46 @@ public class MarketplaceApi {
         public val parent: MarketplaceApi = MarketplaceApi(),
     )
 
+    /**
+     * `GET` → [LockersResponse]: where a purchase can be sent (ADR-051).
+     *
+     * @property text words that must all be in the city or the address; without any, all lockers.
+     */
+    @Resource("lockers")
+    public class Lockers(
+        public val parent: MarketplaceApi = MarketplaceApi(),
+        @SerialName("q") public val text: String? = null,
+    )
+
     /** `GET` → [MyOrdersResponse]: everything I have bought or sold. */
     @Resource("orders")
     public class MyOrders(public val parent: MarketplaceApi = MarketplaceApi())
 
     /**
      * A purchase. It begins with a payment that is held for the listing (`PaymentRequest.heldFor` of transfers), and has
-     * its [id]. Each step is a `PUT` without a body → 204 and can be repeated; one that isn't possible any more is
+     * its [id]. The payment's `heldTerms` is the id of the locker it goes to, or nothing when the two people meet.
+     *
+     * Each step is a `PUT` without a body → 204 and can be repeated; one that isn't possible now is
      * [MarketplaceApiErrorCodes.ORDER_MOVED_ON].
      */
     @Resource("orders/{id}")
     public class Order(public val id: String, public val parent: MarketplaceApi = MarketplaceApi()) {
 
-        /** The seller has given or sent it to the buyer. */
+        /** The seller has given it to the buyer, or put the parcel into a locker. */
         @Resource("handed-over")
         public class HandedOver(public val parent: Order)
+
+        /** The buyer opens the locker and takes the parcel out. */
+        @Resource("collected")
+        public class Collected(public val parent: Order)
 
         /** The buyer has it: the money goes to the seller. */
         @Resource("received")
         public class Received(public val parent: Order)
 
-        /** The money goes back to the buyer. After [HandedOver] only the seller can. */
+        /**
+         * The money goes back to the buyer. After [HandedOver] only the seller can, and nobody while a parcel is on its way.
+         */
         @Resource("cancelled")
         public class Cancelled(public val parent: Order)
     }

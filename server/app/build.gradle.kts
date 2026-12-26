@@ -17,6 +17,7 @@ dependencies {
     implementation(projects.server.auth)
     implementation(projects.server.chat)
     implementation(projects.server.common)
+    implementation(projects.server.delivery)
     implementation(projects.server.kyc)
     implementation(projects.server.marketplace)
     implementation(projects.server.transfers)

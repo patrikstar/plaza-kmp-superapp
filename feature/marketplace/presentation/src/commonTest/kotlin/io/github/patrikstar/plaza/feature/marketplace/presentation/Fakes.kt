@@ -14,16 +14,21 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.ListingPage
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingPhoto
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingQuery
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingSummary
+import io.github.patrikstar.plaza.feature.marketplace.domain.Locker
+import io.github.patrikstar.plaza.feature.marketplace.domain.LockerId
 import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceRepository
 import io.github.patrikstar.plaza.feature.marketplace.domain.Order
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderId
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
+import io.github.patrikstar.plaza.feature.marketplace.domain.Parcel
+import io.github.patrikstar.plaza.feature.marketplace.domain.ParcelStatus
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.LocalDateTime
 
 internal data object Home : Route
 
@@ -71,6 +76,18 @@ internal val PURCHASE = Order(
     endedBy = null,
 )
 
+internal val LOCKER = Locker(LockerId("LVI01"), "Lviv", "Svobody Avenue 28")
+
+internal val PARCEL = Parcel(
+    number = "482105739164",
+    status = ParcelStatus.Ready,
+    locker = LOCKER,
+    acceptedAt = LocalDateTime(2026, 12, 24, 9, 5),
+    sentAt = LocalDateTime(2026, 12, 24, 18, 0),
+    readyAt = LocalDateTime(2026, 12, 25, 8, 30),
+    collectBy = LocalDate(2026, 12, 28),
+)
+
 /** Answers with what is set. A page's cursor is the index of the listing after it. */
 internal class FakeMarketplaceRepository : MarketplaceRepository {
     var onSale = emptyList<ListingSummary>()
@@ -80,6 +97,8 @@ internal class FakeMarketplaceRepository : MarketplaceRepository {
     val listings = mutableMapOf<ListingId, Listing>()
     val saved = mutableListOf<Pair<ListingId, ListingDraft>>()
     val orders = MutableStateFlow(emptyList<Order>())
+    var lockers = listOf(LOCKER)
+    val lockerSearches = mutableListOf<String>()
 
     /** What was done with an order, in order. */
     val steps = mutableListOf<String>()
@@ -118,6 +137,13 @@ internal class FakeMarketplaceRepository : MarketplaceRepository {
     }
 
     override fun observeOrders(): Flow<List<Order>> = orders
+
+    override suspend fun lockers(text: String): Outcome<List<Locker>> {
+        lockerSearches += text
+        return failure?.let { Outcome.Failure(it) } ?: Outcome.Success(lockers)
+    }
+
+    override suspend fun collect(id: OrderId): Outcome<Unit> = step("collect", id)
 
     override suspend fun handOver(id: OrderId): Outcome<Unit> = step("handOver", id)
 
