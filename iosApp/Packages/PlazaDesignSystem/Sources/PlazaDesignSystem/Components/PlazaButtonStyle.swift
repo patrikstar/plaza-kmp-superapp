@@ -24,6 +24,7 @@ public struct PlazaButtonStyle: ButtonStyle {
         let shape = RoundedRectangle(cornerRadius: PlazaRadius.md, style: .continuous)
         configuration.label
             .plazaTextStyle(.label)
+            .multilineTextAlignment(.center)
             .padding(.horizontal, PlazaSpacing.lg)
             .padding(.vertical, PlazaSpacing.sm)
             // HIG minimum touch target is 44pt (Material uses 48dp).

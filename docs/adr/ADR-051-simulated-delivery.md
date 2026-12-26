@@ -66,6 +66,7 @@ announced ──► accepted ──► in_transit ──► ready ──► coll
 ### The app
 - Orders in Room get the parcel's columns (version 6). The app shows its number, locker and every step with its time, live.
 - The demo has lockers and couriers of its own, and one parcel that waits to be collected.
+- iOS-Compose has it through shared code, SwiftUI since 2026-12-26.
 
 ## Consequences
 - The buyer's money no longer depends on the seller's word alone: without a collected parcel the seller gets nothing.

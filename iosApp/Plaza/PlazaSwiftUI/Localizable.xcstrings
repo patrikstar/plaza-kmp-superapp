@@ -11,6 +11,16 @@
         }
       }
     },
+    "%@ · arrange it in the chat" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · домовтеся в чаті"
+          }
+        }
+      }
+    },
     "%@ a month" : {
       "localizations" : {
         "uk" : {
@@ -37,6 +47,32 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ просить у вас"
+          }
+        }
+      }
+    },
+    "%@ can collect it until %@. After that it comes back to you, and the money goes back." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ can collect it until %2$@. After that it comes back to you, and the money goes back."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ може забрати посилку до %@. Потім вона повернеться до вас, а гроші покупцеві."
+          }
+        }
+      }
+    },
+    "%@ cancelled it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замовлення скасовано. Хто скасував: %@."
           }
         }
       }
@@ -73,6 +109,16 @@
         }
       }
     },
+    "%@ gets the money at once, and it can’t come back." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ отримає гроші одразу, і повернути їх не можна буде."
+          }
+        }
+      }
+    },
     "%@ gives %@" : {
       "localizations" : {
         "en" : {
@@ -101,6 +147,70 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ не має рахунку в %@. Виберіть інший рахунок."
+          }
+        }
+      }
+    },
+    "%@ has paid, and Plaza holds the money. Hand it over by %@, or the money goes back." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has paid, and Plaza holds the money. Hand it over by %2$@, or the money goes back."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ заплатив(-ла), і Plaza утримує гроші. Передайте покупку до %@, інакше гроші повернуться."
+          }
+        }
+      }
+    },
+    "%@ has paid, and Plaza holds the money. Put the parcel into any locker by %@, or the money goes back." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has paid, and Plaza holds the money. Put the parcel into any locker by %2$@, or the money goes back."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ заплатив(-ла), і Plaza утримує гроші. Покладіть посилку в будь-який поштомат до %@, інакше гроші повернуться."
+          }
+        }
+      }
+    },
+    "%@ has to hand it over by %@. Until then Plaza holds your money, and it comes back if nothing happens." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has to hand it over by %2$@. Until then Plaza holds your money, and it comes back if nothing happens."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ має передати покупку до %@. До того часу Plaza утримує ваші гроші, і вони повернуться, якщо нічого не станеться."
+          }
+        }
+      }
+    },
+    "%@ has to send it by %@. Until then Plaza holds your money, and it comes back if nothing happens." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ has to send it by %2$@. Until then Plaza holds your money, and it comes back if nothing happens."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ має відправити покупку до %@. До того часу Plaza утримує ваші гроші, і вони повернуться, якщо нічого не станеться."
           }
         }
       }
@@ -255,6 +365,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ на рік"
+          }
+        }
+      }
+    },
+    "%@ says you have it. Check it and confirm. Without an answer the money goes to the seller on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ says you have it. Check it and confirm. Without an answer the money goes to the seller on %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ каже, що покупка у вас. Перевірте її та підтвердіть. Без відповіді гроші отримає продавець %@."
           }
         }
       }
@@ -536,6 +662,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Про вас"
+          }
+        }
+      }
+    },
+    "Accepted" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прийнято"
           }
         }
       }
@@ -1043,6 +1179,16 @@
         }
       }
     },
+    "Buyer" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупець"
+          }
+        }
+      }
+    },
     "by card" : {
       "localizations" : {
         "uk" : {
@@ -1071,6 +1217,56 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Скасувати"
+          }
+        }
+      }
+    },
+    "Cancel it" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати"
+          }
+        }
+      }
+    },
+    "Cancel it?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати?"
+          }
+        }
+      }
+    },
+    "Cancel the purchase" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати покупку"
+          }
+        }
+      }
+    },
+    "Cancel the sale" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати продаж"
+          }
+        }
+      }
+    },
+    "Cancelled" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасовано"
           }
         }
       }
@@ -1322,6 +1518,16 @@
         }
       }
     },
+    "City or street" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Місто або вулиця"
+          }
+        }
+      }
+    },
     "Clear" : {
       "localizations" : {
         "uk" : {
@@ -1402,6 +1608,26 @@
         }
       }
     },
+    "Collect it" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заберіть"
+          }
+        }
+      }
+    },
+    "Collected" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отримано"
+          }
+        }
+      }
+    },
     "Completed" : {
       "localizations" : {
         "uk" : {
@@ -1418,6 +1644,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Стан"
+          }
+        }
+      }
+    },
+    "Confirm receipt" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Підтвердіть отримання"
           }
         }
       }
@@ -1458,6 +1694,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Продовжте на телефоні з камерою: анкету збережено."
+          }
+        }
+      }
+    },
+    "Continue to payment" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перейти до оплати"
           }
         }
       }
@@ -1720,6 +1966,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Видалити цю витрату?"
+          }
+        }
+      }
+    },
+    "Delivery" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доставка"
+          }
+        }
+      }
+    },
+    "Delivery is free" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Доставка безкоштовна"
           }
         }
       }
@@ -2589,6 +2855,26 @@
         }
       }
     },
+    "Hand it over" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передайте покупцеві"
+          }
+        }
+      }
+    },
+    "Handed over" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Передано"
+          }
+        }
+      }
+    },
     "Health" : {
       "localizations" : {
         "uk" : {
@@ -2615,6 +2901,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вітаю! «%@» ще продається?"
+          }
+        }
+      }
+    },
+    "Hello! It’s about “%@”." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вітаю! Я щодо «%@»."
           }
         }
       }
@@ -2659,6 +2955,16 @@
         }
       }
     },
+    "How do you want to get it?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Як ви хочете отримати покупку?"
+          }
+        }
+      }
+    },
     "How often" : {
       "localizations" : {
         "uk" : {
@@ -2675,6 +2981,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "У мене вже є акаунт"
+          }
+        }
+      }
+    },
+    "I have handed it over" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я передав(-ла) покупку"
+          }
+        }
+      }
+    },
+    "I have it" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка в мене"
+          }
+        }
+      }
+    },
+    "I have sent it" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Я відправив(-ла)"
           }
         }
       }
@@ -2795,6 +3131,16 @@
         }
       }
     },
+    "In the locker" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У поштоматі"
+          }
+        }
+      }
+    },
     "Income" : {
       "localizations" : {
         "uk" : {
@@ -2881,6 +3227,32 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зазвичай це займає кілька секунд. Відповідь з’явиться тут."
+          }
+        }
+      }
+    },
+    "It waits in locker %@ until %@. After that it goes back to the seller, and the money to you." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "It waits in locker %1$@ until %2$@. After that it goes back to the seller, and the money to you."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка чекає в поштоматі %@ до %@. Потім вона повернеться продавцеві, а гроші вам."
+          }
+        }
+      }
+    },
+    "It wasn’t handed over in time." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупку вчасно не передали."
           }
         }
       }
@@ -3256,6 +3628,16 @@
         }
       }
     },
+    "Loading the order" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження замовлення"
+          }
+        }
+      }
+    },
     "Loading the payment" : {
       "localizations" : {
         "uk" : {
@@ -3352,6 +3734,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завантаження профілю"
+          }
+        }
+      }
+    },
+    "Loading your purchases and sales" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження покупок і продажів"
           }
         }
       }
@@ -3459,6 +3851,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Дім"
+          }
+        }
+      }
+    },
+    "Meet the seller" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зустрітися з продавцем"
           }
         }
       }
@@ -3959,6 +4361,16 @@
         }
       }
     },
+    "No lockers there" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Там немає поштоматів"
+          }
+        }
+      }
+    },
     "No messages yet" : {
       "localizations" : {
         "uk" : {
@@ -3995,6 +4407,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цією карткою ще не платили"
+          }
+        }
+      }
+    },
+    "No purchases or sales yet" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще немає покупок і продажів"
           }
         }
       }
@@ -4075,6 +4497,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Такого сервісу немає"
+          }
+        }
+      }
+    },
+    "Nobody answered in time, so %@ got the money." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповіді вчасно не було, тож гроші отримує %@."
+          }
+        }
+      }
+    },
+    "Nobody collected the parcel in time." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посилку вчасно не забрали."
           }
         }
       }
@@ -4387,6 +4829,16 @@
         }
       }
     },
+    "On its way" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У дорозі"
+          }
+        }
+      }
+    },
     "One-time code" : {
       "localizations" : {
         "uk" : {
@@ -4477,6 +4929,16 @@
         }
       }
     },
+    "Open the locker" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити комірку"
+          }
+        }
+      }
+    },
     "Open the order" : {
       "localizations" : {
         "uk" : {
@@ -4545,6 +5007,74 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Порядок"
+          }
+        }
+      }
+    },
+    "order.from" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From %@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Від: %@"
+          }
+        }
+      }
+    },
+    "order.received.confirm" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Pay"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Віддати"
+          }
+        }
+      }
+    },
+    "order.status.completed" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Completed"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завершено"
+          }
+        }
+      }
+    },
+    "order.status.paid" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paid"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплачено"
           }
         }
       }
@@ -4631,6 +5161,26 @@
         }
       }
     },
+    "Parcel %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посилка %@"
+          }
+        }
+      }
+    },
+    "Parcel locker" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поштомат"
+          }
+        }
+      }
+    },
     "Passport" : {
       "localizations" : {
         "uk" : {
@@ -4657,6 +5207,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Сплатити"
+          }
+        }
+      }
+    },
+    "Pay %@ to the seller?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Віддати продавцеві %@?"
           }
         }
       }
@@ -5204,6 +5764,16 @@
         }
       }
     },
+    "Purchase" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка"
+          }
+        }
+      }
+    },
     "Purchases and sales" : {
       "localizations" : {
         "uk" : {
@@ -5454,6 +6024,16 @@
         }
       }
     },
+    "Sale" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Продаж"
+          }
+        }
+      }
+    },
     "Same as the device" : {
       "localizations" : {
         "uk" : {
@@ -5592,6 +6172,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Надіслати на перевірку"
+          }
+        }
+      }
+    },
+    "Send it" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відправте"
           }
         }
       }
@@ -5953,6 +6543,16 @@
         }
       }
     },
+    "Still to come" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще попереду"
+          }
+        }
+      }
+    },
     "Street and house" : {
       "localizations" : {
         "uk" : {
@@ -6309,12 +6909,32 @@
         }
       }
     },
+    "The lockers didn’t load" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поштомати не завантажилися"
+          }
+        }
+      }
+    },
     "The messages didn’t load." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося завантажити повідомлення."
+          }
+        }
+      }
+    },
+    "The money comes back to your account." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші повернуться на ваш рахунок."
           }
         }
       }
@@ -6329,6 +6949,26 @@
         }
       }
     },
+    "The money goes back to the buyer, and your listing is for sale again." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші повернуться покупцеві, а ваше оголошення знову буде у продажу."
+          }
+        }
+      }
+    },
+    "The money is back on your account." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші повернулися на ваш рахунок."
+          }
+        }
+      }
+    },
     "The money is on the recipient’s account." : {
       "localizations" : {
         "uk" : {
@@ -6339,12 +6979,72 @@
         }
       }
     },
+    "The money is on your account." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші на вашому рахунку."
+          }
+        }
+      }
+    },
+    "The money went back to the buyer." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші повернулися покупцеві."
+          }
+        }
+      }
+    },
     "The money would go to the account it comes from" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гроші повернулися б на той самий рахунок"
+          }
+        }
+      }
+    },
+    "The order has changed" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Замовлення змінилося"
+          }
+        }
+      }
+    },
+    "The other person was faster. This is how it is now." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Інша людина випередила вас. Тепер воно таке."
+          }
+        }
+      }
+    },
+    "The parcel is on its way to %@. You get the money after they collect and confirm it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посилка в дорозі. Кому: %@. Ви отримаєте гроші, коли її заберуть і підтвердять."
+          }
+        }
+      }
+    },
+    "The parcel is on its way to your locker. Plaza holds your money until you have it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Посилка їде до вашого поштомата. Plaza утримує ваші гроші, доки ви її не отримаєте."
           }
         }
       }
@@ -6650,6 +7350,32 @@
         }
       }
     },
+    "To %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кому: %@"
+          }
+        }
+      }
+    },
+    "To locker %@: %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "To locker %1$@: %2$@, %3$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У поштомат %@: %@, %@"
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "uk" : {
@@ -6847,6 +7573,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спробувати ще"
+          }
+        }
+      }
+    },
+    "Try another city or street." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спробуйте інше місто або вулицю."
           }
         }
       }
@@ -7153,6 +7889,16 @@
         }
       }
     },
+    "What you buy or sell will be here." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут буде те, що ви купите чи продасте."
+          }
+        }
+      }
+    },
     "What you changed here will be lost." : {
       "localizations" : {
         "uk" : {
@@ -7169,6 +7915,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Усе, що ви заповнили, збережено. Продовжуйте з того місця, де зупинилися."
+          }
+        }
+      }
+    },
+    "Where to?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куди?"
           }
         }
       }
@@ -7353,6 +8109,58 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ви нічого не продаєте"
+          }
+        }
+      }
+    },
+    "You cancelled it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви скасували замовлення."
+          }
+        }
+      }
+    },
+    "You get the money when %@ confirms, or on %@ at the latest." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You get the money when %1$@ confirms, or on %2$@ at the latest."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви отримаєте гроші, коли %@ підтвердить, або щонайпізніше %@."
+          }
+        }
+      }
+    },
+    "You have collected the parcel from %@. Check it and confirm. Without an answer the money goes to the seller on %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "You have collected the parcel from %1$@. Check it and confirm. Without an answer the money goes to the seller on %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви забрали посилку. Продавець: %@. Перевірте покупку та підтвердіть. Без відповіді гроші отримає продавець %@."
+          }
+        }
+      }
+    },
+    "You have it, and %@ has the money." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покупка у вас, а гроші отримує %@."
           }
         }
       }

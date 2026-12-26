@@ -15,9 +15,12 @@ struct MarketplaceDestination: View {
             ListingFormView(route: form)
         case .myListings:
             MyListingsView()
-        case .checkout, .orders, .order:
-            // Not reachable yet: the mini-app's icon comes with these screens.
-            EmptyView()
+        case .checkout(let checkout):
+            CheckoutView(route: checkout)
+        case .orders:
+            OrdersView()
+        case .order(let order):
+            OrderView(route: order)
         }
     }
 }

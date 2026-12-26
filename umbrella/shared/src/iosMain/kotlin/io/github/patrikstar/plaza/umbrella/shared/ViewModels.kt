@@ -36,12 +36,15 @@ import io.github.patrikstar.plaza.feature.chat.presentation.conversation.Convers
 import io.github.patrikstar.plaza.feature.chat.presentation.newchat.NewChatViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.status.KycStatusViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.checkout.CheckoutViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedItem
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.mine.MyListingsViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
+import io.github.patrikstar.plaza.feature.marketplace.presentation.order.OrderViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.orders.OrdersViewModel
 import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeleteProfileViewModel
 import io.github.patrikstar.plaza.feature.profile.presentation.editprofile.EditProfileViewModel
 import io.github.patrikstar.plaza.feature.profile.presentation.navigation.ProfileRoute
@@ -145,6 +148,14 @@ object ViewModels : KoinComponent {
         store.getOrCreate(key = route.toString()) { get<ListingFormViewModel> { parametersOf(route) } }
 
     fun myListings(store: ScreenViewModelStore): MyListingsViewModel = store.getOrCreate { get<MyListingsViewModel>() }
+
+    fun checkout(store: ScreenViewModelStore, route: MarketplaceRoute.Checkout): CheckoutViewModel =
+        store.getOrCreate(key = route.toString()) { get<CheckoutViewModel> { parametersOf(route) } }
+
+    fun orders(store: ScreenViewModelStore): OrdersViewModel = store.getOrCreate { get<OrdersViewModel>() }
+
+    fun order(store: ScreenViewModelStore, route: MarketplaceRoute.Order): OrderViewModel =
+        store.getOrCreate(key = route.toString()) { get<OrderViewModel> { parametersOf(route) } }
 
     fun bankOverview(store: ScreenViewModelStore): OverviewViewModel = store.getOrCreate { get<OverviewViewModel>() }
 
