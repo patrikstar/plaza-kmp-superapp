@@ -20,9 +20,6 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.Order
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
 import io.github.patrikstar.plaza.feature.marketplace.presentation.toUi
-import io.github.patrikstar.plaza.feature.transfers.api.FixedAmount
-import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
-import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.filterNot
 import kotlinx.coroutines.flow.launchIn
@@ -48,12 +45,6 @@ public class ListingViewModel internal constructor(
 
     private var listing: Listing? = null
 
-    /**
-     * Becomes the order's id. The same one until there is that order: after a lost answer the user may start again, and
-     * must not pay twice.
-     */
-    private var purchaseId = Uuid.random().toString()
-
     /** From here on the screen is only waiting to close: "not found" would be no news. */
     private var isTakingDown = false
 
@@ -73,7 +64,9 @@ public class ListingViewModel internal constructor(
     override fun onIntent(intent: ListingIntent) {
         when (intent) {
             is ListingIntent.WriteClicked -> write(intent.text)
-            ListingIntent.BuyClicked -> buy()
+            ListingIntent.BuyClicked -> if (currentState.canBuy) {
+                navigator.navigate(MarketplaceRoute.Checkout(route.listingId))
+            }
             ListingIntent.OrderClicked -> currentState.orderId?.let { navigator.navigate(MarketplaceRoute.Order(it)) }
             ListingIntent.EditClicked -> if (currentState.canEdit) {
                 navigator.navigate(MarketplaceRoute.Form(route.listingId))
@@ -99,23 +92,8 @@ public class ListingViewModel internal constructor(
     }
 
     private fun show(orders: List<Order>) {
-        if (orders.any { it.id.value == purchaseId }) purchaseId = Uuid.random().toString()
         val order = orders.firstOrNull { it.listingId == id && it.status != OrderStatus.Cancelled }
         reduce { copy(orderId = order?.id?.value) }
-    }
-
-    private fun buy() {
-        val listing = listing?.takeIf { currentState.canBuy } ?: return
-        navigator.navigate(
-            TransfersRoute.PayHeld(
-                paymentId = purchaseId,
-                personId = listing.sellerId,
-                personName = listing.sellerName,
-                amount = with(listing.price) { FixedAmount(amountMinor, currency.code, currency.fractionDigits) },
-                title = listing.title,
-                heldFor = listing.id.value,
-            ),
-        )
     }
 
     private fun Listing.toUi(orderId: String?) = ListingUiState(

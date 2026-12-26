@@ -18,7 +18,9 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   `V<yyyyMMddHHmm>__<what>.sql`. Never edit one that is on `main`: Flyway checks the checksums.
 - Money (ADR-036): move it only through `Ledger.change`, which locks the people whose money moves before a balance is checked.
 - Held money (ADR-050, `HeldPayments.kt` in `common/`): a hold begins and ends in one transaction with what it pays for. Lock the
-  money first, then the order, then the listing. Whoever closes an account or deletes a user asks `UnsettledMoney`.
+  money first, then the order, then the listing, then the parcel. Whoever closes an account or deletes a user asks `UnsettledMoney`.
+- Delivery (ADR-051): `server/delivery` only simulates it and has no routes; the marketplace knows `DeliveryService` and
+  `ParcelListener` in `common/`. Parcels know no people. `PLAZA_DELIVERY_STEP_SECONDS` is their speed.
 - JDBC blocks: run Exposed transactions in `withContext(Dispatchers.IO)`.
 - Tests that touch the database use a real PostgreSQL (Testcontainers), so Docker must run. Keep the image version
   equal to `compose.yaml`.

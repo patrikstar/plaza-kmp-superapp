@@ -9,8 +9,16 @@ import java.util.UUID
  *
  * @property id made by the app; whoever sells knows the purchase by it, too.
  * @property heldFor what is bought, opaque to `server:transfers`.
+ * @property terms how it changes hands; opaque, too.
  */
-class HeldPayment(val id: UUID, val payerId: UUID, val receiverId: UUID, val amount: Money, val heldFor: UUID)
+class HeldPayment(
+    val id: UUID,
+    val payerId: UUID,
+    val receiverId: UUID,
+    val amount: Money,
+    val heldFor: UUID,
+    val terms: String?,
+)
 
 /**
  * Decides whether money may be held, and later ends the hold through [HeldPayments]; `server:marketplace` implements it.

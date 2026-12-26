@@ -128,6 +128,7 @@ internal class KtorTransfersServer(
         saveRecipient = saveRecipient,
         requestId = requestId,
         heldFor = heldFor,
+        heldTerms = heldTerms,
         code = code,
     )
 }

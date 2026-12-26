@@ -205,6 +205,7 @@ public class PersonTransferViewModel internal constructor(
             purpose = target.held?.title,
             requestId = target.requestId,
             heldFor = target.held?.heldFor,
+            heldTerms = target.held?.heldTerms,
         )
         if (PaymentConfirmation.needsCode(amount)) requestCode(payment) else pay(payment)
     }

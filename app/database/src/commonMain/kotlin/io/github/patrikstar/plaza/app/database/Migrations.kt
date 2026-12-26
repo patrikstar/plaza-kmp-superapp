@@ -6,7 +6,13 @@ import androidx.sqlite.execSQL
 
 /** Every step from one version to the next; a user may come from any of them. */
 internal val plazaMigrations: Array<Migration> =
-    arrayOf(AccountsAndTransfersMigration, MarketplaceMigration, ContactEmailMigration, OrdersMigration)
+    arrayOf(
+        AccountsAndTransfersMigration,
+        MarketplaceMigration,
+        ContactEmailMigration,
+        OrdersMigration,
+        ParcelsMigration,
+    )
 
 /**
  * Banking's tables became those of Accounts and Transfers, and a chat message has a transfer's id (ADR-047). They only
@@ -106,6 +112,18 @@ internal object OrdersMigration : Migration(startVersion = 4, endVersion = 5) {
             )
             """.trimIndent(),
         )
+    }
+}
+
+/** Purchases can be sent as parcels (ADR-051). */
+internal object ParcelsMigration : Migration(startVersion = 5, endVersion = 6) {
+    private val texts = listOf("number", "status", "locker_id", "city", "address")
+    private val times = listOf("accepted_at", "sent_at", "ready_at", "collected_at", "collect_by")
+
+    override suspend fun migrate(connection: SQLiteConnection) {
+        (texts.map { "$it TEXT" } + times.map { "$it INTEGER" }).forEach { column ->
+            connection.execSQL("ALTER TABLE marketplace_order ADD COLUMN parcel_$column")
+        }
     }
 }
 

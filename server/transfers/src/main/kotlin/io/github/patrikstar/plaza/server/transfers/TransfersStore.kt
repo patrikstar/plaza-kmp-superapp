@@ -50,6 +50,7 @@ internal class OwnTransferRecord(
 /**
  * @property requestId the request for money it paid.
  * @property heldFor what it buys, while pending: the money waits for `HeldPayments.end`.
+ * @property heldTerms how it changes hands, opaque.
  * @property settlesAt when another bank answers; `null` for a held one.
  */
 internal data class PaymentRecord(
@@ -65,6 +66,7 @@ internal data class PaymentRecord(
     val reference: String?,
     val requestId: UUID?,
     val heldFor: UUID?,
+    val heldTerms: String?,
     val sentAt: Long,
     val settlesAt: Long?,
     val settledAt: Long?,
@@ -185,6 +187,7 @@ internal object TransfersRecords {
             it[reference] = payment.reference
             it[requestId] = payment.requestId
             it[heldFor] = payment.heldFor
+            it[heldTerms] = payment.heldTerms
             it[sentAt] = payment.sentAt
             it[settlesAt] = payment.settlesAt
             it[settledAt] = payment.settledAt
@@ -324,6 +327,7 @@ internal object TransfersRecords {
         reference = this[Payments.reference],
         requestId = this[Payments.requestId],
         heldFor = this[Payments.heldFor],
+        heldTerms = this[Payments.heldTerms],
         sentAt = this[Payments.sentAt],
         settlesAt = this[Payments.settlesAt],
         settledAt = this[Payments.settledAt],
@@ -384,6 +388,7 @@ private object Payments : Table("transfers_payment") {
     val reference = text("reference").nullable()
     val requestId = javaUUID("request_id").nullable()
     val heldFor = javaUUID("held_for").nullable()
+    val heldTerms = text("held_terms").nullable()
     val sentAt = long("sent_at")
     val settlesAt = long("settles_at").nullable()
     val settledAt = long("settled_at").nullable()

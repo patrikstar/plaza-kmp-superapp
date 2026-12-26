@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.app.demo
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderEnders
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
+import io.github.patrikstar.plaza.feature.marketplace.contract.ParcelResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.ParcelStatuses
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentResponse
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentStatuses
 import io.github.patrikstar.plaza.feature.transfers.contract.RecipientAccountDto
@@ -11,7 +13,7 @@ import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Instant
 
-/** One order in each state when a demo starts: two of them wait for the user (ADR-050). */
+/** Orders in different states when a demo starts: two of them wait for the user (ADR-050). */
 internal fun demoOrders(now: Instant): List<OrderResponse> {
     fun order(
         photo: String,
@@ -23,6 +25,7 @@ internal fun demoOrders(now: Instant): List<OrderResponse> {
         isMineToSell: Boolean = false,
         timeLeft: Duration? = null,
         endedBy: String? = null,
+        parcel: ParcelResponse? = null,
     ) = OrderResponse(
         id = demoOrderId(photo),
         listingId = "demo-$photo",
@@ -37,6 +40,7 @@ internal fun demoOrders(now: Instant): List<OrderResponse> {
         createdAt = (now - age).toEpochMilliseconds(),
         deadline = timeLeft?.let { (now + it).toEpochMilliseconds() },
         endedBy = endedBy,
+        parcel = parcel,
     )
 
     return listOf(
@@ -55,9 +59,18 @@ internal fun demoOrders(now: Instant): List<OrderResponse> {
             "Wireless headphones",
             70_00L to "EUR",
             demoMarko,
-            OrderStatuses.HANDED_OVER,
+            OrderStatuses.SHIPPED,
             HEADPHONES_BOUGHT,
-            timeLeft = 13.days,
+            timeLeft = 29.days,
+            parcel = ParcelResponse(
+                number = "730618254490",
+                status = ParcelStatuses.READY,
+                locker = demoLockers.first { it.id == "LVI03" },
+                acceptedAt = (now - 18.hours).toEpochMilliseconds(),
+                sentAt = (now - 14.hours).toEpochMilliseconds(),
+                readyAt = (now - 2.hours).toEpochMilliseconds(),
+                collectBy = (now - 2.hours + 3.days).toEpochMilliseconds(),
+            ),
         ),
         order(
             "blocks",

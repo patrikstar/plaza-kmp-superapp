@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceRepository
 import io.github.patrikstar.plaza.feature.marketplace.domain.Order
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
+import io.github.patrikstar.plaza.feature.marketplace.domain.ParcelStatus
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
 
 /** What I have bought and sold, the newest first (ADR-050). */
@@ -36,13 +37,16 @@ public class OrdersViewModel internal constructor(
         coverUrl = coverUrl,
         personName = personName,
         isMineToSell = isMineToSell,
-        status = status.toUi(),
-        needsMe = canHandOver || canConfirmReceived,
+        status = statusUi,
+        needsMe = canHandOver || canCollect || canConfirmReceived,
+        isByParcel = parcel != null,
     )
 }
 
-internal fun OrderStatus.toUi(): OrderStatusUi = when (this) {
+internal val Order.statusUi: OrderStatusUi get() = when (status) {
     OrderStatus.Paid -> OrderStatusUi.Paid
+    OrderStatus.Shipped ->
+        if (parcel?.status == ParcelStatus.Ready) OrderStatusUi.Ready else OrderStatusUi.Shipped
     OrderStatus.HandedOver -> OrderStatusUi.HandedOver
     OrderStatus.Completed -> OrderStatusUi.Completed
     OrderStatus.Cancelled -> OrderStatusUi.Cancelled

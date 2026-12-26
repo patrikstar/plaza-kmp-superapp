@@ -32,11 +32,14 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.RowPhoto
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.Res
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.ic_orders
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_status_cancelled
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_status_collect
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_status_completed
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_status_confirm
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_status_hand_over
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_status_handed_over
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_status_paid
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_status_send
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_status_shipped
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.orders_empty_body
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.orders_empty_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.orders_from
@@ -44,6 +47,7 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.resources.orders_loadin
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.orders_open
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.orders_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.orders_to
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.parcel_ready
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -99,7 +103,7 @@ private fun OrderRow(order: OrderItem, onClick: () -> Unit) {
         leading = { RowPhoto(order.coverUrl) },
         trailing = {
             Text(
-                text = if (order.needsMe) nextStepText(order.status) else orderStatusText(order.status),
+                text = if (order.needsMe) nextStepText(order) else orderStatusText(order.status),
                 style = PlazaTheme.typography.caption,
                 color = if (order.needsMe) PlazaTheme.colors.brandPrimary else PlazaTheme.colors.textSecondary,
                 textAlign = TextAlign.End,
@@ -113,6 +117,8 @@ private fun OrderRow(order: OrderItem, onClick: () -> Unit) {
 internal fun orderStatusText(status: OrderStatusUi): String = stringResource(
     when (status) {
         OrderStatusUi.Paid -> Res.string.order_status_paid
+        OrderStatusUi.Shipped -> Res.string.order_status_shipped
+        OrderStatusUi.Ready -> Res.string.parcel_ready
         OrderStatusUi.HandedOver -> Res.string.order_status_handed_over
         OrderStatusUi.Completed -> Res.string.order_status_completed
         OrderStatusUi.Cancelled -> Res.string.order_status_cancelled
@@ -120,8 +126,12 @@ internal fun orderStatusText(status: OrderStatusUi): String = stringResource(
 )
 
 @Composable
-private fun nextStepText(status: OrderStatusUi): String = stringResource(
-    if (status == OrderStatusUi.Paid) Res.string.order_status_hand_over else Res.string.order_status_confirm,
+private fun nextStepText(order: OrderItem): String = stringResource(
+    when (order.status) {
+        OrderStatusUi.Paid -> if (order.isByParcel) Res.string.order_status_send else Res.string.order_status_hand_over
+        OrderStatusUi.Ready -> Res.string.order_status_collect
+        else -> Res.string.order_status_confirm
+    },
 )
 
 @Preview

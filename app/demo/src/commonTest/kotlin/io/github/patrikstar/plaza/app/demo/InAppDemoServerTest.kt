@@ -25,11 +25,13 @@ import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.LockersResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceSignal
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyOrdersResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
+import io.github.patrikstar.plaza.feature.marketplace.contract.ParcelStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.PhotoSizes
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileApi
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
@@ -454,20 +456,20 @@ class InAppDemoServerTest {
     private suspend fun Fixture.balance(currency: String) =
         bank().accounts.single { it.currency == currency }.balanceMinor
 
-    private suspend fun Fixture.buyTheBike(id: String, amountMinor: Long = 6_500_00) {
+    private suspend fun Fixture.buyTheBike(id: String, amountMinor: Long = 6_500_00, locker: String? = null) {
         val person = RecipientAccountDto(RecipientAccountDto.KIND_PERSON, demoMarko.id)
         val account = bank().accounts.single { it.currency == "UAH" }.id
-        pay(id, PaymentRequest(account, demoMarko.name, person, amountMinor, heldFor = "demo-bike"))
+        pay(id, PaymentRequest(account, demoMarko.name, person, amountMinor, heldFor = "demo-bike", heldTerms = locker))
     }
 
     @Test
-    fun aDemoStartsWithAnOrderInEveryState() = demo { fixture ->
+    fun aDemoStartsWithDifferentOrders() = demo { fixture ->
         val orders = fixture.orders()
 
         assertEquals(
             setOf(
                 OrderStatuses.PAID,
-                OrderStatuses.HANDED_OVER,
+                OrderStatuses.SHIPPED,
                 OrderStatuses.COMPLETED,
                 OrderStatuses.CANCELLED,
             ),
@@ -500,6 +502,31 @@ class InAppDemoServerTest {
         assertEquals(PaymentStatuses.COMPLETED, fixture.transfers().payments.single { it.id == "purchase" }.status)
         assertEquals(ListingStatuses.SOLD, fixture.listing("demo-bike").status)
         assertEquals(before - 6_500_00, fixture.balance("UAH"))
+    }
+
+    @Test
+    fun aPurchaseComesToTheLocker() = demo { fixture ->
+        suspend fun find(text: String?) =
+            fixture.http.get(MarketplaceApi.Lockers(text = text)).body<LockersResponse>().lockers
+        assertEquals(setOf("Lviv"), find("lviv").map { it.city }.toSet())
+        assertTrue(find(null).size > find("lviv").size)
+        assertFailsWith<ResponseException> { fixture.buyTheBike("nowhere", locker = "LVI99") }
+
+        fixture.buyTheBike("purchase", locker = "LVI01")
+        assertEquals(ParcelStatuses.ANNOUNCED, fixture.orders().first().parcel?.status)
+        val collected = MarketplaceApi.Order.Collected(MarketplaceApi.Order("purchase"))
+        assertFailsWith<ResponseException> { fixture.http.put(collected) }
+
+        fixture.passAMinute()
+        val shipped = fixture.orders().first()
+        assertEquals(OrderStatuses.SHIPPED to ParcelStatuses.READY, shipped.status to shipped.parcel?.status)
+        assertFailsWith<ResponseException> {
+            fixture.http.put(MarketplaceApi.Order.Cancelled(MarketplaceApi.Order("purchase")))
+        }
+        fixture.http.put(collected)
+        assertEquals(OrderStatuses.HANDED_OVER, fixture.orders().first().status)
+        fixture.http.put(MarketplaceApi.Order.Received(MarketplaceApi.Order("purchase")))
+        assertEquals(OrderStatuses.COMPLETED, fixture.orders().first().status)
     }
 
     @Test

@@ -76,8 +76,12 @@ internal suspend fun Person.pay(
     code: String? = null,
     requestId: String? = null,
     heldFor: String? = null,
-): HttpResponse =
-    call(HttpMethod.Put, "$TRANSFERS/payments/$id", payment(from, to, amountMinor, code, requestId, heldFor))
+    heldTerms: String? = null,
+): HttpResponse = call(
+    HttpMethod.Put,
+    "$TRANSFERS/payments/$id",
+    payment(from, to, amountMinor, code, requestId, heldFor, heldTerms),
+)
 
 internal suspend fun Person.requestCode(
     from: AccountResponse,
@@ -102,6 +106,7 @@ private fun payment(
     code: String?,
     requestId: String? = null,
     heldFor: String? = null,
+    heldTerms: String? = null,
 ) = PaymentRequest(
     fromAccountId = from.id,
     recipientName = "Friend",
@@ -110,6 +115,7 @@ private fun payment(
     saveRecipient = true,
     requestId = requestId,
     heldFor = heldFor,
+    heldTerms = heldTerms,
     code = code,
 )
 

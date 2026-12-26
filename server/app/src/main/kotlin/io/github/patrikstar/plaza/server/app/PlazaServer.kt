@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.server.auth.authLimit
 import io.github.patrikstar.plaza.server.chat.chatFeature
 import io.github.patrikstar.plaza.server.chat.chatLimit
 import io.github.patrikstar.plaza.server.common.problemDetails
+import io.github.patrikstar.plaza.server.delivery.deliveryFeature
 import io.github.patrikstar.plaza.server.kyc.kycFeature
 import io.github.patrikstar.plaza.server.marketplace.marketplaceFeature
 import io.github.patrikstar.plaza.server.marketplace.marketplaceLimit
@@ -67,6 +68,7 @@ internal fun Application.configureServer() {
     authFeature()
     accountsFeature()
     chatFeature()
+    deliveryFeature()
     kycFeature()
     marketplaceFeature()
     transfersFeature()

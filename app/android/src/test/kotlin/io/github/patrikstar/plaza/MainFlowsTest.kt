@@ -139,9 +139,9 @@ class MainFlowsTest {
         click(hasText("Marketplace"))
         click(hasText("City bike, 28 inch"))
         click(hasText("Buy"))
+        click(hasText("Continue to payment"))
         waitFor(hasText("Plaza holds the money", substring = true))
         click(hasText("Pay") and isInSheet)
-        click(hasText("Open the order"))
         waitFor(hasText("Paid"))
 
         // The seller of the demo needs a few seconds.
@@ -149,6 +149,24 @@ class MainFlowsTest {
         click(hasText("I have it"))
         click(hasText("Pay"))
         waitFor(hasText("Completed"))
+    }
+
+    @Test
+    fun aPurchaseComesToAParcelLocker() {
+        click(hasText("Marketplace"))
+        click(hasText("City bike, 28 inch"))
+        click(hasText("Buy"))
+        click(hasText("Parcel locker"))
+        click(hasText("Lviv, Svobody Avenue 28"))
+        click(hasText("Continue to payment"))
+        waitFor(hasText("Plaza holds the money", substring = true))
+        click(hasText("Pay") and isInSheet)
+        waitFor(hasText("To locker LVI01", substring = true))
+
+        // The seller and the couriers of the demo need a few seconds each.
+        compose.waitUntilAtLeastOneExists(hasText("Open the locker"), 4 * TIMEOUT_MILLIS)
+        click(hasText("Open the locker"))
+        waitFor(hasText("I have it"))
     }
 
     private fun swipeSlider(from: String) {

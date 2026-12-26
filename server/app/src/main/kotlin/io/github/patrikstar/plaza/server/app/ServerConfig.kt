@@ -2,9 +2,12 @@ package io.github.patrikstar.plaza.server.app
 
 import io.github.patrikstar.plaza.server.auth.AuthConfig
 import io.github.patrikstar.plaza.server.common.MailConfig
+import io.github.patrikstar.plaza.server.delivery.DeliveryConfig
 import io.github.patrikstar.plaza.server.transfers.TransfersConfig
 import java.security.SecureRandom
 import java.util.Base64
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 
 /**
  * Everything that differs between a laptop and a deployed server; the code is the same (ADR-032). Read from
@@ -19,6 +22,7 @@ internal class ServerConfig(
     val mail: MailConfig,
     val auth: AuthConfig,
     val transfers: TransfersConfig,
+    val delivery: DeliveryConfig,
 ) {
     companion object {
         fun from(environment: Map<String, String>): ServerConfig = ServerConfig(
@@ -38,6 +42,7 @@ internal class ServerConfig(
             ),
             auth = AuthConfig(tokenSecret = environment["PLAZA_TOKEN_SECRET"] ?: randomSecret()),
             transfers = TransfersConfig(ratesUrl = environment["PLAZA_RATES_URL"] ?: "https://api.frankfurter.dev"),
+            delivery = DeliveryConfig(stepTime = environment.seconds("PLAZA_DELIVERY_STEP_SECONDS", default = 40)),
         )
 
         private fun Map<String, String>.port(variable: String, default: Int): Int {
@@ -45,6 +50,13 @@ internal class ServerConfig(
             return requireNotNull(value.toIntOrNull()?.takeIf { it in PORTS }) {
                 "$variable must be a port number, got '$value'"
             }
+        }
+
+        private fun Map<String, String>.seconds(variable: String, default: Int): Duration {
+            val value = this[variable] ?: return default.seconds
+            return requireNotNull(value.toIntOrNull()?.takeIf { it > 0 }) {
+                "$variable must be a number of seconds, got '$value'"
+            }.seconds
         }
 
         /**

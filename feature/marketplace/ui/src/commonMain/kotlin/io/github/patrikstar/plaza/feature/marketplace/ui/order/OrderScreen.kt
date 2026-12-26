@@ -34,12 +34,16 @@ import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.marketplace.presentation.DayUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.MomentUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
 import io.github.patrikstar.plaza.feature.marketplace.presentation.order.OrderDialog
 import io.github.patrikstar.plaza.feature.marketplace.presentation.order.OrderEnderUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.order.OrderIntent
 import io.github.patrikstar.plaza.feature.marketplace.presentation.order.OrderUiState
 import io.github.patrikstar.plaza.feature.marketplace.presentation.order.OrderViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.order.ParcelStepKindUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.order.ParcelStepUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.order.ParcelUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.orders.OrderStatusUi
 import io.github.patrikstar.plaza.feature.marketplace.ui.RowPhoto
 import io.github.patrikstar.plaza.feature.marketplace.ui.dayText
@@ -57,6 +61,9 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_cancel_
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_cancelled_by_me
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_cancelled_by_person
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_cancelled_deadline
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_cancelled_delivery
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_collect
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_collected_buyer
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_completed_buyer
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_completed_deadline_buyer
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_completed_seller
@@ -70,15 +77,22 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_money_b
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_moved_on_body
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_moved_on_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_paid_buyer
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_paid_parcel_buyer
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_paid_parcel_seller
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_paid_seller
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_person_buyer
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_person_seller
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_purchase
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_ready_buyer
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_ready_seller
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_received
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_received_body
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_received_confirm
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_received_title
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_sale
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_send
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_shipped_buyer
+import io.github.patrikstar.plaza.feature.marketplace.ui.resources.order_shipped_seller
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -157,6 +171,7 @@ internal fun OrderScreen(state: OrderUiState, onIntent: (OrderIntent) -> Unit, m
                     leading = { RowPhoto(state.coverUrl) },
                 )
                 Status(state)
+                state.parcel?.let { ParcelCard(it) }
                 PlazaListRow(
                     title = state.personName,
                     subtitle = stringResource(
@@ -173,7 +188,10 @@ internal fun OrderScreen(state: OrderUiState, onIntent: (OrderIntent) -> Unit, m
 @Composable
 private fun RowScope.Actions(state: OrderUiState, onIntent: (OrderIntent) -> Unit) {
     val step = when {
-        state.canHandOver -> Res.string.order_hand_over to OrderIntent.HandOverClicked
+        state.canHandOver ->
+            (if (state.parcel == null) Res.string.order_hand_over else Res.string.order_send) to
+                OrderIntent.HandOverClicked
+        state.canCollect -> Res.string.order_collect to OrderIntent.CollectClicked
         state.canConfirmReceived -> Res.string.order_received to OrderIntent.ReceivedClicked
         else -> null
     }
@@ -217,12 +235,27 @@ private fun explanation(state: OrderUiState): String {
     val deadline = state.deadline?.let { longDayText(it) }.orEmpty()
     return when (state.status) {
         OrderStatusUi.Paid -> stringResource(
-            if (isSeller) Res.string.order_paid_seller else Res.string.order_paid_buyer,
+            when {
+                state.parcel != null && isSeller -> Res.string.order_paid_parcel_seller
+                state.parcel != null -> Res.string.order_paid_parcel_buyer
+                isSeller -> Res.string.order_paid_seller
+                else -> Res.string.order_paid_buyer
+            },
             state.personName,
             deadline,
         )
+        OrderStatusUi.Shipped -> if (isSeller) {
+            stringResource(Res.string.order_shipped_seller, state.personName)
+        } else {
+            stringResource(Res.string.order_shipped_buyer)
+        }
+        OrderStatusUi.Ready -> readyText(state)
         OrderStatusUi.HandedOver -> stringResource(
-            if (isSeller) Res.string.order_handed_over_seller else Res.string.order_handed_over_buyer,
+            when {
+                isSeller -> Res.string.order_handed_over_seller
+                state.parcel != null -> Res.string.order_collected_buyer
+                else -> Res.string.order_handed_over_buyer
+            },
             state.personName,
             deadline,
         )
@@ -239,8 +272,19 @@ private fun explanation(state: OrderUiState): String {
 }
 
 @Composable
+private fun readyText(state: OrderUiState): String {
+    val collectBy = state.parcel?.collectBy?.let { longDayText(it) }.orEmpty()
+    return if (state.isMineToSell) {
+        stringResource(Res.string.order_ready_seller, state.personName, collectBy)
+    } else {
+        stringResource(Res.string.order_ready_buyer, state.parcel?.lockerId.orEmpty(), collectBy)
+    }
+}
+
+@Composable
 private fun cancelledText(state: OrderUiState): String = when (state.endedBy) {
     OrderEnderUi.Deadline, null -> stringResource(Res.string.order_cancelled_deadline)
+    OrderEnderUi.Delivery -> stringResource(Res.string.order_cancelled_delivery)
     if (state.isMineToSell) OrderEnderUi.Seller else OrderEnderUi.Buyer ->
         stringResource(Res.string.order_cancelled_by_me)
     else -> stringResource(Res.string.order_cancelled_by_person, state.personName)
@@ -288,6 +332,35 @@ private fun SalePaidPreview() {
                 canConfirmReceived = false,
                 canHandOver = true,
                 canCancel = true,
+            ),
+            onIntent = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun ParcelReadyPreview() {
+    val today = DayUi(2026, 12, 26, isToday = true, isYesterday = false)
+    PlazaTheme(darkTheme = false) {
+        OrderScreen(
+            previewState.copy(
+                status = OrderStatusUi.Ready,
+                canConfirmReceived = false,
+                canCollect = true,
+                parcel = ParcelUi(
+                    number = "4821 0573 9164",
+                    lockerId = "LVI03",
+                    city = "Lviv",
+                    address = "Naukova Street 35",
+                    steps = listOf(
+                        ParcelStepUi(ParcelStepKindUi.Accepted, MomentUi(today, "10:15")),
+                        ParcelStepUi(ParcelStepKindUi.InTransit, MomentUi(today, "11:40")),
+                        ParcelStepUi(ParcelStepKindUi.Ready, MomentUi(today, "14:05")),
+                        ParcelStepUi(ParcelStepKindUi.Collected, at = null),
+                    ),
+                    collectBy = DayUi(2026, 12, 29, isToday = false, isYesterday = false),
+                ),
             ),
             onIntent = {},
         )

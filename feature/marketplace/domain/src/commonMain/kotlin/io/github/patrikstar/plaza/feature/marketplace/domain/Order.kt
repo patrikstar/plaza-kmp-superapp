@@ -12,7 +12,10 @@ public enum class OrderStatus {
     /** The money is held; the seller has to hand the thing over. */
     Paid,
 
-    /** The buyer has to confirm that they have it. */
+    /** The delivery service has the parcel, until the buyer collects it. */
+    Shipped,
+
+    /** The buyer has to confirm that they have it, and that it is what they bought. */
     HandedOver,
 
     /** The seller has the money. */
@@ -28,6 +31,9 @@ public enum class OrderEnder {
 
     /** Nobody did anything until [Order.deadline]. */
     Deadline,
+
+    /** Nobody collected the parcel. */
+    Delivery,
 }
 
 /**
@@ -39,6 +45,7 @@ public enum class OrderEnder {
  * @property createdOn the day where the user is, like [deadline].
  * @property deadline when the order ends by itself; `null` once it is over.
  * @property endedBy `null` until it is over.
+ * @property parcel `null` when the two people meet.
  */
 public data class Order(
     val id: OrderId,
@@ -53,12 +60,20 @@ public data class Order(
     val createdOn: LocalDate,
     val deadline: LocalDate?,
     val endedBy: OrderEnder?,
+    val parcel: Parcel? = null,
 ) {
     val canHandOver: Boolean get() = isMineToSell && status == OrderStatus.Paid
 
+    /** The buyer stands in front of the locker. */
+    val canCollect: Boolean
+        get() = !isMineToSell && status == OrderStatus.Shipped && parcel?.status == ParcelStatus.Ready
+
     val canConfirmReceived: Boolean get() = !isMineToSell && status == OrderStatus.HandedOver
 
-    /** Once it is handed over, the buyer may have the thing already: then only the seller can. */
+    /**
+     * Once it is handed over, the buyer may have the thing already: then only the seller can. Nobody can stop a parcel on
+     * its way.
+     */
     val canCancel: Boolean
         get() = status == OrderStatus.Paid || (isMineToSell && status == OrderStatus.HandedOver)
 }

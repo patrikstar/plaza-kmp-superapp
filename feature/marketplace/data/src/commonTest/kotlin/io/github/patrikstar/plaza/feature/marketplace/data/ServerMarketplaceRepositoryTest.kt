@@ -14,6 +14,8 @@ import io.github.patrikstar.plaza.feature.marketplace.contract.ListingResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingSummaryResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.LockerResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.LockersResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApiErrorCodes
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceRules
@@ -21,6 +23,8 @@ import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsRespons
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyOrdersResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
+import io.github.patrikstar.plaza.feature.marketplace.contract.ParcelResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.ParcelStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.PhotoSizes
 import io.github.patrikstar.plaza.feature.marketplace.contract.SellerResponse
 import io.github.patrikstar.plaza.feature.marketplace.domain.DraftPhoto
@@ -35,6 +39,7 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.ListingStatus
 import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceErrorCodes
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderId
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
+import io.github.patrikstar.plaza.feature.marketplace.domain.ParcelStatus
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.AfterTest
@@ -42,6 +47,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -253,6 +259,31 @@ class ServerMarketplaceRepositoryTest {
 
     /** The other person was faster, and their signal hasn't come. */
     @Test
+    fun aParcelIsKeptWithItsOrder() = runTest {
+        val locker = LockerResponse("LVI01", "Lviv", "Svobody Avenue 28")
+        val parcel = ParcelResponse("4821", ParcelStatuses.READY, locker, acceptedAt = 1, readyAt = 2, collectBy = 3)
+        server.orders = listOf(
+            order("a", OrderStatuses.SHIPPED).copy(parcel = parcel),
+            order("b", OrderStatuses.PAID),
+        )
+        repository.observeOrders().first()
+        server.failure = ClientErrorCodes.NO_CONNECTION
+
+        val saved = repository.observeOrders().first().associateBy { it.id.value }
+        assertNull(saved.getValue("b").parcel)
+        val savedParcel = saved.getValue("a").parcel!!
+        assertEquals(ParcelStatus.Ready to "LVI01", savedParcel.status to savedParcel.locker.id.value)
+        assertNull(savedParcel.sentAt)
+        assertTrue(saved.getValue("a").canCollect)
+    }
+
+    @Test
+    fun anEmptySearchAsksForAllLockers() = runTest {
+        assertEquals("everywhere", repository.lockers(" ").getOrThrow().single().address)
+        assertEquals("Kyiv", repository.lockers(" Kyiv ").getOrThrow().single().address)
+    }
+
+    @Test
     fun aRefusedStepShowsHowTheOrderIsNow() = runTest {
         server.orders = listOf(order("a", OrderStatuses.PAID))
         repository.observeOrders().first()
@@ -378,6 +409,12 @@ private class FakeMarketplaceServer : MarketplaceServer {
     override suspend fun savePhoto(id: String, size: String, jpeg: ByteArray) = answer { saved += "$id/$size" }
 
     override suspend fun orders() = answer { MyOrdersResponse(orders) }
+
+    override suspend fun lockers(text: String?) = answer {
+        LockersResponse(listOf(LockerResponse("LVI01", "Lviv", text ?: "everywhere")))
+    }
+
+    override suspend fun collect(orderId: String) = step("collected", orderId, OrderStatuses.HANDED_OVER)
 
     override suspend fun handOver(orderId: String) = step("handed over", orderId, OrderStatuses.HANDED_OVER)
 

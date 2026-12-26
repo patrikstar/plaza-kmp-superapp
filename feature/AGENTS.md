@@ -17,7 +17,7 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
   (`single { XxxMiniApp } bind MiniApp::class`), plus `xxxMiniAppAppearance` (with its own `PlazaTint`) in `ui` that the assemblers pass to
   `bankingEntries()`; the main screen shows it as an icon (ADR-041). Platform features (`auth`, `profile`, `settings`, `applock`), Banking and Chat have none.
 - Marketplace (ADR-050): only the unfiltered feed, my listings and my orders are kept in Room; a search needs the network. Buying opens
-  `TransfersRoute.PayHeld`; the payment's id is the order's. Pictures of our
+  `MarketplaceRoute.Checkout` (meet, or a parcel locker, ADR-051), then `TransfersRoute.PayHeld`; the payment's id is the order's. Pictures of our
   server go through `PlazaPhoto`, which loads them with the signed-in client (`core:images`).
 - To write to a person known by id: `DirectChats.open`, then `ChatRoute.Conversation` with a text to start from. It tells nobody's
   email, so `Contact.email` may be `null`.

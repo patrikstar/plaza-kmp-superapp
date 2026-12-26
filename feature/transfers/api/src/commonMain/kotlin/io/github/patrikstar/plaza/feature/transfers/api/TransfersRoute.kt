@@ -46,6 +46,7 @@ public sealed interface TransfersRoute : Route {
      * @property paymentId a new UUID, which becomes the purchase's id, too.
      * @property title what is bought, to show.
      * @property heldFor its id; opaque to Transfers.
+     * @property heldTerms how it changes hands (ADR-051); opaque, too.
      */
     public data class PayHeld(
         val paymentId: String,
@@ -54,6 +55,7 @@ public sealed interface TransfersRoute : Route {
         val amount: FixedAmount,
         val title: String,
         val heldFor: String,
+        val heldTerms: String? = null,
     ) : TransfersRoute, ModalRoute
 }
 

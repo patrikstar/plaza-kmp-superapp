@@ -4,6 +4,7 @@
 - **Date:** 2026-12-25
 - **Amends:** [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md) (money can be held between two people),
   [ADR-035](ADR-035-chat-between-accounts.md) (a conversation can start without an email)
+- **Amended by:** [ADR-051](ADR-051-simulated-delivery.md) (delivery to parcel lockers)
 - **Refines:** [ADR-004](ADR-004-module-map.md), [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (one more mini-app)
 
 ## Context

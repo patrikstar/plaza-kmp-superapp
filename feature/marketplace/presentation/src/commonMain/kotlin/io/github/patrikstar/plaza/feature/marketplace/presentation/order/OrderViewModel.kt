@@ -14,15 +14,18 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.MarketplaceReposito
 import io.github.patrikstar.plaza.feature.marketplace.domain.Order
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderEnder
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderId
+import io.github.patrikstar.plaza.feature.marketplace.domain.Parcel
+import io.github.patrikstar.plaza.feature.marketplace.domain.ParcelStatus
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
-import io.github.patrikstar.plaza.feature.marketplace.presentation.orders.toUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.orders.statusUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.toUi
 import kotlinx.coroutines.flow.map
+import kotlinx.datetime.LocalDate
 import org.koin.core.annotation.InjectedParam
 
 /**
- * One purchase or sale, and the step that is mine: the seller hands the thing over, then the buyer confirms that they have
- * it, and the money that was held goes to the seller (ADR-050).
+ * One purchase or sale, and the step that is mine: the seller hands the thing over, or sends it and the buyer collects it
+ * (ADR-051). Then the buyer confirms that they have it, and the money that was held goes to the seller (ADR-050).
  */
 public class OrderViewModel internal constructor(
     @InjectedParam private val route: MarketplaceRoute.Order,
@@ -51,6 +54,7 @@ public class OrderViewModel internal constructor(
         when (intent) {
             OrderIntent.BackClicked -> navigator.back()
             OrderIntent.HandOverClicked -> if (order?.canHandOver == true) step { repository.handOver(id) }
+            OrderIntent.CollectClicked -> if (order?.canCollect == true) step { repository.collect(id) }
             OrderIntent.ReceivedClicked -> if (order?.canConfirmReceived == true) {
                 showDialog(OrderDialog.ConfirmReceived(currentState.price, order.personName))
             }
@@ -83,11 +87,13 @@ public class OrderViewModel internal constructor(
                 coverUrl = order.coverUrl,
                 isMineToSell = order.isMineToSell,
                 personName = order.personName,
-                status = order.status.toUi(),
+                status = order.statusUi,
                 createdOn = order.createdOn.toUi(today()),
                 deadline = order.deadline?.toUi(today()),
                 endedBy = order.endedBy?.toUi(),
+                parcel = order.parcel?.toUi(today()),
                 canHandOver = order.canHandOver,
+                canCollect = order.canCollect,
                 canConfirmReceived = order.canConfirmReceived,
                 canCancel = order.canCancel,
             )
@@ -126,4 +132,27 @@ private fun OrderEnder.toUi(): OrderEnderUi = when (this) {
     OrderEnder.Buyer -> OrderEnderUi.Buyer
     OrderEnder.Seller -> OrderEnderUi.Seller
     OrderEnder.Deadline -> OrderEnderUi.Deadline
+    OrderEnder.Delivery -> OrderEnderUi.Delivery
 }
+
+private fun Parcel.toUi(today: LocalDate): ParcelUi {
+    val steps = listOf(
+        ParcelStepKindUi.Accepted to acceptedAt,
+        ParcelStepKindUi.InTransit to sentAt,
+        ParcelStepKindUi.Ready to readyAt,
+        ParcelStepKindUi.Collected to collectedAt,
+    )
+    // Nothing more will happen to one that went back, or was never sent.
+    val isOver = status == ParcelStatus.Returned || status == ParcelStatus.Cancelled
+    return ParcelUi(
+        number = number.chunked(NUMBER_GROUP).joinToString(" "),
+        lockerId = locker.id.value,
+        city = locker.city,
+        address = locker.address,
+        steps = steps.filter { (_, at) -> at != null || !isOver }
+            .map { (kind, at) -> ParcelStepUi(kind, at?.toUi(today)) },
+        collectBy = collectBy?.toUi(today),
+    )
+}
+
+private const val NUMBER_GROUP = 4

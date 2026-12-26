@@ -236,10 +236,10 @@ class OrdersServerTest {
     }
 }
 
-private data class Shop(val listingId: String, val sellers: AccountResponse, val buyers: AccountResponse)
+internal data class Shop(val listingId: String, val sellers: AccountResponse, val buyers: AccountResponse)
 
 /** Both have an account, and [seller] offers a bike. */
-private suspend fun shop(seller: Person, buyer: Person): Shop {
+internal suspend fun shop(seller: Person, buyer: Person): Shop {
     val sellers = seller.opened("Main", "UAH")
     val buyers = buyer.opened("Main", "UAH")
     val id = UUID.randomUUID().toString()
@@ -247,28 +247,29 @@ private suspend fun shop(seller: Person, buyer: Person): Shop {
     return Shop(id, sellers, buyers)
 }
 
-private suspend fun Person.buy(
+internal suspend fun Person.buy(
     listingId: String,
     from: AccountResponse,
     seller: Person,
     id: String = UUID.randomUUID().toString(),
-): HttpResponse = pay(from, person(seller), PRICE, id, heldFor = listingId)
+    lockerId: String? = null,
+): HttpResponse = pay(from, person(seller), PRICE, id, heldFor = listingId, heldTerms = lockerId)
 
-private suspend fun Person.step(orderId: String, step: String): HttpResponse =
+internal suspend fun Person.step(orderId: String, step: String): HttpResponse =
     call(HttpMethod.Put, "$ORDERS/$orderId/$step")
 
-private suspend fun Person.orders(): List<OrderResponse> =
+internal suspend fun Person.orders(): List<OrderResponse> =
     call(HttpMethod.Get, ORDERS).read<MyOrdersResponse>().orders
 
-private suspend fun Person.order(): OrderResponse = orders().single()
+internal suspend fun Person.order(): OrderResponse = orders().single()
 
-private suspend fun Person.balance(): Long = changes().accounts.first().balanceMinor
+internal suspend fun Person.balance(): Long = changes().accounts.first().balanceMinor
 
 private suspend fun Person.deleteProfile(): HttpResponse =
     call(HttpMethod.Post, "/v1/profile/delete", DeleteProfileRequest(Person.PASSWORD))
 
 /** How the order [id] ended by itself. */
-private suspend fun Person.ended(id: String): Pair<String, String?> = withTimeout(20.seconds) {
+internal suspend fun Person.ended(id: String): Pair<String, String?> = withTimeout(20.seconds) {
     var order = orders().single { it.id == id }
     while (order.endedBy == null) {
         delay(100.milliseconds)
@@ -278,18 +279,18 @@ private suspend fun Person.ended(id: String): Pair<String, String?> = withTimeou
 }
 
 /** Other signals may come before it. */
-private suspend fun DefaultClientWebSocketSession.awaitChange() {
+internal suspend fun DefaultClientWebSocketSession.awaitChange() {
     while (nextText() != MarketplaceSignal.CHANGED) continue
 }
 
 private fun OrderResponse.whoAndWhere() = listOf(status, personId, personName)
 
-private fun assertIn(days: Int, deadline: Long?) {
+internal fun assertIn(days: Int, deadline: Long?) {
     val left = assertNotNull(deadline) - System.currentTimeMillis()
     assertTrue(abs(left - days.days.inWholeMilliseconds) < 1.minutes.inWholeMilliseconds, "$left ms are left")
 }
 
-private fun PostgreSQLContainer.passDeadline(orderId: String) {
+internal fun PostgreSQLContainer.passDeadline(orderId: String) {
     DriverManager.getConnection(jdbcUrl, username, password).use { connection ->
         connection.prepareStatement("UPDATE marketplace_order SET deadline = 1 WHERE id = ?::uuid").use { statement ->
             statement.setString(1, orderId)
@@ -299,7 +300,7 @@ private fun PostgreSQLContainer.passDeadline(orderId: String) {
 }
 
 private const val ORDERS = "/v1/marketplace/orders"
-private const val PRICE = 100_00L
+internal const val PRICE = 100_00L
 
 /** What the bank gives with the first account. */
-private const val START = 50_000_00L
+internal const val START = 50_000_00L

@@ -11,8 +11,11 @@ import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderEnders
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
+import io.github.patrikstar.plaza.feature.marketplace.contract.ParcelResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.ParcelStatuses
 import io.github.patrikstar.plaza.feature.marketplace.database.ListingEntity
 import io.github.patrikstar.plaza.feature.marketplace.database.OrderEntity
+import io.github.patrikstar.plaza.feature.marketplace.database.ParcelColumns
 import io.github.patrikstar.plaza.feature.marketplace.domain.Listing
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingCategory
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingCondition
@@ -22,10 +25,14 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.ListingQuery
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingRules
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingStatus
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingSummary
+import io.github.patrikstar.plaza.feature.marketplace.domain.Locker
+import io.github.patrikstar.plaza.feature.marketplace.domain.LockerId
 import io.github.patrikstar.plaza.feature.marketplace.domain.Order
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderEnder
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderId
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
+import io.github.patrikstar.plaza.feature.marketplace.domain.Parcel
+import io.github.patrikstar.plaza.feature.marketplace.domain.ParcelStatus
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.time.Instant
@@ -110,6 +117,20 @@ internal fun OrderResponse.toEntity() = OrderEntity(
     createdAt = createdAt,
     deadline = deadline,
     endedBy = endedBy,
+    parcel = parcel?.toColumns(),
+)
+
+private fun ParcelResponse.toColumns() = ParcelColumns(
+    number = number,
+    status = status,
+    lockerId = locker.id,
+    city = locker.city,
+    address = locker.address,
+    acceptedAt = acceptedAt,
+    sentAt = sentAt,
+    readyAt = readyAt,
+    collectedAt = collectedAt,
+    collectBy = collectBy,
 )
 
 internal fun OrderEntity.toDomain(photos: PhotoUrls, timeZone: TimeZone) = Order(
@@ -125,7 +146,22 @@ internal fun OrderEntity.toDomain(photos: PhotoUrls, timeZone: TimeZone) = Order
     createdOn = dayOf(createdAt, timeZone),
     deadline = deadline?.let { dayOf(it, timeZone) },
     endedBy = endedBy?.let(::orderEnderOf),
+    parcel = parcel?.toDomain(timeZone),
 )
+
+private fun ParcelColumns.toDomain(timeZone: TimeZone): Parcel {
+    fun Long.toTime() = Instant.fromEpochMilliseconds(this).toLocalDateTime(timeZone)
+    return Parcel(
+        number = number,
+        status = parcelStatusOf(status),
+        locker = Locker(LockerId(lockerId), city, address),
+        acceptedAt = acceptedAt?.toTime(),
+        sentAt = sentAt?.toTime(),
+        readyAt = readyAt?.toTime(),
+        collectedAt = collectedAt?.toTime(),
+        collectBy = collectBy?.toTime()?.date,
+    )
+}
 
 internal fun ListingDraft.toApi() = ListingRequest(
     title = title,
@@ -178,6 +214,7 @@ private fun listingStatusOf(key: String): ListingStatus = when (key) {
 
 private fun orderStatusOf(key: String): OrderStatus = when (key) {
     OrderStatuses.PAID -> OrderStatus.Paid
+    OrderStatuses.SHIPPED -> OrderStatus.Shipped
     OrderStatuses.HANDED_OVER -> OrderStatus.HandedOver
     OrderStatuses.COMPLETED -> OrderStatus.Completed
     OrderStatuses.CANCELLED -> OrderStatus.Cancelled
@@ -187,5 +224,17 @@ private fun orderStatusOf(key: String): OrderStatus = when (key) {
 private fun orderEnderOf(key: String): OrderEnder = when (key) {
     OrderEnders.BUYER -> OrderEnder.Buyer
     OrderEnders.SELLER -> OrderEnder.Seller
+    OrderEnders.DELIVERY -> OrderEnder.Delivery
     else -> OrderEnder.Deadline
+}
+
+private fun parcelStatusOf(key: String): ParcelStatus = when (key) {
+    ParcelStatuses.ANNOUNCED -> ParcelStatus.Announced
+    ParcelStatuses.ACCEPTED -> ParcelStatus.Accepted
+    ParcelStatuses.IN_TRANSIT -> ParcelStatus.InTransit
+    ParcelStatuses.READY -> ParcelStatus.Ready
+    ParcelStatuses.COLLECTED -> ParcelStatus.Collected
+    ParcelStatuses.RETURNED -> ParcelStatus.Returned
+    ParcelStatuses.CANCELLED -> ParcelStatus.Cancelled
+    else -> error("A parcel can't be $key")
 }

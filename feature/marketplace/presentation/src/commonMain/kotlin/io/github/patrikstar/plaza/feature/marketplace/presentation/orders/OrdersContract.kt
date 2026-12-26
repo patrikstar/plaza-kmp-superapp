@@ -5,7 +5,10 @@ public data class OrdersUiState(
     val orders: List<OrderItem> = emptyList(),
 )
 
-/** @property needsMe the next step is mine. */
+/**
+ * @property needsMe the next step is mine.
+ * @property isByParcel the two people don't meet.
+ */
 public data class OrderItem(
     val id: String,
     val title: String,
@@ -15,9 +18,11 @@ public data class OrderItem(
     val isMineToSell: Boolean,
     val status: OrderStatusUi,
     val needsMe: Boolean,
+    val isByParcel: Boolean = false,
 )
 
-public enum class OrderStatusUi { Paid, HandedOver, Completed, Cancelled }
+/** [Ready]: shipped, and in the buyer's locker. */
+public enum class OrderStatusUi { Paid, Shipped, Ready, HandedOver, Completed, Cancelled }
 
 public sealed interface OrdersIntent {
     public data class OrderClicked(val orderId: String) : OrdersIntent

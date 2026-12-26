@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.feature.marketplace.contract.ListingSorts
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingSummaryResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingsResponse
+import io.github.patrikstar.plaza.feature.marketplace.contract.LockersResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApiErrorCodes
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceRules
 import io.github.patrikstar.plaza.feature.marketplace.contract.MyListingsResponse
@@ -41,6 +42,7 @@ internal class DemoMarketplace(
                 "mine" -> DemoAnswer.ok(MyListingsResponse.serializer(), MyListingsResponse(mine()))
                 else -> listing(id, request)
             }
+            "lockers" -> DemoAnswer.ok(LockersResponse.serializer(), findLockers(request.query["q"].orEmpty()))
             "orders" -> if (id == null) {
                 DemoAnswer.ok(MyOrdersResponse.serializer(), orders.mine())
             } else {
