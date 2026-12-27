@@ -80,7 +80,8 @@ final class PhotoCamera {
             }
             delegate = nil
             guard let file else { return nil }
-            return await Task.detached { smallJPEG(from: file) }.value
+            // As on Android, small print stays readable, and a photo takes a few hundred kilobytes.
+            return await Task.detached { smallJPEG(from: file, maxSide: 1600, maxBytes: 2_000_000) }.value
         #endif
     }
 
@@ -117,21 +118,5 @@ private nonisolated final class PhotoDelegate: NSObject, AVCapturePhotoCaptureDe
 
     func photoOutput(_: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: (any Error)?) {
         onFile(error == nil ? photo.fileDataRepresentation() : nil)
-    }
-}
-
-/// Drawn anew: upright, and without the metadata of the camera's file, such as the place. As on Android, small print stays
-/// readable, and a photo takes a few hundred kilobytes (the server's limit is 2 MB).
-private nonisolated func smallJPEG(from file: Data) -> Data? {
-    guard let picture = UIImage(data: file) else { return nil }
-    let maxSide = 1600.0
-    let scale = min(1, maxSide / max(picture.size.width, picture.size.height))
-    let size = CGSize(width: picture.size.width * scale, height: picture.size.height * scale)
-    let format = UIGraphicsImageRendererFormat()
-    // Pixels, not the points of this screen.
-    format.scale = 1
-    format.opaque = true
-    return UIGraphicsImageRenderer(size: size, format: format).jpegData(withCompressionQuality: 0.85) { _ in
-        picture.draw(in: CGRect(origin: .zero, size: size))
     }
 }

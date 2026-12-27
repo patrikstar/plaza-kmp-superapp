@@ -14,7 +14,6 @@ import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsAp
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsSignal
 import io.ktor.http.HttpMethod
-import io.ktor.http.HttpStatusCode
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
@@ -53,7 +52,7 @@ internal class DemoSubscriptions(
         if (cardId != null) {
             val account = accounts.findCard(cardId)?.let { accounts.findOpen(it.accountId) }
             if (account?.currency != request.currency) {
-                return DemoAnswer.problem(HttpStatusCode.Conflict, SubscriptionsApiErrorCodes.CARD_UNUSABLE)
+                return conflict(SubscriptionsApiErrorCodes.CARD_UNUSABLE)
             }
         }
         val paid = subscriptions[id]?.charge?.takeIf { it.status == ChargeStatuses.PAID }

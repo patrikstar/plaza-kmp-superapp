@@ -6,7 +6,6 @@
     <string name="day_today">Today</string>
     <string name="day_yesterday">Yesterday</string>
     <!-- Day, month in a date, year. -->
-    <string name="day_long">%2$s %1$d, %3$d</string>
     <!-- Day, month in a date. -->
     <string name="day_short">%2$s %1$d</string>
 

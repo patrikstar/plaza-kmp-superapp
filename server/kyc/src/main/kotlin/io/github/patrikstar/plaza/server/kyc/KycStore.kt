@@ -2,9 +2,8 @@ package io.github.patrikstar.plaza.server.kyc
 
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationDetails
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
+import io.github.patrikstar.plaza.server.common.inTransaction
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.and
@@ -34,13 +33,9 @@ internal data class ApplicationRecord(
 }
 
 internal class KycStore(private val database: Database) {
-    /**
-     * Runs [block] as one transaction: if it throws, nothing it wrote is kept. JDBC blocks its thread, so it runs on the
-     * IO dispatcher and not on Ktor's threads.
-     */
-    suspend fun <R> transaction(block: KycRecords.() -> R): R = withContext(Dispatchers.IO) {
-        transaction(database) { KycRecords.block() }
-    }
+    /** See [inTransaction]. */
+    suspend fun <R> transaction(block: KycRecords.() -> R): R =
+        database.inTransaction { KycRecords.block() }
 }
 
 /** Works inside a [KycStore.transaction] only. The tables are created by `db/migration`, not from these objects. */

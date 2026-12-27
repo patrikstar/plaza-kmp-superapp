@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.subscriptions.domain.BillingPeriod
 import io.github.patrikstar.plaza.feature.subscriptions.domain.Charge
 import io.github.patrikstar.plaza.feature.subscriptions.domain.ChargeProblem

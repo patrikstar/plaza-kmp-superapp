@@ -3,6 +3,8 @@ package io.github.patrikstar.plaza.feature.transfers.presentation.testing
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.core.testing.eur
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
@@ -26,7 +28,6 @@ import io.github.patrikstar.plaza.feature.transfers.domain.TransfersRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.ExchangeRate
 import io.github.patrikstar.plaza.shared.kernel.Iban
-import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -34,10 +35,6 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 
 internal data object Home : Route
-
-internal fun uah(minor: Long) = Money(minor, Currency.UAH)
-
-internal fun eur(minor: Long) = Money(minor, Currency.EUR)
 
 internal val EVERYDAY = BankAccount(AccountId("everyday"), "Everyday", "UA903052992990004149123456789", uah(10_000_00))
 internal val TRAVEL = BankAccount(AccountId("travel"), "Travel", "UA373220010000026205301234567", eur(500_00))

@@ -7,10 +7,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
+import io.github.patrikstar.plaza.core.presentation.format.clockTime
 import io.github.patrikstar.plaza.feature.chat.presentation.ChatDay
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.ui.resources.Res
-import io.github.patrikstar.plaza.feature.chat.ui.resources.day_long
 import io.github.patrikstar.plaza.feature.chat.ui.resources.day_short
 import io.github.patrikstar.plaza.feature.chat.ui.resources.day_today
 import io.github.patrikstar.plaza.feature.chat.ui.resources.day_yesterday
@@ -33,7 +33,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun dayText(day: ChatDay): String = when {
     day.isToday -> stringResource(Res.string.day_today)
     day.isYesterday -> stringResource(Res.string.day_yesterday)
-    else -> stringResource(Res.string.day_long, day.day, PlazaStrings.monthInDate(day.month), day.year)
+    else -> PlazaStrings.longDate(day.day, day.month, day.year)
 }
 
 /** When a chat was last written in, as short as it can be: "14:05", "Yesterday", "December 18". */
@@ -43,10 +43,6 @@ internal fun lastMessageTime(day: ChatDay, hour: Int, minute: Int): String = whe
     day.isYesterday -> stringResource(Res.string.day_yesterday)
     else -> stringResource(Res.string.day_short, day.day, PlazaStrings.monthInDate(day.month))
 }
-
-/** 24-hour `14:05`: the format both of the app's languages use. */
-internal fun clockTime(hour: Int, minute: Int): String =
-    "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"
 
 /** "typing…", in a group with the names; `null` when nobody is. */
 @Composable

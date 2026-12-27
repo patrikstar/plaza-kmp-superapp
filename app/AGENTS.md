@@ -18,6 +18,7 @@
   processor generates their DAOs here, `plazaDatabaseModule` binds the database, `DatabaseTransactions` and each
   DAO. Schema in `schemas/`, checked by `PlazaDatabaseSchemaTest`; a change is a new version with
   a migration in `Migrations.kt` (ADR-047). A feature with tables adds them here once.
+- `databaseTesting/`: `inMemoryDatabase()` for the data layers' tests; only `commonTest.dependencies` may use it.
 - `demo/`: the demo (ADR-040): `InAppDemoServer` answers for our server from memory, `LocalDemoData` fills Split and
   Budget. A new endpoint that a screen needs also needs an answer here. The photos of its listings are files in `demoPhotos/`
   (Compose resources, so not in the SwiftUI app); every one needs a free license and a line in `PHOTOS.md`.

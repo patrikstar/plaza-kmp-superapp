@@ -1,8 +1,7 @@
 package io.github.patrikstar.plaza.server.chat
 
+import io.github.patrikstar.plaza.server.common.inTransaction
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.Table
@@ -17,7 +16,6 @@ import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.Query
 import org.jetbrains.exposed.v1.jdbc.batchInsert
 import org.jetbrains.exposed.v1.jdbc.deleteWhere
-import org.jetbrains.exposed.v1.jdbc.insert
 import org.jetbrains.exposed.v1.jdbc.insertIgnore
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
@@ -50,13 +48,9 @@ internal data class MessageRecord(
 internal class ReactionRecord(val messageId: UUID, val userId: UUID, val emoji: String)
 
 internal class ChatStore(private val database: Database) {
-    /**
-     * Runs [block] as one transaction: if it throws, nothing it wrote is kept. JDBC blocks its thread, so it runs on the
-     * IO dispatcher and not on Ktor's threads.
-     */
-    suspend fun <R> transaction(block: ChatRecords.() -> R): R = withContext(Dispatchers.IO) {
-        transaction(database) { ChatRecords.block() }
-    }
+    /** See [inTransaction]. */
+    suspend fun <R> transaction(block: ChatRecords.() -> R): R =
+        database.inTransaction { ChatRecords.block() }
 }
 
 /** Works inside a [ChatStore.transaction] only. The tables are created by `db/migration`, not from these objects. */

@@ -47,7 +47,7 @@ struct ConversationView: View {
             await model.observe()
         }
         // `items` is there once the task above has made the ViewModel. Both run only while the screen is visible.
-        .task(id: items == nil) { await observeMessages() }
+        .task(id: items == nil) { await observePages(of: items) { messages = $0 } }
         .onAppear { isOnScreen = true }
         .onDisappear { isOnScreen = false }
         // Only messages somebody could see are read. Told again when the ViewModel is there.
@@ -60,16 +60,6 @@ struct ConversationView: View {
     private struct Visibility: Equatable {
         let isVisible: Bool
         let hasModel: Bool
-    }
-
-    private func observeMessages() async {
-        guard let items else { return }
-        // Throws only when the task is cancelled.
-        async let pages: Void? = try? await skie(items).keepLoading()
-        for await newMessages in items.state {
-            messages = newMessages
-        }
-        _ = await pages
     }
 
     private func makeModel() -> ConversationModel {
@@ -157,13 +147,6 @@ struct MessagesErrorView: View {
     let onRetry: () -> Void
 
     var body: some View {
-        VStack(spacing: PlazaSpacing.xs) {
-            Text("The messages didn’t load.")
-                .plazaTextStyle(.body)
-                .foregroundStyle(Color.plazaTextPrimary)
-            Button("Try again", action: onRetry)
-        }
-        .padding(PlazaSpacing.md)
-        .frame(maxWidth: .infinity)
+        LoadErrorView(text: Text("The messages didn’t load."), onRetry: onRetry).padding(PlazaSpacing.md)
     }
 }

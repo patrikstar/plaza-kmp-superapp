@@ -8,6 +8,8 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.eur
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.split.api.SplitPeopleSource
 import io.github.patrikstar.plaza.feature.split.api.SplitPerson
 import io.github.patrikstar.plaza.feature.transfers.api.FixedAmount
@@ -21,8 +23,6 @@ import io.github.patrikstar.plaza.feature.transfers.presentation.testing.FakeTra
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.OLENA
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.TRAVEL
-import io.github.patrikstar.plaza.feature.transfers.presentation.testing.eur
-import io.github.patrikstar.plaza.feature.transfers.presentation.testing.uah
 import io.github.patrikstar.plaza.shared.kernel.Iban
 import kotlin.test.Test
 import kotlin.test.assertEquals

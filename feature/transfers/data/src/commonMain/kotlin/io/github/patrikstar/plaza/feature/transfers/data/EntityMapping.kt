@@ -15,9 +15,9 @@ import io.github.patrikstar.plaza.feature.transfers.domain.Recipient
 import io.github.patrikstar.plaza.feature.transfers.domain.RecipientAccount
 import io.github.patrikstar.plaza.feature.transfers.domain.RecipientId
 import io.github.patrikstar.plaza.shared.kernel.CardNumber
-import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Iban
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -89,10 +89,4 @@ internal fun PersonTransferEntity.toSummary(myId: String?): TransferSummary? {
     )
 }
 
-internal fun money(amountMinor: Long, currencyCode: String) = Money(
-    amountMinor,
-    Currency(currencyCode, FRACTION_DIGITS),
-)
-
-/** Of every currency money moves in (`TransfersRules.CURRENCIES`). */
-private const val FRACTION_DIGITS = 2
+internal fun money(amountMinor: Long, currencyCode: String) = Money(amountMinor, bankCurrency(currencyCode))

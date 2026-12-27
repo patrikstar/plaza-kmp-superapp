@@ -5,7 +5,7 @@ import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.network.CurrentUser
-import io.github.patrikstar.plaza.core.network.retryingForever
+import io.github.patrikstar.plaza.core.network.followServer
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
 import io.github.patrikstar.plaza.feature.kyc.domain.ApplicationStatus
@@ -47,14 +47,7 @@ internal class ServerKycRepository(
         }
     }
 
-    private suspend fun follow(): Nothing = retryingForever { works ->
-        // A request first: it renews an expired token, and works where WebSockets are blocked.
-        refresh().getOrThrow()
-        server.listen {
-            works()
-            refresh().getOrThrow()
-        }
-    }
+    private suspend fun follow(): Nothing = followServer(server::listen, refresh = ::refresh)
 
     @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeApplication(): Flow<IdentityApplication> = currentUser.id.flatMapLatest { userId ->

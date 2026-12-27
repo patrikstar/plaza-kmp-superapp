@@ -8,6 +8,8 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.eur
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.feature.transfers.domain.TransferBetweenAccounts
@@ -18,8 +20,6 @@ import io.github.patrikstar.plaza.feature.transfers.presentation.testing.FakeTra
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.SAVINGS
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.TRAVEL
-import io.github.patrikstar.plaza.feature.transfers.presentation.testing.eur
-import io.github.patrikstar.plaza.feature.transfers.presentation.testing.uah
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.ExchangeRate
 import kotlin.test.Test

@@ -1,12 +1,11 @@
 package io.github.patrikstar.plaza.server.auth
 
+import io.github.patrikstar.plaza.server.common.inTransaction
 import io.github.patrikstar.plaza.shared.kernel.Country
 import java.time.Instant
 import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
@@ -30,9 +29,8 @@ import org.jetbrains.exposed.v1.jdbc.update
 internal class PostgresAuthStore(private val database: Database) : AuthStore {
 
     /** JDBC blocks its thread, so it runs on the IO dispatcher and not on Ktor's threads. */
-    override suspend fun <R> transaction(block: AuthRecords.() -> R): R = withContext(Dispatchers.IO) {
-        transaction(database) { PostgresAuthRecords.block() }
-    }
+    override suspend fun <R> transaction(block: AuthRecords.() -> R): R =
+        database.inTransaction { PostgresAuthRecords.block() }
 }
 
 /** Works inside an Exposed transaction only. The tables are created by `db/migration`, not from these objects. */

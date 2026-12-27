@@ -3,10 +3,9 @@ package io.github.patrikstar.plaza.server.delivery
 import io.github.patrikstar.plaza.server.common.Locker
 import io.github.patrikstar.plaza.server.common.Parcel
 import io.github.patrikstar.plaza.server.common.ParcelStatus
+import io.github.patrikstar.plaza.server.common.hasText
+import io.github.patrikstar.plaza.server.common.inTransaction
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.jetbrains.exposed.v1.core.LikePattern
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
 import org.jetbrains.exposed.v1.core.and
@@ -14,7 +13,6 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.lessEq
-import org.jetbrains.exposed.v1.core.like
 import org.jetbrains.exposed.v1.core.plus
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -45,10 +43,9 @@ internal data class ParcelRecord(
 )
 
 internal class DeliveryStore(private val database: Database) {
-    /** Runs [block] as one transaction, on the IO dispatcher: JDBC blocks its thread. */
-    suspend fun <R> transaction(block: DeliveryRecords.() -> R): R = withContext(Dispatchers.IO) {
-        transaction(database) { DeliveryRecords.block() }
-    }
+    /** See [inTransaction]. */
+    suspend fun <R> transaction(block: DeliveryRecords.() -> R): R =
+        database.inTransaction { DeliveryRecords.block() }
 }
 
 /** Works inside a transaction only. The tables are created by `db/migration`, not from these objects. */
@@ -56,13 +53,7 @@ internal object DeliveryRecords {
 
     fun lockers(words: List<String>, limit: Int): List<Locker> {
         val found = Lockers.selectAll()
-        // As text a person typed: `%` and `_` in it are ordinary characters.
-        words.forEach { word ->
-            found.andWhere {
-                Lockers.searchText like
-                    (LikePattern("%", LIKE_ESCAPE) + LikePattern.ofLiteral(word, LIKE_ESCAPE) + "%")
-            }
-        }
+        words.forEach { word -> found.andWhere { Lockers.searchText hasText word } }
         return found.orderBy(Lockers.city).orderBy(Lockers.id).limit(limit).map { it.toLocker() }
     }
 
@@ -139,7 +130,6 @@ internal object DeliveryRecords {
 }
 
 /** Both parts of a pattern need the same one to be joined. */
-private const val LIKE_ESCAPE = '\\'
 
 private object Lockers : Table("delivery_locker") {
     val id = text("id")

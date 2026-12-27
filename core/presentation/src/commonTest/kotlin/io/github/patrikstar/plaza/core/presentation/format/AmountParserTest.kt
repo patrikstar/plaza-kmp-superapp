@@ -80,6 +80,27 @@ class AmountParserTest {
     }
 
     @Test
+    fun rejectsAmountsAboveTheMaximum() {
+        assertEquals(valid(500), AmountParser.parse("5", uah, maxMinor = 500))
+        assertEquals(invalid(AmountInputError.TooLarge), AmountParser.parse("5.01", uah, maxMinor = 500))
+        assertEquals(invalid(AmountInputError.Required), AmountParser.parse("", uah, maxMinor = 500))
+    }
+
+    @Test
+    fun anEmptyBoundIsAnOpenEnd() {
+        val open = AmountParser.parseBound(" ", uah)
+        assertEquals(null, open.money)
+        assertEquals(null, open.error)
+        assertEquals(Money(5_00, uah), AmountParser.parseBound("5", uah).money)
+        assertEquals(AmountInputError.InvalidFormat, AmountParser.parseBound("abc", uah).error)
+
+        val five = AmountParser.parseBound("5", uah)
+        assertEquals(true, five.isAbove(AmountParser.parseBound("4", uah)))
+        assertEquals(false, five.isAbove(five))
+        assertEquals(false, five.isAbove(open))
+    }
+
+    @Test
     fun toInputIsTheInverseOfParse() {
         val uah = Currency.UAH
         assertEquals("1234.50", AmountParser.toInput(Money(1_234_50, uah)))

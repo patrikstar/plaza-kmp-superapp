@@ -46,6 +46,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.core.presentation.format.clockTime
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.MoneyKindUi
 import io.github.patrikstar.plaza.feature.chat.presentation.MoneyStatusUi
@@ -55,7 +56,6 @@ import io.github.patrikstar.plaza.feature.chat.presentation.conversation.Convers
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.QuoteUi
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ReactionUi
 import io.github.patrikstar.plaza.feature.chat.ui.StatusIcon
-import io.github.patrikstar.plaza.feature.chat.ui.clockTime
 import io.github.patrikstar.plaza.feature.chat.ui.moneyKindText
 import io.github.patrikstar.plaza.feature.chat.ui.moneyStatusText
 import io.github.patrikstar.plaza.feature.chat.ui.moneySummary

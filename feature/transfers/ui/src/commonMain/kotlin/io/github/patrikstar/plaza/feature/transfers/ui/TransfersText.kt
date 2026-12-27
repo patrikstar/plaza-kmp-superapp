@@ -2,10 +2,10 @@ package io.github.patrikstar.plaza.feature.transfers.ui
 
 import androidx.compose.runtime.Composable
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
+import io.github.patrikstar.plaza.core.presentation.format.clockTime
 import io.github.patrikstar.plaza.feature.transfers.presentation.payment.LocalTimeUi
 import io.github.patrikstar.plaza.feature.transfers.presentation.payment.PaymentStatusUi
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.Res
-import io.github.patrikstar.plaza.feature.transfers.ui.resources.date_long
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.date_time
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_status_completed
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_status_held
@@ -29,6 +29,6 @@ internal fun paymentStatusText(status: PaymentStatusUi): String = stringResource
 @Composable
 internal fun dateTimeText(time: LocalTimeUi): String = stringResource(
     Res.string.date_time,
-    stringResource(Res.string.date_long, time.day, PlazaStrings.monthInDate(time.month), time.year),
-    "${time.hour.toString().padStart(2, '0')}:${time.minute.toString().padStart(2, '0')}",
+    PlazaStrings.longDate(time.day, time.month, time.year),
+    clockTime(time.hour, time.minute),
 )

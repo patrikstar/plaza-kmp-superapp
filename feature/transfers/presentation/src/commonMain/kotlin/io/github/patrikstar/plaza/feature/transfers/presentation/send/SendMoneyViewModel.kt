@@ -21,7 +21,7 @@ import io.github.patrikstar.plaza.feature.transfers.domain.RecipientName
 import io.github.patrikstar.plaza.feature.transfers.domain.TransferKey
 import io.github.patrikstar.plaza.feature.transfers.domain.TransfersErrorCodes
 import io.github.patrikstar.plaza.feature.transfers.domain.TransfersRepository
-import io.github.patrikstar.plaza.feature.transfers.presentation.transfer.AccountOption
+import io.github.patrikstar.plaza.feature.transfers.presentation.transfer.toOption
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.uuid.Uuid
@@ -110,7 +110,7 @@ public class SendMoneyViewModel internal constructor(
         reduce {
             copy(
                 isLoading = false,
-                accounts = usable.map { it.toOption() },
+                accounts = usable.map { it.toOption(moneyFormatter) },
                 recipients = sources.recipients.map { it.toOption() },
                 people = sources.people.map { PersonOption(it.name, it.groupName) },
                 // A kept recipient forgotten meanwhile: back to typing one in.
@@ -299,13 +299,6 @@ public class SendMoneyViewModel internal constructor(
             SendStep.Code -> reduce { copy(step = SendStep.Review, code = "", codeError = null) }
         }
     }
-
-    private fun BankAccount.toOption() = AccountOption(
-        id = id.value,
-        name = name,
-        balance = moneyFormatter.formatAbsolute(balance),
-        currencyCode = currency.code,
-    )
 
     private fun Recipient.toOption() = RecipientOption(
         id = id.value,

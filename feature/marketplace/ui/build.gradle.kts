@@ -15,7 +15,7 @@ kotlin {
             api(projects.core.designsystem)
         }
         iosMain.dependencies {
-            // NSData.toByteArray() for the picked photos.
+            // UIImage.redrawn() and toJpeg() for the picked photos.
             implementation(projects.core.common)
         }
         androidMain.dependencies {

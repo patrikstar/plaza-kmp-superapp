@@ -35,17 +35,7 @@ struct FeedView: View {
             await model.observe()
         }
         // `items` is there once the task above has made the ViewModel. Both run only while the screen is visible.
-        .task(id: items == nil) { await observeListings() }
-    }
-
-    private func observeListings() async {
-        guard let items else { return }
-        // Throws only when the task is cancelled.
-        async let pages: Void? = try? await skie(items).keepLoading()
-        for await newListings in items.state {
-            listings = newListings
-        }
-        _ = await pages
+        .task(id: items == nil) { await observePages(of: items) { listings = $0 } }
     }
 
     private func makeModel() -> FeedModel {
@@ -118,7 +108,9 @@ struct FeedScreen: View {
             Button("Sell something") { send(FeedIntentSellClicked.shared) }
                 .buttonStyle(PlazaButtonStyle(.primary, fullWidth: true))
         }
-        .modifier(FiltersSheet(form: state.filtersForm, canClear: state.activeFilters > 0, send: send))
+        .formSheet(state.filtersForm, onDismiss: { send(FeedIntentFiltersDismissed.shared) }) { form in
+            FiltersForm(form: form, canClear: state.activeFilters > 0, send: send)
+        }
     }
 }
 
@@ -206,12 +198,7 @@ private struct FeedGrid: View {
     }
 
     private var loadError: some View {
-        VStack(spacing: PlazaSpacing.xs) {
-            Text("The listings didn’t load.").plazaTextStyle(.body)
-            Button("Try again", action: onRetry)
-        }
-        .frame(maxWidth: .infinity)
-        .padding(PlazaSpacing.md)
+        LoadErrorView(text: Text("The listings didn’t load."), onRetry: onRetry).padding(PlazaSpacing.md)
     }
 }
 

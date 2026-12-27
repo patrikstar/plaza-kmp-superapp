@@ -39,6 +39,7 @@ import androidx.paging.compose.itemKey
 import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
 import io.github.patrikstar.plaza.core.designsystem.component.AmountSize
 import io.github.patrikstar.plaza.core.designsystem.component.AmountText
+import io.github.patrikstar.plaza.core.designsystem.component.LoadErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
@@ -56,7 +57,6 @@ import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
-import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
@@ -403,12 +403,7 @@ private fun TransactionRow(item: HistoryItem.Transaction, onIntent: (AccountHist
 }
 
 @Composable
-private fun LoadError(onRetry: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(PlazaSpacing.md), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(Res.string.history_error), style = PlazaTheme.typography.body)
-        TextButton(onClick = onRetry) { Text(PlazaStrings.retry()) }
-    }
-}
+private fun LoadError(onRetry: () -> Unit) = LoadErrorMessage(stringResource(Res.string.history_error), onRetry)
 
 @Composable
 private fun Empty() {

@@ -12,7 +12,6 @@ import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
 import io.github.patrikstar.plaza.feature.marketplace.contract.ParcelResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.ParcelStatuses
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentRequest
-import io.ktor.http.HttpStatusCode
 import kotlin.time.Clock
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.days
@@ -175,7 +174,7 @@ internal class DemoOrders(
 
     private fun deadlineIn(time: Duration) = (clock.now() + time).toEpochMilliseconds()
 
-    private fun movedOn() = DemoAnswer.problem(HttpStatusCode.Conflict, MarketplaceApiErrorCodes.ORDER_MOVED_ON)
+    private fun movedOn() = conflict(MarketplaceApiErrorCodes.ORDER_MOVED_ON)
 
     private companion object {
         /** As on the server. */

@@ -13,7 +13,6 @@ import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionStatuses
 import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Iban
-import io.ktor.http.HttpStatusCode
 import kotlin.random.Random
 import kotlin.time.Clock
 import kotlin.uuid.ExperimentalUuidApi
@@ -191,8 +190,6 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
 internal class DemoLinePayment(val id: String, val status: String, val purpose: String? = null)
 
 private fun digits(count: Int) = buildString { repeat(count) { append(Random.nextInt(10)) } }
-
-private fun conflict(code: String) = DemoAnswer.problem(HttpStatusCode.Conflict, code)
 
 /** The same numbers as on the server: not a real bank's code, and cards that start like their network's. */
 internal const val PLAZA_BANK = "999999"

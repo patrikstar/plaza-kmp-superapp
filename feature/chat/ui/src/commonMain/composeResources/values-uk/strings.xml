@@ -5,7 +5,6 @@
 
     <string name="day_today">Сьогодні</string>
     <string name="day_yesterday">Учора</string>
-    <string name="day_long">%1$d %2$s %3$d</string>
     <string name="day_short">%1$d %2$s</string>
 
     <string name="status_sending">Надсилається</string>

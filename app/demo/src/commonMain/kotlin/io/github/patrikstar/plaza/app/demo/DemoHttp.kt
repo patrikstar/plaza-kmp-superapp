@@ -41,4 +41,6 @@ internal class DemoAnswer private constructor(val status: HttpStatusCode, val ty
     }
 }
 
+internal fun conflict(code: String) = DemoAnswer.problem(HttpStatusCode.Conflict, code)
+
 private val DemoJson = Json { ignoreUnknownKeys = true }

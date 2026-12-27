@@ -16,7 +16,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -30,6 +29,7 @@ import androidx.compose.ui.unit.sp
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
+import io.github.patrikstar.plaza.core.designsystem.window.rememberHideThen
 import io.github.patrikstar.plaza.core.designsystem.window.rememberPlazaSheetState
 import io.github.patrikstar.plaza.feature.chat.presentation.MessageStatusUi
 import io.github.patrikstar.plaza.feature.chat.presentation.conversation.ConversationIntent
@@ -45,7 +45,6 @@ import io.github.patrikstar.plaza.feature.chat.ui.resources.message_edit
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_react
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_reply
 import io.github.patrikstar.plaza.feature.chat.ui.resources.message_unreact
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.painterResource
@@ -56,13 +55,13 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun MessageMenuSheet(menu: MessageMenu, onIntent: (ConversationIntent) -> Unit) {
     val sheet = rememberPlazaSheetState()
-    val scope = rememberCoroutineScope()
+    val hideThen = rememberHideThen(sheet)
     PlazaModalSheet(
         onDismissRequest = { onIntent(ConversationIntent.MessageMenuDismissed) },
         sheetState = sheet,
     ) {
         // Slides away first: every choice also closes the menu.
-        MenuContent(menu, onIntent = { scope.launch { sheet.hide() }.invokeOnCompletion { _ -> onIntent(it) } })
+        MenuContent(menu, onIntent = { intent -> hideThen { onIntent(intent) } })
     }
 }
 

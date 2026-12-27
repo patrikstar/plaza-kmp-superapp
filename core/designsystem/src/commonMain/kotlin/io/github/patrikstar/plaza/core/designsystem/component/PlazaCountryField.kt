@@ -3,26 +3,16 @@ package io.github.patrikstar.plaza.core.designsystem.component
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.RadioButton
-import androidx.compose.material3.RadioButtonDefaults
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.semantics.Role
@@ -31,15 +21,14 @@ import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import io.github.patrikstar.plaza.core.designsystem.resources.Res
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_country_pick
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
+import io.github.patrikstar.plaza.core.designsystem.window.rememberHideThen
 import io.github.patrikstar.plaza.core.designsystem.window.rememberPlazaSheetState
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -87,8 +76,8 @@ public fun PlazaCountryField(
 @Composable
 private fun CountrySheet(title: String, selected: String?, onSelect: (String) -> Unit, onClose: () -> Unit) {
     val sheet = rememberPlazaSheetState()
-    val scope = rememberCoroutineScope()
-    val hide: () -> Unit = { scope.launch { sheet.hide() }.invokeOnCompletion { onClose() } }
+    val hideThen = rememberHideThen(sheet)
+    val hide = { hideThen(onClose) }
     PlazaModalSheet(onDismissRequest = onClose, sheetState = sheet) {
         PlazaSheetHeader(title = title, onCancel = hide, confirmText = null)
         PlazaCountryList(
@@ -117,37 +106,12 @@ public fun PlazaCountryList(
         contentPadding = PaddingValues(bottom = PlazaSpacing.lg),
     ) {
         items(countries, key = { it.code }) { country ->
-            CountryOption(country.name, isSelected = country.code == selectedCode) { onSelect(country.code) }
+            PlazaOptionRow(country.name, selected = country.code == selectedCode) { onSelect(country.code) }
         }
     }
 }
 
 private const val ROWS_ABOVE_SELECTED = 3
-
-@Composable
-private fun CountryOption(name: String, isSelected: Boolean, onClick: () -> Unit) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .heightIn(min = 48.dp)
-            .selectable(selected = isSelected, onClick = onClick, role = Role.RadioButton)
-            .padding(horizontal = PlazaSpacing.md),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        // The row handles the click and announces the state; the button only draws it.
-        RadioButton(
-            selected = isSelected,
-            onClick = null,
-            colors = RadioButtonDefaults.colors(selectedColor = PlazaTheme.colors.brandPrimary),
-        )
-        Text(
-            text = name,
-            style = PlazaTheme.typography.body,
-            color = PlazaTheme.colors.textPrimary,
-            modifier = Modifier.padding(start = PlazaSpacing.sm),
-        )
-    }
-}
 
 @Preview
 @Composable

@@ -1,12 +1,11 @@
 package io.github.patrikstar.plaza.server.marketplace
 
 import io.github.patrikstar.plaza.feature.marketplace.contract.OrderStatuses
-import io.github.patrikstar.plaza.server.common.bankCurrency
+import io.github.patrikstar.plaza.server.common.hasText
+import io.github.patrikstar.plaza.server.common.inTransaction
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
-import org.jetbrains.exposed.v1.core.LikePattern
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.Table
@@ -19,7 +18,6 @@ import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.lessEq
-import org.jetbrains.exposed.v1.core.like
 import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.core.plus
@@ -88,13 +86,9 @@ internal enum class OrderStatus(val key: String) {
 internal class PhotoRecord(val id: UUID, val ownerId: UUID, val listingId: UUID?, val sizes: Set<String>)
 
 internal class MarketplaceStore(private val database: Database) {
-    /**
-     * Runs [block] as one transaction: if it throws, nothing it wrote is kept. JDBC blocks its thread, so it runs on the
-     * IO dispatcher and not on Ktor's threads.
-     */
-    suspend fun <R> transaction(block: MarketplaceRecords.() -> R): R = withContext(Dispatchers.IO) {
-        transaction(database) { MarketplaceRecords.block() }
-    }
+    /** See [inTransaction]. */
+    suspend fun <R> transaction(block: MarketplaceRecords.() -> R): R =
+        database.inTransaction { MarketplaceRecords.block() }
 }
 
 /** Works inside a [MarketplaceStore.transaction] only. The tables are created by `db/migration`, not from these objects. */
@@ -103,13 +97,7 @@ internal object MarketplaceRecords {
     /** What is for sale and matches [query], from its cursor on. */
     fun search(query: ListingQuery): List<ListingRecord> {
         val found = Listings.selectAll().where { Listings.status eq ListingStatus.Active.key }
-        // As text a person typed: `%` and `_` in it are ordinary characters.
-        query.words.forEach { word ->
-            found.andWhere {
-                Listings.searchText like
-                    (LikePattern("%", LIKE_ESCAPE) + LikePattern.ofLiteral(word, LIKE_ESCAPE) + "%")
-            }
-        }
+        query.words.forEach { word -> found.andWhere { Listings.searchText hasText word } }
         query.category?.let { found.andWhere { Listings.category eq it } }
         query.condition?.let { found.andWhere { Listings.condition eq it } }
         query.currency?.let { found.andWhere { Listings.currencyCode eq it } }
@@ -321,7 +309,6 @@ internal object MarketplaceRecords {
 }
 
 /** Both parts of a pattern need the same one to be joined. */
-private const val LIKE_ESCAPE = '\\'
 
 private object Listings : Table("marketplace_listing") {
     val id = javaUUID("id")

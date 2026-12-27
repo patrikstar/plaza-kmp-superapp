@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.transfers.data
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
+import io.github.patrikstar.plaza.core.network.listenFor
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.transfers.api.TransferId
 import io.github.patrikstar.plaza.feature.transfers.contract.MoneyRequest as MoneyRequestDto
@@ -103,13 +104,7 @@ internal class KtorTransfersServer(
         http.put(TransfersApi.Request.Cancelled(TransfersApi.Request(id.value)))
     }
 
-    override suspend fun listen(onChange: suspend () -> Unit) {
-        var isFirst = true
-        live.listen { frame ->
-            if (isFirst || frame == TransfersSignal.CHANGED) onChange()
-            isFirst = false
-        }
-    }
+    override suspend fun listen(onChange: suspend () -> Unit) = live.listenFor(TransfersSignal.CHANGED, onChange)
 
     private fun TransferRequest.toDto() = OwnTransferRequest(
         fromAccountId = from.value,

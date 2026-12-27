@@ -2,13 +2,11 @@ package io.github.patrikstar.plaza.core.designsystem.component
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Icon
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -54,10 +52,7 @@ public fun PlazaValueRow(
         horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Column(Modifier.weight(1f)) {
-            Text(label, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
-            Text(value, style = PlazaTheme.typography.body, color = PlazaTheme.colors.textPrimary)
-        }
+        PlazaLabeledText(label, value, Modifier.weight(1f))
         when {
             isLocked -> Icon(
                 painter = painterResource(Res.drawable.ic_lock),

@@ -6,4 +6,6 @@ Client-wide basics with no UI: `AppInfo` (provided by each assembler), `CodedErr
 (only for real logic; an operation that can fail returns `Outcome`). `Today`: the user's date, provided once by
 `app:graph`.
 `updateAndReturn { }` on `MutableStateFlow`: compare-and-set with a result, for lock-free state (ADR-024).
+iOS only: `NSData.toByteArray()`, `ByteArray.toNSData()`, `UIImage.redrawn()` and `toJpeg()` for what the camera and the
+photo picker give; never copy these into a feature. `Duration.inWholeSecondsRoundedUp()` for countdowns.
 Keep it small: everything here reaches every module.

@@ -15,6 +15,19 @@ public object AmountParser {
     private val groupSeparators = setOf(' ', NO_BREAK_SPACE, NARROW_NO_BREAK_SPACE, THIN_SPACE)
     private val minusSigns = setOf('-', MINUS_SIGN)
 
+    /** [AmountInputError.TooLarge] above [maxMinor], too. */
+    public fun parse(input: String, currency: Currency, maxMinor: Long): AmountParseResult {
+        val parsed = parse(input, currency)
+        val isTooLarge = parsed is AmountParseResult.Valid && parsed.money.amountMinor > maxMinor
+        return if (isTooLarge) AmountParseResult.Invalid(AmountInputError.TooLarge) else parsed
+    }
+
+    /** One end of a range, such as a filter by price: an empty field is an open end, not a mistake. */
+    public fun parseBound(input: String, currency: Currency): AmountBound = when (val parsed = parse(input, currency)) {
+        is AmountParseResult.Valid -> AmountBound(money = parsed.money)
+        is AmountParseResult.Invalid -> AmountBound(error = parsed.error.takeIf { it != AmountInputError.Required })
+    }
+
     public fun parse(input: String, currency: Currency): AmountParseResult {
         val text = input.filterNot { it in groupSeparators }
         if (text.isEmpty()) return AmountParseResult.Invalid(AmountInputError.Required)
@@ -73,6 +86,12 @@ public object AmountParser {
 public sealed interface AmountParseResult {
     public data class Valid(val money: Money) : AmountParseResult
     public data class Invalid(val error: AmountInputError) : AmountParseResult
+}
+
+/** At most one of the two is set; neither when the end is open. */
+public class AmountBound(public val money: Money? = null, public val error: AmountInputError? = null) {
+    /** The two ends of a range are the wrong way round. */
+    public fun isAbove(other: AmountBound): Boolean = money != null && other.money != null && money > other.money
 }
 
 /** [code]: ADR-009 field validation code. */

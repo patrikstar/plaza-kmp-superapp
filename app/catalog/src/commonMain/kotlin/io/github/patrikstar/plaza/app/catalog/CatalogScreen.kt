@@ -14,6 +14,7 @@ import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,17 +36,21 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountSize
 import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
+import io.github.patrikstar.plaza.core.designsystem.component.LoadErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppShortcut
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaCaption
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaChipRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCodeField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaGroupedRow
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaLabeledText
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaMark
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaOptionRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPasswordField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPhoto
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
@@ -177,8 +182,14 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             PlazaTint.entries.forEach { TintTile(symbol = it.name.take(1), tint = it) }
         }
         PlazaChipRow {
-            PlazaFilterChip(selected = true, onClick = {}, label = { Text("All") })
-            PlazaFilterChip(selected = false, onClick = {}, label = { Text("Money in") })
+            PlazaFilterChip("All", selected = true, onClick = {})
+            PlazaFilterChip("Money in", selected = false, onClick = {})
+        }
+
+        SectionHeader("Options")
+        Column(Modifier.selectableGroup()) {
+            PlazaOptionRow("English", selected = true, onClick = {})
+            PlazaOptionRow("Ukrainian", selected = false, onClick = {})
         }
 
         SectionHeader("Mini-app shortcuts")
@@ -203,6 +214,10 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             PlazaValueRow(label, value, onClick = if (isLocked) null else ({}), isLocked = isLocked)
         }
 
+        SectionHeader("Labeled text and caption")
+        PlazaLabeledText("Recipient", "Olena Koval")
+        PlazaCaption("The money arrives today.")
+
         SectionHeader("Photo (not loaded yet)")
         PlazaPhoto(url = "", contentDescription = null, modifier = Modifier.size(96.dp))
 
@@ -220,6 +235,9 @@ public fun CatalogScreen(modifier: Modifier = Modifier) {
             )
         }
         SectionMessage(title = "No expenses yet", body = "Add the first one: who paid, and how to split it.")
+
+        SectionHeader("Load error (part of a list)")
+        LoadErrorMessage("Couldn't load the listings", onRetry = {})
 
         SectionHeader("Content error (root screen)")
         PlazaCard(modifier = Modifier.fillMaxWidth().height(220.dp)) {

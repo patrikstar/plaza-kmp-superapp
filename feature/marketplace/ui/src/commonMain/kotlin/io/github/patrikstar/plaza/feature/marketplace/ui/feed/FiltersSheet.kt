@@ -14,7 +14,6 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -22,6 +21,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.tooling.preview.Preview
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaChipRow
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -29,11 +29,11 @@ import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
+import io.github.patrikstar.plaza.core.designsystem.window.rememberHideThen
 import io.github.patrikstar.plaza.core.designsystem.window.rememberPlazaSheetState
 import io.github.patrikstar.plaza.feature.marketplace.presentation.ConditionUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedIntent
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FiltersFormUi
-import io.github.patrikstar.plaza.feature.marketplace.ui.TextChip
 import io.github.patrikstar.plaza.feature.marketplace.ui.conditionText
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.Res
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.condition
@@ -49,7 +49,6 @@ import io.github.patrikstar.plaza.feature.marketplace.ui.resources.filters_order
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.filters_price_from
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.filters_price_reversed
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.filters_price_to
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** A sheet of this screen and not a `ModalRoute` (ADR-018): it edits the screen's own filters. */
@@ -57,12 +56,8 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun FiltersSheet(form: FiltersFormUi, canClear: Boolean, onIntent: (FeedIntent) -> Unit) {
     val sheet = rememberPlazaSheetState()
-    val scope = rememberCoroutineScope()
-
-    /** Slides the sheet away, then removes it. */
-    fun close(intent: FeedIntent) {
-        scope.launch { sheet.hide() }.invokeOnCompletion { onIntent(intent) }
-    }
+    val hideThen = rememberHideThen(sheet)
+    val close = { intent: FeedIntent -> hideThen { onIntent(intent) } }
     PlazaModalSheet(onDismissRequest = { onIntent(FeedIntent.FiltersDismissed) }, sheetState = sheet) {
         FiltersContent(
             form = form,
@@ -101,18 +96,18 @@ private fun FiltersContent(
             val any = stringResource(Res.string.filters_any)
             SectionHeader(stringResource(Res.string.condition))
             PlazaChipRow {
-                TextChip(any, form.condition == null) { onIntent(FeedIntent.ConditionSelected(null)) }
+                PlazaFilterChip(any, form.condition == null) { onIntent(FeedIntent.ConditionSelected(null)) }
                 ConditionUi.entries.forEach { condition ->
-                    TextChip(conditionText(condition), form.condition == condition) {
+                    PlazaFilterChip(conditionText(condition), form.condition == condition) {
                         onIntent(FeedIntent.ConditionSelected(condition))
                     }
                 }
             }
             SectionHeader(stringResource(Res.string.filters_currency))
             PlazaChipRow {
-                TextChip(any, form.currencyCode == null) { onIntent(FeedIntent.CurrencySelected(null)) }
+                PlazaFilterChip(any, form.currencyCode == null) { onIntent(FeedIntent.CurrencySelected(null)) }
                 form.currencies.forEach { code ->
-                    TextChip(code, form.currencyCode == code) { onIntent(FeedIntent.CurrencySelected(code)) }
+                    PlazaFilterChip(code, form.currencyCode == code) { onIntent(FeedIntent.CurrencySelected(code)) }
                 }
             }
             val currencyCode = form.currencyCode
@@ -160,10 +155,10 @@ private fun PriceFilters(form: FiltersFormUi, currencyCode: String, onIntent: (F
     )
     SectionHeader(stringResource(Res.string.filters_order))
     PlazaChipRow {
-        TextChip(stringResource(Res.string.filters_newest), !form.isCheapestFirst) {
+        PlazaFilterChip(stringResource(Res.string.filters_newest), !form.isCheapestFirst) {
             onIntent(FeedIntent.CheapestFirstChanged(false))
         }
-        TextChip(stringResource(Res.string.filters_cheapest), form.isCheapestFirst) {
+        PlazaFilterChip(stringResource(Res.string.filters_cheapest), form.isCheapestFirst) {
             onIntent(FeedIntent.CheapestFirstChanged(true))
         }
     }

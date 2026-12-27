@@ -15,7 +15,7 @@ kotlin {
             api(projects.core.designsystem)
         }
         iosMain.dependencies {
-            // NSData.toByteArray() for the camera.
+            // UIImage.redrawn() and toJpeg() for the camera.
             implementation(projects.core.common)
         }
         androidMain.dependencies {

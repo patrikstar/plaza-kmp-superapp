@@ -1,8 +1,8 @@
 package io.github.patrikstar.plaza.feature.transfers.data
 
 import io.github.patrikstar.plaza.core.network.CurrentUser
+import io.github.patrikstar.plaza.core.network.whileSignedIn
 import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -15,9 +15,7 @@ internal class TransfersBackground(
     private val delivery: PaymentDelivery,
 ) {
     fun start(scope: CoroutineScope) {
-        scope.launch {
-            currentUser.id.collectLatest { userId -> if (userId != null) sync.run() }
-        }
+        scope.launch { currentUser.whileSignedIn { sync.run() } }
         scope.launch { delivery.run() }
     }
 }

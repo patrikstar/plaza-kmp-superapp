@@ -31,6 +31,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaChipRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -58,7 +59,6 @@ import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.Subscr
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionNameError
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.navigation.SubscriptionsRoute
 import io.github.patrikstar.plaza.feature.subscriptions.ui.ServiceMark
-import io.github.patrikstar.plaza.feature.subscriptions.ui.TextChip
 import io.github.patrikstar.plaza.feature.subscriptions.ui.categoryText
 import io.github.patrikstar.plaza.feature.subscriptions.ui.periodChoiceText
 import io.github.patrikstar.plaza.feature.subscriptions.ui.problemText
@@ -307,7 +307,7 @@ private fun <T> Choice(
 ) {
     SectionHeader(title)
     PlazaChipRow {
-        options.forEach { option -> TextChip(text(option), option == selected) { onSelect(option) } }
+        options.forEach { option -> PlazaFilterChip(text(option), option == selected) { onSelect(option) } }
     }
 }
 

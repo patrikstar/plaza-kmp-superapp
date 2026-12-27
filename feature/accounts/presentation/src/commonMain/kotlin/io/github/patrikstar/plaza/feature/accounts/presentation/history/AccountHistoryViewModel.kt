@@ -13,8 +13,6 @@ import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
-import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
-import io.github.patrikstar.plaza.core.presentation.format.AmountParseResult
 import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
@@ -32,7 +30,6 @@ import io.github.patrikstar.plaza.feature.accounts.presentation.groupIban
 import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenBank
 import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenTransfers
 import io.github.patrikstar.plaza.shared.kernel.Currency
-import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
@@ -234,14 +231,14 @@ public class AccountHistoryViewModel internal constructor(
     private fun updateAmountForm(change: AmountFormUi.() -> AmountFormUi) {
         val currency = currency ?: return
         val form = currentState.amountForm?.change() ?: return
-        val from = parseBound(form.from, currency)
-        val to = parseBound(form.to, currency)
+        val from = AmountParser.parseBound(form.from, currency)
+        val to = AmountParser.parseBound(form.to, currency)
         reduce {
             copy(
                 amountForm = form.copy(
                     fromError = from.error,
                     toError = to.error,
-                    isReversed = from.money != null && to.money != null && from.money > to.money,
+                    isReversed = from.isAbove(to),
                 ),
             )
         }
@@ -250,8 +247,8 @@ public class AccountHistoryViewModel internal constructor(
     private fun applyAmountForm() {
         val currency = currency ?: return
         val form = currentState.amountForm?.takeIf { it.canApply } ?: return
-        val from = parseBound(form.from, currency).money
-        val to = parseBound(form.to, currency).money
+        val from = AmountParser.parseBound(form.from, currency).money
+        val to = AmountParser.parseBound(form.to, currency).money
         setAmount(if (from == null && to == null) null else AmountRange(from, to))
     }
 
@@ -286,15 +283,6 @@ public class AccountHistoryViewModel internal constructor(
         val SEARCH_DELAY: Duration = 300.milliseconds
     }
 }
-
-/** One end of the amount range: at most one of the two is set; neither when the field is empty (an open end). */
-private class AmountBound(val money: Money? = null, val error: AmountInputError? = null)
-
-private fun parseBound(text: String, currency: Currency): AmountBound =
-    when (val parsed = AmountParser.parse(text, currency)) {
-        is AmountParseResult.Valid -> AmountBound(money = parsed.money)
-        is AmountParseResult.Invalid -> AmountBound(error = parsed.error.takeIf { it != AmountInputError.Required })
-    }
 
 private fun LocalDate.toUi() = DayUi(epochDay = toEpochDays(), year = year, month = month.number, day = day)
 

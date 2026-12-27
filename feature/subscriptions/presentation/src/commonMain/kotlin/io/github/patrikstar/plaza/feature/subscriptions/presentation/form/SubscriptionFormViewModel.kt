@@ -7,7 +7,6 @@ import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
-import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.presentation.format.AmountParseResult
 import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
@@ -226,11 +225,10 @@ private fun SubscriptionFormUiState.withErrors() = copy(
     isDateOutOfRange = firstOn != null && firstOn.year !in SubscriptionRules.firstYears,
 )
 
-private fun SubscriptionFormUiState.parseAmount(): AmountParseResult {
-    val parsed = AmountParser.parse(amount, SubscriptionRules.currencies.first { it.code == currencyCode })
-    val isTooLarge =
-        parsed is AmountParseResult.Valid && parsed.money.amountMinor > SubscriptionRules.MAX_AMOUNT_MINOR
-    return if (isTooLarge) AmountParseResult.Invalid(AmountInputError.TooLarge) else parsed
-}
+private fun SubscriptionFormUiState.parseAmount(): AmountParseResult = AmountParser.parse(
+    amount,
+    SubscriptionRules.currencies.first { it.code == currencyCode },
+    maxMinor = SubscriptionRules.MAX_AMOUNT_MINOR,
+)
 
 private fun LocalDate.toFormDate() = FormDate(toEpochDays(), day, month.number, year)

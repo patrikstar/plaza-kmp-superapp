@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpense
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseDraft
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetExpenseId
@@ -15,7 +16,6 @@ import io.github.patrikstar.plaza.feature.budget.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.OTHER
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.PETS
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.TODAY
-import io.github.patrikstar.plaza.feature.budget.presentation.testing.uah
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

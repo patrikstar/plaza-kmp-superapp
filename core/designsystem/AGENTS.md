@@ -10,10 +10,14 @@ Compose theme, tokens and shared components (ADR-010, ADR-017).
   `PlazaTint` + `TintTile`, `PlazaFilterChip` (never Material's `FilterChip`) in a `PlazaChipRow` that wraps, `PlazaRowGroup` + `PlazaGroupedRow` (ADR-010 Amendment 1;
   no SwiftUI twins yet), `PlazaDateField` (opens a date picker),
   `PlazaCountryField` + `PlazaPhoneField` (ADR-044; no SwiftUI twins yet), `PlazaMark` and `SettingsButton` (ADR-040; no SwiftUI twins yet),
+  `PlazaOptionRow` (one of several, with a radio button; SwiftUI has its own `Picker`), `PlazaCaption`, `PlazaLabeledText`
+  (no SwiftUI twins yet), `LoadErrorMessage` (a part of a list didn't load; SwiftUI: `LoadErrorView`),
   `PlazaSheetHeader` (confirm action optional, "Cancel" by default), `ScreenOverlays`, `ContentErrorMessage` (root screen's failed load),
   `ObserveEffects` (the only way to collect effects).
 - Sheets and dialogs are windows above the app lock (ADR-042). Open them only with `PlazaModalSheet`, `PlazaDatePickerDialog` or
   `ScreenOverlays`' dialogs, which know `LocalScreensGuard`; a new text field reports typing to it (`reportingTyping`).
+- A sheet that is a part of its screen's state closes with `rememberHideThen(sheet)`; Material's date pickers get days through
+  `epochDayToPickerMillis` / `pickerMillisToEpochDay`.
 - `PlazaStrings`: copy shared by every mini-app (amount input errors, month in a date, a long date, countries, Retry). Don't copy these into
   a feature's strings.
 - Main actions go into `PlazaScreenScaffold(actionBar = …)`, not into a floating button.

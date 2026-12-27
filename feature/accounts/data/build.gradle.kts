@@ -16,17 +16,9 @@ kotlin {
         }
         commonTest.dependencies {
             // The real app database, in memory (ADR-027).
-            implementation(projects.app.database)
+            implementation(projects.app.databaseTesting)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
-        }
-        // Tests run on a real in-memory SQLite: the bundled driver's desktop build on the JVM (Android's own SQLite
-        // only exists on a device), its native build on iOS.
-        getByName("androidHostTest").dependencies {
-            implementation(libs.sqlite.bundledJvm)
-        }
-        iosTest.dependencies {
-            implementation(libs.sqlite.bundled)
         }
     }
 }

@@ -3,13 +3,13 @@ package io.github.patrikstar.plaza.server.accounts
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsRules
 import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.OpenAccountRequest
-import io.github.patrikstar.plaza.server.common.bankCurrency
 import io.github.patrikstar.plaza.server.common.textError
 import io.github.patrikstar.plaza.server.common.uuid
 import io.github.patrikstar.plaza.server.common.validationFailed
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.util.UUID
 
 internal class ValidAccount(val name: String, val currency: Currency)

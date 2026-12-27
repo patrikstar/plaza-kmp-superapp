@@ -2,12 +2,11 @@ package io.github.patrikstar.plaza.server.subscriptions
 
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeStatuses
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ServiceResponse
-import io.github.patrikstar.plaza.server.common.bankCurrency
+import io.github.patrikstar.plaza.server.common.inTransaction
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.time.ZoneId
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import kotlinx.datetime.LocalDate
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.Table
@@ -45,13 +44,9 @@ internal data class ChargeRecord(
 )
 
 internal class SubscriptionsStore(private val database: Database) {
-    /**
-     * Runs [block] as one transaction: if it throws, nothing it wrote is kept. JDBC blocks its thread, so it runs on the
-     * IO dispatcher and not on Ktor's threads.
-     */
-    suspend fun <R> transaction(block: SubscriptionsRecords.() -> R): R = withContext(Dispatchers.IO) {
-        transaction(database) { SubscriptionsRecords.block() }
-    }
+    /** See [inTransaction]. */
+    suspend fun <R> transaction(block: SubscriptionsRecords.() -> R): R =
+        database.inTransaction { SubscriptionsRecords.block() }
 }
 
 /** Works inside a [SubscriptionsStore.transaction] only. The tables are created by `db/migration`, not from these objects. */

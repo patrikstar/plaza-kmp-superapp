@@ -5,7 +5,7 @@ import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
-import io.github.patrikstar.plaza.core.network.retryingForever
+import io.github.patrikstar.plaza.core.network.followServer
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountChangesResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.database.AccountsDao
@@ -28,14 +28,7 @@ internal class AccountsSync(
     private val currentUser: CurrentUser,
 ) {
     /** Follows the signed-in user's accounts. Never returns. */
-    suspend fun run(): Nothing = retryingForever { works ->
-        // A request first: it renews an expired token, and works where WebSockets are blocked.
-        refresh().getOrThrow()
-        server.listen {
-            works()
-            refresh().getOrThrow()
-        }
-    }
+    suspend fun run(): Nothing = followServer(server::listen, refresh = ::refresh)
 
     suspend fun refresh(): Outcome<Unit> = outcomeOf {
         val userId = currentUser.id.first() ?: return@outcomeOf

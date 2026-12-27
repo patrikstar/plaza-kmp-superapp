@@ -89,30 +89,8 @@ private extension Date {
     }
 }
 
-/// A sheet of this screen and not a `ModalRoute` (ADR-018): it edits the screen's own filter. Kotlin opens and closes it.
-struct AmountSheet: ViewModifier {
-    let form: AmountFormUi?
-    let canClear: Bool
-    let send: (any AccountHistoryIntent) -> Void
-
-    func body(content: Content) -> some View {
-        content.sheet(item: Binding(
-            get: { form.map(OpenForm.init) },
-            set: { if $0 == nil, form != nil { send(AccountHistoryIntentAmountDismissed.shared) } }
-        )) { open in
-            AmountForm(form: open.form, canClear: canClear, send: send)
-                .presentationDetents([.medium, .large])
-        }
-    }
-
-    /// One and the same sheet for as long as it is open, whatever is typed.
-    private struct OpenForm: Identifiable {
-        let form: AmountFormUi
-        let id = 0
-    }
-}
-
-private struct AmountForm: View {
+/// Edits the range of amounts, in a `formSheet`.
+struct AmountForm: View {
     let form: AmountFormUi
     let canClear: Bool
     let send: (any AccountHistoryIntent) -> Void

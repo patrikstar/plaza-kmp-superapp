@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
@@ -43,8 +44,6 @@ internal val fixedToday = Today { today }
 
 internal val netflix = SubscriptionService("netflix", "Netflix", SubscriptionCategory.Entertainment, 0xE50914)
 internal val strava = SubscriptionService("strava", "Strava", SubscriptionCategory.Health, 0xFC4C02)
-
-internal fun uah(minor: Long) = Money(minor, Currency.UAH)
 
 internal fun subscription(
     name: String,

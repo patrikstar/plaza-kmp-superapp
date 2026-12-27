@@ -14,7 +14,6 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.buffer
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.onSubscription
@@ -29,6 +28,18 @@ public interface LiveConnection {
      * [onFrame] throws ends only this call.
      */
     public suspend fun listen(outgoing: Flow<String> = emptyFlow(), onFrame: suspend (String) -> Unit)
+}
+
+/**
+ * Calls [onChange] whenever there may be something new: when the connection opens, then for every [signal]. Throws when it
+ * can't be opened, or is lost.
+ */
+public suspend fun LiveConnection.listenFor(signal: String, onChange: suspend () -> Unit) {
+    var isFirst = true
+    listen { frame ->
+        if (isFirst || frame == signal) onChange()
+        isFirst = false
+    }
 }
 
 /** One WebSocket: returns or throws when it is closed. */
@@ -71,8 +82,7 @@ public class SharedLiveConnection(
 
     /** Never returns. */
     public suspend fun run() {
-        currentUser.id.collectLatest { userId ->
-            if (userId == null) return@collectLatest
+        currentUser.whileSignedIn {
             for (request in wanted) connect()
         }
     }

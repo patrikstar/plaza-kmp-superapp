@@ -3,7 +3,6 @@ package io.github.patrikstar.plaza.server.transfers
 import io.github.patrikstar.plaza.feature.transfers.contract.MoneyRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.TransfersRules
-import io.github.patrikstar.plaza.server.common.bankCurrency
 import io.github.patrikstar.plaza.server.common.textError
 import io.github.patrikstar.plaza.server.common.uuid
 import io.github.patrikstar.plaza.server.common.validationFailed
@@ -11,6 +10,7 @@ import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.util.UUID
 
 internal data class ValidPayment(

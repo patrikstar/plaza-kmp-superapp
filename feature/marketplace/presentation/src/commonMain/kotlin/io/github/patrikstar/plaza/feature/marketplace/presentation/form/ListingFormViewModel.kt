@@ -154,11 +154,11 @@ private fun ListingFormUiState.with(field: ListingField, text: String) = when (f
     ListingField.Photos, ListingField.Category -> this
 }
 
-private fun ListingFormUiState.parsePrice(): AmountParseResult {
-    val parsed = AmountParser.parse(price, ListingRules.currencies.first { it.code == currencyCode })
-    val isTooLarge = parsed is AmountParseResult.Valid && parsed.money.amountMinor > ListingRules.MAX_PRICE_MINOR
-    return if (isTooLarge) AmountParseResult.Invalid(AmountInputError.TooLarge) else parsed
-}
+private fun ListingFormUiState.parsePrice(): AmountParseResult = AmountParser.parse(
+    price,
+    ListingRules.currencies.first { it.code == currencyCode },
+    maxMinor = ListingRules.MAX_PRICE_MINOR,
+)
 
 private fun ListingFormUiState.findErrors(): Map<ListingField, ListingFieldError> = buildMap {
     if (photos.isEmpty()) put(ListingField.Photos, ListingFieldError.Required)

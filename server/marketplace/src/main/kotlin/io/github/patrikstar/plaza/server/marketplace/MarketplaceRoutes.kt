@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.server.marketplace
 
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
 import io.github.patrikstar.plaza.server.common.ACCESS_TOKEN
+import io.github.patrikstar.plaza.server.common.limitPerPerson
 import io.github.patrikstar.plaza.server.common.signedInUser
 import io.ktor.http.CacheControl
 import io.ktor.http.ContentType
@@ -24,7 +25,6 @@ import io.ktor.server.response.respondBytes
 import io.ktor.server.routing.Route
 import io.ktor.utils.io.readBuffer
 import kotlin.time.Duration.Companion.days
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.io.readByteArray
 
 internal fun Route.marketplaceRoutes(listings: ListingsService, photos: PhotosService, orders: OrdersService) {
@@ -78,18 +78,12 @@ internal fun Route.marketplaceRoutes(listings: ListingsService, photos: PhotosSe
 }
 
 /** Photos take room, and anybody can send them without ever publishing a listing. */
-fun RateLimitConfig.marketplaceLimit() {
-    register(PHOTO_LIMIT) {
-        rateLimiter(limit = PHOTOS_PER_PERIOD, refillPeriod = PERIOD)
-        requestKey { call -> call.signedInUser().id }
-    }
-}
+fun RateLimitConfig.marketplaceLimit() = limitPerPerson(PHOTO_LIMIT, PHOTOS_PER_PERIOD)
 
 private val PHOTO_LIMIT = RateLimitName("marketplace-photo")
 
 /** Ten full listings: every photo is two requests. */
 private const val PHOTOS_PER_PERIOD = 160
-private val PERIOD = 10.minutes
 
 /** `private`: it is an answer to a signed-in user, not one for a shared cache on the way. */
 private val FOREVER = CacheControl.MaxAge(

@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.api.AmountRange
 import io.github.patrikstar.plaza.feature.accounts.api.DayRange
@@ -26,7 +27,6 @@ import io.github.patrikstar.plaza.feature.accounts.presentation.testing.TODAY
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.TRAVEL
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.VISA
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.transaction
-import io.github.patrikstar.plaza.feature.accounts.presentation.testing.uah
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

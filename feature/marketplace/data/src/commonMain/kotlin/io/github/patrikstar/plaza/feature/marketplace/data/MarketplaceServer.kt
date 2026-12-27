@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.marketplace.data
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
+import io.github.patrikstar.plaza.core.network.listenFor
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingResponse
@@ -104,13 +105,7 @@ internal class KtorMarketplaceServer(
     override suspend fun cancel(orderId: String): Outcome<Unit> =
         networkCall { http.put(MarketplaceApi.Order.Cancelled(MarketplaceApi.Order(orderId))) }
 
-    override suspend fun listen(onChange: suspend () -> Unit) {
-        var isFirst = true
-        live.listen { frame ->
-            if (isFirst || frame == MarketplaceSignal.CHANGED) onChange()
-            isFirst = false
-        }
-    }
+    override suspend fun listen(onChange: suspend () -> Unit) = live.listenFor(MarketplaceSignal.CHANGED, onChange)
 }
 
 private val UPLOAD_TIMEOUT = 1.minutes

@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.feature.chat.contract.ReactionRequest
 import io.github.patrikstar.plaza.feature.chat.contract.ReadRequest
 import io.github.patrikstar.plaza.server.common.ACCESS_TOKEN
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.limitPerPerson
 import io.github.patrikstar.plaza.server.common.signedInUser
 import io.github.patrikstar.plaza.shared.contract.LiveApi
 import io.ktor.http.HttpStatusCode
@@ -25,7 +26,6 @@ import io.ktor.server.routing.Route
 import io.ktor.server.websocket.webSocket
 import io.ktor.websocket.Frame
 import io.ktor.websocket.readText
-import kotlin.time.Duration.Companion.minutes
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.launch
 
@@ -82,13 +82,7 @@ private fun Route.liveRoute(chat: ChatService, live: LiveConnections) = webSocke
 }
 
 /** Adding someone tells whether an email has an account: nobody may go through a list of them (ADR-035). */
-fun RateLimitConfig.chatLimit() {
-    register(ADD_PERSON_LIMIT) {
-        rateLimiter(limit = PEOPLE_PER_PERIOD, refillPeriod = PERIOD)
-        requestKey { call -> call.signedInUser().id }
-    }
-}
+fun RateLimitConfig.chatLimit() = limitPerPerson(ADD_PERSON_LIMIT, PEOPLE_PER_PERIOD)
 
 private val ADD_PERSON_LIMIT = RateLimitName("chat-add-person")
 private const val PEOPLE_PER_PERIOD = 20
-private val PERIOD = 10.minutes

@@ -12,8 +12,8 @@ import io.github.patrikstar.plaza.server.common.LedgerAccount
 import io.github.patrikstar.plaza.server.common.LedgerEntry
 import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.UserDirectory
-import io.github.patrikstar.plaza.server.common.bankCurrency
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.time.Clock
 import java.util.UUID
 

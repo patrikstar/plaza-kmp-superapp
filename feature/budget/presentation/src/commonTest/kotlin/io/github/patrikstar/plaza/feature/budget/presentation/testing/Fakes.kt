@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
 import io.github.patrikstar.plaza.feature.accounts.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.budget.domain.BankImport
@@ -33,8 +34,6 @@ import kotlinx.datetime.yearMonth
 internal data object Home : Route
 
 internal val TODAY = LocalDate(2026, 12, 19)
-
-internal fun uah(minor: Long) = Money(minor, Currency.UAH)
 
 internal val GROCERIES = BudgetCategory(CategoryId(1), "", CategoryPreset.Groceries, 0, monthlyLimit = uah(1_000_00))
 internal val OTHER = BudgetCategory(CategoryId(2), "", CategoryPreset.Other, 1, monthlyLimit = null)
