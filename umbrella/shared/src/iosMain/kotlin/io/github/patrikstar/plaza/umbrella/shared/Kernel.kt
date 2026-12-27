@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
 import io.github.patrikstar.plaza.core.common.toByteArray
+import io.github.patrikstar.plaza.core.common.toNSData
 import io.github.patrikstar.plaza.shared.kernel.Country
 import io.github.patrikstar.plaza.shared.kernel.PhoneNumber
 import platform.Foundation.NSData
@@ -15,4 +16,7 @@ object Kernel {
 
     /** Swift would have to copy a photo byte by byte, with a call into Kotlin for each. */
     fun bytes(data: NSData): ByteArray = data.toByteArray()
+
+    /** The other way round. */
+    fun data(bytes: ByteArray): NSData = bytes.toNSData()
 }

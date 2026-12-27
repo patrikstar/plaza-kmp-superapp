@@ -48,6 +48,12 @@
         },
       ],
     }, {
+      "kind": "folder",
+      "path": "../../app/demoPhotos/src/commonMain/composeResources/files",
+      "target-membership": [
+        "PlazaSwiftUI",
+      ],
+    }, {
       "kind": "group",
       "name": "Products",
       "children": [

@@ -221,7 +221,7 @@ private fun Fields(
     FormField(
         state = state,
         field = ListingField.Description,
-        initialText = state.description,
+        initialText = state.descriptionText,
         label = stringResource(Res.string.form_description),
         onIntent = onIntent,
         // No "next": the key starts a new line.

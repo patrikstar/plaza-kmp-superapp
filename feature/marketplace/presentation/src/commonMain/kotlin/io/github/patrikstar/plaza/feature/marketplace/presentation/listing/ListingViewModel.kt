@@ -100,7 +100,7 @@ public class ListingViewModel internal constructor(
         isLoading = false,
         title = title,
         price = moneyFormatter.formatAbsolute(price),
-        description = description,
+        descriptionText = description,
         category = category.toUi(),
         condition = condition.toUi(),
         city = city,

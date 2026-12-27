@@ -33,7 +33,7 @@ import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
-import io.github.patrikstar.plaza.feature.marketplace.presentation.DayUi
+import io.github.patrikstar.plaza.feature.marketplace.presentation.MarketplaceDayUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.MomentUi
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
 import io.github.patrikstar.plaza.feature.marketplace.presentation.order.OrderDialog
@@ -310,8 +310,8 @@ private val previewState = OrderUiState(
     coverUrl = "1",
     personName = "Marko",
     status = OrderStatusUi.HandedOver,
-    createdOn = DayUi(2026, 12, 18, isToday = false, isYesterday = false),
-    deadline = DayUi(2027, 1, 3, isToday = false, isYesterday = false),
+    createdOn = MarketplaceDayUi(2026, 12, 18, isToday = false, isYesterday = false),
+    deadline = MarketplaceDayUi(2027, 1, 3, isToday = false, isYesterday = false),
     canConfirmReceived = true,
 )
 
@@ -341,7 +341,7 @@ private fun SalePaidPreview() {
 @Preview
 @Composable
 private fun ParcelReadyPreview() {
-    val today = DayUi(2026, 12, 26, isToday = true, isYesterday = false)
+    val today = MarketplaceDayUi(2026, 12, 26, isToday = true, isYesterday = false)
     PlazaTheme(darkTheme = false) {
         OrderScreen(
             previewState.copy(
@@ -359,7 +359,7 @@ private fun ParcelReadyPreview() {
                         ParcelStepUi(ParcelStepKindUi.Ready, MomentUi(today, "14:05")),
                         ParcelStepUi(ParcelStepKindUi.Collected, at = null),
                     ),
-                    collectBy = DayUi(2026, 12, 29, isToday = false, isYesterday = false),
+                    collectBy = MarketplaceDayUi(2026, 12, 29, isToday = false, isYesterday = false),
                 ),
             ),
             onIntent = {},

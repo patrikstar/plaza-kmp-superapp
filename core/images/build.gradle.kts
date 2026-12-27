@@ -1,5 +1,5 @@
 // Pictures from our server (ADR-050): Coil's loader and its caches, over the client that has the access token. No Compose:
-// the design system's `PlazaPhoto` shows them.
+// the design system's `PlazaPhoto` shows them, and SwiftUI's own one reads the bytes (`ServerImages.read`).
 plugins {
     alias(libs.plugins.plaza.kmp.library)
 }

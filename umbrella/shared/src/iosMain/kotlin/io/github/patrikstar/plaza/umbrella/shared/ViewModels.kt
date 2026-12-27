@@ -36,6 +36,12 @@ import io.github.patrikstar.plaza.feature.chat.presentation.conversation.Convers
 import io.github.patrikstar.plaza.feature.chat.presentation.newchat.NewChatViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.status.KycStatusViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedItem
+import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.listing.ListingViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.mine.MyListingsViewModel
+import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
 import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeleteProfileViewModel
 import io.github.patrikstar.plaza.feature.profile.presentation.editprofile.EditProfileViewModel
 import io.github.patrikstar.plaza.feature.profile.presentation.navigation.ProfileRoute
@@ -127,6 +133,19 @@ object ViewModels : KoinComponent {
     fun subscriptionForm(store: ScreenViewModelStore, route: SubscriptionsRoute.Form): SubscriptionFormViewModel =
         store.getOrCreate(key = route.toString()) { get<SubscriptionFormViewModel> { parametersOf(route) } }
 
+    fun marketplaceFeed(store: ScreenViewModelStore): FeedViewModel = store.getOrCreate { get<FeedViewModel>() }
+
+    /** One per screen, like the ViewModel. */
+    fun feedItems(viewModel: FeedViewModel): PagedItems<FeedItem> = PagedItems(viewModel.listings)
+
+    fun listing(store: ScreenViewModelStore, route: MarketplaceRoute.Listing): ListingViewModel =
+        store.getOrCreate(key = route.toString()) { get<ListingViewModel> { parametersOf(route) } }
+
+    fun listingForm(store: ScreenViewModelStore, route: MarketplaceRoute.Form): ListingFormViewModel =
+        store.getOrCreate(key = route.toString()) { get<ListingFormViewModel> { parametersOf(route) } }
+
+    fun myListings(store: ScreenViewModelStore): MyListingsViewModel = store.getOrCreate { get<MyListingsViewModel>() }
+
     fun bankOverview(store: ScreenViewModelStore): OverviewViewModel = store.getOrCreate { get<OverviewViewModel>() }
 
     fun cardDetails(store: ScreenViewModelStore, cardId: String): CardDetailsViewModel =
@@ -190,10 +209,8 @@ object ViewModels : KoinComponent {
 
     fun newChat(store: ScreenViewModelStore): NewChatViewModel = store.getOrCreate { get<NewChatViewModel>() }
 
-    fun conversation(store: ScreenViewModelStore, conversationId: String): ConversationViewModel =
-        store.getOrCreate(key = conversationId) {
-            get<ConversationViewModel> { parametersOf(ChatRoute.Conversation(conversationId)) }
-        }
+    fun conversation(store: ScreenViewModelStore, route: ChatRoute.Conversation): ConversationViewModel =
+        store.getOrCreate(key = route.toString()) { get<ConversationViewModel> { parametersOf(route) } }
 
     /** Newest first. One per screen, like the ViewModel. */
     fun conversationItems(viewModel: ConversationViewModel): PagedItems<ConversationItem> =

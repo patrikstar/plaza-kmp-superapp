@@ -26,7 +26,7 @@ class PagedItemsTest : MainDispatcherTest() {
         )
     }
 
-    private fun observing(block: () -> Unit) = runTest {
+    private fun observing(block: suspend () -> Unit) = runTest {
         val observing = launch(UnconfinedTestDispatcher(testScheduler)) { items.keepLoading() }
         block()
         observing.cancel()
@@ -71,6 +71,20 @@ class PagedItemsTest : MainDispatcherTest() {
     fun saysWhenThereIsNothing() {
         numbers.count = 0
         observing { assertEquals(PagedItemsState(emptyList<Int>(), PagedItemsStatus.Empty), items.state.value) }
+    }
+
+    @Test
+    fun refreshReturnsWhenTheFirstPageIsThereAgain() = observing {
+        numbers.count = 5
+        items.refresh()
+        assertEquals((0..4).toList(), items.state.value.items)
+    }
+
+    @Test
+    fun refreshReturnsWhenItFails() = observing {
+        numbers.fails = true
+        items.refresh()
+        assertEquals(PagedItemsStatus.Failed, items.state.value.status)
     }
 
     @Test

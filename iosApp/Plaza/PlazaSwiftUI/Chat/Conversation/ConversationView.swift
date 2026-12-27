@@ -7,7 +7,7 @@ typealias ConversationModel = KotlinScreenModel<ConversationUiState, any Convers
 /// One conversation (ADR-031) — the twin of Compose `ConversationRoute`. The messages are paged and have their own flow
 /// next to the state, like the history of an account.
 struct ConversationView: View {
-    let conversationId: String
+    let route: ChatRouteConversation
     @State private var model: ConversationModel?
     @State private var items: PagedItems<any ConversationItem>?
     @State private var messages = PagedItemsState<any ConversationItem>(items: [], status: .loading)
@@ -74,7 +74,7 @@ struct ConversationView: View {
 
     private func makeModel() -> ConversationModel {
         ConversationModel { store in
-            let viewModel = ViewModels.shared.conversation(store: store, conversationId: conversationId)
+            let viewModel = ViewModels.shared.conversation(store: store, route: route)
             items = ViewModels.shared.conversationItems(viewModel: viewModel)
             return viewModel
         }

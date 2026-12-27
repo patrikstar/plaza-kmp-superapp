@@ -7,6 +7,7 @@ import io.github.patrikstar.plaza.feature.marketplace.presentation.ConditionUi
 /**
  * @property isLoading only for a listing that exists.
  * @property photos the first is the cover.
+ * @property descriptionText not just `description`: every Objective-C object has one already, so Swift would get another name.
  * @property category `null` until one is chosen.
  * @property errors shown from the first try to publish on, and follow the typing after it.
  * @property hasChanges leaving would lose something, so it is asked about.
@@ -17,7 +18,7 @@ public data class ListingFormUiState(
     val photos: List<FormPhoto> = emptyList(),
     val maxPhotos: Int = 0,
     val title: String = "",
-    val description: String = "",
+    val descriptionText: String = "",
     val price: String = "",
     val currencyCode: String = "",
     val currencies: List<String> = emptyList(),
