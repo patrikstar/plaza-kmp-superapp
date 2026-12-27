@@ -8,7 +8,7 @@
 
 - "Next" is the order of work; the milestones below group everything by topic, with what is done.
 - One item ≈ one PR (or a small series). Features ship on Android first: its CI is faster and needs no Xcode.
-  iOS-Compose shares the Compose UI and must keep building; iOS-SwiftUI has every feature up to 2026-12-25 and catches
+  iOS-Compose shares the Compose UI and must keep building; iOS-SwiftUI has every feature up to 2026-12-26 and catches
   up with later ones in batches, on the same shared core (relaxation of ADR-011 feature parity).
 - Status: `[ ]` todo, `[~]` in progress, `[x]` done (link the PR). Decisions that need an ADR are
   marked **ADR**.
@@ -229,7 +229,9 @@ lands and is caught up later, on the same shared core.
 - [x] Subscriptions: the list with the totals, the catalogue, the form with paying from a card, and the number on the mini-app's icon
       (ADR-052).
 - [x] Marketplace, part 1: the feed with search and filters, a listing, my listings, the form with photos, writing to the seller
-      (ADR-050). The mini-app's icon comes with part 2: buying, orders and parcels.
+      (ADR-050).
+- [x] Marketplace, part 2: checkout with the choice of a parcel locker, purchases and sales, an order with its parcel, and the
+      mini-app's icon (ADR-050, ADR-051).
 - [x] Money in a chat: the sheet that sends, asks and pays (`PersonTransferViewModel`), "Pay" on a request (ADR-047); the slide that
       stays in front after an account closes (ADR-046).
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).

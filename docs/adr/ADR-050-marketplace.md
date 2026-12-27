@@ -99,13 +99,13 @@ Nobody knows the marketplace. `feature/marketplace` has `contract`, `domain`, `d
 - `marketplace_changed` in the live connection tells both people's apps that an order has changed.
 - **The demo** has listings with photos (CC0, in `app/demoPhotos`), a seller who answers, and an order in each state.
 - New versions with migrations: the server's tables, and the app's database.
-- **Android first.** iOS-Compose gets it through shared code, with a photo picker of its own. SwiftUI has the listings since
+- **Android first.** iOS-Compose gets it through shared code, with a photo picker of its own. SwiftUI has it since
   2026-12-26: `ServerImages.read` gives it the pictures as bytes, through the same client and a cache that sign-out clears.
 
 ### Three pull requests, each usable
-1. Listings with photos, the feed, search, my listings. **Done**; the photo picker for iOS is written, but not built or tried yet.
+1. Listings with photos, the feed, search, my listings. **Done.**
 2. `chat:api` and writing to the seller. **Done.**
-3. Holding money, orders, deadlines. **Done.** The SwiftUI app shows held and returned payments, but has no marketplace yet.
+3. Holding money, orders, deadlines. **Done.**
 
 ## Consequences
 - Without disputes a seller can say "handed over" and send nothing: the buyer has 14 days to write, but nobody decides. Disputes are the

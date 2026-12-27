@@ -315,6 +315,10 @@ private struct MiniAppAppearance {
             title = String(localized: "Budget")
             systemImage = "chart.pie"
             tint = .amber
+        case MarketplaceMiniApp.shared.ID:
+            title = String(localized: "Marketplace")
+            systemImage = "storefront"
+            tint = .indigo
         case SubscriptionsMiniApp.shared.ID:
             title = String(localized: "Subscriptions")
             systemImage = "arrow.triangle.2.circlepath"
