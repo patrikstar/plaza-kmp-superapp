@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.chat.api.DirectChats
 import io.github.patrikstar.plaza.feature.marketplace.domain.Listing
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingCategory
@@ -22,8 +23,6 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.OrderId
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
 import io.github.patrikstar.plaza.feature.marketplace.domain.Parcel
 import io.github.patrikstar.plaza.feature.marketplace.domain.ParcelStatus
-import io.github.patrikstar.plaza.shared.kernel.Currency
-import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -33,8 +32,6 @@ import kotlinx.datetime.LocalDateTime
 internal data object Home : Route
 
 internal val TODAY = LocalDate(2026, 12, 25)
-
-internal fun uah(minor: Long) = Money(minor, Currency.UAH)
 
 internal fun summary(id: String, title: String = id) = ListingSummary(
     id = ListingId(id),

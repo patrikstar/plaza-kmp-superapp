@@ -11,10 +11,9 @@ import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
-import io.github.patrikstar.plaza.core.network.retryingForever
+import io.github.patrikstar.plaza.core.network.followServer
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingSummaryResponse
 import io.github.patrikstar.plaza.feature.marketplace.contract.PhotoSizes
-import io.github.patrikstar.plaza.feature.marketplace.database.ListingEntity
 import io.github.patrikstar.plaza.feature.marketplace.database.ListingEntity.Lists
 import io.github.patrikstar.plaza.feature.marketplace.database.MarketplaceDao
 import io.github.patrikstar.plaza.feature.marketplace.domain.DraftPhoto
@@ -69,14 +68,7 @@ internal class ServerMarketplaceRepository(
     private val refreshing = Mutex()
 
     /** Follows the signed-in user's orders. Never returns. */
-    suspend fun run(): Nothing = retryingForever { works ->
-        // A request first: it renews an expired token, and works where WebSockets are blocked.
-        refresh().getOrThrow()
-        server.listen {
-            works()
-            refresh().getOrThrow()
-        }
-    }
+    suspend fun run(): Nothing = followServer(server::listen, refresh = ::refresh)
 
     override suspend fun page(query: ListingQuery, after: String?, limit: Int): Outcome<ListingPage> {
         val userId = currentUser.id.first()

@@ -14,7 +14,6 @@ import io.ktor.client.engine.mock.respond
 import io.ktor.client.engine.mock.toByteArray
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpMethod
-import io.ktor.http.HttpStatusCode
 import io.ktor.http.headersOf
 import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
@@ -118,7 +117,7 @@ public class InAppDemoServer(
         "kyc" -> if (request.method == HttpMethod.Get) {
             DemoAnswer.ok(ApplicationResponse.serializer(), approvedApplication)
         } else {
-            DemoAnswer.problem(HttpStatusCode.Conflict, KycApiErrorCodes.NOT_EDITABLE)
+            conflict(KycApiErrorCodes.NOT_EDITABLE)
         }
         else -> DemoAnswer.notFound
     }

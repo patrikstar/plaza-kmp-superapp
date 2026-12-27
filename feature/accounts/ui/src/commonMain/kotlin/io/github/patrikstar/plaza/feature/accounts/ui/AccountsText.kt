@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.accounts.ui
 
 import androidx.compose.runtime.Composable
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
+import io.github.patrikstar.plaza.core.presentation.format.clockTime
 import io.github.patrikstar.plaza.feature.accounts.presentation.CardFace
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.AmountRangeUi
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.HistoryItem
@@ -14,7 +15,6 @@ import io.github.patrikstar.plaza.feature.accounts.ui.resources.card_accessibili
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.card_accessibility_frozen
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.card_network_mastercard
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.card_network_visa
-import io.github.patrikstar.plaza.feature.accounts.ui.resources.date_long
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.date_time
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.date_today
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.date_yesterday
@@ -63,20 +63,19 @@ private const val LAST_DIGITS = 4
 internal fun dayHeaderText(header: HistoryItem.DayHeader): String = when {
     header.isToday -> stringResource(Res.string.date_today)
     header.isYesterday -> stringResource(Res.string.date_yesterday)
-    else -> longDate(header.day, header.month, header.year)
+    else -> PlazaStrings.longDate(header.day, header.month, header.year)
 }
-
-/** "18 December 2026" in the user's language. */
-@Composable
-private fun longDate(day: Int, month: Int, year: Int): String =
-    stringResource(Res.string.date_long, day, PlazaStrings.monthInDate(month), year)
 
 /** "1 December 2026 – 5 December 2026", or the one day it covers. */
 @Composable
 internal fun periodText(period: PeriodUi): String {
-    val from = longDate(period.from.day, period.from.month, period.from.year)
+    val from = PlazaStrings.longDate(period.from.day, period.from.month, period.from.year)
     if (period.from == period.to) return from
-    return stringResource(Res.string.search_range, from, longDate(period.to.day, period.to.month, period.to.year))
+    return stringResource(
+        Res.string.search_range,
+        from,
+        PlazaStrings.longDate(period.to.day, period.to.month, period.to.year),
+    )
 }
 
 /** "₴ 200,00 – ₴ 300,00", "From ₴ 200,00", "Up to ₴ 300,00". */
@@ -128,7 +127,3 @@ private fun statusText(status: TransactionStatusUi): String = stringResource(
         TransactionStatusUi.Rejected -> Res.string.payment_status_rejected
     },
 )
-
-/** 24-hour `14:05`: the format both of the app's languages use. */
-private fun clockTime(hour: Int, minute: Int): String =
-    "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}"

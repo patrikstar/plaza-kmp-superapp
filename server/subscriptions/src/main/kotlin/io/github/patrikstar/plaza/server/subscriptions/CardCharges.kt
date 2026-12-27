@@ -10,13 +10,13 @@ import io.github.patrikstar.plaza.server.common.Ledger
 import io.github.patrikstar.plaza.server.common.LedgerEntry
 import io.github.patrikstar.plaza.server.common.LedgerWriter
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.repeatEvery
 import io.github.patrikstar.plaza.server.common.tryNow
 import java.time.Clock
 import java.util.UUID
 import kotlin.time.Duration.Companion.days
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.delay
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.plus
@@ -106,12 +106,8 @@ internal class CardCharges(
 }
 
 /** What is due is in the database, so a restart loses nothing, and several servers can do this at once. */
-internal suspend fun chargeCards(charges: CardCharges) {
-    while (true) {
-        tryNow(logger, "Subscriptions wait for the next try") { charges.chargeDue() }
-        delay(PERIOD)
-    }
-}
+internal suspend fun chargeCards(charges: CardCharges): Nothing =
+    repeatEvery(PERIOD, logger, "Subscriptions wait for the next try") { charges.chargeDue() }
 
 private val PERIOD = 1.seconds
 private val logger = LoggerFactory.getLogger("io.github.patrikstar.plaza.server.subscriptions.CardCharges")

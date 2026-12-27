@@ -6,6 +6,8 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.eur
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
@@ -18,9 +20,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.testing.SAVINGS
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.TODAY
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.TRAVEL
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.VISA
-import io.github.patrikstar.plaza.feature.banking.presentation.testing.eur
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.transaction
-import io.github.patrikstar.plaza.feature.banking.presentation.testing.uah
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute

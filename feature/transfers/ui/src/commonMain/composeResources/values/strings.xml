@@ -2,7 +2,6 @@
 <!-- Transfers. Every string also in values-uk (ADR-025). -->
 <resources>
     <!-- Day, month in a date, year. -->
-    <string name="date_long">%2$s %1$d, %3$d</string>
 
     <string name="transfer_title">Transfer</string>
     <string name="transfer_send">Send</string>

@@ -89,7 +89,7 @@ internal class DemoMarketplace(
                 existing?.let { DemoAnswer.ok(ListingResponse.serializer(), it) } ?: DemoAnswer.notFound
             !isMine -> DemoAnswer.notFound
             existing?.status == ListingStatuses.RESERVED ->
-                DemoAnswer.problem(HttpStatusCode.Conflict, MarketplaceApiErrorCodes.LISTING_RESERVED)
+                conflict(MarketplaceApiErrorCodes.LISTING_RESERVED)
             request.method == HttpMethod.Put -> save(id, existing, request.read(ListingRequest.serializer()))
             request.method == HttpMethod.Delete -> {
                 // The order still shows what was sold.
@@ -107,7 +107,7 @@ internal class DemoMarketplace(
             request.photoIds.all { photo -> photo in known || PhotoSizes.ALL.all { photo to it in photos } }
         if (!hasPhotos) return DemoAnswer.problem(HttpStatusCode.UnprocessableEntity, ApiErrorCodes.VALIDATION_FAILED)
         if (accounts.findOpenIn(request.currency) == null) {
-            return DemoAnswer.problem(HttpStatusCode.Conflict, MarketplaceApiErrorCodes.ACCOUNT_NEEDED)
+            return conflict(MarketplaceApiErrorCodes.ACCOUNT_NEEDED)
         }
         (known - request.photoIds.toSet()).forEach(::removePhoto)
         listings[id] = ListingResponse(

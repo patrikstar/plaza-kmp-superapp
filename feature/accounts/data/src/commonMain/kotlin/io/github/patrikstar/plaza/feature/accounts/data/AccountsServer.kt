@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.accounts.data
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
+import io.github.patrikstar.plaza.core.network.listenFor
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
@@ -71,11 +72,5 @@ internal class KtorAccountsServer(
         http.put(AccountsApi.CardFrozen(id.value)) { setBody(CardFrozenRequest(isFrozen)) }
     }
 
-    override suspend fun listen(onChange: suspend () -> Unit) {
-        var isFirst = true
-        live.listen { frame ->
-            if (isFirst || frame == AccountsSignal.CHANGED) onChange()
-            isFirst = false
-        }
-    }
+    override suspend fun listen(onChange: suspend () -> Unit) = live.listenFor(AccountsSignal.CHANGED, onChange)
 }

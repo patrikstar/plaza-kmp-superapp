@@ -2,30 +2,8 @@ import PlazaDesignSystem
 import Shared
 import SwiftUI
 
-/// A sheet of this screen and not a `ModalRoute` (ADR-018): it edits the screen's own filters. Kotlin opens and closes it.
-struct FiltersSheet: ViewModifier {
-    let form: FiltersFormUi?
-    let canClear: Bool
-    let send: (any FeedIntent) -> Void
-
-    func body(content: Content) -> some View {
-        content.sheet(item: Binding(
-            get: { form.map(OpenForm.init) },
-            set: { if $0 == nil, form != nil { send(FeedIntentFiltersDismissed.shared) } }
-        )) { open in
-            FiltersForm(form: open.form, canClear: canClear, send: send)
-                .presentationDetents([.medium, .large])
-        }
-    }
-
-    /// One and the same sheet for as long as it is open, whatever is chosen.
-    private struct OpenForm: Identifiable {
-        let form: FiltersFormUi
-        let id = 0
-    }
-}
-
-private struct FiltersForm: View {
+/// Edits the filters of the feed, in a `formSheet`.
+struct FiltersForm: View {
     let form: FiltersFormUi
     let canClear: Bool
     let send: (any FeedIntent) -> Void

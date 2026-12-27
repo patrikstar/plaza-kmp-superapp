@@ -1,9 +1,9 @@
 package io.github.patrikstar.plaza.feature.chat.data
 
 import io.github.patrikstar.plaza.core.network.CurrentUser
+import io.github.patrikstar.plaza.core.network.whileSignedIn
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 
 /**
@@ -17,8 +17,7 @@ internal class ChatBackground(
 ) {
     fun start(scope: CoroutineScope) {
         scope.launch {
-            currentUser.id.collectLatest { userId ->
-                if (userId == null) return@collectLatest
+            currentUser.whileSignedIn { userId ->
                 coroutineScope {
                     launch { outbox.run() }
                     launch { live.run(userId) }

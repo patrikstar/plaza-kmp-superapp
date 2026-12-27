@@ -24,3 +24,10 @@ public fun PlazaDatePickerDialog(
         content = content,
     )
 }
+
+/** Material's date pickers count in UTC milliseconds, everything else in days. */
+public fun epochDayToPickerMillis(epochDay: Long): Long = epochDay * MILLIS_PER_DAY
+
+public fun pickerMillisToEpochDay(millis: Long): Long = millis.floorDiv(MILLIS_PER_DAY)
+
+private const val MILLIS_PER_DAY = 86_400_000L

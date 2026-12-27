@@ -4,7 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
@@ -36,6 +35,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaCaption
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPhoto
@@ -233,17 +233,12 @@ private fun Details(state: ListingUiState) {
         }
         Text(state.price, style = PlazaTheme.typography.headline)
         Text(state.title, style = PlazaTheme.typography.title, modifier = Modifier.semantics { heading() })
-        Caption("${categoryText(state.category)} · ${conditionText(state.condition)}")
-        Caption(listOfNotNull(state.city, state.publishedOn?.let { dayText(it) }).joinToString(" · "))
+        PlazaCaption("${categoryText(state.category)} · ${conditionText(state.condition)}")
+        PlazaCaption(listOfNotNull(state.city, state.publishedOn?.let { dayText(it) }).joinToString(" · "))
     }
     PlazaCard(Modifier.fillMaxWidth()) {
         SelectionContainer { Text(state.descriptionText, style = PlazaTheme.typography.body) }
     }
-}
-
-@Composable
-private fun Caption(text: String) {
-    Text(text, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
 }
 
 private const val PHOTO_RATIO = 4f / 3f

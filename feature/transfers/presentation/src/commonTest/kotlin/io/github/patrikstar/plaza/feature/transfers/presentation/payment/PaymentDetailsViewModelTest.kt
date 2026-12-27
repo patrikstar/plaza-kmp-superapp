@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.feature.transfers.domain.Payment
 import io.github.patrikstar.plaza.feature.transfers.domain.PaymentId
@@ -15,7 +16,6 @@ import io.github.patrikstar.plaza.feature.transfers.presentation.testing.FakeAcc
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.FakeTransfersRepository
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.transfers.presentation.testing.OLENA
-import io.github.patrikstar.plaza.feature.transfers.presentation.testing.uah
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull

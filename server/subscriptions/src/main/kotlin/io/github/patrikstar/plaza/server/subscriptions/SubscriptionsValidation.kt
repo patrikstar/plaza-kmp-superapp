@@ -4,13 +4,13 @@ import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionCat
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionPeriods
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionRequest
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsRules
-import io.github.patrikstar.plaza.server.common.bankCurrency
+import io.github.patrikstar.plaza.server.common.invalid
 import io.github.patrikstar.plaza.server.common.textError
 import io.github.patrikstar.plaza.server.common.uuid
 import io.github.patrikstar.plaza.server.common.validationFailed
 import io.github.patrikstar.plaza.shared.contract.FieldError
-import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.time.DateTimeException
 import java.time.ZoneId
 import java.util.UUID
@@ -53,9 +53,6 @@ internal fun SubscriptionRequest.validatedDetails(): SubscriptionDetails {
         cardId = cardId?.let(::uuid),
     )
 }
-
-internal fun invalid(field: String, isInvalid: () -> Boolean): FieldError? =
-    FieldError(field, ValidationCodes.INVALID_FORMAT).takeIf { isInvalid() }
 
 private fun LocalDate.Companion.parseOrNull(text: String): LocalDate? = try {
     parse(text)

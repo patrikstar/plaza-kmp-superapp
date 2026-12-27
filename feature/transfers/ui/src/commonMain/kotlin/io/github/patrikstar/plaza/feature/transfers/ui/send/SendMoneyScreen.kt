@@ -34,9 +34,11 @@ import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaCaption
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaChipRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaLabeledText
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -192,7 +194,7 @@ private fun Form(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Unit) {
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
     }
-    state.purpose?.let { Caption(stringResource(Res.string.send_purpose, it)) }
+    state.purpose?.let { PlazaCaption(stringResource(Res.string.send_purpose, it)) }
     state.formError?.let { error ->
         Text(
             text = sendErrorText(error, state.currencyCode),
@@ -206,7 +208,7 @@ private fun Form(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Unit) {
         onClick = { onIntent(SendMoneyIntent.ContinueClicked) },
         modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.sm),
     )
-    Caption(stringResource(Res.string.send_simulated))
+    PlazaCaption(stringResource(Res.string.send_simulated))
 }
 
 @OptIn(ExperimentalLayoutApi::class)
@@ -243,7 +245,7 @@ private fun Recipient(state: SendMoneyUiState, onIntent: (SendMoneyIntent) -> Un
         keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
     )
     if (state.people.isNotEmpty()) {
-        Caption(stringResource(Res.string.send_people))
+        PlazaCaption(stringResource(Res.string.send_people))
         PlazaChipRow {
             state.people.forEach { person ->
                 PlazaFilterChip(
@@ -289,7 +291,7 @@ private fun Review(review: PaymentReview, isSending: Boolean, onIntent: (SendMon
         ReviewLine(stringResource(Res.string.send_review_amount), review.amount)
         review.purpose?.let { ReviewLine(stringResource(Res.string.send_review_purpose), it) }
     }
-    if (review.needsCode) Caption(stringResource(Res.string.send_code_note))
+    if (review.needsCode) PlazaCaption(stringResource(Res.string.send_code_note))
     PlazaButton(
         text = stringResource(if (review.needsCode) Res.string.send_get_code else Res.string.send_send),
         onClick = { onIntent(SendMoneyIntent.SendClicked) },
@@ -299,17 +301,8 @@ private fun Review(review: PaymentReview, isSending: Boolean, onIntent: (SendMon
 }
 
 @Composable
-private fun ReviewLine(label: String, value: String) {
-    Column(Modifier.padding(vertical = PlazaSpacing.xs)) {
-        Text(label, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
-        Text(value, style = PlazaTheme.typography.body, color = PlazaTheme.colors.textPrimary)
-    }
-}
-
-@Composable
-private fun Caption(text: String) {
-    Text(text, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
-}
+private fun ReviewLine(label: String, value: String) =
+    PlazaLabeledText(label, value, Modifier.padding(vertical = PlazaSpacing.xs))
 
 @Composable
 private fun accountErrorText(error: AccountInputError, currencyCode: String): String = when (error) {

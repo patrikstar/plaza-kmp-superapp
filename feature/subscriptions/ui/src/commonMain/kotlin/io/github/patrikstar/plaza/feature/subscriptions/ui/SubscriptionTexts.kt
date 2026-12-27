@@ -1,8 +1,6 @@
 package io.github.patrikstar.plaza.feature.subscriptions.ui
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.BillingPeriodUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.PaymentDayUi
@@ -91,10 +89,4 @@ internal fun problemText(problem: ProblemUi): String {
         },
     )
     return if (problem.isRetried) stringResource(Res.string.problem_retried, reason) else reason
-}
-
-/** One choice of several, as a chip with nothing but text. */
-@Composable
-internal fun TextChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    PlazaFilterChip(selected = selected, onClick = onClick, label = { Text(text) })
 }

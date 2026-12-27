@@ -33,8 +33,8 @@ import io.github.patrikstar.plaza.feature.marketplace.domain.OrderId
 import io.github.patrikstar.plaza.feature.marketplace.domain.OrderStatus
 import io.github.patrikstar.plaza.feature.marketplace.domain.Parcel
 import io.github.patrikstar.plaza.feature.marketplace.domain.ParcelStatus
-import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import kotlin.time.Instant
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
@@ -174,8 +174,7 @@ internal fun ListingDraft.toApi() = ListingRequest(
     photoIds = photos.map { it.id },
 )
 
-private fun money(minor: Long, currencyCode: String): Money =
-    Money(minor, ListingRules.currencies.firstOrNull { it.code == currencyCode } ?: Currency(currencyCode, 2))
+private fun money(minor: Long, currencyCode: String): Money = Money(minor, bankCurrency(currencyCode))
 
 private fun dayOf(epochMillis: Long, timeZone: TimeZone) =
     Instant.fromEpochMilliseconds(epochMillis).toLocalDateTime(timeZone).date

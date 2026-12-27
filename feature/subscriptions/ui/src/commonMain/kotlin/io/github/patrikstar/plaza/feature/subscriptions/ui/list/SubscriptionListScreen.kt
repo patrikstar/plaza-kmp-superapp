@@ -22,6 +22,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaCaption
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
@@ -177,7 +178,7 @@ private fun TotalsCard(totals: TotalsUi?) {
                 style = PlazaTheme.typography.body,
                 color = PlazaTheme.colors.textSecondary,
             )
-            if (totals.isConverted) Caption(stringResource(Res.string.totals_converted))
+            if (totals.isConverted) PlazaCaption(stringResource(Res.string.totals_converted))
         }
     }
 }
@@ -188,17 +189,7 @@ private fun about(amount: String, isConverted: Boolean): String =
 
 @Composable
 private fun Note(text: String) {
-    Caption(text, Modifier.padding(top = PlazaSpacing.md, start = PlazaSpacing.xxs))
-}
-
-@Composable
-private fun Caption(text: String, modifier: Modifier = Modifier) {
-    Text(
-        text = text,
-        modifier = modifier,
-        style = PlazaTheme.typography.caption,
-        color = PlazaTheme.colors.textSecondary,
-    )
+    PlazaCaption(text, Modifier.padding(top = PlazaSpacing.md, start = PlazaSpacing.xxs))
 }
 
 @Preview

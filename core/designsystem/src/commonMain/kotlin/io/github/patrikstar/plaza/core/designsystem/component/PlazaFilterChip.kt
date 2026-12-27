@@ -38,13 +38,19 @@ public fun PlazaFilterChip(
     )
 }
 
+/** A chip with nothing but [text]. */
+@Composable
+public fun PlazaFilterChip(text: String, selected: Boolean, onClick: () -> Unit) {
+    PlazaFilterChip(selected = selected, onClick = onClick, label = { Text(text) })
+}
+
 @Preview
 @Composable
 private fun PlazaFilterChipPreview() {
     PlazaTheme(darkTheme = true) {
         Row(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
-            PlazaFilterChip(selected = true, onClick = {}, label = { Text("All") })
-            PlazaFilterChip(selected = false, onClick = {}, label = { Text("Money in") })
+            PlazaFilterChip("All", selected = true, onClick = {})
+            PlazaFilterChip("Money in", selected = false, onClick = {})
         }
     }
 }

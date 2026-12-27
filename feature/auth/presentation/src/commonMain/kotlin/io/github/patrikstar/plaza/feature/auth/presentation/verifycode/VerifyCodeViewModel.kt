@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
+import io.github.patrikstar.plaza.core.common.time.inWholeSecondsRoundedUp
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.auth.domain.AuthRepository
@@ -170,6 +171,4 @@ public class VerifyCodeViewModel internal constructor(
             )
         }
     }
-
-    private fun Duration.inWholeSecondsRoundedUp(): Int = ((inWholeMilliseconds + 999) / 1000).toInt()
 }

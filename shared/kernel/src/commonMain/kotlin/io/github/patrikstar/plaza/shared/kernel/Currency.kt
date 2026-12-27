@@ -24,3 +24,6 @@ public data class Currency(
         public val USD: Currency = Currency("USD", 2)
     }
 }
+
+/** For a code of `AccountsRules.CURRENCIES`, the only ones the bank has money in: all of them have two digits. */
+public fun bankCurrency(code: String): Currency = Currency(code, fractionDigits = 2)

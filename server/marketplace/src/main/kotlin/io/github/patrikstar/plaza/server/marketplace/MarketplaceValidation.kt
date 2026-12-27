@@ -6,7 +6,7 @@ import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingSorts
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceApi
 import io.github.patrikstar.plaza.feature.marketplace.contract.MarketplaceRules
-import io.github.patrikstar.plaza.server.common.bankCurrency
+import io.github.patrikstar.plaza.server.common.invalid
 import io.github.patrikstar.plaza.server.common.parseUuid
 import io.github.patrikstar.plaza.server.common.textError
 import io.github.patrikstar.plaza.server.common.uuid
@@ -14,6 +14,7 @@ import io.github.patrikstar.plaza.server.common.validationFailed
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.util.UUID
 
 /** What a seller says about a thing, checked. */
@@ -99,9 +100,6 @@ internal fun MarketplaceApi.Listings.validated(): ListingQuery {
 }
 
 internal fun ListingRequest.photoUuids(): List<UUID> = photoIds.map(::uuid)
-
-private fun invalid(field: String, isInvalid: () -> Boolean): FieldError? =
-    FieldError(field, ValidationCodes.INVALID_FORMAT).takeIf { isInvalid() }
 
 /** Unlike the title it may have several lines. */
 private fun descriptionError(text: String): String? = when {

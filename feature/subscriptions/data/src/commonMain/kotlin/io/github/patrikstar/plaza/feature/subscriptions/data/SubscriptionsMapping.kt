@@ -19,10 +19,9 @@ import io.github.patrikstar.plaza.feature.subscriptions.domain.Subscription
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionCategory
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionDraft
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionId
-import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionRules
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionService
-import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
@@ -100,8 +99,7 @@ internal fun SubscriptionDraft.toApi(timeZone: TimeZone) = SubscriptionRequest(
     cardId = cardId,
 )
 
-private fun money(minor: Long, currencyCode: String): Money =
-    Money(minor, SubscriptionRules.currencies.firstOrNull { it.code == currencyCode } ?: Currency(currencyCode, 2))
+private fun money(minor: Long, currencyCode: String): Money = Money(minor, bankCurrency(currencyCode))
 
 private val BillingPeriod.key: String
     get() = when (this) {

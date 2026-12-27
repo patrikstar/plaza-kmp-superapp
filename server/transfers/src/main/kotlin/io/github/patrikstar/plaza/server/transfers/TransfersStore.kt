@@ -1,11 +1,10 @@
 package io.github.patrikstar.plaza.server.transfers
 
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentStatuses
-import io.github.patrikstar.plaza.server.common.bankCurrency
+import io.github.patrikstar.plaza.server.common.inTransaction
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.Table
@@ -105,13 +104,9 @@ internal data class PaymentCodeRecord(
 )
 
 internal class TransfersStore(private val database: Database) {
-    /**
-     * Runs [block] as one transaction, together with what it does through the `Ledger`: if it throws, nothing is kept.
-     * JDBC blocks its thread, so it runs on the IO dispatcher and not on Ktor's threads.
-     */
-    suspend fun <R> transaction(block: TransfersRecords.() -> R): R = withContext(Dispatchers.IO) {
-        transaction(database) { TransfersRecords.block() }
-    }
+    /** See [inTransaction]. */
+    suspend fun <R> transaction(block: TransfersRecords.() -> R): R =
+        database.inTransaction { TransfersRecords.block() }
 }
 
 /** Works inside a [TransfersStore.transaction] only. The tables are created by `db/migration`, not from these objects. */

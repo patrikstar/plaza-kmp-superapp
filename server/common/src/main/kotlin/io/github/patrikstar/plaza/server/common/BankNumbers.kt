@@ -1,7 +1,5 @@
 package io.github.patrikstar.plaza.server.common
 
-import io.github.patrikstar.plaza.shared.kernel.Currency
-
 /** How the numbers of this bank begin: `server:accounts` makes them, `server:transfers` recognizes them. */
 object BankNumbers {
     /** Not a code of a real Ukrainian bank. */
@@ -17,6 +15,3 @@ object BankNumbers {
     /** After the country and the check digits. */
     private const val AFTER_CHECK_DIGITS = 4
 }
-
-/** For a code of `AccountsRules.CURRENCIES`: all of them have two digits. */
-fun bankCurrency(code: String): Currency = Currency(code, fractionDigits = 2)

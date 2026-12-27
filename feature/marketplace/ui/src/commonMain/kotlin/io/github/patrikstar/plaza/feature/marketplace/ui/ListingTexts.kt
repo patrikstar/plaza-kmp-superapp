@@ -2,12 +2,10 @@ package io.github.patrikstar.plaza.feature.marketplace.ui
 
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.unit.dp
-import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPhoto
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
@@ -75,12 +73,6 @@ internal fun dayText(day: MarketplaceDayUi): String = when {
 /** Inside a sentence. */
 @Composable
 internal fun longDayText(day: MarketplaceDayUi): String = PlazaStrings.longDate(day.day, day.month, day.year)
-
-/** One choice of several, as a chip with nothing but text. */
-@Composable
-internal fun TextChip(text: String, selected: Boolean, onClick: () -> Unit) {
-    PlazaFilterChip(selected = selected, onClick = onClick, label = { Text(text) })
-}
 
 /** A listing as a row: the photo, the title, the status, the price and the city. */
 @Composable

@@ -26,6 +26,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaChipRow
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -50,7 +51,6 @@ import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingF
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormUiState
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.ListingFormViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.MarketplaceRoute
-import io.github.patrikstar.plaza.feature.marketplace.ui.TextChip
 import io.github.patrikstar.plaza.feature.marketplace.ui.categoryText
 import io.github.patrikstar.plaza.feature.marketplace.ui.conditionText
 import io.github.patrikstar.plaza.feature.marketplace.ui.photo.PhotoPicker
@@ -243,7 +243,7 @@ private fun Fields(
     SectionHeader(stringResource(Res.string.filters_currency))
     PlazaChipRow {
         state.currencies.forEach { code ->
-            TextChip(code, code == state.currencyCode) { onIntent(ListingFormIntent.CurrencySelected(code)) }
+            PlazaFilterChip(code, code == state.currencyCode) { onIntent(ListingFormIntent.CurrencySelected(code)) }
         }
     }
     Column(
@@ -253,7 +253,7 @@ private fun Fields(
         SectionHeader(stringResource(Res.string.category))
         PlazaChipRow {
             CategoryUi.entries.forEach { category ->
-                TextChip(categoryText(category), category == state.category) {
+                PlazaFilterChip(categoryText(category), category == state.category) {
                     onIntent(ListingFormIntent.CategorySelected(category))
                 }
             }
@@ -263,7 +263,7 @@ private fun Fields(
     SectionHeader(stringResource(Res.string.condition))
     PlazaChipRow {
         ConditionUi.entries.forEach { condition ->
-            TextChip(conditionText(condition), condition == state.condition) {
+            PlazaFilterChip(conditionText(condition), condition == state.condition) {
                 onIntent(ListingFormIntent.ConditionSelected(condition))
             }
         }

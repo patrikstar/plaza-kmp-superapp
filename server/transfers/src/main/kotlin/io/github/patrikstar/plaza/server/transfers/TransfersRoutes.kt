@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.server.transfers
 
 import io.github.patrikstar.plaza.feature.transfers.contract.TransfersApi
 import io.github.patrikstar.plaza.server.common.ACCESS_TOKEN
+import io.github.patrikstar.plaza.server.common.limitPerPerson
 import io.github.patrikstar.plaza.server.common.signedInUser
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
@@ -14,7 +15,6 @@ import io.ktor.server.resources.post
 import io.ktor.server.resources.put
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
-import kotlin.time.Duration.Companion.minutes
 
 internal fun Route.transfersRoutes(
     transfers: TransfersService,
@@ -54,13 +54,7 @@ internal fun Route.transfersRoutes(
 }
 
 /** Every code is an email, and a new one brings new tries to guess it. */
-fun RateLimitConfig.transfersLimit() {
-    register(CODE_LIMIT) {
-        rateLimiter(limit = CODES_PER_PERIOD, refillPeriod = PERIOD)
-        requestKey { call -> call.signedInUser().id }
-    }
-}
+fun RateLimitConfig.transfersLimit() = limitPerPerson(CODE_LIMIT, CODES_PER_PERIOD)
 
 private val CODE_LIMIT = RateLimitName("transfers-payment-code")
 private const val CODES_PER_PERIOD = 10
-private val PERIOD = 10.minutes

@@ -1,9 +1,9 @@
 package io.github.patrikstar.plaza.feature.kyc.ui.camera
 
-import io.github.patrikstar.plaza.core.common.toByteArray
+import io.github.patrikstar.plaza.core.common.redrawn
+import io.github.patrikstar.plaza.core.common.toJpeg
 import kotlin.coroutines.resume
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.useContents
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
@@ -26,17 +26,12 @@ import platform.AVFoundation.AVMediaTypeVideo
 import platform.AVFoundation.defaultDeviceWithDeviceType
 import platform.AVFoundation.fileDataRepresentation
 import platform.CoreGraphics.CGFloat
-import platform.CoreGraphics.CGRectMake
-import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSData
 import platform.Foundation.NSError
 import platform.Foundation.NSNotificationCenter
 import platform.Foundation.NSOperationQueue
 import platform.UIKit.UIDeviceOrientationDidChangeNotification
-import platform.UIKit.UIGraphicsImageRenderer
-import platform.UIKit.UIGraphicsImageRendererFormat
 import platform.UIKit.UIImage
-import platform.UIKit.UIImageJPEGRepresentation
 import platform.darwin.NSObject
 import platform.darwin.NSObjectProtocol
 import platform.darwin.dispatch_async
@@ -133,24 +128,9 @@ private fun AVCaptureConnection.turn(angle: CGFloat) {
     if (isVideoRotationAngleSupported(angle)) videoRotationAngle = angle
 }
 
-/** Drawn anew: upright, and without the metadata of the camera's file, such as the place. */
-@OptIn(ExperimentalForeignApi::class)
-private fun NSData.toSmallJpeg(): ByteArray? {
-    val picture = UIImage.imageWithData(this) ?: return null
-    val (width, height) = picture.size.useContents { width to height }
-    val scale = minOf(1.0, MAX_SIDE_PIXELS / maxOf(width, height))
-    val size = CGSizeMake(width * scale, height * scale)
-    val format = UIGraphicsImageRendererFormat().apply {
-        // Pixels, not the points of this screen.
-        this.scale = 1.0
-        opaque = true
-    }
-    val small = UIGraphicsImageRenderer(size = size, format = format).imageWithActions {
-        picture.drawInRect(CGRectMake(0.0, 0.0, width * scale, height * scale))
-    }
-    return UIImageJPEGRepresentation(small, JPEG_QUALITY)?.toByteArray()
-}
-
 /** As on Android: small print stays readable, and a photo takes a few hundred kilobytes (the limit is 2 MB). */
-private const val MAX_SIDE_PIXELS = 1600.0
-private const val JPEG_QUALITY = 0.85
+private fun NSData.toSmallJpeg(): ByteArray? =
+    UIImage.imageWithData(this)?.redrawn(MAX_SIDE_PIXELS)?.toJpeg(JPEG_QUALITY)
+
+private const val MAX_SIDE_PIXELS = 1600
+private const val JPEG_QUALITY = 85

@@ -8,8 +8,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
-import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
-import io.github.patrikstar.plaza.core.presentation.format.AmountParseResult
+import io.github.patrikstar.plaza.core.presentation.format.AmountBound
 import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingQuery
@@ -19,7 +18,6 @@ import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.Ma
 import io.github.patrikstar.plaza.feature.marketplace.presentation.toDomain
 import io.github.patrikstar.plaza.feature.marketplace.presentation.toUi
 import io.github.patrikstar.plaza.shared.kernel.Currency
-import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.Job
@@ -133,8 +131,7 @@ public class FeedViewModel internal constructor(
                 filtersForm = form.copy(
                     minPriceError = prices?.min?.error,
                     maxPriceError = prices?.max?.error,
-                    isReversed = prices != null && prices.min.money != null && prices.max.money != null &&
-                        prices.min.money > prices.max.money,
+                    isReversed = prices != null && prices.min.isAbove(prices.max),
                 ),
             )
         }
@@ -186,19 +183,14 @@ private fun ListingQuery.countFilters(): Int =
 
 private fun ListingQuery.isNarrowed(): Boolean = copy(isCheapestFirst = false) != ListingQuery.Everything
 
-private class PriceRange(val currency: Currency, val min: PriceBound, val max: PriceBound)
-
-/** One end of the range: at most one of the two is set; neither when the field is empty (an open end). */
-private class PriceBound(val money: Money? = null, val error: AmountInputError? = null)
+private class PriceRange(val currency: Currency, val min: AmountBound, val max: AmountBound)
 
 /** `null` without a currency: then there are no prices to compare. */
 private fun FiltersFormUi.prices(): PriceRange? {
     val currency = ListingRules.currencies.firstOrNull { it.code == currencyCode } ?: return null
-    return PriceRange(currency, parseBound(minPrice, currency), parseBound(maxPrice, currency))
+    return PriceRange(
+        currency,
+        min = AmountParser.parseBound(minPrice, currency),
+        max = AmountParser.parseBound(maxPrice, currency),
+    )
 }
-
-private fun parseBound(text: String, currency: Currency): PriceBound =
-    when (val parsed = AmountParser.parse(text, currency)) {
-        is AmountParseResult.Valid -> PriceBound(money = parsed.money)
-        is AmountParseResult.Invalid -> PriceBound(error = parsed.error.takeIf { it != AmountInputError.Required })
-    }

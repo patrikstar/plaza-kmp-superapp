@@ -7,7 +7,7 @@ import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
-import io.github.patrikstar.plaza.core.network.retryingForever
+import io.github.patrikstar.plaza.core.network.followServer
 import io.github.patrikstar.plaza.feature.subscriptions.database.SubscriptionsDao
 import io.github.patrikstar.plaza.feature.subscriptions.domain.Subscription
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionDraft
@@ -44,15 +44,8 @@ internal class ServerSubscriptionsRepository(
     private val refreshing = Mutex()
 
     /** Follows the signed-in user's subscriptions. Never returns. */
-    suspend fun run(): Nothing = retryingForever { works ->
-        // A request first: it renews an expired token, and works where WebSockets are blocked.
-        refresh().getOrThrow()
-        refreshServices().getOrThrow()
-        server.listen {
-            works()
-            refresh().getOrThrow()
-        }
-    }
+    suspend fun run(): Nothing =
+        followServer(server::listen, beforeListening = ::refreshServices, refresh = ::refresh)
 
     override fun observeSubscriptions(): Flow<List<Subscription>> = flow {
         val isKnown = dao.subscriptions().isNotEmpty()

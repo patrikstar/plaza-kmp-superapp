@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.kyc.data
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
+import io.github.patrikstar.plaza.core.network.listenFor
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationDetails
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
@@ -55,11 +56,5 @@ internal class KtorKycServer(
 
     override suspend fun submit(): Outcome<Unit> = networkCall { http.post(KycApi.Submit()) }
 
-    override suspend fun listen(onChange: suspend () -> Unit) {
-        var isFirst = true
-        live.listen { frame ->
-            if (isFirst || frame == KycSignal.CHANGED) onChange()
-            isFirst = false
-        }
-    }
+    override suspend fun listen(onChange: suspend () -> Unit) = live.listenFor(KycSignal.CHANGED, onChange)
 }

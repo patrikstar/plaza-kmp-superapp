@@ -39,17 +39,7 @@ struct AccountHistoryView: View {
             await model.observe()
         }
         // `items` is there once the task above has made the ViewModel. Both run only while the screen is visible.
-        .task(id: items == nil) { await observeHistory() }
-    }
-
-    private func observeHistory() async {
-        guard let items else { return }
-        // Throws only when the task is cancelled.
-        async let pages: Void? = try? await skie(items).keepLoading()
-        for await newHistory in items.state {
-            history = newHistory
-        }
-        _ = await pages
+        .task(id: items == nil) { await observePages(of: items) { history = $0 } }
     }
 
     private func makeModel() -> AccountHistoryModel {
@@ -150,7 +140,9 @@ struct AccountHistoryScreen: View {
                     }
                 }
             }
-            .modifier(AmountSheet(form: state.amountForm, canClear: state.amountRange != nil, send: send))
+            .formSheet(state.amountForm, onDismiss: { send(AccountHistoryIntentAmountDismissed.shared) }) { form in
+                AmountForm(form: form, canClear: state.amountRange != nil, send: send)
+            }
     }
 
     private var title: String {
@@ -284,13 +276,7 @@ private struct HistorySections: View {
     }
 
     private var loadError: some View {
-        VStack(spacing: PlazaSpacing.xs) {
-            Text("The history didn’t load.")
-                .plazaTextStyle(.body)
-            Button("Try again", action: onRetry)
-        }
-        .frame(maxWidth: .infinity)
-        .plazaButtonRow()
+        LoadErrorView(text: Text("The history didn’t load."), onRetry: onRetry).plazaButtonRow()
     }
 
     private var nothing: some View {

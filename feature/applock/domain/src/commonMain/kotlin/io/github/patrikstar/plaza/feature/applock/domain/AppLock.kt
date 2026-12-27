@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.applock.domain
 
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
+import io.github.patrikstar.plaza.core.common.time.inWholeSecondsRoundedUp
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
@@ -210,8 +211,6 @@ public class AppLock(
             if (current == exception || compareAndSet(current, new)) return
         }
     }
-
-    private fun Duration.inWholeSecondsRoundedUp(): Int = ((inWholeMilliseconds + 999) / 1000).toInt()
 
     public companion object {
         public val ASK_AFTER: Duration = 10.minutes

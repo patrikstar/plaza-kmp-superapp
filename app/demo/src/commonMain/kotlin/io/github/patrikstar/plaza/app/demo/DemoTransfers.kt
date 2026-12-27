@@ -21,6 +21,7 @@ import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.ExchangeRate
 import io.github.patrikstar.plaza.shared.kernel.Iban
 import io.github.patrikstar.plaza.shared.kernel.Money
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import kotlin.time.Clock
@@ -100,13 +101,13 @@ internal class DemoTransfers(
         val to = accounts.findOpen(request.toAccountId) ?: return DemoAnswer.notFound
         if (from.id == to.id) return refused(TransfersApiErrorCodes.SAME_ACCOUNT)
         if (from.balanceMinor < request.amountMinor) return insufficientFunds()
-        val debit = Money(request.amountMinor, from.toCurrency())
+        val debit = Money(request.amountMinor, bankCurrency(from.currency))
         val credit = if (from.currency == to.currency) {
             debit
         } else {
             val rate = ExchangeRate.parse(
-                from.toCurrency(),
-                to.toCurrency(),
+                bankCurrency(from.currency),
+                bankCurrency(to.currency),
                 DEMO_RATES.getValue(from.currency to to.currency),
             )
             if (rate.toPlainString() != request.rate) {
@@ -127,7 +128,9 @@ internal class DemoTransfers(
         if (request.recipient.kind == RecipientAccountDto.KIND_PERSON) return payPerson(id, request, from)
         // Nobody else has an account number in this bank.
         if (request.recipient.isPlaza) return refused(TransfersApiErrorCodes.RECIPIENT_NOT_FOUND)
-        if (!request.recipient.takes(from.toCurrency())) return refused(TransfersApiErrorCodes.RECIPIENT_CURRENCY)
+        if (!request.recipient.takes(bankCurrency(from.currency))) {
+            return refused(TransfersApiErrorCodes.RECIPIENT_CURRENCY)
+        }
         if (from.balanceMinor < request.amountMinor) return insufficientFunds()
         send(request.toPayment(id, from, request.recipientName, PaymentStatuses.PENDING))
         if (request.saveRecipient) {
@@ -328,13 +331,9 @@ internal class DemoTransfers(
 
 private fun refused(code: String) = DemoAnswer.problem(HttpStatusCode.UnprocessableEntity, code)
 
-private fun conflict(code: String) = DemoAnswer.problem(HttpStatusCode.Conflict, code)
-
 private fun insufficientFunds() = conflict(TransfersApiErrorCodes.INSUFFICIENT_FUNDS)
 
 private fun requestClosed() = conflict(TransfersApiErrorCodes.REQUEST_CLOSED)
-
-private fun AccountResponse.toCurrency() = Currency(currency, fractionDigits = 2)
 
 private val RecipientAccountDto.isPlaza: Boolean
     get() = if (kind == RecipientAccountDto.KIND_IBAN) {

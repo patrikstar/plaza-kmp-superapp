@@ -9,6 +9,8 @@ dependencies {
     api(projects.shared.kernel)
     api(libs.ktor.server.core)
     api(libs.ktor.server.auth)
+    api(libs.ktor.server.rateLimit)
+    api(libs.exposed.jdbc)
     implementation(libs.ktor.server.callId)
     implementation(libs.ktor.server.statusPages)
     implementation(libs.angus.mail)

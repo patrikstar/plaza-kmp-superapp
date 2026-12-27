@@ -27,6 +27,8 @@ import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_pick
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_select
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.window.PlazaDatePickerDialog
+import io.github.patrikstar.plaza.core.designsystem.window.epochDayToPickerMillis
+import io.github.patrikstar.plaza.core.designsystem.window.pickerMillisToEpochDay
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -75,12 +77,12 @@ public fun PlazaDateField(
 @Composable
 private fun PlazaDatePicker(epochDay: Long?, onSelect: (Long) -> Unit, onClose: () -> Unit) {
     val picker = rememberDatePickerState(
-        initialSelectedDateMillis = epochDay?.times(MILLIS_PER_DAY),
+        initialSelectedDateMillis = epochDay?.let(::epochDayToPickerMillis),
         yearRange = YEARS,
         // Typing is faster than going back thirty years in a calendar.
         initialDisplayMode = DisplayMode.Input,
     )
-    val selected = picker.selectedDateMillis?.floorDiv(MILLIS_PER_DAY)
+    val selected = picker.selectedDateMillis?.let(::pickerMillisToEpochDay)
     PlazaDatePickerDialog(
         onDismissRequest = onClose,
         confirmButton = {
@@ -95,9 +97,6 @@ private fun PlazaDatePicker(epochDay: Long?, onSelect: (Long) -> Unit, onClose: 
         dismissButton = { TextButton(onClick = onClose) { Text(stringResource(Res.string.plaza_cancel)) } },
     ) { DatePicker(picker) }
 }
-
-/** The picker counts in UTC milliseconds, everything else in days. */
-private const val MILLIS_PER_DAY = 86_400_000L
 
 /** Birthdays and documents alike. */
 private val YEARS = 1900..2100

@@ -86,14 +86,7 @@ public class TransferViewModel internal constructor(
         updateForm {
             copy(
                 isLoading = false,
-                accounts = accounts.map { account ->
-                    AccountOption(
-                        id = account.id.value,
-                        name = account.name,
-                        balance = moneyFormatter.formatAbsolute(account.balance),
-                        currencyCode = account.currency.code,
-                    )
-                },
+                accounts = accounts.map { it.toOption(moneyFormatter) },
                 fromId = from,
                 toId = from?.let(::firstOtherThan),
             )

@@ -2,7 +2,6 @@
 <!-- Accounts and cards. Every string also in values-uk (ADR-025). -->
 <resources>
     <!-- Day, month in a date, year. -->
-    <string name="date_long">%2$s %1$d, %3$d</string>
     <string name="date_today">Today</string>
     <string name="date_yesterday">Yesterday</string>
 

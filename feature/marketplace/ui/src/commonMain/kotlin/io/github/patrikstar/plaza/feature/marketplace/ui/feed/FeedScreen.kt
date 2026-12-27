@@ -25,7 +25,6 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -51,8 +50,10 @@ import androidx.paging.PagingData
 import androidx.paging.compose.LazyPagingItems
 import androidx.paging.compose.collectAsLazyPagingItems
 import androidx.paging.compose.itemKey
+import io.github.patrikstar.plaza.core.designsystem.component.LoadErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPhoto
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRoundButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
@@ -61,7 +62,6 @@ import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
-import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -72,7 +72,6 @@ import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedInte
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedItem
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedUiState
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedViewModel
-import io.github.patrikstar.plaza.feature.marketplace.ui.TextChip
 import io.github.patrikstar.plaza.feature.marketplace.ui.categoryText
 import io.github.patrikstar.plaza.feature.marketplace.ui.conditionText
 import io.github.patrikstar.plaza.feature.marketplace.ui.resources.Res
@@ -222,12 +221,12 @@ private fun QuickFilters(state: FeedUiState, onIntent: (FeedIntent) -> Unit, con
         } else {
             stringResource(Res.string.filters_active, state.activeFilters)
         }
-        TextChip(filters, selected = state.activeFilters > 0) { onIntent(FeedIntent.FiltersClicked) }
-        TextChip(stringResource(Res.string.category_all), selected = state.category == null) {
+        PlazaFilterChip(filters, selected = state.activeFilters > 0) { onIntent(FeedIntent.FiltersClicked) }
+        PlazaFilterChip(stringResource(Res.string.category_all), selected = state.category == null) {
             onIntent(FeedIntent.CategorySelected(null))
         }
         CategoryUi.entries.forEach { category ->
-            TextChip(categoryText(category), selected = category == state.category) {
+            PlazaFilterChip(categoryText(category), selected = category == state.category) {
                 onIntent(FeedIntent.CategorySelected(category))
             }
         }
@@ -319,12 +318,7 @@ private fun ListingTile(item: ListingItem, onIntent: (FeedIntent) -> Unit) {
 }
 
 @Composable
-private fun LoadError(onRetry: () -> Unit) {
-    Column(Modifier.fillMaxWidth().padding(PlazaSpacing.md), horizontalAlignment = Alignment.CenterHorizontally) {
-        Text(stringResource(Res.string.feed_error), style = PlazaTheme.typography.body)
-        TextButton(onClick = onRetry) { Text(PlazaStrings.retry()) }
-    }
-}
+private fun LoadError(onRetry: () -> Unit) = LoadErrorMessage(stringResource(Res.string.feed_error), onRetry)
 
 @Composable
 private fun NothingForSale() {

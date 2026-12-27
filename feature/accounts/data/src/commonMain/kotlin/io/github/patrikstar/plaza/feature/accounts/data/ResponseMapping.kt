@@ -6,13 +6,14 @@ import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
 import io.github.patrikstar.plaza.feature.accounts.database.AccountEntity
 import io.github.patrikstar.plaza.feature.accounts.database.CardEntity
 import io.github.patrikstar.plaza.feature.accounts.database.TransactionEntity
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 
 internal fun AccountResponse.toEntity(position: Int) = AccountEntity(
     id = id,
     name = name,
     iban = iban,
     currencyCode = currency,
-    currencyFractionDigits = FRACTION_DIGITS,
+    currencyFractionDigits = bankCurrency(currency).fractionDigits,
     balanceMinor = balanceMinor,
     closedAt = closedAt,
     position = position,
@@ -45,6 +46,3 @@ internal fun TransactionResponse.toEntity() = TransactionEntity(
     paymentId = paymentId,
     status = status,
 )
-
-/** Of every currency an account can be opened in (`AccountsRules.CURRENCIES`). */
-private const val FRACTION_DIGITS = 2

@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.marketplace.presentation
 
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.core.presentation.format.clockTime
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingCategory
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingCondition
 import io.github.patrikstar.plaza.feature.marketplace.domain.ListingStatus
@@ -42,7 +43,7 @@ public data class MomentUi(val day: MarketplaceDayUi, val time: String)
 
 internal fun LocalDateTime.toUi(today: LocalDate) = MomentUi(
     day = date.toUi(today),
-    time = "${hour.toString().padStart(2, '0')}:${minute.toString().padStart(2, '0')}",
+    time = clockTime(hour, minute),
 )
 
 internal fun ListingSummary.toItem(moneyFormatter: MoneyFormatter) = ListingItem(

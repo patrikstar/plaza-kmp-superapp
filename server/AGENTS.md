@@ -23,6 +23,8 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   `ParcelListener` in `common/`. Parcels know no people. `PLAZA_DELIVERY_STEP_SECONDS` is their speed.
 - Paying for subscriptions (ADR-052): `CardCharges` reads what is due from `charge_at`. Lock the money first, then the subscription; the row in
   `subscriptions_charge` is written in the transaction that moves the money.
-- JDBC blocks: run Exposed transactions in `withContext(Dispatchers.IO)`.
+- JDBC blocks: a store runs its transactions with `Database.inTransaction` (`common/`), on the IO dispatcher. Text a person typed is
+  searched with `column hasText word`.
+- Work that comes round again: `repeatEvery(period, logger, failure) { }`. A limit for one person: `limitPerPerson`.
 - Tests that touch the database use a real PostgreSQL (Testcontainers), so Docker must run. Keep the image version
   equal to `compose.yaml`.

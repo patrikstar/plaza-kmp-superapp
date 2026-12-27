@@ -38,9 +38,11 @@ import androidx.navigationevent.compose.NavigationBackHandler
 import androidx.navigationevent.compose.rememberNavigationEventState
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaCaption
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaDateField
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaLabeledText
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
@@ -191,7 +193,7 @@ internal fun KycFormScreen(
 
 @Composable
 private fun Progress(state: KycFormUiState) {
-    Caption(stringResource(Res.string.form_step, state.stepNumber, state.stepCount))
+    PlazaCaption(stringResource(Res.string.form_step, state.stepNumber, state.stepCount))
     LinearProgressIndicator(
         progress = { state.stepNumber.toFloat() / state.stepCount },
         // The text above says the same.
@@ -203,10 +205,10 @@ private fun Progress(state: KycFormUiState) {
 
 @Composable
 private fun PersonalStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Unit) {
-    Caption(stringResource(Res.string.sandbox_note))
+    PlazaCaption(stringResource(Res.string.sandbox_note))
     FormField(KycField.FirstName, state, onIntent, capitalization = KeyboardCapitalization.Words)
     FormField(KycField.LastName, state, onIntent, capitalization = KeyboardCapitalization.Words)
-    Caption(stringResource(Res.string.personal_note))
+    PlazaCaption(stringResource(Res.string.personal_note))
     DateField(KycField.BirthDate, state, onIntent)
     FormField(KycField.TaxNumber, state, onIntent, KeyboardType.Number, imeAction = ImeAction.Done)
 }
@@ -236,7 +238,7 @@ private fun DocumentStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Uni
 
 @Composable
 private fun PhotosStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Unit) {
-    Caption(stringResource(Res.string.photos_note))
+    PlazaCaption(stringResource(Res.string.photos_note))
     state.photos.forEach { photo -> PhotoCard(photo, onClick = { onIntent(KycFormIntent.PhotoClicked(photo.kind)) }) }
 }
 
@@ -249,7 +251,7 @@ private fun PhotoCard(photo: KycPhotoUi, onClick: () -> Unit) {
             Column(Modifier.weight(1f)) {
                 Text(title, style = PlazaTheme.typography.title)
                 when {
-                    photo.isTaken -> Caption(stringResource(Res.string.photo_taken))
+                    photo.isTaken -> PlazaCaption(stringResource(Res.string.photo_taken))
                     photo.isMissing -> Text(
                         stringResource(Res.string.photo_missing),
                         style = PlazaTheme.typography.caption,
@@ -274,7 +276,7 @@ private fun AddressStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Unit
         label = stringResource(Res.string.field_country),
         readOnly = true,
     )
-    Caption(stringResource(Res.string.country_note))
+    PlazaCaption(stringResource(Res.string.country_note))
     FormField(KycField.City, state, onIntent, capitalization = KeyboardCapitalization.Words)
     FormField(KycField.Street, state, onIntent, capitalization = KeyboardCapitalization.Words)
     FormField(KycField.PostalCode, state, onIntent, imeAction = ImeAction.Done)
@@ -292,7 +294,7 @@ private fun CurrencyStep(state: KycFormUiState, onIntent: (KycFormIntent) -> Uni
             )
         }
     }
-    Caption(stringResource(Res.string.currency_note))
+    PlazaCaption(stringResource(Res.string.currency_note))
 }
 
 @Composable
@@ -407,21 +409,8 @@ private fun DateLine(field: KycField, state: KycFormUiState) =
 private fun ReviewLine(field: KycField, value: String) = ReviewLine(stringResource(field.label), value)
 
 @Composable
-private fun ReviewLine(label: String, value: String) {
-    Column(Modifier.padding(vertical = PlazaSpacing.xxs)) {
-        Text(
-            label,
-            style = PlazaTheme.typography.caption,
-            color = PlazaTheme.colors.textSecondary,
-        )
-        Text(value, style = PlazaTheme.typography.body)
-    }
-}
-
-@Composable
-private fun Caption(text: String) {
-    Text(text, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
-}
+private fun ReviewLine(label: String, value: String) =
+    PlazaLabeledText(label, value, Modifier.padding(vertical = PlazaSpacing.xxs))
 
 @Composable
 private fun documentTypeText(type: KycDocumentType): String = stringResource(

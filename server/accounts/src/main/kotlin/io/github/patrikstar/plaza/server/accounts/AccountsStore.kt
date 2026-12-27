@@ -1,11 +1,10 @@
 package io.github.patrikstar.plaza.server.accounts
 
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionStatuses
-import io.github.patrikstar.plaza.server.common.bankCurrency
+import io.github.patrikstar.plaza.server.common.inTransaction
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.util.UUID
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
 import org.jetbrains.exposed.v1.core.Table
@@ -77,13 +76,9 @@ internal class LedgerLine(
 )
 
 internal class AccountsStore(private val database: Database) {
-    /**
-     * Runs [block] as one transaction: if it throws, nothing it wrote is kept. JDBC blocks its thread, so it runs on the
-     * IO dispatcher and not on Ktor's threads.
-     */
-    suspend fun <R> transaction(block: AccountsRecords.() -> R): R = withContext(Dispatchers.IO) {
-        transaction(database) { AccountsRecords.block() }
-    }
+    /** See [inTransaction]. */
+    suspend fun <R> transaction(block: AccountsRecords.() -> R): R =
+        database.inTransaction { AccountsRecords.block() }
 }
 
 /** Works inside a [AccountsStore.transaction] only. The tables are created by `db/migration`, not from these objects. */

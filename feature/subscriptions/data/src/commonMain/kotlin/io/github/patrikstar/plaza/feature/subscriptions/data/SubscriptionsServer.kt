@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.subscriptions.data
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.LiveConnection
 import io.github.patrikstar.plaza.core.network.ServerClient
+import io.github.patrikstar.plaza.core.network.listenFor
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ServicesResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionRequest
@@ -51,11 +52,5 @@ internal class KtorSubscriptionsServer(
     override suspend fun delete(id: String): Outcome<Unit> =
         networkCall { http.delete(SubscriptionsApi.Subscription(id)) }
 
-    override suspend fun listen(onChange: suspend () -> Unit) {
-        var isFirst = true
-        live.listen { frame ->
-            if (isFirst || frame == SubscriptionsSignal.CHANGED) onChange()
-            isFirst = false
-        }
-    }
+    override suspend fun listen(onChange: suspend () -> Unit) = live.listenFor(SubscriptionsSignal.CHANGED, onChange)
 }

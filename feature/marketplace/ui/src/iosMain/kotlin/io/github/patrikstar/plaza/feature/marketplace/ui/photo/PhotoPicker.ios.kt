@@ -8,18 +8,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.uikit.LocalUIViewController
-import io.github.patrikstar.plaza.core.common.toByteArray
+import io.github.patrikstar.plaza.core.common.redrawn
+import io.github.patrikstar.plaza.core.common.toJpeg
 import io.github.patrikstar.plaza.feature.marketplace.presentation.form.PickedPhoto
 import kotlin.coroutines.resume
-import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.useContents
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
-import platform.CoreGraphics.CGRectMake
-import platform.CoreGraphics.CGSizeMake
 import platform.Foundation.NSData
 import platform.Foundation.NSItemProvider
 import platform.PhotosUI.PHPickerConfiguration
@@ -28,11 +25,7 @@ import platform.PhotosUI.PHPickerFilter
 import platform.PhotosUI.PHPickerResult
 import platform.PhotosUI.PHPickerViewController
 import platform.PhotosUI.PHPickerViewControllerDelegateProtocol
-import platform.UIKit.UIColor
-import platform.UIKit.UIGraphicsImageRenderer
-import platform.UIKit.UIGraphicsImageRendererFormat
 import platform.UIKit.UIImage
-import platform.UIKit.UIImageJPEGRepresentation
 import platform.darwin.NSObject
 
 @Composable
@@ -93,25 +86,10 @@ private fun NSData.toPickedPhoto(): PickedPhoto? {
     )
 }
 
-/** Drawn anew: upright, on white where it was transparent, and without the file's metadata, such as the place. */
-@OptIn(ExperimentalForeignApi::class)
 private fun UIImage.toJpeg(target: PhotoSize): ByteArray? {
-    val (width, height) = size.useContents { width to height }
-    val scale = minOf(1.0, target.maxSidePixels / maxOf(width, height))
-    val format = UIGraphicsImageRendererFormat().apply {
-        // Pixels, not the points of this screen.
-        this.scale = 1.0
-        opaque = true
-    }
-    val bounds = CGRectMake(0.0, 0.0, width * scale, height * scale)
-    val small = UIGraphicsImageRenderer(size = CGSizeMake(width * scale, height * scale), format = format)
-        .imageWithActions { context ->
-            UIColor.whiteColor.setFill()
-            context?.fillRect(bounds)
-            drawInRect(bounds)
-        }
+    val small = redrawn(target.maxSidePixels)
     return JPEG_QUALITIES.firstNotNullOfOrNull { quality ->
-        UIImageJPEGRepresentation(small, quality / 100.0)?.toByteArray()?.takeIf { it.size <= target.maxBytes }
+        small.toJpeg(quality)?.takeIf { it.size <= target.maxBytes }
     }
 }
 

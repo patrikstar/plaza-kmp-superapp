@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.marketplace.data
 
 import app.cash.turbine.test
+import io.github.patrikstar.plaza.app.database.testing.inMemoryDatabase
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes

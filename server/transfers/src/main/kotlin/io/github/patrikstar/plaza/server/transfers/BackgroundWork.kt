@@ -1,21 +1,17 @@
 package io.github.patrikstar.plaza.server.transfers
 
 import io.github.patrikstar.plaza.server.common.PersonTransferListener
+import io.github.patrikstar.plaza.server.common.repeatEvery
 import io.github.patrikstar.plaza.server.common.tryNow
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.coroutines.delay
 import org.slf4j.LoggerFactory
 
 /**
  * The other banks' side of payments that leave Plaza: settles each one when its time has come. What is due is in the
  * database, so a restart loses nothing, and several servers can do this at once.
  */
-internal suspend fun settlePayments(payments: PaymentsService) {
-    while (true) {
-        tryNow(logger, "Payments wait for the next try") { payments.settleDue() }
-        delay(SETTLEMENT_PERIOD)
-    }
-}
+internal suspend fun settlePayments(payments: PaymentsService): Nothing =
+    repeatEvery(SETTLEMENT_PERIOD, logger, "Payments wait for the next try") { payments.settleDue() }
 
 /**
  * Tells [listener] about new person transfers. An event is deleted once it was heard: one that wasn't is told again, so

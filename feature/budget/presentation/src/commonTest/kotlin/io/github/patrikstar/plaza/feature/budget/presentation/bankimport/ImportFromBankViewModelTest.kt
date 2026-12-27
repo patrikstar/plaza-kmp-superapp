@@ -4,6 +4,7 @@ import app.cash.turbine.test
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
 import io.github.patrikstar.plaza.feature.budget.domain.ImportCardPayments
 import io.github.patrikstar.plaza.feature.budget.presentation.navigation.BudgetRoute
@@ -11,7 +12,6 @@ import io.github.patrikstar.plaza.feature.budget.presentation.testing.FakeBudget
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.FakeCardPayments
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.Home
 import io.github.patrikstar.plaza.feature.budget.presentation.testing.TODAY
-import io.github.patrikstar.plaza.feature.budget.presentation.testing.uah
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.Test

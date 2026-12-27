@@ -26,7 +26,7 @@ import io.github.patrikstar.plaza.feature.transfers.domain.TransferKey
 import io.github.patrikstar.plaza.feature.transfers.domain.TransfersErrorCodes
 import io.github.patrikstar.plaza.feature.transfers.domain.TransfersRepository
 import io.github.patrikstar.plaza.feature.transfers.presentation.send.PaymentCodeError
-import io.github.patrikstar.plaza.feature.transfers.presentation.transfer.AccountOption
+import io.github.patrikstar.plaza.feature.transfers.presentation.transfer.toOption
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.uuid.Uuid
@@ -126,7 +126,7 @@ public class PersonTransferViewModel internal constructor(
                 isLoading = false,
                 askedAmount = asked?.let(moneyFormatter::formatAbsolute),
                 amount = asked?.let(AmountParser::toInput) ?: amount,
-                accounts = this@PersonTransferViewModel.accounts.map { it.toOption() },
+                accounts = this@PersonTransferViewModel.accounts.map { it.toOption(moneyFormatter) },
             )
         }
     }
@@ -275,13 +275,6 @@ public class PersonTransferViewModel internal constructor(
         toConfirm = null
         updateForm { copy(isCodeStep = false, code = "", codeError = null) }
     }
-
-    private fun BankAccount.toOption() = AccountOption(
-        id = id.value,
-        name = name,
-        balance = moneyFormatter.formatAbsolute(balance),
-        currencyCode = currency.code,
-    )
 }
 
 private fun FixedAmount.toMoney() = Money(minor, Currency(currencyCode, fractionDigits))

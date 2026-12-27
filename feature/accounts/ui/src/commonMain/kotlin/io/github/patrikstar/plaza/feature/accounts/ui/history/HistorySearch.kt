@@ -20,7 +20,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
@@ -36,6 +35,9 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.designsystem.window.PlazaDatePickerDialog
 import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
+import io.github.patrikstar.plaza.core.designsystem.window.epochDayToPickerMillis
+import io.github.patrikstar.plaza.core.designsystem.window.pickerMillisToEpochDay
+import io.github.patrikstar.plaza.core.designsystem.window.rememberHideThen
 import io.github.patrikstar.plaza.core.designsystem.window.rememberPlazaSheetState
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.AccountHistoryIntent
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.AccountHistoryUiState
@@ -52,7 +54,6 @@ import io.github.patrikstar.plaza.feature.accounts.ui.resources.search_apply
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.search_clear
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.search_period
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.search_placeholder
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 /** Local text state, as in the forms: a field whose value lags behind the keyboard drops characters. */
@@ -85,11 +86,11 @@ internal fun PeriodChip(period: PeriodUi?, onIntent: (AccountHistoryIntent) -> U
 @Composable
 private fun PeriodPicker(period: PeriodUi?, onIntent: (AccountHistoryIntent) -> Unit, onClose: () -> Unit) {
     val picker = rememberDateRangePickerState(
-        initialSelectedStartDateMillis = period?.from?.epochDay?.times(MILLIS_PER_DAY),
-        initialSelectedEndDateMillis = period?.to?.epochDay?.times(MILLIS_PER_DAY),
+        initialSelectedStartDateMillis = period?.from?.epochDay?.let(::epochDayToPickerMillis),
+        initialSelectedEndDateMillis = period?.to?.epochDay?.let(::epochDayToPickerMillis),
     )
     val dateFormatter = remember { DatePickerDefaults.dateFormatter() }
-    val from = picker.selectedStartDateMillis?.floorDiv(MILLIS_PER_DAY)
+    val from = picker.selectedStartDateMillis?.let(::pickerMillisToEpochDay)
     PlazaDatePickerDialog(
         onDismissRequest = onClose,
         confirmButton = {
@@ -97,7 +98,7 @@ private fun PeriodPicker(period: PeriodUi?, onIntent: (AccountHistoryIntent) -> 
                 onClick = {
                     if (from != null) {
                         // Only the first day picked: that one day.
-                        val to = picker.selectedEndDateMillis?.floorDiv(MILLIS_PER_DAY) ?: from
+                        val to = picker.selectedEndDateMillis?.let(::pickerMillisToEpochDay) ?: from
                         onIntent(AccountHistoryIntent.PeriodSelected(from, to))
                     }
                     onClose()
@@ -164,12 +165,8 @@ internal fun AmountSheet(
     onIntent: (AccountHistoryIntent) -> Unit,
 ) {
     val sheet = rememberPlazaSheetState()
-    val scope = rememberCoroutineScope()
-
-    /** Slides the sheet away, then removes it. */
-    fun close(intent: AccountHistoryIntent) {
-        scope.launch { sheet.hide() }.invokeOnCompletion { onIntent(intent) }
-    }
+    val hideThen = rememberHideThen(sheet)
+    val close = { intent: AccountHistoryIntent -> hideThen { onIntent(intent) } }
     PlazaModalSheet(
         onDismissRequest = { onIntent(AccountHistoryIntent.AmountDismissed) },
         sheetState = sheet,
@@ -237,9 +234,6 @@ private fun AmountFormContent(
         }
     }
 }
-
-/** Date pickers count in UTC milliseconds, the ViewModel in days. */
-private const val MILLIS_PER_DAY = 86_400_000L
 
 @Preview
 @Composable

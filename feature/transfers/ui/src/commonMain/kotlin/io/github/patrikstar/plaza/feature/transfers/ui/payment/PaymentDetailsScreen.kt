@@ -24,6 +24,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaLabeledText
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
@@ -153,12 +154,8 @@ private fun Status(state: PaymentDetailsUiState) {
 }
 
 @Composable
-private fun Line(label: String, value: String) {
-    Column(Modifier.padding(vertical = PlazaSpacing.xs)) {
-        Text(label, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
-        Text(value, style = PlazaTheme.typography.body, color = PlazaTheme.colors.textPrimary)
-    }
-}
+private fun Line(label: String, value: String) =
+    PlazaLabeledText(label, value, Modifier.padding(vertical = PlazaSpacing.xs))
 
 private val previewState = PaymentDetailsUiState(
     isLoading = false,

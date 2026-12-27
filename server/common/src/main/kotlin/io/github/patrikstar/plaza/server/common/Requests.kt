@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.common
 
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
+import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.ktor.http.HttpStatusCode
 import java.util.UUID
@@ -16,6 +17,10 @@ fun textError(text: String, maxLength: Int): String? = when {
     text.any(Char::isISOControl) -> ValidationCodes.INVALID_FORMAT
     else -> null
 }
+
+/** The [field] of a request is [ValidationCodes.INVALID_FORMAT] when [isInvalid]; `null` when it is fine. */
+fun invalid(field: String, isInvalid: () -> Boolean): FieldError? =
+    FieldError(field, ValidationCodes.INVALID_FORMAT).takeIf { isInvalid() }
 
 fun conflict(code: String, title: String): ApiException = ApiException(HttpStatusCode.Conflict, code, title)
 
