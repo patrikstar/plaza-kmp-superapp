@@ -218,8 +218,8 @@ private fun SubscriptionFormUiState.toContent() =
 
 private fun SubscriptionFormUiState.withErrors() = copy(
     nameError = when {
-        name.isBlank() -> NameError.Required
-        name.trim().length > SubscriptionRules.MAX_NAME_LENGTH -> NameError.TooLong
+        name.isBlank() -> SubscriptionNameError.Required
+        name.trim().length > SubscriptionRules.MAX_NAME_LENGTH -> SubscriptionNameError.TooLong
         else -> null
     },
     amountError = (parseAmount() as? AmountParseResult.Invalid)?.error,

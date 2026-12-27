@@ -43,19 +43,19 @@ import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
-import io.github.patrikstar.plaza.feature.subscriptions.presentation.CategoryUi
-import io.github.patrikstar.plaza.feature.subscriptions.presentation.PeriodUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.BillingPeriodUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemReasonUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ProblemUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ServiceMarkUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.SubscriptionCategoryUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.CardItem
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.FormDate
-import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.NameError
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormDialog
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormEffect
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormIntent
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormUiState
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormViewModel
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionNameError
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.navigation.SubscriptionsRoute
 import io.github.patrikstar.plaza.feature.subscriptions.ui.ServiceMark
 import io.github.patrikstar.plaza.feature.subscriptions.ui.TextChip
@@ -223,8 +223,8 @@ private fun Fields(state: SubscriptionFormUiState, onIntent: (SubscriptionFormIn
         initialText = state.name,
         label = stringResource(Res.string.form_name),
         errorText = when (state.nameError) {
-            NameError.Required -> stringResource(Res.string.form_name_required)
-            NameError.TooLong -> stringResource(Res.string.form_name_too_long)
+            SubscriptionNameError.Required -> stringResource(Res.string.form_name_required)
+            SubscriptionNameError.TooLong -> stringResource(Res.string.form_name_too_long)
             null -> null
         },
         keyboardOptions =
@@ -248,7 +248,7 @@ private fun Fields(state: SubscriptionFormUiState, onIntent: (SubscriptionFormIn
     )
     Choice(
         title = stringResource(Res.string.form_period),
-        options = PeriodUi.entries,
+        options = BillingPeriodUi.entries,
         selected = state.period,
         text = { periodChoiceText(it) },
         onSelect = { onIntent(SubscriptionFormIntent.PeriodSelected(it)) },
@@ -264,7 +264,7 @@ private fun Fields(state: SubscriptionFormUiState, onIntent: (SubscriptionFormIn
     state.cards?.let { Paying(it, state.cardId, state.problem, onIntent) }
     Choice(
         title = stringResource(Res.string.form_category),
-        options = CategoryUi.entries,
+        options = SubscriptionCategoryUi.entries,
         selected = state.category,
         text = { categoryText(it) },
         onSelect = { onIntent(SubscriptionFormIntent.CategorySelected(it)) },
@@ -348,7 +348,7 @@ private fun SubscriptionFormPreview() {
                 currencyCode = "EUR",
                 currencies = listOf("UAH", "EUR", "USD"),
                 firstOn = FormDate(epochDay = 20_813, day = 26, month = 12, year = 2026),
-                category = CategoryUi.Entertainment,
+                category = SubscriptionCategoryUi.Entertainment,
                 cards = listOf(CardItem("1", "•••• 4193", name = null), CardItem("2", "•••• 7708", name = "Online")),
                 cardId = "1",
                 problem = ProblemUi(ProblemReasonUi.CardFrozen, isRetried = true),

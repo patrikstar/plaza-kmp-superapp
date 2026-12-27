@@ -120,10 +120,12 @@ struct OverviewScreen: View {
                         MiniAppShortcut(
                             title: appearance.title,
                             systemImage: appearance.systemImage,
-                            tint: appearance.tint
+                            tint: appearance.tint,
+                            badge: Int(app.badge)
                         ) {
                             send(OverviewIntentMiniAppClicked(id: app.id))
                         }
+                        .accessibilityValue(app.badge > 0 ? Text("\(Int(app.badge)) new") : Text(verbatim: ""))
                     }
                 }
             }
@@ -313,6 +315,10 @@ private struct MiniAppAppearance {
             title = String(localized: "Budget")
             systemImage = "chart.pie"
             tint = .amber
+        case SubscriptionsMiniApp.shared.ID:
+            title = String(localized: "Subscriptions")
+            systemImage = "arrow.triangle.2.circlepath"
+            tint = .sky
         default:
             return nil
         }

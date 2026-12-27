@@ -26,8 +26,8 @@ import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
-import io.github.patrikstar.plaza.feature.subscriptions.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ServiceMarkUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.SubscriptionCategoryUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.services.ServiceItem
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.services.ServicesIntent
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.services.ServicesUiState
@@ -132,13 +132,17 @@ private fun ServicesPreview() {
             state = ServicesUiState(
                 isLoading = false,
                 services = listOf(
-                    ServiceItem("Disney+", CategoryUi.Entertainment, ServiceMarkUi("disney-plus", 0x113CCF)),
-                    ServiceItem("Duolingo", CategoryUi.Other, ServiceMarkUi("duolingo", 0x58CC02)),
-                    ServiceItem("Figma", CategoryUi.Other, ServiceMarkUi("figma", 0xF24E1E)),
-                    ServiceItem("Glovo", CategoryUi.Dining, ServiceMarkUi("glovo", 0xF2CC38)),
-                    ServiceItem("Netflix", CategoryUi.Entertainment, ServiceMarkUi("netflix", 0xE50914)),
-                    ServiceItem("Notion", CategoryUi.Other, ServiceMarkUi("notion", 0x000000)),
-                    ServiceItem("Spotify", CategoryUi.Entertainment, ServiceMarkUi("spotify", 0x1ED760)),
+                    ServiceItem(
+                        "Disney+",
+                        SubscriptionCategoryUi.Entertainment,
+                        ServiceMarkUi("disney-plus", 0x113CCF),
+                    ),
+                    ServiceItem("Duolingo", SubscriptionCategoryUi.Other, ServiceMarkUi("duolingo", 0x58CC02)),
+                    ServiceItem("Figma", SubscriptionCategoryUi.Other, ServiceMarkUi("figma", 0xF24E1E)),
+                    ServiceItem("Glovo", SubscriptionCategoryUi.Dining, ServiceMarkUi("glovo", 0xF2CC38)),
+                    ServiceItem("Netflix", SubscriptionCategoryUi.Entertainment, ServiceMarkUi("netflix", 0xE50914)),
+                    ServiceItem("Notion", SubscriptionCategoryUi.Other, ServiceMarkUi("notion", 0x000000)),
+                    ServiceItem("Spotify", SubscriptionCategoryUi.Entertainment, ServiceMarkUi("spotify", 0x1ED760)),
                 ),
             ),
             onIntent = {},

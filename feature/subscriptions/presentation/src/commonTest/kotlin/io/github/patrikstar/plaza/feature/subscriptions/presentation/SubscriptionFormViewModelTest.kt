@@ -16,11 +16,11 @@ import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionCateg
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionDraft
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionId
 import io.github.patrikstar.plaza.feature.subscriptions.domain.SubscriptionsErrorCodes
-import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.NameError
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormDialog
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormEffect
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormIntent
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormViewModel
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionNameError
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.navigation.SubscriptionsRoute
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
@@ -82,9 +82,15 @@ class SubscriptionFormViewModelTest : MainDispatcherTest() {
     @Test
     fun anExistingOneIsChanged() {
         val viewModel = viewModel(SubscriptionsRoute.Form(subscriptionId = "Gym"))
-        assertEquals("950" to PeriodUi.Year, viewModel.state.value.let { it.amount.substringBefore('.') to it.period })
+        assertEquals(
+            "950" to BillingPeriodUi.Year,
+            viewModel.state.value.let {
+                it.amount.substringBefore('.') to
+                    it.period
+            },
+        )
 
-        viewModel.onIntent(SubscriptionFormIntent.PeriodSelected(PeriodUi.Quarter))
+        viewModel.onIntent(SubscriptionFormIntent.PeriodSelected(BillingPeriodUi.Quarter))
         viewModel.onIntent(SubscriptionFormIntent.FirstDaySelected(LocalDate(2027, 1, 31).toEpochDays()))
         viewModel.onIntent(SubscriptionFormIntent.SaveClicked)
 
@@ -103,11 +109,11 @@ class SubscriptionFormViewModelTest : MainDispatcherTest() {
             viewModel.onIntent(SubscriptionFormIntent.SaveClicked)
             assertEquals(SubscriptionFormEffect.ScrollToTop, awaitItem())
         }
-        assertEquals(NameError.Required, viewModel.state.value.nameError)
+        assertEquals(SubscriptionNameError.Required, viewModel.state.value.nameError)
         assertEquals(AmountInputError.Required, viewModel.state.value.amountError)
 
         viewModel.onIntent(SubscriptionFormIntent.NameChanged("x".repeat(61)))
-        assertEquals(NameError.TooLong, viewModel.state.value.nameError)
+        assertEquals(SubscriptionNameError.TooLong, viewModel.state.value.nameError)
         viewModel.onIntent(SubscriptionFormIntent.AmountChanged("1000001"))
         assertEquals(AmountInputError.TooLarge, viewModel.state.value.amountError)
         viewModel.onIntent(SubscriptionFormIntent.NameChanged("Gym"))

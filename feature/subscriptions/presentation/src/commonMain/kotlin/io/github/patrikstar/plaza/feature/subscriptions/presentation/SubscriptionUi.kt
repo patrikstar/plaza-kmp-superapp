@@ -12,9 +12,18 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.daysUntil
 import kotlinx.datetime.number
 
-public enum class PeriodUi { Week, Month, Quarter, Year }
+public enum class BillingPeriodUi { Week, Month, Quarter, Year }
 
-public enum class CategoryUi { Groceries, Dining, Transport, Housing, Health, Entertainment, Shopping, Other }
+public enum class SubscriptionCategoryUi {
+    Groceries,
+    Dining,
+    Transport,
+    Housing,
+    Health,
+    Entertainment,
+    Shopping,
+    Other,
+}
 
 /**
  * @property amount formatted, for one [period].
@@ -24,7 +33,7 @@ public data class SubscriptionItem(
     val id: String,
     val name: String,
     val amount: String,
-    val period: PeriodUi,
+    val period: BillingPeriodUi,
     val next: PaymentDayUi,
     val mark: ServiceMarkUi?,
     val isPaidByCard: Boolean = false,
@@ -93,38 +102,38 @@ internal fun Charge.toUi() = ProblemUi(
 
 internal fun SubscriptionService.toMark() = ServiceMarkUi(id, color)
 
-internal fun BillingPeriod.toUi(): PeriodUi = when (this) {
-    BillingPeriod.Week -> PeriodUi.Week
-    BillingPeriod.Month -> PeriodUi.Month
-    BillingPeriod.Quarter -> PeriodUi.Quarter
-    BillingPeriod.Year -> PeriodUi.Year
+internal fun BillingPeriod.toUi(): BillingPeriodUi = when (this) {
+    BillingPeriod.Week -> BillingPeriodUi.Week
+    BillingPeriod.Month -> BillingPeriodUi.Month
+    BillingPeriod.Quarter -> BillingPeriodUi.Quarter
+    BillingPeriod.Year -> BillingPeriodUi.Year
 }
 
-internal fun PeriodUi.toDomain(): BillingPeriod = when (this) {
-    PeriodUi.Week -> BillingPeriod.Week
-    PeriodUi.Month -> BillingPeriod.Month
-    PeriodUi.Quarter -> BillingPeriod.Quarter
-    PeriodUi.Year -> BillingPeriod.Year
+internal fun BillingPeriodUi.toDomain(): BillingPeriod = when (this) {
+    BillingPeriodUi.Week -> BillingPeriod.Week
+    BillingPeriodUi.Month -> BillingPeriod.Month
+    BillingPeriodUi.Quarter -> BillingPeriod.Quarter
+    BillingPeriodUi.Year -> BillingPeriod.Year
 }
 
-internal fun SubscriptionCategory.toUi(): CategoryUi = when (this) {
-    SubscriptionCategory.Groceries -> CategoryUi.Groceries
-    SubscriptionCategory.Dining -> CategoryUi.Dining
-    SubscriptionCategory.Transport -> CategoryUi.Transport
-    SubscriptionCategory.Housing -> CategoryUi.Housing
-    SubscriptionCategory.Health -> CategoryUi.Health
-    SubscriptionCategory.Entertainment -> CategoryUi.Entertainment
-    SubscriptionCategory.Shopping -> CategoryUi.Shopping
-    SubscriptionCategory.Other -> CategoryUi.Other
+internal fun SubscriptionCategory.toUi(): SubscriptionCategoryUi = when (this) {
+    SubscriptionCategory.Groceries -> SubscriptionCategoryUi.Groceries
+    SubscriptionCategory.Dining -> SubscriptionCategoryUi.Dining
+    SubscriptionCategory.Transport -> SubscriptionCategoryUi.Transport
+    SubscriptionCategory.Housing -> SubscriptionCategoryUi.Housing
+    SubscriptionCategory.Health -> SubscriptionCategoryUi.Health
+    SubscriptionCategory.Entertainment -> SubscriptionCategoryUi.Entertainment
+    SubscriptionCategory.Shopping -> SubscriptionCategoryUi.Shopping
+    SubscriptionCategory.Other -> SubscriptionCategoryUi.Other
 }
 
-internal fun CategoryUi.toDomain(): SubscriptionCategory = when (this) {
-    CategoryUi.Groceries -> SubscriptionCategory.Groceries
-    CategoryUi.Dining -> SubscriptionCategory.Dining
-    CategoryUi.Transport -> SubscriptionCategory.Transport
-    CategoryUi.Housing -> SubscriptionCategory.Housing
-    CategoryUi.Health -> SubscriptionCategory.Health
-    CategoryUi.Entertainment -> SubscriptionCategory.Entertainment
-    CategoryUi.Shopping -> SubscriptionCategory.Shopping
-    CategoryUi.Other -> SubscriptionCategory.Other
+internal fun SubscriptionCategoryUi.toDomain(): SubscriptionCategory = when (this) {
+    SubscriptionCategoryUi.Groceries -> SubscriptionCategory.Groceries
+    SubscriptionCategoryUi.Dining -> SubscriptionCategory.Dining
+    SubscriptionCategoryUi.Transport -> SubscriptionCategory.Transport
+    SubscriptionCategoryUi.Housing -> SubscriptionCategory.Housing
+    SubscriptionCategoryUi.Health -> SubscriptionCategory.Health
+    SubscriptionCategoryUi.Entertainment -> SubscriptionCategory.Entertainment
+    SubscriptionCategoryUi.Shopping -> SubscriptionCategory.Shopping
+    SubscriptionCategoryUi.Other -> SubscriptionCategory.Other
 }

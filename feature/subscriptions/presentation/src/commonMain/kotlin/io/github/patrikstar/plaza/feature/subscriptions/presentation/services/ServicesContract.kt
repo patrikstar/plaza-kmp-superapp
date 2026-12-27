@@ -1,7 +1,7 @@
 package io.github.patrikstar.plaza.feature.subscriptions.presentation.services
 
-import io.github.patrikstar.plaza.feature.subscriptions.presentation.CategoryUi
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.ServiceMarkUi
+import io.github.patrikstar.plaza.feature.subscriptions.presentation.SubscriptionCategoryUi
 
 /** @property services those that match [query], by name. */
 public data class ServicesUiState(
@@ -10,7 +10,7 @@ public data class ServicesUiState(
     val services: List<ServiceItem> = emptyList(),
 )
 
-public data class ServiceItem(val name: String, val category: CategoryUi, val mark: ServiceMarkUi)
+public data class ServiceItem(val name: String, val category: SubscriptionCategoryUi, val mark: ServiceMarkUi)
 
 public sealed interface ServicesIntent {
     public data class QueryChanged(val query: String) : ServicesIntent
