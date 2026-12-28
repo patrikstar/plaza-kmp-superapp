@@ -33,6 +33,11 @@ extension HistoryItemDayHeader {
         return date().formatted(date: .long, time: .omitted)
     }
 
+    /// "Yesterday, 18:29".
+    func text(hour: Int32, minute: Int32) -> String {
+        "\(text), \(date(hour: hour, minute: minute).formatted(date: .omitted, time: .shortened))"
+    }
+
     fileprivate func date(hour: Int32 = 12, minute: Int32 = 0) -> Date {
         Date.local(year: year, month: month, day: day, hour: hour, minute: minute)
     }
@@ -47,9 +52,9 @@ extension LocalTimeUi {
 }
 
 extension HistoryItemTransaction {
-    /// "Card 4821 · 14:05", "Payment · Processing · 14:05".
+    /// "Card 4821 · 14:05", "Payment · Processing · 14:05", "Card 4821 · In Split · 14:05".
     func subtitle(on day: HistoryItemDayHeader) -> String {
-        [kindText, openStatusText, time(on: day)].compactMap(\.self).joined(separator: " · ")
+        [kindText, isInSplit ? String(localized: "In Split") : openStatusText, time(on: day)].compactMap(\.self).joined(separator: " · ")
     }
 
     fileprivate func time(on day: HistoryItemDayHeader) -> String {

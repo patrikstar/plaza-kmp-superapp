@@ -109,8 +109,8 @@ private struct ExpenseFormFields: View {
                 .plazaRowBackground()
             }
         }
-        // Editing usually changes one thing: the keyboard would only cover the rest.
-        .onAppear { if !state.isEditing { focusedField = .title } }
+        // Editing usually changes one thing, and a payment of the bank fills everything in: the keyboard would only cover the rest.
+        .onAppear { if !state.isEditing, state.bankPayment == nil { focusedField = .title } }
     }
 
     private var titleSection: some View {
@@ -139,6 +139,8 @@ private struct ExpenseFormFields: View {
         } footer: {
             if let error = state.amountError {
                 FieldErrorText(error.message)
+            } else if let payment = state.bankPayment {
+                Text(verbatim: payment.text(groupCurrencyCode: state.currencyCode))
             }
         }
         .plazaRowBackground()
@@ -193,6 +195,20 @@ private struct ExpenseFormFields: View {
             }
         }
         .plazaRowBackground()
+    }
+}
+
+private extension BankPaymentUi {
+    func text(groupCurrencyCode: String) -> String {
+        switch conversion {
+        case .notNeeded: String(localized: "Paid from your account: \(amount)")
+        case .todaysRate:
+            String(localized: "Paid from your account: \(amount). Converted at today’s rate, you can change the amount.")
+        case .noRate:
+            String(
+                localized: "Paid from your account: \(amount). There is no exchange rate now, so enter the amount in \(groupCurrencyCode)."
+            )
+        }
     }
 }
 

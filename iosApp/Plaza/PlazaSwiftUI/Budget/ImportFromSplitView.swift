@@ -80,7 +80,8 @@ struct ImportFromSplitScreen: View {
                     ForEach(state.items, id: \.expenseId) { item in
                         ImportRow(
                             title: item.title, subtitle: nil, amount: item.myShare, isSelected: item.isSelected,
-                            isImported: item.isImported
+                            isImported: item.isImported,
+                            note: item.isPaymentImported ? Text("The whole payment is already in the budget") : nil
                         ) { send(ImportFromSplitIntentItemToggled(expenseId: item.expenseId)) }
                     }
                 } header: {
