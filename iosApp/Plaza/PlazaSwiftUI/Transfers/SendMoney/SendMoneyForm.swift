@@ -102,6 +102,8 @@ struct SendMoneyForm: View {
                 ForEach(Array(state.people.enumerated()), id: \.offset) { _, person in
                     Button {
                         name = person.name
+                        // `onSet` reports only what is typed into the field.
+                        send(SendMoneyIntentPersonSelected(name: person.name))
                         focusedField = .account
                     } label: {
                         Text(verbatim: person.name)
