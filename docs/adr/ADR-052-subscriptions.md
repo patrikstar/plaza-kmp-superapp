@@ -5,6 +5,7 @@
 - **Amends:** [ADR-036](ADR-036-banking-on-the-server.md) (the server has card payments now),
   [ADR-045](ADR-045-tabs-and-account-page.md) (a mini-app's icon can show a number again)
 - **Refines:** [ADR-004](ADR-004-module-map.md), [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (one more mini-app)
+- **Amended:** a closed card is noticed at once, see "Amendment 1"
 
 ## Context
 People pay for streaming, music and a gym every month and lose track of what it adds up to. Plaza can show it, and, being a bank, pay it.
@@ -70,7 +71,7 @@ Nobody knows Subscriptions. `feature/subscriptions` has `contract`, `domain`, `d
 | What is wrong | What happens |
 |---|---|
 | Not enough money, or the card is frozen | Tried again every hour for 3 days, then this date counts as missed. The next one is tried as usual |
-| The card is gone with its account | Noticed on the payment day, which counts as missed. Paying is turned off; the app asks for another card |
+| The card is closed, alone or with its account | Paying is turned off at once; the app asks for another card. See Amendment 1 |
 
 - `Ledger` learns to find a card by id, and an entry can be a card payment with its card and category. The app already shows such lines,
   so they appear in the card's history and can be imported into Budget without a change there.
@@ -100,3 +101,13 @@ Nobody knows Subscriptions. `feature/subscriptions` has `contract`, `domain`, `d
 - Accounts on the server get their first card payments. Finding subscriptions in the history becomes possible.
 - A failed payment is noticed only when Plaza is opened, until there are notifications.
 - The catalogue is changed by a migration.
+
+## Amendment 1 (2026-12-28): a closed card is noticed at once
+A card can be closed alone now ([ADR-046](ADR-046-closing-an-account.md) Amendment 1). Until this amendment a missing card was noticed only on
+the payment day, which then counted as missed.
+
+- Closing a card turns off paying for everything it pays, in the same transaction (`ClosedCardsListener`), and `subscriptions_changed` tells
+  the user's devices. The next date, or the one that couldn't be paid yet, is written as missed because of the card, so the app says so.
+- **Another card chosen before that date pays it as usual:** the missed entry goes away.
+- What the card has paid stays paid.
+- The check on the payment day stays, for a card closed between the two.

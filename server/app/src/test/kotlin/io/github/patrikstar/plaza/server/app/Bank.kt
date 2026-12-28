@@ -63,6 +63,9 @@ internal suspend fun Person.issuedCard(account: AccountResponse, network: String
     return changes().cards.single { it.accountId == account.id }
 }
 
+internal suspend fun Person.close(card: CardResponse): HttpResponse =
+    call(HttpMethod.Put, "$ACCOUNTS/cards/${card.id}/closed")
+
 internal suspend fun Person.transfer(
     request: OwnTransferRequest,
     id: String = UUID.randomUUID().toString(),

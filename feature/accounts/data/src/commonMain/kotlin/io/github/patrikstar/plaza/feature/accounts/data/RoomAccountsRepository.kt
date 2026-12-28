@@ -84,6 +84,8 @@ internal class RoomAccountsRepository(
     override suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit> =
         server.setCardFrozen(id, isFrozen).thenShown()
 
+    override suspend fun closeCard(id: CardId): Outcome<Unit> = server.closeCard(id).thenShown()
+
     override suspend fun transactionsPage(
         accountId: AccountId,
         query: TransactionQuery,

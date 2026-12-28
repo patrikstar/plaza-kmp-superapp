@@ -71,6 +71,13 @@ internal object SubscriptionsRecords {
     fun lock(id: UUID): SubscriptionRecord? =
         Subscriptions.selectAll().where { Subscriptions.id eq id }.forUpdate().singleOrNull()?.toSubscription()
 
+    /** Every one that is charged to one of [cardIds]; nobody else can change them until the transaction ends. */
+    fun lockPaidWith(cardIds: Collection<UUID>): List<SubscriptionRecord> = Subscriptions.selectAll()
+        .where { Subscriptions.cardId inList cardIds }
+        .orderBy(Subscriptions.id)
+        .forUpdate()
+        .map { it.toSubscription() }
+
     /** `false` if there is one with this id. */
     fun add(subscription: SubscriptionRecord): Boolean = Subscriptions.insertIgnore {
         it[id] = subscription.id

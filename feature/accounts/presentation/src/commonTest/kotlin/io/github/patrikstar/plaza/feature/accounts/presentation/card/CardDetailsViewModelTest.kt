@@ -1,6 +1,9 @@
 package io.github.patrikstar.plaza.feature.accounts.presentation.card
 
 import app.cash.turbine.test
+import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
@@ -28,7 +31,9 @@ class CardDetailsViewModelTest : MainDispatcherTest() {
     private val navigator = Navigator(Home).apply { navigate(AccountsRoute.CardDetails(VISA.id.value)) }
 
     private fun viewModel(cardId: String = VISA.id.value) =
-        CardDetailsViewModel(cardId, repository, FakeMoneyFormatter, navigator)
+        CardDetailsViewModel(cardId, repository, FakeMoneyFormatter, navigator, openBank = {
+            navigator.replaceAll(listOf(Home))
+        })
 
     @Test
     fun opensWithTheDetailsMasked() {
@@ -87,6 +92,34 @@ class CardDetailsViewModelTest : MainDispatcherTest() {
         viewModel().onIntent(CardDetailsIntent.HistoryClicked)
 
         assertEquals(AccountsRoute.AccountHistory(VISA.accountId.value), navigator.current)
+    }
+
+    @Test
+    fun closingAsksFirstAndThenOpensTheBank() {
+        val viewModel = viewModel()
+
+        viewModel.onIntent(CardDetailsIntent.CloseClicked)
+        assertEquals(listOf<ScreenDialog>(CardDetailsDialog.ConfirmClose("1111")), viewModel.overlays.value.dialogs)
+        assertEquals(listOf(VISA), repository.cards.value)
+
+        viewModel.onIntent(CardDetailsIntent.CloseConfirmed)
+        assertEquals(emptyList(), repository.cards.value)
+        assertEquals(emptyList(), viewModel.overlays.value.dialogs)
+        assertEquals<Any?>(Home, navigator.current)
+    }
+
+    @Test
+    fun aCardThatCouldNotBeClosedStays() {
+        repository.closeCardOutcomes += Outcome.Failure(AppError(CommonErrorCodes.NOT_FOUND))
+        val viewModel = viewModel()
+
+        viewModel.onIntent(CardDetailsIntent.CloseConfirmed)
+
+        assertEquals(1, viewModel.overlays.value.dialogs.size)
+        assertEquals<Any?>(AccountsRoute.CardDetails(VISA.id.value), navigator.current)
+        // The next try works.
+        viewModel.onIntent(CardDetailsIntent.CloseConfirmed)
+        assertEquals<Any?>(Home, navigator.current)
     }
 
     @Test

@@ -14,6 +14,7 @@ internal val plazaMigrations: Array<Migration> =
         ParcelsMigration,
         SubscriptionsMigration,
         CardChargesMigration,
+        ClosedCardsMigration,
     )
 
 /**
@@ -167,6 +168,13 @@ internal object CardChargesMigration : Migration(startVersion = 7, endVersion = 
         listOf("card_id", "charge_due_on", "charge_status", "charge_problem").forEach { column ->
             connection.execSQL("ALTER TABLE subscriptions_subscription ADD COLUMN $column TEXT")
         }
+    }
+}
+
+/** A card can be closed on its own (ADR-046 Amendment 1). */
+internal object ClosedCardsMigration : Migration(startVersion = 8, endVersion = 9) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE accounts_card ADD COLUMN closed_at INTEGER")
     }
 }
 

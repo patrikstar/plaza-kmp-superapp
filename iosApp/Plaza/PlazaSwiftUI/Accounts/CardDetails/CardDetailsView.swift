@@ -11,12 +11,22 @@ struct CardDetailsView: View {
     @State private var model: CardDetailsModel?
 
     var body: some View {
+        let overlays = model?.overlays ?? .empty
         CardDetailsScreen(state: model?.state ?? .loading, send: { model?.send($0) })
             .plazaOverlays(
-                model?.overlays ?? .empty,
+                overlays,
                 onDismiss: { model?.dismiss($0) },
                 onAction: { model?.onDialogAction($0, $1) }
             )
+            .alert(
+                Text("Close card •••• \((overlays.dialog as? CardDetailsDialogConfirmClose)?.cardLast4 ?? "")?"),
+                isPresented: overlays.presents(CardDetailsDialogConfirmClose.self, onDismiss: { model?.dismiss($0) })
+            ) {
+                Button("Close", role: .destructive) { model?.send(CardDetailsIntentCloseConfirmed.shared) }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("It stops working for good. The money stays on the account, and the history stays too. Choose another card for whatever this one pays regularly.")
+            }
             .task {
                 let model = model ?? CardDetailsModel { ViewModels.shared.cardDetails(store: $0, cardId: cardId) }
                 self.model = model
@@ -41,6 +51,19 @@ struct CardDetailsScreen: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .plazaScreen(title: Text("Card"), isCompact: true)
+            .toolbar {
+                if state.face != nil {
+                    ToolbarItem(placement: .primaryAction) {
+                        Menu("More", systemImage: "ellipsis") {
+                            Button("Close card", systemImage: "xmark.circle", role: .destructive) {
+                                send(CardDetailsIntentCloseClicked.shared)
+                            }
+                            // The icon would take the app's color, next to red text.
+                            .tint(.red)
+                        }
+                    }
+                }
+            }
     }
 
     @ViewBuilder

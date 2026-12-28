@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.accounts.presentation.card
 
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.feature.accounts.presentation.CardFace
 
 /**
@@ -24,7 +25,16 @@ public sealed interface CardDetailsIntent {
 
     public data object HistoryClicked : CardDetailsIntent
 
+    /** Asks first ([CardDetailsDialog]). */
+    public data object CloseClicked : CardDetailsIntent
+
+    public data object CloseConfirmed : CardDetailsIntent
+
     public data object BackClicked : CardDetailsIntent
+}
+
+public sealed interface CardDetailsDialog : ScreenDialog.FeatureDialog {
+    public data class ConfirmClose(val cardLast4: String) : CardDetailsDialog
 }
 
 public sealed interface CardDetailsEffect {

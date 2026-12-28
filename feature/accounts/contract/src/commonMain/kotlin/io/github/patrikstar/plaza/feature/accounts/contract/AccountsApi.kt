@@ -37,6 +37,13 @@ public class AccountsApi {
     @Resource("cards/{id}")
     public class Card(public val id: String, public val parent: AccountsApi = AccountsApi())
 
+    /**
+     * `PUT` without a body → 204: closes a card of mine for good. The money stays on its account, and what it paid stays in
+     * the history.
+     */
+    @Resource("cards/{id}/closed")
+    public class CardClosed(public val id: String, public val parent: AccountsApi = AccountsApi())
+
     /** `PUT` [CardFrozenRequest] → 204. */
     @Resource("cards/{id}/frozen")
     public class CardFrozen(public val id: String, public val parent: AccountsApi = AccountsApi())

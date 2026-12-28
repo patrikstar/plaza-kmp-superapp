@@ -77,7 +77,7 @@ public enum class ChargeStatus {
     Missed,
 }
 
-/** [CardGone]: its account is closed, and the subscription has no card any more. */
+/** [CardGone]: it is closed, and the subscription has no card any more. The day may still be to come. */
 public enum class ChargeProblem { NotEnoughMoney, CardFrozen, CardGone }
 
 /**

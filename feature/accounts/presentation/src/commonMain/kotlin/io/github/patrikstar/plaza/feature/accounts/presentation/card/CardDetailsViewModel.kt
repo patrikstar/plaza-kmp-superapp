@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
 import io.github.patrikstar.plaza.feature.accounts.api.BankCard
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsRepository
+import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenBank
 import io.github.patrikstar.plaza.feature.accounts.presentation.toFace
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -21,7 +22,8 @@ import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
 
 /**
- * A card's details (ADR-029): the number and CVV on request, hidden again after [REVEAL_DURATION]; freeze and unfreeze.
+ * A card's details (ADR-029): the number and CVV on request, hidden again after [REVEAL_DURATION]; freeze and unfreeze;
+ * close for good (ADR-046 Amendment 1).
  * Leaving the screen clears this ViewModel, so the details are hidden the next time it opens.
  */
 public class CardDetailsViewModel internal constructor(
@@ -29,6 +31,7 @@ public class CardDetailsViewModel internal constructor(
     private val repository: AccountsRepository,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
+    private val openBank: OpenBank,
 ) : MviViewModel<CardDetailsUiState, CardDetailsIntent, CardDetailsEffect>(CardDetailsUiState()) {
 
     private class Sources(val card: BankCard?, val accounts: List<BankAccount>)
@@ -37,11 +40,20 @@ public class CardDetailsViewModel internal constructor(
     private var hideJob: Job? = null
     private var isSaving = false
 
+    /** Then the card is gone because of us, and there is nothing to report. */
+    private var isClosing = false
+
     init {
         combine(repository.observeCard(CardId(cardId)), repository.observeAccounts(), ::Sources)
             .observeScreenContent(
                 onBack = { navigator.back() },
-                onValue = { sources -> sources.card?.let { show(it, sources.accounts) } ?: showNotFound() },
+                onValue = { sources ->
+                    val card = sources.card
+                    when {
+                        card != null -> show(card, sources.accounts)
+                        !isClosing -> showNotFound()
+                    }
+                },
             )
     }
 
@@ -52,6 +64,10 @@ public class CardDetailsViewModel internal constructor(
             CardDetailsIntent.HistoryClicked -> card?.let {
                 navigator.navigate(AccountsRoute.AccountHistory(it.accountId.value))
             }
+            CardDetailsIntent.CloseClicked -> card?.let {
+                showDialog(CardDetailsDialog.ConfirmClose(it.number.last4))
+            }
+            CardDetailsIntent.CloseConfirmed -> close()
             CardDetailsIntent.BackClicked -> navigator.back()
         }
     }
@@ -96,6 +112,27 @@ public class CardDetailsViewModel internal constructor(
                 repository.setCardFrozen(card.id, freeze)
                     .onSuccess { emit(CardDetailsEffect.FreezeChanged(freeze)) }
                     .onError(::showError)
+            } finally {
+                isSaving = false
+            }
+        }
+    }
+
+    private fun close() {
+        dismiss<CardDetailsDialog.ConfirmClose>()
+        val card = card ?: return
+        if (isSaving) return
+        isSaving = true
+        isClosing = true
+        launchWithLoading {
+            try {
+                repository.closeCard(card.id)
+                    // Not only one step back: that may be the card's own history.
+                    .onSuccess { openBank.open() }
+                    .onError { error ->
+                        isClosing = false
+                        showError(error)
+                    }
             } finally {
                 isSaving = false
             }

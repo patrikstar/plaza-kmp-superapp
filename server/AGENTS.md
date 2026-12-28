@@ -8,7 +8,8 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   `server/marketplace` ↔ `feature/marketplace`, `server/subscriptions` ↔ `feature/subscriptions`): routes → service → store. It exposes a Koin
   module and an `Application.<name>Feature()`; everything else is `internal`.
 - `common/`: errors, the signed-in user, `UserDirectory` (Auth's users for other features), `FirstAccount` (Accounts', for
-  KYC), `VerifiedIdentities` (KYC's, for Accounts), `Ledger` (Accounts', the only way to move money), the listener for money between people (Chat's, ADR-047), emails, hashing of codes and
+  KYC), `VerifiedIdentities` (KYC's, for Accounts), `Ledger` (Accounts', the only way to move money), the listener for money between people (Chat's, ADR-047),
+  `ClosedCardsListener` (Subscriptions', ADR-046), emails, hashing of codes and
   `LiveConnections` (signals to the connected apps). A service fails with `ApiException`, which becomes Problem Details
   (ADR-009). Routes behind `authenticate(ACCESS_TOKEN)` ask `call.signedInUser()` who is calling.
 - Requests and responses live in `feature/<name>/contract`. One that carries a password, code or token is a plain

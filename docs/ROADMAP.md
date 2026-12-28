@@ -1,6 +1,6 @@
 # Plaza roadmap
 
-> Updated 2026-12-26. Ordering: Android first, and first what lets somebody else try the app and trust its code.
+> Updated 2026-12-28. Ordering: Android first, and first what lets somebody else try the app and trust its code.
 > Long-term vision and product scope: [ADR-001](adr/ADR-001-product-scope.md). This file is the
 > working plan: what is done, what is next, in which order.
 
@@ -18,13 +18,12 @@
 ## Next
 
 1. The marketplace between people (ADR-050): listings, writing to the seller, buying with held
-   money and a simulated delivery to parcel lockers (ADR-051) are done;
-   next disputes, then favourites.
+   money and a simulated delivery to parcel lockers (ADR-051) are done. Disputes and favourites come later.
 2. Subscriptions (ADR-052): the list, the catalogue, the totals and paying from a Plaza card are done;
    next reminders with push notifications.
 3. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
-4. Finish what is half there: closing a single card, changing the password
+4. Finish what is half there: closing a single card is done (ADR-046), next changing the password
    ([M6](#m6-backend-and-networking)).
 5. Split sync with the server, then Split group chats.
 6. Push notifications for Chat, deep links into mini-apps.
@@ -177,7 +176,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [x] Server: the application, its review, the first account; accounts have a kind.
   - [x] KYC mini-app: the form and its status; accounts are opened only after the check, one per currency.
   - [x] Photos of the document and a selfie (ADR-039), with CameraX on Android.
-  - [x] More accounts in other currencies, closing an empty one (ADR-046).
+  - [x] More accounts in other currencies, closing an empty one, closing a single card (ADR-046).
   - [x] Navigation: Banking is the main screen, the mini-apps are icons on it (ADR-041).
   - [x] Tabs at the bottom: Home, Chat, Profile, Settings; the profile page (ADR-045).
   - [x] Profile page: phone, country and date of birth, each changed in a sheet (ADR-045); a feature of its own, apart

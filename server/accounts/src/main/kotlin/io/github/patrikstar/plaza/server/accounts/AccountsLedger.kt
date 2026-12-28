@@ -21,10 +21,10 @@ internal class AccountsLedger(private val live: LiveConnections, private val clo
 
     override fun findByIban(iban: String): LedgerAccount? = AccountsRecords.findAccountByIban(iban).ifOpen()
 
-    override fun findByCard(number: String): LedgerAccount? = AccountsRecords.findAccountByCard(number).ifOpen()
+    override fun findByCard(number: String): LedgerAccount? = AccountsRecords.findCardByNumber(number)?.openAccount()
 
     override fun findCard(cardId: UUID): LedgerCard? = AccountsRecords.findCard(cardId)?.let { card ->
-        AccountsRecords.findAccount(card.accountId).ifOpen()?.let { LedgerCard(card.id, it, card.isFrozen) }
+        card.openAccount()?.let { LedgerCard(card.id, it, card.isFrozen) }
     }
 
     override fun openAccounts(userId: UUID): List<LedgerAccount> =
@@ -74,6 +74,10 @@ internal class AccountsLedger(private val live: LiveConnections, private val clo
         )
     }
 }
+
+/** `null` when the card is closed, or its account is. */
+private fun CardRecord.openAccount(): LedgerAccount? =
+    if (isOpen) AccountsRecords.findAccount(accountId).ifOpen() else null
 
 private fun AccountRecord?.ifOpen(): LedgerAccount? = this?.takeIf { it.isOpen }?.toLedgerAccount()
 

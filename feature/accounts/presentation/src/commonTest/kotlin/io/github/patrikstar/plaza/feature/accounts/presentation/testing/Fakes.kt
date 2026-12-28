@@ -88,6 +88,9 @@ internal class FakeAccountsRepository : AccountsRepository {
     /** Answers the next [closeAccount] calls in order; once empty, every one succeeds. */
     val closeOutcomes = ArrayDeque<Outcome<Unit>>()
 
+    /** Answers the next [closeCard] calls in order; once empty, every one succeeds. */
+    val closeCardOutcomes = ArrayDeque<Outcome<Unit>>()
+
     val issued = mutableListOf<IssuedCard>()
 
     /** Answers the next [issueCard] calls in order; once empty, every one succeeds. */
@@ -109,6 +112,12 @@ internal class FakeAccountsRepository : AccountsRepository {
     override suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit> {
         if (cards.value.none { it.id == id }) return Outcome.Failure(AppError(CommonErrorCodes.NOT_FOUND))
         cards.update { cards -> cards.map { if (it.id == id) it.copy(isFrozen = isFrozen) else it } }
+        return Outcome.Success(Unit)
+    }
+
+    override suspend fun closeCard(id: CardId): Outcome<Unit> {
+        closeCardOutcomes.removeFirstOrNull()?.let { return it }
+        cards.update { cards -> cards.filter { it.id != id } }
         return Outcome.Success(Unit)
     }
 

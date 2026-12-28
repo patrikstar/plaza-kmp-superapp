@@ -283,6 +283,21 @@ class RoomAccountsRepositoryTest {
     }
 
     @Test
+    fun aClosedCardLeavesAndWhatItPaidKeepsItsNumber() = runTest {
+        bank.openAccounts()
+        val card = CardId("card-everyday")
+        server.line("everyday", -245_00, "Green Basket", cardId = card.value, kind = TransactionKind.CardPayment.key)
+
+        repository.closeCard(card).getOrThrow()
+
+        assertEquals(listOf(AccountsFixture.TRAVEL), repository.observeCards().first().map { it.accountId })
+        assertNull(repository.observeCard(card).first())
+        assertEquals(2, repository.observeAccounts().first().size)
+        val paid = bank.allPages(AccountsFixture.EVERYDAY).single { it.title == "Green Basket" }
+        assertEquals("1111", paid.cardLast4)
+    }
+
+    @Test
     fun freezingAMissingCardIsNotFound() = runTest {
         val outcome = repository.setCardFrozen(CardId("missing"), isFrozen = true)
 

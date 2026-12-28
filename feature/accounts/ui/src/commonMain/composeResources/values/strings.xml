@@ -56,6 +56,10 @@
     <string name="card_frozen_done">Card frozen</string>
     <string name="card_unfrozen_done">Card unfrozen</string>
     <string name="card_history">Account history</string>
+    <string name="close_card">Close card</string>
+    <string name="close_card_title">Close card •••• %1$s?</string>
+    <string name="close_card_body">It stops working for good. The money stays on the account, and the history stays too. Choose another card for whatever this one pays regularly.</string>
+    <string name="close_card_confirm">Close</string>
 
     <string name="history_loading">Loading the history</string>
     <string name="history_balance">Balance</string>

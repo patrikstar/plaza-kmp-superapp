@@ -46,11 +46,11 @@ public interface AccountsDao {
     @Query("SELECT * FROM accounts_account WHERE id = :id")
     public suspend fun account(id: String): AccountEntity?
 
-    /** Cards of closed accounts stay in the table: the history says which card paid. */
+    /** Closed cards, and those of closed accounts, stay in the table: the history says which card paid. */
     @Query(
         """
         SELECT c.* FROM accounts_card c JOIN accounts_account a ON a.id = c.account_id
-        WHERE a.closed_at IS NULL ORDER BY c.position, c.id
+        WHERE a.closed_at IS NULL AND c.closed_at IS NULL ORDER BY c.position, c.id
         """,
     )
     public fun observeCards(): Flow<List<CardEntity>>
@@ -58,7 +58,7 @@ public interface AccountsDao {
     @Query(
         """
         SELECT c.* FROM accounts_card c JOIN accounts_account a ON a.id = c.account_id
-        WHERE c.id = :id AND a.closed_at IS NULL
+        WHERE c.id = :id AND a.closed_at IS NULL AND c.closed_at IS NULL
         """,
     )
     public fun observeCard(id: String): Flow<CardEntity?>

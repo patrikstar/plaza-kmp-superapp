@@ -85,7 +85,10 @@ public object ChargeProblems {
     public const val NOT_ENOUGH_MONEY: String = "not_enough_money"
     public const val CARD_FROZEN: String = "card_frozen"
 
-    /** Its account is closed. The subscription has no card any more. */
+    /**
+     * It is closed, alone or with its account. The subscription has no card any more, and the day may still be to come:
+     * another card chosen before it pays as usual.
+     */
     public const val CARD_GONE: String = "card_gone"
 }
 
