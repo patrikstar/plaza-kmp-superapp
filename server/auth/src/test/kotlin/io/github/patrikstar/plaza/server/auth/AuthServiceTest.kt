@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
+import io.github.patrikstar.plaza.feature.auth.contract.ChangePasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
@@ -25,6 +26,7 @@ import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.github.patrikstar.plaza.shared.kernel.Country
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.ktor.http.HttpStatusCode
 import java.io.IOException
 import java.security.SecureRandom
 import java.time.Clock
@@ -481,6 +483,80 @@ class AuthServiceTest {
     }
 
     @Test
+    fun aChangedPasswordKeepsOnlyTheSessionThatAsked() = runTest {
+        val phone = register()
+        val tablet = signIn().tokens
+        val halfSignedIn = service.signIn(SignInRequest(EMAIL, PASSWORD))
+        val signInCode = lastCode()
+        val permission = permission()
+
+        changePassword(phone)
+
+        assertEquals("Your Plaza password was changed", mails.last().subject)
+        refresh(phone.tokens)
+        assertFailsWithCode(AuthApiErrorCodes.SESSION_REVOKED) { refresh(tablet) }
+        assertFailsWithCode(ApiErrorCodes.NOT_FOUND) { verify(halfSignedIn, signInCode) }
+        assertFailsWithCode(AuthApiErrorCodes.PASSWORD_RESET_EXPIRED) { completeReset(permission) }
+        assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) { signIn() }
+        service.signIn(SignInRequest(EMAIL, NEW_PASSWORD))
+    }
+
+    @Test
+    fun aPasswordIsNotChangedWithoutTheCurrentOne() = runTest {
+        val session = register()
+        mails.clear()
+
+        val error = assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) {
+            changePassword(session, current = "guess")
+        }
+        // A 401 would make the app refresh its token.
+        assertEquals(HttpStatusCode.Forbidden, error.status)
+        val tooShort = assertFailsWithCode(ApiErrorCodes.VALIDATION_FAILED) { changePassword(session, new = "short") }
+        assertEquals(listOf(FieldError("newPassword", ValidationCodes.TOO_SHORT)), tooShort.fieldErrors)
+
+        assertEquals(emptyList(), mails)
+        signIn()
+    }
+
+    @Test
+    fun guessingTheCurrentPasswordIsLimited() = runTest {
+        val session = register()
+        repeat(9) {
+            assertFailsWithCode(AuthApiErrorCodes.CREDENTIALS_INVALID) { changePassword(session, current = "guess") }
+        }
+
+        assertFailsWithCode(ApiErrorCodes.RATE_LIMITED) { changePassword(session) }
+    }
+
+    @Test
+    fun onlyALiveSessionOfTheSamePersonChangesThePassword() = runTest {
+        val session = register()
+        val stranger = register("marko@example.com")
+        val userId = UUID.fromString(session.user.id)
+
+        listOf(stranger.tokens.refreshToken, session.tokens.refreshToken + "x", "").forEach { token ->
+            assertFailsWithCode(AuthApiErrorCodes.SESSION_REVOKED) {
+                service.changePassword(userId, ChangePasswordRequest(PASSWORD, NEW_PASSWORD, token))
+            }
+        }
+
+        // The answer to a refresh is still on the way.
+        refresh(session.tokens)
+        changePassword(session)
+    }
+
+    @Test
+    fun aPasswordIsChangedEvenWhenItsEmailCannotBeSent() = runTest {
+        val session = register()
+        isMailServerUp = false
+
+        changePassword(session)
+
+        isMailServerUp = true
+        service.signIn(SignInRequest(EMAIL, NEW_PASSWORD))
+    }
+
+    @Test
     fun aProfileChangesOnlyWhereItIsAsked() = runTest {
         val userId = UUID.fromString(register().user.id)
 
@@ -553,6 +629,16 @@ class AuthServiceTest {
 
     private suspend fun completeReset(resetToken: String, password: String = NEW_PASSWORD): SessionResponse =
         service.completePasswordReset(NewPasswordRequest(resetToken, password, DEVICE))
+
+    private suspend fun changePassword(
+        session: SessionResponse,
+        current: String = PASSWORD,
+        new: String = NEW_PASSWORD,
+    ) =
+        service.changePassword(
+            UUID.fromString(session.user.id),
+            ChangePasswordRequest(current, new, session.tokens.refreshToken),
+        )
 
     private fun signUpRequest(firstName: String, email: String, password: String, birthDate: String = "1990-12-31") =
         SignUpRequest(firstName, "Koval", birthDate, "UA", "+380501234567", email, password)

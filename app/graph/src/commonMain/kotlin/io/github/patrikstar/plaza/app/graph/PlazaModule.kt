@@ -65,6 +65,7 @@ import io.github.patrikstar.plaza.feature.settings.presentation.di.settingsPrese
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AppLockState
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentProfile
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenAppLock
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenPasswordChange
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.ProfileKind
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
@@ -136,6 +137,7 @@ public val plazaModule: Module = module {
     single<AppLockState> { create(::appLockState) }
     single<IdentityState> { create(::identityState) }
     single<OpenAppLock> { create(::openAppLock) }
+    single<OpenPasswordChange> { create(::openPasswordChange) }
     single<ProtectedSession> { create(::protectedSession) }
     single<AppLock> { create(::appLock) }
     single<ServerImages> { create(::serverImages) }
@@ -192,6 +194,9 @@ private fun appLock(repository: AppLockRepository, session: ProtectedSession, cl
 /** The app lock's screen over Settings, so Back returns there. */
 private fun openAppLock(navigator: Navigator): OpenAppLock =
     OpenAppLock { navigator.navigate(AppLockRoute.Settings) }
+
+private fun openPasswordChange(navigator: Navigator): OpenPasswordChange =
+    OpenPasswordChange { navigator.navigate(AuthRoute.ChangePassword) }
 
 /** The name on the main screen is another way to the tab with the user's own page (ADR-045). */
 private fun openProfile(navigator: Navigator): OpenProfile = OpenProfile { navigator.selectTab(ProfileRoute.Profile) }

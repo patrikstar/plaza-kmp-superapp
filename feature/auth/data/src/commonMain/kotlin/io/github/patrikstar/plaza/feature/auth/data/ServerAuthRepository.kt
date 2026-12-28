@@ -4,9 +4,12 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.network.DemoServer
+import io.github.patrikstar.plaza.core.network.ServerClient
 import io.github.patrikstar.plaza.core.network.networkCall
 import io.github.patrikstar.plaza.feature.auth.api.Session
+import io.github.patrikstar.plaza.feature.auth.contract.AuthApi
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
+import io.github.patrikstar.plaza.feature.auth.contract.ChangePasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
@@ -22,6 +25,8 @@ import io.github.patrikstar.plaza.feature.auth.domain.DemoData
 import io.github.patrikstar.plaza.feature.auth.domain.LocalUserData
 import io.github.patrikstar.plaza.feature.auth.domain.NewAccount
 import io.github.patrikstar.plaza.shared.kernel.Country
+import io.ktor.client.plugins.resources.post
+import io.ktor.client.request.setBody
 import kotlin.time.ComparableTimeMark
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
@@ -40,6 +45,7 @@ import kotlinx.coroutines.withContext
  */
 internal class ServerAuthRepository(
     private val server: AuthServer,
+    private val client: ServerClient,
     private val store: SessionStore,
     private val localData: LocalUserData,
     private val demoServer: DemoServer,
@@ -109,6 +115,11 @@ internal class ServerAuthRepository(
             withContext(NonCancellable) { start(response) }
             resetTokens.update { it - id }
         }
+    }
+
+    override suspend fun changePassword(current: String, new: String): Outcome<Unit> = networkCall {
+        val request = ChangePasswordRequest(current, new, store.refreshToken())
+        client.http.post(AuthApi.Password()) { setBody(request) }
     }
 
     override suspend fun hasWaitingData(): Boolean = store.dataOwnerId().isNotEmpty()

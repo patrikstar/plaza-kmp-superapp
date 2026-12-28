@@ -32,7 +32,7 @@ internal object AuthRules {
 
 /** What is counted per email, each on its own: limits guessing and flooding a mailbox. */
 internal enum class AttemptKind(val max: Int, val window: Duration) {
-    /** Sign-ins, sign-ups, their new codes and account deletions. */
+    /** Sign-ins, sign-ups, their new codes, password changes and account deletions. */
     SIGN_IN(max = 10, window = 15.minutes),
 
     /** Stricter: here the code is all there is to guess, no password stands before it (ADR-043). */

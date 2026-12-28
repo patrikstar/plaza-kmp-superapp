@@ -46,6 +46,8 @@ import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_default
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_language
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_language_system
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_loading
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_password
+import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_password_change
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_section_app
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_section_security
 import io.github.patrikstar.plaza.feature.settings.ui.resources.settings_theme
@@ -119,24 +121,37 @@ internal fun SettingsScreen(
                         )
                     }
                 }
-                if (state.canLockApp) {
+                val securityRows = SecurityRow.entries.filter { it.isShown(state) }
+                if (securityRows.isNotEmpty()) {
                     sectionHeader("security-header") { stringResource(Res.string.settings_section_security) }
-                    item(key = "security") { AppLockRow(state.isAppLockOn, onIntent) }
+                    item(key = "security") {
+                        PlazaRowGroup(securityRows) { row -> SecurityRow(row, state.isAppLockOn, onIntent) }
+                    }
                 }
             }
         }
     }
 }
 
+private enum class SecurityRow(val isShown: (SettingsUiState) -> Boolean) {
+    AppLock(SettingsUiState::canLockApp),
+    Password(SettingsUiState::canChangePassword),
+}
+
 @Composable
-private fun AppLockRow(isOn: Boolean, onIntent: (SettingsIntent) -> Unit) {
-    PlazaRowGroup(listOf(isOn)) {
-        PlazaValueRow(
-            label = stringResource(Res.string.settings_app_lock),
-            value = stringResource(if (isOn) Res.string.settings_app_lock_on else Res.string.settings_app_lock_off),
-            onClick = { onIntent(SettingsIntent.AppLockClicked) },
-        )
-    }
+private fun SecurityRow(row: SecurityRow, isAppLockOn: Boolean, onIntent: (SettingsIntent) -> Unit) = when (row) {
+    SecurityRow.AppLock -> PlazaValueRow(
+        label = stringResource(Res.string.settings_app_lock),
+        value = stringResource(
+            if (isAppLockOn) Res.string.settings_app_lock_on else Res.string.settings_app_lock_off,
+        ),
+        onClick = { onIntent(SettingsIntent.AppLockClicked) },
+    )
+    SecurityRow.Password -> PlazaValueRow(
+        label = stringResource(Res.string.settings_password),
+        value = stringResource(Res.string.settings_password_change),
+        onClick = { onIntent(SettingsIntent.ChangePasswordClicked) },
+    )
 }
 
 @Composable

@@ -13,6 +13,7 @@ import io.github.patrikstar.plaza.feature.applock.presentation.navigation.PinGoa
 import io.github.patrikstar.plaza.feature.applock.presentation.offer.LockOfferViewModel
 import io.github.patrikstar.plaza.feature.applock.presentation.pin.EnterPinViewModel
 import io.github.patrikstar.plaza.feature.applock.presentation.settings.LockSettingsViewModel
+import io.github.patrikstar.plaza.feature.auth.presentation.changepassword.ChangePasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.forgotpassword.ForgotPasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.intro.IntroViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.navigation.AuthRoute
@@ -96,6 +97,9 @@ object ViewModels : KoinComponent {
     /** Not `newPassword`: Objective-C has rules of its own for names with `new…`, so Swift would see `doNewPassword`. */
     fun choosePassword(store: ScreenViewModelStore, route: AuthRoute.NewPassword): NewPasswordViewModel =
         store.getOrCreate(key = route.toString()) { get<NewPasswordViewModel> { parametersOf(route) } }
+
+    fun changePassword(store: ScreenViewModelStore): ChangePasswordViewModel =
+        store.getOrCreate { get<ChangePasswordViewModel>() }
 
     fun profile(store: ScreenViewModelStore): ProfileViewModel = store.getOrCreate { get<ProfileViewModel>() }
 

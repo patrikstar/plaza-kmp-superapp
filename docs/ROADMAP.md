@@ -23,8 +23,7 @@
    next reminders with push notifications.
 3. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
-4. Finish what is half there: closing a single card is done (ADR-046), next changing the password
-   ([M6](#m6-backend-and-networking)).
+4. Finish what was half there: closing a single card (ADR-046) and changing the password (ADR-043) are done.
 5. Split sync with the server, then Split group chats.
 6. Push notifications for Chat, deep links into mini-apps.
 7. Bank products: deposits, a credit card, loans.
@@ -162,7 +161,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [x] Password reset: a code by email, then a new password (ADR-043).
   - [x] Country of residence (ADR-044): in sign-up and the profile, sets the first currency and the phone format;
         changed on the profile page.
-  - [ ] Change the password in Settings, while signed in.
+  - [x] Change the password in Settings, while signed in (ADR-043).
 - [~] Chat between accounts (ADR-035):
   - [x] Direct chats: people by email, WebSocket signals, sync by version, the outbox sends to the server.
   - [x] Money in direct chats: send, ask, pay, decline, take back; accounts and transfers as modules of their own (ADR-047).

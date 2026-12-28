@@ -105,6 +105,16 @@ internal class FakeAuthRepository : AuthRepository {
         return Outcome.Success(Unit)
     }
 
+    val passwordChanges = mutableListOf<Pair<String, String>>()
+
+    /** While set, `changePassword` fails with it. */
+    var changePasswordError: AppError? = null
+
+    override suspend fun changePassword(current: String, new: String): Outcome<Unit> {
+        passwordChanges += current to new
+        return changePasswordError?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit)
+    }
+
     override suspend fun updateUser(userId: String, name: String, email: String, country: Country?) = Unit
 
     override suspend fun signOut() {

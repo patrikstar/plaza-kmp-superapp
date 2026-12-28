@@ -2,7 +2,10 @@ package io.github.patrikstar.plaza.feature.auth.contract
 
 /** Error codes of [AuthApi] (the ADR-009 catalog). */
 public object AuthApiErrorCodes {
-    /** 401 at sign-in, deliberately not saying whether the email or the password is wrong. */
+    /**
+     * 401 at sign-in, deliberately not saying whether the email or the password is wrong. 403 where a signed-in user types
+     * their password again: the access token is fine.
+     */
     public const val CREDENTIALS_INVALID: String = "auth.credentials.invalid"
     public const val OTP_INVALID: String = "auth.otp.invalid"
     public const val OTP_EXPIRED: String = "auth.otp.expired"

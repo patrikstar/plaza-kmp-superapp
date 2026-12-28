@@ -34,6 +34,16 @@ internal object AuthMails {
         """.trimIndent(),
     )
 
+    fun passwordChanged(email: String) = Mail(
+        to = email,
+        subject = "Your Plaza password was changed",
+        text = """
+            The password of your Plaza account was changed in the app. All your other devices are signed out.
+
+            If this wasn't you, set a new password right away: "Forgot password?" on the sign-in screen.
+        """.trimIndent(),
+    )
+
     /** Instead of a code, like [emailTaken]: the app doesn't say that the email is unknown. */
     fun nothingToReset(email: String) = Mail(
         to = email,

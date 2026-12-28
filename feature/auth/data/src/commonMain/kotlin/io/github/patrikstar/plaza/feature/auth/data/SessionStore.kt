@@ -73,6 +73,9 @@ internal class SessionStore(
 
     override suspend fun accessToken(): String? = file.data.first().accessToken.ifEmpty { null }
 
+    /** Empty while signed out. */
+    suspend fun refreshToken(): String = file.data.first().refreshToken
+
     override suspend fun refresh(rejected: String?): String? {
         val stored = file.data.first()
         if (stored.accessToken != rejected) return stored.accessToken.ifEmpty { null }

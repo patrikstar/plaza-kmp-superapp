@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.auth.presentation.di
 
+import io.github.patrikstar.plaza.feature.auth.presentation.changepassword.ChangePasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.forgotpassword.ForgotPasswordViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.intro.IntroViewModel
 import io.github.patrikstar.plaza.feature.auth.presentation.newpassword.NewPasswordViewModel
@@ -21,4 +22,5 @@ public val authPresentationModule: Module = module {
     viewModel<VerifyCodeViewModel>()
     viewModel<ForgotPasswordViewModel>()
     viewModel<NewPasswordViewModel>()
+    viewModel<ChangePasswordViewModel>()
 }

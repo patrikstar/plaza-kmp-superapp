@@ -277,6 +277,43 @@ class ServerAuthRepositoryTest {
     }
 
     @Test
+    fun aChangedPasswordKeepsTheSessionAndTheData() = runTest {
+        auth.signIn()
+        val before = auth.erasedCount
+
+        assertEquals(Outcome.Success(Unit), repository.changePassword("plaza-demo", "battery staple"))
+
+        assertEquals(
+            """POST /v1/auth/password {"currentPassword":"plaza-demo","newPassword":"battery staple",""" +
+                """"refreshToken":"refresh-1"}""",
+            server.requests.last(),
+        )
+        assertEquals(demoSession, repository.session.first())
+        assertEquals("refresh-1", auth.store.refreshToken())
+        assertEquals(before, auth.erasedCount)
+    }
+
+    @Test
+    fun aWrongCurrentPasswordSignsNobodyOut() = runTest {
+        auth.signIn()
+
+        assertEquals(
+            failure(AuthErrorCodes.CREDENTIALS_INVALID),
+            repository.changePassword("guess", "battery staple"),
+        )
+
+        assertEquals(demoSession, repository.session.first())
+    }
+
+    @Test
+    fun aPasswordIsChangedAlsoWithAnExpiredAccessToken() = runTest {
+        auth.signIn()
+        server.expireAccessToken()
+
+        assertEquals(Outcome.Success(Unit), repository.changePassword("plaza-demo", "battery staple"))
+    }
+
+    @Test
     fun theServersNewsAboutTheUserReachEveryone() = runTest {
         auth.signIn()
 

@@ -44,6 +44,12 @@ public interface AuthRepository : UserSession {
     public suspend fun resetPassword(id: ChallengeId, newPassword: String): Outcome<Unit>
 
     /**
+     * For the signed-in user, who stays signed in here; every other session of the account ends. A wrong [current] one is
+     * [AuthErrorCodes.CREDENTIALS_INVALID]. A demo has no password.
+     */
+    public suspend fun changePassword(current: String, new: String): Outcome<Unit>
+
+    /**
      * Whether the data of someone whose session the server ended is waiting on the device for them to sign in again.
      * [startDemo] would erase it.
      */

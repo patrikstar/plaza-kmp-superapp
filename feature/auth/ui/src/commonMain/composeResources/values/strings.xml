@@ -45,4 +45,11 @@
     <string name="new_password_submit">Save and log in</string>
     <string name="new_password_expired">This took too long, or the password was already changed. Ask for a new code.</string>
     <string name="new_password_restart">Start again</string>
+    <string name="change_password_title">Change password</string>
+    <string name="change_password_subtitle">You stay signed in here. All your other devices are signed out.</string>
+    <string name="change_password_current_label">Current password</string>
+    <string name="change_password_current_wrong">Wrong password</string>
+    <string name="change_password_submit">Change password</string>
+    <string name="change_password_done_body">Your password is changed. Use the new one next time you log in.</string>
+    <string name="change_password_done">Done</string>
 </resources>

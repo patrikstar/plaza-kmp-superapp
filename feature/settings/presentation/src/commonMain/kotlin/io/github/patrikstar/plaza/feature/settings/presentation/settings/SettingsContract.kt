@@ -23,6 +23,9 @@ public data class SettingsUiState(
     val canGoBack: Boolean get() = account == ProfileKind.None
 
     val canLockApp: Boolean get() = account == ProfileKind.Own
+
+    /** A demo has no password. */
+    val canChangePassword: Boolean get() = account == ProfileKind.Own
 }
 
 /** The settings chosen from a list. */
@@ -40,6 +43,8 @@ public sealed interface SettingsIntent {
     public data class CurrencySelected(val code: String) : SettingsIntent
 
     public data object AppLockClicked : SettingsIntent
+
+    public data object ChangePasswordClicked : SettingsIntent
 
     public data object BackClicked : SettingsIntent
 }

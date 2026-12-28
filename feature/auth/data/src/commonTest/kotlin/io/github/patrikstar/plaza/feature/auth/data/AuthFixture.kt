@@ -54,6 +54,7 @@ internal class AuthFixture(
 
     val repository = ServerAuthRepository(
         server = authServer,
+        client = client,
         store = store,
         localData = { erasedCount++ },
         demoServer = demoServer,
@@ -114,6 +115,12 @@ internal class FakeServer {
                 json("""{"profile":${user()},"tokens":${tokens()}}""")
             } else {
                 problem(HttpStatusCode.BadRequest, "auth.password_reset.expired")
+            }
+            "/v1/auth/password" -> when {
+                request.headers[HttpHeaders.Authorization] != "Bearer $accessToken" ->
+                    problem(HttpStatusCode.Unauthorized, "auth.token.invalid")
+                "\"currentPassword\":\"plaza-demo\"" in body -> respond("", HttpStatusCode.NoContent)
+                else -> problem(HttpStatusCode.Forbidden, "auth.credentials.invalid")
             }
             "/v1/auth/refresh" -> refresh(body)
             "/v1/profile" -> if (request.headers[HttpHeaders.Authorization] == "Bearer $accessToken") {

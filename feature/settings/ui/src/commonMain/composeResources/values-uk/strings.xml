@@ -13,6 +13,8 @@
     <string name="settings_app_lock">PIN-код і біометрія</string>
     <string name="settings_app_lock_on">Увімкнено</string>
     <string name="settings_app_lock_off">Вимкнено</string>
+    <string name="settings_password">Пароль</string>
+    <string name="settings_password_change">Змінити</string>
     <string name="settings_section_app">Застосунок</string>
     <string name="settings_section_security">Безпека</string>
 </resources>
