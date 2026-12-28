@@ -31,7 +31,7 @@ struct PaymentDetailsView: View {
 private extension PaymentDetailsUiState {
     static let loading = PaymentDetailsUiState(
         isLoading: true, status: .pending, amount: "", recipientName: "", recipientAccount: "", fromAccountName: "",
-        purpose: nil, sentAt: nil, settledAt: nil
+        purpose: nil, sentAt: nil, settledAt: nil, canSplit: false, splitGroupName: nil
     )
 }
 
@@ -151,7 +151,7 @@ private struct IndeterminateBar: View {
             state: PaymentDetailsUiState(
                 isLoading: false, status: .pending, amount: "₴ 1 200,00", recipientName: "Olena Kovalenko",
                 recipientAccount: "UA32 … 9876", fromAccountName: "Regular account", purpose: "Split · Weekend in Lviv",
-                sentAt: LocalTimeUi(year: 2026, month: 12, day: 20, hour: 14, minute: 5), settledAt: nil
+                sentAt: LocalTimeUi(year: 2026, month: 12, day: 20, hour: 14, minute: 5), settledAt: nil, canSplit: false, splitGroupName: nil
             ),
             send: { _ in }
         )

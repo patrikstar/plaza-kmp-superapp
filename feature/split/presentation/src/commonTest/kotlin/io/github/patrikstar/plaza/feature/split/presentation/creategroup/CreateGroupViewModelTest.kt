@@ -5,8 +5,10 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.settings.api.AppSettings
 import io.github.patrikstar.plaza.feature.settings.api.AppSettingsSource
+import io.github.patrikstar.plaza.feature.split.api.BankPayment
 import io.github.patrikstar.plaza.feature.split.domain.NewGroup
 import io.github.patrikstar.plaza.feature.split.presentation.NAME_MAX_LENGTH
 import io.github.patrikstar.plaza.feature.split.presentation.NameError
@@ -25,12 +27,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 class CreateGroupViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeGroupRepository()
-    private val navigator = Navigator(SplitRoute.Groups).apply { navigate(SplitRoute.CreateGroup) }
+    private val navigator = Navigator(SplitRoute.Groups).apply { navigate(SplitRoute.CreateGroup()) }
     private val settingsSource = object : AppSettingsSource {
         override val settings = MutableStateFlow(AppSettings(defaultCurrency = Currency.UAH))
     }
 
-    private fun createViewModel() = CreateGroupViewModel(repository, settingsSource, navigator)
+    private fun createViewModel(route: SplitRoute.CreateGroup = SplitRoute.CreateGroup()) =
+        CreateGroupViewModel(route, repository, settingsSource, navigator)
 
     @Test
     fun startsEmptyWithTheDefaultCurrencyAndNoErrors() {
@@ -117,6 +120,17 @@ class CreateGroupViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun aGroupMadeForABankPaymentOpensItsExpense() {
+        val payment = BankPayment("p1", "Corner Bistro", uah(320_00))
+        val viewModel = createViewModel(SplitRoute.CreateGroup(payment))
+        viewModel.onIntent(CreateGroupIntent.NameChanged("Hiking"))
+
+        viewModel.onIntent(CreateGroupIntent.SaveClicked)
+
+        assertEquals(listOf(SplitRoute.Groups, SplitRoute.AddExpense("new-1", payment)), navigator.backStack.value)
+    }
+
+    @Test
     fun saveWithoutNameShowsErrorAndCreatesNothing() {
         val viewModel = createViewModel()
 
@@ -124,7 +138,7 @@ class CreateGroupViewModelTest : MainDispatcherTest() {
 
         assertEquals(NameError.Required, viewModel.state.value.nameError)
         assertTrue(repository.createdGroups.isEmpty())
-        assertEquals(SplitRoute.CreateGroup, navigator.current)
+        assertEquals(SplitRoute.CreateGroup(), navigator.current)
     }
 
     @Test
@@ -136,7 +150,7 @@ class CreateGroupViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(CreateGroupIntent.SaveClicked)
 
         assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
-        assertEquals(SplitRoute.CreateGroup, navigator.current)
+        assertEquals(SplitRoute.CreateGroup(), navigator.current)
         assertTrue(viewModel.state.value.canSave)
     }
 

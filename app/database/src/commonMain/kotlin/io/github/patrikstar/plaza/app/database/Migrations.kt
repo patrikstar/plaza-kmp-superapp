@@ -15,6 +15,7 @@ internal val plazaMigrations: Array<Migration> =
         SubscriptionsMigration,
         CardChargesMigration,
         ClosedCardsMigration,
+        BankPaymentsInSplitMigration,
     )
 
 /**
@@ -175,6 +176,16 @@ internal object CardChargesMigration : Migration(startVersion = 7, endVersion = 
 internal object ClosedCardsMigration : Migration(startVersion = 8, endVersion = 9) {
     override suspend fun migrate(connection: SQLiteConnection) {
         connection.execSQL("ALTER TABLE accounts_card ADD COLUMN closed_at INTEGER")
+    }
+}
+
+/** An expense knows the bank payment it was made from; those that are there were typed in (ADR-054). */
+internal object BankPaymentsInSplitMigration : Migration(startVersion = 9, endVersion = 10) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE split_expense ADD COLUMN bank_payment_id TEXT")
+        connection.execSQL(
+            "CREATE UNIQUE INDEX IF NOT EXISTS index_split_expense_bank_payment_id ON split_expense (bank_payment_id)",
+        )
     }
 }
 

@@ -16,6 +16,7 @@ import io.github.patrikstar.plaza.feature.budget.domain.BudgetRepository
 import io.github.patrikstar.plaza.feature.budget.domain.CategoryId
 import io.github.patrikstar.plaza.feature.budget.domain.CategoryPreset
 import io.github.patrikstar.plaza.feature.budget.domain.MonthSummary
+import io.github.patrikstar.plaza.feature.budget.domain.SplitExpenseRef
 import io.github.patrikstar.plaza.feature.budget.domain.SplitImport
 import io.github.patrikstar.plaza.feature.budget.domain.monthSummary
 import io.github.patrikstar.plaza.feature.split.api.SplitExpensesSource
@@ -88,6 +89,10 @@ internal class FakeBudgetRepository : BudgetRepository {
     }
 
     override fun observeImportedFromSplit(groupId: String): Flow<Set<String>> = imported
+
+    val splitExpenses = MutableStateFlow<Set<SplitExpenseRef>>(emptySet())
+
+    override fun observeSplitExpenses(): Flow<Set<SplitExpenseRef>> = splitExpenses
 
     override suspend fun importFromSplit(expenses: List<SplitImport>): Outcome<Int> = write {
         importedBatches += expenses

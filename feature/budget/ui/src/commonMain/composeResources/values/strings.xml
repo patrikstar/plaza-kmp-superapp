@@ -128,4 +128,7 @@
     <string name="name_error_required">Enter a name</string>
     <!-- %1$d max length -->
     <string name="name_error_too_long">At most %1$d characters</string>
+
+    <string name="import_payment_imported">The whole payment is already in the budget</string>
+    <string name="bank_import_share_imported">Your share is already in the budget, from Split</string>
 </resources>

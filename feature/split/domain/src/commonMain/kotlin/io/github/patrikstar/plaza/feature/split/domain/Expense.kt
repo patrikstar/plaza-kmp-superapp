@@ -9,6 +9,7 @@ public data class ExpenseId(val value: String)
  *
  * @property amount the full amount paid, always positive, in the group's currency.
  * @property paidBy may or may not be one of the participants.
+ * @property bankPaymentId the payment of my bank it was made from (ADR-054), `null` for none.
  */
 public data class Expense(
     val id: ExpenseId,
@@ -16,6 +17,7 @@ public data class Expense(
     val amount: Money,
     val paidBy: MemberId,
     val split: Split,
+    val bankPaymentId: String? = null,
 ) {
     init {
         requireValidExpense(amount, split)
@@ -34,12 +36,15 @@ public data class Expense(
 /**
  * An expense as the user entered it, to add or to replace an existing one: no id (the repository keeps or assigns
  * it, later the server). Same rules as [Expense].
+ *
+ * @property bankPaymentId only for a new expense: replacing one keeps the payment it was made from.
  */
 public data class ExpenseDraft(
     val title: String,
     val amount: Money,
     val paidBy: MemberId,
     val split: Split,
+    val bankPaymentId: String? = null,
 ) {
     init {
         require(title.isNotBlank()) { "An expense needs a title" }

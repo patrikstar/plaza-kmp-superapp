@@ -4,6 +4,7 @@
 - **Date:** 2026-12-13
 - **Refines:** [ADR-016](ADR-016-navigation-first-step.md) (presentation styles were deferred there),
   [ADR-017](ADR-017-screen-template-and-ui-patterns.md) (first form screen)
+- **Amended by:** [ADR-054](ADR-054-bank-payments-in-split.md): the form opens filled in from a payment of the bank
 
 ## Context
 Split needs its first write flow: adding an expense to a group. On both platforms this is a sheet over the group,

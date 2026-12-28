@@ -88,6 +88,21 @@ class ImportFromSplitViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun anExpenseWhosePaymentIsInTheBudgetWaitsToBeChecked() {
+        repository.importedFromBank.value = setOf("p1")
+        split.groups.value = split.groups.value.map { group ->
+            group.copy(shares = listOf(share("e1", 400_00).copy(bankPaymentId = "p1"), share("e2", 670_00)))
+        }
+        val viewModel = open()
+
+        assertEquals(listOf(true, false), viewModel.state.value.items.map { it.isPaymentImported })
+        assertEquals(listOf(false, true), viewModel.state.value.items.map { it.isSelected })
+
+        viewModel.onIntent(ImportFromSplitIntent.ItemToggled("e1"))
+        assertEquals(2, viewModel.state.value.selectedCount)
+    }
+
+    @Test
     fun aMissingGroupIsNotFound() {
         val viewModel = open("gone")
 

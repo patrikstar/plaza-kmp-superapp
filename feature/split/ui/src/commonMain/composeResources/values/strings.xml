@@ -103,4 +103,11 @@
     <string name="settle_up_simulated">No money moves: Plaza only records the payment.</string>
     <string name="settle_up_pay_with_banking">Pay from Plaza Banking</string>
     <string name="settle_up_banking_note">Or send the money from a bank account: the payment is recorded here once the bank completes it.</string>
+
+    <string name="choose_group_title">Split with a group</string>
+    <string name="choose_group_action">Choose the group</string>
+    <string name="choose_group_empty_body">Create a group, and this payment becomes its first expense.</string>
+    <string name="expense_form_bank_payment">Paid from your account: %1$s</string>
+    <string name="expense_form_bank_payment_converted">Paid from your account: %1$s. Converted at today’s rate, you can change the amount.</string>
+    <string name="expense_form_bank_payment_no_rate">Paid from your account: %1$s. There is no exchange rate now, so enter the amount in %2$s.</string>
 </resources>

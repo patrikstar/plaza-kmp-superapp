@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.split.database
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.Query
@@ -38,6 +39,23 @@ public interface SplitDao {
     @Query("SELECT COALESCE(MAX(position), 0) + 1 FROM split_settlement WHERE group_id = :groupId")
     public suspend fun nextSettlementPosition(groupId: String): Long
 
+    @Query("SELECT EXISTS(SELECT 1 FROM split_expense WHERE bank_payment_id = :bankPaymentId)")
+    public suspend fun hasExpenseOf(bankPaymentId: String): Boolean
+
+    /** The expenses made from a payment of the bank, and where they are. */
+    @Query(
+        """
+        SELECT e.bank_payment_id, e.id AS expense_id, g.id AS group_id, g.name AS group_name
+        FROM split_expense e JOIN split_group g ON g.id = e.group_id
+        WHERE e.bank_payment_id IS NOT NULL
+        """,
+    )
+    public fun observeBankPayments(): Flow<List<BankPaymentRow>>
+
+    /** A debt paid through the bank has the payment's id; one recorded by hand has an id of its own, which no payment has. */
+    @Query("SELECT id FROM split_settlement")
+    public fun observeSettlementIds(): Flow<List<String>>
+
     @Insert
     public suspend fun insertGroup(group: SplitGroupEntity)
 
@@ -72,3 +90,10 @@ public interface SplitDao {
     @Insert
     public suspend fun insertSettlement(settlement: SplitSettlementEntity)
 }
+
+public data class BankPaymentRow(
+    @ColumnInfo(name = "bank_payment_id") val bankPaymentId: String,
+    @ColumnInfo(name = "expense_id") val expenseId: String,
+    @ColumnInfo(name = "group_id") val groupId: String,
+    @ColumnInfo(name = "group_name") val groupName: String,
+)

@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.budget.database
 
+import androidx.room3.ColumnInfo
 import androidx.room3.Dao
 import androidx.room3.Insert
 import androidx.room3.OnConflictStrategy
@@ -105,6 +106,19 @@ public interface BudgetDao {
     )
     public fun observeSplitExpenseIds(groupId: String): Flow<List<String>>
 
+    @Query(
+        """
+        SELECT split_group_id, split_expense_id FROM budget_expense
+        WHERE split_group_id IS NOT NULL AND split_expense_id IS NOT NULL
+        """,
+    )
+    public fun observeSplitExpenses(): Flow<List<SplitExpenseRow>>
+
     @Query("SELECT bank_transaction_id FROM budget_expense WHERE bank_transaction_id IS NOT NULL")
     public fun observeBankTransactionIds(): Flow<List<String>>
 }
+
+public data class SplitExpenseRow(
+    @ColumnInfo(name = "split_group_id") val groupId: String,
+    @ColumnInfo(name = "split_expense_id") val expenseId: String,
+)

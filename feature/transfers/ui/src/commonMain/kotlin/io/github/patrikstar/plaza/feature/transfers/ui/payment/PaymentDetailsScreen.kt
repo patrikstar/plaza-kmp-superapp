@@ -23,6 +23,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaLabeledText
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
@@ -44,13 +45,16 @@ import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_complet
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_done
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_from
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_held_body
+import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_in_split
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_loading
+import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_open_split
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_pending_body
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_purpose
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_rejected_body
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_returned_body
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_sent_at
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_settled_at
+import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_split
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_title
 import io.github.patrikstar.plaza.feature.transfers.ui.resources.payment_to
 import org.jetbrains.compose.resources.stringResource
@@ -104,6 +108,17 @@ internal fun PaymentDetailsScreen(
                     state.purpose?.let { Line(stringResource(Res.string.payment_purpose), it) }
                     state.sentAt?.let { Line(stringResource(Res.string.payment_sent_at), dateTimeText(it)) }
                     state.settledAt?.let { Line(stringResource(Res.string.payment_settled_at), dateTimeText(it)) }
+                    state.splitGroupName?.let { Line(stringResource(Res.string.payment_in_split), it) }
+                }
+                if (state.canSplit || state.splitGroupName != null) {
+                    PlazaButton(
+                        text = stringResource(
+                            if (state.canSplit) Res.string.payment_split else Res.string.payment_open_split,
+                        ),
+                        onClick = { onIntent(PaymentDetailsIntent.SplitClicked) },
+                        modifier = Modifier.fillMaxWidth(),
+                        style = PlazaButtonStyle.Secondary,
+                    )
                 }
                 PlazaButton(
                     text = stringResource(Res.string.payment_done),
@@ -171,6 +186,22 @@ private val previewState = PaymentDetailsUiState(
 @Composable
 private fun PaymentPendingPreview() {
     PlazaTheme(darkTheme = true) { PaymentDetailsScreen(state = previewState, onIntent = {}) }
+}
+
+@Preview
+@Composable
+private fun PaymentCanBeSplitPreview() {
+    PlazaTheme(darkTheme = true) {
+        PaymentDetailsScreen(
+            state = previewState.copy(
+                status = PaymentStatusUi.Completed,
+                purpose = "Dinner",
+                settledAt = LocalTimeUi(2026, 12, 20, 14, 5),
+                canSplit = true,
+            ),
+            onIntent = {},
+        )
+    }
 }
 
 @Preview

@@ -20,6 +20,7 @@ import io.github.patrikstar.plaza.feature.accounts.ui.resources.date_today
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.date_yesterday
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.history_row_status_subtitle
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.history_row_subtitle
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.in_split
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_card_payment
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_income
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_payment_in
@@ -90,7 +91,7 @@ internal fun amountRangeText(range: AmountRangeUi): String {
     }
 }
 
-/** "Card 4821 · 14:05", "Income · 09:00", "Payment · Processing · 14:05". */
+/** "Card 4821 · 14:05", "Income · 09:00", "Payment · Processing · 14:05", "Card 4821 · In Split · 14:05". */
 @Composable
 internal fun transactionSubtitle(item: HistoryItem.Transaction): String {
     val kind = when (item.kind) {
@@ -104,6 +105,9 @@ internal fun transactionSubtitle(item: HistoryItem.Transaction): String {
         TransactionKindUi.Refund -> stringResource(Res.string.kind_refund)
     }
     val time = clockTime(item.hour, item.minute)
+    if (item.isInSplit) {
+        return stringResource(Res.string.history_row_status_subtitle, kind, stringResource(Res.string.in_split), time)
+    }
     // A completed payment reads like any other line; only one still on its way, or bounced, says so.
     val status = item.paymentStatus?.takeIf { it != TransactionStatusUi.Completed }
         ?: return stringResource(Res.string.history_row_subtitle, kind, time)

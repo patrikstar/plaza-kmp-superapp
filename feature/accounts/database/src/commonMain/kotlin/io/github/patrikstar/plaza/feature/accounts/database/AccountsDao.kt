@@ -66,6 +66,9 @@ public interface AccountsDao {
     @Query("SELECT id, number FROM accounts_card")
     public suspend fun cardNumbers(): List<CardNumberRow>
 
+    @Query("SELECT * FROM accounts_transaction WHERE id = :id")
+    public fun observeTransaction(id: String): Flow<TransactionEntity?>
+
     /**
      * One page of an account's history, newest first, after the cursor `(beforeOccurredAt, beforeId)` (keyset
      * paging: no OFFSET, so a page costs the same at any depth and a new transaction doesn't shift the next page).

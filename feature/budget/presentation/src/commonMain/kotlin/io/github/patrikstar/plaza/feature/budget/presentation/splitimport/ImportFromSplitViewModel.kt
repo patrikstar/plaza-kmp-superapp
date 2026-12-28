@@ -33,21 +33,24 @@ public class ImportFromSplitViewModel internal constructor(
     private class Sources(
         val group: SplitGroupShares?,
         val imported: Set<String>,
+        val importedPayments: Set<String>,
         val currency: Currency,
         val categories: List<BudgetCategory>,
     )
 
-    /** Unchecked by the user; everything else not imported is selected. */
-    private var deselected = emptySet<String>()
+    /** Those the user changed: what isn't in the budget in any way starts selected. */
+    private var toggled = emptySet<String>()
     private var isImporting = false
 
     init {
         combine(
             split.observeMyShares(groupId),
             repository.observeImportedFromSplit(groupId),
+            repository.observeImportedFromBank(),
             repository.observeCurrency(),
             repository.observeCategories(),
-        ) { group, imported, currency, categories -> Sources(group, imported, currency, categories) }
+            ::Sources,
+        )
             .observeScreenContent(
                 onBack = { navigator.back() },
                 onValue = { sources -> if (sources.group == null) showNotFound() else show(sources, sources.group) },
@@ -77,12 +80,14 @@ public class ImportFromSplitViewModel internal constructor(
                 budgetCurrencyCode = sources.currency.code,
                 items = group.shares.map { share ->
                     val isImported = share.expenseId in sources.imported
+                    val isPaymentImported = share.bankPaymentId in sources.importedPayments
                     ImportItem(
                         expenseId = share.expenseId,
                         title = share.title,
                         myShare = moneyFormatter.formatAbsolute(share.myShare),
                         isImported = isImported,
-                        isSelected = isImported || share.expenseId !in deselected,
+                        isSelected = isImported || isPaymentImported == (share.expenseId in toggled),
+                        isPaymentImported = isPaymentImported,
                     )
                 },
                 categories = sources.categories.map { it.toOption() },
@@ -94,7 +99,7 @@ public class ImportFromSplitViewModel internal constructor(
 
     private fun toggle(expenseId: String) {
         val item = currentState.items.firstOrNull { it.expenseId == expenseId && !it.isImported } ?: return
-        deselected = if (item.isSelected) deselected + expenseId else deselected - expenseId
+        toggled = if (expenseId in toggled) toggled - expenseId else toggled + expenseId
         reduce {
             copy(items = items.map { if (it.expenseId == expenseId) it.copy(isSelected = !it.isSelected) else it })
         }

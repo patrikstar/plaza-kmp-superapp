@@ -6,6 +6,7 @@ typealias CreateGroupModel = KotlinScreenModel<CreateGroupUiState, any CreateGro
 
 /// Stateful entry of the "New group" sheet — the twin of Compose `CreateGroupRoute`.
 struct CreateGroupView: View {
+    let route: SplitRouteCreateGroup
     @State private var model: CreateGroupModel?
 
     var body: some View {
@@ -16,7 +17,7 @@ struct CreateGroupView: View {
                 onAction: { model?.onDialogAction($0, $1) }
             )
             .task {
-                let model = model ?? CreateGroupModel { ViewModels.shared.createGroup(store: $0) }
+                let model = model ?? CreateGroupModel { ViewModels.shared.createGroup(store: $0, route: route) }
                 self.model = model
                 await model.observe()
             }

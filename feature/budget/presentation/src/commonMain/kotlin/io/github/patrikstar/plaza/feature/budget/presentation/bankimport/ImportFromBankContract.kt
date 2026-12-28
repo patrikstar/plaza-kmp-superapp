@@ -32,6 +32,8 @@ public data class ImportPaymentItem(
     val category: CategoryLabel,
     val isImported: Boolean,
     val isSelected: Boolean,
+    /** My share of it is in the budget, from Split (ADR-054): not selected by itself, or it would count twice. */
+    val isShareImported: Boolean = false,
 )
 
 public sealed interface ImportFromBankIntent {

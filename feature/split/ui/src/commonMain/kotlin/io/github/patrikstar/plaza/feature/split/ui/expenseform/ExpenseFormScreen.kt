@@ -41,6 +41,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.InitialAvatar
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaCaption
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaSheetHeader
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
@@ -53,12 +54,14 @@ import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.BankPaymentUi
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormDialog
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormIntent
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormUiState
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ParticipantItem
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ParticipantsError
+import io.github.patrikstar.plaza.feature.split.presentation.expenseform.PaymentConversion
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitMode
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitRemainder
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.SplitValueError
@@ -66,6 +69,9 @@ import io.github.patrikstar.plaza.feature.split.presentation.expenseform.TitleEr
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_amount_label
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_bank_payment
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_bank_payment_converted
+import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_bank_payment_no_rate
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_body
 import io.github.patrikstar.plaza.feature.split.ui.resources.expense_form_delete_confirm
@@ -169,7 +175,8 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
     var title by rememberSaveable { mutableStateOf(state.title) }
     var amount by rememberSaveable { mutableStateOf(state.amount) }
     val titleFocus = remember { FocusRequester() }
-    LaunchedEffect(Unit) { titleFocus.requestFocus() }
+    // A form filled in from the bank only needs a look: the keyboard would cover who shares it.
+    LaunchedEffect(Unit) { if (state.bankPayment == null) titleFocus.requestFocus() }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -203,6 +210,7 @@ private fun Form(state: ExpenseFormUiState, onIntent: (ExpenseFormIntent) -> Uni
             errorText = state.amountError?.let { PlazaStrings.amountInputError(it) },
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal, imeAction = ImeAction.Done),
         )
+        state.bankPayment?.let { PlazaCaption(bankPaymentText(it, state.currencyCode)) }
 
         SectionHeader(stringResource(Res.string.expense_form_paid_by))
         FlowRow(
@@ -327,6 +335,14 @@ private fun SplitRemainderText(remainder: SplitRemainder) {
         style = PlazaTheme.typography.caption,
         color = if (remainder.isOver) PlazaTheme.colors.amountNegative else PlazaTheme.colors.statusWarning,
     )
+}
+
+@Composable
+private fun bankPaymentText(payment: BankPaymentUi, groupCurrencyCode: String): String = when (payment.conversion) {
+    PaymentConversion.NotNeeded -> stringResource(Res.string.expense_form_bank_payment, payment.amount)
+    PaymentConversion.TodaysRate -> stringResource(Res.string.expense_form_bank_payment_converted, payment.amount)
+    PaymentConversion.NoRate ->
+        stringResource(Res.string.expense_form_bank_payment_no_rate, payment.amount, groupCurrencyCode)
 }
 
 @Composable
@@ -473,6 +489,15 @@ private fun ExpenseFormExactRemainderPreview() {
             canSave = false,
         ),
         dark = false,
+    )
+}
+
+@Preview
+@Composable
+private fun ExpenseFormFromBankPreview() {
+    PreviewScreen(
+        previewState.copy(bankPayment = BankPaymentUi("€ 6,10", PaymentConversion.TodaysRate)),
+        dark = true,
     )
 }
 

@@ -2,7 +2,7 @@
 
 Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with cards), `transfers`, `split`, `rates`, `budget`, `banking`, `chat`, `kyc`, `marketplace`, `subscriptions` (mini-apps; `banking` is only the main screen over `accounts` and `transfers`, ADR-041, ADR-047; `chat` is a tab, ADR-045). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
-read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030),
+read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030), `SplitBankPaymentsSource`, `OpenSplit` (ADR-054),
 `rates:api`: `ExchangeRateSource`, ADR-026; `accounts:api`: `AccountsSource`, `CardPaymentsSource`, `AccountsRoute`; `transfers:api`: `TransferCards`, `CompletedPaymentHandler`, `TransfersRoute`, ADR-047;
 `chat:api`: `DirectChats`, `ChatRoute`, ADR-050; `kyc:api`: `IdentityStatusSource`, ADR-037; `auth:api`: `UserSession` (ADR-048), `SignedInUserSource`, `ResidenceSource`, ADR-041); `database` for a Room schema (ADR-026, seen only by its `data`);
 `contract` for the API shared with the server (ADR-032; `accounts`, `auth`, `chat`, `kyc`, `marketplace`, `profile`, `subscriptions`, `transfers`), seen only by its `data`.

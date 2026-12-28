@@ -4,6 +4,7 @@ import androidx.navigation3.runtime.EntryProviderScope
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.ui.card.CardDetailsRoute
+import io.github.patrikstar.plaza.feature.accounts.ui.cardpayment.CardPaymentRoute
 import io.github.patrikstar.plaza.feature.accounts.ui.closed.ClosedAccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.ui.history.AccountHistoryRoute
 import io.github.patrikstar.plaza.feature.accounts.ui.issue.IssueCardRoute
@@ -16,4 +17,5 @@ public fun EntryProviderScope<Route>.accountsEntries() {
     entry<AccountsRoute.ClosedAccounts> { ClosedAccountsRoute() }
     entry<AccountsRoute.CardDetails> { route -> CardDetailsRoute(cardId = route.cardId) }
     entry<AccountsRoute.AccountHistory> { route -> AccountHistoryRoute(route) }
+    entry<AccountsRoute.CardPayment> { route -> CardPaymentRoute(transactionId = route.transactionId) }
 }

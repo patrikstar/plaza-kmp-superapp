@@ -60,6 +60,7 @@ import io.github.patrikstar.plaza.feature.budget.ui.resources.import_loading
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_my_shares
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_nothing_body
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_nothing_title
+import io.github.patrikstar.plaza.feature.budget.ui.resources.import_payment_imported
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_title
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.painterResource
@@ -210,9 +211,14 @@ private fun ImportItemRow(item: ImportItem, onToggle: () -> Unit) {
         Spacer(Modifier.width(PlazaSpacing.sm))
         Column(Modifier.weight(1f)) {
             Text(item.title, style = PlazaTheme.typography.body)
-            if (item.isImported) {
+            val note = when {
+                item.isImported -> Res.string.import_already_imported
+                item.isPaymentImported -> Res.string.import_payment_imported
+                else -> null
+            }
+            if (note != null) {
                 Text(
-                    text = stringResource(Res.string.import_already_imported),
+                    text = stringResource(note),
                     style = PlazaTheme.typography.caption,
                     color = PlazaTheme.colors.textSecondary,
                 )
@@ -231,6 +237,7 @@ private val previewState = ImportFromSplitUiState(
         ImportItem("e1", "Hotel", "€ 160,00", isImported = false, isSelected = true),
         ImportItem("e2", "Dinner", "€ 32,50", isImported = false, isSelected = false),
         ImportItem("e3", "Museum", "€ 12,00", isImported = true, isSelected = true),
+        ImportItem("e4", "Taxi", "€ 9,00", isImported = false, isSelected = false, isPaymentImported = true),
     ),
     categories = listOf(
         CategoryOption(1, CategoryLabel("groceries", "Groceries", 0)),

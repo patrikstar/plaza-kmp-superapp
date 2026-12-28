@@ -385,14 +385,15 @@ private fun FilterChips(selected: HistoryFilter, onSelect: (HistoryFilter) -> Un
 @Composable
 private fun TransactionRow(item: HistoryItem.Transaction, onIntent: (AccountHistoryIntent) -> Unit) {
     val subtitle = transactionSubtitle(item)
-    val paymentId = item.paymentId
+    val open = item.paymentId?.let(AccountHistoryIntent::PaymentClicked)
+        ?: item.id.takeIf { item.kind == TransactionKindUi.CardPayment }?.let(AccountHistoryIntent::CardPaymentClicked)
     PlazaListRow(
         title = item.title,
         subtitle = subtitle,
         contentDescription = "${item.title}, $subtitle, ${item.amount}",
         leading = { TintTile(item.title) },
-        onClick = paymentId?.let { { onIntent(AccountHistoryIntent.PaymentClicked(it)) } },
-        onClickLabel = paymentId?.let { stringResource(Res.string.history_open_payment) },
+        onClick = open?.let { { onIntent(it) } },
+        onClickLabel = open?.let { stringResource(Res.string.history_open_payment) },
     ) {
         AmountText(
             formattedAmount = item.amount,

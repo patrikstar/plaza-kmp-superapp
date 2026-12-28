@@ -107,8 +107,14 @@ struct ImportFromSplitScreen: View {
             state: ImportFromSplitUiState(
                 isLoading: false, groupName: "Berlin", groupCurrencyCode: "EUR", budgetCurrencyCode: "UAH",
                 items: [
-                    ImportItem(expenseId: "1", title: "Hotel", myShare: "€ 160,00", isImported: false, isSelected: true),
-                    ImportItem(expenseId: "2", title: "Museum", myShare: "€ 12,00", isImported: true, isSelected: true),
+                    ImportItem(
+                        expenseId: "1", title: "Hotel", myShare: "€ 160,00",
+                        isImported: false, isSelected: true, isPaymentImported: false
+                    ),
+                    ImportItem(
+                        expenseId: "2", title: "Museum", myShare: "€ 12,00",
+                        isImported: true, isSelected: true, isPaymentImported: false
+                    ),
                 ],
                 categories: [
                     CategoryOption(id: 8, label: CategoryLabel(presetKey: "other", name: "Other", colorIndex: 7)),

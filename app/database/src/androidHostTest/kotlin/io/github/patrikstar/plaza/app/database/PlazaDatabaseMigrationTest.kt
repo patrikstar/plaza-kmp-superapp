@@ -153,6 +153,31 @@ class PlazaDatabaseMigrationTest {
         assertEquals(listOf("visa"), query("SELECT id FROM accounts_card WHERE closed_at IS NULL"))
     }
 
+    @Test
+    fun version9KeepsTheExpensesAsTypedIn() = runTest {
+        createDatabase(version = 9) {
+            execSQL(
+                "INSERT INTO split_group (id, name, currency_code, currency_fraction_digits, position) " +
+                    "VALUES ('lviv', 'Weekend in Lviv', 'UAH', 2, 1)",
+            )
+            execSQL(
+                "INSERT INTO split_member (group_id, id, name, is_me, is_removed, position) " +
+                    "VALUES ('lviv', 'me', 'Me', 1, 0, 1)",
+            )
+            listOf("taxi", "hotel").forEachIndexed { index, id ->
+                execSQL(
+                    "INSERT INTO split_expense (id, group_id, title, amount_minor, paid_by, split_kind, position) " +
+                        "VALUES ('$id', 'lviv', 'Paid', 100, 'me', 'equal', $index)",
+                )
+            }
+        }
+
+        assertEquals(
+            listOf("taxi", "hotel"),
+            query("SELECT id FROM split_expense WHERE bank_payment_id IS NULL ORDER BY position"),
+        )
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

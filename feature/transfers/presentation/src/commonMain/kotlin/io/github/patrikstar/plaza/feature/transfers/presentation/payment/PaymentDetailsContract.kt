@@ -14,6 +14,10 @@ public data class PaymentDetailsUiState(
     val purpose: String? = null,
     val sentAt: LocalTimeUi? = null,
     val settledAt: LocalTimeUi? = null,
+    /** It can become an expense of a group in Split (ADR-054). */
+    val canSplit: Boolean = false,
+    /** The group it is an expense of, `null` while it is in none. */
+    val splitGroupName: String? = null,
 )
 
 public enum class PaymentStatusUi {
@@ -41,6 +45,9 @@ public data class LocalTimeUi(
 
 public sealed interface PaymentDetailsIntent {
     public data object DoneClicked : PaymentDetailsIntent
+
+    /** To the choice of a group, or to the group it is in. */
+    public data object SplitClicked : PaymentDetailsIntent
 }
 
 public sealed interface PaymentDetailsEffect

@@ -88,4 +88,8 @@
     <string name="person_error_offline">Немає з’єднання. Перевірте його та спробуйте ще раз: двічі нічого не надішлеться.</string>
     <string name="person_error_request_closed">Цей запит уже закрито.</string>
     <string name="person_error_not_for_sale">Це вже не можна купити: хтось випередив вас або змінилася ціна.</string>
+
+    <string name="payment_in_split">У Split</string>
+    <string name="payment_split">Розділити з групою</string>
+    <string name="payment_open_split">Відкрити групу</string>
 </resources>

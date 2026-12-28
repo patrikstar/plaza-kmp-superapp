@@ -47,6 +47,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.NameError
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupIntent
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupUiState
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.ui.nameErrorText
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.create_group_add_member
@@ -60,12 +61,14 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.create_group_save
 import io.github.patrikstar.plaza.feature.split.ui.resources.create_group_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** Rendered inside the shell's bottom sheet (ADR-018): no scaffold. */
 @Composable
 public fun CreateGroupRoute(
+    route: SplitRoute.CreateGroup,
     modifier: Modifier = Modifier,
-    viewModel: CreateGroupViewModel = koinViewModel(),
+    viewModel: CreateGroupViewModel = koinViewModel(key = route.toString()) { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()

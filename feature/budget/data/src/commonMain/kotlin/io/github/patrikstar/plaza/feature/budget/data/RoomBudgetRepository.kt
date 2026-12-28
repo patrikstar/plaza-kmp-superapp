@@ -129,6 +129,9 @@ internal class RoomBudgetRepository(
         dao.insertExpensesIfAbsent(entities).count { it != -1L }
     }
 
+    override fun observeSplitExpenses(): Flow<Set<SplitExpenseRef>> =
+        dao.observeSplitExpenses().map { rows -> rows.mapTo(HashSet()) { SplitExpenseRef(it.groupId, it.expenseId) } }
+
     override fun observeImportedFromBank(): Flow<Set<String>> = dao.observeBankTransactionIds().map { it.toSet() }
 
     override suspend fun importFromBank(expenses: List<BankImport>): Outcome<Int> = outcomeOf {

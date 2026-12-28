@@ -25,10 +25,26 @@ public data class ExpenseFormUiState(
     /** What is left to assign (or assigned too much) in [SplitMode.Exact] and [SplitMode.Percent]; `null` when even. */
     val splitRemainder: SplitRemainder? = null,
     val canSave: Boolean = false,
+    /** Set when a payment of the bank filled the form in (ADR-054). */
+    val bankPayment: BankPaymentUi? = null,
 ) {
     public companion object {
         public const val TITLE_MAX_LENGTH: Int = 60
     }
+}
+
+/** What was paid: [amount] is formatted, in the account's currency. */
+public data class BankPaymentUi(val amount: String, val conversion: PaymentConversion)
+
+public enum class PaymentConversion {
+    /** The group has the same currency. */
+    NotNeeded,
+
+    /** The form's amount is what the payment is worth today. */
+    TodaysRate,
+
+    /** The rate can't be had now: the user types the amount. */
+    NoRate,
 }
 
 /**

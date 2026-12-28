@@ -324,7 +324,7 @@ private struct HistoryDay: Identifiable {
 extension HistoryItemTransaction {
     static let preview = HistoryItemTransaction(
         id: "1", title: "Green Basket", kind: .cardPayment, amount: "−₴ 245,00", isIncoming: false, cardLast4: "4821",
-        hour: 18, minute: 29, paymentId: nil, paymentStatus: nil
+        hour: 18, minute: 29, paymentId: nil, paymentStatus: nil, isInSplit: false
     )
 }
 

@@ -24,7 +24,7 @@
 3. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
 4. Finish what was half there: closing a single card (ADR-046) and changing the password (ADR-043) are done.
-5. Split sync with the server, then Split group chats.
+5. A bank payment becomes a Split expense (ADR-054): done on Android and iOS-Compose. Then Split sync with the server, then Split group chats.
 6. Push notifications for Chat, deep links into mini-apps.
 7. Bank products: deposits, a credit card, loans.
 8. SwiftUI catches up with the above.
@@ -133,7 +133,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
 ## M5. Quality showcase
 
 - [x] Android screenshot tests from the `@Preview`s, run locally and not in CI for now (ADR-049).
-- [~] Android UI tests on the in-app demo, also run locally (ADR-049): a transfer, a Split expense, closing an account; more flows as they come.
+- [~] Android UI tests on the in-app demo, also run locally (ADR-049): a transfer, a Split expense, a card payment split with a group, closing an account; more flows as they come.
 - [ ] The same for SwiftUI (swift-snapshot-testing, XCUITest), with its next catch-up.
 - [ ] Coverage report (Kover). (Konsist architecture tests: done in M0.)
 - [ ] Debug panel with component catalog (postponed earlier).
@@ -231,6 +231,8 @@ lands and is caught up later, on the same shared core.
       mini-app's icon (ADR-050, ADR-051).
 - [x] Money in a chat: the sheet that sends, asks and pays (`PersonTransferViewModel`), "Pay" on a request (ADR-047); the slide that
       stays in front after an account closes (ADR-046).
+- [ ] A bank payment into Split (ADR-054): the sheet of a card payment, "Split with a group" there and on a payment to a person, the
+      choice of a group (`ChooseGroupViewModel`), the filled-in expense form, "In Split" in the history, the notes in Budget's imports.
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [x] Root screen inline load error (ADR-017 Amendment 2): `ContentErrorView`, used by Groups.
 

@@ -10,7 +10,21 @@ import kotlinx.datetime.LocalDate
 import kotlinx.datetime.minus
 import kotlinx.datetime.number
 
-public fun BankTransaction.toItem(moneyFormatter: MoneyFormatter): HistoryItem.Transaction = HistoryItem.Transaction(
+/**
+ * The id under which Split knows what this line paid (ADR-054): the line of a card payment, or the payment to a person.
+ * `null` for a line that isn't money I spent, or not yet.
+ */
+internal val BankTransaction.splitPaymentId: String?
+    get() = when (kind) {
+        TransactionKind.CardPayment -> id.value
+        TransactionKind.PaymentOut -> paymentId?.takeIf { status == TransactionStatus.Completed }
+        else -> null
+    }
+
+public fun BankTransaction.toItem(
+    moneyFormatter: MoneyFormatter,
+    isInSplit: Boolean = false,
+): HistoryItem.Transaction = HistoryItem.Transaction(
     id = id.value,
     title = title,
     kind = kind.toUi(),
@@ -22,6 +36,7 @@ public fun BankTransaction.toItem(moneyFormatter: MoneyFormatter): HistoryItem.T
     paymentId = paymentId,
     // On the debit line only: a refund line is its own story.
     paymentStatus = status?.takeIf { kind == TransactionKind.PaymentOut }?.toUi(),
+    isInSplit = isInSplit,
 )
 
 public fun dayHeader(date: LocalDate, today: LocalDate): HistoryItem.DayHeader = HistoryItem.DayHeader(

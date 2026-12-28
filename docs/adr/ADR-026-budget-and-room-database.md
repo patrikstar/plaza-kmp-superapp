@@ -6,6 +6,8 @@
 - **Refines:** [ADR-004](ADR-004-module-map.md) (`core:database`, feature `database` modules, `split:api`,
   `rates:api`), [ADR-010](ADR-010-design-system.md) (chart colors), [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md)
   (a third mini-app, a mini-app opening another one)
+- **Amended by:** [ADR-054](ADR-054-bank-payments-in-split.md): the same money can come from the bank and from Split; the second import
+  doesn't select it by itself
 - **Pulls forward from M2:** the local database decision ("Room KMP vs SQLDelight", ROADMAP) and `core:database`.
 
 ## Context

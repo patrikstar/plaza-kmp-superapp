@@ -135,6 +135,8 @@ class ImportCardPaymentsTest {
 
         override fun observeImportedFromSplit(groupId: String): Flow<Set<String>> = error("Not used")
 
+        override fun observeSplitExpenses(): Flow<Set<SplitExpenseRef>> = error("Not used")
+
         override suspend fun importFromSplit(expenses: List<SplitImport>): Outcome<Int> = error("Not used")
 
         override fun observeMonth(month: YearMonth): Flow<MonthSummary> = error("Not used")

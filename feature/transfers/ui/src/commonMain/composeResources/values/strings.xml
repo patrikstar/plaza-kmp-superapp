@@ -91,4 +91,8 @@
     <string name="person_error_offline">No connection. Check it and try again: nothing is sent twice.</string>
     <string name="person_error_request_closed">This request is no longer open.</string>
     <string name="person_error_not_for_sale">It can’t be bought any more: somebody was faster, or the price has changed.</string>
+
+    <string name="payment_in_split">In Split</string>
+    <string name="payment_split">Split with a group</string>
+    <string name="payment_open_split">Open the group</string>
 </resources>

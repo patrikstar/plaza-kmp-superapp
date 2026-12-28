@@ -46,7 +46,7 @@ private extension ExpenseFormUiState {
     static let loading = ExpenseFormUiState(
         isLoading: true, isEditing: false, title: "", titleError: nil, titleMaxLength: 60, amount: "", amountError: nil,
         currencyCode: "", members: [], payerId: "", participantsError: nil, splitMode: .equal, splitRemainder: nil,
-        canSave: false
+        canSave: false, bankPayment: nil
     )
 }
 
@@ -344,7 +344,7 @@ private enum ExpenseFormPlaceholder {
     static let state = ExpenseFormUiState(
         isLoading: false, isEditing: false, title: "", titleError: nil, titleMaxLength: 60, amount: "",
         amountError: nil, currencyCode: "UAH", members: (1...4).map { participant("m\($0)", "Member") },
-        payerId: "m1", participantsError: nil, splitMode: .equal, splitRemainder: nil, canSave: false
+        payerId: "m1", participantsError: nil, splitMode: .equal, splitRemainder: nil, canSave: false, bankPayment: nil
     )
 }
 
@@ -361,7 +361,7 @@ private enum ExpenseFormPlaceholder {
                 participant("olena", "Olena", value: "2", share: "₴ 600,00"),
                 participant("taras", "Taras", isParticipant: false),
             ],
-            payerId: "olena", participantsError: nil, splitMode: .shares, splitRemainder: nil, canSave: true
+            payerId: "olena", participantsError: nil, splitMode: .shares, splitRemainder: nil, canSave: true, bankPayment: nil
         ),
         send: { _ in }
     )
@@ -377,7 +377,7 @@ private enum ExpenseFormPlaceholder {
                 participant("me", "Dmytro", isMe: true, isParticipant: false),
                 participant("olena", "Olena", isParticipant: false),
             ],
-            payerId: "me", participantsError: .noneSelected, splitMode: .equal, splitRemainder: nil, canSave: false
+            payerId: "me", participantsError: .noneSelected, splitMode: .equal, splitRemainder: nil, canSave: false, bankPayment: nil
         ),
         send: { _ in }
     )

@@ -56,7 +56,8 @@ internal class RoomGroupRepository(
     override suspend fun addExpense(groupId: GroupId, expense: ExpenseDraft): Outcome<Unit> =
         changeGroup(groupId) { group, _ ->
             group.requireActive(expense)
-            val added = expense.toExpense(ExpenseId(newId()))
+            if (expense.bankPaymentId?.let { dao.hasExpenseOf(it) } == true) throw PaymentAlreadySplit()
+            val added = expense.toExpense(ExpenseId(newId()), expense.bankPaymentId)
             group.withExpenses(listOf(added) + group.expenses)
             dao.insertExpense(added.toEntity(groupId, position = dao.nextExpensePosition(groupId.value)))
             dao.insertParticipants(added.participantEntities())
@@ -66,7 +67,7 @@ internal class RoomGroupRepository(
         changeGroup(groupId) { group, stored ->
             val old = group.expenses.firstOrNull { it.id == expenseId } ?: throw NotFound("expense ${expenseId.value}")
             group.requireActive(expense, alsoAllowed = old.involvedMembers())
-            val updated = expense.toExpense(expenseId)
+            val updated = expense.toExpense(expenseId, old.bankPaymentId)
             group.withExpenses(group.expenses.map { if (it.id == expenseId) updated else it })
             val position = stored.expenses.first { it.expense.id == expenseId.value }.expense.position
             dao.updateExpense(updated.toEntity(groupId, position))
@@ -175,12 +176,13 @@ internal class RoomGroupRepository(
 
     private fun Expense.involvedMembers(): Set<MemberId> = participants.toSet() + paidBy
 
-    private fun ExpenseDraft.toExpense(id: ExpenseId): Expense = Expense(
+    private fun ExpenseDraft.toExpense(id: ExpenseId, bankPaymentId: String?): Expense = Expense(
         id = id,
         title = title,
         amount = amount,
         paidBy = paidBy,
         split = split,
+        bankPaymentId = bankPaymentId,
     )
 
     // The changed details are built only to be checked by `GroupDetails.init`; what is written is chosen per change.
@@ -198,6 +200,10 @@ internal class RoomGroupRepository(
 
     private class MemberIsMe : Exception("The current user can't be removed"), CodedError {
         override val code: String = SplitErrorCodes.MEMBER_IS_ME
+    }
+
+    private class PaymentAlreadySplit : Exception("The payment is an expense already"), CodedError {
+        override val code: String = SplitErrorCodes.PAYMENT_ALREADY_SPLIT
     }
 
     private companion object {

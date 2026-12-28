@@ -28,11 +28,16 @@ public data class SplitGroupShares(
     val shares: List<SplitExpenseShare>,
 )
 
-/** What one expense cost me: my part of it, whoever paid. In the group's currency. */
+/**
+ * What one expense cost me: my part of it, whoever paid. In the group's currency.
+ *
+ * @property bankPaymentId the payment of my bank it was made from (ADR-054), `null` for none.
+ */
 public data class SplitExpenseShare(
     val expenseId: String,
     val title: String,
     val myShare: Money,
+    val bankPaymentId: String? = null,
 ) {
     init {
         require(myShare.isPositive) { "A share I take part in is positive, was $myShare" }

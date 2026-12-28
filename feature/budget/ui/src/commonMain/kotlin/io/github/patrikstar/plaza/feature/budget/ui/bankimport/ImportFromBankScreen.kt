@@ -54,6 +54,7 @@ import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_loadin
 import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_nothing_body
 import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_nothing_title
 import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_payments
+import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_share_imported
 import io.github.patrikstar.plaza.feature.budget.ui.resources.bank_import_title
 import io.github.patrikstar.plaza.feature.budget.ui.resources.ic_budget
 import io.github.patrikstar.plaza.feature.budget.ui.resources.import_already_imported
@@ -183,10 +184,10 @@ private fun PaymentRow(item: ImportPaymentItem, onToggle: () -> Unit) {
         Column(Modifier.weight(1f)) {
             Text(item.merchant, style = PlazaTheme.typography.body)
             Text(
-                text = if (item.isImported) {
-                    stringResource(Res.string.import_already_imported)
-                } else {
-                    stringResource(
+                text = when {
+                    item.isImported -> stringResource(Res.string.import_already_imported)
+                    item.isShareImported -> stringResource(Res.string.bank_import_share_imported)
+                    else -> stringResource(
                         Res.string.bank_import_item_subtitle,
                         item.category.displayName(),
                         item.cardLast4,
@@ -213,6 +214,7 @@ private val previewState = ImportFromBankUiState(
         ImportPaymentItem("p1", "Green Basket", "₴ 845,20", "4821", 20, 12, groceries, false, isSelected = true),
         ImportPaymentItem("p2", "Corner Bistro", "€ 32,50", "1937", 19, 12, dining, false, isSelected = false),
         ImportPaymentItem("p3", "Bean & Leaf Café", "₴ 140,00", "4821", 18, 12, dining, true, isSelected = true),
+        ImportPaymentItem("p4", "City Taxi", "₴ 220,00", "4821", 17, 12, dining, false, false, isShareImported = true),
     ),
 )
 

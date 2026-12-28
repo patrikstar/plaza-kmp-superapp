@@ -135,6 +135,8 @@ class ImportSplitExpensesTest {
 
         override fun observeImportedFromSplit(groupId: String): Flow<Set<String>> = alreadyImported
 
+        override fun observeSplitExpenses(): Flow<Set<SplitExpenseRef>> = error("Not used")
+
         override suspend fun importFromSplit(expenses: List<SplitImport>): Outcome<Int> {
             imported += expenses
             return Outcome.Success(expenses.size)

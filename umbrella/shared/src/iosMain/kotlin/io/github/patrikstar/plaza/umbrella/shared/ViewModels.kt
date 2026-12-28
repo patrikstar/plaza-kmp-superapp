@@ -121,7 +121,8 @@ object ViewModels : KoinComponent {
     fun expenseForm(store: ScreenViewModelStore, route: SplitRoute.ExpenseForm): ExpenseFormViewModel =
         store.getOrCreate(key = route.toString()) { get<ExpenseFormViewModel> { parametersOf(route) } }
 
-    fun createGroup(store: ScreenViewModelStore): CreateGroupViewModel = store.getOrCreate { get<CreateGroupViewModel>() }
+    fun createGroup(store: ScreenViewModelStore, route: SplitRoute.CreateGroup): CreateGroupViewModel =
+        store.getOrCreate(key = route.toString()) { get<CreateGroupViewModel> { parametersOf(route) } }
 
     /** Runtime parameter → `@InjectedParam groupId` of the ViewModel. */
     fun addMember(store: ScreenViewModelStore, groupId: String): AddMemberViewModel =
