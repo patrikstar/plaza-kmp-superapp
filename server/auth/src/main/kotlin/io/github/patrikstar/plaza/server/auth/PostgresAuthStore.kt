@@ -15,6 +15,7 @@ import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.less
+import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.javatime.date
 import org.jetbrains.exposed.v1.javatime.timestampWithTimeZone
@@ -68,6 +69,9 @@ private object PostgresAuthRecords : AuthRecords {
         Users.update({ Users.id eq userId }) { it[Users.passwordHash] = passwordHash }
     }
 
+    override fun replacePassword(userId: UUID, oldHash: String, newHash: String): Boolean =
+        Users.update({ (Users.id eq userId) and (Users.passwordHash eq oldHash) }) { it[passwordHash] = newHash } > 0
+
     override fun deleteUser(id: UUID) {
         Users.deleteWhere { Users.id eq id }
     }
@@ -108,8 +112,9 @@ private object PostgresAuthRecords : AuthRecords {
         Sessions.update({ Sessions.id eq session.id }) { it.set(session) }
     }
 
-    override fun revokeSessions(userId: UUID, time: Instant) {
-        Sessions.update({ (Sessions.userId eq userId) and Sessions.revokedAt.isNull() }) {
+    override fun revokeSessions(userId: UUID, time: Instant, except: UUID?) {
+        val isActive = (Sessions.userId eq userId) and Sessions.revokedAt.isNull()
+        Sessions.update({ if (except == null) isActive else isActive and (Sessions.id neq except) }) {
             it[revokedAt] = time.toColumn()
         }
     }

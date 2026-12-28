@@ -37,6 +37,10 @@ internal fun Route.authRoutes(auth: AuthService) {
         post<AuthApi.Refresh> { call.respond(auth.refresh(call.receive())) }
     }
     authenticate(ACCESS_TOKEN) {
+        post<AuthApi.Password> {
+            auth.changePassword(call.signedInUser().id, call.receive())
+            call.respond(HttpStatusCode.NoContent)
+        }
         get<ProfileApi> { call.respond(auth.profile(call.signedInUser().id)) }
         patch<ProfileApi> { call.respond(auth.updateProfile(call.signedInUser().id, call.receive())) }
         post<ProfileApi.Delete> {

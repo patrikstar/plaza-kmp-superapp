@@ -9,8 +9,8 @@ import org.koin.dsl.module
 import org.koin.plugin.module.dsl.viewModel
 
 /**
- * Lives in this module because the ViewModel constructor is `internal`. `CurrentProfile`, `AppLockState` and
- * `OpenAppLock` come from the app graph.
+ * Lives in this module because the ViewModel constructor is `internal`. `CurrentProfile`, `AppLockState`,
+ * `OpenAppLock` and `OpenPasswordChange` come from the app graph.
  */
 public val settingsPresentationModule: Module = module {
     // An object: nothing to construct, so the classic `single { }`.

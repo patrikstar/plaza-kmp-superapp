@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-23
+- **Amended:** changing the password while signed in, see "Amendment 1"
 - **Refines:** [ADR-033](ADR-033-accounts-and-sessions.md) (challenges, limits, sessions),
   [ADR-021](ADR-021-sign-in-email-password-otp.md) (the code step, saving passwords)
 
@@ -62,5 +63,34 @@ A new code is asked for as for any challenge, `POST /v1/auth/challenges/{id}/res
 - Somebody can use up another person's 5 resets in an hour. Accepted, as for sign-in attempts.
 - If the answer to the last step is lost on the way, the password is changed but the app doesn't know: it offers to start again,
   and signing in with the new password works too.
-- Changing the password while signed in (Settings) is a separate, later step.
+- Changing the password while signed in (Settings) is a separate, later step: Amendment 1.
 - iOS-Compose gets the screens through shared code, not built yet; SwiftUI has its own since 2026-12-24.
+
+## Amendment 1 (2026-12-28): changing the password while signed in
+Somebody who knew their password could change it only by saying that they had forgotten it.
+
+### What proves who it is
+1. **The current password** — chosen. An unlocked phone in the wrong hands is not enough.
+2. The current password and a code by email — safer, but slower, and the mailbox alone can reset the password anyway.
+
+### Other devices
+1. **All their sessions end, this one goes on** — chosen, as after a reset.
+2. They stay — convenient, also for whoever stole the password.
+
+### Decision
+- `POST /v1/auth/password` as the signed-in user, with the current password, the new one and the refresh token → 204.
+  Access tokens don't say which session they belong to; the refresh token does, and also the one before the last refresh
+  counts.
+- **The session stays the same one** instead of a new one as after a reset: if the answer is lost on the way, nobody is
+  signed out. The PIN and the data on the phone stay too.
+- A wrong current password is 403 `auth.credentials.invalid`, as when a profile is deleted: a 401 would make the app
+  refresh its token. It counts as an attempt at sign-in, 10 in 15 minutes.
+- As in a reset, sign-ins that wait for their code and reset tokens end too. Two devices at once: one wins, the other
+  typed an old password.
+- **An email says that the password was changed**, and what to do if it wasn't the owner. If it can't be sent, the
+  password is changed all the same, and the server's log says so.
+- **App:** Settings → Security → "Password", for one's own account; a demo has none. The screen is Auth's
+  (`AuthRoute.ChangePassword`), and the app graph leads there. It shows the email in a read-only field for password
+  managers, and says when it is done.
+- If the answer is lost, trying again says that the current password is wrong: the new one works already.
+- Android, iOS-Compose and SwiftUI.

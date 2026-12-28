@@ -35,6 +35,8 @@ internal class StoredAuth(
 
     override suspend fun resetPassword(id: ChallengeId, newPassword: String): Outcome<Unit> = error("unused")
 
+    override suspend fun changePassword(current: String, new: String): Outcome<Unit> = error("unused")
+
     override suspend fun updateUser(userId: String, name: String, email: String, country: Country?): Unit = error(
         "unused",
     )

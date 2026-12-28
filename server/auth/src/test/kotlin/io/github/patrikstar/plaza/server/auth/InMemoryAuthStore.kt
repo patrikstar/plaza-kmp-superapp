@@ -57,6 +57,12 @@ private class InMemoryAuthRecords(
         }
     }
 
+    override fun replacePassword(userId: UUID, oldHash: String, newHash: String): Boolean {
+        if (users[userId]?.passwordHash != oldHash) return false
+        updatePassword(userId, newHash)
+        return true
+    }
+
     override fun deleteUser(id: UUID) {
         users -= id
         passwordResets.values.removeAll { it.userId == id }
@@ -91,9 +97,10 @@ private class InMemoryAuthRecords(
         sessions[session.id] = session
     }
 
-    override fun revokeSessions(userId: UUID, time: Instant) {
-        sessions.replaceAll { _, session ->
-            if (session.userId == userId && session.revokedAt == null) session.copy(revokedAt = time) else session
+    override fun revokeSessions(userId: UUID, time: Instant, except: UUID?) {
+        sessions.replaceAll { id, session ->
+            val isRevoked = session.userId == userId && session.revokedAt == null && id != except
+            if (isRevoked) session.copy(revokedAt = time) else session
         }
     }
 

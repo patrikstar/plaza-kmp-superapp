@@ -44,4 +44,11 @@
     <string name="new_password_submit">Зберегти й увійти</string>
     <string name="new_password_expired">Минуло забагато часу або пароль уже змінено. Запросіть новий код.</string>
     <string name="new_password_restart">Почати знову</string>
+    <string name="change_password_title">Змінити пароль</string>
+    <string name="change_password_subtitle">Тут ви залишитеся в застосунку, а на всіх інших пристроях сеанси завершаться.</string>
+    <string name="change_password_current_label">Поточний пароль</string>
+    <string name="change_password_current_wrong">Неправильний пароль</string>
+    <string name="change_password_submit">Змінити пароль</string>
+    <string name="change_password_done_body">Пароль змінено. Наступного разу входьте з новим.</string>
+    <string name="change_password_done">Готово</string>
 </resources>

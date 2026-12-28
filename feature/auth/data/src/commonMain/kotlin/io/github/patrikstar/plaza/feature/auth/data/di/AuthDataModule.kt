@@ -95,10 +95,11 @@ private fun liveConnection(client: ServerClient, store: SessionStore, demo: Demo
 
 private fun authRepository(
     server: AuthServer,
+    client: ServerClient,
     store: SessionStore,
     localData: LocalUserData,
     demoServer: DemoServer,
     demoData: DemoData,
     appInfo: AppInfo,
 ): AuthRepository =
-    ServerAuthRepository(server, store, localData, demoServer, demoData, deviceName = appInfo.deviceName)
+    ServerAuthRepository(server, client, store, localData, demoServer, demoData, deviceName = appInfo.deviceName)

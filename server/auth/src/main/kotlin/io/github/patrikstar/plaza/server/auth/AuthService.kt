@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
+import io.github.patrikstar.plaza.feature.auth.contract.ChangePasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
@@ -26,6 +27,7 @@ import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.conflict
 import io.github.patrikstar.plaza.server.common.notFound
 import io.github.patrikstar.plaza.server.common.parseUuid
+import io.github.patrikstar.plaza.server.common.tryNow
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.ktor.http.HttpStatusCode
 import java.security.SecureRandom
@@ -40,6 +42,7 @@ import kotlin.time.toJavaDuration
 import kotlin.time.toKotlinDuration
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
+import org.slf4j.LoggerFactory
 
 /**
  * The rules of registration, sign-in, sessions (ADR-021, ADR-033) and a forgotten password (ADR-043).
@@ -141,6 +144,37 @@ internal class AuthService(
         }.toResponse()
     }
 
+    /**
+     * Like a reset, but the session that asks goes on, so an answer lost on the way signs nobody out. The current password is
+     * asked for: an unlocked phone in the wrong hands must not be enough.
+     */
+    suspend fun changePassword(userId: UUID, request: ChangePasswordRequest) {
+        requireNewPassword(request.newPassword)
+        val user = requireUser(userId)
+        requirePassword(user, request.currentPassword)
+        val token = SecretToken.parse(request.refreshToken) ?: throw sessionRevoked()
+        val passwordHash = hash(request.newPassword)
+        store.transaction {
+            // Another request may have been faster: then the password that was checked is an old one.
+            if (!replacePassword(userId, oldHash = user.passwordHash, newHash = passwordHash)) throw wrongPassword()
+            deletePasswordResets(userId)
+            // Before the sessions, as in a reset.
+            deleteChallenges(user.email)
+            val session = findSession(token.recordId)?.takeIf { it.userId == userId && it.isOf(token) }
+                ?: throw sessionRevoked()
+            revokeSessions(userId, now(), except = session.id)
+            deleteAttempts(user.email, AttemptKind.SIGN_IN)
+        }
+        // The password is changed already: a mail server that is down must not make it look like a failure.
+        tryNow(logger, "The email about a changed password can't be sent") {
+            mailer.send(AuthMails.passwordChanged(user.email))
+        }
+    }
+
+    /** Also by the token before the last refresh: the app may have refreshed while its request was on the way. */
+    private fun SessionRecord.isOf(token: SecretToken): Boolean =
+        revokedAt == null && (token.hash == refreshHash || token.hash == previousRefreshHash)
+
     private fun AuthRecords.requirePasswordReset(token: SecretToken): PasswordResetRecord =
         findPasswordReset(token.recordId)
             ?.takeIf { it.tokenHash == token.hash && elapsedSince(it.issuedAt) < AuthRules.RESET_PERMISSION_LIFETIME }
@@ -222,10 +256,7 @@ internal class AuthService(
 
     /** Asks for the password again: an unlocked phone in the wrong hands must not be enough. */
     suspend fun deleteAccount(userId: UUID, request: DeleteProfileRequest) {
-        val user = requireUser(userId)
-        countAttempt(user.email)
-        // Not 401: the access token is fine, and the app would answer a 401 by refreshing it.
-        if (!passwordMatches(request.password, user)) throw wrongCredentials(HttpStatusCode.Forbidden)
+        requirePassword(requireUser(userId), request.password)
         store.transaction {
             // The other person would lose their purchase, or their money.
             if (unsettled.currenciesOf(userId).isNotEmpty()) {
@@ -368,6 +399,12 @@ internal class AuthService(
         }
     }
 
+    /** For somebody who is signed in. */
+    private suspend fun requirePassword(user: UserRecord, password: String) {
+        countAttempt(user.email)
+        if (!passwordMatches(password, user)) throw wrongPassword()
+    }
+
     private suspend fun passwordMatches(password: String, user: UserRecord?): Boolean {
         if (password.length > SignUpRules.MAX_PASSWORD_LENGTH) return false
         val matches = withContext(Dispatchers.Default) {
@@ -426,6 +463,7 @@ internal class AuthService(
 
     private companion object {
         const val CODE_BOUND = 1_000_000
+        val logger = LoggerFactory.getLogger(AuthService::class.java)
     }
 }
 
@@ -433,6 +471,9 @@ private operator fun Instant.minus(duration: Duration): Instant = minus(duration
 
 private fun wrongCredentials(status: HttpStatusCode) =
     ApiException(status, AuthApiErrorCodes.CREDENTIALS_INVALID, "Wrong email or password")
+
+/** Not 401: the access token is fine, and the app would answer a 401 by refreshing it. */
+private fun wrongPassword() = wrongCredentials(HttpStatusCode.Forbidden)
 
 private fun wrongCode() = ApiException(HttpStatusCode.BadRequest, AuthApiErrorCodes.OTP_INVALID, "Wrong code")
 

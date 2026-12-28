@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.server.app
 
 import io.github.patrikstar.plaza.feature.auth.contract.AuthApiErrorCodes
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
+import io.github.patrikstar.plaza.feature.auth.contract.ChangePasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.NewPasswordRequest
 import io.github.patrikstar.plaza.feature.auth.contract.PasswordResetRequest
 import io.github.patrikstar.plaza.feature.auth.contract.RefreshRequest
@@ -125,6 +126,39 @@ class PlazaServerTest {
 
                 val newPassword = "new password ${answers.indexOf(accepted)}"
                 post<ChallengeResponse>("/v1/auth/sign-in", SignInRequest("olena@example.com", newPassword))
+            }
+        }
+    }
+
+    /** Each device would end the other's session. */
+    @Test
+    fun aPasswordChangedOnTwoDevicesAtOnceIsChangedByOne() = withPostgres { postgres ->
+        withMailpit { mailpit ->
+            testApplication {
+                serverOn(postgres, mailpit)
+                val signUp = post<ChallengeResponse>("/v1/auth/sign-up", signUpRequest("Olena", "olena@example.com"))
+                val phone = post<SessionResponse>(verify(signUp), VerifyCodeRequest(mailpit.lastCode(), "Pixel"))
+                val signIn =
+                    post<ChallengeResponse>("/v1/auth/sign-in", SignInRequest("olena@example.com", "correct horse"))
+                val tablet = post<SessionResponse>(verify(signIn), VerifyCodeRequest(mailpit.lastCode(), "Tablet"))
+                val devices = listOf(phone.tokens, tablet.tokens)
+
+                val answers = coroutineScope {
+                    devices.mapIndexed { device, tokens ->
+                        async {
+                            val request =
+                                ChangePasswordRequest("correct horse", "new password $device", tokens.refreshToken)
+                            postJson("/v1/auth/password", request, tokens.accessToken)
+                        }
+                    }.awaitAll()
+                }
+
+                val winner = answers.indexOfFirst { it.status == HttpStatusCode.NoContent }
+                assertProblem(answers[1 - winner], HttpStatusCode.Forbidden, AuthApiErrorCodes.CREDENTIALS_INVALID)
+                post<TokensResponse>("/v1/auth/refresh", RefreshRequest(devices[winner].refreshToken))
+                val refresh = postJson("/v1/auth/refresh", RefreshRequest(devices[1 - winner].refreshToken))
+                assertProblem(refresh, HttpStatusCode.Unauthorized, AuthApiErrorCodes.SESSION_REVOKED)
+                post<ChallengeResponse>("/v1/auth/sign-in", SignInRequest("olena@example.com", "new password $winner"))
             }
         }
     }

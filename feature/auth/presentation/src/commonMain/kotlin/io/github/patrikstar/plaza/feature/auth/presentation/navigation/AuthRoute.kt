@@ -29,6 +29,9 @@ public sealed interface AuthRoute : Route {
      * @property email whose password it is.
      */
     public data class NewPassword(val challengeId: String, val email: String) : AuthRoute
+
+    /** For somebody who is signed in; Settings leads here (ADR-043 Amendment 1). */
+    public data object ChangePassword : AuthRoute
 }
 
 /** What the code from the email is for. */

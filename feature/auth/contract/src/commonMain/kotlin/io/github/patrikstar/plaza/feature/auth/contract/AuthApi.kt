@@ -36,6 +36,13 @@ public class AuthApi {
         public class Complete(public val parent: PasswordReset = PasswordReset())
     }
 
+    /**
+     * `POST` [ChangePasswordRequest] as the signed-in user → 204 (ADR-043 Amendment 1). Every other session of the account
+     * ends. A wrong current password is 403 [AuthApiErrorCodes.CREDENTIALS_INVALID].
+     */
+    @Resource("password")
+    public class Password(public val parent: AuthApi = AuthApi())
+
     @Resource("challenges/{id}")
     public class Challenge(public val id: String, public val parent: AuthApi = AuthApi()) {
         /** `POST` [VerifyCodeRequest] → [SessionResponse]. */

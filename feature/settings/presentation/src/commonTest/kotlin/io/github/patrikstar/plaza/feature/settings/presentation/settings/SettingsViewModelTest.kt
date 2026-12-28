@@ -30,6 +30,7 @@ class SettingsViewModelTest : MainDispatcherTest() {
     private val repository = FakeSettingsRepository()
     private val navigator = Navigator(Home).apply { navigate(SettingsRoute.Settings) }
     private var appLockOpened = 0
+    private var passwordChangeOpened = 0
 
     private val account = MutableStateFlow(ProfileKind.Own)
     private val isAppLockOn = MutableStateFlow(false)
@@ -40,6 +41,7 @@ class SettingsViewModelTest : MainDispatcherTest() {
             { account },
             { isAppLockOn },
             { appLockOpened++ },
+            { passwordChangeOpened++ },
             navigator,
         )
 
@@ -70,6 +72,18 @@ class SettingsViewModelTest : MainDispatcherTest() {
         viewModel().onIntent(SettingsIntent.AppLockClicked)
 
         assertEquals(1, appLockOpened)
+    }
+
+    @Test
+    fun onlyAnOwnAccountHasAPasswordToChange() {
+        val canChange = ProfileKind.entries.filter {
+            account.value = it
+            viewModel().state.value.canChangePassword
+        }
+        assertEquals(listOf(ProfileKind.Own), canChange)
+
+        viewModel().onIntent(SettingsIntent.ChangePasswordClicked)
+        assertEquals(1, passwordChangeOpened)
     }
 
     @Test

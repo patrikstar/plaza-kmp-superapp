@@ -60,6 +60,14 @@ public class NewPasswordRequest(
     public val deviceName: String,
 )
 
+/** @property refreshToken of the session that asks: the only one that goes on. */
+@Serializable
+public class ChangePasswordRequest(
+    public val currentPassword: String,
+    public val newPassword: String,
+    public val refreshToken: String,
+)
+
 /** @property user travels as `profile`: that is what the apps out there read. */
 @Serializable
 public class SessionResponse(@SerialName("profile") public val user: SignedInUser, public val tokens: TokensResponse)

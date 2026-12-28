@@ -27,6 +27,9 @@ internal interface AuthRecords {
 
     fun updatePassword(userId: UUID, passwordHash: String)
 
+    /** `false`, and nothing changes, unless the password is still the one of [oldHash]. */
+    fun replacePassword(userId: UUID, oldHash: String, newHash: String): Boolean
+
     /** With all of the user's sessions. */
     fun deleteUser(id: UUID)
 
@@ -41,7 +44,9 @@ internal interface AuthRecords {
     fun findSession(id: UUID): SessionRecord?
     fun addSession(session: SessionRecord)
     fun updateSession(session: SessionRecord)
-    fun revokeSessions(userId: UUID, time: Instant)
+
+    /** All but [except]. */
+    fun revokeSessions(userId: UUID, time: Instant, except: UUID? = null)
 
     /** Locks. */
     fun findPasswordReset(id: UUID): PasswordResetRecord?

@@ -10,11 +10,12 @@ import io.github.patrikstar.plaza.feature.settings.domain.SettingsRepository
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.AppLockState
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.CurrentProfile
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenAppLock
+import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenPasswordChange
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 
 /**
- * Theme, language and default currency (ADR-025), and the way to the app lock. A choice is saved at once, without a Save
+ * Theme, language and default currency (ADR-025), and the way to the app lock and a new password. A choice is saved at once, without a Save
  * button; the screen shows what is stored, so it also follows a change made elsewhere.
  */
 public class SettingsViewModel internal constructor(
@@ -22,6 +23,7 @@ public class SettingsViewModel internal constructor(
     account: CurrentProfile,
     appLock: AppLockState,
     private val openAppLock: OpenAppLock,
+    private val openPasswordChange: OpenPasswordChange,
     private val navigator: Navigator,
 ) : MviViewModel<SettingsUiState, SettingsIntent, SettingsEffect>(SettingsUiState()) {
 
@@ -51,6 +53,7 @@ public class SettingsViewModel internal constructor(
                 AppSettings.defaultCurrencyChoices.firstOrNull { it.code == intent.code }
                     ?.let { currency -> save { repository.setDefaultCurrency(currency) } }
             SettingsIntent.AppLockClicked -> openAppLock.open()
+            SettingsIntent.ChangePasswordClicked -> openPasswordChange.open()
             SettingsIntent.BackClicked -> navigator.back()
         }
     }

@@ -1348,12 +1348,32 @@
         }
       }
     },
+    "Change" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити"
+          }
+        }
+      }
+    },
     "Change currency, now %@" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Змінити валюту, зараз %@"
+          }
+        }
+      }
+    },
+    "Change password" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Змінити пароль"
           }
         }
       }
@@ -1856,6 +1876,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Валюта"
+          }
+        }
+      }
+    },
+    "Current password" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поточний пароль"
           }
         }
       }
@@ -8307,6 +8337,16 @@
         }
       }
     },
+    "You stay signed in here. All your other devices are signed out." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут ви залишитеся в застосунку, а на всіх інших пристроях сеанси завершаться."
+          }
+        }
+      }
+    },
     "Your account" : {
       "localizations" : {
         "uk" : {
@@ -8373,6 +8413,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тут будуть ваші оголошення."
+          }
+        }
+      }
+    },
+    "Your password is changed. Use the new one next time you log in." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пароль змінено. Наступного разу входьте з новим."
           }
         }
       }
