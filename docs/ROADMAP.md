@@ -182,7 +182,6 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
         from sign-in (ADR-048).
   - [x] Look of the app: warm indigo, recent transactions, a personal header (#62, #63).
   - [x] Accounts before cards on the main screen, any number of cards for an account (ADR-041 Amendments 3 and 4).
-  - [ ] Close a single card.
   - [ ] Deposits.
   - [ ] Credit card, then loans.
 - [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
