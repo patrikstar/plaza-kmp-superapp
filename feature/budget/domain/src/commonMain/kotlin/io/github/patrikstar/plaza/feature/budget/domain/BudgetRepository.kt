@@ -44,6 +44,9 @@ public interface BudgetRepository {
     /** The ids of the Split expenses of [groupId] that are in the budget. */
     public fun observeImportedFromSplit(groupId: String): Flow<Set<String>>
 
+    /** Every Split expense that is in the budget, of any group. */
+    public fun observeSplitExpenses(): Flow<Set<SplitExpenseRef>>
+
     /**
      * Adds the expenses in one transaction. One that is already in the budget (same [SplitExpenseRef]) is skipped,
      * not an error: two imports at once can't add it twice. Returns how many were added.

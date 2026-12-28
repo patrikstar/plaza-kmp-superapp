@@ -11,12 +11,14 @@ import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.AccountRules
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
 import io.github.patrikstar.plaza.feature.accounts.api.BankCard
+import io.github.patrikstar.plaza.feature.accounts.api.BankTransaction
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
 import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
 import io.github.patrikstar.plaza.feature.accounts.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionCursor
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionFilter
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionId
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionKind
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionPage
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
@@ -119,6 +121,13 @@ internal class RoomAccountsRepository(
             // A short page is the last one: no need to ask for an empty page to find out.
             next = rows.takeIf { it.size == limit }?.last()?.let { TransactionCursor(it.occurredAt, it.id) },
         )
+    }
+
+    override fun observeTransaction(id: TransactionId): Flow<BankTransaction?> = whenLoaded {
+        dao.observeTransaction(id.value).distinctUntilChanged().map { row ->
+            val account = row?.let { dao.account(it.accountId) } ?: return@map null
+            row.toDomain(account.currency(), row.cardId?.let { cardNumbers()[it] }, timeZone())
+        }
     }
 
     override fun observeHistoryChanges(accountId: AccountId): Flow<Unit> = whenLoaded {

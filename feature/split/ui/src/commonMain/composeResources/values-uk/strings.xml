@@ -104,4 +104,11 @@
     <string name="settle_up_simulated">Гроші не переказуються: Plaza лише записує платіж.</string>
     <string name="settle_up_pay_with_banking">Оплатити з Plaza Banking</string>
     <string name="settle_up_banking_note">Або надішліть гроші з банківського рахунку: платіж з’явиться тут, коли банк його завершить.</string>
+
+    <string name="choose_group_title">Розділити з групою</string>
+    <string name="choose_group_action">Вибрати групу</string>
+    <string name="choose_group_empty_body">Створіть групу, і цей платіж стане її першою витратою.</string>
+    <string name="expense_form_bank_payment">Сплачено з вашого рахунку: %1$s</string>
+    <string name="expense_form_bank_payment_converted">Сплачено з вашого рахунку: %1$s. Перераховано за сьогоднішнім курсом, суму можна змінити.</string>
+    <string name="expense_form_bank_payment_no_rate">Сплачено з вашого рахунку: %1$s. Курсу зараз немає, тож введіть суму в %2$s.</string>
 </resources>

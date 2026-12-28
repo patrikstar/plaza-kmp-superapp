@@ -103,4 +103,12 @@
     <string name="search_amount_to">To</string>
     <string name="search_amount_reversed">“From” is more than “To”</string>
     <string name="history_open">open the history</string>
+
+    <string name="in_split">In Split</string>
+    <string name="card_payment_close">Close</string>
+    <string name="card_payment_loading">Loading the payment</string>
+    <string name="card_payment_with">Paid with</string>
+    <string name="card_payment_when">Date</string>
+    <string name="card_payment_split">Split with a group</string>
+    <string name="card_payment_open_split">Open the group</string>
 </resources>

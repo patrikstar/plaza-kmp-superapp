@@ -17,12 +17,15 @@ struct SplitDestination: View {
             GroupDetailsView(groupId: details.groupId)
         case .expenseForm(let form):
             ExpenseFormView(route: form)
-        case .createGroup:
-            CreateGroupView()
+        case .createGroup(let createGroup):
+            CreateGroupView(route: createGroup)
         case .addMember(let addMember):
             AddMemberView(groupId: addMember.groupId)
         case .settleUp(let settleUp):
             SettleUpView(route: settleUp)
+        case .chooseGroup:
+            // Nothing in SwiftUI opens it before this client gets the button of ADR-054.
+            EmptyView()
         }
     }
 }

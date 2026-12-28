@@ -99,4 +99,12 @@
     <string name="search_amount_to">До</string>
     <string name="search_amount_reversed">«Від» більше за «До»</string>
     <string name="history_open">відкрити історію</string>
+
+    <string name="in_split">У Split</string>
+    <string name="card_payment_close">Закрити</string>
+    <string name="card_payment_loading">Завантажуємо платіж</string>
+    <string name="card_payment_with">Сплачено</string>
+    <string name="card_payment_when">Дата</string>
+    <string name="card_payment_split">Розділити з групою</string>
+    <string name="card_payment_open_split">Відкрити групу</string>
 </resources>

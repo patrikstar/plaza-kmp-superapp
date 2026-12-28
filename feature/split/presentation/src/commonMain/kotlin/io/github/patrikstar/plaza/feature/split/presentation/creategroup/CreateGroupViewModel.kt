@@ -13,9 +13,11 @@ import io.github.patrikstar.plaza.feature.split.presentation.validateName
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import org.koin.core.annotation.InjectedParam
 
 /** The currency starts as the default currency from Settings (ADR-025), if Split offers it. */
 public class CreateGroupViewModel internal constructor(
+    @InjectedParam private val route: SplitRoute.CreateGroup,
     private val repository: GroupRepository,
     settingsSource: AppSettingsSource,
     private val navigator: Navigator,
@@ -95,7 +97,10 @@ public class CreateGroupViewModel internal constructor(
                 repository.createGroup(group)
                     .onSuccess { id ->
                         navigator.back()
-                        navigator.navigate(SplitRoute.GroupDetails(id.value))
+                        navigator.navigate(
+                            route.payment?.let { SplitRoute.AddExpense(id.value, it) }
+                                ?: SplitRoute.GroupDetails(id.value),
+                        )
                     }
                     .onError(::showError)
             } finally {

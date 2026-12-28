@@ -29,6 +29,8 @@ import io.github.patrikstar.plaza.feature.accounts.domain.AccountsRepository
 import io.github.patrikstar.plaza.feature.accounts.presentation.groupIban
 import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenBank
 import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenTransfers
+import io.github.patrikstar.plaza.feature.split.api.BankPaymentInSplit
+import io.github.patrikstar.plaza.feature.split.api.SplitBankPaymentsSource
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -36,7 +38,9 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -62,6 +66,7 @@ public class AccountHistoryViewModel internal constructor(
     private val navigator: Navigator,
     private val openTransfers: OpenTransfers,
     private val openBank: OpenBank,
+    splitPayments: SplitBankPaymentsSource,
 ) : MviViewModel<AccountHistoryUiState, AccountHistoryIntent, AccountHistoryEffect>(AccountHistoryUiState()) {
 
     private val accountId = route.accountId
@@ -80,11 +85,24 @@ public class AccountHistoryViewModel internal constructor(
         TransactionsPagingSource(repository, AccountId(accountId), query.value)
     }
 
-    /** Collect once per screen; survives configuration changes (cached in the ViewModel's scope). */
+    /** Only marks lines: a history without the marks is better than none. */
+    private val paymentsInSplit: Flow<Set<String>> = splitPayments.observeBankPayments()
+        .map { payments -> payments.filterValues { it is BankPaymentInSplit.Expense }.keys }
+        .distinctUntilChanged()
+        .catch { emit(emptySet()) }
+
+    /**
+     * Collect once per screen; survives configuration changes (cached in the ViewModel's scope). The pages are cached before the
+     * marks of Split, too: the same page can't be collected twice otherwise.
+     */
     public val history: Flow<PagingData<HistoryItem>> =
         Pager(PagingConfig(pageSize = PAGE_SIZE, enablePlaceholders = false), pagingSourceFactory = pagingSources)
             .flow
-            .map { page -> page.map { Dated(it.occurredAt.date, it.toItem(moneyFormatter)) }.withDayHeaders(today()) }
+            .cachedIn(viewModelScope)
+            .combine(paymentsInSplit) { page, inSplit ->
+                page.map { Dated(it.occurredAt.date, it.toItem(moneyFormatter, it.splitPaymentId in inSplit)) }
+                    .withDayHeaders(today())
+            }
             .cachedIn(viewModelScope)
 
     init {
@@ -139,6 +157,8 @@ public class AccountHistoryViewModel internal constructor(
             AccountHistoryIntent.CloseClicked -> askToClose()
             AccountHistoryIntent.CloseConfirmed -> close()
             is AccountHistoryIntent.PaymentClicked -> openTransfers.payment(intent.paymentId)
+            is AccountHistoryIntent.CardPaymentClicked ->
+                navigator.navigate(AccountsRoute.CardPayment(intent.transactionId))
             AccountHistoryIntent.BackClicked -> if (currentState.isSearching) closeSearch() else navigator.back()
         }
     }

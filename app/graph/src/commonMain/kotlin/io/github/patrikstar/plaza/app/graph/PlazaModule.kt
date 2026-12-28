@@ -68,11 +68,14 @@ import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenA
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.OpenPasswordChange
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.ProfileKind
 import io.github.patrikstar.plaza.feature.settings.presentation.navigation.SettingsRoute
+import io.github.patrikstar.plaza.feature.split.api.BankPayment
+import io.github.patrikstar.plaza.feature.split.api.OpenSplit
 import io.github.patrikstar.plaza.feature.split.data.di.splitDataModule
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import io.github.patrikstar.plaza.feature.split.presentation.di.splitPresentationModule
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.subscriptions.data.di.subscriptionsDataModule
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.di.subscriptionsPresentationModule
 import io.github.patrikstar.plaza.feature.transfers.api.CompletedPaymentHandler
@@ -149,6 +152,7 @@ public val plazaModule: Module = module {
     single<OpenBank> { create(::openBank) }
     single<OpenBankAfterClosing> { create(::openBankAfterClosing) }
     single<OpenTransfers> { create(::openTransfers) }
+    single<OpenSplit> { create(::openSplit) }
     single<PayThroughBanking> { create(::payThroughBanking) }
     single<CompletedPaymentHandler> { create(::settleSplitDebts) }
     single<Navigator> { create(::introFirstNavigator) }
@@ -218,6 +222,13 @@ private fun currentProfile(auth: AuthRepository): CurrentProfile = CurrentProfil
 /** Split's "Move to Budget" opens Budget's import over the group, so Back returns to the group (ADR-026). */
 private fun moveExpensesToBudget(navigator: Navigator): MoveExpensesToBudget =
     MoveExpensesToBudget { groupId -> navigator.navigate(BudgetRoute.ImportFromSplit(groupId)) }
+
+/** From a payment of the bank to Split, and back to the payment when Split is done (ADR-054). */
+private fun openSplit(navigator: Navigator): OpenSplit = object : OpenSplit {
+    override fun share(payment: BankPayment) = navigator.navigate(SplitRoute.ChooseGroup(payment))
+
+    override fun group(groupId: String) = navigator.navigate(SplitRoute.GroupDetails(groupId))
+}
 
 /** From an account: a transfer from it, or the payment behind a line of its history. Back returns to it (ADR-047). */
 private fun openTransfers(navigator: Navigator): OpenTransfers = object : OpenTransfers {

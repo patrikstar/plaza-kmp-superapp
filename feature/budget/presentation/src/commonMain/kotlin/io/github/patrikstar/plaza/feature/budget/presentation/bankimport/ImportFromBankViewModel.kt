@@ -11,8 +11,11 @@ import io.github.patrikstar.plaza.feature.accounts.api.CardPaymentsSource
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetCategory
 import io.github.patrikstar.plaza.feature.budget.domain.BudgetRepository
 import io.github.patrikstar.plaza.feature.budget.domain.ImportCardPayments
+import io.github.patrikstar.plaza.feature.budget.domain.SplitExpenseRef
 import io.github.patrikstar.plaza.feature.budget.domain.categoryFor
 import io.github.patrikstar.plaza.feature.budget.presentation.toLabel
+import io.github.patrikstar.plaza.feature.split.api.BankPaymentInSplit
+import io.github.patrikstar.plaza.feature.split.api.SplitBankPaymentsSource
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlinx.coroutines.flow.combine
 import kotlinx.datetime.number
@@ -23,6 +26,7 @@ import kotlinx.datetime.number
  */
 public class ImportFromBankViewModel internal constructor(
     payments: CardPaymentsSource,
+    splitPayments: SplitBankPaymentsSource,
     repository: BudgetRepository,
     today: Today,
     private val importCardPayments: ImportCardPayments,
@@ -33,19 +37,29 @@ public class ImportFromBankViewModel internal constructor(
     private class Sources(
         val payments: List<CardPayment>,
         val imported: Set<String>,
+        val importedShares: Set<String>,
         val currency: Currency,
         val categories: List<BudgetCategory>,
     )
 
-    /** Unchecked by the user; everything else not imported is selected. */
-    private var deselected = emptySet<String>()
+    /** Those the user changed: what isn't in the budget in any way starts selected. */
+    private var toggled = emptySet<String>()
     private var isImporting = false
 
     init {
         val window = ImportCardPayments.window(today())
+        val importedShares = combine(
+            splitPayments.observeBankPayments(),
+            repository.observeSplitExpenses(),
+        ) { payments, imported ->
+            payments.filterValues {
+                it is BankPaymentInSplit.Expense && SplitExpenseRef(it.groupId, it.expenseId) in imported
+            }.keys
+        }
         combine(
             payments.observeCardPayments(window.start, window.endInclusive),
             repository.observeImportedFromBank(),
+            importedShares,
             repository.observeCurrency(),
             repository.observeCategories(),
             ::Sources,
@@ -70,6 +84,7 @@ public class ImportFromBankViewModel internal constructor(
                     // A budget always has categories; without any there is nowhere to put the payment.
                     val category = sources.categories.categoryFor(payment.categoryKey) ?: return@mapNotNull null
                     val isImported = payment.id in sources.imported
+                    val isShareImported = payment.id in sources.importedShares
                     ImportPaymentItem(
                         paymentId = payment.id,
                         merchant = payment.merchant,
@@ -79,7 +94,8 @@ public class ImportFromBankViewModel internal constructor(
                         month = payment.date.month.number,
                         category = category.toLabel(),
                         isImported = isImported,
-                        isSelected = isImported || payment.id !in deselected,
+                        isSelected = isImported || isShareImported == (payment.id in toggled),
+                        isShareImported = isShareImported,
                     )
                 },
             )
@@ -88,7 +104,7 @@ public class ImportFromBankViewModel internal constructor(
 
     private fun toggle(paymentId: String) {
         val item = currentState.items.firstOrNull { it.paymentId == paymentId && !it.isImported } ?: return
-        deselected = if (item.isSelected) deselected + paymentId else deselected - paymentId
+        toggled = if (paymentId in toggled) toggled - paymentId else toggled + paymentId
         reduce {
             copy(items = items.map { if (it.paymentId == paymentId) it.copy(isSelected = !it.isSelected) else it })
         }

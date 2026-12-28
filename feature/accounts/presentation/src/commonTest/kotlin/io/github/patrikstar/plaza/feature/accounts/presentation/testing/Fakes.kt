@@ -21,6 +21,8 @@ import io.github.patrikstar.plaza.feature.accounts.api.TransactionPage
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsRepository
 import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenTransfers
+import io.github.patrikstar.plaza.feature.split.api.BankPayment
+import io.github.patrikstar.plaza.feature.split.api.OpenSplit
 import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
@@ -150,6 +152,9 @@ internal class FakeAccountsRepository : AccountsRepository {
     override fun observeHistoryChanges(accountId: AccountId): Flow<Unit> =
         historyChanges.onStart { historyFailure?.let { throw it } }
 
+    override fun observeTransaction(id: TransactionId): Flow<BankTransaction?> =
+        transactions.map { all -> all.firstOrNull { it.id == id } }
+
     override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> {
         opened += BankAccount(id, name, "UA21", Money(0, currency))
         return openOutcomes.removeFirstOrNull() ?: Outcome.Success(Unit)
@@ -188,5 +193,19 @@ internal class FakeOpenTransfers : OpenTransfers {
 
     override fun payment(paymentId: String) {
         payments += paymentId
+    }
+}
+
+/** Remembers what Split was asked to open. */
+internal class FakeOpenSplit : OpenSplit {
+    val shared = mutableListOf<BankPayment>()
+    val groups = mutableListOf<String>()
+
+    override fun share(payment: BankPayment) {
+        shared += payment
+    }
+
+    override fun group(groupId: String) {
+        groups += groupId
     }
 }

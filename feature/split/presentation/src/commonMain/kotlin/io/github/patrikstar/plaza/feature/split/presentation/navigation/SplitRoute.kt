@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.split.presentation.navigation
 
 import io.github.patrikstar.plaza.core.navigation.ModalRoute
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.feature.split.api.BankPayment
 
 /**
  * Public, not `internal` (ADR-008): the SwiftUI app maps routes to views in Swift. Sealed, so SKIE makes an
@@ -17,11 +18,19 @@ public sealed interface SplitRoute : Route {
         public val groupId: String
     }
 
-    public data class AddExpense(override val groupId: String) : ExpenseForm
+    /** With a [payment] of the bank the form is filled in from it (ADR-054). */
+    public data class AddExpense(
+        override val groupId: String,
+        val payment: BankPayment? = null,
+    ) : ExpenseForm
 
     public data class EditExpense(override val groupId: String, val expenseId: String) : ExpenseForm
 
-    public data object CreateGroup : SplitRoute, ModalRoute
+    /** A new group opens; with a [payment] of the bank its expense form does. */
+    public data class CreateGroup(val payment: BankPayment? = null) : SplitRoute, ModalRoute
+
+    /** Which group a [payment] of the bank becomes an expense of (ADR-054). */
+    public data class ChooseGroup(val payment: BankPayment) : SplitRoute, ModalRoute
 
     public data class AddMember(val groupId: String) : SplitRoute, ModalRoute
 

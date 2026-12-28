@@ -110,7 +110,7 @@ struct ImportFromBankScreen: View {
                 items: [
                     ImportPaymentItem(
                         paymentId: "1", merchant: "Green Basket", amount: "₴ 845,20", cardLast4: "4821", day: 20,
-                        month: 12, category: groceries, isImported: false, isSelected: true
+                        month: 12, category: groceries, isImported: false, isSelected: true, isShareImported: false
                     ),
                 ],
                 needsConversion: true

@@ -77,6 +77,24 @@ class MainFlowsTest {
         compose.onNode(hasContentDescription("Boat trip, Paid by you, €45.00")).assertIsDisplayed()
     }
 
+    /** From the bank to Split and back: the payment knows its group then (ADR-054). */
+    @Test
+    fun aCardPaymentIsSplitWithAGroup() {
+        val cardPayment = hasContentDescription("Card ", substring = true) and
+            hasContentDescription("−€", substring = true)
+        click(hasContentDescription("Currency account, €", substring = true))
+        click(cardPayment)
+        click(hasText("Split with a group"))
+        click(hasText("Weekend in Vienna", substring = true) and isInSheet)
+        waitFor(hasText("Paid from your account", substring = true))
+        click(hasText("Save"))
+
+        click(hasContentDescription("In Split", substring = true))
+        waitFor(hasText("Weekend in Vienna", substring = true) and isInSheet)
+        click(hasText("Open the group"))
+        waitFor(hasText("Add expense"))
+    }
+
     /** The "+" moves up to the page of a closed last account, and the slider must not stop there. */
     @Test
     fun closingTheLastAccountShowsTheOneBeforeIt() {

@@ -100,6 +100,8 @@ public sealed interface HistoryItem {
         val paymentId: String? = null,
         /** Shown on the payment's own line while it isn't completed. */
         val paymentStatus: TransactionStatusUi? = null,
+        /** The payment is an expense of a group in Split (ADR-054). */
+        val isInSplit: Boolean = false,
     ) : HistoryItem {
         override val key: String get() = id
     }
@@ -163,6 +165,9 @@ public sealed interface AccountHistoryIntent {
     public data object CloseConfirmed : AccountHistoryIntent
 
     public data class PaymentClicked(val paymentId: String) : AccountHistoryIntent
+
+    /** The line of a card payment. */
+    public data class CardPaymentClicked(val transactionId: String) : AccountHistoryIntent
 
     /** Closes the search first, then the screen. */
     public data object BackClicked : AccountHistoryIntent

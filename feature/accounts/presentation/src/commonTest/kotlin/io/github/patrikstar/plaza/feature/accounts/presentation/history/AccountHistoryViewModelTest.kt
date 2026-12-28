@@ -15,8 +15,10 @@ import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.api.AmountRange
 import io.github.patrikstar.plaza.feature.accounts.api.DayRange
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionFilter
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionId
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionKind
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionStatus
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsErrorCodes
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.FakeAccountsRepository
@@ -27,6 +29,7 @@ import io.github.patrikstar.plaza.feature.accounts.presentation.testing.TODAY
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.TRAVEL
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.VISA
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.transaction
+import io.github.patrikstar.plaza.feature.split.api.BankPaymentInSplit
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -34,6 +37,10 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
@@ -45,6 +52,7 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeAccountsRepository()
     private val openTransfers = FakeOpenTransfers()
+    private var paymentsInSplit: Flow<Map<String, BankPaymentInSplit>> = flowOf(emptyMap())
     private val navigator = Navigator(Home).apply { navigate(AccountsRoute.AccountHistory(EVERYDAY.id.value)) }
 
     private fun viewModel(cardId: String? = null, navigator: Navigator = this.navigator) =
@@ -56,6 +64,7 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
             navigator,
             openTransfers,
             { navigator.replaceAll(listOf(Home)) },
+            { paymentsInSplit },
         )
 
     @Test
@@ -145,6 +154,42 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
         assertEquals("1111", payment.cardLast4)
         assertEquals(14 to 5, payment.hour to payment.minute)
         assertEquals("+UAH 6200000", (items[3] as HistoryItem.Transaction).amount)
+    }
+
+    @Test
+    fun marksWhatIsInSplit() = runTest {
+        val at = LocalDateTime(2026, 12, 20, 14, 5)
+        val payment = transaction("4", uah(-10_00), at, TransactionKind.PaymentOut)
+            .copy(paymentId = "p1", status = TransactionStatus.Completed)
+        repository.transactions.value = listOf(
+            payment,
+            payment.copy(id = TransactionId("3"), paymentId = "debt"),
+            transaction("2", uah(-10_00), at),
+            transaction("1", uah(-10_00), at),
+        )
+        val inSplit = MutableStateFlow<Map<String, BankPaymentInSplit>>(mapOf("debt" to BankPaymentInSplit.SettledDebt))
+        paymentsInSplit = inSplit
+        val viewModel = viewModel()
+        assertEquals(emptyList(), viewModel.idsInSplit())
+
+        inSplit.value += mapOf("p1" to EXPENSE, "2" to EXPENSE)
+
+        assertEquals(listOf("4", "2"), viewModel.idsInSplit())
+    }
+
+    @Test
+    fun aSplitThatCantBeReadLeavesTheHistoryAsItIs() = runTest {
+        repository.transactions.value = listOf(transaction("1", uah(-10_00), LocalDateTime(2026, 12, 20, 14, 5)))
+        paymentsInSplit = flow { error("database") }
+
+        assertEquals(listOf("1"), viewModel().transactionIds())
+    }
+
+    @Test
+    fun aCardPaymentOpensItsSheet() {
+        viewModel().onIntent(AccountHistoryIntent.CardPaymentClicked("1"))
+
+        assertEquals(AccountsRoute.CardPayment("1"), navigator.current)
     }
 
     @Test
@@ -335,9 +380,16 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
     private suspend fun AccountHistoryViewModel.transactionIds(): List<String> =
         history.asSnapshot().filterIsInstance<HistoryItem.Transaction>().map { it.id }
 
+    private suspend fun AccountHistoryViewModel.idsInSplit(): List<String> =
+        history.asSnapshot().filterIsInstance<HistoryItem.Transaction>().filter { it.isInSplit }.map { it.id }
+
     /** What the list is loaded with now. */
     private suspend fun AccountHistoryViewModel.lastQuery(): TransactionQuery {
         history.asSnapshot()
         return repository.queries.last()
+    }
+
+    private companion object {
+        val EXPENSE = BankPaymentInSplit.Expense("lviv", "Weekend in Lviv", "e1")
     }
 }

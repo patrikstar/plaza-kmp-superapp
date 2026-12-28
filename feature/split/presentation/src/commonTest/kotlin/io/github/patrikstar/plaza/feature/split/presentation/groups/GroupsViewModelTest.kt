@@ -143,7 +143,7 @@ class GroupsViewModelTest : MainDispatcherTest() {
     fun createGroupClickOpensSheet() {
         createViewModel().onIntent(GroupsIntent.CreateGroupClicked)
 
-        assertEquals(listOf(SplitRoute.Groups, SplitRoute.CreateGroup), navigator.backStack.value)
+        assertEquals(listOf(SplitRoute.Groups, SplitRoute.CreateGroup()), navigator.backStack.value)
     }
 
     @Test

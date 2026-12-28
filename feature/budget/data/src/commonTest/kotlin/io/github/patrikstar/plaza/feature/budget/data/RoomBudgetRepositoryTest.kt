@@ -141,6 +141,7 @@ class RoomBudgetRepositoryTest {
         assertEquals(0, repository.importFromSplit(listOf(import)).getOrThrow())
 
         assertEquals(setOf(REF.expenseId), repository.observeImportedFromSplit(REF.groupId).first())
+        assertEquals(setOf(REF), repository.observeSplitExpenses().first())
         assertEquals(1, repository.observeMonth(YearMonth(2026, 12)).first().expenses.size)
     }
 

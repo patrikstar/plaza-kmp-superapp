@@ -9,6 +9,7 @@ import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
 import io.github.patrikstar.plaza.feature.accounts.api.DayRange
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionFilter
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionId
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionKind
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionStatus
@@ -160,6 +161,16 @@ class RoomAccountsRepositoryTest {
         assertEquals(all, paged)
         assertEquals(paged.sortedByDescending { it.occurredAt }, paged)
         assertEquals(HISTORY.size + 1, paged.size)
+    }
+
+    @Test
+    fun oneLineIsTheSameAsInTheHistory() = runTest {
+        history()
+
+        for (line in bank.allPages(AccountsFixture.EVERYDAY)) {
+            assertEquals(line, repository.observeTransaction(line.id).first())
+        }
+        assertNull(repository.observeTransaction(TransactionId("gone")).first())
     }
 
     @Test

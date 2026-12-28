@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.split.presentation.expenseform
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
@@ -10,6 +11,9 @@ import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.core.testing.uah
+import io.github.patrikstar.plaza.feature.rates.api.ExchangeRateSource
+import io.github.patrikstar.plaza.feature.split.api.BankPayment
 import io.github.patrikstar.plaza.feature.split.domain.Expense
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
@@ -22,6 +26,7 @@ import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.ExchangeRate
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,6 +40,7 @@ import kotlinx.coroutines.test.runTest
 class ExpenseFormViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeGroupRepository()
+    private var rates = ExchangeRateSource { _, _ -> error("Same currency: no rate") }
     private val navigator = Navigator(SplitRoute.Groups).apply {
         navigate(SplitRoute.GroupDetails("lviv"))
         navigate(SplitRoute.AddExpense("lviv"))
@@ -42,7 +48,7 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
 
     private suspend fun loadedViewModel(groupId: String = "lviv"): ExpenseFormViewModel {
         repository.emitDetails(lviv())
-        return ExpenseFormViewModel(SplitRoute.AddExpense(groupId), repository, FakeMoneyFormatter, navigator)
+        return ExpenseFormViewModel(SplitRoute.AddExpense(groupId), repository, rates, FakeMoneyFormatter, navigator)
     }
 
     private fun ExpenseFormViewModel.fill(title: String = "Taxi", amount: String = "300") {
@@ -55,6 +61,7 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
         val state = ExpenseFormViewModel(
             SplitRoute.AddExpense("lviv"),
             repository,
+            rates,
             FakeMoneyFormatter,
             navigator,
         ).state.value
@@ -90,7 +97,8 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
     fun failedLoadShowsBlockingDialogAndKeepsFormDisabled() = runTest {
         repository.observeDetailsError = IllegalStateException("boom")
 
-        val viewModel = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, FakeMoneyFormatter, navigator)
+        val viewModel =
+            ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, rates, FakeMoneyFormatter, navigator)
 
         val expected = ScreenDialog.LoadFailed(CommonErrorCodes.UNKNOWN, canGoBack = true)
         assertEquals(expected, viewModel.overlays.value.dialog)
@@ -103,7 +111,8 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
     fun retryAfterFailedLoadLoadsTheForm() = runTest {
         repository.observeDetailsError = IllegalStateException("boom")
         repository.emitDetails(lviv())
-        val viewModel = ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, FakeMoneyFormatter, navigator)
+        val viewModel =
+            ExpenseFormViewModel(SplitRoute.AddExpense("lviv"), repository, rates, FakeMoneyFormatter, navigator)
 
         repository.observeDetailsError = null
         viewModel.onDialogAction(viewModel.overlays.value.dialog!!, ScreenDialogAction.Retry)
@@ -294,7 +303,7 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
         navigator.back()
         navigator.navigate(editRoute)
         repository.emitDetails(lvivWithDinner())
-        return ExpenseFormViewModel(editRoute, repository, FakeMoneyFormatter, navigator)
+        return ExpenseFormViewModel(editRoute, repository, rates, FakeMoneyFormatter, navigator)
     }
 
     @Test
@@ -317,6 +326,7 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
         val state = ExpenseFormViewModel(
             SplitRoute.AddExpense("lviv"),
             repository,
+            rates,
             FakeMoneyFormatter,
             navigator,
         ).state.value
@@ -524,11 +534,66 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
         )
         repository.emitDetails(lviv().copy(expenses = listOf(rent)))
 
-        val state = ExpenseFormViewModel(editRoute, repository, FakeMoneyFormatter, navigator).state.value
+        val state = ExpenseFormViewModel(editRoute, repository, rates, FakeMoneyFormatter, navigator).state.value
 
         assertEquals(SplitMode.Exact, state.splitMode)
         assertEquals(listOf("70", "", "30", ""), state.members.map { it.value })
         assertEquals(listOf(true, false, true, false), state.members.map { it.isParticipant })
+        assertTrue(state.canSave)
+    }
+
+    private suspend fun viewModelFor(payment: BankPayment): ExpenseFormViewModel {
+        val route = SplitRoute.AddExpense("lviv", payment)
+        navigator.back()
+        navigator.navigate(route)
+        repository.emitDetails(lviv())
+        return ExpenseFormViewModel(route, repository, rates, FakeMoneyFormatter, navigator)
+    }
+
+    @Test
+    fun aBankPaymentFillsTheFormInAndIsKeptWithTheExpense() = runTest {
+        val viewModel = viewModelFor(BankPayment("p1", " Corner Bistro ", uah(320_50)))
+
+        val state = viewModel.state.value
+        assertEquals(listOf("Corner Bistro", "320.50", "me"), listOf(state.title, state.amount, state.payerId))
+        assertEquals(BankPaymentUi("UAH 32050", PaymentConversion.NotNeeded), state.bankPayment)
+        assertTrue(state.canSave)
+
+        viewModel.onIntent(ExpenseFormIntent.SaveClicked)
+
+        val draft = repository.addedExpenses.single().second
+        assertEquals("p1" to uah(320_50), draft.bankPaymentId to draft.amount)
+        assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+    }
+
+    @Test
+    fun aPaymentInAnotherCurrencyIsConvertedAtTodaysRate() = runTest {
+        rates = ExchangeRateSource { from, to -> Outcome.Success(ExchangeRate.parse(from, to, "50")) }
+
+        val state = viewModelFor(BankPayment("p1", "Bistro", Money(6_10, Currency.EUR))).state.value
+
+        assertEquals("305", state.amount)
+        assertEquals(BankPaymentUi("EUR 610", PaymentConversion.TodaysRate), state.bankPayment)
+    }
+
+    @Test
+    fun withoutARateTheAmountIsLeftToTheUser() = runTest {
+        rates = ExchangeRateSource { _, _ -> Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION)) }
+
+        val viewModel = viewModelFor(BankPayment("p1", "Bistro", Money(6_10, Currency.EUR)))
+
+        assertEquals("", viewModel.state.value.amount)
+        assertEquals(PaymentConversion.NoRate, viewModel.state.value.bankPayment?.conversion)
+        assertFalse(viewModel.state.value.isLoading || viewModel.state.value.canSave)
+        viewModel.onIntent(ExpenseFormIntent.AmountChanged("300"))
+        assertTrue(viewModel.state.value.canSave)
+    }
+
+    @Test
+    fun aLongNameOfAShopIsCutToTheLimit() = runTest {
+        val state = viewModelFor(BankPayment("p1", "a".repeat(100), uah(1_00))).state.value
+
+        assertEquals(state.titleMaxLength, state.title.length)
         assertTrue(state.canSave)
     }
 

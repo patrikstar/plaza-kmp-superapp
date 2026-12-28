@@ -24,7 +24,8 @@ public interface GroupRepository {
      * the new expense and the recomputed balance.
      *
      * Fails (never throws) when the group doesn't exist or the expense doesn't fit it (payer / participants not
-     * members, another currency), with an ADR-009 code in the [Outcome.Failure].
+     * members, another currency), with an ADR-009 code in the [Outcome.Failure]; with
+     * [SplitErrorCodes.PAYMENT_ALREADY_SPLIT] when its bank payment is an expense already, in any group.
      */
     public suspend fun addExpense(groupId: GroupId, expense: ExpenseDraft): Outcome<Unit>
 

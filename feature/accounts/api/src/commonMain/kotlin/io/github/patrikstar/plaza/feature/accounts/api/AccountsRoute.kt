@@ -23,4 +23,7 @@ public sealed interface AccountsRoute : Route {
 
     /** One account's balance and its paged history (ADR-029); with a [cardId] only what that card of the account paid. */
     public data class AccountHistory(val accountId: String, val cardId: String? = null) : AccountsRoute
+
+    /** What a card paid: a line of the ledger, which can be split with a group from here (ADR-054). */
+    public data class CardPayment(val transactionId: String) : AccountsRoute, ModalRoute
 }

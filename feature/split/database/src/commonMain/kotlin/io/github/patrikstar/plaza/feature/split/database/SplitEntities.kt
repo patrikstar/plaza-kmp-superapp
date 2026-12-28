@@ -47,7 +47,8 @@ public data class SplitMemberEntity(
 
 /**
  * An expense. [splitKind] is one of [SplitKind]; the participants and what each of them carries are
- * [SplitParticipantEntity] rows. The payer must be a member of the same group (composite foreign key).
+ * [SplitParticipantEntity] rows. The payer must be a member of the same group (composite foreign key). A payment of the
+ * bank ([bankPaymentId], ADR-054) is one expense at most.
  */
 @Entity(
     tableName = "split_expense",
@@ -64,7 +65,10 @@ public data class SplitMemberEntity(
             childColumns = ["group_id", "paid_by"],
         ),
     ],
-    indices = [Index(value = ["group_id", "paid_by"])],
+    indices = [
+        Index(value = ["group_id", "paid_by"]),
+        Index(value = ["bank_payment_id"], unique = true),
+    ],
 )
 public data class SplitExpenseEntity(
     @PrimaryKey val id: String,
@@ -74,6 +78,7 @@ public data class SplitExpenseEntity(
     @ColumnInfo(name = "paid_by") val paidBy: String,
     @ColumnInfo(name = "split_kind") val splitKind: String,
     val position: Long,
+    @ColumnInfo(name = "bank_payment_id") val bankPaymentId: String? = null,
 )
 
 /**

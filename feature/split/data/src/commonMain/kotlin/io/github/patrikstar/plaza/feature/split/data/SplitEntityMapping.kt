@@ -75,6 +75,7 @@ internal fun Expense.toEntity(groupId: GroupId, position: Long) = SplitExpenseEn
         is Split.Percent -> SplitKind.PERCENT
     },
     position = position,
+    bankPaymentId = bankPaymentId,
 )
 
 /** One row per participant, in the split's order, carrying what the split's kind needs (see [SplitKind]). */
@@ -107,6 +108,7 @@ private fun SplitExpenseEntity.toDomain(participants: List<SplitParticipantEntit
         amount = Money(amountMinor, currency),
         paidBy = MemberId(paidBy),
         split = split,
+        bankPaymentId = bankPaymentId,
     )
 }
 

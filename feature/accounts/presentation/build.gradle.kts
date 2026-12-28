@@ -15,6 +15,8 @@ kotlin {
             api(libs.androidx.paging.common)
             // `implementation`: domain types stay out of the public API (ViewModel constructors are internal).
             implementation(projects.feature.accounts.domain)
+            // Which payments are in Split already, and the way there (ADR-054).
+            implementation(projects.feature.split.api)
             implementation(libs.koin.coreViewmodel)
             // @InjectedParam (routes as ViewModel parameters).
             implementation(libs.koin.annotations)

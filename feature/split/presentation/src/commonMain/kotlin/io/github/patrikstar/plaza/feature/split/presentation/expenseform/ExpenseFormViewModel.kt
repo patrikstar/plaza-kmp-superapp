@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.split.presentation.expenseform
 
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
@@ -9,6 +10,8 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.presentation.format.AmountParseResult
 import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.feature.rates.api.ExchangeRateSource
+import io.github.patrikstar.plaza.feature.split.api.BankPayment
 import io.github.patrikstar.plaza.feature.split.domain.Expense
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
@@ -22,6 +25,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.meFirstThenByName
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.take
 import org.koin.core.annotation.InjectedParam
 
@@ -33,6 +37,7 @@ import org.koin.core.annotation.InjectedParam
 public class ExpenseFormViewModel internal constructor(
     @InjectedParam private val route: SplitRoute.ExpenseForm,
     private val repository: GroupRepository,
+    private val rates: ExchangeRateSource,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
 ) : MviViewModel<ExpenseFormUiState, ExpenseFormIntent, ExpenseFormEffect>(
@@ -40,6 +45,7 @@ public class ExpenseFormViewModel internal constructor(
 ) {
 
     private val groupId = route.groupId
+    private val payment: BankPayment? = (route as? SplitRoute.AddExpense)?.payment
     private val editedExpenseId: ExpenseId? = (route as? SplitRoute.EditExpense)?.let { ExpenseId(it.expenseId) }
 
     private var currency: Currency? = null
@@ -50,9 +56,12 @@ public class ExpenseFormViewModel internal constructor(
     private var isSaving = false
 
     init {
-        repository.observeGroupDetails(GroupId(groupId)).take(1).observeScreenContent(
+        val content = repository.observeGroupDetails(GroupId(groupId)).take(1).map { details ->
+            details to details?.let { payment?.inCurrency(it.group.currency) }
+        }
+        content.observeScreenContent(
             onBack = { navigator.back() },
-            onValue = { details ->
+            onValue = { (details, paid) ->
                 val edited = editedExpenseId?.let { id -> details?.expenses?.firstOrNull { it.id == id } }
                 when {
                     details == null -> showNotFound()
@@ -64,7 +73,7 @@ public class ExpenseFormViewModel internal constructor(
                         titleTouched = edited != null
                         amountTouched = edited != null
                         splitValuesTouched = edited != null
-                        updateForm { details.toInitialState(edited) }
+                        updateForm { details.toInitialState(edited).filledFrom(paid) }
                     }
                 }
             },
@@ -230,7 +239,13 @@ public class ExpenseFormViewModel internal constructor(
         val amount = validation.amount ?: return null
         val split = validation.split ?: return null
         if (!validation.isValid) return null
-        return ExpenseDraft(title = form.title.trim(), amount = amount, paidBy = MemberId(form.payerId), split = split)
+        return ExpenseDraft(
+            title = form.title.trim(),
+            amount = amount,
+            paidBy = MemberId(form.payerId),
+            split = split,
+            bankPaymentId = payment?.id,
+        )
     }
 
     private fun ExpenseFormUiState.validate(): Validation {
@@ -266,6 +281,30 @@ public class ExpenseFormViewModel internal constructor(
     ) {
         val isValid: Boolean
             get() = titleError == null && amount != null && participantsError == null && split != null
+    }
+
+    /** A payment in the group's currency; [amount] is `null` when there is no rate, or nothing is left after converting. */
+    private class PaidAmount(val payment: BankPayment, val amount: Money?, val conversion: PaymentConversion)
+
+    private suspend fun BankPayment.inCurrency(currency: Currency): PaidAmount {
+        if (amount.currency == currency) return PaidAmount(this, amount, PaymentConversion.NotNeeded)
+        return when (val rate = rates.rate(amount.currency, currency)) {
+            is Outcome.Success -> {
+                val converted = rate.value.convert(amount).takeIf { it.isPositive }
+                PaidAmount(this, converted, PaymentConversion.TodaysRate)
+            }
+            is Outcome.Failure -> PaidAmount(this, amount = null, PaymentConversion.NoRate)
+        }
+    }
+
+    private fun ExpenseFormUiState.filledFrom(paid: PaidAmount?): ExpenseFormUiState = if (paid == null) {
+        this
+    } else {
+        copy(
+            title = paid.payment.title.trim().take(titleMaxLength),
+            amount = paid.amount?.let(AmountParser::toInput).orEmpty(),
+            bankPayment = BankPaymentUi(moneyFormatter.formatAbsolute(paid.payment.amount), paid.conversion),
+        )
     }
 
     /** A new expense: everybody shares, I paid — the most common case. */

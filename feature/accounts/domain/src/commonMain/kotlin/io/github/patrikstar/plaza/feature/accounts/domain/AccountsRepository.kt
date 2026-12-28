@@ -4,8 +4,10 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
 import io.github.patrikstar.plaza.feature.accounts.api.BankCard
+import io.github.patrikstar.plaza.feature.accounts.api.BankTransaction
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
+import io.github.patrikstar.plaza.feature.accounts.api.TransactionId
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlinx.coroutines.flow.Flow
 
@@ -19,6 +21,9 @@ import kotlinx.coroutines.flow.Flow
 public interface AccountsRepository : AccountsSource {
     /** `null` when there is no such card, or it is closed, alone or with its account. */
     public fun observeCard(id: CardId): Flow<BankCard?>
+
+    /** One line of the ledger, `null` when there is none with this id. */
+    public fun observeTransaction(id: TransactionId): Flow<BankTransaction?>
 
     /**
      * Opens an account; cards for it come from [issueCard]. [id] is a new UUID, the same one for a retry. Fails with
