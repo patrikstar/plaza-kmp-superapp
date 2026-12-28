@@ -67,6 +67,7 @@ struct ImportFromBankScreen: View {
                         ImportRow(
                             title: item.merchant, subtitle: subtitle(of: item), amount: item.amount,
                             isSelected: item.isSelected, isImported: item.isImported,
+                            note: item.isShareImported ? Text("Your share is already in the budget, from Split") : nil,
                             category: ColorDot(label: item.category)
                         ) { send(ImportFromBankIntentItemToggled(paymentId: item.paymentId)) }
                     }

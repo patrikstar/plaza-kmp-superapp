@@ -17,9 +17,8 @@ struct AccountsDestination: View {
             CardDetailsView(cardId: cardDetails.cardId)
         case .accountHistory(let accountHistory):
             AccountHistoryView(route: accountHistory)
-        case .cardPayment:
-            // Nothing in SwiftUI opens it before this client gets the sheet of ADR-054.
-            EmptyView()
+        case .cardPayment(let cardPayment):
+            CardPaymentView(transactionId: cardPayment.transactionId)
         }
     }
 }

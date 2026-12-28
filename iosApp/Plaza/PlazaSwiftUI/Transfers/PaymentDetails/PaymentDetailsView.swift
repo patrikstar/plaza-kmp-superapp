@@ -53,6 +53,15 @@ struct PaymentDetailsScreen: View {
             List {
                 Section { status }.plazaRowBackground()
                 Section { lines }.plazaRowBackground()
+                if state.canSplit || state.splitGroupName != nil {
+                    Section {
+                        Button(state.canSplit ? "Split with a group" : "Open the group") {
+                            send(PaymentDetailsIntentSplitClicked.shared)
+                        }
+                        .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
+                        .plazaButtonRow()
+                    }
+                }
                 Section {
                     Button("Done") { send(PaymentDetailsIntentDoneClicked.shared) }
                         .buttonStyle(PlazaButtonStyle(.primary, fullWidth: true))
@@ -115,6 +124,7 @@ struct PaymentDetailsScreen: View {
         if let purpose = state.purpose { ValueRow(title: PaymentText.purpose, value: purpose) }
         if let sentAt = state.sentAt { ValueRow(title: Text("Sent"), value: sentAt.text) }
         if let settledAt = state.settledAt { ValueRow(title: Text("Settled"), value: settledAt.text) }
+        if let group = state.splitGroupName { ValueRow(title: Text("In Split"), value: group) }
     }
 }
 
@@ -151,7 +161,8 @@ private struct IndeterminateBar: View {
             state: PaymentDetailsUiState(
                 isLoading: false, status: .pending, amount: "₴ 1 200,00", recipientName: "Olena Kovalenko",
                 recipientAccount: "UA32 … 9876", fromAccountName: "Regular account", purpose: "Split · Weekend in Lviv",
-                sentAt: LocalTimeUi(year: 2026, month: 12, day: 20, hour: 14, minute: 5), settledAt: nil, canSplit: false, splitGroupName: nil
+                sentAt: LocalTimeUi(year: 2026, month: 12, day: 20, hour: 14, minute: 5), settledAt: nil,
+                canSplit: false, splitGroupName: nil
             ),
             send: { _ in }
         )

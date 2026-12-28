@@ -160,9 +160,7 @@ struct AccountHistoryScreen: View {
                 filters
                 HistorySections(
                     history: history, isNarrowed: state.isSearching && state.isNarrowed, onShown: onShown, onRetry: onRetry
-                ) {
-                    send(AccountHistoryIntentPaymentClicked(paymentId: $0))
-                }
+                ) { send($0) }
             }
             .plazaListStyle()
             .listSectionSpacing(.compact)
@@ -235,7 +233,7 @@ private struct HistorySections: View {
     let isNarrowed: Bool
     let onShown: (Int) -> Void
     let onRetry: () -> Void
-    let onPaymentTap: (String) -> Void
+    let onTap: (any AccountHistoryIntent) -> Void
 
     var body: some View {
         switch history.status {
@@ -264,8 +262,8 @@ private struct HistorySections: View {
         let transaction = row.transaction
         let content = TransactionRow(transaction: transaction, subtitle: transaction.subtitle(on: day))
         return Group {
-            if let paymentId = transaction.paymentId {
-                Button { onPaymentTap(paymentId) } label: { content }
+            if let intent = transaction.openIntent {
+                Button { onTap(intent) } label: { content }
                     .accessibilityHint(Text("Open the payment"))
             } else {
                 content
@@ -318,6 +316,14 @@ private struct HistoryDay: Identifiable {
             }
         }
         return days
+    }
+}
+
+private extension HistoryItemTransaction {
+    /// `nil` for a line with nothing more to show.
+    var openIntent: (any AccountHistoryIntent)? {
+        if let paymentId { return AccountHistoryIntentPaymentClicked(paymentId: paymentId) }
+        return kind == .cardPayment ? AccountHistoryIntentCardPaymentClicked(transactionId: id) : nil
     }
 }
 

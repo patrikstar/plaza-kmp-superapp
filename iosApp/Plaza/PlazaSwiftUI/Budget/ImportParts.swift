@@ -8,6 +8,8 @@ struct ImportRow: View {
     let amount: String
     let isSelected: Bool
     let isImported: Bool
+    /// Why it isn't chosen by itself, instead of the subtitle.
+    var note: Text?
     var category: ColorDot?
     let onToggle: () -> Void
 
@@ -27,6 +29,8 @@ struct ImportRow: View {
                     Group {
                         if isImported {
                             Text("Already in the budget")
+                        } else if let note {
+                            note
                         } else if let subtitle {
                             Text(verbatim: subtitle)
                         }

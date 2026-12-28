@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.umbrella.shared
 import io.github.patrikstar.plaza.core.paging.PagedItems
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.presentation.card.CardDetailsViewModel
+import io.github.patrikstar.plaza.feature.accounts.presentation.cardpayment.CardPaymentViewModel
 import io.github.patrikstar.plaza.feature.accounts.presentation.closed.ClosedAccountsViewModel
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.AccountHistoryViewModel
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.HistoryItem
@@ -54,6 +55,7 @@ import io.github.patrikstar.plaza.feature.rates.presentation.basepicker.BasePick
 import io.github.patrikstar.plaza.feature.rates.presentation.rates.RatesViewModel
 import io.github.patrikstar.plaza.feature.settings.presentation.settings.SettingsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.addmember.AddMemberViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.choosegroup.ChooseGroupViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateGroupViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
@@ -121,6 +123,9 @@ object ViewModels : KoinComponent {
     fun expenseForm(store: ScreenViewModelStore, route: SplitRoute.ExpenseForm): ExpenseFormViewModel =
         store.getOrCreate(key = route.toString()) { get<ExpenseFormViewModel> { parametersOf(route) } }
 
+    fun chooseGroup(store: ScreenViewModelStore, route: SplitRoute.ChooseGroup): ChooseGroupViewModel =
+        store.getOrCreate(key = route.toString()) { get<ChooseGroupViewModel> { parametersOf(route) } }
+
     fun createGroup(store: ScreenViewModelStore, route: SplitRoute.CreateGroup): CreateGroupViewModel =
         store.getOrCreate(key = route.toString()) { get<CreateGroupViewModel> { parametersOf(route) } }
 
@@ -169,6 +174,9 @@ object ViewModels : KoinComponent {
 
     fun accountHistory(store: ScreenViewModelStore, route: AccountsRoute.AccountHistory): AccountHistoryViewModel =
         store.getOrCreate(key = route.toString()) { get<AccountHistoryViewModel> { parametersOf(route) } }
+
+    fun cardPayment(store: ScreenViewModelStore, transactionId: String): CardPaymentViewModel =
+        store.getOrCreate(key = transactionId) { get<CardPaymentViewModel> { parametersOf(transactionId) } }
 
     /** The history itself: it isn't in the ViewModel's state. One per screen, like the ViewModel. */
     fun historyItems(viewModel: AccountHistoryViewModel): PagedItems<HistoryItem> = PagedItems(viewModel.history)

@@ -23,9 +23,8 @@ struct SplitDestination: View {
             AddMemberView(groupId: addMember.groupId)
         case .settleUp(let settleUp):
             SettleUpView(route: settleUp)
-        case .chooseGroup:
-            // Nothing in SwiftUI opens it before this client gets the button of ADR-054.
-            EmptyView()
+        case .chooseGroup(let chooseGroup):
+            ChooseGroupView(route: chooseGroup)
         }
     }
 }

@@ -1850,6 +1850,16 @@
         }
       }
     },
+    "Create a group, and this payment becomes its first expense." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створіть групу, і цей платіж стане її першою витратою."
+          }
+        }
+      }
+    },
     "Create a PIN" : {
       "localizations" : {
         "uk" : {
@@ -1896,6 +1906,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Темна"
+          }
+        }
+      }
+    },
+    "Date" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дата"
           }
         }
       }
@@ -3177,6 +3197,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Латиницею, як у документі."
+          }
+        }
+      }
+    },
+    "In Split" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У Split"
           }
         }
       }
@@ -4979,6 +5009,16 @@
         }
       }
     },
+    "Open the group" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити групу"
+          }
+        }
+      }
+    },
     "Open the listing" : {
       "localizations" : {
         "uk" : {
@@ -5207,6 +5247,52 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Заплатили ви"
+          }
+        }
+      }
+    },
+    "Paid from your account: %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплачено з вашого рахунку: %@"
+          }
+        }
+      }
+    },
+    "Paid from your account: %@. Converted at today’s rate, you can change the amount." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплачено з вашого рахунку: %@. Перераховано за сьогоднішнім курсом, суму можна змінити."
+          }
+        }
+      }
+    },
+    "Paid from your account: %@. There is no exchange rate now, so enter the amount in %@." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paid from your account: %1$@. There is no exchange rate now, so enter the amount in %2$@."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплачено з вашого рахунку: %1$@. Курсу зараз немає, тож введіть суму в %2$@."
+          }
+        }
+      }
+    },
+    "Paid with" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплачено"
           }
         }
       }
@@ -6557,6 +6643,16 @@
         }
       }
     },
+    "Split with a group" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розділити з групою"
+          }
+        }
+      }
+    },
     "Sport" : {
       "localizations" : {
         "uk" : {
@@ -7185,6 +7281,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося завантажити решту ваших даних."
+          }
+        }
+      }
+    },
+    "The whole payment is already in the budget" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Увесь платіж уже в бюджеті"
           }
         }
       }
@@ -8433,6 +8539,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ваш профіль і все, що Plaza зберігає на цьому телефоні, буде видалено. Скасувати це неможливо. Щоб підтвердити, введіть пароль."
+          }
+        }
+      }
+    },
+    "Your share is already in the budget, from Split" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваша частка вже в бюджеті, зі Split"
           }
         }
       }
