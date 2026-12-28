@@ -24,7 +24,8 @@
 3. An Android build anybody can install: `dev` / `prod`, release signing, R8, Firebase App Distribution
    ([M4](#m4-build-variants-and-distribution)). The demo needs no server, so hosting one can wait.
 4. Finish what was half there: closing a single card (ADR-046) and changing the password (ADR-043) are done.
-5. A bank payment becomes a Split expense (ADR-054): done. Then Split sync with the server, then Split group chats.
+5. A bank payment becomes a Split expense (ADR-054): done. Split sync with the server (ADR-053) is in progress, then
+   Split group chats.
 6. Push notifications for Chat, deep links into mini-apps.
 7. Bank products: deposits, a credit card, loans.
 8. SwiftUI catches up with the above.
@@ -184,7 +185,12 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [x] Accounts before cards on the main screen, any number of cards for an account (ADR-041 Amendments 3 and 4).
   - [ ] Deposits.
   - [ ] Credit card, then loans.
-- [ ] Split sync: offline queue, idempotent operations, conflict rules. **ADR**
+- [ ] Split sync (ADR-053):
+  - [x] Server: groups with an owner, changes by version, the last edit wins, the odd minor unit goes to the payer.
+  - [ ] App: outbox and sync, groups survive a sign-out, the demo comes from the demo server.
+  - [ ] Email invitations, joining, leaving, who changed an expense.
+  - [ ] QR codes.
+  - [ ] SwiftUI.
 
 ## SwiftUI catch-up
 

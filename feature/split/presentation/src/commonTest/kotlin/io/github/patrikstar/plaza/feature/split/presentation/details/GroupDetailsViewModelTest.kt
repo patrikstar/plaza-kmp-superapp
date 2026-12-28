@@ -281,20 +281,20 @@ class GroupDetailsViewModelTest : MainDispatcherTest() {
 
         repository.emitDetails(lviv())
 
-        // Hotel 1 600,00 (me) and dinner 2 680,00 (Olena) for three; I take both remainders.
+        // Hotel 1 600,00 (me) and dinner 2 680,00 (Olena) for three; the payer takes the remainder.
         val state = viewModel.state.value
         assertEquals(
             listOf(
-                BalanceUi.YouAreOwed("+UAH 17332"),
+                BalanceUi.YouAreOwed("+UAH 17333"),
                 BalanceUi.YouOwe("\u2212UAH 142666"),
-                BalanceUi.YouAreOwed("+UAH 125334"),
+                BalanceUi.YouAreOwed("+UAH 125333"),
             ),
             state.members.map { it.balance },
         )
         assertEquals(
             listOf(
-                TransferItem("andrii", PersonUi.Member("Andrii"), "olena", PersonUi.Member("Olena"), "UAH 125334"),
-                TransferItem("andrii", PersonUi.Member("Andrii"), "me", PersonUi.You, "UAH 17332"),
+                TransferItem("andrii", PersonUi.Member("Andrii"), "olena", PersonUi.Member("Olena"), "UAH 125333"),
+                TransferItem("andrii", PersonUi.Member("Andrii"), "me", PersonUi.You, "UAH 17333"),
             ),
             state.transfers,
         )
@@ -337,14 +337,14 @@ class GroupDetailsViewModelTest : MainDispatcherTest() {
         repository.emitDetails(
             lviv(
                 settlements = listOf(
-                    Settlement(SettlementId("s1"), MemberId("andrii"), MemberId("me"), Money(173_32, Currency.UAH)),
+                    Settlement(SettlementId("s1"), MemberId("andrii"), MemberId("me"), Money(173_33, Currency.UAH)),
                 ),
             ),
         )
 
         val state = viewModel.state.value
         assertEquals(
-            listOf(SettlementItem("s1", PersonUi.Member("Andrii"), PersonUi.You, "UAH 17332")),
+            listOf(SettlementItem("s1", PersonUi.Member("Andrii"), PersonUi.You, "UAH 17333")),
             state.settlements,
         )
         assertEquals(BalanceUi.Settled, state.members.first { it.isMe }.balance)

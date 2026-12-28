@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-19
+- **Amended by:** [ADR-053](ADR-053-split-sync-and-invitations.md): a group has an owner, leaving a group, deleting a settlement
 - **Refines:** [ADR-018](ADR-018-modal-routes-and-add-expense.md) (the first Split write flow),
   [ADR-009](ADR-009-error-handling.md) (Split codes)
 

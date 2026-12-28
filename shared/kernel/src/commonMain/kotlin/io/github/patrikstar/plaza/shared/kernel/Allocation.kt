@@ -33,5 +33,23 @@ public fun allocateUnits(units: Long, weights: List<Long>, remainderTo: Int): Li
     return parts
 }
 
+/**
+ * Who gets the remainder of a shared expense (ADR-053): [payer] if they take part, otherwise the first of [participants].
+ * Never "me": that is another person on every phone, and the balances of one group would differ.
+ */
+public fun <T> remainderIndex(participants: List<T>, payer: T): Int {
+    require(participants.isNotEmpty()) { "Nobody takes part" }
+    return participants.indexOf(payer).coerceAtLeast(0)
+}
+
+/**
+ * Takes the part at [removed] out of [parts] and gives it to the others, in proportion to what they already have; the sum
+ * stays the same (ADR-019).
+ *
+ * @param remainderTo an index in the result, which has one part less.
+ */
+public fun redistribute(parts: List<Long>, removed: Int, remainderTo: Int): List<Long> =
+    allocateUnits(parts.sum(), parts.filterIndexed { index, _ -> index != removed }, remainderTo)
+
 /** The largest total weight [allocate] accepts. */
 public const val MAX_TOTAL_WEIGHT: Long = Int.MAX_VALUE.toLong()

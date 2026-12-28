@@ -2,7 +2,8 @@ package io.github.patrikstar.plaza.feature.split.domain
 
 import io.github.patrikstar.plaza.shared.kernel.Money
 import io.github.patrikstar.plaza.shared.kernel.allocate
-import io.github.patrikstar.plaza.shared.kernel.allocateUnits
+import io.github.patrikstar.plaza.shared.kernel.redistribute
+import io.github.patrikstar.plaza.shared.kernel.remainderIndex
 
 /**
  * How an expense is shared (ADR-019). Every kind lists its participants in a stable order; amounts are computed in
@@ -62,49 +63,39 @@ private fun requireParticipants(participants: List<MemberId>) {
 }
 
 /**
- * What each participant owes for [amount] under this split, in participant order.
- *
- * The remainder of a proportional split goes whole to one participant, chosen so every client and the server agree
- * (ADR-019): me if I take part, otherwise the payer if they take part, otherwise the first participant.
+ * What each participant owes for [amount] under this split, in participant order. The remainder of a proportional split
+ * goes whole to one participant, the same on every client and the server ([remainderIndex]).
  */
-public fun Split.shares(amount: Money, payer: MemberId, me: MemberId): Map<MemberId, Money> {
+public fun Split.shares(amount: Money, payer: MemberId): Map<MemberId, Money> {
     val weights: List<Long> = when (this) {
         is Split.Exact -> return amounts
         is Split.Equal -> participants.map { 1L }
         is Split.Shares -> shares.values.map { it.toLong() }
         is Split.Percent -> basisPoints.values.map { it.toLong() }
     }
-    val recipient = when {
-        me in participants -> me
-        payer in participants -> payer
-        else -> participants.first()
-    }
-    val parts = amount.allocate(weights, remainderTo = participants.indexOf(recipient))
+    val parts = amount.allocate(weights, remainderIndex(participants, payer))
     return participants.zip(parts).toMap()
 }
 
 /**
  * The same split without [member], whose share goes to the others ([MemberRemoval.RedistributeShares]): equal and
- * shares simply drop them; percentages and exact amounts give their part to the others in proportion to what they
- * already had, the remainder to me if I take part, otherwise to the first of them. A split where [member] is the only
- * participant is returned unchanged.
+ * shares simply drop them; percentages and exact amounts give their part to the others ([redistribute]), the remainder as
+ * in [shares]. A split where [member] is the only participant is returned unchanged.
  */
-public fun Split.without(member: MemberId, me: MemberId): Split {
+public fun Split.without(member: MemberId, payer: MemberId): Split {
     if (member !in participants || participants.size == 1) return this
     val others = participants - member
-    val recipientIndex = others.indexOf(me).coerceAtLeast(0)
+    fun redistributed(parts: Collection<Long>): Map<MemberId, Long> = others.zip(
+        redistribute(parts.toList(), participants.indexOf(member), remainderIndex(others, payer)),
+    ).toMap()
     return when (this) {
         is Split.Equal -> Split.Equal(others)
         is Split.Shares -> Split.Shares(shares - member)
-        is Split.Percent -> {
-            val weights = others.map { basisPoints.getValue(it).toLong() }
-            val parts = allocateUnits(Split.FULL_BASIS_POINTS.toLong(), weights, recipientIndex)
-            Split.Percent(others.zip(parts.map { it.toInt() }).toMap())
-        }
+        is Split.Percent ->
+            Split.Percent(redistributed(basisPoints.values.map { it.toLong() }).mapValues { it.value.toInt() })
         is Split.Exact -> {
-            val total = amounts.values.reduce(Money::plus)
-            val parts = total.allocate(others.map { amounts.getValue(it).amountMinor }, recipientIndex)
-            Split.Exact(others.zip(parts).toMap())
+            val currency = amounts.values.first().currency
+            Split.Exact(redistributed(amounts.values.map { it.amountMinor }).mapValues { Money(it.value, currency) })
         }
     }
 }

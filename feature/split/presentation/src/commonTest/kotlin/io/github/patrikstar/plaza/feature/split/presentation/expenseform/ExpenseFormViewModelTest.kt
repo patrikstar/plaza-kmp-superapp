@@ -404,12 +404,12 @@ class ExpenseFormViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun equalSplitShowsEachShareWithTheRemainderOnMe() = runTest {
+    fun equalSplitShowsEachShareWithTheRemainderOnThePayer() = runTest {
         val viewModel = loadedViewModel()
 
         viewModel.fill(amount = "100")
 
-        // 100,00 among 4: 25,00 each, no remainder; 1,01 among 4: 25 each and the remainder on me.
+        // 100,00 among 4: 25,00 each, no remainder; 1,01 among 4: 25 each and the remainder on whoever paid, me.
         assertEquals(List(4) { "UAH 2500" }, viewModel.state.value.members.map { it.share })
         viewModel.fill(amount = "1.01")
         assertEquals(listOf("UAH 26", "UAH 25", "UAH 25", "UAH 25"), viewModel.state.value.members.map { it.share })

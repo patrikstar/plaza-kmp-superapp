@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import io.github.patrikstar.plaza.shared.kernel.allocateUnits
+import io.github.patrikstar.plaza.shared.kernel.remainderIndex
 import kotlin.math.abs
 
 /** The split part of the expense form: typed values → a domain [Split], or what is wrong with them. */
@@ -114,9 +115,9 @@ internal object SplitInput {
     }
 
     /** Starting values when the user switches to [mode]: an even split they can adjust. */
-    fun initialValues(mode: SplitMode, amount: Money?, participantIds: List<String>, meId: String): List<String> {
+    fun initialValues(mode: SplitMode, amount: Money?, participantIds: List<String>, payerId: String): List<String> {
         if (participantIds.isEmpty()) return emptyList()
-        val recipient = participantIds.indexOf(meId).coerceAtLeast(0)
+        val recipient = remainderIndex(participantIds, payerId)
         val evenWeights = participantIds.map { 1L }
         return when (mode) {
             SplitMode.Equal -> participantIds.map { "" }

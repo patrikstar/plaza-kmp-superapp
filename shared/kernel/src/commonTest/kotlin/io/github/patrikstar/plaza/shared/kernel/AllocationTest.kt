@@ -52,6 +52,20 @@ class AllocationTest {
     }
 
     @Test
+    fun theRemainderIsThePayersOrTheFirstOnes() {
+        assertEquals(1, remainderIndex(listOf("olena", "taras"), payer = "taras"))
+        assertEquals(0, remainderIndex(listOf("olena", "taras"), payer = "marta"))
+        assertFailsWith<IllegalArgumentException> { remainderIndex(emptyList(), payer = "marta") }
+    }
+
+    @Test
+    fun aRemovedPartGoesToTheOthersInProportion() {
+        // 20 % + 30 % + 50 %: the 30 % go 2 : 5 to the others.
+        assertEquals(listOf(28_58L, 71_42L), redistribute(listOf(20_00, 30_00, 50_00), removed = 1, remainderTo = 0))
+        assertEquals(listOf(28_57L, 71_43L), redistribute(listOf(20_00, 30_00, 50_00), removed = 1, remainderTo = 1))
+    }
+
+    @Test
     fun rejectsInvalidInput() {
         assertFailsWith<IllegalArgumentException> { uah(-1).allocate(listOf(1), remainderTo = 0) }
         assertFailsWith<IllegalArgumentException> { uah(1).allocate(emptyList(), remainderTo = 0) }

@@ -2,7 +2,8 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-20
-- **Amended by:** [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): a schema change is a new version with a migration
+- **Amended by:** [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): a schema change is a new version with a migration;
+  [ADR-053](ADR-053-split-sync-and-invitations.md): my member has an id of its own instead of `me`
 - **Amends:** [ADR-026](ADR-026-budget-and-room-database.md) (one database file instead of one per mini-app; the
   `@Database` class moves out of the feature), [ADR-004](ADR-004-module-map.md) Amendment 2 (what a feature
   `database` module holds)

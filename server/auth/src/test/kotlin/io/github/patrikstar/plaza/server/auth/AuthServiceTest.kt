@@ -18,6 +18,7 @@ import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.DeletedProfilesListener
 import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.Mail
 import io.github.patrikstar.plaza.server.common.SecretHasher
@@ -65,6 +66,10 @@ class AuthServiceTest {
             override suspend fun profileChanged(userId: UUID) = Unit
         },
         unsettled = { heldMoney },
+        deletedProfiles = object : DeletedProfilesListener {
+            override fun onDeleting(userId: UUID, name: String): Set<UUID> = emptySet()
+            override fun announce(userIds: Set<UUID>) = Unit
+        },
         clock = clock,
         random = SecureRandom(),
     )

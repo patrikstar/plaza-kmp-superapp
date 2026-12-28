@@ -5,11 +5,12 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   variables with defaults for `compose.yaml`. No settings anywhere else, no secrets in git.
 - A feature is a module next to `app` (`server/auth` ↔ `feature/auth`, `server/accounts` ↔ `feature/accounts`,
   `server/transfers` ↔ `feature/transfers`, `server/chat` ↔ `feature/chat`, `server/kyc` ↔ `feature/kyc`,
-  `server/marketplace` ↔ `feature/marketplace`, `server/subscriptions` ↔ `feature/subscriptions`): routes → service → store. It exposes a Koin
+  `server/marketplace` ↔ `feature/marketplace`, `server/subscriptions` ↔ `feature/subscriptions`,
+  `server/split` ↔ `feature/split`): routes → service → store. It exposes a Koin
   module and an `Application.<name>Feature()`; everything else is `internal`.
 - `common/`: errors, the signed-in user, `UserDirectory` (Auth's users for other features), `FirstAccount` (Accounts', for
   KYC), `VerifiedIdentities` (KYC's, for Accounts), `Ledger` (Accounts', the only way to move money), the listener for money between people (Chat's, ADR-047),
-  `ClosedCardsListener` (Subscriptions', ADR-046), emails, hashing of codes and
+  `ClosedCardsListener` (Subscriptions', ADR-046), `DeletedProfilesListener` (Split's, ADR-053), emails, hashing of codes and
   `LiveConnections` (signals to the connected apps). A service fails with `ApiException`, which becomes Problem Details
   (ADR-009). Routes behind `authenticate(ACCESS_TOKEN)` ask `call.signedInUser()` who is calling.
 - Requests and responses live in `feature/<name>/contract`. One that carries a password, code or token is a plain
@@ -24,6 +25,8 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   `ParcelListener` in `common/`. Parcels know no people. `PLAZA_DELIVERY_STEP_SECONDS` is their speed.
 - Paying for subscriptions (ADR-052): `CardCharges` reads what is due from `charge_at`. Lock the money first, then the subscription; the row in
   `subscriptions_charge` is written in the transaction that moves the money.
+- Split (ADR-053): every change locks the group, and every changed row takes the group's next version. A deleted row stays as a
+  mark. A bank payment behind an expense is told only to whoever made it.
 - JDBC blocks: a store runs its transactions with `Database.inTransaction` (`common/`), on the IO dispatcher. Text a person typed is
   searched with `column hasText word`.
 - Work that comes round again: `repeatEvery(period, logger, failure) { }`. A limit for one person: `limitPerPerson`.
