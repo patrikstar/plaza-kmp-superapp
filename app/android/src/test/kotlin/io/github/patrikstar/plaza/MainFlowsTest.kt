@@ -100,6 +100,28 @@ class MainFlowsTest {
         waitFor(hasText("Recent on Currency account"))
     }
 
+    /** The card pays for Netflix. */
+    @Test
+    fun aClosedCardLeavesTheSliderAndItsSubscriptionAsksForAnother() {
+        val euroCard = hasContentDescription("Pays from Currency account · EUR", substring = true)
+        swipeSlider(from = "Currency account, €")
+        swipeSlider(from = "Currency account, $")
+        waitFor(hasText("Recent on Regular account"))
+        swipeSlider(from = "Regular account, UAH")
+        click(euroCard)
+        waitFor(hasText("Close card"))
+        compose.onNode(hasText("Close card")).performScrollTo().performClick()
+        click(hasText("Close"))
+
+        waitFor(hasText("Transfer"))
+        compose.waitUntilDoesNotExist(euroCard, TIMEOUT_MILLIS)
+        openMiniApp("Subscriptions")
+        waitFor(
+            hasContentDescription("Netflix", substring = true) and
+                hasContentDescription("The card is gone, choose another one", substring = true),
+        )
+    }
+
     @Test
     fun aListingIsFoundAndOpened() {
         click(hasText("Marketplace"))

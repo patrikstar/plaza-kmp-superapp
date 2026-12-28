@@ -53,6 +53,10 @@
     <string name="card_frozen_done">Картку заморожено</string>
     <string name="card_unfrozen_done">Картку розморожено</string>
     <string name="card_history">Історія рахунку</string>
+    <string name="close_card">Закрити картку</string>
+    <string name="close_card_title">Закрити картку •••• %1$s?</string>
+    <string name="close_card_body">Вона назавжди перестане працювати. Гроші залишаться на рахунку, історія теж. Для регулярних платежів із цієї картки виберіть іншу.</string>
+    <string name="close_card_confirm">Закрити</string>
 
     <string name="history_loading">Завантажуємо історію</string>
     <string name="history_balance">Баланс</string>

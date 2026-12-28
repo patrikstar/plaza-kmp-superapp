@@ -3,7 +3,7 @@
 - **Status:** Accepted
 - **Date:** 2026-12-23
 - **Amended by:** [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): the routes and error codes are now `/v1/accounts/{id}/closed` and
-  `accounts.*`
+  `accounts.*`; closing only a card, see "Amendment 1"
 - **Refines:** [ADR-038](ADR-038-bank-products-on-one-ledger.md) (one account per currency),
   [ADR-041](ADR-041-banking-is-the-main-screen.md) (what the main screen shows)
 
@@ -39,5 +39,23 @@ An account could be opened in every currency, but never closed.
 ## Consequences
 - The app's database has a new column. Before the release there are no migrations (ADR-027): the app's data has to be cleared.
 - An app from before this ADR would show a closed account as an open, empty one.
-- Closing only a card is a separate, later step.
+- Closing only a card is a separate, later step: Amendment 1.
 - iOS-Compose gets the screens through shared code, not built yet; SwiftUI: its catch-up.
+
+## Amendment 1 (2026-12-28): closing only a card
+A card could be frozen, but never got rid of without its account.
+
+What happens to the subscriptions the card pays:
+1. Noticed on the payment day, as when an account closed before ([ADR-052](ADR-052-subscriptions.md)): nothing to add, but the user hears of
+   it when the payment has already failed.
+2. **Paying is turned off at once, and the app asks for another card** — chosen.
+3. The card can't be closed while it pays for something: safe, but the user has to change every subscription first.
+
+- `PUT /v1/accounts/cards/{id}/closed` → 204. It can be sent again. There is no way back, also not to a frozen one.
+- **Nothing has to be empty:** the money is on the account, not on the card. The last card can be closed too, and a new one issued.
+- The card's row stays, with `closed_at`, because the history says which card paid. Its number is "no such recipient" and is never
+  given out again. `changes` still lists it with `closedAt`, and the app keeps it out of sight.
+- **`ClosedCardsListener`** in `server/common` tells of closed cards, in the transaction that closes them, and also when an account takes its
+  cards with it. Accounts knows nothing of subscriptions.
+- The card's page has "Close card", which asks first. After closing, the main screen opens, as after closing an account.
+- Android, iOS-Compose and SwiftUI.

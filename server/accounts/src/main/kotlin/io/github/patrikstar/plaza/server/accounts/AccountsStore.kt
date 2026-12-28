@@ -57,7 +57,10 @@ internal class CardRecord(
     val isFrozen: Boolean,
     val name: String?,
     val issuedAt: Long,
-)
+    val closedAt: Long? = null,
+) {
+    val isOpen: Boolean get() = closedAt == null
+}
 
 internal class LedgerLine(
     val id: UUID,
@@ -118,8 +121,9 @@ internal object AccountsRecords {
     fun findAccountByIban(iban: String): AccountRecord? =
         Accounts.selectAll().where { Accounts.iban eq iban }.singleOrNull()?.toAccount()
 
-    fun findAccountByCard(number: String): AccountRecord? =
-        Cards.selectAll().where { Cards.number eq number }.singleOrNull()?.let { findAccount(it[Cards.accountId]) }
+    /** Also a closed one. */
+    fun findCardByNumber(number: String): CardRecord? =
+        Cards.selectAll().where { Cards.number eq number }.singleOrNull()?.toCard()
 
     /** `false` if there is an account with this id already, anybody's. */
     fun addAccount(account: AccountRecord): Boolean = Accounts.insertIgnore {
@@ -144,13 +148,14 @@ internal object AccountsRecords {
             .associate { it[Lines.accountId] to (it[balance] ?: 0) }
     }
 
-    /** The oldest first. */
+    /** The oldest first, closed ones too. */
     fun cards(accountIds: Collection<UUID>): List<CardRecord> =
         Cards.selectAll()
             .where { Cards.accountId inList accountIds }
             .orderBy(Cards.issuedAt to SortOrder.ASC, Cards.id to SortOrder.ASC)
             .map { it.toCard() }
 
+    /** Also a closed one. */
     fun findCard(id: UUID): CardRecord? = Cards.selectAll().where { Cards.id eq id }.singleOrNull()?.toCard()
 
     /** `false` when the id is taken. */
@@ -170,6 +175,10 @@ internal object AccountsRecords {
 
     fun setCardFrozen(id: UUID, isFrozen: Boolean) {
         Cards.update({ Cards.id eq id }) { it[Cards.isFrozen] = isFrozen }
+    }
+
+    fun closeCard(id: UUID, closedAt: Long) {
+        Cards.update({ Cards.id eq id }) { it[Cards.closedAt] = closedAt }
     }
 
     fun hasPendingPayment(accountId: UUID): Boolean = Lines.selectAll()
@@ -233,6 +242,7 @@ internal object AccountsRecords {
         isFrozen = this[Cards.isFrozen],
         name = this[Cards.name],
         issuedAt = this[Cards.issuedAt],
+        closedAt = this[Cards.closedAt],
     )
 
     private fun ResultRow.toLine() = LedgerLine(
@@ -280,6 +290,7 @@ private object Cards : Table("accounts_card") {
     val isFrozen = bool("is_frozen")
     val name = text("name").nullable()
     val issuedAt = long("issued_at")
+    val closedAt = long("closed_at").nullable()
 }
 
 private object Lines : Table("accounts_transaction") {

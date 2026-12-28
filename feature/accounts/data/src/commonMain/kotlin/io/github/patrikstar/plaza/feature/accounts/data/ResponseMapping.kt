@@ -30,6 +30,7 @@ internal fun CardResponse.toEntity(position: Int) = CardEntity(
     holder = holder,
     isFrozen = isFrozen,
     name = name,
+    closedAt = closedAt,
     position = position,
 )
 

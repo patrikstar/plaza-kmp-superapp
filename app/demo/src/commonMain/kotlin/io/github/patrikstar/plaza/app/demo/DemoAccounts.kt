@@ -26,6 +26,9 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
     private val lines = LinkedHashMap<String, TransactionResponse>()
     private var version = 0L
 
+    /** Told the ids, also of the cards that go with their account. */
+    var onCardsClosed: (Set<String>) -> Unit = {}
+
     init {
         val story = DemoAccountsStory(clock.now(), timeZone)
         story.accounts.forEach { accounts[it.id] = it }
@@ -40,10 +43,10 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
                 DemoAnswer.ok(AccountChangesResponse.serializer(), changes(request.query["after"]?.toLong() ?: 0))
             "cards" -> {
                 val id = request.path.getOrNull(CARD) ?: return DemoAnswer.notFound
-                if (request.path.getOrNull(CARD + 1) == "frozen") {
-                    freeze(id, request.read(CardFrozenRequest.serializer()).isFrozen)
-                } else {
-                    issueCard(id, request.read(IssueCardRequest.serializer()))
+                when (request.path.getOrNull(CARD + 1)) {
+                    "frozen" -> freeze(id, request.read(CardFrozenRequest.serializer()).isFrozen)
+                    "closed" -> closeCard(id)
+                    else -> issueCard(id, request.read(IssueCardRequest.serializer()))
                 }
             }
             else -> if (request.path.getOrNull(RESOURCE + 1) == "closed") {
@@ -59,7 +62,8 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
     fun findOpenIn(currency: String): AccountResponse? =
         accounts.values.firstOrNull { it.closedAt == null && it.currency == currency }
 
-    fun findCard(id: String): CardResponse? = cards[id]
+    /** An open one. */
+    fun findCard(id: String): CardResponse? = cards[id]?.takeIf { it.closedAt == null }
 
     /** Moves money into the account, or out of it, and tells the app. */
     @OptIn(ExperimentalUuidApi::class)
@@ -121,6 +125,7 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
         if (isWaiting) return conflict(AccountsApiErrorCodes.PAYMENT_PENDING)
         if (account.balanceMinor != 0L) return conflict(AccountsApiErrorCodes.NOT_EMPTY)
         accounts[id] = account.copy(closedAt = clock.now().toEpochMilliseconds())
+        onCardsClosed(cards.values.filter { it.accountId == id }.map { it.id }.toSet())
         return changed()
     }
 
@@ -145,19 +150,16 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
     }
 
     private fun freeze(id: String, isFrozen: Boolean): DemoAnswer {
+        val card = findCard(id) ?: return DemoAnswer.notFound
+        cards[id] = card.with(isFrozen = isFrozen)
+        return changed()
+    }
+
+    private fun closeCard(id: String): DemoAnswer {
         val card = cards[id] ?: return DemoAnswer.notFound
-        cards[id] = CardResponse(
-            card.id,
-            card.accountId,
-            card.network,
-            card.number,
-            card.expiryMonth,
-            card.expiryYear,
-            card.cvv,
-            card.holder,
-            isFrozen,
-            card.name,
-        )
+        if (card.closedAt != null) return DemoAnswer.done
+        cards[id] = card.with(closedAt = clock.now().toEpochMilliseconds())
+        onCardsClosed(setOf(id))
         return changed()
     }
 
@@ -185,6 +187,20 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
         const val CVV_DIGITS = 3
     }
 }
+
+private fun CardResponse.with(isFrozen: Boolean = this.isFrozen, closedAt: Long? = this.closedAt) = CardResponse(
+    id = id,
+    accountId = accountId,
+    network = network,
+    number = number,
+    expiryMonth = expiryMonth,
+    expiryYear = expiryYear,
+    cvv = cvv,
+    holder = holder,
+    isFrozen = isFrozen,
+    name = name,
+    closedAt = closedAt,
+)
 
 /** What a line of the ledger knows of its payment. */
 internal class DemoLinePayment(val id: String, val status: String, val purpose: String? = null)

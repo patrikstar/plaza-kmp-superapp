@@ -12,7 +12,7 @@ data class LedgerAccount(
     val isOpen: Boolean,
 )
 
-/** A card of an open [account]. */
+/** An open card of an open [account]. */
 class LedgerCard(val id: UUID, val account: LedgerAccount, val isFrozen: Boolean)
 
 /**
@@ -27,10 +27,10 @@ interface Ledger {
     /** The open account with this IBAN. */
     fun findByIban(iban: String): LedgerAccount?
 
-    /** The open account this card spends from. */
+    /** The open account this card spends from; `null` also when the card is closed. */
     fun findByCard(number: String): LedgerAccount?
 
-    /** `null` also when its account is closed. */
+    /** `null` also when it is closed, or its account is. */
     fun findCard(cardId: UUID): LedgerCard?
 
     /** The open accounts of [userId]: one in a currency (ADR-038). */

@@ -135,6 +135,24 @@ class PlazaDatabaseMigrationTest {
         assertEquals(listOf("gym"), query(withoutACard))
     }
 
+    @Test
+    fun version8KeepsTheCardsAsOpen() = runTest {
+        createDatabase(version = 8) {
+            execSQL(
+                "INSERT INTO accounts_account " +
+                    "(id, name, iban, currency_code, currency_fraction_digits, balance_minor, position) " +
+                    "VALUES ('main', 'Main', 'UA21', 'UAH', 2, 0, 0)",
+            )
+            execSQL(
+                "INSERT INTO accounts_card " +
+                    "(id, account_id, network, number, expiry_month, expiry_year, cvv, holder, is_frozen, position) " +
+                    "VALUES ('visa', 'main', 'visa', '4111111111111111', 8, 2029, '417', 'OLENA', 0, 0)",
+            )
+        }
+
+        assertEquals(listOf("visa"), query("SELECT id FROM accounts_card WHERE closed_at IS NULL"))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

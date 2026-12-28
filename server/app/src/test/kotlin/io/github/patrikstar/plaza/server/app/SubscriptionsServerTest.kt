@@ -1,7 +1,9 @@
 package io.github.patrikstar.plaza.server.app
 
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountsSignal
 import io.github.patrikstar.plaza.feature.accounts.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.CardResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeProblems
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeResponse
@@ -205,19 +207,85 @@ class SubscriptionsServerTest {
         olena.chargedOnce(id) { it.status == ChargeStatuses.PAID }
     }
 
+    /** As when the subscription was saved while the card was being closed. */
     @Test
-    fun aCardThatIsGoneTurnsPayingOff() = bankWithDatabase { olena, _, postgres ->
+    fun aCardThatIsGoneIsNoticedOnThePaymentDayToo() = bankWithDatabase { olena, _, postgres ->
+        val card = olena.issuedCard(olena.opened("Main", "UAH"))
+        val id = UUID.randomUUID().toString()
+        val tomorrow = LocalDate.now(ZoneOffset.UTC).plusDays(1).toString()
+        olena.subscribe(gym(card).copy(firstOn = tomorrow), id).expect(HttpStatusCode.NoContent)
+        postgres.execute("UPDATE accounts_card SET closed_at = 1")
+        postgres.execute("UPDATE subscriptions_subscription SET charge_at = 1, first_on = '${today()}'")
+
+        assertEquals(ChargeResponse(today(), ChargeStatuses.MISSED, ChargeProblems.CARD_GONE), olena.charged(id))
+        assertEquals(null, olena.subscriptions().single().cardId)
+    }
+
+    @Test
+    fun aClosedCardAsksForAnotherOneBeforeThePaymentDay() = bank { olena, _ ->
+        val main = olena.opened("Main", "UAH")
+        val card = olena.issuedCard(main)
+        val before = olena.balance()
+        val tomorrow = LocalDate.now(ZoneOffset.UTC).plusDays(1).toString()
+        val id = UUID.randomUUID().toString()
+        olena.subscribe(gym(card).copy(firstOn = tomorrow), id).expect(HttpStatusCode.NoContent)
+        val socket = olena.connect()
+        socket.nextText() // Listening.
+
+        repeat(2) { olena.close(card).expect(HttpStatusCode.NoContent) }
+
+        val gone = ChargeResponse(tomorrow, ChargeStatuses.MISSED, ChargeProblems.CARD_GONE)
+        assertEquals(null to gone, olena.subscriptions().single().let { it.cardId to it.charge })
+        assertEquals(
+            setOf(AccountsSignal.CHANGED, SubscriptionsSignal.CHANGED),
+            setOf(socket.nextText(), socket.nextText()),
+        )
+        socket.close()
+
+        // Another card pays that very day.
+        olena.issueCard(IssueCardRequest(main.id, "visa")).expect(HttpStatusCode.NoContent)
+        val other = olena.changes().cards.last()
+        olena.subscribe(gym(other).copy(firstOn = tomorrow), id).expect(HttpStatusCode.NoContent)
+        assertEquals(other.id to null, olena.subscriptions().single().let { it.cardId to it.charge })
+        olena.subscribe(gym(other), id).expect(HttpStatusCode.NoContent)
+        assertEquals(ChargeStatuses.PAID, olena.charged(id).status)
+        assertEquals(before - 100_00, olena.balance())
+    }
+
+    @Test
+    fun whatAClosedCardHasPaidStaysPaid() = bank { olena, _ ->
+        val main = olena.opened("Main", "UAH")
+        val card = olena.issuedCard(main)
+        val id = UUID.randomUUID().toString()
+        olena.subscribe(gym(card), id).expect(HttpStatusCode.NoContent)
+        olena.chargedOnce(id) { it.status == ChargeStatuses.PAID }
+        val before = olena.balance()
+
+        olena.close(card).expect(HttpStatusCode.NoContent)
+        val nextMonth = olena.subscriptions().single().charge!!
+        assertEquals(ChargeProblems.CARD_GONE, nextMonth.problem)
+        assertTrue(nextMonth.dueOn > today(), nextMonth.dueOn)
+        olena.issueCard(IssueCardRequest(main.id, "visa")).expect(HttpStatusCode.NoContent)
+        olena.subscribe(gym(olena.changes().cards.last()), id).expect(HttpStatusCode.NoContent)
+        delay(SEVERAL_ROUNDS)
+
+        assertEquals(before, olena.balance())
+        assertEquals(card.id, olena.changes().transactions.last().cardId)
+    }
+
+    @Test
+    fun aClosedAccountTurnsPayingOffAtOnce() = bank { olena, _ ->
         olena.opened("Main", "UAH")
         val euros = olena.opened("Euros", "EUR")
         val id = UUID.randomUUID().toString()
         val tomorrow = LocalDate.now(ZoneOffset.UTC).plusDays(1).toString()
         val inEuros = gym(olena.issuedCard(euros)).copy(currency = "EUR", firstOn = tomorrow)
         olena.subscribe(inEuros, id).expect(HttpStatusCode.NoContent)
-        olena.close(euros).expect(HttpStatusCode.NoContent)
-        postgres.execute("UPDATE subscriptions_subscription SET charge_at = 1, first_on = '${today()}'")
 
-        assertEquals(ChargeResponse(today(), ChargeStatuses.MISSED, ChargeProblems.CARD_GONE), olena.charged(id))
-        assertEquals(null, olena.subscriptions().single().cardId)
+        olena.close(euros).expect(HttpStatusCode.NoContent)
+
+        val subscription = olena.subscriptions().single()
+        assertEquals(null to ChargeProblems.CARD_GONE, subscription.cardId to subscription.charge?.problem)
     }
 
     @Test

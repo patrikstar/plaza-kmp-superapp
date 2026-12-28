@@ -26,7 +26,8 @@ public data class AccountEntity(
 
 /**
  * A payment card of an account. The money is simulated, and so is the card: its number, expiry and CVV are made up, and
- * stored in plain text (a real app never keeps a CVV). [network] is a stable key (`visa`, `mastercard`).
+ * stored in plain text (a real app never keeps a CVV). [network] is a stable key (`visa`, `mastercard`). A card that is closed
+ * on its own has [closedAt]; one that went with its account doesn't.
  */
 @Entity(
     tableName = "accounts_card",
@@ -51,6 +52,7 @@ public data class CardEntity(
     val holder: String,
     @ColumnInfo(name = "is_frozen") val isFrozen: Boolean,
     val name: String?,
+    @ColumnInfo(name = "closed_at") val closedAt: Long?,
     val position: Int,
 )
 

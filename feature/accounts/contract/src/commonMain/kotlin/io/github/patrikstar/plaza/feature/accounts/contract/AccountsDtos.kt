@@ -6,7 +6,7 @@ import kotlinx.serialization.Serializable
  * @property version what to ask after next time, once [hasMore] is `false`; before that, the last transaction's
  *   [TransactionResponse.version].
  * @property accounts all of mine, closed ones too, the oldest first; like [cards], always complete.
- * @property cards in the order of their accounts; those of one account, the oldest first.
+ * @property cards closed ones too, in the order of their accounts; those of one account, the oldest first.
  */
 @Serializable
 public data class AccountChangesResponse(
@@ -42,6 +42,8 @@ public object AccountKinds {
  * A plain class: its number must not get into a log through `toString()`.
  *
  * @property name what its owner calls it to tell the cards of an account apart; `null` for a card without a name.
+ * @property closedAt in epoch milliseconds; `null` while it is open, also when its account is closed. The history still
+ *   says what a closed card paid.
  */
 @Serializable
 public class CardResponse(
@@ -55,6 +57,7 @@ public class CardResponse(
     public val holder: String,
     public val isFrozen: Boolean,
     public val name: String? = null,
+    public val closedAt: Long? = null,
 )
 
 /**

@@ -38,6 +38,7 @@ import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.subscriptions.contract.BillingSchedule
+import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeProblems
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeStatuses
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ServicesResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionCategories
@@ -176,6 +177,20 @@ class InAppDemoServerTest {
         assertTrue(mine().none { it.id == "mine" })
         fixture.server.restart()
         assertEquals(5, mine().size)
+    }
+
+    @Test
+    fun aClosedCardLeavesItsSubscriptionsWithoutOne() = demo { fixture ->
+        suspend fun mine() = fixture.http.get(SubscriptionsApi()).body<SubscriptionsResponse>().subscriptions
+        val paid = mine().first { it.cardId != null }
+
+        repeat(2) { fixture.http.put(AccountsApi.CardClosed(paid.cardId!!)) }
+
+        assertNotNull(fixture.bank().cards.single { it.id == paid.cardId }.closedAt)
+        val left = mine().single { it.id == paid.id }
+        assertEquals(null to ChargeProblems.CARD_GONE, left.cardId to left.charge?.problem)
+        fixture.passAMinute()
+        assertTrue(fixture.received().containsAll(listOf(AccountsSignal.CHANGED, SubscriptionsSignal.CHANGED)))
     }
 
     @Test

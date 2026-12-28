@@ -10,14 +10,14 @@ import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlinx.coroutines.flow.Flow
 
 /**
- * [AccountsSource] with what only this feature does: it opens and closes accounts, and issues and freezes cards. Whatever
+ * [AccountsSource] with what only this feature does: it opens and closes accounts, and issues, freezes and closes cards. Whatever
  * changes something needs the network, and shows here before it returns.
  *
  * Failures are [Outcome.Failure] with an ADR-009 code, never exceptions; a missing account or card is
  * `CommonErrorCodes.NOT_FOUND`.
  */
 public interface AccountsRepository : AccountsSource {
-    /** `null` when there is no such card, or its account is closed. */
+    /** `null` when there is no such card, or it is closed, alone or with its account. */
     public fun observeCard(id: CardId): Flow<BankCard?>
 
     /**
@@ -39,4 +39,10 @@ public interface AccountsRepository : AccountsSource {
     public suspend fun issueCard(id: CardId, accountId: AccountId, network: CardNetwork, name: String?): Outcome<Unit>
 
     public suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit>
+
+    /**
+     * Closes the card for good. The money stays on its account, and what the card paid stays in the history. Closing it again
+     * changes nothing.
+     */
+    public suspend fun closeCard(id: CardId): Outcome<Unit>
 }

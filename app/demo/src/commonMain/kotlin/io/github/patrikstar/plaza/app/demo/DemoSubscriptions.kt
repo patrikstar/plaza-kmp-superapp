@@ -32,6 +32,10 @@ internal class DemoSubscriptions(
 ) {
     private val subscriptions = story(today).associateByTo(LinkedHashMap()) { it.id }
 
+    init {
+        accounts.onCardsClosed = ::turnOffPaying
+    }
+
     fun answer(request: DemoRequest): DemoAnswer {
         val id = request.path.getOrNull(2)
         return when {
@@ -94,6 +98,20 @@ internal class DemoSubscriptions(
         }
         val status = if (problem == null) ChargeStatuses.PAID else ChargeStatuses.FAILED
         subscriptions[id] = subscription.copy(charge = ChargeResponse(today.toString(), status, problem))
+    }
+
+    /** Asks for another card before the payment day, as the server does. */
+    private fun turnOffPaying(cardIds: Set<String>) {
+        val paid = subscriptions.values.filter { it.cardId in cardIds }
+        if (paid.isEmpty()) return
+        paid.forEach { subscription ->
+            val isPaidToday = subscription.charge == ChargeResponse(today.toString(), ChargeStatuses.PAID)
+            val from = if (isPaidToday) today.plus(1, DateTimeUnit.DAY) else today
+            val day = BillingSchedule.nextOn(LocalDate.parse(subscription.firstOn), subscription.period, from) ?: today
+            val charge = ChargeResponse(day.toString(), ChargeStatuses.MISSED, ChargeProblems.CARD_GONE)
+            subscriptions[subscription.id] = subscription.copy(cardId = null, charge = charge)
+        }
+        tellTheApp()
     }
 
     private fun tellTheApp(): DemoAnswer {

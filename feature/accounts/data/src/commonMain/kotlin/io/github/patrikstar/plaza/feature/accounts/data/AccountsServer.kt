@@ -35,6 +35,8 @@ internal interface AccountsServer {
 
     suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit>
 
+    suspend fun closeCard(id: CardId): Outcome<Unit>
+
     /**
      * Calls [onChange] whenever there may be something new, first of all when the connection opens. Throws when it can't
      * be opened, or is lost.
@@ -70,6 +72,10 @@ internal class KtorAccountsServer(
 
     override suspend fun setCardFrozen(id: CardId, isFrozen: Boolean): Outcome<Unit> = networkCall {
         http.put(AccountsApi.CardFrozen(id.value)) { setBody(CardFrozenRequest(isFrozen)) }
+    }
+
+    override suspend fun closeCard(id: CardId): Outcome<Unit> = networkCall {
+        http.put(AccountsApi.CardClosed(id.value))
     }
 
     override suspend fun listen(onChange: suspend () -> Unit) = live.listenFor(AccountsSignal.CHANGED, onChange)

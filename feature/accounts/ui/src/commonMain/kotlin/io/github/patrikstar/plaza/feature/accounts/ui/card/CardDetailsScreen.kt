@@ -15,6 +15,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -39,9 +40,11 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffol
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.effect.ObserveEffects
+import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.accounts.presentation.card.CardDetailsDialog
 import io.github.patrikstar.plaza.feature.accounts.presentation.card.CardDetailsEffect
 import io.github.patrikstar.plaza.feature.accounts.presentation.card.CardDetailsIntent
 import io.github.patrikstar.plaza.feature.accounts.presentation.card.CardDetailsUiState
@@ -58,6 +61,10 @@ import io.github.patrikstar.plaza.feature.accounts.ui.resources.card_loading
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.card_show_details
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.card_title
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.card_unfrozen_done
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_card
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_card_body
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_card_confirm
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_card_title
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
@@ -86,7 +93,23 @@ public fun CardDetailsRoute(
         snackbarHostState = snackbarHostState,
         modifier = modifier,
     )
-    ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
+    ScreenOverlays(
+        overlays = overlays,
+        onDismiss = viewModel::onDialogDismissed,
+        onAction = viewModel::onDialogAction,
+        featureDialog = { dialog, onDismiss ->
+            if (dialog is CardDetailsDialog.ConfirmClose) {
+                ConfirmDialog(
+                    title = stringResource(Res.string.close_card_title, dialog.cardLast4),
+                    body = stringResource(Res.string.close_card_body),
+                    confirmText = stringResource(Res.string.close_card_confirm),
+                    onConfirm = { viewModel.onIntent(CardDetailsIntent.CloseConfirmed) },
+                    onDismiss = onDismiss,
+                    isDestructive = true,
+                )
+            }
+        },
+    )
 }
 
 @Composable
@@ -152,6 +175,12 @@ internal fun CardDetailsScreen(
                         direction = AmountDirection.Neutral,
                         accessibilityLabel = state.balance,
                     )
+                }
+                TextButton(
+                    onClick = { onIntent(CardDetailsIntent.CloseClicked) },
+                    modifier = Modifier.align(Alignment.End),
+                ) {
+                    Text(stringResource(Res.string.close_card), color = PlazaTheme.colors.textSecondary)
                 }
             }
         }

@@ -27,6 +27,10 @@ internal fun Route.accountsRoutes(accounts: AccountsService) {
             accounts.issueCard(call.signedInUser().id, it.id, call.receive())
             call.respond(HttpStatusCode.NoContent)
         }
+        put<AccountsApi.CardClosed> {
+            accounts.closeCard(call.signedInUser().id, it.id)
+            call.respond(HttpStatusCode.NoContent)
+        }
         put<AccountsApi.CardFrozen> {
             accounts.setCardFrozen(call.signedInUser().id, it.id, call.receive<CardFrozenRequest>().isFrozen)
             call.respond(HttpStatusCode.NoContent)

@@ -86,6 +86,13 @@ internal class FakeAccountsServer : AccountsServer {
         }
     }
 
+    override suspend fun closeCard(id: CardId): Outcome<Unit> = answer {
+        val index = cards.indexOfFirst { it.id == id.value }
+        val card = cards[index]
+        cards[index] = card(card.id, card.accountId, card.isFrozen, card.network, card.name, closedAt = NOW + version)
+        version++
+    }
+
     override suspend fun listen(onChange: suspend () -> Unit) {
         failure?.let { throw IOException(it.code) }
         val signals = Channel<Unit>(Channel.UNLIMITED).also { connections += it }
@@ -133,6 +140,7 @@ internal class FakeAccountsServer : AccountsServer {
         isFrozen: Boolean,
         network: String = "visa",
         name: String? = null,
+        closedAt: Long? = null,
     ) = CardResponse(
         id = id,
         accountId = accountId,
@@ -144,6 +152,7 @@ internal class FakeAccountsServer : AccountsServer {
         holder = "DMYTRO",
         isFrozen = isFrozen,
         name = name,
+        closedAt = closedAt,
     )
 
     private inline fun <T> answer(block: () -> T): Outcome<T> =

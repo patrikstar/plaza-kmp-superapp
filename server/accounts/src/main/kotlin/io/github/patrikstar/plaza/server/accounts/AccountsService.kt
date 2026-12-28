@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.feature.accounts.contract.OpenAccountRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
 import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.ClosedCardsListener
 import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.VerifiedIdentities
@@ -33,6 +34,7 @@ internal class AccountsService(
     private val store: AccountsStore,
     private val identities: VerifiedIdentities,
     private val unsettled: UnsettledMoney,
+    private val closedCards: ClosedCardsListener,
     private val live: LiveConnections,
     private val clock: Clock,
     random: RandomGenerator,
@@ -82,9 +84,10 @@ internal class AccountsService(
      */
     suspend fun closeAccount(userId: UUID, accountId: String) {
         val id = uuid(accountId)
-        change {
+        changeWithClosedCards(userId) {
             val customer = lock(userId)
             val account = requireOwnAccount(id, userId)
+            val closing = if (account.isOpen) cards(listOf(id)).filter { it.isOpen } else emptyList()
             if (account.isOpen) {
                 // Also money that is held for them: it must have somewhere to go (ADR-050).
                 if (hasPendingPayment(id) || account.currency in unsettled.currenciesOf(userId)) {
@@ -96,7 +99,7 @@ internal class AccountsService(
                 closeAccount(id, clock.millis())
                 customer.nextVersion()
             }
-            customer
+            Closing(customer, closing)
         }
     }
 
@@ -131,13 +134,30 @@ internal class AccountsService(
         }
     }
 
+    /** For good; the money stays on the account. What the card paid stays in the history, and its number is never given out again. */
+    suspend fun closeCard(userId: UUID, cardId: String) {
+        val id = uuid(cardId)
+        changeWithClosedCards(userId) {
+            val customer = lock(userId)
+            val card = findCard(id) ?: throw cardNotFound()
+            val account = findAccount(card.accountId)?.takeIf { it.userId == userId } ?: throw cardNotFound()
+            // One that went with its account is closed already.
+            val closing = listOf(card).filter { it.isOpen && account.isOpen }
+            closing.forEach {
+                closeCard(it.id, clock.millis())
+                customer.nextVersion()
+            }
+            Closing(customer, closing)
+        }
+    }
+
     suspend fun setCardFrozen(userId: UUID, cardId: String, isFrozen: Boolean) {
         val id = uuid(cardId)
         change {
             val customer = lock(userId)
             val card =
-                findCard(id)?.takeIf { findAccount(it.accountId)?.isOpenOf(userId) == true }
-                    ?: throw notFound("This card")
+                findCard(id)?.takeIf { it.isOpen && findAccount(it.accountId)?.isOpenOf(userId) == true }
+                    ?: throw cardNotFound()
             if (card.isFrozen != isFrozen) {
                 setCardFrozen(id, isFrozen)
                 customer.nextVersion()
@@ -151,6 +171,19 @@ internal class AccountsService(
         val customer = store.transaction { block().also { if (it.isChanged) saveVersion(it) } }
         // After the transaction: whoever hears of the change must find it. Also the user's other devices.
         if (customer.isChanged) live.send(customer.userId, AccountsSignal.CHANGED)
+    }
+
+    private class Closing(val customer: Customer, val cards: List<CardRecord>)
+
+    /** [change] for a [block] that closes cards: whoever charges them stops in the same transaction. */
+    private suspend fun changeWithClosedCards(userId: UUID, block: AccountsRecords.() -> Closing) {
+        var isHeard = false
+        change {
+            val closing = block()
+            isHeard = closing.cards.isNotEmpty() && closedCards.onClosed(closing.cards.mapTo(mutableSetOf()) { it.id })
+            closing.customer
+        }
+        if (isHeard) closedCards.announce(userId)
     }
 
     private fun AccountsRecords.lock(userId: UUID): Customer =
@@ -212,7 +245,7 @@ internal class AccountsService(
             id = id,
             accountId = account.id,
             network = card.network,
-            number = generateSequence { numbers.card(card.network) }.first { findAccountByCard(it) == null },
+            number = generateSequence { numbers.card(card.network) }.first { findCardByNumber(it) == null },
             expiryMonth = expiry.monthValue,
             expiryYear = expiry.year,
             cvv = numbers.digits(CVV_LENGTH),
@@ -247,6 +280,7 @@ private fun CardRecord.toResponse() = CardResponse(
     holder = holder,
     isFrozen = isFrozen,
     name = name,
+    closedAt = closedAt,
 )
 
 private fun LedgerLine.toResponse() = TransactionResponse(
@@ -265,6 +299,8 @@ private fun LedgerLine.toResponse() = TransactionResponse(
 )
 
 private fun accountNotFound() = notFound("This account")
+
+private fun cardNotFound() = notFound("This card")
 
 private fun currencyTaken() =
     conflict(AccountsApiErrorCodes.CURRENCY_TAKEN, "There is an account in this currency")

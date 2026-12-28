@@ -17,6 +17,7 @@ import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNotNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
@@ -139,6 +140,35 @@ class AccountsServerTest {
                 TransfersApiErrorCodes.RECIPIENT_NOT_FOUND,
             )
         }
+    }
+
+    @Test
+    fun aClosedCardIsGoneForGoodAndTheMoneyStays() = bank { olena, taras ->
+        val main = olena.opened("Main", "UAH")
+        val his = taras.opened("Main", "UAH")
+        val card = olena.issuedCard(main)
+        assertProblem(taras.close(card), HttpStatusCode.NotFound, ApiErrorCodes.NOT_FOUND)
+
+        val before = olena.changes().version
+        repeat(2) { olena.close(card).expect(HttpStatusCode.NoContent) }
+
+        val bank = olena.changes()
+        assertEquals(before + 1, bank.version)
+        assertNotNull(bank.cards.single().closedAt)
+        assertEquals(50_000_00L, bank.accounts.single().balanceMinor)
+        assertProblem(
+            olena.call(HttpMethod.Put, "$ACCOUNTS/cards/${card.id}/frozen", CardFrozenRequest(true)),
+            HttpStatusCode.NotFound,
+            ApiErrorCodes.NOT_FOUND,
+        )
+        assertProblem(
+            taras.pay(his, RecipientAccountDto(RecipientAccountDto.KIND_CARD, card.number), 1_00),
+            HttpStatusCode.UnprocessableEntity,
+            TransfersApiErrorCodes.RECIPIENT_NOT_FOUND,
+        )
+        // The account goes on, also with a new card.
+        olena.issueCard(IssueCardRequest(main.id, "visa")).expect(HttpStatusCode.NoContent)
+        assertEquals(listOf(true, false), olena.changes().cards.map { it.closedAt != null })
     }
 
     @Test

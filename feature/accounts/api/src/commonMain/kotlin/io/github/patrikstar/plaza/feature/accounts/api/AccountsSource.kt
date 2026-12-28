@@ -17,7 +17,7 @@ public interface AccountsSource {
     /** Those that were closed, the last closed first. Only their history is left. */
     public fun observeClosedAccounts(): Flow<List<BankAccount>>
 
-    /** Every card of an open account, in the bank's order: those of one account, the oldest first. */
+    /** Every open card of an open account, in the bank's order: those of one account, the oldest first. */
     public fun observeCards(): Flow<List<BankCard>>
 
     /**
