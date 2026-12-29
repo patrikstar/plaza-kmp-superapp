@@ -20,6 +20,7 @@ public data class AccountChangesResponse(
 /**
  * @property kind one of [AccountKinds]. An app leaves out accounts of a kind it doesn't know.
  * @property closedAt in epoch milliseconds; `null` while it is open. A closed account only has a history.
+ * @property rateBasisPoints what [AccountKinds.SAVINGS] earn a year, in hundredths of a percent; `null` for other kinds.
  */
 @Serializable
 public data class AccountResponse(
@@ -30,12 +31,16 @@ public data class AccountResponse(
     val currency: String,
     val balanceMinor: Long,
     val closedAt: Long? = null,
+    val rateBasisPoints: Int? = null,
 )
 
-/** Values of [AccountResponse.kind]; deposits, loans and credit accounts will be more of them (ADR-038). */
+/** Values of [AccountResponse.kind]; loans and credit accounts will be more of them (ADR-038). */
 public object AccountKinds {
     /** For everyday money, with any number of debit cards, also none. */
     public const val CURRENT: String = "current"
+
+    /** Earns interest every month ([SavingsInterest]). No cards, and only its owner moves money there and back. */
+    public const val SAVINGS: String = "savings"
 }
 
 /**
@@ -110,14 +115,32 @@ public object TransactionKinds {
     /** A rejected payment coming back. */
     public const val REFUND: String = "refund"
 
+    /** What savings have earned in a month, or until they were closed. */
+    public const val INTEREST: String = "interest"
+
     /** Only in the app's demo so far. */
     public const val INCOME: String = "income"
     public const val CARD_PAYMENT: String = "card_payment"
 }
 
-/** @property currency one of [AccountsRules.CURRENCIES]. */
+/**
+ * @property currency one of [AccountsRules.CURRENCIES].
+ * @property kind one of [AccountKinds].
+ */
 @Serializable
-public data class OpenAccountRequest(val name: String, val currency: String)
+public data class OpenAccountRequest(
+    val name: String,
+    val currency: String,
+    val kind: String = AccountKinds.CURRENT,
+)
+
+/** One for each currency savings can be opened in. */
+@Serializable
+public data class SavingsRatesResponse(val rates: List<SavingsRateResponse>)
+
+/** @property rateBasisPoints a year, in hundredths of a percent. */
+@Serializable
+public data class SavingsRateResponse(val currency: String, val rateBasisPoints: Int)
 
 /**
  * @property accountId the account the card spends from.

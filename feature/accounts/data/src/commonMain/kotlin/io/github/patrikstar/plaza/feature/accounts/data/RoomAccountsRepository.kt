@@ -8,6 +8,7 @@ import io.github.patrikstar.plaza.core.common.outcome.map
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AccountRules
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
 import io.github.patrikstar.plaza.feature.accounts.api.BankCard
@@ -16,6 +17,7 @@ import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
 import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
 import io.github.patrikstar.plaza.feature.accounts.api.CardPaymentsSource
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionCursor
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionFilter
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionId
@@ -26,7 +28,10 @@ import io.github.patrikstar.plaza.feature.accounts.database.AccountsDao
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsErrorCodes
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
+import io.github.patrikstar.plaza.shared.kernel.bankCurrency
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emitAll
@@ -44,19 +49,31 @@ import kotlinx.datetime.plus
  *
  * Also Budget's [CardPaymentsSource] (ADR-029), which never waits for the network: it shows what is here.
  *
+ * @param now read whenever something changes: savings earn every day.
  * @param timeZone read on every call: it changes when the user travels.
  */
 internal class RoomAccountsRepository(
     private val dao: AccountsDao,
     private val server: AccountsServer,
     private val sync: AccountsSync,
+    private val now: () -> Instant,
     private val timeZone: () -> TimeZone,
 ) : AccountsRepository, CardPaymentsSource {
 
     override fun observeAccounts(): Flow<List<BankAccount>> = whenLoaded {
-        dao.observeAccounts()
+        dao.observeAccounts(AccountKind.Current.key)
             .map { rows -> AccountRules.inDisplayOrder(rows.map { it.toDomain(timeZone()) }) }
             .distinctUntilChanged()
+    }
+
+    override fun observeSavings(): Flow<List<SavingsAccount>> = whenLoaded {
+        val kind = AccountKind.Savings.key
+        combine(dao.observeAccounts(kind), dao.observeMovements(kind)) { rows, movements ->
+            val byAccount = movements.groupBy { it.accountId }
+            val savings = rows.map { it.toSavings(byAccount[it.id].orEmpty(), now(), timeZone()) }
+            val inOrder = AccountRules.inDisplayOrder(savings.map { it.account })
+            savings.sortedBy { inOrder.indexOf(it.account) }
+        }.distinctUntilChanged()
     }
 
     override fun observeClosedAccounts(): Flow<List<BankAccount>> = whenLoaded {
@@ -72,7 +89,14 @@ internal class RoomAccountsRepository(
     }
 
     override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> =
-        server.openAccount(id, name, currency).thenShown()
+        server.openAccount(id, name, currency, AccountKind.Current).thenShown()
+
+    override suspend fun savingsRates(): Outcome<Map<Currency, Int>> = outcomeOf {
+        server.savingsRates().getOrThrow().rates.associate { bankCurrency(it.currency) to it.rateBasisPoints }
+    }
+
+    override suspend fun openSavings(id: AccountId, name: String, currency: Currency): Outcome<Unit> =
+        server.openAccount(id, name, currency, AccountKind.Savings).thenShown()
 
     override suspend fun closeAccount(id: AccountId): Outcome<Unit> = server.closeAccount(id).thenShown()
 

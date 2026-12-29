@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.feature.accounts.data
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.network.MAX_RETRY_DELAY
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AccountRules
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsApiErrorCodes
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsRules
@@ -91,7 +92,7 @@ class AccountsSyncTest {
         bank.sync.refresh().getOrThrow()
 
         assertNull(bank.dao.syncedVersion())
-        assertTrue(bank.dao.observeAccounts().first().isEmpty())
+        assertTrue(bank.dao.observeAccounts(AccountKind.Current.key).first().isEmpty())
     }
 
     @Test

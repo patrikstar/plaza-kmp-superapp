@@ -20,11 +20,15 @@ public data class OverviewUiState(
     /** The bank opens accounts only for people it knows (ADR-037). `null` while that isn't known. */
     val identity: IdentityStatus? = null,
     val hasClosedAccounts: Boolean = false,
+    /** Under the slider, not in it (ADR-055). */
+    val savings: List<SavingsItem> = emptyList(),
+    /** There is a currency with a current account and without savings. */
+    val canOpenSavings: Boolean = false,
 ) {
     /** How the app addresses the user. */
     val firstName: String? get() = userName?.trim()?.substringBefore(' ')
 
-    val canTransfer: Boolean get() = slides.count { it is OverviewSlide.Account } > 1
+    val canTransfer: Boolean get() = slides.count { it is OverviewSlide.Account } + savings.size > 1
 
     /** A card needs an account, so without accounts there is nothing at all. */
     val isEmpty: Boolean get() = !isLoading && slides.none { it is OverviewSlide.Account }
@@ -32,6 +36,9 @@ public data class OverviewUiState(
 
 /** [id] is `MiniApp.id`: each UI looks up the title and the icon by it. [badge] is the number on the icon, none for `0`. */
 public data class MiniAppItem(val id: String, val badge: Int = 0)
+
+/** [rate] is what they earn a year (`10%`). */
+public data class SavingsItem(val accountId: String, val name: String, val rate: String, val balance: String)
 
 /** One page of the slider on the main screen. [key] is stable: the page in front stays when others come or go. */
 public sealed interface OverviewSlide {
@@ -99,6 +106,11 @@ public sealed interface OverviewIntent {
 
     /** The first account. Leads to the identity check first, as long as it isn't passed. */
     public data object OpenAccountClicked : OverviewIntent
+
+    /** Opens their history. */
+    public data class SavingsClicked(val accountId: String) : OverviewIntent
+
+    public data object OpenSavingsClicked : OverviewIntent
 
     /** From the account of the slide in front ([OverviewSlide.accountId]). */
     public data class TransferClicked(val fromAccountId: String?) : OverviewIntent

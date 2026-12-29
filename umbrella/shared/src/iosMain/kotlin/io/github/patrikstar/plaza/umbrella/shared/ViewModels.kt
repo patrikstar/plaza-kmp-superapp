@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.umbrella.shared
 
 import io.github.patrikstar.plaza.core.paging.PagedItems
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.presentation.card.CardDetailsViewModel
 import io.github.patrikstar.plaza.feature.accounts.presentation.cardpayment.CardPaymentViewModel
@@ -192,7 +193,8 @@ object ViewModels : KoinComponent {
     /** The history itself: it isn't in the ViewModel's state. One per screen, like the ViewModel. */
     fun historyItems(viewModel: AccountHistoryViewModel): PagedItems<HistoryItem> = PagedItems(viewModel.history)
 
-    fun openAccount(store: ScreenViewModelStore): OpenAccountViewModel = store.getOrCreate { get<OpenAccountViewModel>() }
+    fun openAccount(store: ScreenViewModelStore): OpenAccountViewModel =
+        store.getOrCreate { get<OpenAccountViewModel> { parametersOf(AccountKind.Current) } }
 
     fun issueCard(store: ScreenViewModelStore): IssueCardViewModel = store.getOrCreate { get<IssueCardViewModel>() }
 

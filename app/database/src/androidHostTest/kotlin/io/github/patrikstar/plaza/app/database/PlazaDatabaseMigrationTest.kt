@@ -250,6 +250,24 @@ class PlazaDatabaseMigrationTest {
         assertEquals(listOf("lviv"), query("SELECT id FROM split_group WHERE synced_version = 0"))
     }
 
+    @Test
+    fun version12KeepsTheAccountsAsCurrentAndAsksForAllAgain() = runTest {
+        createDatabase(version = 12) {
+            execSQL(
+                "INSERT INTO accounts_account " +
+                    "(id, name, iban, currency_code, currency_fraction_digits, balance_minor, position) " +
+                    "VALUES ('main', 'Main', 'UA21', 'UAH', 2, 0, 0)",
+            )
+            execSQL("INSERT INTO accounts_sync (id, version) VALUES (1, 7)")
+        }
+
+        assertEquals(
+            listOf("main"),
+            query("SELECT id FROM accounts_account WHERE kind = 'current' AND rate_basis_points IS NULL"),
+        )
+        assertEquals(listOf("0"), query("SELECT version FROM accounts_sync"))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

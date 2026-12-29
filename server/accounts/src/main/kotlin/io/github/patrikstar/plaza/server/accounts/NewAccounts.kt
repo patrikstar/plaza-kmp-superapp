@@ -9,6 +9,9 @@ import java.util.random.RandomGenerator
 
 internal const val CARD_YEARS = 4L
 
+/** The other side of what the bank gives. */
+internal const val BANK_NAME = "Plaza Bank"
+
 /** Of the first account; opening more gives nothing, or anybody could make money by it. */
 internal fun welcomeBonus(currency: Currency): Money = when (currency) {
     Currency.UAH -> Money(50_000_00, currency)

@@ -51,6 +51,9 @@ public enum class TransactionKind(public val key: String, public val isIncoming:
 
     /** A rejected payment coming back. */
     Refund("refund", isIncoming = true),
+
+    /** What savings have earned (ADR-055). */
+    Interest("interest", isIncoming = true),
     ;
 
     public companion object {

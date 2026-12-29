@@ -19,16 +19,21 @@ public class AccountsApi {
     @Resource("changes")
     public class Changes(public val after: Long, public val parent: AccountsApi = AccountsApi())
 
+    /** `GET` → [SavingsRatesResponse]: what a savings account opened now would earn (ADR-055). */
+    @Resource("savings/rates")
+    public class SavingsRates(public val parent: AccountsApi = AccountsApi())
+
     /**
-     * `PUT` [OpenAccountRequest] → 204: one in each currency, for someone whose identity is confirmed. It has no cards
-     * yet ([Card]).
+     * `PUT` [OpenAccountRequest] → 204: one of each kind in each currency, for someone whose identity is confirmed. It has
+     * no cards yet ([Card]). Savings need a current account in their currency.
      */
     @Resource("{id}")
     public class Account(public val id: String, public val parent: AccountsApi = AccountsApi())
 
     /**
      * `PUT` without a body → 204: closes an empty account of mine and all its cards for good. Its history stays, and its
-     * currency is free for a new account.
+     * currency is free for a new account. Savings needn't be empty: the money, with what it has earned, goes to the current
+     * account in the same currency.
      */
     @Resource("{id}/closed")
     public class AccountClosed(public val id: String, public val parent: AccountsApi = AccountsApi())
@@ -62,6 +67,12 @@ public object AccountsApiErrorCodes {
 
     /** 409: a payment from the account is on its way, and its money may come back. */
     public const val PAYMENT_PENDING: String = "accounts.payment_pending"
+
+    /** 409: savings in this currency are open, and their money must have somewhere to go. */
+    public const val SAVINGS_OPEN: String = "accounts.savings_open"
+
+    /** 409: savings need a current account in their currency. */
+    public const val CURRENT_REQUIRED: String = "accounts.current_required"
 
     /** 403: only someone whose identity is confirmed can open an account or get a card. */
     public const val IDENTITY_REQUIRED: String = "accounts.identity_required"

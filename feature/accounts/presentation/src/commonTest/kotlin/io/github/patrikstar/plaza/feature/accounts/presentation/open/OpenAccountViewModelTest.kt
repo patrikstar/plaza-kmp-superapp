@@ -4,12 +4,16 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsErrorCodes
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.FakeAccountsRepository
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.Home
+import io.github.patrikstar.plaza.feature.accounts.presentation.testing.PIGGY_BANK
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.TRAVEL
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.test.Test
@@ -24,8 +28,10 @@ class OpenAccountViewModelTest : MainDispatcherTest() {
         navigate(AccountsRoute.OpenAccount)
     }
 
+    private var kind = AccountKind.Current
+
     // Not before the main dispatcher is replaced: it loads at once.
-    private val viewModel by lazy { OpenAccountViewModel(repository, navigator) }
+    private val viewModel by lazy { OpenAccountViewModel(kind, repository, navigator) }
     private val state get() = viewModel.state.value
 
     @Test
@@ -82,6 +88,41 @@ class OpenAccountViewModelTest : MainDispatcherTest() {
 
         repository.accounts.value = listOf(EVERYDAY, TRAVEL)
         assertEquals(listOf("USD") to "USD", state.currencies to state.currencyCode)
+    }
+
+    @Test
+    fun savingsNeedACurrentAccountAndShowTheirRate() {
+        kind = AccountKind.Savings
+        repository.accounts.value = listOf(EVERYDAY, TRAVEL)
+
+        assertTrue(state.isSavings)
+        assertEquals(listOf("UAH", "EUR"), state.currencies)
+        assertEquals("10%", state.rate)
+        viewModel.onIntent(OpenAccountIntent.CurrencySelected("EUR"))
+        assertEquals("2.5%", state.rate)
+
+        viewModel.onIntent(OpenAccountIntent.NameChanged("Piggy bank"))
+        viewModel.onIntent(OpenAccountIntent.OpenClicked)
+        val opened = repository.opened.single()
+        assertEquals(AccountKind.Savings to Currency.EUR, opened.kind to opened.currency)
+
+        repository.accounts.value = listOf(EVERYDAY)
+        repository.savings.value = listOf(PIGGY_BANK)
+        val second = OpenAccountViewModel(kind, repository, navigator)
+        assertEquals(emptyList(), second.state.value.currencies)
+    }
+
+    @Test
+    fun withoutTheRatesThereIsNothingToOffer() {
+        kind = AccountKind.Savings
+        repository.ratesOutcome = Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION))
+
+        assertEquals(emptyList(), state.currencies)
+        val dialog = viewModel.overlays.value.dialog as ScreenDialog.LoadFailed
+
+        repository.ratesOutcome = Outcome.Success(mapOf(Currency.UAH to 1000))
+        viewModel.onDialogAction(dialog, ScreenDialogAction.Retry)
+        assertEquals(listOf("UAH"), state.currencies)
     }
 
     @Test

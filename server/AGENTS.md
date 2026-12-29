@@ -25,6 +25,8 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   `ParcelListener` in `common/`. Parcels know no people. `PLAZA_DELIVERY_STEP_SECONDS` is their speed.
 - Paying for subscriptions (ADR-052): `CardCharges` reads what is due from `charge_at`. Lock the money first, then the subscription; the row in
   `subscriptions_charge` is written in the transaction that moves the money.
+- Savings (ADR-055): `InterestPayments` counts a month from the ledger with `SavingsInterest` from `contract`. `Ledger` shows other people
+  only current accounts. Test accounts for a developer's database: `TestAccounts.kt` among the tests of `app`.
 - Split (ADR-053): every change locks the group, and every changed row takes the group's next version. A deleted row stays as a
   mark. A bank payment behind an expense is told only to whoever made it. A member is a name; an accepted invitation or a QR code links an account to it.
 - JDBC blocks: a store runs its transactions with `Database.inTransaction` (`common/`), on the IO dispatcher. Text a person typed is

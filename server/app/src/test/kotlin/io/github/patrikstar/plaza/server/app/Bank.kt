@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.server.app
 
 import com.sun.net.httpserver.HttpServer
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountChangesResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.CardResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
@@ -43,6 +44,14 @@ internal suspend fun Person.open(
     currency: String,
     id: String = UUID.randomUUID().toString(),
 ): HttpResponse = call(HttpMethod.Put, "$ACCOUNTS/$id", OpenAccountRequest(name, currency))
+
+internal suspend fun Person.openSavings(currency: String, id: String = UUID.randomUUID().toString()): HttpResponse =
+    call(HttpMethod.Put, "$ACCOUNTS/$id", OpenAccountRequest("Savings", currency, AccountKinds.SAVINGS))
+
+internal suspend fun Person.openedSavings(currency: String): AccountResponse {
+    openSavings(currency).expect(HttpStatusCode.NoContent)
+    return changes().accounts.last()
+}
 
 internal suspend fun Person.opened(name: String, currency: String): AccountResponse {
     open(name, currency).expect(HttpStatusCode.NoContent)
@@ -190,8 +199,11 @@ private fun withServer(
     }
 
 /** As after a passed check, which takes a while and is tested in [KycServerTest]. */
-internal fun PostgreSQLContainer.confirmIdentity(person: Person, firstName: String) {
-    DriverManager.getConnection(jdbcUrl, username, password).use { connection ->
+internal fun PostgreSQLContainer.confirmIdentity(person: Person, firstName: String) =
+    DatabaseConfig(jdbcUrl, username, password).confirmIdentity(person, firstName)
+
+internal fun DatabaseConfig.confirmIdentity(person: Person, firstName: String) {
+    DriverManager.getConnection(url, user, password).use { connection ->
         val sql = "INSERT INTO kyc_application (user_id, id, status, first_name, last_name) " +
             "VALUES (?::uuid, gen_random_uuid(), 'approved', ?, 'Koval')"
         connection.prepareStatement(sql).use { statement ->
@@ -202,11 +214,20 @@ internal fun PostgreSQLContainer.confirmIdentity(person: Person, firstName: Stri
     }
 }
 
-/** Answers like Frankfurter: a hryvnia is always two cents. */
-private fun withRates(test: (url: String) -> Unit) {
+/** For what only time changes. */
+internal fun PostgreSQLContainer.execute(sql: String) {
+    DriverManager.getConnection(jdbcUrl, username, password).use { it.createStatement().use { s -> s.execute(sql) } }
+}
+
+/** Answers like Frankfurter: a hryvnia is always two cents of any currency. */
+internal fun withRates(test: (url: String) -> Unit) {
     val rates = HttpServer.create(InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0)
     rates.createContext("/v2/rates") { exchange ->
-        val body = """[{"date":"2026-12-22","base":"UAH","quote":"EUR","rate":0.02}]""".toByteArray()
+        val body = listOf("EUR", "USD")
+            .joinToString(prefix = "[", postfix = "]") {
+                """{"date":"2026-12-22","base":"UAH","quote":"$it","rate":0.02}"""
+            }
+            .toByteArray()
         exchange.sendResponseHeaders(HttpStatusCode.OK.value, body.size.toLong())
         exchange.responseBody.use { it.write(body) }
     }

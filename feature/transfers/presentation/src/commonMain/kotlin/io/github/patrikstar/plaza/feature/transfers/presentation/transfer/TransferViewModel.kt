@@ -20,6 +20,7 @@ import io.github.patrikstar.plaza.feature.transfers.domain.TransferQuote
 import io.github.patrikstar.plaza.feature.transfers.domain.TransfersErrorCodes
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.take
 import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
@@ -51,7 +52,10 @@ public class TransferViewModel internal constructor(
     private var unansweredFromId: String? = null
 
     init {
-        myAccounts.observeAccounts().take(1).observeScreenContent(
+        // Also savings: money moves between them and the current accounts here only (ADR-055).
+        combine(myAccounts.observeAccounts(), myAccounts.observeSavings()) { current, savings ->
+            current + savings.map { it.account }
+        }.take(1).observeScreenContent(
             onBack = { navigator.back() },
             onValue = ::show,
         )
@@ -61,7 +65,7 @@ public class TransferViewModel internal constructor(
         when (intent) {
             is TransferIntent.FromSelected -> if (accounts.any { it.id.value == intent.accountId }) {
                 updateForm {
-                    val to = toId.takeIf { it != intent.accountId } ?: firstOtherThan(intent.accountId)
+                    val to = toId.takeIf { it != intent.accountId } ?: likelyTarget(intent.accountId)
                     copy(fromId = intent.accountId, toId = to)
                 }
             }
@@ -88,14 +92,18 @@ public class TransferViewModel internal constructor(
                 isLoading = false,
                 accounts = accounts.map { it.toOption(moneyFormatter) },
                 fromId = from,
-                toId = from?.let(::firstOtherThan),
+                toId = from?.let(::likelyTarget),
             )
         }
     }
 
-    private fun firstOtherThan(accountId: String): String? = accounts.firstOrNull {
-        it.id.value != accountId
-    }?.id?.value
+    /** Savings and the current account in the same currency are for each other; otherwise the first of the others. */
+    private fun likelyTarget(fromId: String): String? {
+        val from = accounts.firstOrNull { it.id.value == fromId }
+        val others = accounts - setOfNotNull(from)
+        val pair = others.firstOrNull { it.currency == from?.currency && it.kind != from.kind }
+        return (pair ?: others.firstOrNull())?.id?.value
+    }
 
     /** Applies [change], shows the amount's error if the user may see it, and asks for a quote when it is valid. */
     private fun updateForm(change: TransferUiState.() -> TransferUiState) {

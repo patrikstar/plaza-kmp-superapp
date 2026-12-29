@@ -13,6 +13,9 @@ public sealed interface AccountsRoute : Route {
     /** A new account of mine (ADR-036). */
     public data object OpenAccount : AccountsRoute, ModalRoute
 
+    /** New savings, next to a current account of mine (ADR-055). */
+    public data object OpenSavings : AccountsRoute, ModalRoute
+
     /** One more card for an account of mine (ADR-041 Amendment 4). */
     public data object IssueCard : AccountsRoute, ModalRoute
 

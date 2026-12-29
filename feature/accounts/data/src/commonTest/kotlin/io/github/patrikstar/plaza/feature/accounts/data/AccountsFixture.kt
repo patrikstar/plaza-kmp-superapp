@@ -13,6 +13,7 @@ import io.github.patrikstar.plaza.feature.accounts.api.TransactionCursor
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
+import kotlin.time.Instant
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.TimeZone
@@ -23,11 +24,12 @@ internal class AccountsFixture {
     val dao = database.accountsDao()
     val server = FakeAccountsServer()
     val user = MutableStateFlow<String?>("me")
+    var now = Instant.parse("2026-12-20T12:00:00Z")
     private val currentUser = object : CurrentUser {
         override val id = user
     }
     val sync = AccountsSync(dao, database.transactions(), server, currentUser)
-    val repository = RoomAccountsRepository(dao, server, sync) { TimeZone.UTC }
+    val repository = RoomAccountsRepository(dao, server, sync, { now }) { TimeZone.UTC }
 
     /** Hryvnias and euros, with money on both. */
     fun openAccounts() {

@@ -14,6 +14,12 @@ public object AccountsErrorCodes {
     /** A payment from the account is on its way, so the account can't be closed yet. */
     public const val PAYMENT_PENDING: String = "accounts.payment_pending"
 
+    /** Savings in the account's currency are open: they need it. */
+    public const val SAVINGS_OPEN: String = "accounts.savings_open"
+
+    /** Savings need a current account in their currency. */
+    public const val CURRENT_REQUIRED: String = "accounts.current_required"
+
     /** The bank doesn't know yet who the user is (ADR-037). */
     public const val IDENTITY_REQUIRED: String = "accounts.identity_required"
 }

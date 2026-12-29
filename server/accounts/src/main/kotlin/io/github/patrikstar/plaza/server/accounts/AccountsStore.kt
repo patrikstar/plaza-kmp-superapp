@@ -1,9 +1,11 @@
 package io.github.patrikstar.plaza.server.accounts
 
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionStatuses
 import io.github.patrikstar.plaza.server.common.inTransaction
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.bankCurrency
+import java.time.Clock
 import java.util.UUID
 import org.jetbrains.exposed.v1.core.ResultRow
 import org.jetbrains.exposed.v1.core.SortOrder
@@ -12,7 +14,10 @@ import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.greater
 import org.jetbrains.exposed.v1.core.inList
+import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.java.javaUUID
+import org.jetbrains.exposed.v1.core.less
+import org.jetbrains.exposed.v1.core.lessEq
 import org.jetbrains.exposed.v1.core.sum
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.insert
@@ -41,9 +46,15 @@ internal class AccountRecord(
     val currency: Currency,
     val openedAt: Long,
     val closedAt: Long? = null,
+    val savings: SavingsTerms? = null,
 ) {
     val isOpen: Boolean get() = closedAt == null
+
+    val isCurrent: Boolean get() = kind == AccountKinds.CURRENT
 }
+
+/** @property interestDueAt when the interest of the first unpaid month is paid: the beginning of the month after it. */
+internal class SavingsTerms(val rateBasisPoints: Int, val interestDueAt: Long)
 
 internal class CardRecord(
     val id: UUID,
@@ -77,6 +88,27 @@ internal class LedgerLine(
     val cardId: UUID? = null,
     val categoryKey: String? = null,
 )
+
+/** A line of the bank itself, or between two accounts of one person. */
+internal fun Customer.newLine(
+    accountId: UUID,
+    amountMinor: Long,
+    kind: String,
+    title: String,
+    clock: Clock,
+) = LedgerLine(
+    id = UUID.randomUUID(),
+    userId = userId,
+    accountId = accountId,
+    amountMinor = amountMinor,
+    kind = kind,
+    title = title,
+    paymentId = null,
+    occurredAt = clock.millis(),
+    version = nextVersion(),
+)
+
+internal class Movement(val occurredAt: Long, val amountMinor: Long)
 
 internal class AccountsStore(private val database: Database) {
     /** See [inTransaction]. */
@@ -134,7 +166,29 @@ internal object AccountsRecords {
         it[iban] = account.iban
         it[currencyCode] = account.currency.code
         it[openedAt] = account.openedAt
+        it[rateBasisPoints] = account.savings?.rateBasisPoints
+        it[interestDueAt] = account.savings?.interestDueAt
     }.insertedCount > 0
+
+    /** What new savings earn, by currency code. */
+    fun savingsRates(): Map<String, Int> =
+        SavingsRates.selectAll().associate { it[SavingsRates.currencyCode] to it[SavingsRates.rateBasisPoints] }
+
+    /** Open savings that have a month to be paid for at [now]. */
+    fun dueForInterest(now: Long, limit: Int): List<AccountRecord> = Accounts.selectAll()
+        .where { (Accounts.interestDueAt lessEq now) and Accounts.closedAt.isNull() }
+        .orderBy(Accounts.interestDueAt to SortOrder.ASC, Accounts.id to SortOrder.ASC)
+        .limit(limit)
+        .map { it.toAccount() }
+
+    fun setInterestDueAt(id: UUID, interestDueAt: Long) {
+        Accounts.update({ Accounts.id eq id }) { it[Accounts.interestDueAt] = interestDueAt }
+    }
+
+    /** When and how much, for every line of the account before [until]. */
+    fun movements(accountId: UUID, until: Long): List<Movement> = Lines.select(Lines.occurredAt, Lines.amountMinor)
+        .where { (Lines.accountId eq accountId) and (Lines.occurredAt less until) }
+        .map { Movement(it[Lines.occurredAt], it[Lines.amountMinor]) }
 
     fun closeAccount(id: UUID, closedAt: Long) {
         Accounts.update({ Accounts.id eq id }) { it[Accounts.closedAt] = closedAt }
@@ -228,6 +282,9 @@ internal object AccountsRecords {
         currency = bankCurrency(this[Accounts.currencyCode]),
         openedAt = this[Accounts.openedAt],
         closedAt = this[Accounts.closedAt],
+        savings = this[Accounts.rateBasisPoints]?.let { rate ->
+            SavingsTerms(rate, checkNotNull(this[Accounts.interestDueAt]))
+        },
     )
 
     private fun ResultRow.toCard() = CardRecord(
@@ -276,6 +333,13 @@ private object Accounts : Table("accounts_account") {
     val currencyCode = text("currency_code")
     val openedAt = long("opened_at")
     val closedAt = long("closed_at").nullable()
+    val rateBasisPoints = integer("rate_basis_points").nullable()
+    val interestDueAt = long("interest_due_at").nullable()
+}
+
+private object SavingsRates : Table("accounts_savings_rate") {
+    val currencyCode = text("currency_code")
+    val rateBasisPoints = integer("rate_basis_points")
 }
 
 private object Cards : Table("accounts_card") {

@@ -132,10 +132,26 @@ class MainFlowsTest {
         waitFor(hasText("Add expense"))
     }
 
-    /** The "+" moves up to the page of a closed last account, and the slider must not stop there. */
+    /**
+     * Savings go first: their money comes to the account (ADR-055). Then the "+" moves up to the page of the closed last
+     * account, and the slider must not stop there.
+     */
     @Test
     fun closingTheLastAccountShowsTheOneBeforeIt() {
         val hryvnias = hasContentDescription("Regular account, UAH", substring = true)
+        val savings = hasContentDescription("Savings, 10% a year", substring = true)
+        val overview = hasScrollToNodeAction() and hasAnyDescendant(hasText("Split"))
+        waitFor(overview)
+        compose.onAllNodes(overview).onFirst().performScrollToNode(savings)
+        click(savings)
+        click(hasText("Close account"))
+        waitFor(hasText("Regular account", substring = true) and isInSheet)
+        click(hasText("Close"))
+        waitFor(overview)
+        compose.waitUntilDoesNotExist(savings, TIMEOUT_MILLIS)
+        compose.onAllNodes(
+            overview,
+        ).onFirst().performScrollToNode(hasContentDescription("Currency account, €", substring = true))
         swipeSlider(from = "Currency account, €")
         swipeSlider(from = "Currency account, $")
         waitFor(hasText("Recent on Regular account"))

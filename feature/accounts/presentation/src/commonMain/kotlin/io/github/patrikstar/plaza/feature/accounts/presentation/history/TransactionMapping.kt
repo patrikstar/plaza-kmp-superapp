@@ -56,6 +56,7 @@ private fun TransactionKind.toUi(): TransactionKindUi = when (this) {
     TransactionKind.PaymentOut -> TransactionKindUi.PaymentOut
     TransactionKind.PaymentIn -> TransactionKindUi.PaymentIn
     TransactionKind.Refund -> TransactionKindUi.Refund
+    TransactionKind.Interest -> TransactionKindUi.Interest
 }
 
 private fun TransactionStatus.toUi(): TransactionStatusUi = when (this) {

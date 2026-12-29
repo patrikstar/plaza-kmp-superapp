@@ -6,8 +6,8 @@ import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.core.network.followServer
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountChangesResponse
-import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.database.AccountsDao
 import io.github.patrikstar.plaza.feature.accounts.database.AccountsSyncEntity
 import io.github.patrikstar.plaza.feature.accounts.database.saveAccounts
@@ -52,7 +52,7 @@ internal class AccountsSync(
 
     private suspend fun save(changes: AccountChangesResponse) {
         // Of a kind from a newer version of the bank: this app can't show it (ADR-038).
-        val accounts = changes.accounts.filter { it.kind == AccountKinds.CURRENT }
+        val accounts = changes.accounts.filter { AccountKind.byKey(it.kind) != null }
         val accountIds = accounts.map { it.id }.toSet()
         val transactions = changes.transactions.filter { it.accountId in accountIds }
         val cards = changes.cards.filter { it.accountId in accountIds }

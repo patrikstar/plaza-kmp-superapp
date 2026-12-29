@@ -23,7 +23,6 @@ import io.ktor.client.statement.HttpResponse
 import io.ktor.http.HttpMethod
 import io.ktor.http.HttpStatusCode
 import io.ktor.websocket.close
-import java.sql.DriverManager
 import java.time.LocalDate
 import java.time.ZoneOffset
 import java.util.UUID
@@ -39,7 +38,6 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.withTimeout
-import org.testcontainers.postgresql.PostgreSQLContainer
 
 /** Subscriptions on the real server and PostgreSQL (ADR-052). Needs Docker. */
 class SubscriptionsServerTest {
@@ -356,10 +354,6 @@ private suspend fun Person.chargedOnce(id: String, isExpected: (ChargeResponse) 
             .filterNotNull()
             .first(isExpected)
     }
-
-private fun PostgreSQLContainer.execute(sql: String) {
-    DriverManager.getConnection(jdbcUrl, username, password).use { it.createStatement().use { s -> s.execute(sql) } }
-}
 
 private suspend fun Person.subscriptions(): List<SubscriptionResponse> =
     call(HttpMethod.Get, SUBSCRIPTIONS).read<SubscriptionsResponse>().subscriptions

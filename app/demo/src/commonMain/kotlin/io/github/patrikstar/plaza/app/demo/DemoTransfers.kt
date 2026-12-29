@@ -124,7 +124,7 @@ internal class DemoTransfers(
 
     private fun pay(id: String, request: PaymentRequest): DemoAnswer {
         if (id in payments) return DemoAnswer.done
-        val from = accounts.findOpen(request.fromAccountId) ?: return DemoAnswer.notFound
+        val from = accounts.findCurrent(request.fromAccountId) ?: return DemoAnswer.notFound
         if (request.recipient.kind == RecipientAccountDto.KIND_PERSON) return payPerson(id, request, from)
         // Nobody else has an account number in this bank.
         if (request.recipient.isPlaza) return refused(TransfersApiErrorCodes.RECIPIENT_NOT_FOUND)

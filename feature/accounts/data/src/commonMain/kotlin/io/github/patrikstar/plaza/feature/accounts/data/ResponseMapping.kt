@@ -17,6 +17,8 @@ internal fun AccountResponse.toEntity(position: Int) = AccountEntity(
     balanceMinor = balanceMinor,
     closedAt = closedAt,
     position = position,
+    kind = kind,
+    rateBasisPoints = rateBasisPoints,
 )
 
 internal fun CardResponse.toEntity(position: Int) = CardEntity(

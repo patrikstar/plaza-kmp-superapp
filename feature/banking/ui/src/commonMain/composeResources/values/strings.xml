@@ -26,6 +26,10 @@
     <string name="overview_issue_card">Get a new card</string>
     <string name="overview_issue_card_body">For any of your accounts, free of charge</string>
     <string name="overview_transfer">Transfer</string>
+    <string name="overview_savings">Savings</string>
+    <string name="overview_savings_rate">%1$s a year</string>
+    <string name="overview_open_savings">Open a savings account</string>
+    <string name="overview_open_savings_body">Interest every month, your money any time</string>
     <string name="overview_open_card">open the card</string>
     <string name="overview_open_history">open the history</string>
     <string name="closed_accounts_title">Closed accounts</string>

@@ -10,7 +10,8 @@ import androidx.room3.PrimaryKey
 /**
  * A bank account in one currency (ADR-029), as the server last described it, like everything here (ADR-036).
  * [balanceMinor] is the server's sum of all transactions: a history still on its way must not show another one.
- * [position] orders the list.
+ * [position] orders the list. [kind] is a stable key (`current`, `savings`); savings have [rateBasisPoints], what they earn a year in
+ * hundredths of a percent (ADR-055).
  */
 @Entity(tableName = "accounts_account")
 public data class AccountEntity(
@@ -22,6 +23,8 @@ public data class AccountEntity(
     @ColumnInfo(name = "balance_minor") val balanceMinor: Long,
     @ColumnInfo(name = "closed_at") val closedAt: Long?,
     val position: Int,
+    val kind: String,
+    @ColumnInfo(name = "rate_basis_points") val rateBasisPoints: Int?,
 )
 
 /**
@@ -58,7 +61,7 @@ public data class CardEntity(
 
 /**
  * One line of an account's ledger: positive money in, negative money out, in the account's currency. [kind] is a
- * stable key (`welcome_bonus`, `transfer_in`, `transfer_out`, `payment_out`, `payment_in`, `refund`, `income`,
+ * stable key (`welcome_bonus`, `transfer_in`, `transfer_out`, `payment_out`, `payment_in`, `refund`, `interest`, `income`,
  * `card_payment`). A payment to another person and its refund have its [paymentId] and [status] (`pending`, `completed`,
  * `rejected`); the payment itself is Transfers' (ADR-047), so there is no foreign key. History pages are read newest
  * first by `(occurred_at, id)`, which the index covers.
@@ -121,6 +124,13 @@ public data class CardPaymentRow(
     @ColumnInfo(name = "currency_code") val currencyCode: String,
     @ColumnInfo(name = "currency_fraction_digits") val currencyFractionDigits: Int,
     @ColumnInfo(name = "card_number") val cardNumber: String,
+)
+
+/** When and how much moved on an account. */
+public data class MovementRow(
+    @ColumnInfo(name = "account_id") val accountId: String,
+    @ColumnInfo(name = "occurred_at") val occurredAt: Long,
+    @ColumnInfo(name = "amount_minor") val amountMinor: Long,
 )
 
 /** A card's number by its id: history rows show the card's last digits. */

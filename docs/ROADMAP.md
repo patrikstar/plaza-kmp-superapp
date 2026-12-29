@@ -27,7 +27,7 @@
 5. A bank payment becomes a Split expense (ADR-054): done. Split sync with the server (ADR-053) is in progress, then
    Split group chats.
 6. Push notifications for Chat, deep links into mini-apps.
-7. Bank products: deposits, a credit card, loans.
+7. Bank products: savings, loans, a credit card.
 8. SwiftUI catches up with the above.
 
 Small gaps to take in between: the last exchange rates offline, errors after the first value, restoring the
@@ -183,8 +183,10 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
         from sign-in (ADR-048).
   - [x] Look of the app: warm indigo, recent transactions, a personal header (#62, #63).
   - [x] Accounts before cards on the main screen, any number of cards for an account (ADR-041 Amendments 3 and 4).
-  - [ ] Deposits.
-  - [ ] Credit card, then loans.
+  - [x] Savings with monthly interest, on the main screen; a command that fills the local database with test
+        accounts (ADR-055).
+  - [ ] Loans: the application, the schedule, overdue payments (ADR-055).
+  - [ ] Credit card.
 - [x] Split sync (ADR-053):
   - [x] Server: groups with an owner, changes by version, the last edit wins, the odd minor unit goes to the payer.
   - [x] App: outbox and sync, groups survive a sign-out, the demo comes from the demo server.
@@ -242,6 +244,7 @@ lands and is caught up later, on the same shared core.
 - [x] People with accounts in Split's groups (ADR-053): invitations above the groups, inviting by email, leaving, the owner, who
       changed an expense, deleting a payment, "Not sent yet" and lost changes. QR codes with Core Image and AVFoundation:
       `GroupCodeViewModel`, `ScanCodeViewModel`, `JoinGroupViewModel`.
+- [ ] Savings (ADR-055): the section on the main screen, opening, the rate and the interest on the page, closing.
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [x] Root screen inline load error (ADR-017 Amendment 2): `ContentErrorView`, used by Groups.
 

@@ -10,7 +10,11 @@ import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.core.testing.eur
 import io.github.patrikstar.plaza.core.testing.uah
+import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
+import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.feature.transfers.domain.TransferBetweenAccounts
 import io.github.patrikstar.plaza.feature.transfers.domain.TransfersErrorCodes
@@ -27,6 +31,7 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
+import kotlinx.datetime.LocalDate
 
 class TransferViewModelTest : MainDispatcherTest() {
 
@@ -60,6 +65,18 @@ class TransferViewModelTest : MainDispatcherTest() {
     @Test
     fun withoutARouteAccountStartsFromTheFirst() {
         assertEquals(EVERYDAY.id.value, viewModel(TransfersRoute.BetweenAccounts()).state.value.fromId)
+    }
+
+    @Test
+    fun savingsAndTheirCurrentAccountAreForEachOther() {
+        val piggyBank = BankAccount(AccountId("piggy"), "Piggy bank", "UA21", eur(0), kind = AccountKind.Savings)
+        accounts.savings.value = listOf(SavingsAccount(piggyBank, 200, eur(0), LocalDate(2027, 1, 1)))
+        val viewModel = viewModel(TransfersRoute.BetweenAccounts(TRAVEL.id.value))
+
+        assertEquals("piggy", viewModel.state.value.toId)
+
+        viewModel.onIntent(TransferIntent.FromSelected("piggy"))
+        assertEquals("piggy" to TRAVEL.id.value, viewModel.state.value.fromId to viewModel.state.value.toId)
     }
 
     @Test

@@ -7,12 +7,14 @@ import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.testing.eur
 import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
 import io.github.patrikstar.plaza.feature.accounts.api.BankCard
 import io.github.patrikstar.plaza.feature.accounts.api.BankTransaction
 import io.github.patrikstar.plaza.feature.accounts.api.CardExpiry
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionCursor
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionFilter
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionId
@@ -42,6 +44,14 @@ internal val TODAY = LocalDate(2026, 12, 20)
 internal val EVERYDAY = BankAccount(AccountId("everyday"), "Everyday", "UA903052992990004149123456789", uah(10_000_00))
 internal val TRAVEL = BankAccount(AccountId("travel"), "Travel", "UA373220010000026205301234567", eur(500_00))
 internal val SAVINGS = BankAccount(AccountId("savings"), "Savings", "UA213223130000026007233566001", uah(0))
+
+/** Earn interest, unlike [SAVINGS], which are only called so. */
+internal val PIGGY_BANK = SavingsAccount(
+    account = BankAccount(AccountId("piggy"), "Piggy bank", "UA21", uah(2_000_00), kind = AccountKind.Savings),
+    rateBasisPoints = 1000,
+    earned = uah(10_41),
+    paidOn = LocalDate(2027, 1, 1),
+)
 
 internal val VISA = BankCard(
     id = CardId("visa"),
@@ -74,7 +84,9 @@ internal fun transaction(
 /** In memory; history pages are cut from [transactions] (newest first) like the real keyset pages. */
 internal class FakeAccountsRepository : AccountsRepository {
     val accounts = MutableStateFlow(listOf(EVERYDAY, TRAVEL, SAVINGS))
+    val savings = MutableStateFlow(emptyList<SavingsAccount>())
     val closedAccounts = MutableStateFlow(emptyList<BankAccount>())
+    var ratesOutcome: Outcome<Map<Currency, Int>> = Outcome.Success(mapOf(Currency.UAH to 1000, Currency.EUR to 250))
     val cards = MutableStateFlow(listOf(VISA))
     val transactions = MutableStateFlow<List<BankTransaction>>(emptyList())
     val historyChanges = MutableSharedFlow<Unit>()
@@ -102,6 +114,15 @@ internal class FakeAccountsRepository : AccountsRepository {
     val openOutcomes = ArrayDeque<Outcome<Unit>>()
 
     override fun observeAccounts(): Flow<List<BankAccount>> = accounts
+
+    override fun observeSavings(): Flow<List<SavingsAccount>> = savings
+
+    override suspend fun savingsRates(): Outcome<Map<Currency, Int>> = ratesOutcome
+
+    override suspend fun openSavings(id: AccountId, name: String, currency: Currency): Outcome<Unit> {
+        opened += BankAccount(id, name, "UA21", Money(0, currency), kind = AccountKind.Savings)
+        return openOutcomes.removeFirstOrNull() ?: Outcome.Success(Unit)
+    }
 
     override fun observeClosedAccounts(): Flow<List<BankAccount>> = closedAccounts
 
@@ -162,9 +183,10 @@ internal class FakeAccountsRepository : AccountsRepository {
 
     override suspend fun closeAccount(id: AccountId): Outcome<Unit> {
         closeOutcomes.removeFirstOrNull()?.let { return it }
-        val account = accounts.value.first { it.id == id }
+        val account = (accounts.value + savings.value.map { it.account }).first { it.id == id }
         closedAccounts.update { listOf(account.copy(closedOn = TODAY)) + it }
         accounts.update { it - account }
+        savings.update { all -> all.filter { it.account.id != id } }
         cards.update { cards -> cards.filter { it.accountId != id } }
         return Outcome.Success(Unit)
     }

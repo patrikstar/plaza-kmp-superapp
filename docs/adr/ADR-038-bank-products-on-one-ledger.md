@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-22
+- **Amended by:** [ADR-055](ADR-055-savings-and-loans.md): a savings account instead of a term deposit
 - **Refines:** [ADR-029](ADR-029-banking-ledger-cards-and-paging.md) (a balance is the sum of its lines),
   [ADR-036](ADR-036-banking-on-the-server.md) (accounts on the server)
 

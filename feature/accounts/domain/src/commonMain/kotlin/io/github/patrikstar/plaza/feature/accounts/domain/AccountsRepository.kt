@@ -31,9 +31,19 @@ public interface AccountsRepository : AccountsSource {
      */
     public suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit>
 
+    /** What savings opened now would earn a year, in hundredths of a percent. Asks the server. */
+    public suspend fun savingsRates(): Outcome<Map<Currency, Int>>
+
+    /**
+     * Opens savings (ADR-055), with [id] as in [openAccount]. Fails with [AccountsErrorCodes.CURRENCY_TAKEN],
+     * [AccountsErrorCodes.CURRENT_REQUIRED] or [AccountsErrorCodes.IDENTITY_REQUIRED].
+     */
+    public suspend fun openSavings(id: AccountId, name: String, currency: Currency): Outcome<Unit>
+
     /**
      * Closes an empty account and its cards for good; its history stays. Closing it again changes nothing. Fails with
-     * [AccountsErrorCodes.NOT_EMPTY] or [AccountsErrorCodes.PAYMENT_PENDING].
+     * [AccountsErrorCodes.NOT_EMPTY], [AccountsErrorCodes.PAYMENT_PENDING] or [AccountsErrorCodes.SAVINGS_OPEN]. Savings
+     * needn't be empty: their money and what it has earned go to the current account in the same currency.
      */
     public suspend fun closeAccount(id: AccountId): Outcome<Unit>
 

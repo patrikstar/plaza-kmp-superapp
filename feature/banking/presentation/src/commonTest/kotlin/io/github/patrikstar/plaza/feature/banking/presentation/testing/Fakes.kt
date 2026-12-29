@@ -12,6 +12,7 @@ import io.github.patrikstar.plaza.feature.accounts.api.BankTransaction
 import io.github.patrikstar.plaza.feature.accounts.api.CardExpiry
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionCursor
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionFilter
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionId
@@ -66,6 +67,7 @@ internal fun transaction(
 /** In memory; history pages are cut from [transactions] (newest first) like the real keyset pages. */
 internal class FakeAccounts : AccountsSource {
     val accounts = MutableStateFlow(listOf(EVERYDAY, TRAVEL, SAVINGS))
+    val savings = MutableStateFlow(emptyList<SavingsAccount>())
     val closedAccounts = MutableStateFlow(emptyList<BankAccount>())
     val cards = MutableStateFlow(listOf(VISA))
     val transactions = MutableStateFlow<List<BankTransaction>>(emptyList())
@@ -79,6 +81,8 @@ internal class FakeAccounts : AccountsSource {
     val queries = mutableListOf<TransactionQuery>()
 
     override fun observeAccounts(): Flow<List<BankAccount>> = accounts
+
+    override fun observeSavings(): Flow<List<SavingsAccount>> = savings
 
     override fun observeClosedAccounts(): Flow<List<BankAccount>> = closedAccounts
 

@@ -25,6 +25,9 @@
     <string name="close_account_not_empty_body">Move it to another account or send it to someone. An empty account can be closed.</string>
     <string name="close_account_pending_title">A payment is on its way</string>
     <string name="close_account_pending_body">Its money may still come back. Close the account when the payment is completed.</string>
+    <string name="close_account_savings_title">Savings in this currency are open</string>
+    <string name="close_account_savings_body">Close them first: their money comes to this account.</string>
+    <string name="close_savings_body">The money and what it has earned until today go to “%1$s”. This can’t be undone. The history stays under “Closed accounts”.</string>
     <string name="account_closed_on">Closed · %1$s</string>
     <string name="closed_accounts_title">Closed accounts</string>
     <string name="closed_accounts_empty_title">No closed accounts</string>
@@ -36,6 +39,10 @@
     <string name="open_account_name_too_long">At most %1$d characters</string>
     <string name="open_account_currency">Currency</string>
     <string name="open_account_currency_taken">You already have an account in this currency.</string>
+    <string name="open_savings_title">New savings account</string>
+    <string name="open_savings_name">Savings</string>
+    <string name="open_savings_terms">%1$s a year. Interest comes on the 1st of every month, and the money stays available at any time.</string>
+    <string name="open_savings_currency_taken">You already have savings in this currency.</string>
 
     <string name="issue_card_title">New card</string>
     <string name="issue_card_confirm">Issue</string>
@@ -63,6 +70,9 @@
 
     <string name="history_loading">Loading the history</string>
     <string name="history_balance">Balance</string>
+    <string name="savings_rate">%1$s a year</string>
+    <string name="savings_earned">Earned this month: %1$s</string>
+    <string name="savings_paid_on">Paid on %1$s</string>
     <string name="history_filter_all">All</string>
     <string name="history_filter_in">Money in</string>
     <string name="history_filter_out">Money out</string>
@@ -80,6 +90,7 @@
     <string name="kind_payment_out">Payment</string>
     <string name="kind_payment_in">Received</string>
     <string name="kind_refund">Refund</string>
+    <string name="kind_interest">Interest</string>
     <string name="history_row_status_subtitle">%1$s · %2$s · %3$s</string>
     <string name="history_open_payment">Open the payment</string>
     <string name="payment_status_pending">Processing</string>

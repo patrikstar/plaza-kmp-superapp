@@ -55,7 +55,7 @@ private extension AccountHistoryUiState {
     static let loading = AccountHistoryUiState(
         isLoading: true, accountName: "", iban: "", balance: "", cardLast4: nil, cardName: nil, filter: .all,
         canTransfer: false, canClose: false, closedOn: nil, isSearching: false, searchText: "", period: nil,
-        amountRange: nil, amountForm: nil
+        amountRange: nil, amountForm: nil, savings: nil
     )
 }
 
@@ -341,7 +341,7 @@ extension HistoryItemTransaction {
             state: AccountHistoryUiState(
                 isLoading: false, accountName: "Regular account", iban: "UA90 3052 9929 9000 4149 1234 5678 9",
                 balance: "₴ 48 210,50", cardLast4: nil, cardName: nil, filter: .all, canTransfer: true, canClose: true,
-                closedOn: nil, isSearching: false, searchText: "", period: nil, amountRange: nil, amountForm: nil
+                closedOn: nil, isSearching: false, searchText: "", period: nil, amountRange: nil, amountForm: nil, savings: nil
             ),
             history: PagedItemsState(
                 items: [

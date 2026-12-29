@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.accounts.data
 
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
 import io.github.patrikstar.plaza.feature.accounts.api.BankCard
 import io.github.patrikstar.plaza.feature.accounts.api.BankTransaction
@@ -8,18 +9,25 @@ import io.github.patrikstar.plaza.feature.accounts.api.CardExpiry
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
 import io.github.patrikstar.plaza.feature.accounts.api.CardPayment
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionId
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionKind
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionStatus
+import io.github.patrikstar.plaza.feature.accounts.contract.BalanceChange
+import io.github.patrikstar.plaza.feature.accounts.contract.SavingsInterest
 import io.github.patrikstar.plaza.feature.accounts.database.AccountEntity
 import io.github.patrikstar.plaza.feature.accounts.database.CardEntity
 import io.github.patrikstar.plaza.feature.accounts.database.CardPaymentRow
+import io.github.patrikstar.plaza.feature.accounts.database.MovementRow
 import io.github.patrikstar.plaza.feature.accounts.database.TransactionEntity
 import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.time.Instant
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 
 internal fun AccountEntity.currency(): Currency = Currency(currencyCode, currencyFractionDigits)
@@ -30,7 +38,35 @@ internal fun AccountEntity.toDomain(timeZone: TimeZone): BankAccount = BankAccou
     iban = iban,
     balance = Money(balanceMinor, currency()),
     closedOn = closedAt?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(timeZone).date },
+    // The sync leaves out kinds this version doesn't know.
+    kind = AccountKind.byKey(kind) ?: AccountKind.Current,
 )
+
+/**
+ * With what has been earned since the month began, by the same rule the server pays by, in the bank's days: the money itself
+ * comes only when the month is over.
+ *
+ * @param movements all of this account.
+ */
+internal fun AccountEntity.toSavings(
+    movements: List<MovementRow>,
+    now: Instant,
+    timeZone: TimeZone,
+): SavingsAccount {
+    val today = now.toLocalDateTime(SavingsInterest.TIME_ZONE).date
+    val monthBegan = LocalDate(today.year, today.month, 1)
+    val rate = rateBasisPoints ?: 0
+    val changes = movements.map {
+        val on = Instant.fromEpochMilliseconds(it.occurredAt).toLocalDateTime(SavingsInterest.TIME_ZONE).date
+        BalanceChange(on, it.amountMinor)
+    }
+    return SavingsAccount(
+        account = toDomain(timeZone),
+        rateBasisPoints = rate,
+        earned = Money(SavingsInterest.earnedMinor(changes, rate, from = monthBegan, until = today), currency()),
+        paidOn = monthBegan.plus(1, DateTimeUnit.MONTH),
+    )
+}
 
 internal fun CardEntity.toDomain(): BankCard = BankCard(
     id = CardId(id),

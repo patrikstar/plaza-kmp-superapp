@@ -12,6 +12,7 @@ import io.github.patrikstar.plaza.feature.accounts.data.KtorAccountsServer
 import io.github.patrikstar.plaza.feature.accounts.data.RoomAccountsRepository
 import io.github.patrikstar.plaza.feature.accounts.database.AccountsDao
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsRepository
+import kotlin.time.Clock
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -45,7 +46,9 @@ private fun roomAccountsRepository(
     server: AccountsServer,
     sync: AccountsSync,
 ): RoomAccountsRepository =
-    RoomAccountsRepository(dao, server, sync, timeZone = { TimeZoneContext.System.currentTimeZone() })
+    RoomAccountsRepository(dao, server, sync, Clock.System::now, timeZone = {
+        TimeZoneContext.System.currentTimeZone()
+    })
 
 /** Never cancelled: lives as long as the app, on a background dispatcher. */
 private fun accountsBackground(currentUser: CurrentUser, sync: AccountsSync): AccountsBackground =

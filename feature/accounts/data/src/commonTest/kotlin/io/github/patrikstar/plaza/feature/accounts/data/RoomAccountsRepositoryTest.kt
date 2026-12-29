@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AmountRange
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
@@ -119,6 +120,46 @@ class RoomAccountsRepositoryTest {
 
         assertEquals(emptyList(), repository.observeAccounts().first())
         assertEquals(listOf("Everyday", "Travel"), repository.observeClosedAccounts().first().map { it.name })
+    }
+
+    @Test
+    fun savingsAreApartAndEarnEveryDayOfTheBank() = runTest {
+        bank.openAccounts()
+        server.savings("piggy", "UAH", rateBasisPoints = 1000)
+        server.line("piggy", 36_500_00, "Everyday", at = "2026-12-10T09:00:00Z", kind = "transfer_in")
+
+        assertEquals(
+            setOf(AccountsFixture.EVERYDAY, AccountsFixture.TRAVEL),
+            repository.observeAccounts().first().map {
+                it.id
+            }.toSet(),
+        )
+        val savings = repository.observeSavings().first().single()
+        assertEquals(AccountKind.Savings, savings.account.kind)
+        assertEquals(uah(36_500_00), savings.account.balance)
+        assertEquals(1000, savings.rateBasisPoints)
+        assertEquals(uah(100_00), savings.earned, "Ten days, today is not over")
+        assertEquals(LocalDate(2027, 1, 1), savings.paidOn)
+
+        // Half past midnight in Kyiv.
+        bank.now = Instant.parse("2026-12-20T22:30:00Z")
+        assertEquals(uah(110_00), repository.observeSavings().first().single().earned)
+    }
+
+    @Test
+    fun savingsAreOpenedAndClosed() = runTest {
+        bank.openAccounts()
+        assertEquals(
+            mapOf(Currency.UAH to 1000, Currency.EUR to 200),
+            repository.savingsRates().getOrThrow(),
+        )
+
+        repository.openSavings(AccountId("piggy"), "Piggy bank", Currency.EUR).getOrThrow()
+        assertEquals("Piggy bank", repository.observeSavings().first().single().account.name)
+
+        repository.closeAccount(AccountId("piggy")).getOrThrow()
+        assertTrue(repository.observeSavings().first().isEmpty())
+        assertEquals(AccountKind.Savings, repository.observeClosedAccounts().first().single().kind)
     }
 
     @Test

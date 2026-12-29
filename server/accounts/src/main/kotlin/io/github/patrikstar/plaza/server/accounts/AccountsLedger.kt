@@ -19,7 +19,9 @@ internal class AccountsLedger(private val live: LiveConnections, private val clo
 
     override fun find(accountId: UUID): LedgerAccount? = AccountsRecords.findAccount(accountId)?.toLedgerAccount()
 
-    override fun findByIban(iban: String): LedgerAccount? = AccountsRecords.findAccountByIban(iban).ifOpen()
+    override fun findByIban(iban: String): LedgerAccount? = AccountsRecords.findAccountByIban(iban).ifOpen()?.takeIf {
+        it.isCurrent
+    }
 
     override fun findByCard(number: String): LedgerAccount? = AccountsRecords.findCardByNumber(number)?.openAccount()
 
@@ -28,7 +30,7 @@ internal class AccountsLedger(private val live: LiveConnections, private val clo
     }
 
     override fun openAccounts(userId: UUID): List<LedgerAccount> =
-        AccountsRecords.accounts(userId).filter { it.isOpen }.map { it.toLedgerAccount() }
+        AccountsRecords.accounts(userId).filter { it.isOpen && it.isCurrent }.map { it.toLedgerAccount() }
 
     override fun change(owners: Set<UUID>, block: LedgerWriter.() -> Unit): Set<UUID> {
         val customers = AccountsRecords.lockCustomers(owners)
@@ -81,7 +83,7 @@ private fun CardRecord.openAccount(): LedgerAccount? =
 
 private fun AccountRecord?.ifOpen(): LedgerAccount? = this?.takeIf { it.isOpen }?.toLedgerAccount()
 
-private fun AccountRecord.toLedgerAccount() = LedgerAccount(id, userId, name, currency, isOpen)
+private fun AccountRecord.toLedgerAccount() = LedgerAccount(id, userId, name, currency, isOpen, isCurrent)
 
 private fun EntryKind.toContract(): String = when (this) {
     EntryKind.TransferIn -> TransactionKinds.TRANSFER_IN

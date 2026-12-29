@@ -25,7 +25,8 @@ struct OpenAccountView: View {
 
 private extension OpenAccountUiState {
     static let initial = OpenAccountUiState(
-        name: "", isNameTooLong: false, maxNameLength: 40, currencies: [], currencyCode: "", isCurrencyTaken: false
+        isSavings: false, name: "", isNameTooLong: false, maxNameLength: 40, currencies: [], currencyCode: "", isCurrencyTaken: false,
+        rate: nil
     )
 }
 
@@ -82,8 +83,8 @@ struct OpenAccountScreen: View {
     let _ = PlazaFonts.register()
     OpenAccountScreen(
         state: OpenAccountUiState(
-            name: "", isNameTooLong: false, maxNameLength: 40, currencies: ["UAH", "EUR"], currencyCode: "UAH",
-            isCurrencyTaken: true
+            isSavings: false, name: "", isNameTooLong: false, maxNameLength: 40, currencies: ["UAH", "EUR"], currencyCode: "UAH",
+            isCurrencyTaken: true, rate: nil
         ),
         send: { _ in }
     )
