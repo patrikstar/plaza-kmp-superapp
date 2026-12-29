@@ -21,6 +21,7 @@ struct AccountHistoryView: View {
             history: history,
             onShown: { items?.onShown(index: Int32($0)) },
             onRetry: { items?.retry() },
+            refresh: model?.pullToRefresh,
             send: { model?.send($0) }
         )
         .plazaOverlays(
@@ -126,6 +127,7 @@ struct AccountHistoryScreen: View {
     let history: PagedItemsState<any HistoryItem>
     let onShown: (Int) -> Void
     let onRetry: () -> Void
+    var refresh: PullToRefresh?
     let send: (any AccountHistoryIntent) -> Void
 
     // Local, as in the forms: SwiftUI reads both right after writing them, before Kotlin has answered.
@@ -136,7 +138,11 @@ struct AccountHistoryScreen: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .plazaScreen(title: Text(verbatim: title), isCompact: true)
-            .searchable(text: $searchText, isPresented: $isSearching, prompt: Text("Name or purpose"))
+            // Always there: a field that comes out with a pull makes the list jump when the refresh ends.
+            .searchable(
+                text: $searchText, isPresented: $isSearching, placement: .navigationBarDrawer(displayMode: .always),
+                prompt: Text("Name or purpose")
+            )
             .onChange(of: isSearching) { _, isSearching in
                 if isSearching {
                     send(AccountHistoryIntentSearchClicked.shared)
@@ -150,10 +156,6 @@ struct AccountHistoryScreen: View {
                 if isSearching { send(AccountHistoryIntentSearchTextChanged(text: text)) }
             }
             .toolbar {
-                // The field itself hides above the list until it is pulled down.
-                ToolbarItem(placement: .primaryAction) {
-                    Button("Search", systemImage: "magnifyingglass") { isSearching = true }
-                }
                 if state.canClose {
                     ToolbarItem(placement: .primaryAction) {
                         Menu("More", systemImage: "ellipsis") {
@@ -189,6 +191,7 @@ struct AccountHistoryScreen: View {
                 ) { send($0) }
             }
             .plazaListStyle()
+            .plazaRefreshable(refresh)
             .listSectionSpacing(.compact)
             .safeAreaInset(edge: .bottom) { transferButton }
         }

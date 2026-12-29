@@ -32,6 +32,8 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
   email, so `Contact.email` may be `null`.
 - A tab (ADR-045; Banking, Chat, the user's profile, Settings): `XxxTab : AppTab` bound in Koin, plus `xxxTabAppearance` in `ui` that the
   assemblers pass to `PlazaApp()`. Its screen has `PlazaAppBar.Centered`, no back arrow, and loads with `onBack = null`.
+- A screen that shows data of the server has pull to refresh (ADR-017 Amendment 6): `refreshContent()` in the ViewModel asks the
+  repository's `refresh()`, for its own data only. Forms and local data have none.
 - Start screens with `./gradlew newScreen`; paste the printed registrations.
 - ViewModels: `internal constructor`, created only by Koin (`viewModel<T>()`, `@InjectedParam` for route args).
 - Validation and money rules live in shared Kotlin, never in a UI. Errors are enums/codes; UIs localize.

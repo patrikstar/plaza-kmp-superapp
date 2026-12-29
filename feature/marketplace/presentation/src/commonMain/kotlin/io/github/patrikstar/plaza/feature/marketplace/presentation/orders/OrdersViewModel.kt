@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.marketplace.presentation.orders
 
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
@@ -11,7 +12,7 @@ import io.github.patrikstar.plaza.feature.marketplace.presentation.navigation.Ma
 
 /** What I have bought and sold, the newest first (ADR-050). */
 public class OrdersViewModel internal constructor(
-    repository: MarketplaceRepository,
+    private val repository: MarketplaceRepository,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
 ) : MviViewModel<OrdersUiState, OrdersIntent, OrdersEffect>(OrdersUiState()) {
@@ -22,6 +23,8 @@ public class OrdersViewModel internal constructor(
             onValue = { orders -> reduce { copy(isLoading = false, orders = orders.map { it.toItem() }) } },
         )
     }
+
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
 
     override fun onIntent(intent: OrdersIntent) {
         when (intent) {

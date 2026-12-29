@@ -50,6 +50,8 @@ public class LoanApplicationViewModel internal constructor(
             )
     }
 
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
+
     override fun onIntent(intent: LoanApplicationIntent) {
         when (intent) {
             LoanApplicationIntent.AcceptClicked -> answer { repository.acceptOffer(id) }

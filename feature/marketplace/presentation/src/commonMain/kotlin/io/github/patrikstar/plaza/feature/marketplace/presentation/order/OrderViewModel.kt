@@ -49,6 +49,8 @@ public class OrderViewModel internal constructor(
             )
     }
 
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
+
     override fun onIntent(intent: OrderIntent) {
         val order = order
         when (intent) {

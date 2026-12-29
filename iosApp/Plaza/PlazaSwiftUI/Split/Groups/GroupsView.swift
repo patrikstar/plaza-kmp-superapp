@@ -19,6 +19,7 @@ struct GroupsView: View {
             state: model?.state ?? .loading,
             contentError: model?.overlays.contentError,
             onRetry: { model?.retryContent() },
+            refresh: model?.pullToRefresh,
             send: { model?.send($0) }
         )
         .plazaOverlays(
@@ -46,6 +47,7 @@ struct GroupsScreen: View {
     let state: GroupsUiState
     var contentError: ContentError?
     var onRetry: () -> Void = {}
+    var refresh: PullToRefresh?
     let send: (any GroupsIntent) -> Void
 
     var body: some View {
@@ -82,6 +84,8 @@ struct GroupsScreen: View {
                 Button("New group") { send(GroupsIntentCreateGroupClicked.shared) }
                     .buttonStyle(PlazaButtonStyle(.primary))
             }
+            .plazaPullable()
+            .plazaRefreshable(refresh)
         } else {
             groupList(state.groups)
         }
@@ -122,6 +126,7 @@ struct GroupsScreen: View {
             .plazaRowBackground()
         }
         .plazaListStyle()
+        .plazaRefreshable(refresh)
     }
 
     /// Interpolating an Int makes the key "%lld members"; its plural forms live in Localizable.xcstrings.

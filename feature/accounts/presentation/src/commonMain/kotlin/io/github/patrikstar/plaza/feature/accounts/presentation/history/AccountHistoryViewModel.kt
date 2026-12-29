@@ -8,6 +8,7 @@ import androidx.paging.PagingData
 import androidx.paging.cachedIn
 import androidx.paging.insertSeparators
 import androidx.paging.map
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.common.time.Today
@@ -133,6 +134,8 @@ public class AccountHistoryViewModel internal constructor(
         // After a Retry the pages may be older than the first change it tells about.
         .onStart { emit(Unit) }
         .transform { pagingSources.invalidate() }
+
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
 
     override fun onIntent(intent: AccountHistoryIntent) {
         when (intent) {

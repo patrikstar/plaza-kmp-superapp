@@ -60,15 +60,15 @@ the client then switches base URL, not code.
 
 ### `feature/rates` (a mini-app, ADR-022)
 - `domain`: `ExchangeRatesRepository.rates(base, forceRefresh): Outcome<RatesSnapshot>`, `RatesSnapshot(base,
-  rates, isStale)`, `RatesCurrencies` (15 common fiat currencies; Frankfurter's 200+ include crypto). Default base:
+  rates, refreshError)`, `RatesCurrencies` (15 common fiat currencies; Frankfurter's 200+ include crypto). Default base:
   EUR, until preferences (M2).
 - `data`: `FrankfurterApi` (`GET /v2/rates?base=…&quotes=…`), `CachedExchangeRatesRepository`: max age 1 hour
   (central banks publish once a working day), measured with a monotonic `TimeSource`. Lock-free: an immutable map in a `MutableStateFlow`, written with
   `update` (compare-and-set); the network call runs outside it, so two simultaneous calls may both load (harmless).
-  A failed load serves the last rates for that base, marked stale; it fails only when there is nothing cached.
+  A failed load serves the last rates for that base with the `refreshError`, which makes them stale; it fails only when there is nothing cached.
 - `presentation`: `RatesRoute.Rates` and `RatesRoute.PickBase` (a sheet). `RatesViewModel` loads through
   `observeScreenContent` (a failed first load is the blocking dialog with Retry / Back, ADR-017) and reloads when
-  the base changes; pull to refresh skips the cache. The typed amount is parsed with `AmountParser` and converted
+  the base changes; pull to refresh skips the cache (ADR-017 Amendment 6). The typed amount is parsed with `AmountParser` and converted
   for every row; an empty field just hides the results. `SelectedBaseCurrency` (one per app) carries the choice
   from the picker to the screen. `Outcome.getOrThrow()` (`core:common`) turns a one-shot `Outcome` into a flow
   failure with the same code.

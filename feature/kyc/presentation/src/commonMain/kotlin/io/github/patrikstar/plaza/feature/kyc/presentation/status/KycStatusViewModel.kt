@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.kyc.presentation.status
 
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.feature.kyc.domain.ApplicationStatus
@@ -10,7 +11,7 @@ import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.OpenBank
 
 /** Follows the application, so the bank's answer shows by itself. */
 public class KycStatusViewModel internal constructor(
-    repository: KycRepository,
+    private val repository: KycRepository,
     private val navigator: Navigator,
     private val openBank: OpenBank,
 ) : MviViewModel<KycStatusUiState, KycStatusIntent, KycStatusEffect>(KycStatusUiState()) {
@@ -21,6 +22,8 @@ public class KycStatusViewModel internal constructor(
             onValue = { application -> reduce { application.toState() } },
         )
     }
+
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
 
     override fun onIntent(intent: KycStatusIntent) {
         when (intent) {

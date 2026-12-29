@@ -97,6 +97,14 @@ internal class FakeAccounts(vararg balances: Money) : AccountsSource {
 
 /** With an [error] every change fails, after [onRequest]. */
 internal class FakeLoansRepository(mine: MyLoans = MyLoans()) : LoansRepository {
+    var refreshOutcome: Outcome<Unit> = Outcome.Success(Unit)
+    var refreshes = 0
+
+    override suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        return refreshOutcome
+    }
+
     val mine = MutableStateFlow(mine)
     val requests = mutableListOf<String>()
     val drafts = mutableListOf<Pair<LoanId, LoanDraft>>()

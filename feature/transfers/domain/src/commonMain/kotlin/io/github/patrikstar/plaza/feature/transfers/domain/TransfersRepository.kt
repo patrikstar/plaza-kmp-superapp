@@ -32,6 +32,9 @@ public interface TransfersRepository : TransferCards {
     /** `null` when there is no such payment. Follows its status: pending, then completed or rejected. */
     public fun observePayment(id: PaymentId): Flow<Payment?>
 
+    /** Brings what changed on the server here, on the accounts too. Changes also come by themselves. */
+    public suspend fun refresh(): Outcome<Unit>
+
     /**
      * Emails me the one-time code that [request] needs ([PaymentConfirmation]); a new one replaces the old. It fits this
      * account, recipient and amount only. Fails like [sendPayment] when the payment couldn't be sent.

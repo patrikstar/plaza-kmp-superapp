@@ -4,8 +4,10 @@ import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
+import io.github.patrikstar.plaza.core.common.outcome.map
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
+import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
@@ -59,6 +61,14 @@ public class ListingViewModel internal constructor(
             )
         // Without them the listing still opens.
         repository.observeOrders().onEach(::show).catch {}.launchIn(viewModelScope)
+    }
+
+    override suspend fun refreshContent(): Outcome<Unit> = outcomeOf { load() }.map { listing ->
+        when {
+            isTakingDown -> Unit
+            listing == null -> showNotFound()
+            else -> show(listing)
+        }
     }
 
     override fun onIntent(intent: ListingIntent) {

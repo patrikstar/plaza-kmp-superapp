@@ -60,6 +60,8 @@ internal class RoomGroupRepository(
                 .map { groups -> groups.map { it.toDomain(showsUnsent = state == SyncState.Behind).group } }
         }.distinctUntilChanged()
 
+    override suspend fun refresh(): Outcome<Unit> = sync.sync()
+
     // distinctUntilChanged: Room re-emits on any change of the tables; another group's change must not re-render.
     override fun observeGroupDetails(id: GroupId): Flow<GroupDetails?> =
         combine(dao.observeGroup(id.value), sync.state) { stored, state ->

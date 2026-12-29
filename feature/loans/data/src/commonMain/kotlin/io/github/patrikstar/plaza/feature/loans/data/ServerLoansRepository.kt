@@ -79,7 +79,7 @@ internal class ServerLoansRepository(
         return outcome
     }
 
-    private suspend fun refresh(): Outcome<Unit> = refreshing.withLock {
+    override suspend fun refresh(): Outcome<Unit> = refreshing.withLock {
         outcomeOf {
             val userId = currentUser.id.first() ?: return@outcomeOf
             val mine = server.loans().getOrThrow()

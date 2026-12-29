@@ -17,9 +17,12 @@ import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.component.fillScrollable
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -57,15 +60,26 @@ internal fun OrdersRoute(modifier: Modifier = Modifier, viewModel: OrdersViewMod
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    OrdersScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    OrdersScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
+    )
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
 @Composable
-internal fun OrdersScreen(state: OrdersUiState, onIntent: (OrdersIntent) -> Unit, modifier: Modifier = Modifier) {
+internal fun OrdersScreen(
+    state: OrdersUiState,
+    onIntent: (OrdersIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    refresh: PullToRefresh? = null,
+) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.orders_title),
         modifier = modifier,
+        refresh = refresh,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(OrdersIntent.BackClicked) },
     ) { contentPadding ->
@@ -77,6 +91,7 @@ internal fun OrdersScreen(state: OrdersUiState, onIntent: (OrdersIntent) -> Unit
                 title = stringResource(Res.string.orders_empty_title),
                 body = stringResource(Res.string.orders_empty_body),
                 contentPadding = contentPadding,
+                modifier = Modifier.fillScrollable(),
                 icon = painterResource(Res.drawable.ic_orders),
             )
             else -> LazyColumn(

@@ -40,7 +40,8 @@ The task prints them with the exact file paths:
   `observeScreenContent(onBack = { navigator.back() }) { … }` (replace the generated `flowOf(Unit)`): a failed load
   is a blocking dialog with Retry / Back, a missing subject is `showNotFound()` (ADR-017). Blocking work:
   `launchWithLoading { }`; operations that can fail return `Outcome` → `.onError(::showError)` (ADR-009).
-  Navigate with the `Navigator`, never with an effect.
+  Navigate with the `Navigator`, never with an effect. Data of the server: override `refreshContent()` for pull to refresh, then
+  `refresh = viewModel.pullToRefresh(…)` in the scaffold and `.plazaRefreshable(refresh)` on the SwiftUI list.
 - **Android / iOS-Compose:** `PlazaScreenScaffold`, `LoadingPlaceholder` + `SkeletonCard`, `StateMessage`,
   `PlazaListRow`, `LabeledAmount`. Effects only through `ObserveEffects`. Strings in `composeResources`.
 - **iOS-SwiftUI:** `.plazaScreen(title:)`, `List` + `.plazaListStyle()` / `.plazaRowBackground()`, `PlazaListRow`,

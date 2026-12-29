@@ -11,6 +11,7 @@ struct KycStatusView: View {
     var body: some View {
         KycStatusScreen(
             state: model?.state ?? KycStatusUiState(status: nil, fullName: "", documentEnding: ""),
+            refresh: model?.pullToRefresh,
             send: { model?.send($0) }
         )
         .plazaOverlays(
@@ -28,6 +29,7 @@ struct KycStatusView: View {
 
 struct KycStatusScreen: View {
     let state: KycStatusUiState
+    var refresh: PullToRefresh?
     let send: (any KycStatusIntent) -> Void
 
     var body: some View {
@@ -96,6 +98,8 @@ struct KycStatusScreen: View {
                     .buttonStyle(PlazaButtonStyle(.primary))
             }
         }
+        .plazaPullable()
+        .plazaRefreshable(refresh)
     }
 }
 

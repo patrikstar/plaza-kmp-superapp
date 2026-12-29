@@ -11,6 +11,8 @@
     <string name="plaza_error_no_internet_title">Немає з’єднання з інтернетом</string>
     <string name="plaza_error_no_internet_body">Перевірте з’єднання і спробуйте ще раз.</string>
     <string name="plaza_retry">Спробувати ще</string>
+    <string name="plaza_refresh_no_internet">Не вдалося оновити. Немає з’єднання з інтернетом.</string>
+    <string name="plaza_refresh_failed">Не вдалося оновити. Спробуйте пізніше.</string>
     <string name="plaza_go_back">Повернутися</string>
     <string name="plaza_not_found_title">Не знайдено</string>
     <string name="plaza_password_show">Показати</string>

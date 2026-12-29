@@ -9,22 +9,27 @@ struct OrdersView: View {
     @State private var model: OrdersModel?
 
     var body: some View {
-        OrdersScreen(state: model?.state ?? OrdersUiState(isLoading: true, orders: []), send: { model?.send($0) })
-            .plazaOverlays(
-                model?.overlays ?? .empty,
-                onDismiss: { model?.dismiss($0) },
-                onAction: { model?.onDialogAction($0, $1) }
-            )
-            .task {
-                let model = model ?? OrdersModel { ViewModels.shared.orders(store: $0) }
-                self.model = model
-                await model.observe()
-            }
+        OrdersScreen(
+            state: model?.state ?? OrdersUiState(isLoading: true, orders: []),
+            refresh: model?.pullToRefresh,
+            send: { model?.send($0) }
+        )
+        .plazaOverlays(
+            model?.overlays ?? .empty,
+            onDismiss: { model?.dismiss($0) },
+            onAction: { model?.onDialogAction($0, $1) }
+        )
+        .task {
+            let model = model ?? OrdersModel { ViewModels.shared.orders(store: $0) }
+            self.model = model
+            await model.observe()
+        }
     }
 }
 
 struct OrdersScreen: View {
     let state: OrdersUiState
+    var refresh: PullToRefresh?
     let send: (any OrdersIntent) -> Void
 
     var body: some View {
@@ -43,6 +48,8 @@ struct OrdersScreen: View {
                 systemImage: "shippingbox",
                 description: Text("What you buy or sell will be here.")
             )
+            .plazaPullable()
+            .plazaRefreshable(refresh)
         } else {
             List {
                 ForEach(state.orders, id: \.id) { order in
@@ -51,6 +58,7 @@ struct OrdersScreen: View {
                 .plazaRowBackground()
             }
             .plazaListStyle()
+            .plazaRefreshable(refresh)
         }
     }
 }

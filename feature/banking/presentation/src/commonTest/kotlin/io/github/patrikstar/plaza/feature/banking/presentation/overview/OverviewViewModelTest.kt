@@ -1,9 +1,13 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
+import io.github.patrikstar.plaza.core.common.error.AppError
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.MiniApp
 import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.core.presentation.RefreshError
 import io.github.patrikstar.plaza.core.presentation.format.DateUi
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
@@ -45,15 +49,18 @@ import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 
+@OptIn(ExperimentalCoroutinesApi::class)
 class OverviewViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeAccounts()
@@ -62,6 +69,8 @@ class OverviewViewModelTest : MainDispatcherTest() {
 
     private val identity = MutableStateFlow(IdentityStatus.Confirmed)
     private val userName = MutableStateFlow<String?>("Olena Koval")
+    private var loansRefresh: Outcome<Unit> = Outcome.Success(Unit)
+    private val refreshed = mutableListOf<String>()
     private var hour = 9
     private var checksOpened = 0
     private var profileOpened = 0
@@ -74,9 +83,13 @@ class OverviewViewModelTest : MainDispatcherTest() {
         repository,
         object : LoansSource {
             override fun observeKnown() = loans
+
+            override suspend fun refresh() = loansRefresh.also { refreshed += "loans" }
         },
         object : IdentityStatusSource {
             override val status = status
+
+            override suspend fun refresh() = Outcome.Success(Unit).also { refreshed += "identity" }
         },
         object : SignedInUserSource {
             override val name = userName
@@ -108,6 +121,22 @@ class OverviewViewModelTest : MainDispatcherTest() {
         assertEquals(listOf("•••• 1111", "•••", "08/29"), listOf(card.face.number, card.face.cvv, card.face.expiry))
         assertEquals(listOf("everyday", "Everyday", "UAH"), listOf(card.accountId, card.accountName, card.currencyCode))
         assertTrue(state.canTransfer)
+    }
+
+    @Test
+    fun aPullRefreshesEveryPartAndSaysWhenOneFailed() = runTest {
+        loansRefresh = Outcome.Failure(AppError(ClientErrorCodes.NO_CONNECTION))
+        val viewModel = viewModel()
+        val before = viewModel.state.value
+
+        viewModel.onRefresh()
+        advanceUntilIdle()
+
+        assertEquals(1, repository.refreshes)
+        assertEquals(listOf("loans", "identity"), refreshed)
+        assertEquals(RefreshError(ClientErrorCodes.NO_CONNECTION), viewModel.overlays.value.refreshError)
+        assertFalse(viewModel.overlays.value.isRefreshing)
+        assertEquals(before, viewModel.state.value)
     }
 
     @Test

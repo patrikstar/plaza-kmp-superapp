@@ -113,6 +113,8 @@ class TransferBetweenAccountsTest {
 
         override fun observeAll(): Flow<Map<TransferId, TransferSummary>> = error("Not used")
 
+        override suspend fun refresh(): Outcome<Unit> = error("Not used")
+
         override suspend fun decline(id: TransferId): Outcome<Unit> = error("Not used")
 
         override suspend fun cancel(id: TransferId): Outcome<Unit> = error("Not used")

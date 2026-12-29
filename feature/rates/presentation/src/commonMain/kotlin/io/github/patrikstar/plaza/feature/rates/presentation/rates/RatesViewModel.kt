@@ -1,8 +1,8 @@
 package io.github.patrikstar.plaza.feature.rates.presentation.rates
 
-import androidx.lifecycle.viewModelScope
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.common.outcome.flatMap
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
-import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
@@ -20,7 +20,6 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.onStart
-import kotlinx.coroutines.launch
 
 /**
  * Rates from the selected base currency, and the typed amount converted into each (ADR-023). Loads again when the
@@ -45,6 +44,14 @@ public class RatesViewModel internal constructor(
             .observeScreenContent(onBack = { navigator.back() }, onValue = ::show)
     }
 
+    override suspend fun refreshContent(): Outcome<Unit> {
+        val base = snapshot?.base ?: return Outcome.Success(Unit)
+        return repository.rates(base, forceRefresh = true)
+            // Another base may have been picked meanwhile.
+            .onSuccess { if (currentState.baseCode == base.code) show(it) }
+            .flatMap { rates -> rates.refreshError?.let { Outcome.Failure(it) } ?: Outcome.Success(Unit) }
+    }
+
     override fun onIntent(intent: RatesIntent) {
         when (intent) {
             is RatesIntent.AmountChanged -> {
@@ -52,21 +59,7 @@ public class RatesViewModel internal constructor(
                 snapshot?.let(::show)
             }
             RatesIntent.BaseClicked -> navigator.navigate(RatesRoute.PickBase)
-            RatesIntent.RefreshPulled -> refresh()
             RatesIntent.BackClicked -> navigator.back()
-        }
-    }
-
-    private fun refresh() {
-        val base = snapshot?.base ?: return
-        if (currentState.isRefreshing) return
-        viewModelScope.launch {
-            reduce { copy(isRefreshing = true) }
-            // A failure here means there was nothing cached either (the repository serves stale rates otherwise).
-            repository.rates(base, forceRefresh = true)
-                .onSuccess(::show)
-                .onError(::showError)
-            reduce { copy(isRefreshing = false) }
         }
     }
 

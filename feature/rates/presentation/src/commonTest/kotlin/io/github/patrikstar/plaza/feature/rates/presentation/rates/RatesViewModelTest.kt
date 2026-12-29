@@ -5,8 +5,10 @@ import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.core.presentation.RefreshError
 import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
+import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
@@ -24,6 +26,8 @@ import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class RatesViewModelTest : MainDispatcherTest() {
@@ -129,16 +133,23 @@ class RatesViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun refreshSkipsTheCacheAndMarksStaleRates() {
+    fun refreshSkipsTheCacheAndSaysWhenItFailed() = runTest {
         repository.results[Currency.EUR] = Outcome.Success(eurRates)
         val viewModel = createViewModel()
-        repository.results[Currency.EUR] = Outcome.Success(eurRates.copy(isStale = true))
+        repository.results[Currency.EUR] =
+            Outcome.Success(eurRates.copy(refreshError = AppError(ClientErrorCodes.NO_CONNECTION)))
 
-        viewModel.onIntent(RatesIntent.RefreshPulled)
+        viewModel.onRefresh()
+        assertTrue(viewModel.overlays.value.isRefreshing)
+        advanceUntilIdle()
 
         assertEquals(listOf(Currency.EUR to false, Currency.EUR to true), repository.calls)
         assertTrue(viewModel.state.value.isStale)
-        assertFalse(viewModel.state.value.isRefreshing)
+        assertEquals(2, viewModel.state.value.rows.size)
+        assertEquals(
+            ScreenOverlays(refreshError = RefreshError(ClientErrorCodes.NO_CONNECTION)),
+            viewModel.overlays.value,
+        )
     }
 
     @Test

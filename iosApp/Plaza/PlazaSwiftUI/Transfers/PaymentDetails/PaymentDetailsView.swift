@@ -12,7 +12,7 @@ struct PaymentDetailsView: View {
     @State private var model: PaymentDetailsModel?
 
     var body: some View {
-        PaymentDetailsScreen(state: model?.state ?? .loading, send: { model?.send($0) })
+        PaymentDetailsScreen(state: model?.state ?? .loading, refresh: model?.pullToRefresh, send: { model?.send($0) })
             .plazaOverlays(
                 model?.overlays ?? .empty,
                 onDismiss: { model?.dismiss($0) },
@@ -37,6 +37,7 @@ private extension PaymentDetailsUiState {
 
 struct PaymentDetailsScreen: View {
     let state: PaymentDetailsUiState
+    var refresh: PullToRefresh?
     let send: (any PaymentDetailsIntent) -> Void
 
     var body: some View {
@@ -69,6 +70,7 @@ struct PaymentDetailsScreen: View {
                 }
             }
             .plazaListStyle()
+            .plazaRefreshable(refresh)
             .animation(.easeInOut(duration: PlazaMotion.base), value: state.status)
             .sensoryFeedback(trigger: state.status) { _, status in status == .completed ? .success : .error }
             .onChange(of: state.status) { _, status in

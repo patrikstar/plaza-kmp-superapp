@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.split.presentation.details
 
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
@@ -49,6 +50,8 @@ public class GroupDetailsViewModel internal constructor(
             },
         )
     }
+
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
 
     override fun onIntent(intent: GroupDetailsIntent) {
         when (intent) {

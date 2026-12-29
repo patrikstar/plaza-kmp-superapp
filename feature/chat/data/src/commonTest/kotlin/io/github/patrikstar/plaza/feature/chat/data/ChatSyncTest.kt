@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.chat.data
 
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.chat.data.FakeChatServer.Companion.DANYLO
 import io.github.patrikstar.plaza.feature.chat.data.FakeChatServer.Companion.MARTA
 import io.github.patrikstar.plaza.feature.chat.data.FakeChatServer.Companion.ME
@@ -47,6 +48,16 @@ class ChatSyncTest {
         assertEquals(listOf(Reaction("👍", 1, isMine = true)), messages[0].reactions)
         assertEquals(1, repository.observeUnreadCount().first())
         assertEquals(DANYLO.name, repository.observeConversations().first().single().title)
+    }
+
+    @Test
+    fun aPullBringsWhatIsNew() = runTest {
+        val id = server.addConversation(DANYLO)
+        server.put(id, DANYLO.id, "1", "Hi")
+
+        assertEquals(Outcome.Success(Unit), repository.refresh())
+
+        assertEquals(listOf("Hi"), chat.messages(ConversationId(id)).map { it.text })
     }
 
     @Test

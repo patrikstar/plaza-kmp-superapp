@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.transfers.presentation.payment
 
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
@@ -22,7 +23,7 @@ import org.koin.core.annotation.InjectedParam
 /** A payment and its live status (ADR-030): opened right after sending, and from the history. */
 public class PaymentDetailsViewModel internal constructor(
     @InjectedParam private val paymentId: String,
-    repository: TransfersRepository,
+    private val repository: TransfersRepository,
     myAccounts: AccountsSource,
     splitPayments: SplitBankPaymentsSource,
     private val moneyFormatter: MoneyFormatter,
@@ -51,6 +52,8 @@ public class PaymentDetailsViewModel internal constructor(
                 onValue = { sources -> sources.payment?.let { show(it, sources) } ?: showNotFound() },
             )
     }
+
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
 
     override fun onIntent(intent: PaymentDetailsIntent) {
         when (intent) {

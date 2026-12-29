@@ -31,9 +31,12 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRoundButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.component.fillScrollable
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -83,6 +86,7 @@ public fun ChatsRoute(
         modifier = modifier,
         contentError = overlays.contentError,
         onRetry = viewModel::onContentRetry,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
     )
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
@@ -94,10 +98,12 @@ internal fun ChatsScreen(
     modifier: Modifier = Modifier,
     contentError: ContentError? = null,
     onRetry: () -> Unit = {},
+    refresh: PullToRefresh? = null,
 ) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.chats_title),
         modifier = modifier,
+        refresh = refresh,
         appBar = PlazaAppBar.Centered,
         actions = {
             if (!state.isLoading) {
@@ -118,6 +124,7 @@ internal fun ChatsScreen(
                 title = stringResource(Res.string.chats_empty_title),
                 body = stringResource(Res.string.chats_empty_body),
                 contentPadding = contentPadding,
+                modifier = Modifier.fillScrollable(),
                 icon = painterResource(Res.drawable.ic_chat),
             )
             else -> ChatList(state, onIntent, contentPadding)

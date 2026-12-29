@@ -20,12 +20,14 @@ import io.github.patrikstar.plaza.feature.chat.database.saveConversations
 import io.github.patrikstar.plaza.feature.chat.database.saveParticipants
 import io.github.patrikstar.plaza.feature.chat.domain.MessageStatus
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 
 /**
  * Makes the database say what the server says (ADR-035). Each conversation remembers the version it has seen, and asks
  * only for what changed after it. What I did here and the server doesn't know yet (the outbox) wins until it is sent.
  *
- * Throws when the server can't be asked. Call from one coroutine at a time.
+ * Throws when the server can't be asked. One sync at a time: the others wait.
  */
 internal class ChatSync(
     private val dao: ChatDao,
@@ -34,7 +36,9 @@ internal class ChatSync(
     private val currentUser: CurrentUser,
     private val typing: TypingPeople,
 ) {
-    suspend fun syncAll(userId: String) {
+    private val syncing = Mutex()
+
+    suspend fun syncAll(userId: String): Unit = syncing.withLock {
         // Read before asking: one that is added meanwhile isn't in the answer, and must not be taken for a deleted one.
         val known = dao.conversations()
         val current = server.conversations().getOrThrow()
@@ -42,11 +46,14 @@ internal class ChatSync(
         writeAs(userId) { known.filter { it.id !in currentIds }.forEach { remove(it) } }
 
         val versions = known.associate { it.id to it.syncedVersion }
-        current.filter { it.version != versions[it.id] }.forEach { sync(userId, it.id) }
+        current.filter { it.version != versions[it.id] }.forEach { fetch(userId, it.id) }
     }
 
     /** @param version what the conversation is known to be at; nothing to do when that much is here already. */
-    suspend fun sync(userId: String, conversationId: String, version: Long = Long.MAX_VALUE) {
+    suspend fun sync(userId: String, conversationId: String, version: Long = Long.MAX_VALUE): Unit =
+        syncing.withLock { fetch(userId, conversationId, version) }
+
+    private suspend fun fetch(userId: String, conversationId: String, version: Long = Long.MAX_VALUE) {
         do {
             val after = dao.conversation(conversationId)?.syncedVersion ?: 0
             if (after >= version) return

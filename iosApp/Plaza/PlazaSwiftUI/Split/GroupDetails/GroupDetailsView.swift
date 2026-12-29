@@ -15,7 +15,7 @@ struct GroupDetailsView: View {
 
     var body: some View {
         let overlays = model?.overlays ?? .empty
-        GroupDetailsScreen(state: model?.state ?? .loading, send: { model?.send($0) })
+        GroupDetailsScreen(state: model?.state ?? .loading, refresh: model?.pullToRefresh, send: { model?.send($0) })
             .plazaOverlays(
                 overlays,
                 onDismiss: { model?.dismiss($0) },
@@ -44,6 +44,7 @@ private extension GroupDetailsUiState {
 /// Stateless rendering — the twin of Compose `GroupDetailsScreen`. Previews use it directly.
 struct GroupDetailsScreen: View {
     let state: GroupDetailsUiState
+    var refresh: PullToRefresh?
     var send: (any GroupDetailsIntent) -> Void = { _ in }
 
     var body: some View {
@@ -111,6 +112,7 @@ struct GroupDetailsScreen: View {
             .plazaRowBackground()
         }
         .plazaListStyle()
+        .plazaRefreshable(refresh)
     }
 
     private func transfersSection(_ transfers: [TransferItem]) -> some View {

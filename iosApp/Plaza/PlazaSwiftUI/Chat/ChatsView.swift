@@ -13,6 +13,7 @@ struct ChatsView: View {
             state: model?.state ?? ChatsUiState(isLoading: true, chats: [], isOnline: true),
             contentError: model?.overlays.contentError,
             onRetry: { model?.retryContent() },
+            refresh: model?.pullToRefresh,
             send: { model?.send($0) }
         )
         .plazaOverlays(
@@ -32,6 +33,7 @@ struct ChatsScreen: View {
     let state: ChatsUiState
     var contentError: ContentError?
     var onRetry: () -> Void = {}
+    var refresh: PullToRefresh?
     let send: (any ChatsIntent) -> Void
 
     var body: some View {
@@ -59,6 +61,8 @@ struct ChatsScreen: View {
                 systemImage: "bubble.left.and.bubble.right",
                 description: Text("Add someone by their email and write to them: your chats appear here.")
             )
+            .plazaPullable()
+            .plazaRefreshable(refresh)
         } else {
             List {
                 Section {
@@ -73,6 +77,7 @@ struct ChatsScreen: View {
                 .plazaRowBackground()
             }
             .plazaListStyle()
+            .plazaRefreshable(refresh)
         }
     }
 }

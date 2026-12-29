@@ -6,7 +6,8 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            // `api`: the source returns Flow.
+            // `api`: the source returns Flow and Outcome.
+            api(projects.core.common)
             api(libs.kotlinx.coroutines.core)
         }
     }

@@ -79,7 +79,7 @@ internal class ServerSubscriptionsRepository(
     override suspend fun remove(id: SubscriptionId): Outcome<Unit> =
         server.delete(id.value).onSuccess { refresh() }
 
-    private suspend fun refresh(): Outcome<Unit> = refreshing.withLock {
+    override suspend fun refresh(): Outcome<Unit> = refreshing.withLock {
         outcomeOf {
             val userId = currentUser.id.first() ?: return@outcomeOf
             val subscriptions = server.subscriptions().getOrThrow().subscriptions.map { it.toEntity() }

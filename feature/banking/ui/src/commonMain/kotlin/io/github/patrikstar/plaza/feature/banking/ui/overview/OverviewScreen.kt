@@ -42,11 +42,13 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaGroupedRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
 import io.github.patrikstar.plaza.core.designsystem.component.TintTile
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
@@ -134,6 +136,7 @@ public fun OverviewRoute(
         modifier = modifier,
         contentError = overlays.contentError,
         onRetry = viewModel::onContentRetry,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
     )
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
@@ -146,6 +149,7 @@ internal fun OverviewScreen(
     modifier: Modifier = Modifier,
     contentError: ContentError? = null,
     onRetry: () -> Unit = {},
+    refresh: PullToRefresh? = null,
 ) {
     // Up here and not in the list: what is under the slider and the buttons follow the page in front.
     // The pager reads its count and its pages from this one state: the list recomposes its items later than this screen,
@@ -158,6 +162,7 @@ internal fun OverviewScreen(
     PlazaScreenScaffold(
         title = state.firstName.orEmpty(),
         modifier = modifier,
+        refresh = refresh,
         appBar = PlazaAppBar.Personal(
             greeting = greeting(state.partOfDay),
             onClickLabel = stringResource(Res.string.overview_open_profile),

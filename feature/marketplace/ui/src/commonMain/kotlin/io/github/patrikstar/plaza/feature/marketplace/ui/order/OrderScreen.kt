@@ -26,8 +26,10 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
@@ -106,7 +108,12 @@ internal fun OrderRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    OrderScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    OrderScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
+    )
     ScreenOverlays(
         overlays,
         onDismiss = viewModel::onDialogDismissed,
@@ -146,10 +153,16 @@ private fun Dialog(dialog: OrderDialog, onIntent: (OrderIntent) -> Unit, onDismi
 }
 
 @Composable
-internal fun OrderScreen(state: OrderUiState, onIntent: (OrderIntent) -> Unit, modifier: Modifier = Modifier) {
+internal fun OrderScreen(
+    state: OrderUiState,
+    onIntent: (OrderIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    refresh: PullToRefresh? = null,
+) {
     PlazaScreenScaffold(
         title = stringResource(if (state.isMineToSell) Res.string.order_sale else Res.string.order_purchase),
         modifier = modifier,
+        refresh = refresh,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(OrderIntent.BackClicked) },
         actionBar = if (state.isLoading) null else ({ Actions(state, onIntent) }),

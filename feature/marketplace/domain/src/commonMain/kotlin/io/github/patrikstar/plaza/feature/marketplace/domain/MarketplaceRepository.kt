@@ -23,6 +23,9 @@ public interface MarketplaceRepository {
      */
     public fun observeMine(): Flow<List<ListingSummary>>
 
+    /** Asks for my listings and orders again; what is new comes to [observeMine] and [observeOrders]. */
+    public suspend fun refresh(): Outcome<Unit>
+
     public suspend fun listing(id: ListingId): Outcome<Listing>
 
     /**

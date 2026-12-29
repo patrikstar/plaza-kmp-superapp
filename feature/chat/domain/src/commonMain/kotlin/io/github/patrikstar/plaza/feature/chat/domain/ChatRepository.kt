@@ -22,6 +22,9 @@ public interface ChatRepository {
     /** `false` while the server can't be reached: messages wait. */
     public fun observeIsOnline(): Flow<Boolean>
 
+    /** Brings what is new in every conversation here. It also comes by itself while the server can be reached. */
+    public suspend fun refresh(): Outcome<Unit>
+
     /** Names of the people writing right now; a conversation nobody writes in is absent. */
     public fun observeTyping(): Flow<Map<ConversationId, List<String>>>
 

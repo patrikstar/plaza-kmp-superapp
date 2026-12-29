@@ -56,6 +56,10 @@ internal class RoomChatRepository(
     private val newId: () -> String,
 ) : ChatRepository {
 
+    override suspend fun refresh(): Outcome<Unit> = outcomeOf {
+        currentUser.id.first()?.let { sync.syncAll(it) }
+    }
+
     override fun observeConversations(): Flow<List<ConversationSummary>> =
         dao.observeConversations()
             .map { rows ->

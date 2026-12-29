@@ -87,6 +87,14 @@ internal val PARCEL = Parcel(
 
 /** Answers with what is set. A page's cursor is the index of the listing after it. */
 internal class FakeMarketplaceRepository : MarketplaceRepository {
+    var refreshOutcome: Outcome<Unit> = Outcome.Success(Unit)
+    var refreshes = 0
+
+    override suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        return refreshOutcome
+    }
+
     var onSale = emptyList<ListingSummary>()
     var isOffline = false
     val queries = mutableListOf<ListingQuery>()

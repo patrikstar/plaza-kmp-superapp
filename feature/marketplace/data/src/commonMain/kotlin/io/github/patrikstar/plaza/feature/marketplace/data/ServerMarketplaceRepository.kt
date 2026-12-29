@@ -141,7 +141,7 @@ internal class ServerMarketplaceRepository(
         if (answer !is Outcome.Failure || answer.error.code == MarketplaceErrorCodes.ORDER_MOVED_ON) refresh()
     }
 
-    private suspend fun refresh(): Outcome<Unit> = refreshing.withLock {
+    override suspend fun refresh(): Outcome<Unit> = refreshing.withLock {
         outcomeOf {
             val userId = currentUser.id.first() ?: return@outcomeOf
             val listings = server.myListings().getOrThrow().listings.map { it.toEntity(Lists.MINE) }

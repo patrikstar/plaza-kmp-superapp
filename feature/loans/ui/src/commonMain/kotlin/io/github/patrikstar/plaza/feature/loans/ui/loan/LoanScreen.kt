@@ -29,9 +29,11 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCaption
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
@@ -90,7 +92,12 @@ internal fun LoanRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    LoanScreen(state, onIntent = viewModel::onIntent, modifier = modifier)
+    LoanScreen(
+        state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
+    )
     ScreenOverlays(
         overlays,
         onDismiss = viewModel::onDialogDismissed,
@@ -124,10 +131,16 @@ private fun ConfirmPayOff(dialog: LoanDialog.ConfirmPayOff, onIntent: (LoanInten
 }
 
 @Composable
-internal fun LoanScreen(state: LoanUiState, onIntent: (LoanIntent) -> Unit, modifier: Modifier = Modifier) {
+internal fun LoanScreen(
+    state: LoanUiState,
+    onIntent: (LoanIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    refresh: PullToRefresh? = null,
+) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.loan_title),
         modifier = modifier,
+        refresh = refresh,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(LoanIntent.BackClicked) },
     ) { contentPadding ->

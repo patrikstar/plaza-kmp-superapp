@@ -36,6 +36,14 @@ internal val COMPLETE = PersonDetails(
 )
 
 internal class FakeKycRepository : KycRepository {
+    var refreshOutcome: Outcome<Unit> = Outcome.Success(Unit)
+    var refreshes = 0
+
+    override suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        return refreshOutcome
+    }
+
     val application = MutableStateFlow(IdentityApplication(ApplicationStatus.Draft, PersonDetails()))
     val saved = mutableListOf<PersonDetails>()
 

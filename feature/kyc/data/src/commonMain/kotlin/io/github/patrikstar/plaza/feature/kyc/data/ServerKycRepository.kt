@@ -84,7 +84,7 @@ internal class ServerKycRepository(
     /** When only this fails the change is still made: it comes with the next signal or connection. */
     private suspend fun Outcome<Unit>.thenShown(): Outcome<Unit> = onSuccess { refresh() }
 
-    private suspend fun refresh(): Outcome<Unit> = outcomeOf {
+    override suspend fun refresh(): Outcome<Unit> = outcomeOf {
         val userId = currentUser.id.first() ?: return@outcomeOf
         val request = requests.updateAndGet { it + 1 }
         val application = server.application().getOrThrow().toDomain()

@@ -48,6 +48,14 @@ internal object FakeMoneyFormatter : MoneyFormatter {
 
 /** [messages] newest first; the cursor's `sentAt` isn't used, its id is enough. */
 internal class FakeChatRepository : ChatRepository {
+    var refreshOutcome: Outcome<Unit> = Outcome.Success(Unit)
+    var refreshes = 0
+
+    override suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        return refreshOutcome
+    }
+
     val conversations = MutableStateFlow(emptyList<ConversationSummary>())
     val conversation = MutableStateFlow<Conversation?>(LVIV)
     val contacts = MutableStateFlow(emptyList<Contact>())

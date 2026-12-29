@@ -9,7 +9,7 @@ struct RatesView: View {
     @State private var model: RatesModel?
 
     var body: some View {
-        RatesScreen(state: model?.state ?? .loading, onRefresh: refresh, send: { model?.send($0) })
+        RatesScreen(state: model?.state ?? .loading, refresh: model?.pullToRefresh, send: { model?.send($0) })
             .plazaOverlays(
                 model?.overlays ?? .empty,
                 onDismiss: { model?.dismiss($0) },
@@ -21,26 +21,17 @@ struct RatesView: View {
                 await model.observe()
             }
     }
-
-    /// The system's spinner stays for as long as this function runs.
-    private func refresh() async {
-        guard let model else { return }
-        model.send(RatesIntentRefreshPulled.shared)
-        for await state in model.viewModel.state where !state.isRefreshing {
-            break
-        }
-    }
 }
 
 private extension RatesUiState {
     static let loading = RatesUiState(
-        isLoading: true, baseCode: "", amountInput: "", amountError: nil, rows: [], isStale: false, isRefreshing: false
+        isLoading: true, baseCode: "", amountInput: "", amountError: nil, rows: [], isStale: false
     )
 }
 
 struct RatesScreen: View {
     let state: RatesUiState
-    let onRefresh: () async -> Void
+    var refresh: PullToRefresh?
     let send: (any RatesIntent) -> Void
 
     var body: some View {
@@ -59,7 +50,7 @@ struct RatesScreen: View {
                 rates
             }
             .plazaListStyle()
-            .refreshable { await onRefresh() }
+            .plazaRefreshable(refresh)
         }
     }
 
@@ -156,9 +147,9 @@ private struct AmountSection: View {
                     RateRow(code: "USD", rate: "1.071", converted: "$107.10"),
                     RateRow(code: "UAH", rate: "48.498", converted: "₴4,849.80"),
                 ],
-                isStale: true, isRefreshing: false
+                isStale: true
             ),
-            onRefresh: {}, send: { _ in }
+            send: { _ in }
         )
     }
 }
