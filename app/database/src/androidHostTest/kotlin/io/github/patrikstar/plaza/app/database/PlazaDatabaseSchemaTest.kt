@@ -53,6 +53,7 @@ class PlazaDatabaseSchemaTest {
                     "marketplace_order",
                     "split_group",
                     "split_member",
+                    "split_outbox",
                     "split_expense",
                     "split_expense_participant",
                     "split_settlement",

@@ -23,6 +23,7 @@ import io.github.patrikstar.plaza.feature.split.domain.Split
 import io.github.patrikstar.plaza.feature.split.domain.shares
 import io.github.patrikstar.plaza.feature.split.presentation.meFirstThenByName
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
+import io.github.patrikstar.plaza.feature.split.presentation.parseAmount
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.map
@@ -124,7 +125,7 @@ public class ExpenseFormViewModel internal constructor(
         if (mode == currentState.splitMode) return
         splitValuesTouched = false
         updateForm {
-            val amount = currency?.let { (AmountParser.parse(amount, it) as? AmountParseResult.Valid)?.money }
+            val amount = currency?.let { (parseAmount(amount, it) as? AmountParseResult.Valid)?.money }
             val participantIds = members.filter { it.isParticipant }.map { it.id }
             val values = participantIds.zip(SplitInput.initialValues(mode, amount, participantIds, payerId)).toMap()
             copy(splitMode = mode, members = members.map { it.copy(value = values[it.id].orEmpty()) })
@@ -254,7 +255,7 @@ public class ExpenseFormViewModel internal constructor(
             else -> null
         }
         val currency = currency
-        val parsed = currency?.let { AmountParser.parse(amount, it) }
+        val parsed = currency?.let { parseAmount(amount, it) }
         val amount = (parsed as? AmountParseResult.Valid)?.money
         val split = currency?.let { SplitInput.validate(splitMode, amount, members.filter { it.isParticipant }, it) }
         return Validation(

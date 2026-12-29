@@ -5,7 +5,8 @@ import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.Flow
 
 /**
- * Source of groups for the current user.
+ * Source of groups for the current user. A change is made on this device at once and sent to the server when it can be
+ * reached (ADR-053), so nothing here waits for the network, except for the first list after a sign-in.
  *
  * Observed as a Flow (not a one-shot `suspend fun`): the list changes when an expense is added on this
  * device, when sync brings server data, or when the cache is refreshed — the UI just follows.
@@ -68,4 +69,9 @@ public interface GroupRepository {
         to: MemberId,
         amount: Money,
     ): Outcome<Unit>
+
+    /** What the user has to hear about, until [forgetLostChanges]; `null`: nothing was lost. */
+    public fun observeLostChanges(): Flow<LostChanges?>
+
+    public fun forgetLostChanges()
 }

@@ -60,6 +60,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.details.RemovedMemb
 import io.github.patrikstar.plaza.feature.split.presentation.details.SettlementItem
 import io.github.patrikstar.plaza.feature.split.presentation.details.TransferItem
 import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
+import io.github.patrikstar.plaza.feature.split.ui.LostChangesCard
 import io.github.patrikstar.plaza.feature.split.ui.paymentText
 import io.github.patrikstar.plaza.feature.split.ui.personName
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
@@ -92,6 +93,7 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_you_p
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_settled
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_are_owed
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_owe
+import io.github.patrikstar.plaza.feature.split.ui.withSendingState
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -194,6 +196,15 @@ private fun DetailsContent(
         ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
+        if (state.hasLostChanges) {
+            item(key = "lost-changes") {
+                LostChangesCard(
+                    groupName = state.name,
+                    isGroupGone = false,
+                    onSeen = { onIntent(GroupDetailsIntent.LostChangesSeen) },
+                )
+            }
+        }
         item(key = "balance") { BalanceCard(state.balance) }
 
         sectionHeader(key = "transfers-header") { stringResource(Res.string.group_details_who_pays_whom) }
@@ -361,7 +372,7 @@ private fun SettlementRow(settlement: SettlementItem) {
         betweenOthers = Res.string.group_details_payment,
         toYou = Res.string.group_details_payment_to_you,
         fromYou = Res.string.group_details_you_paid,
-    )
+    ).let { withSendingState(it, settlement.isUnsent) }
     PlazaCard(
         modifier = Modifier
             .fillMaxWidth()
@@ -380,13 +391,14 @@ private fun ExpenseRow(expense: ExpenseItem, onClick: () -> Unit) {
         PersonUi.You -> stringResource(Res.string.group_details_paid_by_you)
         is PersonUi.Member -> stringResource(Res.string.group_details_paid_by, payer.name)
     }
+    val subtitle = withSendingState(paidBy, expense.isUnsent)
     PlazaListRow(
         title = expense.title,
-        subtitle = paidBy,
+        subtitle = subtitle,
         onClick = onClick,
         onClickLabel = stringResource(Res.string.group_details_edit_expense_action),
         // One TalkBack element: "Hotel, 2 nights, Paid by you, ₴ 1 600,00".
-        contentDescription = "${expense.title}, $paidBy, ${expense.amount}",
+        contentDescription = "${expense.title}, $subtitle, ${expense.amount}",
         leading = { TintTile(expense.title) },
     ) {
         AmountText(
@@ -436,6 +448,19 @@ private fun GroupDetailsDarkPreview() {
 @Composable
 private fun GroupDetailsLightPreview() {
     PreviewScreen(previewState, dark = false)
+}
+
+@Preview
+@Composable
+private fun GroupDetailsUnsentPreview() {
+    PreviewScreen(
+        previewState.copy(
+            expenses = previewState.expenses.mapIndexed { index, expense -> expense.copy(isUnsent = index == 0) },
+            settlements = previewState.settlements.map { it.copy(isUnsent = true) },
+            hasLostChanges = true,
+        ),
+        dark = false,
+    )
 }
 
 @Preview

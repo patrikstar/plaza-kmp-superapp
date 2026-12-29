@@ -16,6 +16,7 @@ internal val plazaMigrations: Array<Migration> =
         CardChargesMigration,
         ClosedCardsMigration,
         BankPaymentsInSplitMigration,
+        SplitSyncMigration,
     )
 
 /**
@@ -187,6 +188,77 @@ internal object BankPaymentsInSplitMigration : Migration(startVersion = 9, endVe
             "CREATE UNIQUE INDEX IF NOT EXISTS index_split_expense_bank_payment_id ON split_expense (bank_payment_id)",
         )
     }
+}
+
+/**
+ * Split's groups go to the server (ADR-053). I get an id of my own in each group instead of `me`, and everything that is on
+ * this device waits to be sent, as if it had just been made. Room turns foreign keys on only after the migrations.
+ */
+internal object SplitSyncMigration : Migration(startVersion = 10, endVersion = 11) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE split_group ADD COLUMN synced_version INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("ALTER TABLE split_settlement ADD COLUMN is_bank_payment INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL(
+            "UPDATE split_settlement SET is_bank_payment = 1 WHERE id IN (SELECT id FROM transfers_payment)",
+        )
+        giveMeIds(connection)
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS split_outbox (
+                position INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                group_id TEXT NOT NULL,
+                kind TEXT NOT NULL,
+                item_id TEXT NOT NULL,
+                change_id TEXT,
+                FOREIGN KEY(group_id) REFERENCES split_group(id) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """.trimIndent(),
+        )
+        connection.execSQL("CREATE INDEX IF NOT EXISTS index_split_outbox_group_id ON split_outbox (group_id)")
+        enqueueEverything(connection)
+    }
+
+    private fun giveMeIds(connection: SQLiteConnection) {
+        connection.execSQL(
+            "CREATE TABLE split_my_id AS SELECT group_id, $RANDOM_UUID AS id FROM split_member WHERE id = 'me'",
+        )
+        connection.execSQL(
+            """
+            UPDATE split_expense_participant SET member_id = (
+                SELECT mine.id FROM split_my_id mine JOIN split_expense e ON e.group_id = mine.group_id
+                WHERE e.id = split_expense_participant.expense_id
+            ) WHERE member_id = 'me'
+            """.trimIndent(),
+        )
+        listOf(
+            "split_expense" to "paid_by",
+            "split_settlement" to "from_member_id",
+            "split_settlement" to "to_member_id",
+            "split_member" to "id",
+        ).forEach { (table, column) ->
+            connection.execSQL(
+                "UPDATE $table SET $column = (SELECT id FROM split_my_id WHERE group_id = $table.group_id) " +
+                    "WHERE $column = 'me'",
+            )
+        }
+        connection.execSQL("DROP TABLE split_my_id")
+    }
+
+    /** The server refuses an expense of somebody it doesn't know, and a removed member can't be added as one. */
+    private fun enqueueEverything(connection: SQLiteConnection) {
+        listOf(
+            "SELECT id, 'group', id, NULL FROM split_group ORDER BY position",
+            "SELECT group_id, 'member', id, NULL FROM split_member WHERE is_me = 0 ORDER BY group_id, position",
+            "SELECT group_id, 'expense', id, $RANDOM_UUID FROM split_expense ORDER BY group_id, position",
+            "SELECT group_id, 'settlement', id, NULL FROM split_settlement ORDER BY group_id, position",
+            "SELECT group_id, 'member_removal', id, NULL FROM split_member WHERE is_removed = 1",
+        ).forEach { connection.execSQL("INSERT INTO split_outbox (group_id, kind, item_id, change_id) $it") }
+    }
+
+    /** Another one for each row. */
+    private const val RANDOM_UUID =
+        "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-a' || " +
+            "substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"
 }
 
 private val version2Tables = listOf(

@@ -15,6 +15,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.details.toPersonUi
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThroughBanking
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitDebtPayment
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
+import io.github.patrikstar.plaza.feature.split.presentation.parseAmount
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlinx.coroutines.flow.take
@@ -127,7 +128,7 @@ public class SettleUpViewModel internal constructor(
         )
     }
 
-    private fun SettleUpUiState.parse(): AmountParseResult? = currency?.let { AmountParser.parse(amount, it) }
+    private fun SettleUpUiState.parse(): AmountParseResult? = currency?.let { parseAmount(amount, it) }
 
     private fun parsedAmount(): Money? = (currentState.parse() as? AmountParseResult.Valid)?.money
 

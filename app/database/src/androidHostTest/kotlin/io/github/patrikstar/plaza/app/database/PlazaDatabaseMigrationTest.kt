@@ -11,6 +11,7 @@ import kotlin.io.path.createTempDirectory
 import kotlin.test.AfterTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -176,6 +177,59 @@ class PlazaDatabaseMigrationTest {
             listOf("taxi", "hotel"),
             query("SELECT id FROM split_expense WHERE bank_payment_id IS NULL ORDER BY position"),
         )
+    }
+
+    @Test
+    fun version10SendsTheGroupsWithAnIdForMeInEach() = runTest {
+        createDatabase(version = 10) {
+            listOf("flat", "trip").forEachIndexed { index, group ->
+                execSQL(
+                    "INSERT INTO split_group (id, name, currency_code, currency_fraction_digits, position) " +
+                        "VALUES ('$group', '$group', 'UAH', 2, ${index + 1})",
+                )
+                execSQL(
+                    "INSERT INTO split_member (group_id, id, name, is_me, is_removed, position) VALUES " +
+                        "('$group', 'me', 'Me', 1, 0, 1), ('$group', '$group-olena', 'Olena', 0, 1, 2)",
+                )
+                execSQL(
+                    "INSERT INTO split_expense (id, group_id, title, amount_minor, paid_by, split_kind, position) " +
+                        "VALUES ('$group-taxi', '$group', 'Taxi', 100, 'me', 'equal', 1)",
+                )
+                execSQL(
+                    "INSERT INTO split_expense_participant (expense_id, member_id, position) VALUES " +
+                        "('$group-taxi', 'me', 1), ('$group-taxi', '$group-olena', 2)",
+                )
+            }
+            execSQL(
+                "INSERT INTO split_settlement " +
+                    "(id, group_id, from_member_id, to_member_id, amount_minor, position) " +
+                    "VALUES ('cash', 'trip', 'trip-olena', 'me', 50, 1)",
+            )
+        }
+
+        val myIds = query("SELECT id FROM split_member WHERE is_me = 1 ORDER BY group_id")
+        assertEquals(2, myIds.toSet().size)
+        myIds.forEach { Uuid.parse(it) }
+        assertEquals(myIds, query("SELECT paid_by FROM split_expense ORDER BY group_id"))
+        assertEquals(
+            myIds,
+            query("SELECT member_id FROM split_expense_participant WHERE position = 1 ORDER BY expense_id"),
+        )
+        assertEquals(myIds.last(), query("SELECT to_member_id FROM split_settlement").single())
+        assertEquals(emptyList(), query("SELECT \"table\" FROM pragma_foreign_key_check"))
+        assertEquals(
+            listOf(
+                "group flat", "group trip",
+                "member flat-olena", "member trip-olena",
+                "expense flat-taxi", "expense trip-taxi",
+                "settlement cash",
+                "member_removal flat-olena", "member_removal trip-olena",
+            ),
+            query("SELECT kind || ' ' || item_id FROM split_outbox ORDER BY position"),
+        )
+        val changeIds = query("SELECT change_id FROM split_outbox WHERE kind = 'expense'")
+        assertEquals(2, changeIds.toSet().size)
+        changeIds.forEach { Uuid.parse(it) }
     }
 
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {

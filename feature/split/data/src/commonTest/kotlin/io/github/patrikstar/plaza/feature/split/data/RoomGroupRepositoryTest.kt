@@ -47,6 +47,7 @@ class RoomGroupRepositoryTest {
     private fun repository() = RoomGroupRepository(
         dao = database.splitDao(),
         transactions = database.transactions(),
+        sync = database.splitSync(),
         newId = { Uuid.random().toString() },
     )
 
@@ -74,10 +75,16 @@ class RoomGroupRepositoryTest {
     }
 
     @Test
-    fun startsWithoutGroups() = runTest {
+    fun withoutGroupsWaitsForTheFirstSync() = runTest {
         database.clearAllTables()
+        val sync = database.splitSync()
+        val repository = RoomGroupRepository(database.splitDao(), database.transactions(), sync, { "id" })
 
-        assertTrue(repository().observeGroups().first().isEmpty())
+        repository.observeGroups().test {
+            expectNoEvents()
+            sync.sync(FakeSplitServer.ME)
+            assertEquals(emptyList(), awaitItem())
+        }
     }
 
     @Test

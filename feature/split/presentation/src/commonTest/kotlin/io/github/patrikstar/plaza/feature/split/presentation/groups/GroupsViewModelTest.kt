@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
+import io.github.patrikstar.plaza.feature.split.domain.LostChanges
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -57,6 +58,27 @@ class GroupsViewModelTest : MainDispatcherTest() {
                 state.groups.map { it.balance },
             )
         }
+    }
+
+    @Test
+    fun lostChangesAreShownUntilTheyAreSeen() = runTest {
+        val viewModel = createViewModel()
+        repository.emit(group("a", 0))
+        repository.lostChanges.value = LostChanges(GroupId("b"), "Berlin", isGroupGone = true)
+        assertEquals(LostChangesUi("Berlin", isGroupGone = true), viewModel.state.value.lostChanges)
+
+        viewModel.onIntent(GroupsIntent.LostChangesSeen)
+
+        assertNull(viewModel.state.value.lostChanges)
+    }
+
+    @Test
+    fun aGroupWithUnsentChangesIsMarked() = runTest {
+        val viewModel = createViewModel()
+
+        repository.emit(group("a", 0).copy(hasUnsentChanges = true), group("b", 0))
+
+        assertEquals(listOf(true, false), viewModel.state.value.groups.map { it.isUnsent })
     }
 
     @Test

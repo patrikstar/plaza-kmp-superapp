@@ -183,6 +183,15 @@ class SettleUpViewModelTest : MainDispatcherTest() {
         assertTrue(bankingPayments.isEmpty())
     }
 
+    @Test
+    fun moreThanTheServerTakesIsTooLarge() = runTest {
+        val viewModel = loadedViewModel(SplitRoute.SettleUp("berlin", "me", "anna"))
+
+        viewModel.onIntent(SettleUpIntent.AmountChanged("10000000.01"))
+
+        assertEquals(AmountInputError.TooLarge, viewModel.state.value.amountError)
+    }
+
     private fun berlin() = GroupDetails(
         group = Group(GroupId("berlin"), "KotlinConf", Currency.EUR, Money(30_50, Currency.EUR), memberCount = 2),
         members = listOf(

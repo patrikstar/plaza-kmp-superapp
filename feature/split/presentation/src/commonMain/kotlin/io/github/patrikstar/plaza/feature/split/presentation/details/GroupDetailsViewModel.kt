@@ -14,6 +14,8 @@ import io.github.patrikstar.plaza.feature.split.presentation.groups.toBalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.meFirstThenByName
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import org.koin.core.annotation.InjectedParam
 
 public class GroupDetailsViewModel internal constructor(
@@ -25,9 +27,12 @@ public class GroupDetailsViewModel internal constructor(
 ) : MviViewModel<GroupDetailsUiState, GroupDetailsIntent, GroupDetailsEffect>(GroupDetailsUiState()) {
 
     init {
-        repository.observeGroupDetails(GroupId(groupId)).observeScreenContent(
+        val lostHere = repository.observeLostChanges().map { it?.groupId?.value == groupId }
+        combine(repository.observeGroupDetails(GroupId(groupId)), lostHere, ::Pair).observeScreenContent(
             onBack = { navigator.back() },
-            onValue = { details -> if (details == null) showNotFound() else reduce { toState(details) } },
+            onValue = { (details, hasLostChanges) ->
+                if (details == null) showNotFound() else reduce { toState(details, hasLostChanges) }
+            },
         )
     }
 
@@ -49,6 +54,7 @@ public class GroupDetailsViewModel internal constructor(
                 showDialog(GroupDetailsDialog.ConfirmRemoveMember(member.id, member.name))
             }
             is GroupDetailsIntent.RemoveMemberConfirmed -> removeMember(intent.memberId, intent.shares)
+            GroupDetailsIntent.LostChangesSeen -> repository.forgetLostChanges()
             GroupDetailsIntent.MoveToBudgetClicked -> {
                 if (!currentState.canMoveToBudget) return
                 moveExpensesToBudget.open(groupId)
@@ -67,7 +73,7 @@ public class GroupDetailsViewModel internal constructor(
         }
     }
 
-    private fun toState(details: GroupDetails): GroupDetailsUiState {
+    private fun toState(details: GroupDetails, hasLostChanges: Boolean): GroupDetailsUiState {
         val balances = details.balances()
         return GroupDetailsUiState(
             isLoading = false,
@@ -99,6 +105,7 @@ public class GroupDetailsViewModel internal constructor(
                     title = expense.title,
                     amount = moneyFormatter.formatAbsolute(expense.amount),
                     paidBy = details.member(expense.paidBy).toPersonUi(),
+                    isUnsent = expense.isUnsent,
                 )
             },
             settlements = details.settlements.map { settlement ->
@@ -107,8 +114,10 @@ public class GroupDetailsViewModel internal constructor(
                     from = details.member(settlement.from).toPersonUi(),
                     to = details.member(settlement.to).toPersonUi(),
                     amount = moneyFormatter.formatAbsolute(settlement.amount),
+                    isUnsent = settlement.isUnsent,
                 )
             },
+            hasLostChanges = hasLostChanges,
         )
     }
 }

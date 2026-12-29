@@ -6,16 +6,28 @@ public data class GroupsUiState(
     /** Over all groups, one unsigned amount per currency: different currencies are never added up. */
     val owedToMe: List<String> = emptyList(),
     val owedByMe: List<String> = emptyList(),
+    /** Shown until [GroupsIntent.LostChangesSeen]. */
+    val lostChanges: LostChangesUi? = null,
 ) {
     val isEmpty: Boolean get() = !isLoading && groups.isEmpty()
 }
 
-/** [id] is a String, not `GroupId`: one less Kotlin type for Swift. */
+/**
+ * What I did in a group and the server didn't take (ADR-053). [isGroupGone]: I am not in the group any more; otherwise it is
+ * shown as the others see it.
+ */
+public data class LostChangesUi(val groupName: String, val isGroupGone: Boolean)
+
+/**
+ * [id] is a String, not `GroupId`: one less Kotlin type for Swift. [isUnsent]: something in the group is only on this device
+ * so far.
+ */
 public data class GroupItem(
     val id: String,
     val name: String,
     val memberCount: Int,
     val balance: BalanceUi,
+    val isUnsent: Boolean = false,
 )
 
 /** The UI localizes the label by case; [YouAreOwed.amount] and [YouOwe.amount] are signed: "+₴ 230,00". */
@@ -29,6 +41,8 @@ public sealed interface GroupsIntent {
     public data class GroupClicked(val groupId: String) : GroupsIntent
 
     public data object CreateGroupClicked : GroupsIntent
+
+    public data object LostChangesSeen : GroupsIntent
 
     /** Back to the main screen (Compose). On SwiftUI Groups is still the root until its shell catches up (ROADMAP). */
     public data object BackClicked : GroupsIntent

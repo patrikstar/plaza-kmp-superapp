@@ -6,12 +6,14 @@ import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.core.presentation.format.formatSigned
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
+import io.github.patrikstar.plaza.feature.split.domain.LostChanges
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.shared.kernel.Money
+import kotlinx.coroutines.flow.combine
 
 /** `internal constructor`: only DI creates it, so the domain [GroupRepository] stays out of the Swift header. */
 public class GroupsViewModel internal constructor(
-    repository: GroupRepository,
+    private val repository: GroupRepository,
     private val moneyFormatter: MoneyFormatter,
     private val navigator: Navigator,
 ) : MviViewModel<GroupsUiState, GroupsIntent, GroupsEffect>(GroupsUiState()) {
@@ -19,9 +21,9 @@ public class GroupsViewModel internal constructor(
     init {
         // `onBack = null` keeps the inline error of a root screen (ADR-017 Amendment 2): it is still the root on
         // SwiftUI, and on Compose system Back leaves it either way.
-        repository.observeGroups().observeScreenContent(
+        combine(repository.observeGroups(), repository.observeLostChanges(), ::Pair).observeScreenContent(
             onBack = null,
-            onValue = ::showGroups,
+            onValue = { (groups, lostChanges) -> show(groups, lostChanges) },
         )
     }
 
@@ -32,11 +34,12 @@ public class GroupsViewModel internal constructor(
                 navigator.navigate(SplitRoute.GroupDetails(intent.groupId))
             }
             GroupsIntent.CreateGroupClicked -> navigator.navigate(SplitRoute.CreateGroup())
+            GroupsIntent.LostChangesSeen -> repository.forgetLostChanges()
             GroupsIntent.BackClicked -> navigator.back()
         }
     }
 
-    private fun showGroups(groups: List<Group>) {
+    private fun show(groups: List<Group>, lostChanges: LostChanges?) {
         val balances = groups.map { it.myBalance }
         reduce {
             copy(
@@ -44,6 +47,7 @@ public class GroupsViewModel internal constructor(
                 groups = groups.map(::toItem),
                 owedToMe = balances.filter { it.isPositive }.totals(),
                 owedByMe = balances.filter { it.isNegative }.totals(),
+                lostChanges = lostChanges?.let { LostChangesUi(it.groupName, it.isGroupGone) },
             )
         }
     }
@@ -59,6 +63,7 @@ public class GroupsViewModel internal constructor(
         name = group.name,
         memberCount = group.memberCount,
         balance = group.myBalance.toBalanceUi(moneyFormatter),
+        isUnsent = group.hasUnsentChanges,
     )
 }
 

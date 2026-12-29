@@ -5,7 +5,7 @@ Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with 
 read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030), `SplitBankPaymentsSource`, `OpenSplit` (ADR-054),
 `rates:api`: `ExchangeRateSource`, ADR-026; `accounts:api`: `AccountsSource`, `CardPaymentsSource`, `AccountsRoute`; `transfers:api`: `TransferCards`, `CompletedPaymentHandler`, `TransfersRoute`, ADR-047;
 `chat:api`: `DirectChats`, `ChatRoute`, ADR-050; `kyc:api`: `IdentityStatusSource`, ADR-037; `auth:api`: `UserSession` (ADR-048), `SignedInUserSource`, `ResidenceSource`, ADR-041); `database` for a Room schema (ADR-026, seen only by its `data`);
-`contract` for the API shared with the server (ADR-032; `accounts`, `auth`, `chat`, `kyc`, `marketplace`, `profile`, `subscriptions`, `transfers`), seen only by its `data`.
+`contract` for the API shared with the server (ADR-032; `accounts`, `auth`, `chat`, `kyc`, `marketplace`, `profile`, `split`, `subscriptions`, `transfers`), seen only by its `data`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
   (`PostSignInNavigation`, `OpenProfile`, `OpenAppSettings`, `CurrentProfile`, `AppLockState`, `IdentityState`, `MoveExpensesToBudget`, `PayThroughBanking`,
   `OpenTransfers`, `OpenIdentityCheck`, `OpenBank`, `OpenAppLock`). One exception: Banking shows cards and ledger lines with the

@@ -10,6 +10,7 @@ public data class ExpenseId(val value: String)
  * @property amount the full amount paid, always positive, in the group's currency.
  * @property paidBy may or may not be one of the participants.
  * @property bankPaymentId the payment of my bank it was made from (ADR-054), `null` for none.
+ * @property isUnsent the expense, or my change to it, is only on this device so far, because the server can't be reached.
  */
 public data class Expense(
     val id: ExpenseId,
@@ -18,6 +19,7 @@ public data class Expense(
     val paidBy: MemberId,
     val split: Split,
     val bankPaymentId: String? = null,
+    val isUnsent: Boolean = false,
 ) {
     init {
         requireValidExpense(amount, split)

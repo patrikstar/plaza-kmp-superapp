@@ -19,4 +19,6 @@ public data class GroupWithChildren(
     val expenses: List<ExpenseWithParticipants>,
     @Relation(parentColumns = ["id"], entityColumns = ["group_id"])
     val settlements: List<SplitSettlementEntity>,
+    @Relation(parentColumns = ["id"], entityColumns = ["group_id"])
+    val outbox: List<SplitOutboxEntity>,
 )
