@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.feature.kyc.ui.camera
+package io.github.patrikstar.plaza.core.camera
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -23,7 +23,7 @@ import platform.UIKit.UIApplicationOpenSettingsURLString
  * here has to watch for that.
  */
 @Composable
-internal actual fun rememberCameraAccess(): CameraAccess {
+public actual fun rememberCameraAccess(): CameraAccess {
     val hasCamera = remember { AVCaptureDevice.defaultDeviceWithMediaType(AVMediaTypeVideo) != null }
     var status by remember { mutableStateOf(AVCaptureDevice.authorizationStatusForMediaType(AVMediaTypeVideo)) }
     LaunchedEffect(Unit) {

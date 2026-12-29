@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.server.common.LiveConnections
 import io.github.patrikstar.plaza.server.common.UserDirectory
 import io.ktor.server.application.Application
 import io.ktor.server.routing.routing
+import java.security.SecureRandom
 import java.time.Clock
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.koin.core.module.Module
@@ -20,14 +21,17 @@ import org.koin.plugin.module.dsl.single
  */
 val splitModule: Module = module {
     single<SplitStore> { create(::splitStore) }
-    single<SplitService>()
+    single<SplitService> { create(::splitService) }
     single<DeletedProfilesInGroups>() bind DeletedProfilesListener::class
 }
 
-/** The routes of groups. Needs [splitLimit] installed. */
+/** The routes of groups. Needs [splitLimits] installed. */
 fun Application.splitFeature() {
     val split = get<SplitService>()
     routing { splitRoutes(split) }
 }
 
 private fun splitStore(database: Database) = SplitStore(database)
+
+private fun splitService(store: SplitStore, users: UserDirectory, live: LiveConnections, clock: Clock) =
+    SplitService(store, users, live, clock, SecureRandom())

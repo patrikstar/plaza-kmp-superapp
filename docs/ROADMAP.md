@@ -189,7 +189,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [x] Server: groups with an owner, changes by version, the last edit wins, the odd minor unit goes to the payer.
   - [x] App: outbox and sync, groups survive a sign-out, the demo comes from the demo server.
   - [x] Email invitations, joining, leaving, who changed an expense, deleting a payment.
-  - [ ] QR codes.
+  - [x] QR codes: show, scan, "Which one is you?", turn off.
   - [ ] SwiftUI.
 
 ## SwiftUI catch-up
@@ -240,7 +240,8 @@ lands and is caught up later, on the same shared core.
 - [x] A bank payment into Split (ADR-054): the sheet of a card payment, "Split with a group" there and on a payment to a person, the
       choice of a group (`ChooseGroupViewModel`), the filled-in expense form, "In Split" in the history, the notes in Budget's imports.
 - [ ] People with accounts in Split's groups (ADR-053): invitations above the groups, inviting by email, leaving, the owner, who
-      changed an expense, deleting a payment.
+      changed an expense, deleting a payment. QR codes: the three routes in `SplitDestination.swift`, Core Image and AVFoundation, the
+      camera's text in `InfoPlist.xcstrings`.
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [x] Root screen inline load error (ADR-017 Amendment 2): `ContentErrorView`, used by Groups.
 

@@ -32,7 +32,7 @@ class ServerMembershipRepositoryTest {
     private val currentUser = FakeCurrentUser()
     private val sync = SplitSync(dao, database.transactions(), server, currentUser)
     private val groups = RoomGroupRepository(dao, database.transactions(), sync, { Uuid.random().toString() })
-    private val membership = ServerMembershipRepository(server, sync, currentUser)
+    private val membership = ServerMembershipRepository(server, sync, SyncedRequests(sync, currentUser))
 
     @AfterTest
     fun close() = database.close()

@@ -6,6 +6,7 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.camera)
             implementation(projects.core.designsystem)
             implementation(projects.feature.kyc.presentation)
             implementation(libs.androidx.lifecycle.runtimeCompose)
@@ -17,12 +18,6 @@ kotlin {
         iosMain.dependencies {
             // UIImage.redrawn() and toJpeg() for the camera.
             implementation(projects.core.common)
-        }
-        androidMain.dependencies {
-            implementation(libs.androidx.activity.compose)
-            implementation(libs.androidx.camera.camera2)
-            implementation(libs.androidx.camera.compose)
-            implementation(libs.androidx.camera.lifecycle)
         }
     }
 }

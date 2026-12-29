@@ -8,15 +8,19 @@ import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.database.transactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.feature.split.contract.ExpenseResponse
+import io.github.patrikstar.plaza.feature.split.contract.FreeNameResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupVersionResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinGroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.MemberResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
 import io.github.patrikstar.plaza.feature.split.contract.SettlementResponse
 import io.github.patrikstar.plaza.feature.split.contract.SplitDto
 import io.github.patrikstar.plaza.feature.split.contract.SplitKinds
+import io.github.patrikstar.plaza.feature.split.domain.SplitErrorCodes
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.MutableStateFlow
 
@@ -189,6 +193,31 @@ internal class FakeSplitServer : SplitServer {
         request("withdraw $memberId") { setInviter(groupId, memberId, null) }
 
     override suspend fun leave(groupId: String): Outcome<Unit> = request("leave $groupId") { groups.remove(groupId) }
+
+    /** The groups that codes lead to. */
+    val codes = mutableMapOf<String, String>()
+
+    override suspend fun createCode(groupId: String): Outcome<String> = answer {
+        "code-${codes.size + 1}".also { codes[it] = groups.getValue(groupId).response.id }
+    }
+
+    override suspend fun turnCodesOff(groupId: String): Outcome<Unit> =
+        request("turn codes off $groupId") { codes.values.removeAll { it == groupId } }
+
+    override suspend fun openCode(code: String): Outcome<JoinCodeResponse> {
+        val groupId = codes[code] ?: return Outcome.Failure(AppError(SplitErrorCodes.CODE_ENDED))
+        val names = listOf(FreeNameResponse("$groupId-me", "D."))
+        return answer { JoinCodeResponse("Trip", "Olena", 2, names, isMember = groupId in groups) }
+    }
+
+    override suspend fun join(request: JoinGroupRequest): Outcome<String> {
+        val groupId = codes[request.code] ?: return Outcome.Failure(AppError(SplitErrorCodes.CODE_ENDED))
+        requests += "join as ${request.memberId}"
+        return answer {
+            if (groupId !in groups) addGroup(groupId)
+            groupId
+        }
+    }
 
     private fun setInviter(groupId: String, memberId: String, inviter: String?) =
         groups.getValue(groupId).changeMembers { map { if (it.id == memberId) it.copy(invitedBy = inviter) else it } }

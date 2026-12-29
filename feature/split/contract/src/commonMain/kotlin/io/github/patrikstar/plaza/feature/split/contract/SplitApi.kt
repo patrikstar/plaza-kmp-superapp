@@ -32,6 +32,17 @@ public class SplitApi {
         public class Accepted(public val parent: Invitation)
     }
 
+    /**
+     * `POST` [JoinCodeRequest] → [JoinCodeResponse]: what the QR code of a group leads to. The code is in the body, because
+     * addresses end up in logs. Few tries in a while, together with [JoinedGroups].
+     */
+    @Resource("codes/opened")
+    public class OpenedCodes(public val parent: SplitApi = SplitApi())
+
+    /** `POST` [JoinGroupRequest] → [JoinedGroupResponse]: I am a member now, or was one already. */
+    @Resource("codes/joined")
+    public class JoinedGroups(public val parent: SplitApi = SplitApi())
+
     /** `PUT` [GroupRequest] → 204: makes a group. I am its first member and its owner. */
     @Resource("groups/{id}")
     public class Group(public val id: String, public val parent: SplitApi = SplitApi()) {
@@ -60,6 +71,14 @@ public class SplitApi {
             @Resource("invitation")
             public class Invitation(public val parent: Member)
         }
+
+        /**
+         * - `POST` → [NewJoinCodeResponse]: a new code for a QR code; anybody who has it can join for 24 hours. Earlier ones
+         *   still work.
+         * - `DELETE` → 204: the owner ends all of them. Removing somebody with an account does so, too.
+         */
+        @Resource("codes")
+        public class Codes(public val parent: Group)
 
         /** `DELETE` → 204: I leave, and my shares stay. The group is gone for me, and for good when nobody else has an account. */
         @Resource("me")
@@ -98,6 +117,9 @@ public object SplitApiErrorCodes {
 
     /** 409: the person with this email is in the group, or invited to it as another member. */
     public const val PERSON_IN_GROUP: String = "split.person_in_group"
+
+    /** 404: there is no such code, or it has expired or was turned off. */
+    public const val CODE_ENDED: String = "split.code.ended"
 
     /** 409: this member has an account, was invited or is removed. */
     public const val MEMBER_TAKEN: String = "split.member.taken"

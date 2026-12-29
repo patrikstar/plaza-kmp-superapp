@@ -42,6 +42,15 @@ public sealed interface SplitRoute : Route {
     /** Somebody with an account is asked to be [memberId], who is only a name so far (ADR-053). */
     public data class InviteMember(override val groupId: String, val memberId: String) : MemberForm
 
+    /** The QR code that lets whoever scans it join the group (ADR-053). */
+    public data class GroupCode(val groupId: String) : SplitRoute
+
+    /** The camera looks for such a code. */
+    public data object ScanCode : SplitRoute
+
+    /** The group that a scanned [code] leads to. */
+    public data class JoinGroup(val code: String) : SplitRoute
+
     /** [fromId] pays [toId]; the route is its ViewModel's parameter (three strings can't be told apart by type). */
     public data class SettleUp(val groupId: String, val fromId: String, val toId: String) : SplitRoute, ModalRoute
 }

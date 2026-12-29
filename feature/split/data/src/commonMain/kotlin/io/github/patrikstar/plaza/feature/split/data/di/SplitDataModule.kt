@@ -11,12 +11,15 @@ import io.github.patrikstar.plaza.feature.split.data.GroupRepositoryExpensesSour
 import io.github.patrikstar.plaza.feature.split.data.KtorSplitServer
 import io.github.patrikstar.plaza.feature.split.data.RoomGroupRepository
 import io.github.patrikstar.plaza.feature.split.data.RoomSplitBankPaymentsSource
+import io.github.patrikstar.plaza.feature.split.data.ServerJoinCodeRepository
 import io.github.patrikstar.plaza.feature.split.data.ServerMembershipRepository
 import io.github.patrikstar.plaza.feature.split.data.SplitBackground
 import io.github.patrikstar.plaza.feature.split.data.SplitServer
 import io.github.patrikstar.plaza.feature.split.data.SplitSync
+import io.github.patrikstar.plaza.feature.split.data.SyncedRequests
 import io.github.patrikstar.plaza.feature.split.database.SplitDao
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
+import io.github.patrikstar.plaza.feature.split.domain.JoinCodeRepository
 import io.github.patrikstar.plaza.feature.split.domain.MembershipRepository
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.CoroutineScope
@@ -38,6 +41,8 @@ public val splitDataModule: Module = module {
     single<SplitServer> { create(::splitServer) }
     single<SplitSync>()
     single<GroupRepository> { create(::roomGroupRepository) }
+    single<SyncedRequests>()
+    single<ServerJoinCodeRepository>() bind JoinCodeRepository::class
     single<ServerMembershipRepository>() bind MembershipRepository::class
     single<GroupRepositoryExpensesSource>() binds
         arrayOf(SplitExpensesSource::class, SplitPeopleSource::class)

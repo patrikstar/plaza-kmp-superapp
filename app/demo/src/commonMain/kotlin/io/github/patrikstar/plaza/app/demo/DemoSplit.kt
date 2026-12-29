@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.app.demo
 
 import io.github.patrikstar.plaza.feature.split.contract.ExpenseRequest
 import io.github.patrikstar.plaza.feature.split.contract.ExpenseResponse
+import io.github.patrikstar.plaza.feature.split.contract.FreeNameResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupResponse
@@ -9,8 +10,13 @@ import io.github.patrikstar.plaza.feature.split.contract.GroupVersionResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeRequest
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinGroupRequest
+import io.github.patrikstar.plaza.feature.split.contract.JoinedGroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
 import io.github.patrikstar.plaza.feature.split.contract.MemberResponse
+import io.github.patrikstar.plaza.feature.split.contract.NewJoinCodeResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
 import io.github.patrikstar.plaza.feature.split.contract.RemovedShares
 import io.github.patrikstar.plaza.feature.split.contract.SettlementRequest
@@ -22,6 +28,7 @@ import io.github.patrikstar.plaza.shared.kernel.redistribute
 import io.github.patrikstar.plaza.shared.kernel.remainderIndex
 import io.ktor.http.HttpMethod
 import kotlin.time.Duration.Companion.seconds
+import kotlin.uuid.Uuid
 import kotlinx.coroutines.delay
 
 /** The demo user's groups, as in `server/split` (ADR-053). Friends don't change anything, but whoever is invited joins. */
@@ -32,8 +39,51 @@ internal class DemoSplit(private val happen: Happen) {
     /** Groups the demo user is asked to join, by the invitation's id. */
     private val invitations = mutableMapOf("demo-invitation" to skiTrip())
 
-    fun answer(request: DemoRequest): DemoAnswer =
-        if (request.path.getOrNull(GROUP - 1) == "invitations") answerInvitation(request) else answerGroup(request)
+    /** The demo user's groups, by the codes shown for them. */
+    private val codes = mutableMapOf<String, DemoGroup>()
+
+    /** Where a scanned code leads that was shown on another phone. */
+    private val scannedGroup = boardGames()
+
+    fun answer(request: DemoRequest): DemoAnswer = when (request.path.getOrNull(GROUP - 1)) {
+        "invitations" -> answerInvitation(request)
+        "codes" -> answerCode(request)
+        else -> answerGroup(request)
+    }
+
+    private fun answerCode(request: DemoRequest): DemoAnswer {
+        if (request.path.getOrNull(GROUP) == "opened") {
+            val group = codes[request.read(JoinCodeRequest.serializer()).code] ?: scannedGroup
+            return DemoAnswer.ok(JoinCodeResponse.serializer(), group.toOffer(isMember = group.id in groups))
+        }
+        val joining = request.read(JoinGroupRequest.serializer())
+        val group = codes[joining.code] ?: scannedGroup
+        if (group.id !in groups) {
+            group.enter(joining.memberId)
+            groups[group.id] = group
+            tellTheApp()
+        }
+        return DemoAnswer.ok(JoinedGroupResponse.serializer(), JoinedGroupResponse(group.id))
+    }
+
+    private fun turnCodesOff(group: DemoGroup): DemoAnswer {
+        codes.values.removeAll { it === group }
+        return DemoAnswer.done
+    }
+
+    /** One of the names in the group belongs to somebody who scans the code a little later. */
+    private fun showCode(group: DemoGroup): DemoAnswer {
+        val code = Uuid.random().toString()
+        codes[code] = group
+        happen {
+            delay(JOINING_TIME)
+            step {
+                if (code in codes) group.joinWithCode()
+                SplitSignal.CHANGED
+            }
+        }
+        return DemoAnswer.ok(NewJoinCodeResponse.serializer(), NewJoinCodeResponse(code))
+    }
 
     private fun answerInvitation(request: DemoRequest): DemoAnswer {
         val id = request.path.getOrNull(GROUP)
@@ -65,6 +115,7 @@ internal class DemoSplit(private val happen: Happen) {
                 group.changes(after = request.query["after"]?.toLong() ?: 0),
             )
             "me" -> groups.remove(id)
+            "codes" -> return if (isDeletion) turnCodesOff(group) else showCode(group)
             "members" -> if (request.path.getOrNull(GROUP + 3) == "invitation") {
                 if (isDeletion) group.setInvited(itemId, false) else invite(group, itemId)
             } else if (isDeletion) {
@@ -112,7 +163,12 @@ internal class DemoSplit(private val happen: Happen) {
 }
 
 /** The app's forms have already checked every request. */
-private class DemoGroup(val id: String, request: GroupRequest, ownerId: String = request.myMemberId) {
+private class DemoGroup(
+    val id: String,
+    request: GroupRequest,
+    ownerId: String = request.myMemberId,
+    myName: String = DEMO_NAME,
+) {
     var version = 1L
         private set
     private var group = GroupResponse(
@@ -121,7 +177,7 @@ private class DemoGroup(val id: String, request: GroupRequest, ownerId: String =
         currency = request.currency,
         ownerId = ownerId,
         myMemberId = request.myMemberId,
-        members = listOf(MemberResponse(request.myMemberId, DEMO_NAME, hasAccount = true, isRemoved = false)),
+        members = listOf(MemberResponse(request.myMemberId, myName, hasAccount = true, isRemoved = false)),
     )
 
     /** `null`: deleted. */
@@ -146,6 +202,34 @@ private class DemoGroup(val id: String, request: GroupRequest, ownerId: String =
         invitedBy = group.members.first { it.id == group.ownerId }.name,
         memberCount = group.members.size,
     )
+
+    private val freeNames get() = group.members.filter { !it.hasAccount && !it.isRemoved }
+
+    /** Whether the group is seen as the demo user sees it, or used to. */
+    private val isDemoUserKnown get() = group.members.any { it.id == group.myMemberId && it.name == DEMO_NAME }
+
+    fun toOffer(isMember: Boolean) = JoinCodeResponse(
+        groupName = group.name,
+        invitedBy = group.members.first { it.id == group.ownerId }.name,
+        memberCount = group.members.count { !it.isRemoved },
+        names = if (isDemoUserKnown) emptyList() else freeNames.map { FreeNameResponse(it.id, it.name) },
+        isMember = isMember,
+    )
+
+    /** The demo user joins as [memberId], or as somebody new; whoever comes back is who they were. */
+    fun enter(memberId: String?) {
+        if (isDemoUserKnown) return
+        val me = MemberResponse(memberId ?: "$id-new", DEMO_NAME, hasAccount = true, isRemoved = false)
+        version++
+        val isNew = group.members.none { it.id == me.id }
+        val members = if (isNew) group.members + me else group.members.map { if (it.id == me.id) me else it }
+        group = group.copy(myMemberId = me.id, members = members)
+    }
+
+    fun joinWithCode() {
+        val name = freeNames.firstOrNull() ?: return
+        changeMember(name.id) { copy(hasAccount = true, invitedBy = null) }
+    }
 
     fun setInvited(memberId: String, isInvited: Boolean) =
         changeMember(memberId) { copy(invitedBy = if (isInvited) group.myMemberId else null) }
@@ -267,19 +351,31 @@ private fun skiTrip() = demoGroup(
     owner = "Andrii",
 )
 
-/** Everybody shares every expense equally. An [owner] other than the demo user has an account. */
+/** As its owner sees it: the demo user isn't in it yet, and may be one of the friends. */
+private fun boardGames() = demoGroup(
+    id = "demo-games",
+    name = "Board games on Fridays",
+    currency = "UAH",
+    friends = listOf("Nadia", "Olenka"),
+    DemoExpense("Catan", 1_450_00, paidBy = "Ihor"),
+    DemoExpense("Pizza", 620_00, paidBy = "Nadia"),
+    me = "Ihor",
+)
+
+/** Everybody shares every expense equally. An [owner] other than [me] has an account. */
 private fun demoGroup(
     id: String,
     name: String,
     currency: String,
     friends: List<String>,
     vararg expenses: DemoExpense,
-    owner: String = DEMO_NAME,
+    me: String = DEMO_NAME,
+    owner: String = me,
 ): DemoGroup {
     fun memberId(name: String) = "$id-${name.substringBefore(' ').lowercase()}"
-    val group = DemoGroup(id, GroupRequest(name, currency, myMemberId = memberId(DEMO_NAME)), ownerId = memberId(owner))
+    val group = DemoGroup(id, GroupRequest(name, currency, myMemberId = memberId(me)), memberId(owner), myName = me)
     friends.forEach { group.addMember(memberId(it), it, hasAccount = it == owner) }
-    val everybody = (listOf(DEMO_NAME) + friends).map { ParticipantDto(memberId(it)) }
+    val everybody = (listOf(me) + friends).map { ParticipantDto(memberId(it)) }
     expenses.forEachIndexed { index, expense ->
         val expenseId = "$id-expense-${index + 1}"
         val split = SplitDto(SplitKinds.EQUAL, everybody)

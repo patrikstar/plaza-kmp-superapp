@@ -16,4 +16,7 @@ public object SplitErrorCodes {
 
     /** Somebody else is this member, or was invited to be. */
     public const val MEMBER_TAKEN: String = "split.member.taken"
+
+    /** A QR code that has expired, was turned off or never existed. */
+    public const val CODE_ENDED: String = "split.code.ended"
 }

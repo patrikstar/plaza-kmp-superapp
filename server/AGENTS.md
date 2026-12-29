@@ -26,7 +26,7 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
 - Paying for subscriptions (ADR-052): `CardCharges` reads what is due from `charge_at`. Lock the money first, then the subscription; the row in
   `subscriptions_charge` is written in the transaction that moves the money.
 - Split (ADR-053): every change locks the group, and every changed row takes the group's next version. A deleted row stays as a
-  mark. A bank payment behind an expense is told only to whoever made it. A member is a name; an accepted invitation links an account to it.
+  mark. A bank payment behind an expense is told only to whoever made it. A member is a name; an accepted invitation or a QR code links an account to it.
 - JDBC blocks: a store runs its transactions with `Database.inTransaction` (`common/`), on the IO dispatcher. Text a person typed is
   searched with `column hasText word`.
 - Work that comes round again: `repeatEvery(period, logger, failure) { }`. A limit for one person: `limitPerPerson`.

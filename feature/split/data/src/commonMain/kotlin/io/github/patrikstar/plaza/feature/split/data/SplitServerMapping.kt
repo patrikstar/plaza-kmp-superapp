@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.feature.split.contract.ExpenseResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
 import io.github.patrikstar.plaza.feature.split.contract.RemovedShares
@@ -20,8 +21,11 @@ import io.github.patrikstar.plaza.feature.split.database.SplitOutboxEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitOutboxKind
 import io.github.patrikstar.plaza.feature.split.database.SplitParticipantEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
+import io.github.patrikstar.plaza.feature.split.domain.FreeName
 import io.github.patrikstar.plaza.feature.split.domain.Invitation
 import io.github.patrikstar.plaza.feature.split.domain.InvitationId
+import io.github.patrikstar.plaza.feature.split.domain.JoinOffer
+import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 
 // The kinds of a split are stored as the server names them (`SplitKinds`), so they pass through as they are.
@@ -118,3 +122,11 @@ internal fun SettlementResponse.toEntity(groupId: String) = SplitSettlementEntit
 )
 
 internal fun InvitationResponse.toDomain() = Invitation(InvitationId(id), groupName, invitedBy, memberCount)
+
+internal fun JoinCodeResponse.toDomain() = JoinOffer(
+    groupName = groupName,
+    invitedBy = invitedBy,
+    memberCount = memberCount,
+    names = names.map { FreeName(MemberId(it.memberId), it.name) },
+    isMember = isMember,
+)

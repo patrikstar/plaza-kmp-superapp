@@ -35,7 +35,8 @@ group. The server becomes the source of truth, several people share a group, and
 
 ### Reading a QR code on Android
 1. **ML Kit with the model inside the app, on our CameraX** — chosen. Works offline and without Play Services, and the camera
-   screen looks like ours. About 2.4 MB more, by Google's documentation.
+   screen looks like ours. About 2.4 MB more, by Google's documentation. The pictures stay on the phone, but the library reports
+   its own usage and performance to Google.
 2. Google's code scanner: no camera permission and little code, but it needs Play Services, which may have to download it first,
    and the screen is Google's.
 3. ZXing: small and pure Java, but in maintenance mode.
@@ -70,9 +71,14 @@ group. The server becomes the source of truth, several people share a group, and
 - "Show QR code" in the group makes a code that **works for 24 hours and for any number of people**: one code for the whole table.
 - **Scanning doesn't join by itself.** It opens the same invitation screen, with one question more: "Which one is you?", with the names
   that have no account, and "I'm new here". A name is taken once: whoever is second chooses again.
-- **"Turn off codes"** ends every code of the group at once. Only the owner may do that.
+- **Somebody who was in the group before** isn't asked: they become the same member again. For somebody who is in it now, a code
+  just opens the group.
+- **"Turn off QR codes"** ends every code of the group at once. Only the owner may do that.
+- **Removing somebody who has an account ends the codes too**, or they could come back with a photo of one.
+- **Every visit to the screen makes a new code**, because the server can't show an old one: it has only the hash. Earlier codes
+  work until their time is over.
 - The code holds `plaza://split/join/<token>`. The token has 128 random bits, the server stores only its hash, and one person
-  has 20 tries in 10 minutes.
+  has 20 tries in 10 minutes. The app sends the token in the body of a request, never in its address, because addresses end up in logs.
 - **It is scanned inside Plaza**, with "Scan QR code" in Split. Opening the app from the phone's own camera needs verified links on a
   domain of ours; it comes with deep links, and the code's content is ready for a handler.
 
@@ -118,10 +124,12 @@ group. The server becomes the source of truth, several people share a group, and
 - **Groups that are already on the phone are uploaded** at the first sync, as if they had just been made; whoever is signed in owns
   them. A bank payment that is still on its way and names the old `me` settles with my new member.
 - Budget and Transfers see no difference: `split:api` stays as it is.
-- KYC's camera permission code moves to a shared module, since Split needs it too.
-- QR codes are drawn by QRose in Compose and Core Image in SwiftUI; iOS reads them with AVFoundation, without a library. Versions are checked
-  when they are added.
+- KYC's camera permission and preview move to a shared module, `core:camera`, since Split needs them too. What is done with the picture
+  stays in the feature: a photo in KYC, reading codes in Split.
+- QR codes are drawn by QRose in Compose and Core Image in SwiftUI; iOS reads them with AVFoundation, without a library. On
+  Android it is ML Kit with CameraX's `MlKitAnalyzer`. Versions are in `libs.versions.toml`.
 - **The demo**: groups come from the demo server. One invitation is waiting, and somebody joins a few seconds after a code is shown.
+  Any code that is scanned there leads to one more group.
 
 ### Pull requests
 Moving Banking expenses into Split is done first, as separate work.

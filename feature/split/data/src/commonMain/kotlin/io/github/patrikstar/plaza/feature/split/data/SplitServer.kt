@@ -13,13 +13,19 @@ import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationRequest
 import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeRequest
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinGroupRequest
+import io.github.patrikstar.plaza.feature.split.contract.JoinedGroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
+import io.github.patrikstar.plaza.feature.split.contract.NewJoinCodeResponse
 import io.github.patrikstar.plaza.feature.split.contract.SettlementRequest
 import io.github.patrikstar.plaza.feature.split.contract.SplitApi
 import io.github.patrikstar.plaza.feature.split.contract.SplitSignal
 import io.ktor.client.call.body
 import io.ktor.client.plugins.resources.delete
 import io.ktor.client.plugins.resources.get
+import io.ktor.client.plugins.resources.post
 import io.ktor.client.plugins.resources.put
 import io.ktor.client.request.setBody
 
@@ -45,6 +51,15 @@ internal interface SplitServer {
     suspend fun withdraw(groupId: String, memberId: String): Outcome<Unit>
 
     suspend fun leave(groupId: String): Outcome<Unit>
+
+    suspend fun createCode(groupId: String): Outcome<String>
+
+    suspend fun turnCodesOff(groupId: String): Outcome<Unit>
+
+    suspend fun openCode(code: String): Outcome<JoinCodeResponse>
+
+    /** The id of the group. */
+    suspend fun join(request: JoinGroupRequest): Outcome<String>
 
     /**
      * Calls [onChange] whenever one of mine, or an invitation, may have changed, first of all when the connection opens. Throws when it can't
@@ -118,6 +133,18 @@ internal class KtorSplitServer(
 
     override suspend fun leave(groupId: String): Outcome<Unit> =
         networkCall { http.delete(SplitApi.Group.Me(SplitApi.Group(groupId))) }
+
+    override suspend fun createCode(groupId: String): Outcome<String> =
+        networkCall { http.post(SplitApi.Group.Codes(SplitApi.Group(groupId))).body<NewJoinCodeResponse>().code }
+
+    override suspend fun turnCodesOff(groupId: String): Outcome<Unit> =
+        networkCall { http.delete(SplitApi.Group.Codes(SplitApi.Group(groupId))) }
+
+    override suspend fun openCode(code: String): Outcome<JoinCodeResponse> =
+        networkCall { http.post(SplitApi.OpenedCodes()) { setBody(JoinCodeRequest(code)) }.body() }
+
+    override suspend fun join(request: JoinGroupRequest): Outcome<String> =
+        networkCall { http.post(SplitApi.JoinedGroups()) { setBody(request) }.body<JoinedGroupResponse>().groupId }
 
     private fun invitationOf(groupId: String, memberId: String) =
         SplitApi.Group.Member.Invitation(SplitApi.Group.Member(SplitApi.Group(groupId), memberId))

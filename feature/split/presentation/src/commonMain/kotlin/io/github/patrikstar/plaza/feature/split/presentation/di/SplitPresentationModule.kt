@@ -8,6 +8,9 @@ import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateG
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.joincode.GroupCodeViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.joincode.JoinGroupViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.joincode.ScanCodeViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitBadge
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitMiniApp
 import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpViewModel
@@ -28,5 +31,8 @@ public val splitPresentationModule: Module = module {
     viewModel<CreateGroupViewModel>()
     viewModel<ChooseGroupViewModel>()
     viewModel<AddMemberViewModel>()
+    viewModel<GroupCodeViewModel>()
+    viewModel<ScanCodeViewModel>()
+    viewModel<JoinGroupViewModel>()
     viewModel<SettleUpViewModel>()
 }

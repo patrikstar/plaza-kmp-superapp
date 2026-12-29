@@ -13,7 +13,7 @@ import io.github.patrikstar.plaza.server.kyc.kycFeature
 import io.github.patrikstar.plaza.server.marketplace.marketplaceFeature
 import io.github.patrikstar.plaza.server.marketplace.marketplaceLimit
 import io.github.patrikstar.plaza.server.split.splitFeature
-import io.github.patrikstar.plaza.server.split.splitLimit
+import io.github.patrikstar.plaza.server.split.splitLimits
 import io.github.patrikstar.plaza.server.subscriptions.subscriptionsFeature
 import io.github.patrikstar.plaza.server.transfers.transfersFeature
 import io.github.patrikstar.plaza.server.transfers.transfersLimit
@@ -60,7 +60,7 @@ internal fun Application.configureServer() {
     install(RateLimit) {
         authLimit()
         chatLimit()
-        splitLimit()
+        splitLimits()
         marketplaceLimit()
         transfersLimit()
     }

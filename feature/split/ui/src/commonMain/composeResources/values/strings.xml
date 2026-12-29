@@ -150,4 +150,30 @@
     <string name="invite_error_invalid">This doesn’t look like an email address</string>
     <string name="invite_error_no_account">Nobody has a Plaza account with this email</string>
     <string name="invite_error_in_group">This person is already in the group or invited</string>
+
+    <string name="groups_scan">Scan QR code</string>
+    <string name="group_details_code">QR code</string>
+    <string name="group_code_title">QR code</string>
+    <string name="group_code_loading">Making a QR code</string>
+    <string name="group_code_picture">QR code of the group %1$s</string>
+    <string name="group_code_body">Whoever scans it in Plaza, with “Scan QR code” in Split, can join the group for the next 24 hours.</string>
+    <string name="group_code_turn_off">Turn off QR codes</string>
+    <string name="group_code_turn_off_title">Turn off all QR codes?</string>
+    <string name="group_code_turn_off_body">Nobody can join with a code of this group any more, also with one that another member has shown. You can make a new one.</string>
+    <string name="group_code_turn_off_confirm">Turn off</string>
+    <string name="scan_code_title">Scan QR code</string>
+    <string name="scan_code_hint">Point the camera at the QR code of a group.</string>
+    <string name="scan_code_foreign">This QR code isn’t from a Plaza group.</string>
+    <string name="scan_code_denied_title">Plaza can’t use the camera</string>
+    <string name="scan_code_denied_body">Allow it to scan the QR code of a group.</string>
+    <string name="scan_code_allow">Allow the camera</string>
+    <string name="scan_code_unavailable_title">There is no camera here</string>
+    <string name="scan_code_unavailable_body">Ask somebody in the group to invite you by email.</string>
+    <string name="join_group_title">Join a group</string>
+    <string name="join_group_loading">Looking for the group</string>
+    <string name="join_group_who">Which one is you?</string>
+    <string name="join_group_new_here">I’m new here</string>
+    <string name="join_group_name_taken">Somebody else has just taken this name. Choose again.</string>
+    <string name="join_group_ended_title">This QR code no longer works</string>
+    <string name="join_group_ended_body">It has expired or was turned off. Ask for a new one.</string>
 </resources>

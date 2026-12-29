@@ -58,6 +58,7 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.groups_empty_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_loading
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_members
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_open_action
+import io.github.patrikstar.plaza.feature.split.ui.resources.groups_scan
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_settled
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_are_owed
@@ -104,6 +105,12 @@ internal fun GroupsScreen(
         onBack = { onIntent(GroupsIntent.BackClicked) },
         actionBar = if (!state.isLoading) {
             {
+                PlazaButton(
+                    text = stringResource(Res.string.groups_scan),
+                    onClick = { onIntent(GroupsIntent.ScanCodeClicked) },
+                    modifier = Modifier.weight(1f),
+                    style = PlazaButtonStyle.Secondary,
+                )
                 PlazaButton(
                     text = stringResource(Res.string.groups_create),
                     onClick = { onIntent(GroupsIntent.CreateGroupClicked) },
