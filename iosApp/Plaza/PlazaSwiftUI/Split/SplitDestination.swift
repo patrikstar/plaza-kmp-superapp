@@ -25,9 +25,12 @@ struct SplitDestination: View {
             SettleUpView(route: settleUp)
         case .chooseGroup(let chooseGroup):
             ChooseGroupView(route: chooseGroup)
-        case .groupCode, .scanCode, .joinGroup:
-            // Nothing in this app leads to QR codes yet: docs/ROADMAP.md, "SwiftUI catch-up".
-            EmptyView()
+        case .groupCode(let groupCode):
+            GroupCodeView(groupId: groupCode.groupId)
+        case .scanCode:
+            ScanCodeView()
+        case .joinGroup(let joinGroup):
+            JoinGroupView(code: joinGroup.code)
         }
     }
 }

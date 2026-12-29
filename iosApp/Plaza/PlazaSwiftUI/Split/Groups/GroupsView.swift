@@ -55,6 +55,9 @@ struct GroupsScreen: View {
             .toolbar {
                 if !state.isLoading {
                     ToolbarItem(placement: .primaryAction) {
+                        Button("Scan QR code", systemImage: "qrcode.viewfinder") { send(GroupsIntentScanCodeClicked.shared) }
+                    }
+                    ToolbarItem(placement: .primaryAction) {
                         Button("New group", systemImage: "plus") { send(GroupsIntentCreateGroupClicked.shared) }
                     }
                 }
@@ -69,7 +72,7 @@ struct GroupsScreen: View {
             // Built-in skeleton: real rows with sample data, drawn as placeholders. Compose needs hand-made bars.
             groupList(GroupsPlaceholder.items)
                 .plazaLoading(accessibilityLabel: Text("Loading groups"))
-        } else if state.groups.isEmpty {
+        } else if state.isEmpty, state.lostChanges == nil {
             // System empty state (iOS 17): standard layout, Dynamic Type and VoiceOver out of the box.
             ContentUnavailableView {
                 Label("No groups yet", systemImage: "person.3")
@@ -86,6 +89,12 @@ struct GroupsScreen: View {
 
     private func groupList(_ groups: [GroupItem]) -> some View {
         List {
+            if let lost = state.lostChanges {
+                LostChangesSection(groupName: lost.groupName, isGroupGone: lost.isGroupGone) {
+                    send(GroupsIntentLostChangesSeen.shared)
+                }
+            }
+            ForEach(state.invitations, id: \.id) { InvitationSection(invitation: $0, send: send) }
             if !state.owedToMe.isEmpty || !state.owedByMe.isEmpty {
                 TotalsCard(owedToMe: state.owedToMe, owedByMe: state.owedByMe)
                     // The card has its own fill and corners: the row must not add another.
@@ -99,9 +108,7 @@ struct GroupsScreen: View {
                     } label: {
                         PlazaListRow(
                             title: Text(verbatim: group.name),
-                            // Interpolating an Int makes the key "%lld members"; its plural forms live in
-                            // Localizable.xcstrings.
-                            subtitle: Text("\(Int(group.memberCount)) members"),
+                            subtitle: Text(verbatim: withSendingState(memberCount(of: group), isUnsent: group.isUnsent)),
                             showsDisclosure: true
                         ) {
                             TintTile(name: group.name)
@@ -115,6 +122,35 @@ struct GroupsScreen: View {
             .plazaRowBackground()
         }
         .plazaListStyle()
+    }
+
+    /// Interpolating an Int makes the key "%lld members"; its plural forms live in Localizable.xcstrings.
+    private func memberCount(of group: GroupItem) -> String {
+        String(localized: "\(Int(group.memberCount)) members")
+    }
+}
+
+/// Somebody asks me to join their group.
+private struct InvitationSection: View {
+    let invitation: InvitationItem
+    let send: (any GroupsIntent) -> Void
+
+    var body: some View {
+        Section {
+            VStack(alignment: .leading, spacing: PlazaSpacing.sm) {
+                InvitationSummary(
+                    invitedBy: invitation.invitedBy, groupName: invitation.groupName, memberCount: Int(invitation.memberCount)
+                )
+                HStack(spacing: PlazaSpacing.xs) {
+                    Button("Decline") { send(GroupsIntentDeclineInvitationClicked(invitationId: invitation.id)) }
+                    Button("Join") { send(GroupsIntentAcceptInvitationClicked(invitationId: invitation.id)) }
+                }
+                // A style of their own also keeps the list from pressing both with a tap on the row.
+                .buttonStyle(PlazaButtonStyle(.secondary, fullWidth: true))
+            }
+            .padding(.vertical, PlazaSpacing.xs)
+        }
+        .plazaRowBackground()
     }
 }
 
@@ -188,6 +224,20 @@ private let previewGroups: [GroupItem] = [
             state: GroupsUiState(
                 isLoading: false, groups: previewGroups, owedToMe: ["₴ 230,00", "€ 42,50"], owedByMe: ["₴ 1 450,00"],
                 lostChanges: nil, invitations: []
+            ),
+            send: { _ in }
+        )
+    }
+}
+
+#Preview("Invitation, lost changes") {
+    let _ = PlazaFonts.register()
+    NavigationStack {
+        GroupsScreen(
+            state: GroupsUiState(
+                isLoading: false, groups: previewGroups, owedToMe: [], owedByMe: [],
+                lostChanges: LostChangesUi(groupName: "Flat on Khreshchatyk", isGroupGone: false),
+                invitations: [InvitationItem(id: "trip", groupName: "Ski trip to Bukovel", invitedBy: "Andrii", memberCount: 4)]
             ),
             send: { _ in }
         )

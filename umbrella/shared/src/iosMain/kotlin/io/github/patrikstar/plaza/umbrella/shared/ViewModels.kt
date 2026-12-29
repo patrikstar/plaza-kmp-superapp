@@ -60,6 +60,9 @@ import io.github.patrikstar.plaza.feature.split.presentation.creategroup.CreateG
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.expenseform.ExpenseFormViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.joincode.GroupCodeViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.joincode.JoinGroupViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.joincode.ScanCodeViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.settleup.SettleUpViewModel
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.SubscriptionFormViewModel
@@ -136,6 +139,14 @@ object ViewModels : KoinComponent {
     /** The route → `@InjectedParam route` of the ViewModel. */
     fun settleUp(store: ScreenViewModelStore, route: SplitRoute.SettleUp): SettleUpViewModel =
         store.getOrCreate(key = route.toString()) { get<SettleUpViewModel> { parametersOf(route) } }
+
+    fun groupCode(store: ScreenViewModelStore, groupId: String): GroupCodeViewModel =
+        store.getOrCreate(key = groupId) { get<GroupCodeViewModel> { parametersOf(groupId) } }
+
+    fun scanCode(store: ScreenViewModelStore): ScanCodeViewModel = store.getOrCreate { get<ScanCodeViewModel>() }
+
+    fun joinGroup(store: ScreenViewModelStore, code: String): JoinGroupViewModel =
+        store.getOrCreate(key = code) { get<JoinGroupViewModel> { parametersOf(code) } }
 
     fun subscriptions(store: ScreenViewModelStore): SubscriptionListViewModel =
         store.getOrCreate { get<SubscriptionListViewModel>() }

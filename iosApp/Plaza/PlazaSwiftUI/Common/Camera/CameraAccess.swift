@@ -12,7 +12,7 @@ enum CameraAccess {
 
     static var current: CameraAccess {
         #if targetEnvironment(simulator)
-            // See `PhotoCamera.simulatedPicture`.
+            // It has none, and the screens have a replacement: `PhotoCamera.simulatedPicture`, `QrScanner`.
             return .granted
         #else
             guard AVCaptureDevice.default(for: .video) != nil else { return .unavailable }

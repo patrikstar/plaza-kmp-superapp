@@ -73,9 +73,9 @@ private struct CameraContent: View {
         .onAppear {
             let camera = camera ?? PhotoCamera(lens: kind == .selfie ? .front : .back)
             self.camera = camera
-            camera.start()
+            camera.session.start()
         }
-        .onDisappear { camera?.stop() }
+        .onDisappear { camera?.session.stop() }
     }
 
     @ViewBuilder
@@ -86,7 +86,7 @@ private struct CameraContent: View {
                 .scaledToFit()
                 .accessibilityLabel(Text("The photo you took"))
         } else if let camera {
-            CameraPreview(camera: camera)
+            CameraPreview(session: camera.session)
                 .overlay { AimingFrame(kind: kind) }
                 .accessibilityHidden(true)
         }
@@ -125,40 +125,6 @@ private struct CameraContent: View {
             picture = await camera.takePicture()
             hasFailed = picture == nil
             isTaking = false
-        }
-    }
-}
-
-private struct CameraPreview: UIViewRepresentable {
-    let camera: PhotoCamera
-
-    func makeUIView(context _: Context) -> LayerView {
-        LayerView(hosted: camera.previewLayer)
-    }
-
-    func updateUIView(_: LayerView, context _: Context) {}
-
-    /// A layer isn't laid out by itself.
-    final class LayerView: UIView {
-        private let hosted: CALayer
-
-        init(hosted: CALayer) {
-            self.hosted = hosted
-            super.init(frame: .zero)
-            layer.addSublayer(hosted)
-        }
-
-        @available(*, unavailable)
-        required init?(coder _: NSCoder) {
-            fatalError("Not used from storyboards")
-        }
-
-        override func layoutSubviews() {
-            super.layoutSubviews()
-            CATransaction.begin()
-            CATransaction.setDisableActions(true)
-            hosted.frame = bounds
-            CATransaction.commit()
         }
     }
 }
