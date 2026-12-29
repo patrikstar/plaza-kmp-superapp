@@ -40,6 +40,8 @@ import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.feature.split.contract.ExpenseRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationRequest
+import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
 import io.github.patrikstar.plaza.feature.split.contract.RemovedShares
 import io.github.patrikstar.plaza.feature.split.contract.SettlementRequest
@@ -682,6 +684,37 @@ class InAppDemoServerTest {
         assertEquals(listOf(before.expenses.first().id), after.deletedExpenses)
         assertEquals(listOf("cash"), after.settlements.map { it.id })
         assertTrue(after.group.members.single { it.id == marta }.isRemoved)
+    }
+
+    @Test
+    fun anInvitationIsAcceptedAndWhoeverIsInvitedJoins() = demo { fixture ->
+        suspend fun members() = fixture.http.get(
+            SplitApi.Group.Changes(VIENNA, 0),
+        ).body<GroupChangesResponse>().group.members
+        suspend fun invitations() =
+            fixture.http.get(SplitApi.Invitations()).body<InvitationsResponse>().invitations
+        val invitation = invitations().single()
+
+        fixture.http.put(SplitApi.Invitation.Accepted(SplitApi.Invitation(invitation.id)))
+        assertEquals(emptyList(), invitations())
+        val newest = fixture.http.get(SplitApi.Groups()).body<GroupsResponse>().groups.first()
+        val joined = fixture.http.get(SplitApi.Group.Changes(SplitApi.Group(newest.id), 0)).body<GroupChangesResponse>()
+        assertEquals(invitation.groupName, joined.group.name)
+        assertTrue(joined.group.ownerId != joined.group.myMemberId)
+
+        val (me, marta, danylo) = members().map { it.id }
+        listOf(marta, danylo).forEach { id ->
+            fixture.http.put(SplitApi.Group.Member.Invitation(SplitApi.Group.Member(VIENNA, id))) {
+                setBody(InvitationRequest("friend@example.com"))
+            }
+        }
+        assertEquals(listOf(null, me, me), members().map { it.invitedBy })
+        fixture.http.delete(SplitApi.Group.Member.Invitation(SplitApi.Group.Member(VIENNA, danylo)))
+        fixture.passAMinute()
+        assertEquals(listOf(true, true, false), members().map { it.hasAccount })
+
+        fixture.http.delete(SplitApi.Group.Me(VIENNA))
+        assertTrue(fixture.http.get(SplitApi.Groups()).body<GroupsResponse>().groups.none { it.id == VIENNA.id })
     }
 
     private companion object {

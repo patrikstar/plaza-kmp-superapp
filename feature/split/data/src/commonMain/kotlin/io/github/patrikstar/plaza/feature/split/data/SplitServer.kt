@@ -10,6 +10,9 @@ import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupVersionResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationRequest
+import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
 import io.github.patrikstar.plaza.feature.split.contract.SettlementRequest
 import io.github.patrikstar.plaza.feature.split.contract.SplitApi
@@ -30,8 +33,21 @@ internal interface SplitServer {
     /** Sending the same change again changes nothing more: the answer to the first try may have been lost. */
     suspend fun send(change: OutgoingChange): Outcome<Unit>
 
+    /** Of others to me, the newest first. */
+    suspend fun invitations(): Outcome<List<InvitationResponse>>
+
+    suspend fun accept(invitationId: String): Outcome<Unit>
+
+    suspend fun decline(invitationId: String): Outcome<Unit>
+
+    suspend fun invite(groupId: String, memberId: String, email: String): Outcome<Unit>
+
+    suspend fun withdraw(groupId: String, memberId: String): Outcome<Unit>
+
+    suspend fun leave(groupId: String): Outcome<Unit>
+
     /**
-     * Calls [onChange] whenever one of mine may have changed, first of all when the connection opens. Throws when it can't
+     * Calls [onChange] whenever one of mine, or an invitation, may have changed, first of all when the connection opens. Throws when it can't
      * be opened, or is lost.
      */
     suspend fun listen(onChange: suspend () -> Unit)
@@ -54,6 +70,9 @@ internal sealed interface OutgoingChange {
     data class DeletedExpense(override val groupId: String, val id: String) : OutgoingChange
 
     data class Settlement(override val groupId: String, val id: String, val request: SettlementRequest) : OutgoingChange
+
+    /** As [DeletedExpense]. */
+    data class DeletedSettlement(override val groupId: String, val id: String) : OutgoingChange
 }
 
 internal class KtorSplitServer(
@@ -78,8 +97,30 @@ internal class KtorSplitServer(
             is OutgoingChange.DeletedExpense -> http.delete(SplitApi.Group.Expense(group, change.id))
             is OutgoingChange.Settlement ->
                 http.put(SplitApi.Group.Settlement(group, change.id)) { setBody(change.request) }
+            is OutgoingChange.DeletedSettlement -> http.delete(SplitApi.Group.Settlement(group, change.id))
         }
     }
+
+    override suspend fun invitations(): Outcome<List<InvitationResponse>> =
+        networkCall { http.get(SplitApi.Invitations()).body<InvitationsResponse>().invitations }
+
+    override suspend fun accept(invitationId: String): Outcome<Unit> =
+        networkCall { http.put(SplitApi.Invitation.Accepted(SplitApi.Invitation(invitationId))) }
+
+    override suspend fun decline(invitationId: String): Outcome<Unit> =
+        networkCall { http.delete(SplitApi.Invitation(invitationId)) }
+
+    override suspend fun invite(groupId: String, memberId: String, email: String): Outcome<Unit> =
+        networkCall { http.put(invitationOf(groupId, memberId)) { setBody(InvitationRequest(email)) } }
+
+    override suspend fun withdraw(groupId: String, memberId: String): Outcome<Unit> =
+        networkCall { http.delete(invitationOf(groupId, memberId)) }
+
+    override suspend fun leave(groupId: String): Outcome<Unit> =
+        networkCall { http.delete(SplitApi.Group.Me(SplitApi.Group(groupId))) }
+
+    private fun invitationOf(groupId: String, memberId: String) =
+        SplitApi.Group.Member.Invitation(SplitApi.Group.Member(SplitApi.Group(groupId), memberId))
 
     override suspend fun listen(onChange: suspend () -> Unit) = live.listenFor(SplitSignal.CHANGED, onChange)
 }

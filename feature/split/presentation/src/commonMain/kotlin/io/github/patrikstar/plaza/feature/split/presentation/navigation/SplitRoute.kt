@@ -32,7 +32,15 @@ public sealed interface SplitRoute : Route {
     /** Which group a [payment] of the bank becomes an expense of (ADR-054). */
     public data class ChooseGroup(val payment: BankPayment) : SplitRoute, ModalRoute
 
-    public data class AddMember(val groupId: String) : SplitRoute, ModalRoute
+    /** Both open the member sheet; the route is its ViewModel's parameter. */
+    public sealed interface MemberForm : SplitRoute, ModalRoute {
+        public val groupId: String
+    }
+
+    public data class AddMember(override val groupId: String) : MemberForm
+
+    /** Somebody with an account is asked to be [memberId], who is only a name so far (ADR-053). */
+    public data class InviteMember(override val groupId: String, val memberId: String) : MemberForm
 
     /** [fromId] pays [toId]; the route is its ViewModel's parameter (three strings can't be told apart by type). */
     public data class SettleUp(val groupId: String, val fromId: String, val toId: String) : SplitRoute, ModalRoute

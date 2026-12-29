@@ -24,7 +24,7 @@ public data class SplitGroupEntity(
 
 /**
  * A member of one group. I have another id in each of mine (ADR-053). Members are never deleted, only flagged [isRemoved]
- * (ADR-020). [position] keeps the order they joined in.
+ * (ADR-020). [position] keeps the order they joined in. [invitedBy] is another member, until the invitation is answered.
  */
 @Entity(
     tableName = "split_member",
@@ -45,12 +45,15 @@ public data class SplitMemberEntity(
     @ColumnInfo(name = "is_me") val isMe: Boolean,
     @ColumnInfo(name = "is_removed") val isRemoved: Boolean,
     val position: Int,
+    @ColumnInfo(name = "has_account", defaultValue = "0") val hasAccount: Boolean = false,
+    @ColumnInfo(name = "is_owner", defaultValue = "0") val isOwner: Boolean = false,
+    @ColumnInfo(name = "invited_by") val invitedBy: String? = null,
 )
 
 /**
  * An expense. [splitKind] is one of [SplitKind]; the participants and what each of them carries are
  * [SplitParticipantEntity] rows. The payer must be a member of the same group (composite foreign key). A payment of the
- * bank ([bankPaymentId], ADR-054) is one expense at most.
+ * bank ([bankPaymentId], ADR-054) is one expense at most. [changedBy] is the member who changed it last, if anybody has.
  */
 @Entity(
     tableName = "split_expense",
@@ -81,6 +84,7 @@ public data class SplitExpenseEntity(
     @ColumnInfo(name = "split_kind") val splitKind: String,
     val position: Long,
     @ColumnInfo(name = "bank_payment_id") val bankPaymentId: String? = null,
+    @ColumnInfo(name = "changed_by") val changedBy: String? = null,
 )
 
 /**
@@ -186,6 +190,7 @@ public object SplitOutboxKind {
     public const val EXPENSE: String = "expense"
     public const val EXPENSE_DELETION: String = "expense_deletion"
     public const val SETTLEMENT: String = "settlement"
+    public const val SETTLEMENT_DELETION: String = "settlement_deletion"
 }
 
 /** How an expense is split, as stored in [SplitExpenseEntity.splitKind]: the codes are the format, never renamed. */

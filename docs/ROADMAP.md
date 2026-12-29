@@ -134,7 +134,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
 ## M5. Quality showcase
 
 - [x] Android screenshot tests from the `@Preview`s, run locally and not in CI for now (ADR-049).
-- [~] Android UI tests on the in-app demo, also run locally (ADR-049): a transfer, a Split expense, a card payment split with a group, closing an account; more flows as they come.
+- [~] Android UI tests on the in-app demo, also run locally (ADR-049): a transfer, a Split expense, joining and leaving a group, a card payment split with a group, closing an account; more flows as they come.
 - [ ] The same for SwiftUI (swift-snapshot-testing, XCUITest), with its next catch-up.
 - [ ] Coverage report (Kover). (Konsist architecture tests: done in M0.)
 - [ ] Debug panel with component catalog (postponed earlier).
@@ -188,7 +188,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
 - [ ] Split sync (ADR-053):
   - [x] Server: groups with an owner, changes by version, the last edit wins, the odd minor unit goes to the payer.
   - [x] App: outbox and sync, groups survive a sign-out, the demo comes from the demo server.
-  - [ ] Email invitations, joining, leaving, who changed an expense.
+  - [x] Email invitations, joining, leaving, who changed an expense, deleting a payment.
   - [ ] QR codes.
   - [ ] SwiftUI.
 
@@ -239,6 +239,8 @@ lands and is caught up later, on the same shared core.
       stays in front after an account closes (ADR-046).
 - [x] A bank payment into Split (ADR-054): the sheet of a card payment, "Split with a group" there and on a payment to a person, the
       choice of a group (`ChooseGroupViewModel`), the filled-in expense form, "In Split" in the history, the notes in Budget's imports.
+- [ ] People with accounts in Split's groups (ADR-053): invitations above the groups, inviting by email, leaving, the owner, who
+      changed an expense, deleting a payment.
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [x] Root screen inline load error (ADR-017 Amendment 2): `ContentErrorView`, used by Groups.
 

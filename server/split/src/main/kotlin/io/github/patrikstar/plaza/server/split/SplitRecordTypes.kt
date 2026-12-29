@@ -2,13 +2,17 @@ package io.github.patrikstar.plaza.server.split
 
 import java.util.UUID
 
-/** @property members in the order they were added, removed ones included. */
+/**
+ * @property members in the order they were added, removed ones included.
+ * @property invitations those that wait for an answer.
+ */
 internal class GroupRecord(
     val id: UUID,
     val name: String,
     val currencyCode: String,
     val version: Long,
     val members: List<MemberRecord>,
+    val invitations: List<InvitationRecord>,
 ) {
     /** Everybody who sees the group. */
     val accounts: Set<UUID> get() = members.filter { it.seesGroup }.mapNotNullTo(mutableSetOf()) { it.userId }
@@ -33,6 +37,19 @@ internal data class MemberRecord(
 ) {
     val seesGroup: Boolean get() = userId != null && !isRemoved
 }
+
+/**
+ * @property memberId who the invited person would be.
+ * @property invitedBy a member.
+ */
+internal data class InvitationRecord(
+    val id: UUID,
+    val groupId: UUID,
+    val memberId: UUID,
+    val userId: UUID,
+    val invitedBy: UUID,
+    val createdAt: Long,
+)
 
 internal data class ExpenseRecord(
     val id: UUID,

@@ -24,6 +24,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.groups.BalanceUi
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.MoveExpensesToBudget
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
+import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeMembershipRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.Test
@@ -37,12 +38,13 @@ import kotlinx.coroutines.test.runTest
 class GroupDetailsViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeGroupRepository()
+    private val membership = FakeMembershipRepository()
     private val navigator = Navigator(SplitRoute.Groups)
     private val movedToBudget = mutableListOf<String>()
     private val moveExpensesToBudget = MoveExpensesToBudget { movedToBudget += it }
 
     private fun createViewModel(groupId: String = "lviv") =
-        GroupDetailsViewModel(groupId, repository, FakeMoneyFormatter, navigator, moveExpensesToBudget)
+        GroupDetailsViewModel(groupId, repository, membership, FakeMoneyFormatter, navigator, moveExpensesToBudget)
 
     @Test
     fun isLoadingUntilRepositoryEmits() {
@@ -378,6 +380,119 @@ class GroupDetailsViewModelTest : MainDispatcherTest() {
         assertEquals(listOf("olena"), state.transfers.map { it.toId })
     }
 
+    private fun GroupDetails.withMember(id: String, change: Member.() -> Member) =
+        copy(members = members.map { if (it.id == MemberId(id)) it.change() else it })
+
+    @Test
+    fun aNameCanBeInvitedAndAnInvitationTakenBack() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv().withMember("olena") { copy(invitedBy = MemberId("me")) })
+        assertEquals(
+            listOf(MemberStatus.Owner, MemberStatus.NameOnly, MemberStatus.Invited),
+            viewModel.state.value.members.map { it.status },
+        )
+
+        viewModel.onIntent(GroupDetailsIntent.WithdrawInvitationClicked("olena"))
+        assertEquals(GroupDetailsDialog.ConfirmWithdraw("olena", "Olena"), viewModel.overlays.value.dialog)
+        viewModel.onIntent(GroupDetailsIntent.WithdrawInvitationConfirmed("olena"))
+        assertEquals(listOf("withdraw olena"), membership.calls)
+
+        viewModel.onIntent(GroupDetailsIntent.InviteMemberClicked("olena"))
+        assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+        viewModel.onIntent(GroupDetailsIntent.InviteMemberClicked("andrii"))
+        assertEquals(SplitRoute.InviteMember("lviv", "andrii"), navigator.current)
+    }
+
+    @Test
+    fun whoeverIsNotTheOwnerRemovesNobody() = runTest {
+        val viewModel = createViewModel()
+
+        repository.emitDetails(
+            lviv().withMember("me") { copy(isOwner = false) }
+                .withMember("olena") { copy(hasAccount = true, isOwner = true) }
+                .withMember("andrii") { copy(invitedBy = MemberId("olena")) },
+        )
+
+        val members = viewModel.state.value.members
+        assertEquals(listOf(MemberStatus.Joined, MemberStatus.Invited, MemberStatus.Owner), members.map { it.status })
+        assertTrue(members.none { it.canRemove || it.canWithdraw })
+    }
+
+    @Test
+    fun leavingGoesBackWithoutSayingThatTheGroupIsGone() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+        membership.onCall = { repository.emitDetails() }
+
+        viewModel.onIntent(GroupDetailsIntent.LeaveClicked)
+        assertEquals(
+            GroupDetailsDialog.ConfirmLeave(BalanceUi.YouAreOwed("+UAH 23000"), endsGroup = true),
+            viewModel.overlays.value.dialog,
+        )
+        viewModel.onIntent(GroupDetailsIntent.LeaveConfirmed)
+
+        assertEquals(listOf("leave lviv"), membership.calls)
+        assertEquals(SplitRoute.Groups, navigator.current)
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun whoeverCannotLeaveStaysOnTheScreen() = runTest {
+        navigator.navigate(SplitRoute.GroupDetails("lviv"))
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv().withMember("olena") { copy(hasAccount = true) })
+        membership.error = AppError(CommonErrorCodes.UNKNOWN)
+
+        viewModel.onIntent(GroupDetailsIntent.LeaveClicked)
+        assertFalse((viewModel.overlays.value.dialog as GroupDetailsDialog.ConfirmLeave).endsGroup)
+        viewModel.onIntent(GroupDetailsIntent.LeaveConfirmed)
+
+        assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
+        assertEquals(SplitRoute.GroupDetails("lviv"), navigator.current)
+        repository.emitDetails()
+        assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialogs.last())
+    }
+
+    @Test
+    fun onlyAPaymentMadeByHandCanBeDeleted() = runTest {
+        val viewModel = createViewModel()
+        val byHand = Settlement(SettlementId("cash"), MemberId("andrii"), MemberId("me"), Money(1_00, Currency.UAH))
+        repository.emitDetails(
+            lviv(settlements = listOf(byHand, byHand.copy(id = SettlementId("bank"), isBankPayment = true))),
+        )
+        assertEquals(listOf(true, false), viewModel.state.value.settlements.map { it.canDelete })
+
+        viewModel.onIntent(GroupDetailsIntent.DeletePaymentClicked("bank"))
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+
+        viewModel.onIntent(GroupDetailsIntent.DeletePaymentClicked("cash"))
+        assertEquals(GroupDetailsDialog.ConfirmDeletePayment("cash"), viewModel.overlays.value.dialog)
+        viewModel.onIntent(GroupDetailsIntent.DeletePaymentConfirmed("cash"))
+        assertEquals(listOf(SettlementId("cash")), repository.deletedSettlements)
+        assertEquals(ScreenOverlays.None, viewModel.overlays.value)
+    }
+
+    @Test
+    fun anExpenseSaysWhoChangedIt() = runTest {
+        val viewModel = createViewModel()
+        val details = lviv()
+
+        repository.emitDetails(
+            details.copy(
+                expenses = details.expenses.zip(listOf("olena", "me")) { it, who ->
+                    it.copy(changedBy = MemberId(who))
+                },
+            ),
+        )
+
+        assertEquals(
+            listOf(PersonUi.Member("Olena"), PersonUi.You),
+            viewModel.state.value.expenses.map { it.changedBy },
+        )
+    }
+
     private val everyone = listOf(MemberId("me"), MemberId("olena"), MemberId("andrii"))
 
     private fun lviv(
@@ -391,7 +506,7 @@ class GroupDetailsViewModelTest : MainDispatcherTest() {
         // Deliberately unsorted: the ViewModel orders them.
         members = listOf(
             Member(MemberId("olena"), "Olena", isMe = false),
-            Member(MemberId("me"), "Dmytro", isMe = true),
+            Member(MemberId("me"), "Dmytro", isMe = true, hasAccount = true, isOwner = true),
             Member(MemberId("andrii"), "Andrii", isMe = false),
         ),
         expenses = expenses,

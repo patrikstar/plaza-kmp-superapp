@@ -7,6 +7,8 @@ import io.github.patrikstar.plaza.feature.split.contract.GroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupVersionResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
 import io.github.patrikstar.plaza.feature.split.contract.MemberResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
@@ -19,13 +21,32 @@ import io.github.patrikstar.plaza.feature.split.contract.SplitSignal
 import io.github.patrikstar.plaza.shared.kernel.redistribute
 import io.github.patrikstar.plaza.shared.kernel.remainderIndex
 import io.ktor.http.HttpMethod
+import kotlin.time.Duration.Companion.seconds
+import kotlinx.coroutines.delay
 
-/** The demo user's groups, as in `server/split` (ADR-053). The friends are only names, so nobody else changes anything. */
+/** The demo user's groups, as in `server/split` (ADR-053). Friends don't change anything, but whoever is invited joins. */
 internal class DemoSplit(private val happen: Happen) {
     /** The newest last. */
     private val groups = demoGroups().associateByTo(LinkedHashMap()) { it.id }
 
-    fun answer(request: DemoRequest): DemoAnswer {
+    /** Groups the demo user is asked to join, by the invitation's id. */
+    private val invitations = mutableMapOf("demo-invitation" to skiTrip())
+
+    fun answer(request: DemoRequest): DemoAnswer =
+        if (request.path.getOrNull(GROUP - 1) == "invitations") answerInvitation(request) else answerGroup(request)
+
+    private fun answerInvitation(request: DemoRequest): DemoAnswer {
+        val id = request.path.getOrNull(GROUP)
+            ?: return DemoAnswer.ok(
+                InvitationsResponse.serializer(),
+                InvitationsResponse(invitations.map { (id, group) -> group.toInvitation(id) }),
+            )
+        val group = invitations.remove(id) ?: return DemoAnswer.notFound
+        if (request.method == HttpMethod.Put) groups[group.id] = group
+        return tellTheApp()
+    }
+
+    private fun answerGroup(request: DemoRequest): DemoAnswer {
         val id = request.path.getOrNull(GROUP)
             ?: return DemoAnswer.ok(
                 GroupsResponse.serializer(),
@@ -43,7 +64,10 @@ internal class DemoSplit(private val happen: Happen) {
                 GroupChangesResponse.serializer(),
                 group.changes(after = request.query["after"]?.toLong() ?: 0),
             )
-            "members" -> if (isDeletion) {
+            "me" -> groups.remove(id)
+            "members" -> if (request.path.getOrNull(GROUP + 3) == "invitation") {
+                if (isDeletion) group.setInvited(itemId, false) else invite(group, itemId)
+            } else if (isDeletion) {
                 group.removeMember(itemId, isRedistributed = request.query["shares"] == RemovedShares.REDISTRIBUTE)
             } else {
                 group.addMember(itemId, request.read(MemberRequest.serializer()).name)
@@ -63,6 +87,18 @@ internal class DemoSplit(private val happen: Happen) {
         return tellTheApp()
     }
 
+    /** Whatever the email is: whoever has it joins a little later. */
+    private fun invite(group: DemoGroup, memberId: String) {
+        group.setInvited(memberId, true)
+        happen {
+            delay(JOINING_TIME)
+            step {
+                group.join(memberId)
+                SplitSignal.CHANGED
+            }
+        }
+    }
+
     private fun tellTheApp(): DemoAnswer {
         happen { step { SplitSignal.CHANGED } }
         return DemoAnswer.done
@@ -71,18 +107,19 @@ internal class DemoSplit(private val happen: Happen) {
     private companion object {
         /** In `v1/split/groups/{id}/…`. */
         const val GROUP = 3
+        val JOINING_TIME = 4.seconds
     }
 }
 
 /** The app's forms have already checked every request. */
-private class DemoGroup(val id: String, request: GroupRequest) {
+private class DemoGroup(val id: String, request: GroupRequest, ownerId: String = request.myMemberId) {
     var version = 1L
         private set
     private var group = GroupResponse(
         id = id,
         name = request.name,
         currency = request.currency,
-        ownerId = request.myMemberId,
+        ownerId = ownerId,
         myMemberId = request.myMemberId,
         members = listOf(MemberResponse(request.myMemberId, DEMO_NAME, hasAccount = true, isRemoved = false)),
     )
@@ -103,16 +140,35 @@ private class DemoGroup(val id: String, request: GroupRequest) {
         hasMore = false,
     )
 
-    fun addMember(memberId: String, name: String) {
+    fun toInvitation(invitationId: String) = InvitationResponse(
+        id = invitationId,
+        groupName = group.name,
+        invitedBy = group.members.first { it.id == group.ownerId }.name,
+        memberCount = group.members.size,
+    )
+
+    fun setInvited(memberId: String, isInvited: Boolean) =
+        changeMember(memberId) { copy(invitedBy = if (isInvited) group.myMemberId else null) }
+
+    /** Unless the invitation was taken back, or they were removed meanwhile. */
+    fun join(memberId: String) = changeMember(memberId) {
+        if (invitedBy == null || isRemoved) this else copy(hasAccount = true, invitedBy = null)
+    }
+
+    private fun changeMember(memberId: String, change: MemberResponse.() -> MemberResponse) {
+        version++
+        group = group.copy(members = group.members.map { if (it.id == memberId) it.change() else it })
+    }
+
+    fun addMember(memberId: String, name: String, hasAccount: Boolean = false) {
         if (group.members.any { it.id == memberId }) return
         version++
         group =
-            group.copy(members = group.members + MemberResponse(memberId, name, hasAccount = false, isRemoved = false))
+            group.copy(members = group.members + MemberResponse(memberId, name, hasAccount, isRemoved = false))
     }
 
     fun removeMember(memberId: String, isRedistributed: Boolean) {
-        version++
-        group = group.copy(members = group.members.map { if (it.id == memberId) it.copy(isRemoved = true) else it })
+        changeMember(memberId) { copy(isRemoved = true, invitedBy = null) }
         if (!isRedistributed) return
         expenses.values.mapNotNull { it.value }.forEach { expense ->
             val split = expense.split.without(memberId, expense.paidBy)
@@ -133,6 +189,7 @@ private class DemoGroup(val id: String, request: GroupRequest) {
             split = request.split,
             position = old?.position ?: (expenses.size + 1L),
             bankPaymentId = if (old == null) request.bankPaymentId else old.bankPaymentId,
+            changedBy = if (old == null) null else group.myMemberId,
         )
         expenses[expenseId] = Changed(++version, expense)
     }
@@ -199,17 +256,29 @@ private fun demoGroups() = listOf(
     ),
 )
 
-/** Everybody shares every expense equally. */
+/** The demo user isn't in it yet. */
+private fun skiTrip() = demoGroup(
+    id = "demo-ski",
+    name = "Ski trip to Bukovel",
+    currency = "UAH",
+    friends = listOf("Andrii", "Sofiia", "Maksym"),
+    DemoExpense("Chalet, 3 nights", 9_600_00, paidBy = "Andrii"),
+    DemoExpense("Ski passes", 6_400_00, paidBy = "Sofiia"),
+    owner = "Andrii",
+)
+
+/** Everybody shares every expense equally. An [owner] other than the demo user has an account. */
 private fun demoGroup(
     id: String,
     name: String,
     currency: String,
     friends: List<String>,
     vararg expenses: DemoExpense,
+    owner: String = DEMO_NAME,
 ): DemoGroup {
     fun memberId(name: String) = "$id-${name.substringBefore(' ').lowercase()}"
-    val group = DemoGroup(id, GroupRequest(name, currency, myMemberId = memberId(DEMO_NAME)))
-    friends.forEach { group.addMember(memberId(it), it) }
+    val group = DemoGroup(id, GroupRequest(name, currency, myMemberId = memberId(DEMO_NAME)), ownerId = memberId(owner))
+    friends.forEach { group.addMember(memberId(it), it, hasAccount = it == owner) }
     val everybody = (listOf(DEMO_NAME) + friends).map { ParticipantDto(memberId(it)) }
     expenses.forEachIndexed { index, expense ->
         val expenseId = "$id-expense-${index + 1}"

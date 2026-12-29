@@ -232,6 +232,24 @@ class PlazaDatabaseMigrationTest {
         changeIds.forEach { Uuid.parse(it) }
     }
 
+    @Test
+    fun version11MakesMeTheOwnerAndAsksForTheGroupsAgain() = runTest {
+        createDatabase(version = 11) {
+            execSQL(
+                "INSERT INTO split_group " +
+                    "(id, name, currency_code, currency_fraction_digits, position, synced_version) " +
+                    "VALUES ('lviv', 'Weekend in Lviv', 'UAH', 2, 1, 7)",
+            )
+            execSQL(
+                "INSERT INTO split_member (group_id, id, name, is_me, is_removed, position) VALUES " +
+                    "('lviv', 'mine', 'Me', 1, 0, 1), ('lviv', 'olena', 'Olena', 0, 0, 2)",
+            )
+        }
+
+        assertEquals(listOf("mine"), query("SELECT id FROM split_member WHERE is_owner = 1 AND has_account = 1"))
+        assertEquals(listOf("lviv"), query("SELECT id FROM split_group WHERE synced_version = 0"))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

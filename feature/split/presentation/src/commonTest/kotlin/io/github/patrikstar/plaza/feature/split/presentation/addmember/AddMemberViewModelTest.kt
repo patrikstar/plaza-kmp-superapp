@@ -10,9 +10,11 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
+import io.github.patrikstar.plaza.feature.split.domain.SplitErrorCodes
 import io.github.patrikstar.plaza.feature.split.presentation.NameError
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
+import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeMembershipRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.Test
@@ -27,19 +29,25 @@ import kotlinx.coroutines.test.runTest
 class AddMemberViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeGroupRepository()
+    private val membership = FakeMembershipRepository()
     private val navigator = Navigator(SplitRoute.Groups).apply {
         navigate(SplitRoute.GroupDetails("berlin"))
         navigate(SplitRoute.AddMember("berlin"))
     }
 
-    private suspend fun loadedViewModel(groupId: String = "berlin"): AddMemberViewModel {
+    private fun createViewModel(route: SplitRoute.MemberForm = SplitRoute.AddMember("berlin")) =
+        AddMemberViewModel(route, repository, membership, navigator)
+
+    private suspend fun loadedViewModel(
+        route: SplitRoute.MemberForm = SplitRoute.AddMember("berlin"),
+    ): AddMemberViewModel {
         repository.emitDetails(berlin())
-        return AddMemberViewModel(groupId, repository, navigator)
+        return createViewModel(route)
     }
 
     @Test
     fun isLoadingUntilGroupArrives() {
-        val state = AddMemberViewModel("berlin", repository, navigator).state.value
+        val state = createViewModel().state.value
 
         assertTrue(state.isLoading)
         assertFalse(state.canSave)
@@ -70,6 +78,70 @@ class AddMemberViewModelTest : MainDispatcherTest() {
 
         assertEquals(listOf(GroupId("berlin") to "Bohdan"), repository.addedMembers)
         assertEquals(SplitRoute.GroupDetails("berlin"), navigator.current)
+        assertTrue(membership.calls.isEmpty())
+    }
+
+    @Test
+    fun anEmailInvitesTheNewMember() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.onIntent(AddMemberIntent.NameChanged("Bohdan"))
+        viewModel.onIntent(AddMemberIntent.EmailChanged(" bohdan@example.com "))
+
+        viewModel.onIntent(AddMemberIntent.SaveClicked)
+
+        assertEquals(listOf("invite new-1 bohdan@example.com"), membership.calls)
+        assertEquals(SplitRoute.GroupDetails("berlin"), navigator.current)
+    }
+
+    @Test
+    fun aMistypedEmailAddsNobody() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.onIntent(AddMemberIntent.NameChanged("Bohdan"))
+        viewModel.onIntent(AddMemberIntent.EmailChanged("bohdan"))
+
+        viewModel.onIntent(AddMemberIntent.SaveClicked)
+
+        assertEquals(InviteEmailError.InvalidFormat, viewModel.state.value.emailError)
+        assertTrue(repository.addedMembers.isEmpty())
+    }
+
+    @Test
+    fun afterAFailedInvitationOnlyTheEmailIsTriedAgain() = runTest {
+        val viewModel = loadedViewModel()
+        viewModel.onIntent(AddMemberIntent.NameChanged("Bohdan"))
+        viewModel.onIntent(AddMemberIntent.EmailChanged("nobody@example.com"))
+        membership.error = AppError(SplitErrorCodes.PERSON_NOT_FOUND)
+        viewModel.onIntent(AddMemberIntent.SaveClicked)
+        assertEquals(InviteEmailError.NoAccount, viewModel.state.value.emailError)
+        assertEquals("Bohdan", viewModel.state.value.invitedName)
+
+        membership.error = null
+        viewModel.onIntent(AddMemberIntent.EmailChanged("bohdan@example.com"))
+        viewModel.onIntent(AddMemberIntent.SaveClicked)
+
+        assertEquals(1, repository.addedMembers.size)
+        assertEquals(listOf("invite new-1 bohdan@example.com"), membership.calls)
+    }
+
+    @Test
+    fun aMemberWhoIsThereIsOnlyAskedForTheEmail() = runTest {
+        val viewModel = loadedViewModel(SplitRoute.InviteMember("berlin", "anna"))
+        assertEquals("Anna", viewModel.state.value.invitedName)
+
+        viewModel.onIntent(AddMemberIntent.SaveClicked)
+        assertEquals(InviteEmailError.Required, viewModel.state.value.emailError)
+
+        viewModel.onIntent(AddMemberIntent.EmailChanged("anna@example.com"))
+        viewModel.onIntent(AddMemberIntent.SaveClicked)
+        assertEquals(listOf("invite anna anna@example.com"), membership.calls)
+        assertTrue(repository.addedMembers.isEmpty())
+    }
+
+    @Test
+    fun aRemovedMemberCannotBeInvited() = runTest {
+        val viewModel = loadedViewModel(SplitRoute.InviteMember("berlin", "kyrylo"))
+
+        assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialog)
     }
 
     @Test
@@ -95,7 +167,7 @@ class AddMemberViewModelTest : MainDispatcherTest() {
 
     @Test
     fun unknownGroupShowsNotFound() = runTest {
-        val viewModel = loadedViewModel(groupId = "missing")
+        val viewModel = loadedViewModel(SplitRoute.AddMember("missing"))
 
         assertEquals(ScreenDialog.NotFound, viewModel.overlays.value.dialog)
     }

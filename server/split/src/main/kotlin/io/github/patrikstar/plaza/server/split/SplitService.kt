@@ -7,6 +7,8 @@ import io.github.patrikstar.plaza.feature.split.contract.GroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupVersionResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
 import io.github.patrikstar.plaza.feature.split.contract.MemberResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
@@ -132,6 +134,7 @@ internal class SplitService(
             if (member.id == change.me.id) throw conflict(SplitApiErrorCodes.MEMBER_IS_ME, "This is the caller")
             if (member.isRemoved) return@change
             updateMember(member.copy(isRemoved = true))
+            change.group.invitations.firstOrNull { it.memberId == id }?.let { withdraw(change, it) }
             change.nextVersion()
             if (shares == RemovedShares.KEEP) return@change
             expensesSharedBy(id).forEach { expense ->
@@ -141,6 +144,125 @@ internal class SplitService(
                 }
             }
         }
+    }
+
+    /** Whoever leaves stays in the expenses. Whoever joined first after them owns the group then. */
+    suspend fun leave(userId: UUID, groupId: String) = change(userId, groupId) { change ->
+        change.nextVersion()
+        if (change.group.accounts.size == 1) {
+            change.group.invitations.forEach { change.alsoTell += it.userId }
+            deleteGroup(change.group.id)
+        } else {
+            updateMember(change.me.copy(isRemoved = true))
+        }
+    }
+
+    suspend fun invitations(userId: UUID): InvitationsResponse {
+        val (invitations, groups) = store.transaction {
+            val invitations = invitationsOf(userId)
+            invitations to findGroups(invitations.map { it.groupId }).associateBy { it.id }
+        }
+        val inviters = invitations.associate { invitation ->
+            invitation.id to groups.getValue(invitation.groupId).members.first { it.id == invitation.invitedBy }
+        }
+        val people = users.find(inviters.values.mapNotNull { it.userId })
+        return InvitationsResponse(
+            invitations.map { invitation ->
+                val group = groups.getValue(invitation.groupId)
+                val inviter = inviters.getValue(invitation.id)
+                InvitationResponse(
+                    id = invitation.id.toString(),
+                    groupName = group.name,
+                    invitedBy = people[inviter.userId]?.name ?: inviter.name,
+                    memberCount = group.members.count { !it.isRemoved },
+                )
+            },
+        )
+    }
+
+    suspend fun invite(userId: UUID, groupId: String, memberId: String, email: String) {
+        val id = uuid(memberId)
+        val person = users.findByEmail(email)
+            ?: throw ApiException(HttpStatusCode.NotFound, SplitApiErrorCodes.PERSON_NOT_FOUND, "Nobody has this email")
+        change(userId, groupId) { change ->
+            val group = change.group
+            val member = group.members.firstOrNull { it.id == id } ?: throw notFound("This member")
+            val waiting = group.invitations.filter { it.memberId == id || it.userId == person.id }
+            val isRepeated = waiting.any { it.memberId == id && it.userId == person.id }
+            if (isRepeated) return@change
+            if (group.memberOf(person.id) != null || waiting.any { it.userId == person.id }) {
+                throw conflict(SplitApiErrorCodes.PERSON_IN_GROUP, "This person is in the group, or invited")
+            }
+            if (member.userId != null || member.isRemoved || waiting.isNotEmpty()) {
+                throw conflict(SplitApiErrorCodes.MEMBER_TAKEN, "This member can't be somebody else")
+            }
+            addInvitation(
+                InvitationRecord(UUID.randomUUID(), group.id, id, person.id, invitedBy = change.me.id, clock.millis()),
+            )
+            change.nextVersion()
+            change.alsoTell += person.id
+        }
+    }
+
+    suspend fun withdrawInvitation(userId: UUID, groupId: String, memberId: String) {
+        val id = uuid(memberId)
+        change(userId, groupId) { change ->
+            val invitation = change.group.invitations.firstOrNull { it.memberId == id } ?: return@change
+            if (invitation.invitedBy != change.me.id && change.group.owner.id != change.me.id) {
+                throw ApiException(
+                    HttpStatusCode.Forbidden,
+                    SplitApiErrorCodes.NOT_OWNER,
+                    "Somebody else has invited them",
+                )
+            }
+            withdraw(change, invitation)
+            change.nextVersion()
+        }
+    }
+
+    private fun SplitRecords.withdraw(change: GroupChange, invitation: InvitationRecord) {
+        deleteInvitation(invitation.id)
+        change.alsoTell += invitation.userId
+    }
+
+    /**
+     * Whoever was in the group before is the same member again. Only if expenses were already put on the new name, it becomes
+     * them, and the former member stays behind as a name: two members can't be made one.
+     */
+    suspend fun accept(userId: UUID, invitationId: String) = answer(userId, invitationId) { group, invitation ->
+        val invited = group.members.first { it.id == invitation.memberId }
+        val former = group.members.firstOrNull { it.userId == userId }
+        val now = clock.millis()
+        if (former != null && !isInvolved(invited.id)) {
+            updateMember(former.copy(isRemoved = false, joinedAt = now))
+            updateMember(invited.copy(isRemoved = true))
+        } else {
+            // First: an account is only one member of a group.
+            former?.let { updateMember(it.copy(userId = null, joinedAt = null)) }
+            updateMember(invited.copy(userId = userId, joinedAt = now))
+        }
+    }
+
+    /** The member stays, as a name. */
+    suspend fun decline(userId: UUID, invitationId: String) = answer(userId, invitationId) { _, _ -> }
+
+    private suspend fun answer(
+        userId: UUID,
+        invitationId: String,
+        block: SplitRecords.(GroupRecord, InvitationRecord) -> Unit,
+    ) {
+        val id = uuid(invitationId)
+        val affected = store.transaction {
+            val groupId = findInvitation(id)?.takeIf { it.userId == userId }?.groupId
+            val group = groupId?.let { lockGroup(it) }
+            // Read again with the group: it may have been taken back while the lock was waited for.
+            val invitation = group?.invitations?.firstOrNull { it.id == id } ?: throw notFound("This invitation")
+            deleteInvitation(id)
+            block(group, invitation)
+            updateVersion(group.id, group.version + 1)
+            group.accounts + userId
+        }
+        affected.forEach { live.send(it, SplitSignal.CHANGED) }
     }
 
     /** The last one to get here wins as a whole; only a deletion is final. */
@@ -242,6 +364,9 @@ internal class SplitService(
         var version: Long = group.version
             private set
 
+        /** Besides the members. */
+        val alsoTell = mutableSetOf<UUID>()
+
         /** Every changed row takes its own: pages of changes end between two versions. */
         fun nextVersion(): Long = ++version
     }
@@ -258,7 +383,7 @@ internal class SplitService(
             } else {
                 updateVersion(group.id, change.version)
                 // As it was before: whoever has just been removed must hear of it, too.
-                group.accounts
+                group.accounts + change.alsoTell
             }
         }
         // After the transaction: whoever hears of the change must find it. Also the other devices of who made it.
@@ -294,6 +419,7 @@ private fun GroupRecord.toResponse(userId: UUID, people: Map<UUID, User>) = Grou
             name = people[member.userId]?.name ?: member.name,
             hasAccount = member.userId != null,
             isRemoved = member.isRemoved,
+            invitedBy = invitations.firstOrNull { it.memberId == member.id }?.invitedBy?.toString(),
         )
     },
 )

@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.split.ui.details
 
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -45,6 +47,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
 import io.github.patrikstar.plaza.core.designsystem.overlay.ChoiceDialog
+import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.DialogChoice
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -55,6 +58,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetail
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsUiState
 import io.github.patrikstar.plaza.feature.split.presentation.details.GroupDetailsViewModel
 import io.github.patrikstar.plaza.feature.split.presentation.details.MemberItem
+import io.github.patrikstar.plaza.feature.split.presentation.details.MemberStatus
 import io.github.patrikstar.plaza.feature.split.presentation.details.PersonUi
 import io.github.patrikstar.plaza.feature.split.presentation.details.RemovedMemberShares
 import io.github.patrikstar.plaza.feature.split.presentation.details.SettlementItem
@@ -67,13 +71,30 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_expense
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_add_member
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_all_settled
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_changed_by
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_changed_by_you
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_delete_payment
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_delete_payment_body
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_delete_payment_confirm
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_delete_payment_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_edit_expense_action
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_expenses
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_invite
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_invite_action
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_invited
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_leave
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_leave_body
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_leave_confirm
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_leave_ends
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_leave_owe
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_leave_owed
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_leave_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_loading
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_members
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_move_to_budget
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_no_expenses
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_no_expenses_body
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_owner
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_paid_by_you
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_payment
@@ -88,6 +109,10 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_settl
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_transfer
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_transfer_description
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_who_pays_whom
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_withdraw_action
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_withdraw_body
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_withdraw_confirm
+import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_withdraw_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_you
 import io.github.patrikstar.plaza.feature.split.ui.resources.group_details_you_paid
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_settled
@@ -145,8 +170,50 @@ private fun GroupDetailsDialog(
                 onDismiss = onDismiss,
             )
         }
+        is GroupDetailsDialog.ConfirmWithdraw -> ConfirmDialog(
+            title = stringResource(Res.string.group_details_withdraw_title, dialog.name),
+            body = stringResource(Res.string.group_details_withdraw_body),
+            confirmText = stringResource(Res.string.group_details_withdraw_confirm),
+            onConfirm = { onIntent(GroupDetailsIntent.WithdrawInvitationConfirmed(dialog.memberId)) },
+            onDismiss = onDismiss,
+        )
+        is GroupDetailsDialog.ConfirmDeletePayment -> ConfirmDialog(
+            title = stringResource(Res.string.group_details_delete_payment_title),
+            body = stringResource(Res.string.group_details_delete_payment_body),
+            confirmText = stringResource(Res.string.group_details_delete_payment_confirm),
+            onConfirm = { onIntent(GroupDetailsIntent.DeletePaymentConfirmed(dialog.settlementId)) },
+            onDismiss = onDismiss,
+            isDestructive = true,
+        )
+        is GroupDetailsDialog.ConfirmLeave -> ConfirmDialog(
+            title = stringResource(Res.string.group_details_leave_title),
+            body = leaveText(dialog),
+            confirmText = stringResource(Res.string.group_details_leave_confirm),
+            onConfirm = { onIntent(GroupDetailsIntent.LeaveConfirmed) },
+            onDismiss = onDismiss,
+            isDestructive = true,
+        )
     }
 }
+
+@Composable
+private fun leaveText(dialog: GroupDetailsDialog.ConfirmLeave): String {
+    val consequence = if (dialog.endsGroup) {
+        Res.string.group_details_leave_ends
+    } else {
+        Res.string.group_details_leave_body
+    }
+    val debt = when (val balance = dialog.balance) {
+        is BalanceUi.YouAreOwed ->
+            stringResource(Res.string.group_details_leave_owed, balance.amount.withoutSign())
+        is BalanceUi.YouOwe -> stringResource(Res.string.group_details_leave_owe, balance.amount.withoutSign())
+        BalanceUi.Settled -> null
+    }
+    return listOfNotNull(debt, stringResource(consequence)).joinToString(" ")
+}
+
+/** "You owe" says it already. */
+private fun String.withoutSign() = trimStart('+', '\u2212')
 
 @Composable
 internal fun GroupDetailsScreen(
@@ -241,7 +308,25 @@ private fun DetailsContent(
 
         if (state.settlements.isNotEmpty()) {
             sectionHeader(key = "payments-header") { stringResource(Res.string.group_details_payments) }
-            items(state.settlements, key = { it.id }) { SettlementRow(it) }
+            items(state.settlements, key = { it.id }) { settlement ->
+                SettlementRow(
+                    settlement,
+                    onDelete = { onIntent(GroupDetailsIntent.DeletePaymentClicked(settlement.id)) },
+                )
+            }
+        }
+
+        item(key = "leave") {
+            TextButton(
+                onClick = { onIntent(GroupDetailsIntent.LeaveClicked) },
+                modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.md),
+            ) {
+                Text(
+                    text = stringResource(Res.string.group_details_leave),
+                    style = PlazaTheme.typography.label,
+                    color = PlazaTheme.colors.amountNegative,
+                )
+            }
         }
     }
 }
@@ -293,7 +378,7 @@ private fun MembersCard(members: List<MemberItem>, onIntent: (GroupDetailsIntent
             ) {
                 InitialAvatar(name)
                 Spacer(Modifier.width(PlazaSpacing.sm))
-                Text(name, style = PlazaTheme.typography.body, modifier = Modifier.weight(1f))
+                MemberName(name, member, onIntent, Modifier.weight(1f))
                 MemberBalance(member.balance)
                 if (member.canRemove) {
                     val removeLabel = stringResource(Res.string.group_details_remove_member, name)
@@ -309,6 +394,47 @@ private fun MembersCard(members: List<MemberItem>, onIntent: (GroupDetailsIntent
         HorizontalDivider(color = PlazaTheme.colors.borderSubtle)
         TextButton(onClick = { onIntent(GroupDetailsIntent.AddMemberClicked) }) {
             Text(stringResource(Res.string.group_details_add_member), style = PlazaTheme.typography.label)
+        }
+    }
+}
+
+/** Tapping one who is only a name invites them; tapping an invited one takes that back. */
+@Composable
+private fun MemberName(
+    name: String,
+    member: MemberItem,
+    onIntent: (GroupDetailsIntent) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val tap = when {
+        member.status == MemberStatus.NameOnly ->
+            Modifier.clickable(onClickLabel = stringResource(Res.string.group_details_invite_action, name)) {
+                onIntent(GroupDetailsIntent.InviteMemberClicked(member.id))
+            }
+        member.canWithdraw ->
+            Modifier.clickable(onClickLabel = stringResource(Res.string.group_details_withdraw_action)) {
+                onIntent(GroupDetailsIntent.WithdrawInvitationClicked(member.id))
+            }
+        else -> Modifier
+    }
+    val status = when (member.status) {
+        MemberStatus.Owner -> stringResource(Res.string.group_details_owner)
+        MemberStatus.Joined -> null
+        MemberStatus.Invited -> stringResource(Res.string.group_details_invited)
+        MemberStatus.NameOnly -> stringResource(Res.string.group_details_invite)
+    }
+    Column(
+        verticalArrangement = Arrangement.Center,
+        modifier = modifier.then(tap).heightIn(min = 48.dp).semantics(mergeDescendants = true) {},
+    ) {
+        Text(name, style = PlazaTheme.typography.body)
+        if (status != null) {
+            val isAction = member.status == MemberStatus.NameOnly
+            Text(
+                text = status,
+                style = PlazaTheme.typography.caption,
+                color = if (isAction) MaterialTheme.colorScheme.primary else PlazaTheme.colors.textSecondary,
+            )
         }
     }
 }
@@ -365,7 +491,7 @@ private fun TransferRow(transfer: TransferItem, onClick: () -> Unit) {
 }
 
 @Composable
-private fun SettlementRow(settlement: SettlementItem) {
+private fun SettlementRow(settlement: SettlementItem, onDelete: () -> Unit) {
     val title = paymentText(
         settlement.from,
         settlement.to,
@@ -373,14 +499,24 @@ private fun SettlementRow(settlement: SettlementItem) {
         toYou = Res.string.group_details_payment_to_you,
         fromYou = Res.string.group_details_you_paid,
     ).let { withSendingState(it, settlement.isUnsent) }
-    PlazaCard(
-        modifier = Modifier
-            .fillMaxWidth()
-            .semantics(mergeDescendants = true) { contentDescription = "$title, ${settlement.amount}" },
-    ) {
+    val description = "$title, ${settlement.amount}"
+    PlazaCard(modifier = Modifier.fillMaxWidth()) {
         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = 40.dp)) {
-            Text(title, style = PlazaTheme.typography.body, modifier = Modifier.weight(1f))
-            AmountText(settlement.amount, AmountDirection.Neutral, settlement.amount)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                modifier = Modifier
+                    .weight(1f)
+                    .semantics(mergeDescendants = true) { contentDescription = description },
+            ) {
+                Text(title, style = PlazaTheme.typography.body, modifier = Modifier.weight(1f))
+                AmountText(settlement.amount, AmountDirection.Neutral, settlement.amount)
+            }
+            if (settlement.canDelete) {
+                val deleteLabel = stringResource(Res.string.group_details_delete_payment, description)
+                TextButton(onClick = onDelete, modifier = Modifier.semantics { contentDescription = deleteLabel }) {
+                    Text("✕", color = PlazaTheme.colors.textSecondary)
+                }
+            }
         }
     }
 }
@@ -391,7 +527,12 @@ private fun ExpenseRow(expense: ExpenseItem, onClick: () -> Unit) {
         PersonUi.You -> stringResource(Res.string.group_details_paid_by_you)
         is PersonUi.Member -> stringResource(Res.string.group_details_paid_by, payer.name)
     }
-    val subtitle = withSendingState(paidBy, expense.isUnsent)
+    val changedBy = when (val person = expense.changedBy) {
+        PersonUi.You -> stringResource(Res.string.group_details_changed_by_you)
+        is PersonUi.Member -> stringResource(Res.string.group_details_changed_by, person.name)
+        null -> null
+    }
+    val subtitle = withSendingState(listOfNotNull(paidBy, changedBy).joinToString(" · "), expense.isUnsent)
     PlazaListRow(
         title = expense.title,
         subtitle = subtitle,
@@ -414,10 +555,30 @@ private val previewState = GroupDetailsUiState(
     name = "Weekend in Lviv",
     balance = BalanceUi.YouAreOwed("+₴ 230,00"),
     members = listOf(
-        MemberItem("me", "Dmytro", isMe = true, balance = BalanceUi.YouAreOwed("+₴ 230,00")),
+        MemberItem(
+            "me",
+            "Dmytro",
+            isMe = true,
+            balance = BalanceUi.YouAreOwed("+₴ 230,00"),
+            status = MemberStatus.Owner,
+        ),
         MemberItem("andrii", "Andrii", isMe = false, canRemove = true, balance = BalanceUi.YouOwe("−₴ 1 230,00")),
-        MemberItem("olena", "Olena", isMe = false, balance = BalanceUi.YouAreOwed("+₴ 1 000,00")),
-        MemberItem("taras", "Taras", isMe = false),
+        MemberItem(
+            id = "olena",
+            name = "Olena",
+            isMe = false,
+            canRemove = true,
+            balance = BalanceUi.YouAreOwed("+₴ 1 000,00"),
+            status = MemberStatus.Joined,
+        ),
+        MemberItem(
+            id = "taras",
+            name = "Taras",
+            isMe = false,
+            canRemove = true,
+            status = MemberStatus.Invited,
+            canWithdraw = true,
+        ),
     ),
     transfers = listOf(
         TransferItem("andrii", PersonUi.Member("Andrii"), "olena", PersonUi.Member("Olena"), "₴ 1 000,00"),
@@ -426,7 +587,13 @@ private val previewState = GroupDetailsUiState(
     settlements = listOf(SettlementItem("s1", PersonUi.Member("Taras"), PersonUi.You, "₴ 400,00")),
     expenses = listOf(
         ExpenseItem("3", "Museum tickets", "₴ 1 200,00", PersonUi.Member("Taras")),
-        ExpenseItem("2", "Dinner at the market square", "₴ 2 680,00", PersonUi.Member("Olena")),
+        ExpenseItem(
+            id = "2",
+            title = "Dinner at the market square",
+            amount = "₴ 2 680,00",
+            paidBy = PersonUi.Member("Olena"),
+            changedBy = PersonUi.Member("Taras"),
+        ),
         ExpenseItem("1", "Hotel, 2 nights", "₴ 1 600,00", PersonUi.You),
     ),
 )
@@ -481,4 +648,16 @@ private fun GroupDetailsNoExpensesPreview() {
 @Composable
 private fun GroupDetailsLoadingPreview() {
     PreviewScreen(GroupDetailsUiState(isLoading = true), dark = false)
+}
+
+@Preview
+@Composable
+private fun LeaveGroupPreview() {
+    PlazaTheme(darkTheme = false) {
+        GroupDetailsDialog(
+            GroupDetailsDialog.ConfirmLeave(BalanceUi.YouOwe("\u2212₴ 230,00"), endsGroup = false),
+            onIntent = {},
+            onDismiss = {},
+        )
+    }
 }

@@ -81,10 +81,10 @@ internal class FakeGroupRepository : GroupRepository {
 
     val addedMembers = mutableListOf<Pair<GroupId, String>>()
 
-    override suspend fun addMember(groupId: GroupId, name: String): Outcome<Unit> {
+    override suspend fun addMember(groupId: GroupId, name: String): Outcome<MemberId> {
         writeError?.let { return Outcome.Failure(it) }
         addedMembers += groupId to name
-        return Outcome.Success(Unit)
+        return Outcome.Success(MemberId("new-${addedMembers.size}"))
     }
 
     val removedMembers = mutableListOf<Triple<GroupId, MemberId, MemberRemoval>>()
@@ -112,6 +112,14 @@ internal class FakeGroupRepository : GroupRepository {
         to: MemberId,
         amount: Money,
     ): Outcome<Unit> = settleUp(groupId, from, to, amount)
+
+    val deletedSettlements = mutableListOf<SettlementId>()
+
+    override suspend fun deleteSettlement(groupId: GroupId, settlementId: SettlementId): Outcome<Unit> {
+        writeError?.let { return Outcome.Failure(it) }
+        deletedSettlements += settlementId
+        return Outcome.Success(Unit)
+    }
 
     val lostChanges = MutableStateFlow<LostChanges?>(null)
 

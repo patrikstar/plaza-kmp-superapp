@@ -25,6 +25,7 @@ public data class GroupDetailsUiState(
 
 /**
  * [isMe]: the UI shows a localized "You" instead of [name]. [canRemove]: the UI offers "Remove".
+ * [status] is about their account, [canWithdraw] offers to take their invitation back.
  * [balance]: [BalanceUi.YouAreOwed] — the group owes this member, [BalanceUi.YouOwe] — they owe the group.
  */
 public data class MemberItem(
@@ -33,7 +34,24 @@ public data class MemberItem(
     val isMe: Boolean,
     val canRemove: Boolean = false,
     val balance: BalanceUi = BalanceUi.Settled,
+    val status: MemberStatus = MemberStatus.NameOnly,
+    val canWithdraw: Boolean = false,
 )
+
+/** What a member has to do with Plaza (ADR-053). */
+public enum class MemberStatus {
+    /** Has an account, and may remove the others. */
+    Owner,
+
+    /** Has an account. */
+    Joined,
+
+    /** Somebody was asked to be them, and hasn't answered. */
+    Invited,
+
+    /** Only a name: somebody can be invited to be them. */
+    NameOnly,
+}
 
 /** [from] pays [to] [amount] (unsigned, formatted). */
 public data class TransferItem(
@@ -44,22 +62,27 @@ public data class TransferItem(
     val amount: String,
 )
 
-/** [from] paid [to] [amount] (unsigned, formatted). [isUnsent]: only on this device so far. */
+/**
+ * [from] paid [to] [amount] (unsigned, formatted). [isUnsent]: only on this device so far. [canDelete]: the UI offers "Delete";
+ * not for one that the bank made.
+ */
 public data class SettlementItem(
     val id: String,
     val from: PersonUi,
     val to: PersonUi,
     val amount: String,
     val isUnsent: Boolean = false,
+    val canDelete: Boolean = true,
 )
 
-/** [amount] is unsigned: the full amount paid. [isUnsent]: it, or my change to it, is only on this device so far. */
+/** [amount] is unsigned: the full amount paid. [changedBy]: who changed it last, if anybody has. [isUnsent]: it, or my change to it, is only on this device so far. */
 public data class ExpenseItem(
     val id: String,
     val title: String,
     val amount: String,
     val paidBy: PersonUi,
     val isUnsent: Boolean = false,
+    val changedBy: PersonUi? = null,
 )
 
 /** A member as the UI names them: me as a localized "You". */
@@ -89,6 +112,24 @@ public sealed interface GroupDetailsIntent {
     /** A choice in [GroupDetailsDialog.ConfirmRemoveMember]; closes the dialog. */
     public data class RemoveMemberConfirmed(val memberId: String, val shares: RemovedMemberShares) : GroupDetailsIntent
 
+    /** Opens the sheet that asks for the email of a [MemberStatus.NameOnly]. */
+    public data class InviteMemberClicked(val memberId: String) : GroupDetailsIntent
+
+    /** Asks first: opens [GroupDetailsDialog.ConfirmWithdraw]. */
+    public data class WithdrawInvitationClicked(val memberId: String) : GroupDetailsIntent
+
+    public data class WithdrawInvitationConfirmed(val memberId: String) : GroupDetailsIntent
+
+    /** Asks first: opens [GroupDetailsDialog.ConfirmDeletePayment]. */
+    public data class DeletePaymentClicked(val settlementId: String) : GroupDetailsIntent
+
+    public data class DeletePaymentConfirmed(val settlementId: String) : GroupDetailsIntent
+
+    /** Asks first: opens [GroupDetailsDialog.ConfirmLeave]. */
+    public data object LeaveClicked : GroupDetailsIntent
+
+    public data object LeaveConfirmed : GroupDetailsIntent
+
     /** Opens Budget's import for this group; ignored while [GroupDetailsUiState.canMoveToBudget] is false. */
     public data object MoveToBudgetClicked : GroupDetailsIntent
 }
@@ -105,6 +146,13 @@ public enum class RemovedMemberShares {
 public sealed interface GroupDetailsDialog : ScreenDialog.FeatureDialog {
     /** Offers both [RemovedMemberShares] options and Cancel. */
     public data class ConfirmRemoveMember(val memberId: String, val name: String) : GroupDetailsDialog
+
+    public data class ConfirmWithdraw(val memberId: String, val name: String) : GroupDetailsDialog
+
+    public data class ConfirmDeletePayment(val settlementId: String) : GroupDetailsDialog
+
+    /** [balance]: a warning, unless it is settled. [endsGroup]: nobody else has an account, so it is deleted for good. */
+    public data class ConfirmLeave(val balance: BalanceUi, val endsGroup: Boolean) : GroupDetailsDialog
 }
 
 public sealed interface GroupDetailsEffect

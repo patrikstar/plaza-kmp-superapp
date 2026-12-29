@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.feature.split.contract.ExpenseResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupVersionResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
 import io.github.patrikstar.plaza.feature.split.contract.SettlementResponse
@@ -100,7 +101,8 @@ internal class FakeSplitServer : SplitServer {
                 expenses = page.mapNotNull { it.value.second },
                 deletedExpenses = page.filter { it.value.second == null }.map { it.key },
                 settlements = group.settlements.values.filter { it.first in after + 1..upTo }.mapNotNull { it.second },
-                deletedSettlements = emptyList(),
+                deletedSettlements = group.settlements
+                    .filterValues { it.first in after + 1..upTo && it.second == null }.keys.toList(),
                 upTo = upTo,
                 hasMore = hasMore,
             )
@@ -145,6 +147,7 @@ internal class FakeSplitServer : SplitServer {
                 put(group, change.id, title, amountMinor, paidBy, split, bankPaymentId)
             }
             is OutgoingChange.DeletedExpense -> group.expenses[change.id] = ++group.version to null
+            is OutgoingChange.DeletedSettlement -> group.settlements[change.id] = ++group.version to null
             is OutgoingChange.Settlement -> with(change.request) {
                 val position = group.settlements.size + 1L
                 group.settlements[change.id] = ++group.version to
@@ -156,6 +159,43 @@ internal class FakeSplitServer : SplitServer {
     private fun Group.changeMembers(change: List<MemberResponse>.() -> List<MemberResponse>) {
         version++
         response = response.copy(members = response.members.change())
+    }
+
+    val waiting = mutableListOf<InvitationResponse>()
+
+    /** What was asked for besides changes. */
+    val requests = mutableListOf<String>()
+
+    /** Refuses such a request. */
+    var requestError: AppError? = null
+
+    override suspend fun invitations(): Outcome<List<InvitationResponse>> = answer { waiting.toList() }
+
+    override suspend fun accept(invitationId: String): Outcome<Unit> = request("accept $invitationId") {
+        waiting.removeAll { it.id == invitationId }
+        addGroup(invitationId)
+    }
+
+    override suspend fun decline(invitationId: String): Outcome<Unit> = request("decline $invitationId") {
+        waiting.removeAll { it.id == invitationId }
+    }
+
+    override suspend fun invite(groupId: String, memberId: String, email: String): Outcome<Unit> =
+        request("invite $memberId $email") {
+            setInviter(groupId, memberId, groups.getValue(groupId).response.myMemberId)
+        }
+
+    override suspend fun withdraw(groupId: String, memberId: String): Outcome<Unit> =
+        request("withdraw $memberId") { setInviter(groupId, memberId, null) }
+
+    override suspend fun leave(groupId: String): Outcome<Unit> = request("leave $groupId") { groups.remove(groupId) }
+
+    private fun setInviter(groupId: String, memberId: String, inviter: String?) =
+        groups.getValue(groupId).changeMembers { map { if (it.id == memberId) it.copy(invitedBy = inviter) else it } }
+
+    private fun request(what: String, take: () -> Unit): Outcome<Unit> {
+        requests += what
+        return requestError?.let { Outcome.Failure(it) } ?: answer(take)
     }
 
     override suspend fun listen(onChange: suspend () -> Unit) {

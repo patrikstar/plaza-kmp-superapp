@@ -29,6 +29,8 @@ import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
 import io.github.patrikstar.plaza.core.designsystem.component.LabeledAmount
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
@@ -46,6 +48,7 @@ import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupItem
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsIntent
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsUiState
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.groups.InvitationItem
 import io.github.patrikstar.plaza.feature.split.presentation.groups.LostChangesUi
 import io.github.patrikstar.plaza.feature.split.ui.LostChangesCard
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
@@ -60,6 +63,9 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.groups_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_are_owed
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_owe
 import io.github.patrikstar.plaza.feature.split.ui.resources.ic_split
+import io.github.patrikstar.plaza.feature.split.ui.resources.invitation_accept
+import io.github.patrikstar.plaza.feature.split.ui.resources.invitation_body
+import io.github.patrikstar.plaza.feature.split.ui.resources.invitation_decline
 import io.github.patrikstar.plaza.feature.split.ui.withSendingState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
@@ -143,6 +149,7 @@ private fun GroupsList(state: GroupsUiState, onIntent: (GroupsIntent) -> Unit, c
                 LostChangesCard(lost.groupName, lost.isGroupGone, onSeen = { onIntent(GroupsIntent.LostChangesSeen) })
             }
         }
+        items(state.invitations, key = { "invitation-${it.id}" }) { InvitationCard(it, onIntent) }
         if (state.owedToMe.isNotEmpty() || state.owedByMe.isNotEmpty()) {
             item(key = "totals") { Totals(state.owedToMe, state.owedByMe) }
         }
@@ -159,6 +166,45 @@ private fun GroupsList(state: GroupsUiState, onIntent: (GroupsIntent) -> Unit, c
             ) {
                 BalanceLabel(group.balance)
             }
+        }
+    }
+}
+
+@Composable
+private fun InvitationCard(invitation: InvitationItem, onIntent: (GroupsIntent) -> Unit) {
+    PlazaCard(Modifier.fillMaxWidth()) {
+        Text(
+            text = stringResource(Res.string.invitation_body, invitation.invitedBy),
+            style = PlazaTheme.typography.label,
+            color = PlazaTheme.colors.textSecondary,
+        )
+        Text(
+            text = invitation.groupName,
+            style = PlazaTheme.typography.headline,
+            modifier = Modifier.padding(top = PlazaSpacing.xxs),
+        )
+        Text(
+            text = pluralStringResource(Res.plurals.groups_members, invitation.memberCount, invitation.memberCount),
+            style = PlazaTheme.typography.body,
+            color = PlazaTheme.colors.textSecondary,
+        )
+        Row(
+            horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+            modifier = Modifier.padding(top = PlazaSpacing.sm),
+        ) {
+            PlazaButton(
+                text = stringResource(Res.string.invitation_decline),
+                onClick = { onIntent(GroupsIntent.DeclineInvitationClicked(invitation.id)) },
+                style = PlazaButtonStyle.Secondary,
+                modifier = Modifier.weight(1f),
+            )
+            PlazaButton(
+                text = stringResource(Res.string.invitation_accept),
+                onClick = { onIntent(GroupsIntent.AcceptInvitationClicked(invitation.id)) },
+                // The screen's primary action is the new group.
+                style = PlazaButtonStyle.Secondary,
+                modifier = Modifier.weight(1f),
+            )
         }
     }
 }
@@ -262,6 +308,15 @@ private fun GroupsUnsentPreview() {
     val groups = previewGroups.mapIndexed { index, group -> group.copy(isUnsent = index == 0) }
     PreviewScreen(
         previewState.copy(groups = groups, lostChanges = LostChangesUi("Flat on Khreshchatyk", isGroupGone = false)),
+        dark = false,
+    )
+}
+
+@Preview
+@Composable
+private fun GroupsInvitationPreview() {
+    PreviewScreen(
+        previewState.copy(invitations = listOf(InvitationItem("trip", "Ski trip to Bukovel", "Andrii", 4))),
         dark = false,
     )
 }

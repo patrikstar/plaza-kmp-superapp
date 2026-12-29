@@ -60,7 +60,11 @@ group. The server becomes the source of truth, several people share a group, and
 - The invited person sees the invitation above their groups, and a number on Split's icon: the group, who invites them, Join and
   Decline. Before joining they see the group's name and its number of members, no expenses.
 - An invitation waits until it is answered, or withdrawn by whoever sent it or by the owner. After "Decline" the member stays a plain name.
-- An email without an account is refused, as in Chat, with the same limit of 20 tries in 10 minutes.
+- An email without an account is refused, as in Chat, with the same limit of 20 tries in 10 minutes. A name that was just added stays
+  in the group then, and only the email is asked for again.
+- **Somebody who was in the group before** becomes the same member again when they accept, and the new name goes away. If expenses
+  are on the new name already, they become that one instead, and the former member stays in the old expenses as a name.
+- **Invitations aren't kept on the phone.** They come with every sync, and answering one needs the network anyway.
 
 ### Invitation by QR code
 - "Show QR code" in the group makes a code that **works for 24 hours and for any number of people**: one code for the whole table.

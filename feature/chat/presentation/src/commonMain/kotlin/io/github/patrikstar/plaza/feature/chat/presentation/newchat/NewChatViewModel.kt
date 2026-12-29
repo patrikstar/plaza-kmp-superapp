@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import io.github.patrikstar.plaza.core.presentation.person.isEmailShaped
 import io.github.patrikstar.plaza.feature.chat.api.ChatRoute
 import io.github.patrikstar.plaza.feature.chat.domain.ChatErrorCodes
 import io.github.patrikstar.plaza.feature.chat.domain.ChatRepository
@@ -70,14 +71,11 @@ public class NewChatViewModel internal constructor(
     }
 }
 
-/** Only typos: whether somebody has this email is for the server to say. */
-private val emailShape = Regex("""[^\s@]+@[^\s@]+\.[^\s@.]+""")
-
 private fun validatePersonEmail(email: String): PersonEmailError? {
     val trimmed = email.trim()
     return when {
         trimmed.isEmpty() -> PersonEmailError.Required
-        !emailShape.matches(trimmed) -> PersonEmailError.InvalidFormat
+        !trimmed.isEmailShaped() -> PersonEmailError.InvalidFormat
         else -> null
     }
 }

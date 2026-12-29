@@ -47,8 +47,21 @@ public data class GroupDetails(
     /** Who pays whom to settle the group ([simplifyDebts]). */
     public fun suggestedTransfers(): List<Transfer> = simplifyDebts(balances())
 
-    /** Anyone still in the group but me (ADR-020). */
-    public fun canRemove(id: MemberId): Boolean = activeMembers.any { it.id == id && !it.isMe }
+    private val me: Member get() = members.first { it.isMe }
+
+    /** The owner may remove anyone still in the group but themselves (ADR-053). */
+    public fun canRemove(id: MemberId): Boolean = me.isOwner && activeMembers.any { it.id == id && !it.isMe }
+
+    /** Who is only a name can become somebody with an account. */
+    public fun canInvite(id: MemberId): Boolean =
+        activeMembers.any { it.id == id && !it.hasAccount && !it.isMe && it.invitedBy == null }
+
+    /** Whoever sent the invitation, or the owner, may take it back. */
+    public fun canWithdraw(id: MemberId): Boolean =
+        activeMembers.any { it.id == id && it.invitedBy != null && (it.invitedBy == me.id || me.isOwner) }
+
+    /** Nobody else would see the group: it ends when I leave. */
+    public val amITheLastAccount: Boolean get() = activeMembers.none { it.hasAccount && !it.isMe }
 
     /** Payer and participants of a new or edited expense must still be in the group. */
     public fun isActive(id: MemberId): Boolean = activeMembers.any { it.id == id }

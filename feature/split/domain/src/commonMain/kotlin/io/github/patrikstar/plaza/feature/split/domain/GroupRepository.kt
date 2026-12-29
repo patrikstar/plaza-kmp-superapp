@@ -43,11 +43,11 @@ public interface GroupRepository {
     /** Creates a group with the current user as its first member and returns its id. */
     public suspend fun createGroup(group: NewGroup): Outcome<GroupId>
 
-    /** Adds a member called [name] (not blank) to the group. */
-    public suspend fun addMember(groupId: GroupId, name: String): Outcome<Unit>
+    /** Adds a member called [name] (not blank) to the group: only a name, until somebody is invited to be them. */
+    public suspend fun addMember(groupId: GroupId, name: String): Outcome<MemberId>
 
     /**
-     * Removes a member from the group ([Member.isRemoved]); [removal] says what happens to their shares. Removing
+     * Removes a member from the group ([Member.isRemoved]), which only its owner may do; [removal] says what happens to their shares. Removing
      * myself fails with [SplitErrorCodes.MEMBER_IS_ME]; removing a removed member again changes nothing.
      */
     public suspend fun removeMember(groupId: GroupId, memberId: MemberId, removal: MemberRemoval): Outcome<Unit>
@@ -69,6 +69,9 @@ public interface GroupRepository {
         to: MemberId,
         amount: Money,
     ): Outcome<Unit>
+
+    /** Deletes a recorded payment, unless the bank made it. Deleting one that is already gone succeeds. */
+    public suspend fun deleteSettlement(groupId: GroupId, settlementId: SettlementId): Outcome<Unit>
 
     /** What the user has to hear about, until [forgetLostChanges]; `null`: nothing was lost. */
     public fun observeLostChanges(): Flow<LostChanges?>

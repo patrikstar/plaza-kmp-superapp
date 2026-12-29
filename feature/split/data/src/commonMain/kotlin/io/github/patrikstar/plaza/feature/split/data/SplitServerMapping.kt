@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.feature.split.contract.ExpenseRequest
 import io.github.patrikstar.plaza.feature.split.contract.ExpenseResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
 import io.github.patrikstar.plaza.feature.split.contract.RemovedShares
@@ -19,6 +20,8 @@ import io.github.patrikstar.plaza.feature.split.database.SplitOutboxEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitOutboxKind
 import io.github.patrikstar.plaza.feature.split.database.SplitParticipantEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
+import io.github.patrikstar.plaza.feature.split.domain.Invitation
+import io.github.patrikstar.plaza.feature.split.domain.InvitationId
 import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 
 // The kinds of a split are stored as the server names them (`SplitKinds`), so they pass through as they are.
@@ -46,6 +49,7 @@ internal fun GroupWithChildren.toOutgoing(entry: SplitOutboxEntity): OutgoingCha
             SettlementRequest(it.fromMemberId, it.toMemberId, it.amountMinor, it.isBankPayment),
         )
     }
+    SplitOutboxKind.SETTLEMENT_DELETION -> OutgoingChange.DeletedSettlement(group.id, entry.itemId)
     else -> error("Outbox entry ${entry.position}: unknown kind '${entry.kind}'")
 }
 
@@ -75,6 +79,9 @@ internal fun GroupResponse.memberEntities(): List<SplitMemberEntity> = members.m
         isMe = member.id == myMemberId,
         isRemoved = member.isRemoved,
         position = index + 1,
+        hasAccount = member.hasAccount,
+        isOwner = member.id == ownerId,
+        invitedBy = member.invitedBy,
     )
 }
 
@@ -87,6 +94,7 @@ internal fun ExpenseResponse.toEntity(groupId: String) = SplitExpenseEntity(
     splitKind = split.kind,
     position = position,
     bankPaymentId = bankPaymentId,
+    changedBy = changedBy,
 )
 
 internal fun ExpenseResponse.participantEntities(): List<SplitParticipantEntity> =
@@ -108,3 +116,5 @@ internal fun SettlementResponse.toEntity(groupId: String) = SplitSettlementEntit
     position = position,
     isBankPayment = isBankPayment,
 )
+
+internal fun InvitationResponse.toDomain() = Invitation(InvitationId(id), groupName, invitedBy, memberCount)
