@@ -2,6 +2,7 @@
 
 - **Status:** Accepted
 - **Date:** 2026-12-19
+- **Amended by:** [ADR-053](ADR-053-split-sync-and-invitations.md): the odd minor unit goes to the payer, otherwise to the first participant
 - **Refines:** [ADR-018](ADR-018-modal-routes-and-add-expense.md) (equal split, remainder to the payer)
 
 ## Context

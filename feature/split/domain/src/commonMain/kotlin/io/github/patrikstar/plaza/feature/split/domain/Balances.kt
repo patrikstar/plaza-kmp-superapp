@@ -27,14 +27,13 @@ public fun balances(
     currency: Currency,
     settlements: List<Settlement> = emptyList(),
 ): Map<MemberId, Money> {
-    val me = members.single { it.isMe }.id
     val balances = members.associateTo(LinkedHashMap()) { it.id to Money.zero(currency) }
     fun add(member: MemberId, amount: Money) {
         balances[member] = balances.getValue(member) + amount
     }
     expenses.forEach { expense ->
         add(expense.paidBy, expense.amount)
-        expense.shares(me).forEach { (member, share) -> add(member, -share) }
+        expense.shares().forEach { (member, share) -> add(member, -share) }
     }
     settlements.forEach { settlement ->
         add(settlement.from, settlement.amount)

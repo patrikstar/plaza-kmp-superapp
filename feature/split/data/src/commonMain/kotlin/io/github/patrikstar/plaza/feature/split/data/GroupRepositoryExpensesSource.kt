@@ -57,7 +57,7 @@ internal class GroupRepositoryExpensesSource(
             group = group.toSummary(),
             shares = expenses.mapNotNull { expense ->
                 // Not a participant, or a share that rounded to nothing: it cost me nothing.
-                val myShare = expense.shares(me)[me]?.takeIf { it.isPositive } ?: return@mapNotNull null
+                val myShare = expense.shares()[me]?.takeIf { it.isPositive } ?: return@mapNotNull null
                 SplitExpenseShare(
                     expenseId = expense.id.value,
                     title = expense.title,

@@ -20,6 +20,7 @@ import io.github.patrikstar.plaza.feature.profile.contract.ProfileApiErrorCodes
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
 import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.DeletedProfilesListener
 import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.Mailer
 import io.github.patrikstar.plaza.server.common.SecretHasher
@@ -57,6 +58,7 @@ internal class AuthService(
     private val mailer: Mailer,
     private val identityChecks: IdentityChecks,
     private val unsettled: UnsettledMoney,
+    private val deletedProfiles: DeletedProfilesListener,
     private val clock: Clock,
     private val random: SecureRandom,
 ) {
@@ -257,13 +259,15 @@ internal class AuthService(
     /** Asks for the password again: an unlocked phone in the wrong hands must not be enough. */
     suspend fun deleteAccount(userId: UUID, request: DeleteProfileRequest) {
         requirePassword(requireUser(userId), request.password)
-        store.transaction {
+        val affected = store.transaction {
             // The other person would lose their purchase, or their money.
             if (unsettled.currenciesOf(userId).isNotEmpty()) {
                 throw conflict(ProfileApiErrorCodes.MONEY_HELD, "A purchase isn't over")
             }
-            deleteUser(userId)
+            val user = lockUser(userId) ?: throw sessionRevoked()
+            deletedProfiles.onDeleting(userId, user.name).also { deleteUser(userId) }
         }
+        deletedProfiles.announce(affected)
     }
 
     private suspend fun startChallenge(

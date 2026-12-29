@@ -106,6 +106,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [050](docs/adr/ADR-050-marketplace.md) | A marketplace between people: listings, photos, writing to the seller, held money |
 | [051](docs/adr/ADR-051-simulated-delivery.md) | A simulated delivery service: parcel lockers, parcels that move by themselves |
 | [052](docs/adr/ADR-052-subscriptions.md) | Subscriptions: a catalogue with real icons, totals, paying from a card |
+| [053](docs/adr/ADR-053-split-sync-and-invitations.md) | Split on the server: shared groups with an owner, the last change wins, invitations by email and QR code |
 | [054](docs/adr/ADR-054-bank-payments-in-split.md) | A bank payment becomes a Split expense: a filled-in form, one payment is one expense |
 
 ## Getting started

@@ -27,10 +27,10 @@ public data class Expense(
     val participants: List<MemberId> get() = split.participants
 
     /** What each participant owes for this expense, in participant order. Sums to [amount] exactly. */
-    public fun shares(me: MemberId): Map<MemberId, Money> = split.shares(amount, paidBy, me)
+    public fun shares(): Map<MemberId, Money> = split.shares(amount, paidBy)
 
     /** [member]'s share goes to the other participants ([MemberRemoval.RedistributeShares]). */
-    public fun withoutParticipant(member: MemberId, me: MemberId): Expense = copy(split = split.without(member, me))
+    public fun withoutParticipant(member: MemberId): Expense = copy(split = split.without(member, paidBy))
 }
 
 /**

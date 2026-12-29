@@ -119,11 +119,11 @@ class RoomGroupRepositoryTest {
     }
 
     @Test
-    fun remainderOfAnExpensePaidByOtherIsMine() = runTest {
+    fun remainderGoesToThePayer() = runTest {
         val repository = repository()
         val berlin = GroupId("berlin")
 
-        // Anna pays 0,05 EUR for both: shares 0,03 (me: the remainder is mine, ADR-019) + 0,02 (Anna).
+        // Anna pays 0,05 EUR for both: shares 0,02 (me) + 0,03 (Anna: the remainder is the payer's, ADR-053).
         repository.addExpense(
             berlin,
             ExpenseDraft(
@@ -135,7 +135,7 @@ class RoomGroupRepositoryTest {
         )
 
         repository.observeGroupDetails(berlin).test {
-            assertEquals(Money(42_47, Currency.EUR), awaitItem()!!.group.myBalance)
+            assertEquals(Money(42_48, Currency.EUR), awaitItem()!!.group.myBalance)
         }
     }
 
@@ -273,8 +273,8 @@ class RoomGroupRepositoryTest {
 
         val details = repository.observeGroupDetails(lviv).first()!!
         assertTrue(details.expenses.none { MemberId("andrii") in it.participants })
-        // Was +230,00 with 4 sharing 5 480,00; now 3 share it and I take both remainders: +1 600,00 − 1 826,68.
-        assertEquals(Money(-226_68, Currency.UAH), details.group.myBalance)
+        // Was +230,00 with 4 sharing 5 480,00; now 3 share it, and only the remainder of what I paid is mine: +1 600,00 − 1 826,67.
+        assertEquals(Money(-226_67, Currency.UAH), details.group.myBalance)
     }
 
     @Test

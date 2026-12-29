@@ -118,7 +118,7 @@ internal class RoomGroupRepository(
             val redistributed = when (removal) {
                 MemberRemoval.KeepShares -> emptyList()
                 MemberRemoval.RedistributeShares ->
-                    changed.expenses.map { it.withoutParticipant(memberId, currentUser.id) } - changed.expenses.toSet()
+                    changed.expenses.map { it.withoutParticipant(memberId) } - changed.expenses.toSet()
             }
             changed.withExpenses(changed.expenses.map { old -> redistributed.firstOrNull { it.id == old.id } ?: old })
             dao.updateMember(

@@ -15,22 +15,18 @@ class SplitTest {
     private fun uah(minor: Long) = Money(minor, Currency.UAH)
 
     @Test
-    fun equalSplitGivesTheRemainderToMe() {
+    fun equalSplitGivesTheRemainderToThePayer() {
         assertEquals(
-            mapOf(olena to uah(33_33), me to uah(33_34), taras to uah(33_33)),
-            Split.Equal(listOf(olena, me, taras)).shares(uah(100_00), payer = olena, me = me),
+            mapOf(olena to uah(33_34), me to uah(33_33), taras to uah(33_33)),
+            Split.Equal(listOf(olena, me, taras)).shares(uah(100_00), payer = olena),
         )
     }
 
     @Test
-    fun withoutMeTheRemainderGoesToThePayerThenToTheFirst() {
-        assertEquals(
-            mapOf(olena to uah(49), taras to uah(50)),
-            Split.Equal(listOf(olena, taras)).shares(uah(99), payer = taras, me = me),
-        )
+    fun withoutThePayerTheRemainderGoesToTheFirst() {
         assertEquals(
             mapOf(olena to uah(50), taras to uah(49)),
-            Split.Equal(listOf(olena, taras)).shares(uah(99), payer = me, me = me),
+            Split.Equal(listOf(olena, taras)).shares(uah(99), payer = me),
         )
     }
 
@@ -38,22 +34,22 @@ class SplitTest {
     fun sharesAreProportional() {
         assertEquals(
             mapOf(me to uah(25_00), olena to uah(50_00), taras to uah(25_00)),
-            Split.Shares(mapOf(me to 1, olena to 2, taras to 1)).shares(uah(100_00), payer = me, me = me),
+            Split.Shares(mapOf(me to 1, olena to 2, taras to 1)).shares(uah(100_00), payer = me),
         )
     }
 
     @Test
     fun percentagesAreOfTheAmount() {
         assertEquals(
-            mapOf(me to uah(3_34), olena to uah(6_66)),
-            Split.Percent(mapOf(me to 33_33, olena to 66_67)).shares(uah(10_00), payer = olena, me = me),
+            mapOf(me to uah(3_33), olena to uah(6_67)),
+            Split.Percent(mapOf(me to 33_33, olena to 66_67)).shares(uah(10_00), payer = olena),
         )
     }
 
     @Test
     fun exactAmountsAreKept() {
         val amounts = mapOf(me to uah(70_00), olena to uah(30_00))
-        assertEquals(amounts, Split.Exact(amounts).shares(uah(100_00), payer = me, me = me))
+        assertEquals(amounts, Split.Exact(amounts).shares(uah(100_00), payer = me))
     }
 
     @Test
@@ -65,7 +61,7 @@ class SplitTest {
         )
         splits.forEach { split ->
             (1L..1_000L).forEach { minor ->
-                val total = split.shares(uah(minor), payer = taras, me = me).values.sumOf { it.amountMinor }
+                val total = split.shares(uah(minor), payer = taras).values.sumOf { it.amountMinor }
                 assertEquals(minor, total, "$split of $minor")
             }
         }
@@ -89,24 +85,24 @@ class SplitTest {
 
     @Test
     fun removingAParticipantRedistributesTheirPart() {
-        assertEquals(Split.Equal(listOf(me, taras)), Split.Equal(listOf(me, olena, taras)).without(olena, me))
-        assertEquals(Split.Shares(mapOf(me to 1)), Split.Shares(mapOf(me to 1, olena to 2)).without(olena, me))
-        // 20 % + 30 % + 50 %: Olena's 30 % goes 2 : 5 to the others, the remainder to me.
+        assertEquals(Split.Equal(listOf(me, taras)), Split.Equal(listOf(me, olena, taras)).without(olena, payer = me))
+        assertEquals(Split.Shares(mapOf(me to 1)), Split.Shares(mapOf(me to 1, olena to 2)).without(olena, payer = me))
+        // 20 % + 30 % + 50 %: Olena's 30 % goes 2 : 5 to the others, the remainder to me, the payer.
         assertEquals(
             Split.Percent(mapOf(me to 28_58, taras to 71_42)),
-            Split.Percent(mapOf(me to 20_00, olena to 30_00, taras to 50_00)).without(olena, me),
+            Split.Percent(mapOf(me to 20_00, olena to 30_00, taras to 50_00)).without(olena, payer = me),
         )
         assertEquals(
             Split.Exact(mapOf(me to uah(40_00), taras to uah(60_00))),
-            Split.Exact(mapOf(me to uah(20_00), olena to uah(50_00), taras to uah(30_00))).without(olena, me),
+            Split.Exact(mapOf(me to uah(20_00), olena to uah(50_00), taras to uah(30_00))).without(olena, payer = me),
         )
     }
 
     @Test
     fun soleParticipantStays() {
         val split = Split.Shares(mapOf(olena to 2))
-        assertEquals(split, split.without(olena, me))
-        assertEquals(split, split.without(taras, me))
+        assertEquals(split, split.without(olena, payer = me))
+        assertEquals(split, split.without(taras, payer = me))
     }
 
     @Test

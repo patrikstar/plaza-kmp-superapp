@@ -49,7 +49,6 @@ public class ExpenseFormViewModel internal constructor(
     private val editedExpenseId: ExpenseId? = (route as? SplitRoute.EditExpense)?.let { ExpenseId(it.expenseId) }
 
     private var currency: Currency? = null
-    private var meId: String = ""
     private var titleTouched = false
     private var amountTouched = false
     private var splitValuesTouched = false
@@ -68,7 +67,6 @@ public class ExpenseFormViewModel internal constructor(
                     editedExpenseId != null && edited == null -> showNotFound()
                     else -> {
                         currency = details.group.currency
-                        meId = details.members.single { it.isMe }.id.value
                         // An existing expense is valid already: its errors show at once if the user breaks it.
                         titleTouched = edited != null
                         amountTouched = edited != null
@@ -128,7 +126,7 @@ public class ExpenseFormViewModel internal constructor(
         updateForm {
             val amount = currency?.let { (AmountParser.parse(amount, it) as? AmountParseResult.Valid)?.money }
             val participantIds = members.filter { it.isParticipant }.map { it.id }
-            val values = participantIds.zip(SplitInput.initialValues(mode, amount, participantIds, meId)).toMap()
+            val values = participantIds.zip(SplitInput.initialValues(mode, amount, participantIds, payerId)).toMap()
             copy(splitMode = mode, members = members.map { it.copy(value = values[it.id].orEmpty()) })
         }
     }
@@ -200,7 +198,7 @@ public class ExpenseFormViewModel internal constructor(
             val validation = form.validate()
             val split = validation.split
             val shares = if (validation.amount != null && split != null && form.splitMode != SplitMode.Exact) {
-                split.shares(validation.amount, MemberId(form.payerId), MemberId(meId))
+                split.shares(validation.amount, MemberId(form.payerId))
             } else {
                 emptyMap()
             }

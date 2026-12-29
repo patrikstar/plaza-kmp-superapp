@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.auth
 
 import io.github.patrikstar.plaza.server.common.Argon2Hasher
+import io.github.patrikstar.plaza.server.common.DeletedProfilesListener
 import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.MailConfig
 import io.github.patrikstar.plaza.server.common.Mailer
@@ -36,8 +37,9 @@ class AuthConfig(val tokenSecret: String) {
 }
 
 /**
- * Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler, and [IdentityChecks] from `server:kyc`
- * and [UnsettledMoney] from `server:transfers`. Gives every feature the [UserDirectory] and [RegisteredPersons].
+ * Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler, [IdentityChecks] from `server:kyc`,
+ * [UnsettledMoney] from `server:transfers` and the [DeletedProfilesListener] from `server:split`. Gives every feature the
+ * [UserDirectory] and [RegisteredPersons].
  */
 val authModule: Module = module {
     single<Clock> { create(::systemClock) }
@@ -79,5 +81,16 @@ private fun authService(
     mailer: Mailer,
     identityChecks: IdentityChecks,
     unsettled: UnsettledMoney,
+    deletedProfiles: DeletedProfilesListener,
     clock: Clock,
-) = AuthService(store, Argon2Hasher, tokens, mailer, identityChecks, unsettled, clock, SecureRandom())
+) = AuthService(
+    store,
+    Argon2Hasher,
+    tokens,
+    mailer,
+    identityChecks,
+    unsettled,
+    deletedProfiles,
+    clock,
+    SecureRandom(),
+)
