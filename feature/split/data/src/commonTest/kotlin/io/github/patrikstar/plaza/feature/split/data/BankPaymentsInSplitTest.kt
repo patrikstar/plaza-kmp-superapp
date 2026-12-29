@@ -29,6 +29,7 @@ class BankPaymentsInSplitTest {
     private val repository = RoomGroupRepository(
         dao = database.splitDao(),
         transactions = database.transactions(),
+        sync = database.splitSync(),
         newId = { Uuid.random().toString() },
     )
     private val source = RoomSplitBankPaymentsSource(database.splitDao())

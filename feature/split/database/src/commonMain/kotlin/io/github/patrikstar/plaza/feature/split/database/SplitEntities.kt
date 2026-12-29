@@ -7,9 +7,10 @@ import androidx.room3.Index
 import androidx.room3.PrimaryKey
 
 /**
- * A group (ADR-027). Ids are made by the client (UUIDs), so they stay the same after a restart and, later, on the
- * server. Every amount of the group is in its currency, in minor units. A higher [position] is newer: lists show
+ * A group (ADR-027). Ids are made by the client (UUIDs), so they stay the same after a restart and on the server. Every amount of the group is in its currency, in minor units. A higher [position] is newer: lists show
  * the newest first. The balance is not stored: it is computed from expenses and settlements, so it can't drift.
+ *
+ * [syncedVersion] is the server's version of the group that is here (ADR-053); 0: ask for all of it.
  */
 @Entity(tableName = "split_group")
 public data class SplitGroupEntity(
@@ -18,11 +19,12 @@ public data class SplitGroupEntity(
     @ColumnInfo(name = "currency_code") val currencyCode: String,
     @ColumnInfo(name = "currency_fraction_digits") val currencyFractionDigits: Int,
     val position: Long,
+    @ColumnInfo(name = "synced_version", defaultValue = "0") val syncedVersion: Long = 0,
 )
 
 /**
- * A member of one group. The key is the pair: the current user has the same id in every group. Members are never
- * deleted, only flagged [isRemoved] (ADR-020). [position] keeps the order they joined in.
+ * A member of one group. I have another id in each of mine (ADR-053). Members are never deleted, only flagged [isRemoved]
+ * (ADR-020). [position] keeps the order they joined in.
  */
 @Entity(
     tableName = "split_member",
@@ -104,7 +106,10 @@ public data class SplitParticipantEntity(
     val value: Long?,
 )
 
-/** A payment between two members of the group (ADR-020); a higher [position] is newer. */
+/**
+ * A payment between two members of the group (ADR-020); a higher [position] is newer. One that went through the bank
+ * ([isBankPayment]) has the payment's id.
+ */
 @Entity(
     tableName = "split_settlement",
     foreignKeys = [
@@ -137,7 +142,51 @@ public data class SplitSettlementEntity(
     @ColumnInfo(name = "to_member_id") val toMemberId: String,
     @ColumnInfo(name = "amount_minor") val amountMinor: Long,
     val position: Long,
+    @ColumnInfo(name = "is_bank_payment", defaultValue = "0") val isBankPayment: Boolean = false,
 )
+
+/**
+ * Something I did that the server doesn't know yet (ADR-053), sent in [position] order. Only what it was done to is here:
+ * the rest is read when it is sent.
+ *
+ * @property kind one of [SplitOutboxKind].
+ * @property itemId the group, member, expense or settlement.
+ * @property changeId of an expense that was added or changed: the server ignores a change that it has already got.
+ */
+@Entity(
+    tableName = "split_outbox",
+    foreignKeys = [
+        ForeignKey(
+            entity = SplitGroupEntity::class,
+            parentColumns = ["id"],
+            childColumns = ["group_id"],
+            onDelete = ForeignKey.CASCADE,
+        ),
+    ],
+    indices = [Index(value = ["group_id"])],
+)
+public data class SplitOutboxEntity(
+    @PrimaryKey(autoGenerate = true) val position: Long = 0,
+    @ColumnInfo(name = "group_id") val groupId: String,
+    val kind: String,
+    @ColumnInfo(name = "item_id") val itemId: String,
+    @ColumnInfo(name = "change_id") val changeId: String? = null,
+)
+
+/** Values of [SplitOutboxEntity.kind]: the codes are the format, never renamed. */
+public object SplitOutboxKind {
+    public const val GROUP: String = "group"
+    public const val MEMBER: String = "member"
+
+    /** Their shares stay with them. */
+    public const val MEMBER_REMOVAL: String = "member_removal"
+
+    /** The others take their shares over. */
+    public const val MEMBER_REMOVAL_REDISTRIBUTED: String = "member_removal_redistributed"
+    public const val EXPENSE: String = "expense"
+    public const val EXPENSE_DELETION: String = "expense_deletion"
+    public const val SETTLEMENT: String = "settlement"
+}
 
 /** How an expense is split, as stored in [SplitExpenseEntity.splitKind]: the codes are the format, never renamed. */
 public object SplitKind {

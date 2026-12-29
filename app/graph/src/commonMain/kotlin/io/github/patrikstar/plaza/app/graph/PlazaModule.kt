@@ -281,7 +281,7 @@ private fun localUserData(database: PlazaDatabase, images: ServerImages): LocalU
 private fun demoServer(photos: DemoPhotos): DemoServer =
     InAppDemoServer(CoroutineScope(SupervisorJob() + Dispatchers.Default), photos)
 
-private fun demoData(groups: GroupRepository, budget: BudgetRepository, today: Today): DemoData {
-    val local = LocalDemoData(groups, budget, today)
+private fun demoData(budget: BudgetRepository, today: Today): DemoData {
+    val local = LocalDemoData(budget, today)
     return DemoData { local.fill() }
 }

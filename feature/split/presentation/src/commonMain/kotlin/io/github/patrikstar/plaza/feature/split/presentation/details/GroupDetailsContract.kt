@@ -14,6 +14,8 @@ public data class GroupDetailsUiState(
     val expenses: List<ExpenseItem> = emptyList(),
     /** Recorded payments between members, newest first. */
     val settlements: List<SettlementItem> = emptyList(),
+    /** The server didn't take something I did here (ADR-053); shown until [GroupDetailsIntent.LostChangesSeen]. */
+    val hasLostChanges: Boolean = false,
 ) {
     val hasNoExpenses: Boolean get() = !isLoading && expenses.isEmpty()
 
@@ -42,20 +44,22 @@ public data class TransferItem(
     val amount: String,
 )
 
-/** [from] paid [to] [amount] (unsigned, formatted). */
+/** [from] paid [to] [amount] (unsigned, formatted). [isUnsent]: only on this device so far. */
 public data class SettlementItem(
     val id: String,
     val from: PersonUi,
     val to: PersonUi,
     val amount: String,
+    val isUnsent: Boolean = false,
 )
 
-/** [amount] is unsigned: the full amount paid. */
+/** [amount] is unsigned: the full amount paid. [isUnsent]: it, or my change to it, is only on this device so far. */
 public data class ExpenseItem(
     val id: String,
     val title: String,
     val amount: String,
     val paidBy: PersonUi,
+    val isUnsent: Boolean = false,
 )
 
 /** A member as the UI names them: me as a localized "You". */
@@ -73,6 +77,8 @@ public sealed interface GroupDetailsIntent {
     public data class ExpenseClicked(val expenseId: String) : GroupDetailsIntent
 
     public data object AddMemberClicked : GroupDetailsIntent
+
+    public data object LostChangesSeen : GroupDetailsIntent
 
     /** Opens "Settle up" for a suggested transfer. */
     public data class TransferClicked(val fromId: String, val toId: String) : GroupDetailsIntent

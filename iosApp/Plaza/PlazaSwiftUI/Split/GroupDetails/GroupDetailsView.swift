@@ -49,7 +49,8 @@ struct GroupDetailsView: View {
 
 private extension GroupDetailsUiState {
     static let loading = GroupDetailsUiState(
-        isLoading: true, name: "", balance: BalanceUiSettled.shared, members: [], transfers: [], expenses: [], settlements: []
+        isLoading: true, name: "", balance: BalanceUiSettled.shared, members: [], transfers: [], expenses: [], settlements: [],
+        hasLostChanges: false
     )
 }
 
@@ -300,9 +301,10 @@ private enum GroupDetailsPlaceholder {
         members: (1...3).map { MemberItem(id: "m\($0)", name: "Member", isMe: false, canRemove: false, balance: BalanceUiSettled.shared) },
         transfers: [],
         expenses: (1...3).map {
-            ExpenseItem(id: "e\($0)", title: "Placeholder expense", amount: "₴ 000,00", paidBy: PersonUiYou.shared)
+            ExpenseItem(id: "e\($0)", title: "Placeholder expense", amount: "₴ 000,00", paidBy: PersonUiYou.shared, isUnsent: false)
         },
-        settlements: []
+        settlements: [],
+        hasLostChanges: false
     )
 }
 
@@ -324,13 +326,14 @@ private let previewState = GroupDetailsUiState(
         ),
     ],
     expenses: [
-        ExpenseItem(id: "3", title: "Museum tickets", amount: "₴ 1 200,00", paidBy: PersonUiMember(name: "Taras")),
-        ExpenseItem(id: "2", title: "Dinner at the market square", amount: "₴ 2 680,00", paidBy: PersonUiMember(name: "Olena")),
-        ExpenseItem(id: "1", title: "Hotel, 2 nights", amount: "₴ 1 600,00", paidBy: PersonUiYou.shared),
+        ExpenseItem(id: "3", title: "Museum tickets", amount: "₴ 1 200,00", paidBy: PersonUiMember(name: "Taras"), isUnsent: false),
+        ExpenseItem(id: "2", title: "Dinner at the market square", amount: "₴ 2 680,00", paidBy: PersonUiMember(name: "Olena"), isUnsent: false),
+        ExpenseItem(id: "1", title: "Hotel, 2 nights", amount: "₴ 1 600,00", paidBy: PersonUiYou.shared, isUnsent: false),
     ],
     settlements: [
-        SettlementItem(id: "s1", from: PersonUiMember(name: "Taras"), to: PersonUiYou.shared, amount: "₴ 400,00"),
-    ]
+        SettlementItem(id: "s1", from: PersonUiMember(name: "Taras"), to: PersonUiYou.shared, amount: "₴ 400,00", isUnsent: false),
+    ],
+    hasLostChanges: false
 )
 
 #Preview("Content") {

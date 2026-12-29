@@ -13,6 +13,7 @@ import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
+import io.github.patrikstar.plaza.feature.split.domain.LostChanges
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
@@ -68,6 +69,32 @@ class GroupDetailsViewModelTest : MainDispatcherTest() {
             ),
             state.expenses,
         )
+    }
+
+    @Test
+    fun whatWasNotSentIsMarked() = runTest {
+        val viewModel = createViewModel()
+        val details = lviv()
+
+        repository.emitDetails(
+            details.copy(expenses = details.expenses.mapIndexed { index, it -> it.copy(isUnsent = index == 0) }),
+        )
+
+        assertEquals(listOf(true, false), viewModel.state.value.expenses.map { it.isUnsent })
+    }
+
+    @Test
+    fun onlyChangesLostInThisGroupAreShown() = runTest {
+        val viewModel = createViewModel()
+        repository.emitDetails(lviv())
+        repository.lostChanges.value = LostChanges(GroupId("berlin"), "Berlin", isGroupGone = false)
+        assertFalse(viewModel.state.value.hasLostChanges)
+
+        repository.lostChanges.value = LostChanges(GroupId("lviv"), "Weekend in Lviv", isGroupGone = false)
+        assertTrue(viewModel.state.value.hasLostChanges)
+
+        viewModel.onIntent(GroupDetailsIntent.LostChangesSeen)
+        assertFalse(viewModel.state.value.hasLostChanges)
     }
 
     @Test

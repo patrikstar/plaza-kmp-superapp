@@ -37,6 +37,16 @@ import io.github.patrikstar.plaza.feature.profile.contract.ProfileApi
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileFields
 import io.github.patrikstar.plaza.feature.profile.contract.ProfileResponse
 import io.github.patrikstar.plaza.feature.profile.contract.UpdateProfileRequest
+import io.github.patrikstar.plaza.feature.split.contract.ExpenseRequest
+import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
+import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
+import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
+import io.github.patrikstar.plaza.feature.split.contract.RemovedShares
+import io.github.patrikstar.plaza.feature.split.contract.SettlementRequest
+import io.github.patrikstar.plaza.feature.split.contract.SplitApi
+import io.github.patrikstar.plaza.feature.split.contract.SplitDto
+import io.github.patrikstar.plaza.feature.split.contract.SplitKinds
+import io.github.patrikstar.plaza.feature.split.contract.SplitSignal
 import io.github.patrikstar.plaza.feature.subscriptions.contract.BillingSchedule
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeProblems
 import io.github.patrikstar.plaza.feature.subscriptions.contract.ChargeStatuses
@@ -643,5 +653,38 @@ class InAppDemoServerTest {
 
         assertEquals(before + sale.priceMinor, fixture.balance("EUR"))
         assertEquals(OrderStatuses.COMPLETED, fixture.orders().single { it.id == sale.id }.status)
+    }
+
+    @Test
+    fun theGroupsKeepWhatIsDoneInThem() = demo { fixture ->
+        suspend fun changes(after: Long = 0): GroupChangesResponse =
+            fixture.http.get(SplitApi.Group.Changes(VIENNA, after)).body()
+        val groups = fixture.http.get(SplitApi.Groups()).body<GroupsResponse>().groups
+        assertEquals(listOf("demo-vienna", "demo-flat"), groups.map { it.id })
+        val before = changes()
+        assertEquals(4, before.expenses.size)
+        val (me, marta, danylo) = before.group.members.map { it.id }
+
+        val split = SplitDto(SplitKinds.EXACT, listOf(ParticipantDto(me, 30_00), ParticipantDto(marta, 15_00)))
+        fixture.http.put(SplitApi.Group.Expense(VIENNA, "boat")) {
+            setBody(ExpenseRequest("change", "Boat trip", 45_00, danylo, split))
+        }
+        fixture.http.delete(SplitApi.Group.Member(VIENNA, marta, RemovedShares.REDISTRIBUTE))
+        fixture.http.delete(SplitApi.Group.Expense(VIENNA, before.expenses.first().id))
+        fixture.http.put(SplitApi.Group.Settlement(VIENNA, "cash")) {
+            setBody(SettlementRequest(danylo, me, 5_00))
+        }
+        fixture.passAMinute()
+
+        assertTrue(SplitSignal.CHANGED in fixture.received())
+        val after = changes(before.upTo)
+        assertEquals(listOf(ParticipantDto(me, 45_00)), after.expenses.single { it.id == "boat" }.split.participants)
+        assertEquals(listOf(before.expenses.first().id), after.deletedExpenses)
+        assertEquals(listOf("cash"), after.settlements.map { it.id })
+        assertTrue(after.group.members.single { it.id == marta }.isRemoved)
+    }
+
+    private companion object {
+        val VIENNA = SplitApi.Group("demo-vienna")
     }
 }

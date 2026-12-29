@@ -38,7 +38,7 @@ struct GroupsView: View {
 
 private extension GroupsUiState {
     /// Kotlin default arguments aren't visible from Swift, so the initial state is spelled out once here.
-    static let loading = GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: [])
+    static let loading = GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: [], lostChanges: nil)
 }
 
 /// Stateless rendering — the twin of Compose `GroupsScreen`: state in, events out. Previews use it directly.
@@ -168,17 +168,17 @@ private struct BalanceView: View {
 
 private enum GroupsPlaceholder {
     static let items: [GroupItem] = (1...3).map {
-        GroupItem(id: "placeholder-\($0)", name: "Placeholder group", memberCount: 3, balance: BalanceUiSettled.shared)
+        GroupItem(id: "placeholder-\($0)", name: "Placeholder group", memberCount: 3, balance: BalanceUiSettled.shared, isUnsent: false)
     }
 }
 
 // MARK: - Previews (stateless screen with hand-made Kotlin state; no Koin, no ViewModel)
 
 private let previewGroups: [GroupItem] = [
-    GroupItem(id: "lviv", name: "Weekend in Lviv", memberCount: 4, balance: BalanceUiYouAreOwed(amount: "+₴ 230,00")),
-    GroupItem(id: "flat", name: "Flat on Khreshchatyk", memberCount: 3, balance: BalanceUiYouOwe(amount: "\u{2212}₴ 1 450,00")),
-    GroupItem(id: "bukovel", name: "Ski trip to Bukovel", memberCount: 6, balance: BalanceUiSettled.shared),
-    GroupItem(id: "berlin", name: "KotlinConf Berlin", memberCount: 1, balance: BalanceUiYouAreOwed(amount: "+€ 42,50")),
+    GroupItem(id: "lviv", name: "Weekend in Lviv", memberCount: 4, balance: BalanceUiYouAreOwed(amount: "+₴ 230,00"), isUnsent: false),
+    GroupItem(id: "flat", name: "Flat on Khreshchatyk", memberCount: 3, balance: BalanceUiYouOwe(amount: "\u{2212}₴ 1 450,00"), isUnsent: false),
+    GroupItem(id: "bukovel", name: "Ski trip to Bukovel", memberCount: 6, balance: BalanceUiSettled.shared, isUnsent: false),
+    GroupItem(id: "berlin", name: "KotlinConf Berlin", memberCount: 1, balance: BalanceUiYouAreOwed(amount: "+€ 42,50"), isUnsent: false),
 ]
 
 #Preview("Content") {
@@ -186,7 +186,8 @@ private let previewGroups: [GroupItem] = [
     NavigationStack {
         GroupsScreen(
             state: GroupsUiState(
-                isLoading: false, groups: previewGroups, owedToMe: ["₴ 230,00", "€ 42,50"], owedByMe: ["₴ 1 450,00"]
+                isLoading: false, groups: previewGroups, owedToMe: ["₴ 230,00", "€ 42,50"], owedByMe: ["₴ 1 450,00"],
+                lostChanges: nil
             ),
             send: { _ in }
         )
@@ -195,10 +196,10 @@ private let previewGroups: [GroupItem] = [
 
 #Preview("Loading") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: []), send: { _ in }) }
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: [], lostChanges: nil), send: { _ in }) }
 }
 
 #Preview("Empty") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: [], owedToMe: [], owedByMe: []), send: { _ in }) }
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: [], owedToMe: [], owedByMe: [], lostChanges: nil), send: { _ in }) }
 }

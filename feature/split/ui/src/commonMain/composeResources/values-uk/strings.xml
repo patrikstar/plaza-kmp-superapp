@@ -111,4 +111,10 @@
     <string name="expense_form_bank_payment">Сплачено з вашого рахунку: %1$s</string>
     <string name="expense_form_bank_payment_converted">Сплачено з вашого рахунку: %1$s. Перераховано за сьогоднішнім курсом, суму можна змінити.</string>
     <string name="expense_form_bank_payment_no_rate">Сплачено з вашого рахунку: %1$s. Курсу зараз немає, тож введіть суму в %2$s.</string>
+
+    <string name="unsent">Ще не надіслано</string>
+    <string name="lost_changes_title">Зміну не збережено</string>
+    <string name="lost_changes_body">Щось із того, що ви зробили в групі «%1$s», не прийнято. Групу показано такою, якою її бачать інші.</string>
+    <string name="lost_changes_group_gone">Ви більше не в групі «%1$s», тому ваші останні зміни не збережено.</string>
+    <string name="lost_changes_seen">OK</string>
 </resources>

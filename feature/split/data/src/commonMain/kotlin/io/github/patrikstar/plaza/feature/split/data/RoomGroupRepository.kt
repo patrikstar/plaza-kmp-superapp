@@ -7,6 +7,8 @@ import io.github.patrikstar.plaza.core.common.outcome.outcomeOf
 import io.github.patrikstar.plaza.core.database.DatabaseTransactions
 import io.github.patrikstar.plaza.feature.split.database.GroupWithChildren
 import io.github.patrikstar.plaza.feature.split.database.SplitDao
+import io.github.patrikstar.plaza.feature.split.database.SplitOutboxEntity
+import io.github.patrikstar.plaza.feature.split.database.SplitOutboxKind
 import io.github.patrikstar.plaza.feature.split.domain.Expense
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseDraft
 import io.github.patrikstar.plaza.feature.split.domain.ExpenseId
@@ -14,6 +16,7 @@ import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupDetails
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
 import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
+import io.github.patrikstar.plaza.feature.split.domain.LostChanges
 import io.github.patrikstar.plaza.feature.split.domain.Member
 import io.github.patrikstar.plaza.feature.split.domain.MemberId
 import io.github.patrikstar.plaza.feature.split.domain.MemberRemoval
@@ -22,36 +25,46 @@ import io.github.patrikstar.plaza.feature.split.domain.Settlement
 import io.github.patrikstar.plaza.feature.split.domain.SettlementId
 import io.github.patrikstar.plaza.feature.split.domain.SplitErrorCodes
 import io.github.patrikstar.plaza.shared.kernel.Money
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.map
 
 /**
- * Split's groups in the app database (ADR-027) until a server exists; then this becomes its offline cache.
+ * Split's groups in the app database (ADR-027). What I do is written here and queued for the server in the same
+ * transaction; [SplitSync] sends it, and brings what the others do (ADR-053).
  *
  * Every write is a read-modify-write in one `IMMEDIATE` transaction ([DatabaseTransactions]): the group is read as a
  * [GroupDetails], the change is built and checked by the domain model (`GroupDetails.init`), and only then written.
- * A change that doesn't fit the group fails there (`common.unknown` until the server defines codes) and writes
+ * A change that doesn't fit the group fails there (`common.unknown`: the forms don't let it through) and writes
  * nothing. The balance is never stored: it is computed from expenses and settlements on every read.
  *
- * Ids come from [newId] (random UUIDs in the app): stable across restarts, and the server can accept them later.
+ * Ids come from [newId] (random UUIDs in the app): stable across restarts, and the server keeps them.
  */
 internal class RoomGroupRepository(
     private val dao: SplitDao,
     private val transactions: DatabaseTransactions,
+    private val sync: SplitSync,
     private val newId: () -> String,
 ) : GroupRepository {
 
+    /** Read anew when the first sync ends: only then does an empty table mean that there are no groups. */
+    @OptIn(ExperimentalCoroutinesApi::class)
     override fun observeGroups(): Flow<List<Group>> =
-        dao.observeGroups()
-            .map { groups -> groups.map { it.toDomain().group } }
-            .distinctUntilChanged()
+        sync.state.flatMapLatest { state ->
+            dao.observeGroups()
+                .filter { it.isNotEmpty() || state != SyncState.NotYet }
+                .map { groups -> groups.map { it.toDomain(showsUnsent = state == SyncState.Behind).group } }
+        }.distinctUntilChanged()
 
     // distinctUntilChanged: Room re-emits on any change of the tables; another group's change must not re-render.
     override fun observeGroupDetails(id: GroupId): Flow<GroupDetails?> =
-        dao.observeGroup(id.value)
-            .map { it?.toDomain() }
-            .distinctUntilChanged()
+        combine(dao.observeGroup(id.value), sync.state) { stored, state ->
+            stored?.toDomain(showsUnsent = state == SyncState.Behind)
+        }.distinctUntilChanged()
 
     override suspend fun addExpense(groupId: GroupId, expense: ExpenseDraft): Outcome<Unit> =
         changeGroup(groupId) { group, _ ->
@@ -61,6 +74,7 @@ internal class RoomGroupRepository(
             group.withExpenses(listOf(added) + group.expenses)
             dao.insertExpense(added.toEntity(groupId, position = dao.nextExpensePosition(groupId.value)))
             dao.insertParticipants(added.participantEntities())
+            enqueue(groupId, SplitOutboxKind.EXPENSE, added.id.value, changeId = newId())
         }
 
     override suspend fun updateExpense(groupId: GroupId, expenseId: ExpenseId, expense: ExpenseDraft): Outcome<Unit> =
@@ -72,15 +86,21 @@ internal class RoomGroupRepository(
             val position = stored.expenses.first { it.expense.id == expenseId.value }.expense.position
             dao.updateExpense(updated.toEntity(groupId, position))
             dao.replaceParticipants(expenseId.value, updated.participantEntities())
+            enqueue(groupId, SplitOutboxKind.EXPENSE, expenseId.value, changeId = newId())
         }
 
     override suspend fun deleteExpense(groupId: GroupId, expenseId: ExpenseId): Outcome<Unit> =
-        changeGroup(groupId) { _, _ -> dao.deleteExpense(groupId.value, expenseId.value) }
+        changeGroup(groupId) { _, _ ->
+            val isDeleted = dao.deleteExpense(groupId.value, expenseId.value) > 0
+            if (isDeleted) enqueue(groupId, SplitOutboxKind.EXPENSE_DELETION, expenseId.value)
+        }
 
     override suspend fun createGroup(group: NewGroup): Outcome<GroupId> = outcomeOf {
         transactions.write {
             val id = GroupId(newId())
-            val members = listOf(currentUser) +
+            // The name is never shown (the UI says "You"), and the server takes it from the profile.
+            val me = Member(MemberId(newId()), "Me", isMe = true)
+            val members = listOf(me) +
                 group.otherMemberNames.map { Member(MemberId(newId()), it, isMe = false) }
             val created = GroupDetails(
                 group = Group(
@@ -95,6 +115,8 @@ internal class RoomGroupRepository(
             )
             dao.insertGroup(created.group.toEntity(position = dao.nextGroupPosition()))
             dao.insertMembers(members.mapIndexed { index, member -> member.toEntity(id, position = index + 1) })
+            enqueue(id, SplitOutboxKind.GROUP, id.value)
+            (members - me).forEach { enqueue(id, SplitOutboxKind.MEMBER, it.id.value) }
             id
         }
     }
@@ -105,6 +127,7 @@ internal class RoomGroupRepository(
             val member = Member(MemberId(newId()), name.trim(), isMe = false)
             group.withMembers(group.members + member)
             dao.insertMembers(listOf(member.toEntity(groupId, position = dao.nextMemberPosition(groupId.value))))
+            enqueue(groupId, SplitOutboxKind.MEMBER, member.id.value)
         }
 
     override suspend fun removeMember(groupId: GroupId, memberId: MemberId, removal: MemberRemoval): Outcome<Unit> =
@@ -130,10 +153,16 @@ internal class RoomGroupRepository(
                 ),
             )
             redistributed.forEach { dao.replaceParticipants(it.id.value, it.participantEntities()) }
+            // The server splits the shares itself: it also knows expenses that aren't here yet.
+            val kind = when (removal) {
+                MemberRemoval.KeepShares -> SplitOutboxKind.MEMBER_REMOVAL
+                MemberRemoval.RedistributeShares -> SplitOutboxKind.MEMBER_REMOVAL_REDISTRIBUTED
+            }
+            enqueue(groupId, kind, memberId.value)
         }
 
     override suspend fun settleUp(groupId: GroupId, from: MemberId, to: MemberId, amount: Money): Outcome<Unit> =
-        settleUp(SettlementId(newId()), groupId, from, to, amount)
+        settleUp(SettlementId(newId()), groupId, from, to, amount, isBankPayment = false)
 
     override suspend fun settleUp(
         id: SettlementId,
@@ -141,16 +170,38 @@ internal class RoomGroupRepository(
         from: MemberId,
         to: MemberId,
         amount: Money,
+    ): Outcome<Unit> = settleUp(id, groupId, from, to, amount, isBankPayment = true)
+
+    private suspend fun settleUp(
+        id: SettlementId,
+        groupId: GroupId,
+        from: MemberId,
+        to: MemberId,
+        amount: Money,
+        isBankPayment: Boolean,
     ): Outcome<Unit> =
         changeGroup(groupId) { group, _ ->
             if (group.settlements.any { it.id == id }) return@changeGroup
-            listOf(from, to).forEach { memberId ->
-                if (group.members.none { it.id == memberId }) throw NotFound("member ${memberId.value}")
+            val (payer, receiver) = listOf(from, to).map { memberId ->
+                group.members.firstOrNull { it.id == memberId || (memberId == FormerMe && it.isMe) }?.id
+                    ?: throw NotFound("member ${memberId.value}")
             }
-            val settlement = Settlement(id, from, to, amount)
+            val settlement = Settlement(id, payer, receiver, amount)
             group.withSettlements(listOf(settlement) + group.settlements)
-            dao.insertSettlement(settlement.toEntity(groupId, position = dao.nextSettlementPosition(groupId.value)))
+            dao.insertSettlement(
+                settlement.toEntity(groupId, position = dao.nextSettlementPosition(groupId.value), isBankPayment),
+            )
+            enqueue(groupId, SplitOutboxKind.SETTLEMENT, id.value)
         }
+
+    override fun observeLostChanges(): Flow<LostChanges?> = sync.lostChanges
+
+    override fun forgetLostChanges() = sync.forgetLostChanges()
+
+    private suspend fun enqueue(groupId: GroupId, kind: String, itemId: String, changeId: String? = null) =
+        dao.enqueue(
+            listOf(SplitOutboxEntity(groupId = groupId.value, kind = kind, itemId = itemId, changeId = changeId)),
+        )
 
     /**
      * Runs [change] on the group as it is now, in one write transaction: as the domain sees it and as stored (for
@@ -207,7 +258,7 @@ internal class RoomGroupRepository(
     }
 
     private companion object {
-        /** The same in every group. The name is never shown (the UI says "You"); others need a real one once Split syncs. */
-        val currentUser = Member(MemberId("me"), "Me", isMe = true)
+        /** What I was in every group before ADR-053: a payment to settle a debt may have left with this id. */
+        val FormerMe = MemberId("me")
     }
 }

@@ -187,7 +187,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [ ] Credit card, then loans.
 - [ ] Split sync (ADR-053):
   - [x] Server: groups with an owner, changes by version, the last edit wins, the odd minor unit goes to the payer.
-  - [ ] App: outbox and sync, groups survive a sign-out, the demo comes from the demo server.
+  - [x] App: outbox and sync, groups survive a sign-out, the demo comes from the demo server.
   - [ ] Email invitations, joining, leaving, who changed an expense.
   - [ ] QR codes.
   - [ ] SwiftUI.

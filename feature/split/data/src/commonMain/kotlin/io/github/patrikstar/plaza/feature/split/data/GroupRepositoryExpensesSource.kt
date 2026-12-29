@@ -13,9 +13,11 @@ import io.github.patrikstar.plaza.feature.split.domain.GroupRepository
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onStart
 
 /**
  * Split's groups for other mini-apps (ADR-026, ADR-030): the repository's data, reduced to my side of it, and the
@@ -25,14 +27,17 @@ internal class GroupRepositoryExpensesSource(
     private val repository: GroupRepository,
 ) : SplitExpensesSource, SplitPeopleSource {
 
-    override fun observePeople(): Flow<List<SplitPerson>> = observeAllDetails().map { all ->
+    /** Starts empty: whoever sends money must not wait for the first sync of the groups. */
+    override fun observePeople(): Flow<List<SplitPerson>> =
+        observeAllDetails().map(::peopleIn).onStart { emit(emptyList()) }.distinctUntilChanged()
+
+    private fun peopleIn(all: List<GroupDetails>): List<SplitPerson> =
         all.flatMap { details ->
             details.members.filter { !it.isMe && !it.isRemoved }
                 .map { SplitPerson(name = it.name, groupName = details.group.name) }
         }
             .distinctBy { it.name }
             .sortedBy { it.name.lowercase() }
-    }
 
     @OptIn(ExperimentalCoroutinesApi::class)
     private fun observeAllDetails(): Flow<List<GroupDetails>> = repository.observeGroups().flatMapLatest { groups ->

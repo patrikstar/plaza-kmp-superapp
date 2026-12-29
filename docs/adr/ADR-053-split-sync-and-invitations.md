@@ -79,6 +79,13 @@ group. The server becomes the source of truth, several people share a group, and
   one stays as a mark, so a phone that was offline learns of it. `split_changed` in the live connection tells the members' devices to ask.
 - **Outbox**: creating a group, names, expenses and payments work offline and are sent in the order they were made. What isn't sent yet
   isn't overwritten by a sync, and is marked on the screen.
+- **What the outbox keeps** is only what was done to which row; the rest is read when it is sent. So an expense that was edited three
+  times offline is sent once, as it is now.
+- **A group with anything left to send isn't touched by a sync.** It is asked for again once everything has been sent, and that answer
+  has my changes together with the others'. Nothing is merged on the phone.
+- **"Not sent yet"** is shown only when the last try to reach the server failed, or it would flash after every tap.
+- **Limits are the server's**: the forms accept no amount above ten million, because an offline change is refused much later, when nobody
+  remembers it.
 - **An expense made from a bank payment** keeps the payment's id. The server stores it, so "Already in Split" survives a sign-out, and
   gives it only to the person who made the expense: the others don't learn that there is a bank payment behind it. Somebody else's edit
   leaves the link as it is.

@@ -32,6 +32,7 @@ import io.github.patrikstar.plaza.feature.split.database.SplitDao
 import io.github.patrikstar.plaza.feature.split.database.SplitExpenseEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitGroupEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitMemberEntity
+import io.github.patrikstar.plaza.feature.split.database.SplitOutboxEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitParticipantEntity
 import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
 import io.github.patrikstar.plaza.feature.subscriptions.database.ServiceEntity
@@ -72,6 +73,7 @@ import io.github.patrikstar.plaza.feature.transfers.database.TransfersSyncEntity
         SplitExpenseEntity::class,
         SplitParticipantEntity::class,
         SplitSettlementEntity::class,
+        SplitOutboxEntity::class,
         SubscriptionEntity::class,
         ServiceEntity::class,
         PaymentEntity::class,
@@ -100,7 +102,7 @@ public abstract class PlazaDatabase : RoomDatabase() {
 
     public companion object {
         public const val FILE_NAME: String = "plaza.db"
-        public const val VERSION: Int = 10
+        public const val VERSION: Int = 11
     }
 }
 

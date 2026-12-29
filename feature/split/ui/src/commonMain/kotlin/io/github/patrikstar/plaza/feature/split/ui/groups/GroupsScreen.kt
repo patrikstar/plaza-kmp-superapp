@@ -46,6 +46,8 @@ import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupItem
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsIntent
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsUiState
 import io.github.patrikstar.plaza.feature.split.presentation.groups.GroupsViewModel
+import io.github.patrikstar.plaza.feature.split.presentation.groups.LostChangesUi
+import io.github.patrikstar.plaza.feature.split.ui.LostChangesCard
 import io.github.patrikstar.plaza.feature.split.ui.resources.Res
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_create
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_empty_body
@@ -58,6 +60,7 @@ import io.github.patrikstar.plaza.feature.split.ui.resources.groups_title
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_are_owed
 import io.github.patrikstar.plaza.feature.split.ui.resources.groups_you_owe
 import io.github.patrikstar.plaza.feature.split.ui.resources.ic_split
+import io.github.patrikstar.plaza.feature.split.ui.withSendingState
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -111,7 +114,7 @@ internal fun GroupsScreen(
             state.isLoading -> LoadingPlaceholder(stringResource(Res.string.groups_loading), contentPadding) {
                 repeat(3) { SkeletonCard(SkeletonRowLines) }
             }
-            state.isEmpty -> StateMessage(
+            state.isEmpty && state.lostChanges == null -> StateMessage(
                 title = stringResource(Res.string.groups_empty_title),
                 body = stringResource(Res.string.groups_empty_body),
                 contentPadding = contentPadding,
@@ -135,13 +138,21 @@ private fun GroupsList(state: GroupsUiState, onIntent: (GroupsIntent) -> Unit, c
         ),
         verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
     ) {
+        state.lostChanges?.let { lost ->
+            item(key = "lost-changes") {
+                LostChangesCard(lost.groupName, lost.isGroupGone, onSeen = { onIntent(GroupsIntent.LostChangesSeen) })
+            }
+        }
         if (state.owedToMe.isNotEmpty() || state.owedByMe.isNotEmpty()) {
             item(key = "totals") { Totals(state.owedToMe, state.owedByMe) }
         }
         items(state.groups, key = { it.id }) { group ->
             PlazaListRow(
                 title = group.name,
-                subtitle = pluralStringResource(Res.plurals.groups_members, group.memberCount, group.memberCount),
+                subtitle = withSendingState(
+                    pluralStringResource(Res.plurals.groups_members, group.memberCount, group.memberCount),
+                    group.isUnsent,
+                ),
                 onClick = { onIntent(GroupsIntent.GroupClicked(group.id)) },
                 onClickLabel = openGroup,
                 leading = { TintTile(group.name) },
@@ -243,6 +254,16 @@ private fun GroupsContentDarkPreview() {
 @Composable
 private fun GroupsContentLightPreview() {
     PreviewScreen(previewState, dark = false)
+}
+
+@Preview
+@Composable
+private fun GroupsUnsentPreview() {
+    val groups = previewGroups.mapIndexed { index, group -> group.copy(isUnsent = index == 0) }
+    PreviewScreen(
+        previewState.copy(groups = groups, lostChanges = LostChangesUi("Flat on Khreshchatyk", isGroupGone = false)),
+        dark = false,
+    )
 }
 
 @Preview

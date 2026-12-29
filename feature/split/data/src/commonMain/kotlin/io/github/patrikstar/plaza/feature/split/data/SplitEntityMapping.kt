@@ -21,14 +21,22 @@ import io.github.patrikstar.plaza.feature.split.domain.myBalance
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 
-/** Rows to the domain model; lists in their domain order (newest first, members as they joined). */
-internal fun GroupWithChildren.toDomain(): GroupDetails {
+/**
+ * Rows to the domain model; lists in their domain order (newest first, members as they joined).
+ *
+ * @param showsUnsent marks what still waits to be sent.
+ */
+internal fun GroupWithChildren.toDomain(showsUnsent: Boolean = false): GroupDetails {
+    val unsentIds = if (showsUnsent) outbox.mapTo(HashSet()) { it.itemId } else emptySet()
     val currency = Currency(group.currencyCode, group.currencyFractionDigits)
     val members = members.sortedBy { it.position }.map { it.toDomain() }
     val expenses = expenses.sortedByDescending { it.expense.position }.map { stored ->
         stored.expense.toDomain(stored.participants.sortedBy { it.position }, currency)
+            .copy(isUnsent = stored.expense.id in unsentIds)
     }
-    val settlements = settlements.sortedByDescending { it.position }.map { it.toDomain(currency) }
+    val settlements = settlements.sortedByDescending { it.position }.map {
+        it.toDomain(currency).copy(isUnsent = it.id in unsentIds)
+    }
     return GroupDetails(
         group = Group(
             id = GroupId(group.id),
@@ -36,6 +44,7 @@ internal fun GroupWithChildren.toDomain(): GroupDetails {
             currency = currency,
             myBalance = myBalance(members, expenses, currency, settlements),
             memberCount = members.count { !it.isRemoved },
+            hasUnsentChanges = unsentIds.isNotEmpty(),
         ),
         members = members,
         expenses = expenses,
@@ -112,13 +121,14 @@ private fun SplitExpenseEntity.toDomain(participants: List<SplitParticipantEntit
     )
 }
 
-internal fun Settlement.toEntity(groupId: GroupId, position: Long) = SplitSettlementEntity(
+internal fun Settlement.toEntity(groupId: GroupId, position: Long, isBankPayment: Boolean) = SplitSettlementEntity(
     id = id.value,
     groupId = groupId.value,
     fromMemberId = from.value,
     toMemberId = to.value,
     amountMinor = amount.amountMinor,
     position = position,
+    isBankPayment = isBankPayment,
 )
 
 private fun SplitSettlementEntity.toDomain(currency: Currency) = Settlement(

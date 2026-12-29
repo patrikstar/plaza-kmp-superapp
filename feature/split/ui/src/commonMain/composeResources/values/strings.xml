@@ -110,4 +110,10 @@
     <string name="expense_form_bank_payment">Paid from your account: %1$s</string>
     <string name="expense_form_bank_payment_converted">Paid from your account: %1$s. Converted at today’s rate, you can change the amount.</string>
     <string name="expense_form_bank_payment_no_rate">Paid from your account: %1$s. There is no exchange rate now, so enter the amount in %2$s.</string>
+
+    <string name="unsent">Not sent yet</string>
+    <string name="lost_changes_title">A change wasn’t saved</string>
+    <string name="lost_changes_body">Something you did in “%1$s” was not accepted. The group is shown as the others see it.</string>
+    <string name="lost_changes_group_gone">You are no longer in “%1$s”, so your last changes were not saved.</string>
+    <string name="lost_changes_seen">OK</string>
 </resources>
