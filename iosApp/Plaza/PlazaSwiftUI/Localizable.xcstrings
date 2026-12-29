@@ -215,6 +215,16 @@
         }
       }
     },
+    "%@ invites you to the group" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ запрошує вас до групи"
+          }
+        }
+      }
+    },
     "%@ is typing…" : {
       "localizations" : {
         "uk" : {
@@ -606,6 +616,16 @@
         }
       }
     },
+    "A change wasn’t saved" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зміну не збережено"
+          }
+        }
+      }
+    },
     "A frozen card declines payments. Transfers between your accounts still work." : {
       "localizations" : {
         "uk" : {
@@ -905,6 +925,16 @@
         }
       }
     },
+    "Allow it to scan the QR code of a group." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надайте його, щоб сканувати QR-код групи."
+          }
+        }
+      }
+    },
     "Allow the camera" : {
       "localizations" : {
         "uk" : {
@@ -1011,6 +1041,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Попросити"
+          }
+        }
+      }
+    },
+    "Ask somebody in the group to invite you by email." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Попросіть когось із групи запросити вас за email."
           }
         }
       }
@@ -1384,6 +1424,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Змінити PIN-код"
+          }
+        }
+      }
+    },
+    "changed by %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "змінено: %@"
+          }
+        }
+      }
+    },
+    "changed by you" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "змінено вами"
           }
         }
       }
@@ -2040,6 +2100,16 @@
         }
       }
     },
+    "Delete this payment?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Видалити цей платіж?"
+          }
+        }
+      }
+    },
     "Delivery" : {
       "localizations" : {
         "uk" : {
@@ -2216,6 +2286,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Email"
+          }
+        }
+      }
+    },
+    "Email in Plaza" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email у Plaza"
+          }
+        }
+      }
+    },
+    "Email in Plaza (optional)" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Email у Plaza (необов’язково)"
           }
         }
       }
@@ -3085,6 +3175,16 @@
         }
       }
     },
+    "I’m new here" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мене тут ще немає"
+          }
+        }
+      }
+    },
     "IBAN or card number" : {
       "localizations" : {
         "uk" : {
@@ -3231,6 +3331,63 @@
         }
       }
     },
+    "invitation.withdraw" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Take back"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати запрошення"
+          }
+        }
+      }
+    },
+    "Invite" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросити"
+          }
+        }
+      }
+    },
+    "Invite %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросити: %@"
+          }
+        }
+      }
+    },
+    "Invite %@ to Plaza" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запросити в Plaza: %@"
+          }
+        }
+      }
+    },
+    "Invited" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Запрошено"
+          }
+        }
+      }
+    },
     "Is everything sharp and readable?" : {
       "localizations" : {
         "uk" : {
@@ -3277,6 +3434,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вона зникне з бюджету. Скасувати це не можна."
+          }
+        }
+      }
+    },
+    "It has expired or was turned off. Ask for a new one." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Його термін минув або його вимкнули. Попросіть новий."
           }
         }
       }
@@ -3387,6 +3554,26 @@
         }
       }
     },
+    "Join" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приєднатися"
+          }
+        }
+      }
+    },
+    "Join a group" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Приєднатися до групи"
+          }
+        }
+      }
+    },
     "Keep for next time" : {
       "localizations" : {
         "uk" : {
@@ -3467,6 +3654,16 @@
         }
       }
     },
+    "Leave group" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вийти з групи"
+          }
+        }
+      }
+    },
     "Leave the demo" : {
       "localizations" : {
         "uk" : {
@@ -3483,6 +3680,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вийти з демо?"
+          }
+        }
+      }
+    },
+    "Leave this group?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вийти з цієї групи?"
           }
         }
       }
@@ -3898,6 +4105,16 @@
         }
       }
     },
+    "Looking for the group" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шукаємо групу"
+          }
+        }
+      }
+    },
     "Make it shorter" : {
       "localizations" : {
         "uk" : {
@@ -3914,6 +4131,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зробити обкладинкою"
+          }
+        }
+      }
+    },
+    "Making a QR code" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Створюємо QR-код"
           }
         }
       }
@@ -4601,12 +4828,32 @@
         }
       }
     },
+    "Nobody can join with a code of this group any more, also with one that another member has shown. You can make a new one." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ніхто більше не зможе приєднатися за кодом цієї групи, навіть за тим, який показав інший учасник. Ви зможете створити новий."
+          }
+        }
+      }
+    },
     "Nobody collected the parcel in time." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Посилку вчасно не забрали."
+          }
+        }
+      }
+    },
+    "Nobody else here has a Plaza account, so the group will be deleted for good." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Більше ніхто тут не має акаунта Plaza, тому групу буде видалено назавжди."
           }
         }
       }
@@ -4779,6 +5026,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не надіслано"
+          }
+        }
+      }
+    },
+    "Not sent yet" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ще не надіслано"
           }
         }
       }
@@ -5209,6 +5466,16 @@
         }
       }
     },
+    "Owner" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Власник групи"
+          }
+        }
+      }
+    },
     "Paid" : {
       "localizations" : {
         "uk" : {
@@ -5410,6 +5677,23 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Рахунок"
+          }
+        }
+      }
+    },
+    "payment.delete.balances" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Balances will be recalculated without it."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Баланси буде перераховано без нього."
           }
         }
       }
@@ -5783,6 +6067,16 @@
         }
       }
     },
+    "Point the camera at the QR code of a group." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наведіть камеру на QR-код групи."
+          }
+        }
+      }
+    },
     "Postal code" : {
       "localizations" : {
         "uk" : {
@@ -5936,6 +6230,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "До категорії"
+          }
+        }
+      }
+    },
+    "QR code" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код"
+          }
+        }
+      }
+    },
+    "QR code of the group %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код групи %@"
           }
         }
       }
@@ -6208,6 +6522,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Зберегти й увійти"
+          }
+        }
+      }
+    },
+    "Scan QR code" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сканувати QR-код"
           }
         }
       }
@@ -6549,6 +6873,16 @@
         }
       }
     },
+    "Somebody else has just taken this name. Choose again." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це ім’я щойно зайняв хтось інший. Виберіть ще раз."
+          }
+        }
+      }
+    },
     "Somebody has just bought it" : {
       "localizations" : {
         "uk" : {
@@ -6577,6 +6911,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Щось пішло не так"
+          }
+        }
+      }
+    },
+    "Something you did in “%@” was not accepted. The group is shown as the others see it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щось із того, що ви зробили в групі «%@», не прийнято. Групу показано такою, якою її бачать інші."
           }
         }
       }
@@ -6793,6 +7137,16 @@
         }
       }
     },
+    "Take back the invitation of %@?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати запрошення для %@?"
+          }
+        }
+      }
+    },
     "Take down" : {
       "localizations" : {
         "uk" : {
@@ -6829,6 +7183,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Перезняти"
+          }
+        }
+      }
+    },
+    "Take the invitation back" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скасувати запрошення"
           }
         }
       }
@@ -7011,6 +7375,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Реквізити сховаються за 30 секунд."
+          }
+        }
+      }
+    },
+    "The group still owes you %@." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Група ще винна вам %@."
           }
         }
       }
@@ -7335,6 +7709,16 @@
         }
       }
     },
+    "They stay in the group as a name, and you can invite them again." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ім’я залишиться в групі, і ви зможете надіслати запрошення ще раз."
+          }
+        }
+      }
+    },
     "They stay in the history of expenses and payments. What happens to their shares?" : {
       "localizations" : {
         "uk" : {
@@ -7445,12 +7829,42 @@
         }
       }
     },
+    "This person is already in the group or invited" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця людина вже в групі або має запрошення"
+          }
+        }
+      }
+    },
     "This photo is missing" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цього фото бракує"
+          }
+        }
+      }
+    },
+    "This QR code isn’t from a Plaza group." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це QR-код не від групи Plaza."
+          }
+        }
+      }
+    },
+    "This QR code no longer works" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей QR-код більше не діє"
           }
         }
       }
@@ -7769,6 +8183,36 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Спробуйте інші слова, довший період або іншу суму."
+          }
+        }
+      }
+    },
+    "Turn off" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути"
+          }
+        }
+      }
+    },
+    "Turn off all QR codes?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути всі QR-коди?"
+          }
+        }
+      }
+    },
+    "Turn off QR codes" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вимкнути QR-коди"
           }
         }
       }
@@ -8095,12 +8539,42 @@
         }
       }
     },
+    "Which one is you?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хто з них ви?"
+          }
+        }
+      }
+    },
     "Who pays whom" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Хто кому платить"
+          }
+        }
+      }
+    },
+    "Whoever scans it in Plaza, with “Scan QR code” in Split, can join the group for the next 24 hours." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Хто відсканує його в Plaza, кнопкою «Сканувати QR-код» у Split, зможе приєднатися до групи протягом 24 годин."
+          }
+        }
+      }
+    },
+    "With an email they get an invitation and see the group in their Plaza." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За цією адресою людина отримає запрошення й бачитиме групу у своїй Plaza."
           }
         }
       }
@@ -8253,6 +8727,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ви вже в групі. Додайте друзів зараз або пізніше."
+          }
+        }
+      }
+    },
+    "You are no longer in “%@”, so your last changes were not saved." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви більше не в групі «%@», тому ваші останні зміни не збережено."
           }
         }
       }
@@ -8423,6 +8907,36 @@
         }
       }
     },
+    "You stay signed in here. All your other devices are signed out." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Тут ви залишитеся в застосунку, а на всіх інших пристроях сеанси завершаться."
+          }
+        }
+      }
+    },
+    "You still owe the group %@." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви ще винні групі %@."
+          }
+        }
+      }
+    },
+    "You will no longer see the group. Your expenses and shares stay in it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви більше не бачитимете групу. Ваші витрати й частки залишаться в ній."
+          }
+        }
+      }
+    },
     "You’ll be logged out in %lld s to keep your money safe." : {
       "localizations" : {
         "uk" : {
@@ -8439,16 +8953,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Знадобляться пароль і код з листа. Ваші дані залишаться на цьому телефоні, а PIN-код можна буде створити новий."
-          }
-        }
-      }
-    },
-    "You stay signed in here. All your other devices are signed out." : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Тут ви залишитеся в застосунку, а на всіх інших пристроях сеанси завершаться."
           }
         }
       }

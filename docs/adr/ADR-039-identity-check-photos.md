@@ -53,3 +53,6 @@ The picture is prepared as on Android: upright, at most 1600 pixels, encoded ane
 ## Amendment 2 (2026-12-29): the camera is shared
 `rememberCameraAccess` and the preview moved to `core:camera`, because Split scans QR codes (ADR-053). KYC keeps what is its own:
 the frame, taking the photo and turning it upright.
+
+The SwiftUI app does the same in Swift: `CameraAccess`, `CameraSession` and `CameraPreview` are in `Common/Camera`. In the simulator its scanner
+has a paste button instead of the camera, so joining a group can be tried there.

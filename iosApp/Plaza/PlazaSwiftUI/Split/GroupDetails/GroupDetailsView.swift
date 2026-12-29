@@ -21,29 +21,16 @@ struct GroupDetailsView: View {
                 onDismiss: { model?.dismiss($0) },
                 onAction: { model?.onDialogAction($0, $1) }
             )
-            .alert(
-                Text("Remove \((overlays.dialog as? GroupDetailsDialogConfirmRemoveMember)?.name ?? "")?"),
-                isPresented: overlays.presents(
-                    GroupDetailsDialogConfirmRemoveMember.self,
-                    onDismiss: { model?.dismiss($0) }
-                ),
-                presenting: overlays.dialog as? GroupDetailsDialogConfirmRemoveMember
-            ) { dialog in
-                Button("Split their shares among the others") { remove(dialog.memberId, shares: .redistribute) }
-                Button("Keep their shares") { remove(dialog.memberId, shares: .keep) }
-                Button("Cancel", role: .cancel) {}
-            } message: { _ in
-                Text("They stay in the history of expenses and payments. What happens to their shares?")
-            }
+            .modifier(GroupDetailsDialogs(
+                overlays: overlays,
+                onDismiss: { model?.dismiss($0) },
+                send: { model?.send($0) }
+            ))
             .task {
                 let model = model ?? GroupDetailsModel { ViewModels.shared.groupDetails(store: $0, groupId: groupId) }
                 self.model = model
                 await model.observe()
             }
-    }
-
-    private func remove(_ memberId: String, shares: RemovedMemberShares) {
-        model?.send(GroupDetailsIntentRemoveMemberConfirmed(memberId: memberId, shares: shares))
     }
 }
 
@@ -84,6 +71,12 @@ struct GroupDetailsScreen: View {
 
     private func details(_ state: GroupDetailsUiState) -> some View {
         List {
+            if state.hasLostChanges {
+                LostChangesSection(groupName: state.name, isGroupGone: false) {
+                    send(GroupDetailsIntentLostChangesSeen.shared)
+                }
+            }
+
             Section {
                 BalanceHeader(balance: state.balance)
             }
@@ -95,10 +88,27 @@ struct GroupDetailsScreen: View {
 
             if !state.settlements.isEmpty {
                 Section("Payments") {
-                    ForEach(state.settlements, id: \.id) { SettlementRow(settlement: $0) }
+                    ForEach(state.settlements, id: \.id) { settlement in
+                        SettlementRow(settlement: settlement)
+                            .swipeActions(edge: .trailing, allowsFullSwipe: false) {
+                                if settlement.canDelete {
+                                    // Not `role: .destructive`, as in `membersSection`.
+                                    Button("Delete", systemImage: "trash") {
+                                        send(GroupDetailsIntentDeletePaymentClicked(settlementId: settlement.id))
+                                    }
+                                    .tint(.red)
+                                }
+                            }
+                    }
                 }
                 .plazaRowBackground()
             }
+
+            Section {
+                Button("Leave group", role: .destructive) { send(GroupDetailsIntentLeaveClicked.shared) }
+                    .frame(maxWidth: .infinity)
+            }
+            .plazaRowBackground()
         }
         .plazaListStyle()
     }
@@ -126,7 +136,7 @@ struct GroupDetailsScreen: View {
     private func membersSection(_ members: [MemberItem]) -> some View {
         Section("Members") {
             ForEach(members, id: \.id) { member in
-                MemberRow(member: member)
+                MemberRow(member: member, send: send)
                     // A swipe is the iOS way to remove a row; VoiceOver lists it among the row's actions.
                     .swipeActions(edge: .trailing, allowsFullSwipe: false) {
                         if member.canRemove {
@@ -141,6 +151,7 @@ struct GroupDetailsScreen: View {
             Button("Add member", systemImage: "person.badge.plus") {
                 send(GroupDetailsIntentAddMemberClicked.shared)
             }
+            Button("QR code", systemImage: "qrcode") { send(GroupDetailsIntentShowCodeClicked.shared) }
         }
         .plazaRowBackground()
     }
@@ -203,17 +214,37 @@ private struct BalanceHeader: View {
     }
 }
 
+/// Tapping one who is only a name invites them; tapping an invited one takes that back.
 private struct MemberRow: View {
     let member: MemberItem
+    let send: (any GroupDetailsIntent) -> Void
+
+    private var name: String { member.isMe ? String(localized: "You") : member.name }
 
     var body: some View {
-        let name = member.isMe ? String(localized: "You") : member.name
+        if member.status == .nameOnly {
+            Button { send(GroupDetailsIntentInviteMemberClicked(memberId: member.id)) } label: { content }
+                .accessibilityHint(Text("Invite \(name) to Plaza"))
+        } else if member.canWithdraw {
+            Button { send(GroupDetailsIntentWithdrawInvitationClicked(memberId: member.id)) } label: { content }
+                .accessibilityHint(Text("Take the invitation back"))
+        } else {
+            content
+        }
+    }
+
+    private var content: some View {
         HStack(spacing: PlazaSpacing.sm) {
             InitialAvatar(name: name)
-            Text(verbatim: name)
-                .plazaTextStyle(.body)
-                .foregroundStyle(Color.plazaTextPrimary)
-                .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
+            VStack(alignment: .leading, spacing: PlazaSpacing.xxs) {
+                Text(verbatim: name)
+                    .plazaTextStyle(.body)
+                    .foregroundStyle(Color.plazaTextPrimary)
+                status?
+                    .plazaTextStyle(.caption)
+                    .foregroundStyle(member.status == .nameOnly ? Color.plazaBrandPrimary : Color.plazaTextSecondary)
+            }
+            .alignmentGuide(.listRowSeparatorLeading) { $0[.leading] }
             Spacer(minLength: PlazaSpacing.xs)
             switch onEnum(of: member.balance) {
             case .youAreOwed(let owed):
@@ -224,7 +255,17 @@ private struct MemberRow: View {
                 EmptyView()
             }
         }
+        .contentShape(Rectangle())
         .accessibilityElement(children: .combine)
+    }
+
+    private var status: Text? {
+        switch member.status {
+        case .owner: Text("Owner")
+        case .joined: nil
+        case .invited: Text("Invited")
+        case .nameOnly: Text("Invite")
+        }
     }
 }
 
@@ -254,7 +295,7 @@ private struct SettlementRow: View {
 
     var body: some View {
         HStack {
-            Text(verbatim: sentence)
+            Text(verbatim: withSendingState(sentence, isUnsent: settlement.isUnsent))
                 .plazaTextStyle(.body)
                 .foregroundStyle(Color.plazaTextPrimary)
             Spacer(minLength: PlazaSpacing.xs)
@@ -278,18 +319,34 @@ private struct ExpenseRow: View {
     let expense: ExpenseItem
 
     var body: some View {
-        let paidBy: String = switch onEnum(of: expense.paidBy) {
-        case .you: String(localized: "Paid by you")
-        case .member(let member): String(localized: "Paid by \(member.name)")
-        }
-        PlazaListRow(title: Text(verbatim: expense.title), subtitle: Text(verbatim: paidBy)) {
+        PlazaListRow(title: Text(verbatim: expense.title), subtitle: Text(verbatim: subtitle)) {
             TintTile(name: expense.title)
         } trailing: {
             AmountText(expense.amount, direction: .neutral, accessibilityLabel: expense.amount)
         }
         // One VoiceOver element: "Hotel, 2 nights, Paid by you, ₴ 1 600,00".
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(expense.title), \(paidBy), \(expense.amount)"))
+        .accessibilityLabel(Text(verbatim: "\(expense.title), \(subtitle), \(expense.amount)"))
+    }
+
+    private var subtitle: String {
+        let people = [paidBy, changedBy].compactMap(\.self).joined(separator: " · ")
+        return withSendingState(people, isUnsent: expense.isUnsent)
+    }
+
+    private var paidBy: String {
+        switch onEnum(of: expense.paidBy) {
+        case .you: String(localized: "Paid by you")
+        case .member(let member): String(localized: "Paid by \(member.name)")
+        }
+    }
+
+    private var changedBy: String? {
+        guard let person = expense.changedBy else { return nil }
+        return switch onEnum(of: person) {
+        case .you: String(localized: "changed by you")
+        case .member(let member): String(localized: "changed by \(member.name)")
+        }
     }
 }
 
@@ -315,10 +372,10 @@ private let previewState = GroupDetailsUiState(
     name: "Weekend in Lviv",
     balance: BalanceUiYouAreOwed(amount: "+₴ 230,00"),
     members: [
-        MemberItem(id: "me", name: "Dmytro", isMe: true, canRemove: false, balance: BalanceUiSettled.shared, status: .nameOnly, canWithdraw: false),
+        MemberItem(id: "me", name: "Dmytro", isMe: true, canRemove: false, balance: BalanceUiSettled.shared, status: .owner, canWithdraw: false),
         MemberItem(id: "andrii", name: "Andrii", isMe: false, canRemove: false, balance: BalanceUiSettled.shared, status: .nameOnly, canWithdraw: false),
-        MemberItem(id: "olena", name: "Olena", isMe: false, canRemove: false, balance: BalanceUiSettled.shared, status: .nameOnly, canWithdraw: false),
-        MemberItem(id: "taras", name: "Taras", isMe: false, canRemove: true, balance: BalanceUiSettled.shared, status: .nameOnly, canWithdraw: false),
+        MemberItem(id: "olena", name: "Olena", isMe: false, canRemove: true, balance: BalanceUiSettled.shared, status: .joined, canWithdraw: false),
+        MemberItem(id: "taras", name: "Taras", isMe: false, canRemove: true, balance: BalanceUiSettled.shared, status: .invited, canWithdraw: true),
     ],
     transfers: [
         TransferItem(
@@ -327,7 +384,7 @@ private let previewState = GroupDetailsUiState(
     ],
     expenses: [
         ExpenseItem(id: "3", title: "Museum tickets", amount: "₴ 1 200,00", paidBy: PersonUiMember(name: "Taras"), isUnsent: false, changedBy: nil),
-        ExpenseItem(id: "2", title: "Dinner at the market square", amount: "₴ 2 680,00", paidBy: PersonUiMember(name: "Olena"), isUnsent: false, changedBy: nil),
+        ExpenseItem(id: "2", title: "Dinner at the market square", amount: "₴ 2 680,00", paidBy: PersonUiMember(name: "Olena"), isUnsent: true, changedBy: PersonUiMember(name: "Taras")),
         ExpenseItem(id: "1", title: "Hotel, 2 nights", amount: "₴ 1 600,00", paidBy: PersonUiYou.shared, isUnsent: false, changedBy: nil),
     ],
     settlements: [
