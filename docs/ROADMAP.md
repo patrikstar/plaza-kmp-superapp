@@ -254,3 +254,5 @@ mini-apps, binary size and build time tracking.
 ## Parking lot
 
 Ideas that are not planned yet. Move into a milestone when picked.
+
+- Pull to refresh: useful on many screens.
