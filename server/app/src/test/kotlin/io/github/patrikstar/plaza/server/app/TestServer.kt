@@ -14,6 +14,7 @@ import io.ktor.http.contentType
 import io.ktor.server.application.install
 import io.ktor.server.testing.ApplicationTestBuilder
 import java.net.URI
+import java.time.Clock
 import kotlin.test.assertEquals
 import kotlin.test.assertNotNull
 import kotlinx.serialization.json.Json
@@ -82,6 +83,7 @@ internal fun ApplicationTestBuilder.serverOn(
     postgres: PostgreSQLContainer,
     mailpit: GenericContainer<*>? = null,
     ratesUrl: String? = null,
+    clock: Clock = Clock.systemUTC(),
 ) {
     val config = ServerConfig.from(
         buildMap {
@@ -98,7 +100,15 @@ internal fun ApplicationTestBuilder.serverOn(
         },
     )
     application {
-        install(Koin) { modules(serverModule, module { single<ServerConfig> { config } }) }
+        install(Koin) {
+            modules(
+                serverModule,
+                module {
+                    single<ServerConfig> { config }
+                    single<Clock> { clock }
+                },
+            )
+        }
         configureServer()
     }
 }

@@ -73,6 +73,8 @@ The rates are in the server's tables. An open account and a loan keep the ones t
 
 - **A smaller amount is never paid out without a yes.** Payments of loans in other currencies are converted at the bank's rate; without a
   rate the application waits.
+- An offer is in round numbers: steps of 100 UAH, 10 EUR or 10 USD. It ends early when another loan is paid out, because it was counted
+  without that one. If the current account was closed in the meantime, the application is rejected.
 - The income and the employment are erased with the answer; only the answer is kept.
 
 ### Paying it back
@@ -102,8 +104,8 @@ account holds its current account the same way.
 ┌ slider: accounts and cards ─────────────┐
 │ Savings and loans                       │
 │  Savings · 10 %               25 400 ₴  │
-│  Loan · 5 673 ₴ on 14 Jan    −41 200 ₴  │
-│  Loan · overdue since 3 Dec     −850 €  │   red
+│  Loan · 5 673 ₴ on 14 Jan     41 200 ₴  │
+│  Loan · 95 € is overdue          850 €  │   red
 │  + Open savings   + Get a loan          │
 │ mini-apps                               │
 │ recent payments                         │
@@ -135,15 +137,15 @@ All three get limited to current accounts, or money from another person could la
 | `offer@example.com` | An offer of a smaller amount that waits for an answer |
 
 ### Everything else
-- The demo has savings, a loan on schedule and an overdue one, and answers applications itself.
+- The demo has savings and a loan on schedule, and answers applications itself. It has no overdue loan: that would reject every new
+  application. The test account `overdue@example.com` shows one.
 - `loans_changed` in the live connection tells the user's devices. New tables on the server and in the app, both with migrations.
 - Notifications about payments come together with Firebase.
 
-### Pull requests, each usable
+### Pull requests
 1. Savings: server, Android, iOS-Compose, the section on the main screen, and the test accounts without loans.
-2. Loans on the server, and the test accounts with loans.
-3. Loans in the app: Android and iOS-Compose.
-4. Both in SwiftUI.
+2. Loans on the server and in the app, the test accounts with loans, and both savings and loans in SwiftUI. One pull request, because the
+   macOS runners are often not available and the iOS checks should have to pass only once.
 
 ## Consequences
 - The current account is the only one others can pay to, which `Ledger` now says itself.

@@ -42,8 +42,9 @@ public interface AccountsRepository : AccountsSource {
 
     /**
      * Closes an empty account and its cards for good; its history stays. Closing it again changes nothing. Fails with
-     * [AccountsErrorCodes.NOT_EMPTY], [AccountsErrorCodes.PAYMENT_PENDING] or [AccountsErrorCodes.SAVINGS_OPEN]. Savings
-     * needn't be empty: their money and what it has earned go to the current account in the same currency.
+     * [AccountsErrorCodes.NOT_EMPTY], [AccountsErrorCodes.PAYMENT_PENDING], [AccountsErrorCodes.SAVINGS_OPEN] or
+     * [AccountsErrorCodes.LOAN_OPEN]. Savings needn't be empty: their money and what it has earned go to the current account
+     * in the same currency.
      */
     public suspend fun closeAccount(id: AccountId): Outcome<Unit>
 

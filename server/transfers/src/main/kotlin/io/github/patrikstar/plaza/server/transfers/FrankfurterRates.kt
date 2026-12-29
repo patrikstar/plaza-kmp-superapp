@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.transfers
 
 import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.ExchangeRates
 import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.ExchangeRate
@@ -19,11 +20,6 @@ import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonPrimitive
-
-internal fun interface ExchangeRates {
-    /** Throws an [ApiException] when there is none: money is never converted at a guessed rate. */
-    suspend fun rate(from: Currency, to: Currency): ExchangeRate
-}
 
 /** Central bank rates from Frankfurter, as in the app (ADR-023). They change once a day, so an hour-old one is fine. */
 internal class FrankfurterRates(private val url: String, private val clock: Clock) : ExchangeRates {

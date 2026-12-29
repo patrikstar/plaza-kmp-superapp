@@ -22,6 +22,16 @@ import io.github.patrikstar.plaza.feature.chat.contract.MessageResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationResponse
 import io.github.patrikstar.plaza.feature.kyc.contract.ApplicationStatuses
 import io.github.patrikstar.plaza.feature.kyc.contract.KycApi
+import io.github.patrikstar.plaza.feature.loans.contract.LoanApplicationRequest
+import io.github.patrikstar.plaza.feature.loans.contract.LoanApplicationStatuses
+import io.github.patrikstar.plaza.feature.loans.contract.LoanEmployments
+import io.github.patrikstar.plaza.feature.loans.contract.LoanPaymentStatuses
+import io.github.patrikstar.plaza.feature.loans.contract.LoanStatuses
+import io.github.patrikstar.plaza.feature.loans.contract.LoanTermsResponse
+import io.github.patrikstar.plaza.feature.loans.contract.LoansApi
+import io.github.patrikstar.plaza.feature.loans.contract.LoansResponse
+import io.github.patrikstar.plaza.feature.loans.contract.LoansSignal
+import io.github.patrikstar.plaza.feature.loans.contract.RepayLoanRequest
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingCategories
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingConditions
 import io.github.patrikstar.plaza.feature.marketplace.contract.ListingRequest
@@ -148,6 +158,8 @@ class InAppDemoServerTest {
 
         suspend fun bank(after: Long = 0): AccountChangesResponse = http.get(AccountsApi.Changes(after)).body()
 
+        suspend fun loans(): LoansResponse = http.get(LoansApi()).body()
+
         suspend fun transfers(after: Long = 0): TransferChangesResponse = http.get(TransfersApi.Changes(after)).body()
 
         suspend fun personTransfer(id: String) = transfers().personTransfers.single { it.id == id }
@@ -196,6 +208,56 @@ class InAppDemoServerTest {
         assertTrue(mine().none { it.id == "mine" })
         fixture.server.restart()
         assertEquals(5, mine().size)
+    }
+
+    @Test
+    fun theLoanOnScheduleCanBePaidOff() = demo { fixture ->
+        val loan = fixture.loans().loans.single()
+        val account = fixture.bank().accounts.first { it.currency == loan.currency }
+        assertEquals(LoanStatuses.ACTIVE, loan.status)
+        assertEquals(3, loan.payments.count { it.status == LoanPaymentStatuses.PAID })
+        val lines = fixture.bank().transactions
+        assertEquals(1, lines.count { it.kind == TransactionKinds.LOAN_PAYOUT })
+        assertEquals(3, lines.count { it.kind == TransactionKinds.LOAN_PAYMENT })
+
+        assertFailsWith<ResponseException> { fixture.http.put(AccountsApi.AccountClosed(account.id)) }
+        assertFailsWith<ResponseException> {
+            fixture.http.put(LoansApi.Repaid(loan.id)) { setBody(RepayLoanRequest(loan.payoffMinor - 1)) }
+        }
+        repeat(2) {
+            fixture.http.put(LoansApi.Repaid(loan.id)) { setBody(RepayLoanRequest(loan.payoffMinor)) }
+        }
+        assertEquals(LoanStatuses.REPAID, fixture.loans().loans.single().status)
+        val left = fixture.bank().accounts.first { it.id == account.id }.balanceMinor
+        assertEquals(account.balanceMinor - loan.payoffMinor, left)
+    }
+
+    @Test
+    fun theBankAnswersAnApplication() = demo { fixture ->
+        suspend fun apply(id: String, currency: String, amountMinor: Long, employment: String): String {
+            fixture.http.put(LoansApi.Application(id)) {
+                setBody(LoanApplicationRequest(currency, amountMinor, 12, incomeMinor = 1_000_00, employment))
+            }
+            assertEquals(LoanApplicationStatuses.PENDING, fixture.loans().applications.single { it.id == id }.status)
+            fixture.passAMinute()
+            assertTrue(LoansSignal.CHANGED in fixture.received())
+            return fixture.loans().applications.single { it.id == id }.status
+        }
+        assertEquals(
+            listOf("UAH", "EUR", "USD"),
+            fixture.http.get(LoansApi.Terms()).body<LoanTermsResponse>().terms.map { it.currency },
+        )
+        assertFailsWith<ResponseException> { apply("uah", "UAH", 5_000_00, LoanEmployments.EMPLOYED) }
+        assertEquals(LoanApplicationStatuses.REJECTED, apply("no", "EUR", 1_000_00, LoanEmployments.NOT_WORKING))
+        assertEquals(LoanApplicationStatuses.APPROVED, apply("yes", "EUR", 1_000_00, LoanEmployments.EMPLOYED))
+        assertEquals(LoanApplicationStatuses.OFFERED, apply("less", "USD", 20_000_00, LoanEmployments.EMPLOYED))
+
+        val offer = checkNotNull(fixture.loans().applications.single { it.id == "less" }.offerMinor)
+        fixture.http.put(LoansApi.OfferAccepted("less"))
+        assertEquals(offer, fixture.loans().loans.single { it.id == "less" }.amountMinor)
+        assertFailsWith<ResponseException> { fixture.http.put(LoansApi.OfferDeclined("less")) }
+        val payouts = fixture.bank().transactions.filter { it.kind == TransactionKinds.LOAN_PAYOUT }
+        assertEquals(setOf(60_000_00, 1_000_00, offer), payouts.map { it.amountMinor }.toSet())
     }
 
     @Test

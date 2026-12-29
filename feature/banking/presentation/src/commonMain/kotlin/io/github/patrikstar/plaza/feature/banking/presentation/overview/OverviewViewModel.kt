@@ -8,6 +8,8 @@ import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.core.presentation.format.rateText
+import io.github.patrikstar.plaza.core.presentation.format.toUi
 import io.github.patrikstar.plaza.feature.accounts.api.AccountRules
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
@@ -18,7 +20,6 @@ import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.RecentTransaction
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.dayHeader
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.toItem
-import io.github.patrikstar.plaza.feature.accounts.presentation.rateText
 import io.github.patrikstar.plaza.feature.accounts.presentation.shortIban
 import io.github.patrikstar.plaza.feature.accounts.presentation.toFace
 import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
@@ -26,6 +27,14 @@ import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenId
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.OpenProfile
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
+import io.github.patrikstar.plaza.feature.loans.api.Loan
+import io.github.patrikstar.plaza.feature.loans.api.LoanApplication
+import io.github.patrikstar.plaza.feature.loans.api.LoanApplicationState
+import io.github.patrikstar.plaza.feature.loans.api.LoanPaymentStatus
+import io.github.patrikstar.plaza.feature.loans.api.LoanStatus
+import io.github.patrikstar.plaza.feature.loans.api.LoansRoute
+import io.github.patrikstar.plaza.feature.loans.api.LoansSource
+import io.github.patrikstar.plaza.feature.loans.api.MyLoans
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
@@ -43,6 +52,7 @@ import kotlinx.datetime.LocalDate
  */
 public class OverviewViewModel internal constructor(
     accounts: AccountsSource,
+    loans: LoansSource,
     identity: IdentityStatusSource,
     user: SignedInUserSource,
     miniApps: List<MiniApp>,
@@ -69,13 +79,13 @@ public class OverviewViewModel internal constructor(
         // Nor do they wait for the history.
         val recent = accounts.observeRecentTransactions(RECENT_COUNT).onStart<RecentTransactions?> { emit(null) }
         val closed = accounts.observeClosedAccounts().map { it.isNotEmpty() }.distinctUntilChanged()
-        val savings = combine(accounts.observeSavings(), closed, ::Pair)
+        val products = combine(accounts.observeSavings(), loans.observeKnown(), closed, ::Products)
         combine(
             accounts.observeAccounts(),
             accounts.observeCards(),
             identityStatus,
             recent,
-            savings,
+            products,
             ::toState,
         )
             .observeScreenContent(
@@ -106,6 +116,9 @@ public class OverviewViewModel internal constructor(
             OverviewIntent.OpenSavingsClicked -> if (currentState.canOpenSavings) {
                 navigator.navigate(AccountsRoute.OpenSavings)
             }
+            is OverviewIntent.LoanClicked -> navigator.navigate(LoansRoute.Loan(intent.id))
+            is OverviewIntent.LoanApplicationClicked -> navigator.navigate(LoansRoute.Application(intent.id))
+            OverviewIntent.GetLoanClicked -> if (currentState.canGetLoan) navigator.navigate(LoansRoute.Apply)
             is OverviewIntent.TransferClicked -> if (currentState.canTransfer) {
                 navigator.navigate(TransfersRoute.BetweenAccounts(intent.fromAccountId))
             }
@@ -169,9 +182,8 @@ public class OverviewViewModel internal constructor(
         cards: List<BankCard>,
         identity: IdentityStatus?,
         recent: RecentTransactions?,
-        savingsAndClosed: Pair<List<SavingsAccount>, Boolean>,
+        products: Products,
     ): OverviewUiState {
-        val (savings, hasClosedAccounts) = savingsAndClosed
         val cardsByAccount = cards.groupBy { it.accountId }
         val today = today()
         return OverviewUiState(
@@ -193,9 +205,12 @@ public class OverviewViewModel internal constructor(
                 if (accounts.isNotEmpty()) add(OverviewSlide.IssueCard)
             },
             identity = identity,
-            hasClosedAccounts = hasClosedAccounts,
-            savings = savings.map { it.toItem() },
-            canOpenSavings = AccountRules.savingsCurrenciesLeft(accounts, savings).isNotEmpty(),
+            hasClosedAccounts = products.hasClosedAccounts,
+            savings = products.savings.map { it.toItem() },
+            canOpenSavings = AccountRules.savingsCurrenciesLeft(accounts, products.savings).isNotEmpty(),
+            loans = products.loans.open.mapNotNull { it.toItem() },
+            loanApplications = products.loans.openApplications.map { it.toItem() },
+            canGetLoan = accounts.isNotEmpty(),
         )
     }
 
@@ -215,8 +230,31 @@ public class OverviewViewModel internal constructor(
         balance = moneyFormatter.formatAbsolute(account.balance),
     )
 
+    /** An open loan always has a payment that isn't made. */
+    private fun Loan.toItem(): LoanItem? = nextPayment?.let { next ->
+        LoanItem(
+            id = id.value,
+            owed = moneyFormatter.formatAbsolute(owed),
+            due = moneyFormatter.formatAbsolute(due ?: next.amount),
+            on = next.dueOn.toUi(),
+            status = when {
+                status == LoanStatus.Overdue -> LoanItemStatus.Overdue
+                next.status == LoanPaymentStatus.Due -> LoanItemStatus.DueToday
+                else -> LoanItemStatus.OnSchedule
+            },
+        )
+    }
+
+    private fun LoanApplication.toItem(): LoanApplicationItem {
+        val offer = state as? LoanApplicationState.Offered
+        return LoanApplicationItem(id.value, moneyFormatter.formatAbsolute(offer?.amount ?: amount), offer != null)
+    }
+
     private fun List<BankTransaction>.toUi(today: LocalDate): List<RecentTransaction> =
         map { RecentTransaction(dayHeader(it.occurredAt.date, today), it.toItem(moneyFormatter)) }
+
+    /** What isn't in the slider. */
+    private class Products(val savings: List<SavingsAccount>, val loans: MyLoans, val hasClosedAccounts: Boolean)
 
     private companion object {
         /** A glance, not a history: the main screen stays short. */

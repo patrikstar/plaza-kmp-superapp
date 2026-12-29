@@ -27,6 +27,7 @@
     <string name="plaza_locked">can’t be changed</string>
     <string name="plaza_settings">Settings</string>
     <!-- Month, day, year: "December 19, 1990". -->
+    <string name="plaza_date_short">%2$s %1$d</string>
     <string name="plaza_date_long">%2$s %1$d, %3$d</string>
     <string name="plaza_date_select">Select</string>
     <!-- Screen reader: "double tap to pick a date". -->

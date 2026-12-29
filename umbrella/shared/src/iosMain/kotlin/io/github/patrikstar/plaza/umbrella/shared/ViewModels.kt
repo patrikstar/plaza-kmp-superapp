@@ -39,6 +39,10 @@ import io.github.patrikstar.plaza.feature.chat.presentation.conversation.Convers
 import io.github.patrikstar.plaza.feature.chat.presentation.newchat.NewChatViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.form.KycFormViewModel
 import io.github.patrikstar.plaza.feature.kyc.presentation.status.KycStatusViewModel
+import io.github.patrikstar.plaza.feature.loans.api.LoansRoute
+import io.github.patrikstar.plaza.feature.loans.presentation.application.LoanApplicationViewModel
+import io.github.patrikstar.plaza.feature.loans.presentation.apply.ApplyForLoanViewModel
+import io.github.patrikstar.plaza.feature.loans.presentation.loan.LoanViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.checkout.CheckoutViewModel
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedItem
 import io.github.patrikstar.plaza.feature.marketplace.presentation.feed.FeedViewModel
@@ -149,6 +153,15 @@ object ViewModels : KoinComponent {
     fun joinGroup(store: ScreenViewModelStore, code: String): JoinGroupViewModel =
         store.getOrCreate(key = code) { get<JoinGroupViewModel> { parametersOf(code) } }
 
+    fun applyForLoan(store: ScreenViewModelStore): ApplyForLoanViewModel =
+        store.getOrCreate { get<ApplyForLoanViewModel>() }
+
+    fun loanApplication(store: ScreenViewModelStore, route: LoansRoute.Application): LoanApplicationViewModel =
+        store.getOrCreate(key = route.toString()) { get<LoanApplicationViewModel> { parametersOf(route) } }
+
+    fun loan(store: ScreenViewModelStore, route: LoansRoute.Loan): LoanViewModel =
+        store.getOrCreate(key = route.toString()) { get<LoanViewModel> { parametersOf(route) } }
+
     fun subscriptions(store: ScreenViewModelStore): SubscriptionListViewModel =
         store.getOrCreate { get<SubscriptionListViewModel>() }
 
@@ -193,8 +206,8 @@ object ViewModels : KoinComponent {
     /** The history itself: it isn't in the ViewModel's state. One per screen, like the ViewModel. */
     fun historyItems(viewModel: AccountHistoryViewModel): PagedItems<HistoryItem> = PagedItems(viewModel.history)
 
-    fun openAccount(store: ScreenViewModelStore): OpenAccountViewModel =
-        store.getOrCreate { get<OpenAccountViewModel> { parametersOf(AccountKind.Current) } }
+    fun openAccount(store: ScreenViewModelStore, kind: AccountKind): OpenAccountViewModel =
+        store.getOrCreate { get<OpenAccountViewModel> { parametersOf(kind) } }
 
     fun issueCard(store: ScreenViewModelStore): IssueCardViewModel = store.getOrCreate { get<IssueCardViewModel>() }
 

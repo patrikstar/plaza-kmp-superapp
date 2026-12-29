@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.feature.transfers.contract.RecipientResponse
 import io.github.patrikstar.plaza.feature.transfers.contract.TransferChangesResponse
 import io.github.patrikstar.plaza.feature.transfers.contract.TransfersApiErrorCodes
 import io.github.patrikstar.plaza.server.common.EntryKind
+import io.github.patrikstar.plaza.server.common.ExchangeRates
 import io.github.patrikstar.plaza.server.common.Ledger
 import io.github.patrikstar.plaza.server.common.LedgerAccount
 import io.github.patrikstar.plaza.server.common.LedgerEntry

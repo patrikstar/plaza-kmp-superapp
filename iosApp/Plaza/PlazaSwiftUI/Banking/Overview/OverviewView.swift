@@ -37,7 +37,8 @@ struct OverviewView: View {
 private extension OverviewUiState {
     static let loading = OverviewUiState(
         isLoading: true, userName: nil, partOfDay: .morning, miniApps: [], slides: [], identity: nil,
-        hasClosedAccounts: false, savings: [], canOpenSavings: false
+        hasClosedAccounts: false, savings: [], canOpenSavings: false, loans: [],
+        loanApplications: [], canGetLoan: false
     )
 }
 
@@ -91,6 +92,7 @@ struct OverviewScreen: View {
         } else {
             OverviewSlider(slides: state.slides, frontKey: $frontKey) { send(OverviewIntentSlideClicked(key: $0)) }
             paymentButtons
+            ProductsSection(state: state, send: send)
             shortcuts
             if let front, let recent = front.recent {
                 RecentSection(slide: front, recent: recent, send: send)
@@ -352,7 +354,17 @@ private struct MiniAppAppearance {
                     ),
                     OverviewSlideIssueCard.shared,
                 ],
-                identity: .confirmed, hasClosedAccounts: true, savings: [], canOpenSavings: false
+                identity: .confirmed, hasClosedAccounts: true,
+                savings: [SavingsItem(accountId: "s", name: "Savings", rate: "10%", balance: "₴ 25 400,00")],
+                canOpenSavings: true,
+                loans: [
+                    LoanItem(
+                        id: "l", owed: "₴ 51 052,84", due: "₴ 5 673,58", on: DateUi(year: 2026, month: 12, day: 5),
+                        status: .overdue
+                    ),
+                ],
+                loanApplications: [LoanApplicationItem(id: "a", amount: "€ 500,00", isOffer: true)],
+                canGetLoan: true
             ),
             send: { _ in }
         )

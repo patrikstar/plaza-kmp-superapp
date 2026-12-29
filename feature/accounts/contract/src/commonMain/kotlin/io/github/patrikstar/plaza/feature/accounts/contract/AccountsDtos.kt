@@ -34,13 +34,16 @@ public data class AccountResponse(
     val rateBasisPoints: Int? = null,
 )
 
-/** Values of [AccountResponse.kind]; loans and credit accounts will be more of them (ADR-038). */
+/** Values of [AccountResponse.kind]; credit accounts will be one more (ADR-038). */
 public object AccountKinds {
     /** For everyday money, with any number of debit cards, also none. */
     public const val CURRENT: String = "current"
 
     /** Earns interest every month ([SavingsInterest]). No cards, and only its owner moves money there and back. */
     public const val SAVINGS: String = "savings"
+
+    /** What is owed for a loan. Never sent to the apps: loans have an API of their own (ADR-055). */
+    public const val LOAN: String = "loan"
 }
 
 /**
@@ -117,6 +120,12 @@ public object TransactionKinds {
 
     /** What savings have earned in a month, or until they were closed. */
     public const val INTEREST: String = "interest"
+
+    /** The money of a loan, which the bank has just given. */
+    public const val LOAN_PAYOUT: String = "loan_payout"
+
+    /** A loan paid back, a month or all of it. */
+    public const val LOAN_PAYMENT: String = "loan_payment"
 
     /** Only in the app's demo so far. */
     public const val INCOME: String = "income"

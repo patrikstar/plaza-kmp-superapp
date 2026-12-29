@@ -185,7 +185,10 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [x] Accounts before cards on the main screen, any number of cards for an account (ADR-041 Amendments 3 and 4).
   - [x] Savings with monthly interest, on the main screen; a command that fills the local database with test
         accounts (ADR-055).
-  - [ ] Loans: the application, the schedule, overdue payments (ADR-055).
+  - [x] Loans on the server: applications with an answer or an offer, the schedule, monthly payments, what is overdue, paying off early
+        (ADR-055).
+  - [x] Loans in the app: the application with its cost, the answer and the offer, the schedule, paying what is due or all of it
+        (ADR-055).
   - [ ] Credit card.
 - [x] Split sync (ADR-053):
   - [x] Server: groups with an owner, changes by version, the last edit wins, the odd minor unit goes to the payer.
@@ -244,7 +247,8 @@ lands and is caught up later, on the same shared core.
 - [x] People with accounts in Split's groups (ADR-053): invitations above the groups, inviting by email, leaving, the owner, who
       changed an expense, deleting a payment, "Not sent yet" and lost changes. QR codes with Core Image and AVFoundation:
       `GroupCodeViewModel`, `ScanCodeViewModel`, `JoinGroupViewModel`.
-- [ ] Savings (ADR-055): the section on the main screen, opening, the rate and the interest on the page, closing.
+- [x] Savings and loans (ADR-055): the section on the main screen; savings with their rate, opening and closing; `ApplyForLoanViewModel`,
+      `LoanApplicationViewModel`, `LoanViewModel`.
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [x] Root screen inline load error (ADR-017 Amendment 2): `ContentErrorView`, used by Groups.
 

@@ -24,7 +24,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
 /**
- * The demo's accounts: three, each with a card, savings, and about four months of history that end now.
+ * The demo's accounts: three, each with a card, savings, a loan, and about four months of history that end now.
  * Made from a fixed random seed: every demo tells the same story, moved to its own dates.
  */
 internal class DemoAccountsStory(private val now: Instant, private val timeZone: TimeZone) {
@@ -62,6 +62,7 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
             if (random.nextInt(4) == 0) add(purchase(euros, date, euroMerchants.pick()))
         }
         addSavings(firstDay)
+        addLoan(demoLoan(today))
         // Today's story ends now.
         removeAll { it.occurredAt > now.toEpochMilliseconds() }
         (demoPayments(now) + demoOrderPayments(now)).forEach {
@@ -84,6 +85,13 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
                     add(line(savings, SAVED, TransactionKinds.TRANSFER_IN, regular.name, date, hour = 10))
                 }
             }
+        }
+    }
+
+    private fun MutableList<TransactionResponse>.addLoan(loan: DemoLoan) {
+        add(line(regular, loan.amountMinor, TransactionKinds.LOAN_PAYOUT, BANK_NAME, loan.startedOn, hour = 11))
+        loan.paid(today).forEach {
+            add(line(regular, -it.amountMinor, TransactionKinds.LOAN_PAYMENT, BANK_NAME, it.dueOn, hour = 8))
         }
     }
 

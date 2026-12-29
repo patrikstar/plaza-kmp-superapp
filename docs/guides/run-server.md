@@ -98,8 +98,13 @@ The password of all of them is `correct horse`; codes arrive in Mailpit as alway
 | `new@example.com` | Just signed up, identity not checked |
 | `simple@example.com` | One account in UAH with a card: for opening and applying |
 | `saver@example.com` | UAH, EUR and USD accounts with cards, savings in UAH and EUR with six months of interest |
+| `borrower@example.com` | A loan on schedule, 5 of 12 payments made, and one repaid early before it |
+| `overdue@example.com` | A loan with two missed payments. The money that is missing is on savings: move it, then pay |
+| `lastpayment@example.com` | A loan whose last payment is tomorrow |
+| `offer@example.com` | Asked for 100 000 UAH; the bank offers less and waits for an answer, for 7 days |
 
-The months are counted back from today, and the interest is paid by the server itself, not written by hand. An app that was
+The months are counted back from today, and the interest and the payments of loans come from the server itself, not written by hand.
+It takes about a minute. An app that was
 signed in before has to sign in again.
 
 ## Good to know

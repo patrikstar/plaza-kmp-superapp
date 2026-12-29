@@ -38,6 +38,7 @@ public class DeleteProfileViewModel internal constructor(
                     when (error.code) {
                         DeletePasswordError.Wrong.code -> reduce { copy(passwordError = DeletePasswordError.Wrong) }
                         ProfileErrorCodes.MONEY_HELD -> showDialog(DeleteProfileDialog.MoneyHeld)
+                        ProfileErrorCodes.LOAN_OPEN -> showDialog(DeleteProfileDialog.LoanOpen)
                         else -> showError(error)
                     }
                 }

@@ -11,6 +11,9 @@ public object ProfileApiErrorCodes {
     /** 409 at the deletion: money is held from the person or for them, until a purchase is over (ADR-050). */
     public const val MONEY_HELD: String = "auth.profile.money_held"
 
+    /** 409: a loan isn't paid back (ADR-055). */
+    public const val LOAN_OPEN: String = "auth.profile.loan_open"
+
     /** 403 at the deletion. */
     public const val PASSWORD_WRONG: String = "auth.credentials.invalid"
 }

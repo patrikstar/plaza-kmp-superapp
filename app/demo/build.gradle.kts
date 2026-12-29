@@ -15,6 +15,7 @@ kotlin {
             implementation(projects.feature.profile.contract)
             implementation(projects.feature.chat.contract)
             implementation(projects.feature.kyc.contract)
+            implementation(projects.feature.loans.contract)
             implementation(projects.feature.marketplace.contract)
             implementation(projects.feature.split.contract)
             implementation(projects.feature.subscriptions.contract)

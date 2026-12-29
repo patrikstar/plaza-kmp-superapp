@@ -1,11 +1,11 @@
 # feature/*
 
-Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with cards), `transfers`, `split`, `rates`, `budget`, `banking`, `chat`, `kyc`, `marketplace`, `subscriptions` (mini-apps; `banking` is only the main screen over `accounts` and `transfers`, ADR-041, ADR-047; `chat` is a tab, ADR-045). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
+Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with cards), `transfers`, `split`, `rates`, `budget`, `banking`, `chat`, `kyc`, `loans`, `marketplace`, `subscriptions` (mini-apps; `banking` is only the main screen over `accounts` and `transfers`, ADR-041, ADR-047; `chat` is a tab, ADR-045). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
 read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030), `SplitBankPaymentsSource`, `OpenSplit` (ADR-054),
 `rates:api`: `ExchangeRateSource`, ADR-026; `accounts:api`: `AccountsSource`, `CardPaymentsSource`, `AccountsRoute`; `transfers:api`: `TransferCards`, `CompletedPaymentHandler`, `TransfersRoute`, ADR-047;
 `chat:api`: `DirectChats`, `ChatRoute`, ADR-050; `kyc:api`: `IdentityStatusSource`, ADR-037; `auth:api`: `UserSession` (ADR-048), `SignedInUserSource`, `ResidenceSource`, ADR-041); `database` for a Room schema (ADR-026, seen only by its `data`);
-`contract` for the API shared with the server (ADR-032; `accounts`, `auth`, `chat`, `kyc`, `marketplace`, `profile`, `split`, `subscriptions`, `transfers`), seen only by its `data`.
+`contract` for the API shared with the server (ADR-032; `accounts`, `auth`, `chat`, `kyc`, `loans`, `marketplace`, `profile`, `split`, `subscriptions`, `transfers`), seen only by its `data`.
 - Another feature is reached only through its `api`, or through a `fun interface` the app graph implements
   (`PostSignInNavigation`, `OpenProfile`, `OpenAppSettings`, `CurrentProfile`, `AppLockState`, `IdentityState`, `MoveExpensesToBudget`, `PayThroughBanking`,
   `OpenTransfers`, `OpenIdentityCheck`, `OpenBank`, `OpenAppLock`). One exception: Banking shows cards and ledger lines with the
@@ -25,6 +25,9 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
   The server charges the card; the app only sends `cardId` and shows the last `Charge`. Cards come from `accounts:api` (`ObservePayingCards`).
 - Savings (ADR-055) are accounts of the kind `Savings`: `observeAccounts()` has only current ones, `observeSavings()` the others with
   their rate. Only a transfer between own accounts offers both.
+- Loans (ADR-055): `LoanSchedule` in `contract` counts the payments and the cost, on the server and here (`CalculateLoanCost`). The main
+  screen reads them through `loans:api` and opens `LoansRoute`; Loans has no icon of its own. The bank decides and takes the payments;
+  the app sends requests and shows `LoansRepository.observeLoans()`, which is readable offline.
 - To write to a person known by id: `DirectChats.open`, then `ChatRoute.Conversation` with a text to start from. It tells nobody's
   email, so `Contact.email` may be `null`.
 - A tab (ADR-045; Banking, Chat, the user's profile, Settings): `XxxTab : AppTab` bound in Koin, plus `xxxTabAppearance` in `ui` that the

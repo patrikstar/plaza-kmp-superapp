@@ -20,6 +20,7 @@ import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatEntries
 import io.github.patrikstar.plaza.feature.chat.ui.navigation.chatTabAppearance
 import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycEntries
 import io.github.patrikstar.plaza.feature.kyc.ui.navigation.kycMiniAppAppearance
+import io.github.patrikstar.plaza.feature.loans.ui.navigation.loansEntries
 import io.github.patrikstar.plaza.feature.marketplace.ui.navigation.marketplaceEntries
 import io.github.patrikstar.plaza.feature.marketplace.ui.navigation.marketplaceMiniAppAppearance
 import io.github.patrikstar.plaza.feature.profile.ui.navigation.profileEntries
@@ -79,6 +80,7 @@ class MainActivity : ComponentActivity() {
                     chatEntries()
                     kycEntries()
                     marketplaceEntries()
+                    loansEntries()
                     subscriptionsEntries()
                     profileEntries()
                 },

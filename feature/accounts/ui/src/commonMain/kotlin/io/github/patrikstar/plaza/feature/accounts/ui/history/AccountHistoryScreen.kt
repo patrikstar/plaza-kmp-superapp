@@ -75,6 +75,8 @@ import io.github.patrikstar.plaza.feature.accounts.ui.resources.account_closed_o
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_body
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_confirm
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_loan_body
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_loan_title
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_not_empty_body
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_not_empty_title
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_pending_body
@@ -155,6 +157,11 @@ private fun CloseDialog(
         AccountHistoryDialog.SavingsOpen -> MessageDialog(
             title = stringResource(Res.string.close_account_savings_title),
             body = stringResource(Res.string.close_account_savings_body),
+            onDismiss = onDismiss,
+        )
+        AccountHistoryDialog.LoanOpen -> MessageDialog(
+            title = stringResource(Res.string.close_account_loan_title),
+            body = stringResource(Res.string.close_account_loan_body),
             onDismiss = onDismiss,
         )
         AccountHistoryDialog.NotEmpty -> MessageDialog(

@@ -26,4 +26,7 @@ public sealed interface DeleteProfileEffect
 public sealed interface DeleteProfileDialog : ScreenDialog.FeatureDialog {
     /** A purchase or a sale isn't over, and its money is held. */
     public data object MoneyHeld : DeleteProfileDialog
+
+    /** A loan isn't paid back. */
+    public data object LoanOpen : DeleteProfileDialog
 }

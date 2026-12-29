@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Loans. Every string also in values-uk (ADR-025). -->
+<resources>
+    <string name="apply_title">Loan application</string>
+    <string name="apply_loading">Loading the terms</string>
+    <string name="apply_currency">Currency</string>
+    <string name="apply_amount">How much you need</string>
+    <!-- The smallest and the largest amount. -->
+    <string name="apply_limits">From %1$s to %2$s</string>
+    <string name="apply_months">For how long</string>
+    <string name="apply_months_value">%1$d months</string>
+    <string name="apply_income">Income a month</string>
+    <string name="apply_employment">What you do</string>
+    <string name="apply_employment_missing">Choose one</string>
+    <string name="apply_send">Send the application</string>
+    <string name="apply_note">If the bank approves it, the money comes to your account at once.</string>
+    <!-- A date. -->
+    <string name="apply_last_rejection">Application of %1$s wasn’t approved</string>
+    <string name="apply_repaid">Repaid loans</string>
+    <!-- A date. -->
+    <string name="apply_repaid_on">Repaid %1$s</string>
+    <string name="apply_open_loan">open the loan</string>
+    <string name="obstacle_no_account">Open an account in this currency first: the money comes to it.</string>
+    <string name="obstacle_no_account_action">Open an account</string>
+    <string name="obstacle_loan">You already have a loan in this currency. Once it is repaid, you can apply for another one.</string>
+    <string name="obstacle_loan_action">Open the loan</string>
+    <string name="obstacle_application">Your application in this currency isn’t finished yet.</string>
+    <string name="obstacle_application_action">Open the application</string>
+    <string name="not_possible_title">Not possible now</string>
+    <string name="not_possible_body">Something has changed since you opened the form. See what is in the way.</string>
+    <string name="employment_employed">Employed</string>
+    <string name="employment_self_employed">Self-employed</string>
+    <string name="employment_retired">Retired</string>
+    <string name="employment_student">Student</string>
+    <string name="employment_not_working">Not working</string>
+    <string name="cost_monthly">Every month</string>
+    <string name="cost_total">To pay back in all</string>
+    <string name="rate">Rate</string>
+    <string name="rate_a_year">%1$s a year</string>
+    <string name="rejection_overdue">Another loan has an overdue payment. Pay it, and then apply again.</string>
+    <string name="rejection_not_working">The bank lends only to people with a steady income.</string>
+    <string name="rejection_income">The income is too low for a loan like this.</string>
+    <string name="rejection_account">The account for the money is closed.</string>
+    <string name="rejection_other">The bank didn’t approve the application.</string>
+    <string name="application_title">Application</string>
+    <string name="application_loading">Loading the application</string>
+    <string name="application_pending_title">The bank is deciding</string>
+    <string name="application_pending_body">It takes a few seconds. You can leave this screen: the answer will be on the main one.</string>
+    <string name="application_approved_title">Approved</string>
+    <string name="application_approved_body">The money is on your account.</string>
+    <string name="application_offer_title">The bank offers less</string>
+    <string name="application_offer_body">For your income it can lend this much. The offer is open until %1$s.</string>
+    <string name="application_rejected_title">Not approved</string>
+    <string name="application_declined_title">You declined the offer</string>
+    <string name="application_declined_body">No loan was opened.</string>
+    <string name="application_expired_title">The offer is over</string>
+    <string name="application_expired_body">There was no answer in time, and no loan was opened.</string>
+    <string name="application_asked_for">You asked for</string>
+    <string name="application_months">For how long</string>
+    <string name="application_sent_on">Sent</string>
+    <!-- An amount. -->
+    <string name="application_accept">Take %1$s</string>
+    <string name="application_decline">Decline</string>
+    <string name="application_open_loan">Open the loan</string>
+    <string name="application_apply_again">Apply again</string>
+    <string name="decline_title">Decline the offer?</string>
+    <string name="decline_body">It can’t be brought back, but you can apply again.</string>
+    <string name="offer_gone_title">The offer is no longer open</string>
+    <string name="offer_gone_body">It was answered already, or its time is over.</string>
+    <string name="offer_overdue_title">A payment is overdue</string>
+    <string name="offer_overdue_body">Pay your other loan first, and then take this one.</string>
+    <string name="offer_no_account_title">No account for the money</string>
+    <string name="offer_no_account_body">Open an account in this currency first.</string>
+    <string name="loan_title">Loan</string>
+    <string name="loan_loading">Loading the loan</string>
+    <string name="loan_owed">Left to pay back</string>
+    <!-- Amount, date. -->
+    <string name="loan_next">Next payment: %1$s, %2$s</string>
+    <string name="loan_due_today">%1$s is due today. Put the money on your account, or pay now.</string>
+    <string name="loan_overdue">Overdue since %1$s</string>
+    <string name="loan_overdue_body">To pay now: %1$s. The bank also tries every day to take it from your account.</string>
+    <string name="loan_repaid">Repaid on %1$s</string>
+    <!-- An amount. -->
+    <string name="loan_pay_due">Pay %1$s</string>
+    <string name="loan_pay_off">Pay off early</string>
+    <string name="loan_amount">Amount</string>
+    <string name="loan_started_on">Received</string>
+    <string name="loan_automatic">Payments are taken from your account in the loan’s currency on their day.</string>
+    <string name="loan_payments">Payments</string>
+    <string name="payment_number">Payment %1$d</string>
+    <string name="payment_planned">Planned</string>
+    <string name="payment_next">Next</string>
+    <string name="payment_due">Due today</string>
+    <string name="payment_overdue">Overdue</string>
+    <string name="payment_paid">Paid</string>
+    <string name="pay_off_title">Pay off the loan?</string>
+    <string name="pay_off_body">%1$s will be taken from your account, and the loan will be repaid.</string>
+    <string name="pay_off_new_body">The amount has changed: now it is %1$s.</string>
+    <string name="pay_off_confirm">Pay off</string>
+    <string name="no_money_title">Not enough money</string>
+    <string name="no_money_body">Top up your account in the loan’s currency and try again.</string>
+</resources>

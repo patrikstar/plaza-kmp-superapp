@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.core.navigation.MiniApp
 import io.github.patrikstar.plaza.core.navigation.MiniAppBadge
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
+import io.github.patrikstar.plaza.core.presentation.format.DateUi
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.core.testing.eur
@@ -26,6 +27,16 @@ import io.github.patrikstar.plaza.feature.banking.presentation.testing.VISA
 import io.github.patrikstar.plaza.feature.banking.presentation.testing.transaction
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatusSource
+import io.github.patrikstar.plaza.feature.loans.api.Loan
+import io.github.patrikstar.plaza.feature.loans.api.LoanApplication
+import io.github.patrikstar.plaza.feature.loans.api.LoanApplicationState
+import io.github.patrikstar.plaza.feature.loans.api.LoanId
+import io.github.patrikstar.plaza.feature.loans.api.LoanPayment
+import io.github.patrikstar.plaza.feature.loans.api.LoanPaymentStatus
+import io.github.patrikstar.plaza.feature.loans.api.LoanStatus
+import io.github.patrikstar.plaza.feature.loans.api.LoansRoute
+import io.github.patrikstar.plaza.feature.loans.api.LoansSource
+import io.github.patrikstar.plaza.feature.loans.api.MyLoans
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
@@ -46,6 +57,7 @@ import kotlinx.datetime.LocalTime
 class OverviewViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeAccounts()
+    private val loans = MutableStateFlow(MyLoans())
     private val navigator = Navigator(BankingRoute.Overview)
 
     private val identity = MutableStateFlow(IdentityStatus.Confirmed)
@@ -60,6 +72,9 @@ class OverviewViewModelTest : MainDispatcherTest() {
         badges: List<MiniAppBadge> = emptyList(),
     ) = OverviewViewModel(
         repository,
+        object : LoansSource {
+            override fun observeKnown() = loans
+        },
         object : IdentityStatusSource {
             override val status = status
         },
@@ -114,6 +129,57 @@ class OverviewViewModelTest : MainDispatcherTest() {
         assertEquals(1, state.accounts.size)
         viewModel.onIntent(OverviewIntent.SavingsClicked("piggy"))
         assertEquals(AccountsRoute.AccountHistory("piggy"), navigator.current)
+    }
+
+    @Test
+    fun loansSayWhatIsToBePaidAndOpenTheirPage() {
+        val viewModel = viewModel()
+        assertTrue(viewModel.state.value.canGetLoan)
+        viewModel.onIntent(OverviewIntent.GetLoanClicked)
+        assertEquals(LoansRoute.Apply, navigator.current)
+
+        loans.value = MyLoans(
+            loans = listOf(
+                loan("late", LoanStatus.Overdue, LoanPaymentStatus.Overdue, LoanPaymentStatus.Overdue),
+                loan("today", LoanStatus.Active, LoanPaymentStatus.Paid, LoanPaymentStatus.Due),
+                loan("fine", LoanStatus.Active, LoanPaymentStatus.Paid, LoanPaymentStatus.Planned),
+                loan("done", LoanStatus.Repaid, LoanPaymentStatus.Paid, LoanPaymentStatus.Paid),
+            ),
+        )
+        assertEquals(
+            listOf(
+                LoanItem("late", "UAH 19000", "UAH 20000", DateUi(2026, 11, 20), LoanItemStatus.Overdue),
+                LoanItem("today", "UAH 19000", "UAH 10000", DateUi(2026, 12, 20), LoanItemStatus.DueToday),
+                LoanItem("fine", "UAH 19000", "UAH 10000", DateUi(2026, 12, 20), LoanItemStatus.OnSchedule),
+            ),
+            viewModel.state.value.loans,
+        )
+        viewModel.onIntent(OverviewIntent.LoanClicked("late"))
+        assertEquals(LoansRoute.Loan("late"), navigator.current)
+    }
+
+    @Test
+    fun applicationsStayUntilTheyAreAnswered() {
+        fun application(id: String, state: LoanApplicationState) =
+            LoanApplication(LoanId(id), uah(500_00), 12, 2_400, TODAY, state)
+        loans.value = MyLoans(
+            applications = listOf(
+                application("new", LoanApplicationState.Pending),
+                application("offer", LoanApplicationState.Offered(uah(300_00), TODAY)),
+                application("no", LoanApplicationState.Rejected(null)),
+            ),
+        )
+        val viewModel = viewModel()
+
+        assertEquals(
+            listOf(
+                LoanApplicationItem("new", "UAH 50000", isOffer = false),
+                LoanApplicationItem("offer", "UAH 30000", isOffer = true),
+            ),
+            viewModel.state.value.loanApplications,
+        )
+        viewModel.onIntent(OverviewIntent.LoanApplicationClicked("offer"))
+        assertEquals(LoansRoute.Application("offer"), navigator.current)
     }
 
     @Test
@@ -418,3 +484,18 @@ private fun OverviewUiState.recentIds(key: String) =
     slides.first { it.key == key }.recent?.map { it.transaction.id }
 
 private val DOLLARS = SAVINGS.copy(id = AccountId("dollars"), balance = Money(0, Currency.USD))
+
+/** Two payments of 100, on 20 November and 20 December. */
+private fun loan(id: String, status: LoanStatus, vararg payments: LoanPaymentStatus) = Loan(
+    id = LoanId(id),
+    amount = uah(200_00),
+    months = 2,
+    rateBasisPoints = 2_400,
+    startedOn = LocalDate(2026, 10, 20),
+    status = status,
+    owed = uah(190_00),
+    payoff = uah(191_00),
+    payments = payments.mapIndexed { index, payment ->
+        LoanPayment(index + 1, LocalDate(2026, 11 + index, 20), uah(100_00), payment)
+    },
+)

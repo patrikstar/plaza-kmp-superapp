@@ -14,8 +14,10 @@ import io.github.patrikstar.plaza.feature.accounts.contract.SavingsRatesResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
 import io.github.patrikstar.plaza.server.common.ApiException
+import io.github.patrikstar.plaza.server.common.BANK_NAME
 import io.github.patrikstar.plaza.server.common.ClosedCardsListener
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.OpenLoans
 import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.VerifiedIdentities
 import io.github.patrikstar.plaza.server.common.conflict
@@ -38,6 +40,7 @@ internal class AccountsService(
     private val store: AccountsStore,
     private val identities: VerifiedIdentities,
     private val unsettled: UnsettledMoney,
+    private val loans: OpenLoans,
     private val closedCards: ClosedCardsListener,
     private val live: LiveConnections,
     private val clock: Clock,
@@ -116,6 +119,9 @@ internal class AccountsService(
             } else if (account.isOpen) {
                 if (accounts(userId).any { it.isOpen && !it.isCurrent && it.currency == account.currency }) {
                     throw conflict(AccountsApiErrorCodes.SAVINGS_OPEN, "Savings in this currency are open")
+                }
+                if (account.currency in loans.currenciesOf(userId)) {
+                    throw conflict(AccountsApiErrorCodes.LOAN_OPEN, "A loan is paid from this account")
                 }
                 // Also money that is held for them: it must have somewhere to go (ADR-050).
                 if (hasPendingPayment(id) || account.currency in unsettled.currenciesOf(userId)) {
@@ -225,9 +231,6 @@ internal class AccountsService(
 
     private fun AccountRecord.isOpenOf(userId: UUID) = isOpen && this.userId == userId
 
-    private fun AccountsRecords.newIban(): String =
-        generateSequence { numbers.iban() }.first { findAccountByIban(it) == null }
-
     private fun AccountsRecords.openCurrentAccount(
         customer: Customer,
         id: UUID,
@@ -254,7 +257,7 @@ internal class AccountsService(
             userId = customer.userId,
             kind = account.kind,
             name = account.name,
-            iban = newIban(),
+            iban = newIban(numbers),
             currency = account.currency,
             openedAt = clock.millis(),
             savings = savings,

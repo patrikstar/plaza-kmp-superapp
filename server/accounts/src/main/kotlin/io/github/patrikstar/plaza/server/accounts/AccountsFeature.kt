@@ -4,6 +4,7 @@ import io.github.patrikstar.plaza.server.common.ClosedCardsListener
 import io.github.patrikstar.plaza.server.common.FirstAccount
 import io.github.patrikstar.plaza.server.common.Ledger
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.OpenLoans
 import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.VerifiedIdentities
 import io.ktor.server.application.Application
@@ -22,7 +23,7 @@ import org.koin.plugin.module.dsl.single
 /**
  * Needs a [Database] and [LiveConnections] from the assembler, a [Clock] from `server:auth` and [VerifiedIdentities]
  * from `server:kyc`, which gets [FirstAccount] from here. Whoever moves money gets the [Ledger]; [UnsettledMoney] comes
- * from `server:transfers`, and the [ClosedCardsListener] from `server:subscriptions`.
+ * from `server:transfers`, [OpenLoans] from `server:loans`, and the [ClosedCardsListener] from `server:subscriptions`.
  */
 val accountsModule: Module = module {
     single<AccountsStore> { create(::accountsStore) }
@@ -48,11 +49,12 @@ private fun accountsService(
     store: AccountsStore,
     identities: VerifiedIdentities,
     unsettled: UnsettledMoney,
+    loans: OpenLoans,
     closedCards: ClosedCardsListener,
     live: LiveConnections,
     clock: Clock,
-) = AccountsService(store, identities, unsettled, closedCards, live, clock, SecureRandom())
+) = AccountsService(store, identities, unsettled, loans, closedCards, live, clock, SecureRandom())
 
 private fun firstAccount(service: AccountsService) = FirstAccount(service::openFirstAccount)
 
-private fun ledger(live: LiveConnections, clock: Clock): Ledger = AccountsLedger(live, clock)
+private fun ledger(live: LiveConnections, clock: Clock): Ledger = AccountsLedger(live, clock, SecureRandom())

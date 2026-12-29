@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
+import io.github.patrikstar.plaza.core.presentation.format.DateUi
 import io.github.patrikstar.plaza.feature.accounts.presentation.CardFace
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.RecentTransaction
 import io.github.patrikstar.plaza.feature.kyc.api.IdentityStatus
@@ -24,6 +25,12 @@ public data class OverviewUiState(
     val savings: List<SavingsItem> = emptyList(),
     /** There is a currency with a current account and without savings. */
     val canOpenSavings: Boolean = false,
+    /** The ones that aren't repaid. */
+    val loans: List<LoanItem> = emptyList(),
+    /** The ones that wait for the bank's answer, or for mine. */
+    val loanApplications: List<LoanApplicationItem> = emptyList(),
+    /** The money needs a current account. */
+    val canGetLoan: Boolean = false,
 ) {
     /** How the app addresses the user. */
     val firstName: String? get() = userName?.trim()?.substringBefore(' ')
@@ -39,6 +46,20 @@ public data class MiniAppItem(val id: String, val badge: Int = 0)
 
 /** [rate] is what they earn a year (`10%`). */
 public data class SavingsItem(val accountId: String, val name: String, val rate: String, val balance: String)
+
+/** @property due everything that should have been paid by now, or else the next payment; [on] is the day of its first one. */
+public data class LoanItem(
+    val id: String,
+    val owed: String,
+    val due: String,
+    val on: DateUi,
+    val status: LoanItemStatus,
+)
+
+public enum class LoanItemStatus { OnSchedule, DueToday, Overdue }
+
+/** @property amount what I asked for, or what the bank offers instead ([isOffer]). */
+public data class LoanApplicationItem(val id: String, val amount: String, val isOffer: Boolean)
 
 /** One page of the slider on the main screen. [key] is stable: the page in front stays when others come or go. */
 public sealed interface OverviewSlide {
@@ -111,6 +132,12 @@ public sealed interface OverviewIntent {
     public data class SavingsClicked(val accountId: String) : OverviewIntent
 
     public data object OpenSavingsClicked : OverviewIntent
+
+    public data class LoanClicked(val id: String) : OverviewIntent
+
+    public data class LoanApplicationClicked(val id: String) : OverviewIntent
+
+    public data object GetLoanClicked : OverviewIntent
 
     /** From the account of the slide in front ([OverviewSlide.accountId]). */
     public data class TransferClicked(val fromAccountId: String?) : OverviewIntent

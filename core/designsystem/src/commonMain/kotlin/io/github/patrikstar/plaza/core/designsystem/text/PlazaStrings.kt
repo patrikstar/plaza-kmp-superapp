@@ -9,9 +9,11 @@ import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_amount_error_too_large
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_countries
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_long
+import io.github.patrikstar.plaza.core.designsystem.resources.plaza_date_short
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_months_in_date
 import io.github.patrikstar.plaza.core.designsystem.resources.plaza_retry
 import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
+import io.github.patrikstar.plaza.core.presentation.format.DateUi
 import org.jetbrains.compose.resources.stringArrayResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -38,6 +40,14 @@ public object PlazaStrings {
     @Composable
     public fun longDate(day: Int, month: Int, year: Int): String =
         stringResource(Res.string.plaza_date_long, day, monthInDate(month), year)
+
+    @Composable
+    public fun longDate(date: DateUi): String = longDate(date.day, date.month, date.year)
+
+    /** "December 31": for a day whose year is clear. */
+    @Composable
+    public fun shortDate(date: DateUi): String =
+        stringResource(Res.string.plaza_date_short, date.day, monthInDate(date.month))
 
     /** The countries Plaza serves (ADR-044), in the alphabetical order of the app's language. */
     internal val countries: List<CountryName>

@@ -50,6 +50,8 @@ import io.github.patrikstar.plaza.feature.kyc.data.di.kycDataModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.di.kycPresentationModule
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.KycRoute
 import io.github.patrikstar.plaza.feature.kyc.presentation.navigation.OpenBank
+import io.github.patrikstar.plaza.feature.loans.data.di.loansDataModule
+import io.github.patrikstar.plaza.feature.loans.presentation.di.loansPresentationModule
 import io.github.patrikstar.plaza.feature.marketplace.data.di.marketplaceDataModule
 import io.github.patrikstar.plaza.feature.marketplace.presentation.di.marketplacePresentationModule
 import io.github.patrikstar.plaza.feature.profile.data.di.profileDataModule
@@ -117,6 +119,8 @@ public val plazaModule: Module = module {
         kycPresentationModule,
         marketplaceDataModule,
         marketplacePresentationModule,
+        loansDataModule,
+        loansPresentationModule,
         subscriptionsDataModule,
         subscriptionsPresentationModule,
         profileDataModule,

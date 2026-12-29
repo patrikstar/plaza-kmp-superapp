@@ -25,6 +25,11 @@ import io.github.patrikstar.plaza.feature.chat.database.ChatMessageEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatOutboxEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatParticipantEntity
 import io.github.patrikstar.plaza.feature.chat.database.ChatReactionEntity
+import io.github.patrikstar.plaza.feature.loans.database.LoanApplicationEntity
+import io.github.patrikstar.plaza.feature.loans.database.LoanEntity
+import io.github.patrikstar.plaza.feature.loans.database.LoanPaymentEntity
+import io.github.patrikstar.plaza.feature.loans.database.LoanTermsEntity
+import io.github.patrikstar.plaza.feature.loans.database.LoansDao
 import io.github.patrikstar.plaza.feature.marketplace.database.ListingEntity
 import io.github.patrikstar.plaza.feature.marketplace.database.MarketplaceDao
 import io.github.patrikstar.plaza.feature.marketplace.database.OrderEntity
@@ -66,6 +71,10 @@ import io.github.patrikstar.plaza.feature.transfers.database.TransfersSyncEntity
         ChatMessageEntity::class,
         ChatReactionEntity::class,
         ChatOutboxEntity::class,
+        LoanEntity::class,
+        LoanPaymentEntity::class,
+        LoanApplicationEntity::class,
+        LoanTermsEntity::class,
         ListingEntity::class,
         OrderEntity::class,
         SplitGroupEntity::class,
@@ -92,6 +101,8 @@ public abstract class PlazaDatabase : RoomDatabase() {
 
     public abstract fun chatDao(): ChatDao
 
+    public abstract fun loansDao(): LoansDao
+
     public abstract fun marketplaceDao(): MarketplaceDao
 
     public abstract fun splitDao(): SplitDao
@@ -102,7 +113,7 @@ public abstract class PlazaDatabase : RoomDatabase() {
 
     public companion object {
         public const val FILE_NAME: String = "plaza.db"
-        public const val VERSION: Int = 13
+        public const val VERSION: Int = 14
     }
 }
 

@@ -17,6 +17,9 @@ public object AccountsErrorCodes {
     /** Savings in the account's currency are open: they need it. */
     public const val SAVINGS_OPEN: String = "accounts.savings_open"
 
+    /** A loan in the account's currency is paid from it (ADR-055). */
+    public const val LOAN_OPEN: String = "accounts.loan_open"
+
     /** Savings need a current account in their currency. */
     public const val CURRENT_REQUIRED: String = "accounts.current_required"
 

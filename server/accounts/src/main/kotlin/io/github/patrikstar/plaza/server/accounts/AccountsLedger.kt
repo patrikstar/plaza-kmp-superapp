@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.server.accounts
 
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsSignal
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionStatuses
@@ -11,13 +12,23 @@ import io.github.patrikstar.plaza.server.common.LedgerCard
 import io.github.patrikstar.plaza.server.common.LedgerEntry
 import io.github.patrikstar.plaza.server.common.LedgerWriter
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.shared.kernel.Currency
 import java.time.Clock
 import java.util.UUID
+import java.util.random.RandomGenerator
 
 /** Works in whatever transaction is open on the thread: [AccountsRecords] do too. */
-internal class AccountsLedger(private val live: LiveConnections, private val clock: Clock) : Ledger {
+internal class AccountsLedger(
+    private val live: LiveConnections,
+    private val clock: Clock,
+    random: RandomGenerator,
+) : Ledger {
+    private val numbers = PlazaNumbers(random)
 
     override fun find(accountId: UUID): LedgerAccount? = AccountsRecords.findAccount(accountId)?.toLedgerAccount()
+
+    override fun findLoan(accountId: UUID): LedgerAccount? =
+        AccountsRecords.findLoanAccount(accountId)?.toLedgerAccount()
 
     override fun findByIban(iban: String): LedgerAccount? = AccountsRecords.findAccountByIban(iban).ifOpen()?.takeIf {
         it.isCurrent
@@ -68,6 +79,26 @@ internal class AccountsLedger(private val live: LiveConnections, private val clo
             )
         }
 
+        override fun openLoan(id: UUID, userId: UUID, currency: Currency): LedgerAccount {
+            val customer = customers.getValue(userId)
+            val loan = AccountRecord(
+                id = id,
+                userId = customer.userId,
+                kind = AccountKinds.LOAN,
+                name = LOAN_NAME,
+                iban = AccountsRecords.newIban(numbers),
+                currency = currency,
+                openedAt = clock.millis(),
+            )
+            check(AccountsRecords.addAccount(loan)) { "There is an account with the id of the loan $id" }
+            return loan.toLedgerAccount()
+        }
+
+        override fun closeLoan(account: LedgerAccount) {
+            check(balance(account) == 0L) { "The loan ${account.id} isn't paid back" }
+            AccountsRecords.closeAccount(account.id, clock.millis())
+        }
+
         override fun settle(userId: UUID, paymentId: UUID, status: EntryStatus) = AccountsRecords.settleLine(
             userId = userId,
             paymentId = paymentId,
@@ -92,6 +123,9 @@ private fun EntryKind.toContract(): String = when (this) {
     EntryKind.PaymentOut -> TransactionKinds.PAYMENT_OUT
     EntryKind.Refund -> TransactionKinds.REFUND
     EntryKind.CardPayment -> TransactionKinds.CARD_PAYMENT
+    EntryKind.Interest -> TransactionKinds.INTEREST
+    EntryKind.LoanPayout -> TransactionKinds.LOAN_PAYOUT
+    EntryKind.LoanPayment -> TransactionKinds.LOAN_PAYMENT
 }
 
 private fun EntryStatus.toContract(): String = when (this) {
@@ -99,3 +133,6 @@ private fun EntryStatus.toContract(): String = when (this) {
     EntryStatus.Completed -> TransactionStatuses.COMPLETED
     EntryStatus.Rejected -> TransactionStatuses.REJECTED
 }
+
+/** Nobody reads it: `server:loans` tells the customer what is owed. */
+private const val LOAN_NAME = "Loan"

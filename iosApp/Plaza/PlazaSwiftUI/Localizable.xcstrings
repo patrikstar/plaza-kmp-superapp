@@ -1,6 +1,92 @@
 {
   "sourceLanguage" : "en",
   "strings" : {
+    "%@ a year" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ на рік"
+          }
+        }
+      }
+    },
+    "%@ a year. Interest comes on the 1st of every month, and the money stays available at any time." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ на рік. Відсотки надходять 1 числа кожного місяця, а гроші доступні будь-коли."
+          }
+        }
+      }
+    },
+    "%@ is due today" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогодні сплатити %@"
+          }
+        }
+      }
+    },
+    "%@ is due today. Put the money on your account, or pay now." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогодні треба сплатити %@. Поповніть рахунок або сплатіть зараз."
+          }
+        }
+      }
+    },
+    "%@ is overdue" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прострочено %@"
+          }
+        }
+      }
+    },
+    "%@ on %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$@ on %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, %@"
+          }
+        }
+      }
+    },
+    "%@ will be taken from your account, and the loan will be repaid." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З вашого рахунку буде списано %@, і кредит буде погашено."
+          }
+        }
+      }
+    },
+    "%lld months" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld міс."
+          }
+        }
+      }
+    },
     "“From” is more than “To”" : {
       "localizations" : {
         "uk" : {
@@ -646,12 +732,42 @@
         }
       }
     },
+    "A loan is paid from this account" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "З цього рахунку сплачується кредит"
+          }
+        }
+      }
+    },
+    "A loan isn’t paid back" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кредит не погашено"
+          }
+        }
+      }
+    },
     "A payment is on its way" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Платіж ще обробляється"
+          }
+        }
+      }
+    },
+    "A payment is overdue" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Є прострочений платіж"
           }
         }
       }
@@ -975,6 +1091,26 @@
         }
       }
     },
+    "An answer in seconds, money on your account" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відповідь за секунди, гроші на рахунок"
+          }
+        }
+      }
+    },
+    "Another loan has an overdue payment. Pay it, and then apply again." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За іншим кредитом є прострочений платіж. Сплатіть його й подайте заявку знову."
+          }
+        }
+      }
+    },
     "Any" : {
       "localizations" : {
         "uk" : {
@@ -995,12 +1131,52 @@
         }
       }
     },
+    "Application" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявка"
+          }
+        }
+      }
+    },
+    "Application of %@ wasn’t approved" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявку від %@ не схвалено"
+          }
+        }
+      }
+    },
     "Apply" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Застосувати"
+          }
+        }
+      }
+    },
+    "Apply again" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Подати нову заявку"
+          }
+        }
+      }
+    },
+    "Approved" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схвалено"
           }
         }
       }
@@ -1548,6 +1724,16 @@
         }
       }
     },
+    "Choose" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть"
+          }
+        }
+      }
+    },
     "Choose a category" : {
       "localizations" : {
         "uk" : {
@@ -1574,6 +1760,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Виберіть хоча б одну людину"
+          }
+        }
+      }
+    },
+    "Choose one" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть варіант"
           }
         }
       }
@@ -1634,6 +1830,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Закрити"
+          }
+        }
+      }
+    },
+    "Close them first: their money comes to this account." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку закрийте їх: гроші звідти повернуться на цей рахунок."
           }
         }
       }
@@ -2010,6 +2216,16 @@
         }
       }
     },
+    "Decline the offer?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відхилити пропозицію?"
+          }
+        }
+      }
+    },
     "Declined" : {
       "localizations" : {
         "uk" : {
@@ -2190,6 +2406,26 @@
         }
       }
     },
+    "Due today" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сьогодні"
+          }
+        }
+      }
+    },
+    "Earned this month: %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нараховано цього місяця: %@"
+          }
+        }
+      }
+    },
     "Edit" : {
       "localizations" : {
         "uk" : {
@@ -2316,6 +2552,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Email людини, яка має Plaza"
+          }
+        }
+      }
+    },
+    "Employed" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Працюю за наймом"
           }
         }
       }
@@ -2550,6 +2796,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Стерти й відкрити демо"
+          }
+        }
+      }
+    },
+    "Every month" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щомісяця"
           }
         }
       }
@@ -2792,6 +3048,26 @@
         }
       }
     },
+    "For how long" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Строк"
+          }
+        }
+      }
+    },
+    "For your income it can lend this much. The offer is open until %@." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За вашого доходу банк може дати стільки. Пропозиція діє до %@."
+          }
+        }
+      }
+    },
     "For: %@" : {
       "localizations" : {
         "uk" : {
@@ -2872,6 +3148,22 @@
         }
       }
     },
+    "From %@ to %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From %1$@ to %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Від %@ до %@"
+          }
+        }
+      }
+    },
     "From a card" : {
       "localizations" : {
         "uk" : {
@@ -2918,6 +3210,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Отримати код"
+          }
+        }
+      }
+    },
+    "Get a loan" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взяти кредит"
           }
         }
       }
@@ -3125,6 +3427,16 @@
         }
       }
     },
+    "How much you need" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Скільки потрібно"
+          }
+        }
+      }
+    },
     "How often" : {
       "localizations" : {
         "uk" : {
@@ -3171,6 +3483,76 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Я відправив(-ла)"
+          }
+        }
+      }
+    },
+    "If the bank approves it, the money comes to your account at once." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Якщо банк схвалить заявку, гроші одразу надійдуть на ваш рахунок."
+          }
+        }
+      }
+    },
+    "Income a month" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дохід на місяць"
+          }
+        }
+      }
+    },
+    "Interest" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відсотки"
+          }
+        }
+      }
+    },
+    "Interest every month, your money any time" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відсотки щомісяця, гроші доступні будь-коли"
+          }
+        }
+      }
+    },
+    "It can’t be brought back, but you can apply again." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернути її не можна, але можна подати нову заявку."
+          }
+        }
+      }
+    },
+    "It takes a few seconds. You can leave this screen: the answer will be on the main one." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Це займе кілька секунд. Можете закрити цей екран: відповідь буде на головному."
+          }
+        }
+      }
+    },
+    "It was answered already, or its time is over." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На неї вже відповіли, або її строк минув."
           }
         }
       }
@@ -3704,6 +4086,16 @@
         }
       }
     },
+    "Left to pay back" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишилося погасити"
+          }
+        }
+      }
+    },
     "Light" : {
       "localizations" : {
         "uk" : {
@@ -3835,6 +4227,16 @@
         }
       }
     },
+    "Loading the application" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження заявки"
+          }
+        }
+      }
+    },
     "Loading the budget" : {
       "localizations" : {
         "uk" : {
@@ -3925,6 +4327,16 @@
         }
       }
     },
+    "Loading the loan" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження кредиту"
+          }
+        }
+      }
+    },
     "Loading the order" : {
       "localizations" : {
         "uk" : {
@@ -3961,6 +4373,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завантаження підписки"
+          }
+        }
+      }
+    },
+    "Loading the terms" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантаження умов"
           }
         }
       }
@@ -4041,6 +4463,87 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Завантаження покупок і продажів"
+          }
+        }
+      }
+    },
+    "Loan" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кредит"
+          }
+        }
+      }
+    },
+    "Loan application" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заявка на кредит"
+          }
+        }
+      }
+    },
+    "Loan payment" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платіж за кредитом"
+          }
+        }
+      }
+    },
+    "loan.payment.next" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступний"
+          }
+        }
+      }
+    },
+    "loan.payment.paid" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Paid"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплачено"
+          }
+        }
+      }
+    },
+    "loan.started" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Received"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Отримано"
           }
         }
       }
@@ -4544,6 +5047,16 @@
         }
       }
     },
+    "New savings account" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Новий накопичувальний рахунок"
+          }
+        }
+      }
+    },
     "New subscription" : {
       "localizations" : {
         "uk" : {
@@ -4570,6 +5083,32 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Наступний місяць"
+          }
+        }
+      }
+    },
+    "Next payment: %@, %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Next payment: %1$@, %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступний платіж: %@, %@"
+          }
+        }
+      }
+    },
+    "No account for the money" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Немає рахунку для грошей"
           }
         }
       }
@@ -4674,6 +5213,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Немає з’єднання з інтернетом"
+          }
+        }
+      }
+    },
+    "No loan was opened." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Кредит не відкрито."
           }
         }
       }
@@ -4918,12 +5467,32 @@
         }
       }
     },
+    "Not approved" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не схвалено"
+          }
+        }
+      }
+    },
     "Not chosen" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вибрано"
+          }
+        }
+      }
+    },
+    "Not enough money" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Недостатньо грошей"
           }
         }
       }
@@ -5020,6 +5589,16 @@
         }
       }
     },
+    "Not possible now" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зараз неможливо"
+          }
+        }
+      }
+    },
     "Not sent" : {
       "localizations" : {
         "uk" : {
@@ -5056,6 +5635,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вказано"
+          }
+        }
+      }
+    },
+    "Not working" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не працюю"
           }
         }
       }
@@ -5226,12 +5815,42 @@
         }
       }
     },
+    "Open a savings account" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити накопичувальний рахунок"
+          }
+        }
+      }
+    },
     "Open an account" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрити рахунок"
+          }
+        }
+      }
+    },
+    "Open an account in this currency first." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку відкрийте рахунок у цій валюті."
+          }
+        }
+      }
+    },
+    "Open an account in this currency first: the money comes to it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку відкрийте рахунок у цій валюті: гроші надійдуть на нього."
           }
         }
       }
@@ -5266,6 +5885,16 @@
         }
       }
     },
+    "Open the application" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити заявку"
+          }
+        }
+      }
+    },
     "Open the group" : {
       "localizations" : {
         "uk" : {
@@ -5282,6 +5911,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відкрити оголошення"
+          }
+        }
+      }
+    },
+    "Open the loan" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити кредит"
           }
         }
       }
@@ -5466,6 +6105,26 @@
         }
       }
     },
+    "Overdue" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прострочено"
+          }
+        }
+      }
+    },
+    "Overdue since %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Прострочено з %@"
+          }
+        }
+      }
+    },
     "Owner" : {
       "localizations" : {
         "uk" : {
@@ -5554,6 +6213,16 @@
         }
       }
     },
+    "Paid on %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виплата: %@"
+          }
+        }
+      }
+    },
     "Paid with" : {
       "localizations" : {
         "uk" : {
@@ -5624,6 +6293,16 @@
         }
       }
     },
+    "Pay %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сплатити %@"
+          }
+        }
+      }
+    },
     "Pay %@ to the seller?" : {
       "localizations" : {
         "uk" : {
@@ -5654,12 +6333,82 @@
         }
       }
     },
+    "Pay it back first, and then delete the profile." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку погасьте його, а потім видаліть профіль."
+          }
+        }
+      }
+    },
+    "Pay off" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погасити"
+          }
+        }
+      }
+    },
+    "Pay off early" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погасити достроково"
+          }
+        }
+      }
+    },
+    "Pay off the loan?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погасити кредит?"
+          }
+        }
+      }
+    },
+    "Pay the loan back first: its payments come from here." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку погасьте кредит: платежі за ним списуються звідси."
+          }
+        }
+      }
+    },
+    "Pay your other loan first, and then take this one." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спочатку сплатіть інший кредит, а потім беріть цей."
+          }
+        }
+      }
+    },
     "Payment" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Платіж"
+          }
+        }
+      }
+    },
+    "Payment %lld" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платіж %lld"
           }
         }
       }
@@ -5755,6 +6504,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Платежі"
+          }
+        }
+      }
+    },
+    "Payments are taken from your account in the loan’s currency on their day." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Платежі списуються з вашого рахунку у валюті кредиту в день сплати."
           }
         }
       }
@@ -5964,6 +6723,16 @@
     "Placeholder group" : {
       "comment" : "A placeholder group name.",
       "isCommentAutoGenerated" : true
+    },
+    "Planned" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Заплановано"
+          }
+        }
+      }
     },
     "Plaza" : {
       "comment" : "The name of the app.",
@@ -6254,6 +7023,16 @@
         }
       }
     },
+    "Rate" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ставка"
+          }
+        }
+      }
+    },
     "Rates: central banks, via Frankfurter. Indicative, not for trading." : {
       "localizations" : {
         "uk" : {
@@ -6404,6 +7183,36 @@
         }
       }
     },
+    "Repaid %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погашено %@"
+          }
+        }
+      }
+    },
+    "Repaid loans" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погашені кредити"
+          }
+        }
+      }
+    },
+    "Repaid on %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Погашено %@"
+          }
+        }
+      }
+    },
     "Repeat the PIN" : {
       "localizations" : {
         "uk" : {
@@ -6474,6 +7283,16 @@
         }
       }
     },
+    "Retired" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На пенсії"
+          }
+        }
+      }
+    },
     "Returned" : {
       "localizations" : {
         "uk" : {
@@ -6526,6 +7345,36 @@
         }
       }
     },
+    "Savings" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Накопичення"
+          }
+        }
+      }
+    },
+    "Savings and loans" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Накопичення та кредити"
+          }
+        }
+      }
+    },
+    "Savings in this currency are open" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цій валюті відкрито накопичення"
+          }
+        }
+      }
+    },
     "Scan QR code" : {
       "localizations" : {
         "uk" : {
@@ -6562,6 +7411,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Вибрати"
+          }
+        }
+      }
+    },
+    "Self-employed" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Працюю на себе"
           }
         }
       }
@@ -6672,6 +7531,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Надіслати або попросити гроші"
+          }
+        }
+      }
+    },
+    "Send the application" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Надіслати заявку"
           }
         }
       }
@@ -6903,6 +7772,16 @@
         }
       }
     },
+    "Something has changed since you opened the form. See what is in the way." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відколи ви відкрили форму, дещо змінилося. Подивіться, що заважає."
+          }
+        }
+      }
+    },
     "Something went wrong" : {
       "comment" : "A title for a dialog that indicates an error.",
       "isCommentAutoGenerated" : true,
@@ -7063,6 +7942,16 @@
         }
       }
     },
+    "Student" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Навчаюся"
+          }
+        }
+      }
+    },
     "Subscription" : {
       "localizations" : {
         "uk" : {
@@ -7113,6 +8002,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Підписки"
+          }
+        }
+      }
+    },
+    "Take %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Взяти %@"
           }
         }
       }
@@ -7267,6 +8166,26 @@
         }
       }
     },
+    "The account for the money is closed." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Рахунок для зарахування грошей закрито."
+          }
+        }
+      }
+    },
+    "The amount has changed: now it is %@." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Сума змінилася: тепер це %@."
+          }
+        }
+      }
+    },
     "The amount is too large" : {
       "localizations" : {
         "uk" : {
@@ -7309,6 +8228,16 @@
         }
       }
     },
+    "The bank didn’t approve the application." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Банк не схвалив заявку."
+          }
+        }
+      }
+    },
     "The bank first has to know who you are. You will need your details, an address, and a document to photograph. It takes about three minutes." : {
       "localizations" : {
         "uk" : {
@@ -7339,12 +8268,52 @@
         }
       }
     },
+    "The bank is deciding" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Банк розглядає"
+          }
+        }
+      }
+    },
     "The bank knows who you are: you can open an account." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Банк знає, хто ви: можна відкрити рахунок."
+          }
+        }
+      }
+    },
+    "The bank lends only to people with a steady income." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Банк дає кредити лише тим, хто має постійний дохід."
+          }
+        }
+      }
+    },
+    "The bank offers less" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Банк пропонує менше"
+          }
+        }
+      }
+    },
+    "The bank offers less: take a look" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Банк пропонує менше: перегляньте"
           }
         }
       }
@@ -7409,6 +8378,16 @@
         }
       }
     },
+    "The income is too low for a loan like this." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Дохід замалий для такого кредиту."
+          }
+        }
+      }
+    },
     "The language is changed in the iOS settings." : {
       "localizations" : {
         "uk" : {
@@ -7455,6 +8434,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Не вдалося завантажити повідомлення."
+          }
+        }
+      }
+    },
+    "The money and what it has earned until today go to “%@”. This can’t be undone. The history stays under “Closed accounts”." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Гроші та нараховані на сьогодні відсотки перейдуть на «%@». Скасувати це не можна. Історія залишиться в «Закритих рахунках»."
           }
         }
       }
@@ -7535,6 +8524,26 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Гроші повернулися б на той самий рахунок"
+          }
+        }
+      }
+    },
+    "The offer is no longer open" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропозиція вже не діє"
+          }
+        }
+      }
+    },
+    "The offer is over" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пропозиція завершилася"
           }
         }
       }
@@ -7705,6 +8714,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Тут немає камери"
+          }
+        }
+      }
+    },
+    "There was no answer in time, and no loan was opened." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вчасної відповіді не було, тож кредит не відкрито."
           }
         }
       }
@@ -7956,6 +8975,26 @@
         }
       }
     },
+    "To pay back in all" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Усього до сплати"
+          }
+        }
+      }
+    },
+    "To pay now: %@. The bank also tries every day to take it from your account." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "До сплати зараз: %@. Банк також щодня намагається списати їх із рахунку."
+          }
+        }
+      }
+    },
     "Today" : {
       "localizations" : {
         "uk" : {
@@ -8044,6 +9083,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Замало для конвертації: надійде нуль."
+          }
+        }
+      }
+    },
+    "Top up your account in the loan’s currency and try again." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поповніть рахунок у валюті кредиту й спробуйте ще раз."
           }
         }
       }
@@ -8519,6 +9568,16 @@
         }
       }
     },
+    "What you do" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зайнятість"
+          }
+        }
+      }
+    },
     "What you have filled in is saved. Continue where you stopped." : {
       "localizations" : {
         "uk" : {
@@ -8711,12 +9770,32 @@
         }
       }
     },
+    "You already have a loan in this currency. Once it is repaid, you can apply for another one." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас уже є кредит у цій валюті. Коли погасите його, зможете подати нову заявку."
+          }
+        }
+      }
+    },
     "You already have an account in this currency." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "У вас уже є рахунок у цій валюті."
+          }
+        }
+      }
+    },
+    "You already have savings in this currency." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас уже є накопичення в цій валюті."
           }
         }
       }
@@ -8763,12 +9842,32 @@
         }
       }
     },
+    "You asked for" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви просили"
+          }
+        }
+      }
+    },
     "You cancelled it." : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ви скасували замовлення."
+          }
+        }
+      }
+    },
+    "You declined the offer" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ви відхилили пропозицію"
           }
         }
       }
@@ -8933,6 +10032,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Ви більше не бачитимете групу. Ваші витрати й частки залишаться в ній."
+          }
+        }
+      }
+    },
+    "Your application in this currency isn’t finished yet." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вашу заявку в цій валюті ще не завершено."
           }
         }
       }
