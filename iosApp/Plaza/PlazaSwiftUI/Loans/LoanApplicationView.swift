@@ -13,7 +13,7 @@ struct LoanApplicationView: View {
 
     var body: some View {
         let overlays = model?.overlays ?? .empty
-        LoanApplicationScreen(state: model?.state ?? .loading, send: { model?.send($0) })
+        LoanApplicationScreen(state: model?.state ?? .loading, refresh: model?.pullToRefresh, send: { model?.send($0) })
             .plazaOverlays(
                 overlays,
                 onDismiss: { model?.dismiss($0) },
@@ -83,6 +83,7 @@ private struct OfferAlerts: ViewModifier {
 
 struct LoanApplicationScreen: View {
     let state: LoanApplicationUiState
+    var refresh: PullToRefresh?
     let send: (any LoanApplicationIntent) -> Void
 
     var body: some View {
@@ -103,6 +104,7 @@ struct LoanApplicationScreen: View {
                 Section { request }.plazaRowBackground()
             }
             .plazaListStyle()
+            .plazaRefreshable(refresh)
             .listSectionSpacing(.compact)
             .onChange(of: answer.title) {
                 AccessibilityNotification.Announcement("\(answer.title). \(answer.explanation)").post()

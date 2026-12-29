@@ -7,14 +7,19 @@ import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
  *
  * @property loadingCount running [MviViewModel.launchWithLoading] jobs; the indicator stays while any of them is.
  * @property dialogs oldest first; the UI shows the last one.
+ * @property isRefreshing the user has pulled to refresh ([MviViewModel.onRefresh]) and the answer isn't here yet.
+ * @property refreshError why the last pull brought nothing; what the screen shows is still what it had before.
  */
 public data class ScreenOverlays(
     val loadingCount: Int = 0,
     val dialogs: List<ScreenDialog> = emptyList(),
     val contentError: ContentError? = null,
+    val isRefreshing: Boolean = false,
+    val refreshError: RefreshError? = null,
 ) {
     /** Swift has no default arguments: keeps `ScreenOverlays(loadingCount:dialogs:)` working there. */
-    public constructor(loadingCount: Int, dialogs: List<ScreenDialog>) : this(loadingCount, dialogs, null)
+    public constructor(loadingCount: Int, dialogs: List<ScreenDialog>) :
+        this(loadingCount, dialogs, contentError = null)
 
     public val isLoading: Boolean get() = loadingCount > 0
 
@@ -52,6 +57,11 @@ public sealed interface ScreenDialog {
  * Back, and the app couldn't be left.
  */
 public data class ContentError(val code: String, val attempt: Int = 1) {
+    public val isNoConnection: Boolean get() = code == ClientErrorCodes.NO_CONNECTION
+}
+
+/** A pull to refresh failed (ADR-017 Amendment 6). A short message, not a dialog: the content is still there to read. */
+public data class RefreshError(val code: String) {
     public val isNoConnection: Boolean get() = code == ClientErrorCodes.NO_CONNECTION
 }
 

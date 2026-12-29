@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.subscriptions.presentation.list
 
 import androidx.lifecycle.viewModelScope
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
@@ -16,7 +17,7 @@ import kotlinx.coroutines.launch
 
 /** What I pay for, what it adds up to, and what is next (ADR-052). */
 public class SubscriptionListViewModel internal constructor(
-    repository: SubscriptionsRepository,
+    private val repository: SubscriptionsRepository,
     private val calculateTotals: CalculateTotals,
     private val moneyFormatter: MoneyFormatter,
     private val today: Today,
@@ -31,6 +32,8 @@ public class SubscriptionListViewModel internal constructor(
             onValue = ::show,
         )
     }
+
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
 
     override fun onIntent(intent: SubscriptionListIntent) {
         when (intent) {

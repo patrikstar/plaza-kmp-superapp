@@ -89,6 +89,10 @@ internal class FakeTransfersRepository(private val accounts: FakeAccounts) : Tra
     val requestOutcomes = ArrayDeque<Outcome<Unit>>()
     val cards = MutableStateFlow<Map<TransferId, TransferSummary>>(emptyMap())
 
+    var refreshOutcome: Outcome<Unit> = Outcome.Success(Unit)
+
+    override suspend fun refresh(): Outcome<Unit> = refreshOutcome
+
     override fun observeAll(): Flow<Map<TransferId, TransferSummary>> = cards
 
     override suspend fun decline(id: TransferId): Outcome<Unit> = Outcome.Success(Unit)

@@ -14,6 +14,7 @@ struct OverviewView: View {
             state: model?.state ?? .loading,
             contentError: model?.overlays.contentError,
             onRetry: { model?.retryContent() },
+            refresh: model?.pullToRefresh,
             send: { model?.send($0) }
         )
         .plazaOverlays(
@@ -46,6 +47,7 @@ struct OverviewScreen: View {
     let state: OverviewUiState
     var contentError: ContentError?
     var onRetry: () -> Void = {}
+    var refresh: PullToRefresh?
     let send: (any OverviewIntent) -> Void
 
     /// The page of the slider in front: what is under it follows. `nil` until the user swipes.
@@ -58,6 +60,7 @@ struct OverviewScreen: View {
             }
             .padding(.vertical, PlazaSpacing.xs)
         }
+        .plazaRefreshable(refresh)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         // The header takes the place of the navigation bar.
         .safeAreaInset(edge: .top, spacing: 0) {

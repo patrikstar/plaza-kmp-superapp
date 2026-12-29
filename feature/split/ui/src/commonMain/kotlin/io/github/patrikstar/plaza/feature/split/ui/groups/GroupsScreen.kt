@@ -33,10 +33,13 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
 import io.github.patrikstar.plaza.core.designsystem.component.TintTile
+import io.github.patrikstar.plaza.core.designsystem.component.fillScrollable
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -87,6 +90,7 @@ public fun GroupsRoute(
         contentError = overlays.contentError,
         onRetry = viewModel::onContentRetry,
         modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
     )
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
@@ -98,10 +102,12 @@ internal fun GroupsScreen(
     modifier: Modifier = Modifier,
     contentError: ContentError? = null,
     onRetry: () -> Unit = {},
+    refresh: PullToRefresh? = null,
 ) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.groups_title),
         modifier = modifier,
+        refresh = refresh,
         onBack = { onIntent(GroupsIntent.BackClicked) },
         actionBar = if (!state.isLoading) {
             {
@@ -131,6 +137,7 @@ internal fun GroupsScreen(
                 title = stringResource(Res.string.groups_empty_title),
                 body = stringResource(Res.string.groups_empty_body),
                 contentPadding = contentPadding,
+                modifier = Modifier.fillScrollable(),
                 icon = painterResource(Res.drawable.ic_split),
             )
             else -> GroupsList(state, onIntent, contentPadding)

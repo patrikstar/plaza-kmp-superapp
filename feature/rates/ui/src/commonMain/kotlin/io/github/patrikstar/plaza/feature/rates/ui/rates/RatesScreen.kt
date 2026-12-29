@@ -7,9 +7,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Text
-import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -32,9 +30,11 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaTextField
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -66,20 +66,26 @@ public fun RatesRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    RatesScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    RatesScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
+    )
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
-@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun RatesScreen(
     state: RatesUiState,
     onIntent: (RatesIntent) -> Unit,
     modifier: Modifier = Modifier,
+    refresh: PullToRefresh? = null,
 ) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.rates_title),
         modifier = modifier,
+        refresh = refresh,
         onBack = { onIntent(RatesIntent.BackClicked) },
     ) { contentPadding ->
         if (state.isLoading) {
@@ -88,33 +94,27 @@ internal fun RatesScreen(
             }
             return@PlazaScreenScaffold
         }
-        PullToRefreshBox(
-            isRefreshing = state.isRefreshing,
-            onRefresh = { onIntent(RatesIntent.RefreshPulled) },
+        LazyColumn(
             modifier = Modifier.fillMaxSize(),
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
         ) {
-            LazyColumn(
-                modifier = Modifier.fillMaxSize(),
-                contentPadding = contentPadding,
-                verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
-            ) {
-                item(key = "amount") { AmountInput(state, onIntent) }
-                if (state.isStale) {
-                    item(key = "stale") {
-                        Note(stringResource(Res.string.rates_stale), PlazaTheme.colors.statusWarning)
-                    }
+            item(key = "amount") { AmountInput(state, onIntent) }
+            if (state.isStale) {
+                item(key = "stale") {
+                    Note(stringResource(Res.string.rates_stale), PlazaTheme.colors.statusWarning)
                 }
-                if (state.rows.isEmpty()) {
-                    item(key = "empty") {
-                        SectionMessage(
-                            title = stringResource(Res.string.rates_empty_title),
-                            body = stringResource(Res.string.rates_empty_body),
-                        )
-                    }
-                }
-                items(state.rows, key = { it.code }) { row -> RateRowItem(state.baseCode, row) }
-                item(key = "source") { Note(stringResource(Res.string.rates_source), PlazaTheme.colors.textSecondary) }
             }
+            if (state.rows.isEmpty()) {
+                item(key = "empty") {
+                    SectionMessage(
+                        title = stringResource(Res.string.rates_empty_title),
+                        body = stringResource(Res.string.rates_empty_body),
+                    )
+                }
+            }
+            items(state.rows, key = { it.code }) { row -> RateRowItem(state.baseCode, row) }
+            item(key = "source") { Note(stringResource(Res.string.rates_source), PlazaTheme.colors.textSecondary) }
         }
     }
 }

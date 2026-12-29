@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.feature.transfers.data
 
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.common.outcome.flatMap
 import io.github.patrikstar.plaza.core.common.outcome.getOrThrow
 import io.github.patrikstar.plaza.core.common.outcome.map
 import io.github.patrikstar.plaza.core.common.outcome.onError
@@ -86,20 +87,22 @@ internal class RoomTransfersRepository(
      * Brings the change here before the screen goes on. When only this fails the change is still made: it comes with the
      * next signal or connection.
      */
-    private suspend fun Outcome<Unit>.thenShown(): Outcome<Unit> = onSuccess { showChanges() }
+    private suspend fun Outcome<Unit>.thenShown(): Outcome<Unit> = onSuccess { refresh() }
 
     /**
      * An earlier try was made and its answer lost, or the other person was faster: what happened instead may not be here
      * yet, and the screen is about to show it.
      */
     private suspend fun Outcome<Unit>.orAlreadyMade(): Outcome<Unit> =
-        onError { if (it.isAboutAnEarlierChange()) showChanges() }
+        onError { if (it.isAboutAnEarlierChange()) refresh() }
 
     private fun AppError.isAboutAnEarlierChange(): Boolean =
         code == TransfersErrorCodes.IDEMPOTENCY_CONFLICT || code == TransfersErrorCodes.REQUEST_CLOSED
 
-    private suspend fun showChanges() {
-        sync.refresh()
-        accounts.refresh()
+    /** The accounts even when the transfers fail: they may still come. */
+    override suspend fun refresh(): Outcome<Unit> {
+        val transfers = sync.refresh()
+        val accounts = accounts.refresh()
+        return transfers.flatMap { accounts }
     }
 }

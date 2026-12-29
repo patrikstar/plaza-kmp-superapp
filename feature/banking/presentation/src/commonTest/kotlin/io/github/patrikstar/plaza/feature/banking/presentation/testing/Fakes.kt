@@ -88,7 +88,13 @@ internal class FakeAccounts : AccountsSource {
 
     override fun observeCards(): Flow<List<BankCard>> = cards
 
-    override suspend fun refresh(): Outcome<Unit> = Outcome.Success(Unit)
+    var refreshOutcome: Outcome<Unit> = Outcome.Success(Unit)
+    var refreshes = 0
+
+    override suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        return refreshOutcome
+    }
 
     override suspend fun transactionsPage(
         accountId: AccountId,

@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.feature.banking.presentation.overview
 
 import androidx.lifecycle.viewModelScope
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.time.CurrentTime
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.MiniApp
@@ -36,6 +37,9 @@ import io.github.patrikstar.plaza.feature.loans.api.LoansRoute
 import io.github.patrikstar.plaza.feature.loans.api.LoansSource
 import io.github.patrikstar.plaza.feature.loans.api.MyLoans
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -51,9 +55,9 @@ import kotlinx.datetime.LocalDate
  * transfer or a frozen card shows at once. [miniApps] and [badges] are all bindings of their type in Koin, fixed at build time.
  */
 public class OverviewViewModel internal constructor(
-    accounts: AccountsSource,
-    loans: LoansSource,
-    identity: IdentityStatusSource,
+    private val accounts: AccountsSource,
+    private val loans: LoansSource,
+    private val identity: IdentityStatusSource,
     user: SignedInUserSource,
     miniApps: List<MiniApp>,
     badges: List<MiniAppBadge>,
@@ -97,6 +101,16 @@ public class OverviewViewModel internal constructor(
                     }
                 },
             )
+    }
+
+    override suspend fun refreshContent(): Outcome<Unit> = coroutineScope {
+        val parts = listOf(
+            async { accounts.refresh() },
+            async { loans.refresh() },
+            async { identity.refresh() },
+        )
+        // Whatever has come is shown; one failure is enough to say so.
+        parts.awaitAll().firstOrNull { it is Outcome.Failure } ?: Outcome.Success(Unit)
     }
 
     override fun onIntent(intent: OverviewIntent) {

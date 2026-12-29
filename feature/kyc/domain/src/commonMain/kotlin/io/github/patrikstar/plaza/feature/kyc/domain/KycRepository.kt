@@ -11,6 +11,9 @@ public interface KycRepository {
     /** Asks for it if it isn't known yet, and fails when that does; then follows it, also when the bank answers. */
     public fun observeApplication(): Flow<IdentityApplication>
 
+    /** Asks for it again; what is new comes to [observeApplication]. */
+    public suspend fun refresh(): Outcome<Unit>
+
     /**
      * Replaces the draft, finished or not; a rejected application becomes a draft again. Fails with
      * [KycErrorCodes.NOT_EDITABLE].

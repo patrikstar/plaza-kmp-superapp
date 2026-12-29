@@ -70,6 +70,18 @@ class SplitSyncTest {
     }
 
     @Test
+    fun aPullBringsWhatIsNewAndSaysWhenItCannot() = runTest {
+        server.addGroup(TRIP.value)
+        server.error = offline
+        assertEquals(Outcome.Failure(offline), repository.refresh())
+
+        server.error = null
+        assertEquals(Outcome.Success(Unit), repository.refresh())
+
+        assertEquals(TRIP, repository.observeGroups().first().single().id)
+    }
+
+    @Test
     fun whatWasDoneOfflineIsSentInOrder() = runTest {
         server.error = offline
         val id = createGroup()

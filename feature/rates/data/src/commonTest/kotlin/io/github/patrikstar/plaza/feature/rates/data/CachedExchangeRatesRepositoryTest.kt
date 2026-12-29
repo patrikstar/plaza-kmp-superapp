@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.rates.data
 
+import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.network.plazaHttpClient
@@ -113,7 +114,7 @@ class CachedExchangeRatesRepositoryTest {
 
         val outcome = repository.rates(Currency.EUR, forceRefresh = true)
 
-        assertEquals(Outcome.Success(first.copy(isStale = true)), outcome)
+        assertEquals(Outcome.Success(first.copy(refreshError = AppError(CommonErrorCodes.SERVER_UNAVAILABLE))), outcome)
     }
 
     @Test

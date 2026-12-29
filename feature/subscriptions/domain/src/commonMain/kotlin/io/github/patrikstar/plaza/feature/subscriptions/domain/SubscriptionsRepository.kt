@@ -14,6 +14,9 @@ public interface SubscriptionsRepository {
     /** The same as far as this device knows, without asking the server: empty until they are loaded. */
     public fun observeKnown(): Flow<List<Subscription>>
 
+    /** Asks for them again; what is new comes to [observeSubscriptions]. */
+    public suspend fun refresh(): Outcome<Unit>
+
     /** The catalogue by name. It fails as [observeSubscriptions] does. */
     public fun observeServices(): Flow<List<SubscriptionService>>
 

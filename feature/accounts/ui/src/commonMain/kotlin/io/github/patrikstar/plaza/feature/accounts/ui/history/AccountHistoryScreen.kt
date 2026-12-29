@@ -49,11 +49,13 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRoundButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.TintTile
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
@@ -120,7 +122,13 @@ public fun AccountHistoryRoute(
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
     val history = viewModel.history.collectAsLazyPagingItems()
 
-    AccountHistoryScreen(state = state, history = history, onIntent = viewModel::onIntent, modifier = modifier)
+    AccountHistoryScreen(
+        state = state,
+        history = history,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading && !state.isSearching),
+    )
     ScreenOverlays(
         overlays,
         onDismiss = viewModel::onDialogDismissed,
@@ -189,10 +197,12 @@ internal fun AccountHistoryScreen(
     history: LazyPagingItems<HistoryItem>,
     onIntent: (AccountHistoryIntent) -> Unit,
     modifier: Modifier = Modifier,
+    refresh: PullToRefresh? = null,
 ) {
     PlazaScreenScaffold(
         title = historyTitle(state),
         modifier = modifier,
+        refresh = refresh,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(AccountHistoryIntent.BackClicked) },
         actions = {

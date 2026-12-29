@@ -13,9 +13,12 @@ import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.component.fillScrollable
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
@@ -40,7 +43,12 @@ internal fun MyListingsRoute(modifier: Modifier = Modifier, viewModel: MyListing
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    MyListingsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    MyListingsScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
+    )
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
@@ -49,10 +57,12 @@ internal fun MyListingsScreen(
     state: MyListingsUiState,
     onIntent: (MyListingsIntent) -> Unit,
     modifier: Modifier = Modifier,
+    refresh: PullToRefresh? = null,
 ) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.my_listings_title),
         modifier = modifier,
+        refresh = refresh,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(MyListingsIntent.BackClicked) },
         actionBar = if (state.isLoading) {
@@ -75,6 +85,7 @@ internal fun MyListingsScreen(
                 title = stringResource(Res.string.my_listings_empty_title),
                 body = stringResource(Res.string.my_listings_empty_body),
                 contentPadding = contentPadding,
+                modifier = Modifier.fillScrollable(),
                 icon = painterResource(Res.drawable.ic_marketplace),
             )
             else -> LazyColumn(

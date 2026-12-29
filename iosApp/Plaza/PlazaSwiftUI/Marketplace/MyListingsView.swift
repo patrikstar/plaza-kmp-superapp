@@ -11,6 +11,7 @@ struct MyListingsView: View {
     var body: some View {
         MyListingsScreen(
             state: model?.state ?? MyListingsUiState(isLoading: true, listings: []),
+            refresh: model?.pullToRefresh,
             send: { model?.send($0) }
         )
         .plazaOverlays(
@@ -28,6 +29,7 @@ struct MyListingsView: View {
 
 struct MyListingsScreen: View {
     let state: MyListingsUiState
+    var refresh: PullToRefresh?
     let send: (any MyListingsIntent) -> Void
 
     var body: some View {
@@ -50,6 +52,8 @@ struct MyListingsScreen: View {
                 systemImage: "tag",
                 description: Text("Your listings will be here.")
             )
+            .plazaPullable()
+            .plazaRefreshable(refresh)
         } else {
             List {
                 ForEach(state.listings, id: \.id) { item in
@@ -58,6 +62,7 @@ struct MyListingsScreen: View {
                 .plazaRowBackground()
             }
             .plazaListStyle()
+            .plazaRefreshable(refresh)
         }
     }
 }

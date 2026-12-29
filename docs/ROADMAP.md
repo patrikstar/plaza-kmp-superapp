@@ -182,6 +182,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [x] Profile page: phone, country and date of birth, each changed in a sheet (ADR-045); a feature of its own, apart
         from sign-in (ADR-048).
   - [x] Look of the app: warm indigo, recent transactions, a personal header (#62, #63).
+  - [x] Pull to refresh on the screens that show data of the server, in Compose and SwiftUI (ADR-017 Amendment 6).
   - [x] Accounts before cards on the main screen, any number of cards for an account (ADR-041 Amendments 3 and 4).
   - [x] Savings with monthly interest, on the main screen; a command that fills the local database with test
         accounts (ADR-055).
@@ -262,4 +263,4 @@ mini-apps, binary size and build time tracking.
 
 Ideas that are not planned yet. Move into a milestone when picked.
 
-- Pull to refresh: useful on many screens.
+Nothing right now.

@@ -11,7 +11,7 @@ struct LoanView: View {
 
     var body: some View {
         let overlays = model?.overlays ?? .empty
-        LoanScreen(state: model?.state ?? .loading, send: { model?.send($0) })
+        LoanScreen(state: model?.state ?? .loading, refresh: model?.pullToRefresh, send: { model?.send($0) })
             .plazaOverlays(
                 overlays,
                 onDismiss: { model?.dismiss($0) },
@@ -72,6 +72,7 @@ private struct LoanAlerts: ViewModifier {
 
 struct LoanScreen: View {
     let state: LoanUiState
+    var refresh: PullToRefresh?
     let send: (any LoanIntent) -> Void
 
     var body: some View {
@@ -107,6 +108,7 @@ struct LoanScreen: View {
                 .plazaRowBackground()
             }
             .plazaListStyle()
+            .plazaRefreshable(refresh)
             .listSectionSpacing(.compact)
             .sensoryFeedback(.success, trigger: state.status) { _, status in status == .repaid }
         }

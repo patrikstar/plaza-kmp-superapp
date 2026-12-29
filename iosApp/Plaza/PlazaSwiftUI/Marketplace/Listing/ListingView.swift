@@ -11,7 +11,7 @@ struct ListingView: View {
 
     var body: some View {
         let overlays = model?.overlays ?? .empty
-        ListingScreen(state: model?.state ?? .loading, send: { model?.send($0) })
+        ListingScreen(state: model?.state ?? .loading, refresh: model?.pullToRefresh, send: { model?.send($0) })
             .plazaOverlays(
                 overlays,
                 onDismiss: { model?.dismiss($0) },
@@ -55,6 +55,7 @@ private extension ListingUiState {
 
 struct ListingScreen: View {
     let state: ListingUiState
+    var refresh: PullToRefresh?
     let send: (any ListingIntent) -> Void
 
     var body: some View {
@@ -89,6 +90,7 @@ struct ListingScreen: View {
                 .padding(.horizontal, PlazaSpacing.md)
                 .padding(.bottom, PlazaSpacing.md)
             }
+            .plazaRefreshable(refresh)
         }
     }
 

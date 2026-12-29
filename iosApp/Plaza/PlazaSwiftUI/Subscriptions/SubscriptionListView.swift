@@ -11,7 +11,7 @@ struct SubscriptionListView: View {
     @State private var model: SubscriptionListModel?
 
     var body: some View {
-        SubscriptionListScreen(state: model?.state ?? .loading, send: { model?.send($0) })
+        SubscriptionListScreen(state: model?.state ?? .loading, refresh: model?.pullToRefresh, send: { model?.send($0) })
             .plazaOverlays(
                 model?.overlays ?? .empty,
                 onDismiss: { model?.dismiss($0) },
@@ -31,6 +31,7 @@ private extension SubscriptionListUiState {
 
 struct SubscriptionListScreen: View {
     let state: SubscriptionListUiState
+    var refresh: PullToRefresh?
     let send: (any SubscriptionListIntent) -> Void
 
     var body: some View {
@@ -53,6 +54,8 @@ struct SubscriptionListScreen: View {
                 systemImage: "arrow.triangle.2.circlepath",
                 description: Text("Add what you pay for regularly: you will see what it adds up to and what is next.")
             )
+            .plazaPullable()
+            .plazaRefreshable(refresh)
         } else {
             List {
                 Section { TotalsRow(totals: state.totals) }
@@ -74,6 +77,7 @@ struct SubscriptionListScreen: View {
                 }
             }
             .plazaListStyle()
+            .plazaRefreshable(refresh)
         }
     }
 

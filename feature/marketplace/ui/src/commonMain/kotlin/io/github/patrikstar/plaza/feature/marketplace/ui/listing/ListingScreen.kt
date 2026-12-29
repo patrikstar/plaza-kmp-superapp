@@ -40,8 +40,10 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaPhoto
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
@@ -92,7 +94,12 @@ internal fun ListingRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    ListingScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    ListingScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
+    )
     ScreenOverlays(
         overlays,
         onDismiss = viewModel::onDialogDismissed,
@@ -123,10 +130,16 @@ private fun Dialog(dialog: ListingDialog, onIntent: (ListingIntent) -> Unit, onD
 }
 
 @Composable
-internal fun ListingScreen(state: ListingUiState, onIntent: (ListingIntent) -> Unit, modifier: Modifier = Modifier) {
+internal fun ListingScreen(
+    state: ListingUiState,
+    onIntent: (ListingIntent) -> Unit,
+    modifier: Modifier = Modifier,
+    refresh: PullToRefresh? = null,
+) {
     PlazaScreenScaffold(
         title = stringResource(if (state.isMine) Res.string.listing_mine else Res.string.listing_title),
         modifier = modifier,
+        refresh = refresh,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(ListingIntent.BackClicked) },
         // My own sold listing without its order has nothing to offer.

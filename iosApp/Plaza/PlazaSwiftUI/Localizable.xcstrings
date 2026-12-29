@@ -2024,6 +2024,26 @@
         }
       }
     },
+    "Couldn’t refresh. No internet connection." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося оновити. Немає з’єднання з інтернетом."
+          }
+        }
+      }
+    },
+    "Couldn’t refresh. Try again later." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Не вдалося оновити. Спробуйте пізніше."
+          }
+        }
+      }
+    },
     "Couldn’t update the rates. Showing the last ones loaded." : {
       "localizations" : {
         "uk" : {

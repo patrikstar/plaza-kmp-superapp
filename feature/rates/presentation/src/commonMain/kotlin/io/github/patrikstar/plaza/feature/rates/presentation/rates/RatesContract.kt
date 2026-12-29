@@ -13,7 +13,6 @@ public data class RatesUiState(
     val amountError: AmountInputError? = null,
     val rows: List<RateRow> = emptyList(),
     val isStale: Boolean = false,
-    val isRefreshing: Boolean = false,
 ) {
     public companion object {
         public const val DEFAULT_AMOUNT: String = "100"
@@ -34,8 +33,6 @@ public sealed interface RatesIntent {
     public data class AmountChanged(val text: String) : RatesIntent
 
     public data object BaseClicked : RatesIntent
-
-    public data object RefreshPulled : RatesIntent
 
     public data object BackClicked : RatesIntent
 }

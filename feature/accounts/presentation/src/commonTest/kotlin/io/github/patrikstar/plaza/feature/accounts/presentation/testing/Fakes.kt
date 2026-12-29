@@ -128,7 +128,13 @@ internal class FakeAccountsRepository : AccountsRepository {
 
     override fun observeCards(): Flow<List<BankCard>> = cards
 
-    override suspend fun refresh(): Outcome<Unit> = Outcome.Success(Unit)
+    var refreshOutcome: Outcome<Unit> = Outcome.Success(Unit)
+    var refreshes = 0
+
+    override suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        return refreshOutcome
+    }
 
     override fun observeCard(id: CardId): Flow<BankCard?> = cards.map { cards -> cards.firstOrNull { it.id == id } }
 

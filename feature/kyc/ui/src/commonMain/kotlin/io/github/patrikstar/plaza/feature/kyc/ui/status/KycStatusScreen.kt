@@ -9,9 +9,12 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.component.fillScrollable
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.feature.kyc.presentation.status.KycStatusIntent
@@ -50,7 +53,12 @@ public fun KycStatusRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    KycStatusScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    KycStatusScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = state.status != null),
+    )
     ScreenOverlays(overlays, onDismiss = viewModel::onDialogDismissed, onAction = viewModel::onDialogAction)
 }
 
@@ -59,10 +67,12 @@ internal fun KycStatusScreen(
     state: KycStatusUiState,
     onIntent: (KycStatusIntent) -> Unit,
     modifier: Modifier = Modifier,
+    refresh: PullToRefresh? = null,
 ) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.status_title),
         modifier = modifier,
+        refresh = refresh,
         onBack = { onIntent(KycStatusIntent.BackClicked) },
     ) { contentPadding ->
         when (state.status) {
@@ -118,6 +128,7 @@ private fun Message(
         title = stringResource(title),
         body = body,
         contentPadding = contentPadding,
+        modifier = Modifier.fillScrollable(),
         icon = painterResource(Res.drawable.ic_kyc),
         action = action?.let { { PlazaButton(text = stringResource(it), onClick = onClick) } },
     )

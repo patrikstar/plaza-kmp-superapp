@@ -78,6 +78,11 @@ final class KotlinScreenModel<State: AnyObject, Intent: AnyObject, Effect: AnyOb
         viewModel.onContentRetry()
     }
 
+    func onRefreshErrorShown(_ error: RefreshError) {
+        viewModel.onRefreshErrorShown(error: error)
+        overlays = viewModel.overlays.value
+    }
+
     private func observeState() async {
         for await newState in viewModel.state {
             state = newState

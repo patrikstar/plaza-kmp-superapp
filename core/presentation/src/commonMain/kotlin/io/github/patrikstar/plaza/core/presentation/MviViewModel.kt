@@ -4,11 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
+import io.github.patrikstar.plaza.core.common.outcome.onError
 import kotlin.reflect.KClass
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -66,6 +71,39 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
         mutableOverlays.update { it.copy(contentError = null) }
         startCollecting(load)
     }
+
+    /**
+     * The user has pulled to refresh (ADR-017 Amendment 6): runs [refreshContent] and tells about it in [overlays]. Another
+     * pull meanwhile does nothing.
+     */
+    public fun onRefresh() {
+        val current = overlays.value
+        if (current.isRefreshing) return
+        // There is nothing to refresh yet: the first load is what has to be repeated.
+        if (current.contentError != null) return onContentRetry()
+        mutableOverlays.update { it.copy(isRefreshing = true, refreshError = null) }
+        viewModelScope.launch {
+            try {
+                val shown = launch { delay(MIN_REFRESH_SHOWN) }
+                val outcome = refreshContent()
+                shown.join()
+                outcome.onError { error -> mutableOverlays.update { it.copy(refreshError = RefreshError(error.code)) } }
+            } finally {
+                mutableOverlays.update { it.copy(isRefreshing = false) }
+            }
+        }
+    }
+
+    /** The message about [error] was shown. */
+    public fun onRefreshErrorShown(error: RefreshError) {
+        mutableOverlays.update { if (it.refreshError == error) it.copy(refreshError = null) else it }
+    }
+
+    /**
+     * Asks the server for what this screen shows. What is new comes the usual way, through the flow of
+     * [observeScreenContent]. A screen with pull to refresh overrides it.
+     */
+    protected open suspend fun refreshContent(): Outcome<Unit> = error("This screen has no pull to refresh")
 
     protected val currentState: State
         get() = mutableState.value
@@ -194,4 +232,9 @@ public abstract class MviViewModel<State : Any, Intent : Any, Effect : Any>(
         }
         .onEach { value -> onValue(value) }
         .launchIn(viewModelScope)
+
+    private companion object {
+        /** An answer can come within a frame: a spinner that only flashes looks like nothing has happened. */
+        val MIN_REFRESH_SHOWN: Duration = 500.milliseconds
+    }
 }

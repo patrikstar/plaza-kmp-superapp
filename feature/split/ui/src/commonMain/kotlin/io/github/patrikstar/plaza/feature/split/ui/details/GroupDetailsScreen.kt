@@ -41,10 +41,12 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.PullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.SectionMessage
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.TintTile
+import io.github.patrikstar.plaza.core.designsystem.component.pullToRefresh
 import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
 import io.github.patrikstar.plaza.core.designsystem.overlay.ChoiceDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
@@ -133,7 +135,12 @@ public fun GroupDetailsRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
 
-    GroupDetailsScreen(state = state, onIntent = viewModel::onIntent, modifier = modifier)
+    GroupDetailsScreen(
+        state = state,
+        onIntent = viewModel::onIntent,
+        modifier = modifier,
+        refresh = viewModel.pullToRefresh(overlays, isEnabled = !state.isLoading),
+    )
     ScreenOverlays(
         overlays,
         onDismiss = viewModel::onDialogDismissed,
@@ -221,10 +228,12 @@ internal fun GroupDetailsScreen(
     state: GroupDetailsUiState,
     onIntent: (GroupDetailsIntent) -> Unit,
     modifier: Modifier = Modifier,
+    refresh: PullToRefresh? = null,
 ) {
     PlazaScreenScaffold(
         title = state.name,
         modifier = modifier,
+        refresh = refresh,
         onBack = { onIntent(GroupDetailsIntent.BackClicked) },
         actionBar = if (!state.isLoading) {
             {

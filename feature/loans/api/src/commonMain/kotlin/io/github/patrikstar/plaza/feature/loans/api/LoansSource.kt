@@ -1,11 +1,15 @@
 package io.github.patrikstar.plaza.feature.loans.api
 
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import kotlinx.coroutines.flow.Flow
 
 /** My loans, to read (ADR-055). The server has them; the device keeps a copy, so they are there offline, too. */
 public interface LoansSource {
     /** As far as this device knows, without asking the server: empty until they are loaded. Follows every change. */
     public fun observeKnown(): Flow<MyLoans>
+
+    /** Brings what changed on the server here, for whoever asks for it. Changes also come by themselves. */
+    public suspend fun refresh(): Outcome<Unit>
 }
 
 /**

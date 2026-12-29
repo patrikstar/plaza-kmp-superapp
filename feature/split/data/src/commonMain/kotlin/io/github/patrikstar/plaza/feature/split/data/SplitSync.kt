@@ -72,6 +72,9 @@ internal class SplitSync(
         forgetLostChanges()
     }
 
+    /** For the signed-in user; nothing to do when there is none. */
+    suspend fun sync(): Outcome<Unit> = currentUser.id.first()?.let { sync(it) } ?: Outcome.Success(Unit)
+
     suspend fun sync(userId: String): Outcome<Unit> = syncing.withLock {
         val outcome = outcomeOf {
             // Asked before anything is sent: a server that doesn't have Split yet would seem to refuse every change.

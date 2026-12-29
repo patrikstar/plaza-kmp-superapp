@@ -29,6 +29,7 @@ import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarColors
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -73,6 +74,8 @@ import org.jetbrains.compose.resources.stringResource
  * the content padding includes it. Not together with [actionBar].
  *
  * [snackbarHostState]: for a screen that confirms an action with a snackbar ("3 expenses moved"); `null` for none.
+ *
+ * [refresh]: pull to refresh, and the message when it failed; `null` for a screen that doesn't have it.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -88,16 +91,20 @@ public fun PlazaScreenScaffold(
     searchField: (@Composable () -> Unit)? = null,
     isTitleLarge: Boolean = true,
     subtitle: String? = null,
+    refresh: PullToRefresh? = null,
     bottomBar: @Composable () -> Unit = {},
     content: @Composable (contentPadding: PaddingValues) -> Unit,
 ) {
     val canvas = PlazaTheme.colors.bgCanvas
+    val refreshErrors = remember { SnackbarHostState() }
+    val snackbars = snackbarHostState ?: refreshErrors.takeIf { refresh != null }
+    if (refresh != null && snackbars != null) RefreshErrorMessage(refresh, snackbars)
 
     Scaffold(
         modifier = modifier,
         containerColor = canvas,
         bottomBar = { if (actionBar != null) ActionBar(actionBar) else bottomBar() },
-        snackbarHost = { snackbarHostState?.let { SnackbarHost(it) } },
+        snackbarHost = { snackbars?.let { SnackbarHost(it) } },
         topBar = {
             when (appBar) {
                 PlazaAppBar.Compact -> CompactBar(
@@ -122,16 +129,19 @@ public fun PlazaScreenScaffold(
             }
         },
     ) { innerPadding ->
-        content(
-            PaddingValues(
-                start = PlazaSpacing.md,
-                top =
-                    innerPadding.calculateTopPadding() +
-                        if (appBar == PlazaAppBar.Compact) PlazaSpacing.xs else FadeHeight,
-                end = PlazaSpacing.md,
-                bottom = innerPadding.calculateBottomPadding() + PlazaSpacing.md,
-            ),
+        val contentPadding = PaddingValues(
+            start = PlazaSpacing.md,
+            top =
+                innerPadding.calculateTopPadding() +
+                    if (appBar == PlazaAppBar.Compact) PlazaSpacing.xs else FadeHeight,
+            end = PlazaSpacing.md,
+            bottom = innerPadding.calculateBottomPadding() + PlazaSpacing.md,
         )
+        if (refresh == null) {
+            content(contentPadding)
+        } else {
+            RefreshableContent(refresh, top = innerPadding.calculateTopPadding()) { content(contentPadding) }
+        }
     }
 }
 

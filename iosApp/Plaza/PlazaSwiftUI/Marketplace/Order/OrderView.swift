@@ -11,7 +11,7 @@ struct OrderView: View {
 
     var body: some View {
         let overlays = model?.overlays ?? .empty
-        OrderScreen(state: model?.state ?? .loading, send: { model?.send($0) })
+        OrderScreen(state: model?.state ?? .loading, refresh: model?.pullToRefresh, send: { model?.send($0) })
             .plazaOverlays(
                 overlays,
                 onDismiss: { model?.dismiss($0) },
@@ -80,6 +80,7 @@ private extension OrderUiState {
 
 struct OrderScreen: View {
     let state: OrderUiState
+    var refresh: PullToRefresh?
     let send: (any OrderIntent) -> Void
 
     var body: some View {
@@ -110,6 +111,7 @@ struct OrderScreen: View {
                 .padding(.horizontal, PlazaSpacing.md)
                 .padding(.bottom, PlazaSpacing.md)
             }
+            .plazaRefreshable(refresh)
         }
     }
 

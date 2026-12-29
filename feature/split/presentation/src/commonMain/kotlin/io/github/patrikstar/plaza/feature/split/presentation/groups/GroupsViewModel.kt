@@ -38,6 +38,8 @@ public class GroupsViewModel internal constructor(
         )
     }
 
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
+
     override fun onIntent(intent: GroupsIntent) {
         when (intent) {
             is GroupsIntent.GroupClicked -> {

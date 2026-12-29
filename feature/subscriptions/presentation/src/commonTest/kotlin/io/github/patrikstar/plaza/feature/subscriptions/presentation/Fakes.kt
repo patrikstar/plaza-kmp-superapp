@@ -105,6 +105,14 @@ internal class FakeSettings(currency: Currency = Currency.UAH) : AppSettingsSour
 
 /** With an [error] every change fails. */
 internal class FakeSubscriptionsRepository(vararg subscriptions: Subscription) : SubscriptionsRepository {
+    var refreshOutcome: Outcome<Unit> = Outcome.Success(Unit)
+    var refreshes = 0
+
+    override suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        return refreshOutcome
+    }
+
     val subscriptions = MutableStateFlow(subscriptions.toList())
     val saved = mutableListOf<Pair<SubscriptionId, SubscriptionDraft>>()
     val removed = mutableListOf<SubscriptionId>()

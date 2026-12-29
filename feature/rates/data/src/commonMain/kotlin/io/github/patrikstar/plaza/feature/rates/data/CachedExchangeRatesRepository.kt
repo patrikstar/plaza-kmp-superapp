@@ -45,7 +45,7 @@ internal class CachedExchangeRatesRepository(
             }
             // The latest copy, not `cached`: another call may have stored fresher rates meanwhile.
             is Outcome.Failure -> cache.value[base]
-                ?.let { Outcome.Success(RatesSnapshot(base, it.rates, isStale = true)) }
+                ?.let { Outcome.Success(RatesSnapshot(base, it.rates, refreshError = loaded.error)) }
                 ?: loaded
         }
     }

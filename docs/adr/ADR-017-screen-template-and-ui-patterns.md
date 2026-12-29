@@ -1,7 +1,8 @@
 # ADR-017: Screen template and shared UI patterns
 
 - **Status:** Accepted (amended: load failure and not found as blocking dialogs, see "Amendment 1"; root screens
-  show a failed load inline, see "Amendment 2"; compact app bar and action bar, see "Amendment 4"; kinds of app bar, see "Amendment 5")
+  show a failed load inline, see "Amendment 2"; compact app bar and action bar, see "Amendment 4"; kinds of app bar, see "Amendment 5";
+  pull to refresh, see "Amendment 6")
 - **Date:** 2026-12-13
 - **Refines:** [ADR-005](ADR-005-presentation-contract.md), [ADR-010](ADR-010-design-system.md)
 
@@ -164,6 +165,30 @@ Decision:
 - **Next:** `PlazaAppBar.Tinted(tint)` for Split, Exchange rates, Budget, Chat and Identity check, with the tint of their icon
   (ADR-010 Amendment 1). Until then they keep `Compact`.
 - Android; iOS-Compose gets it through shared code, not built while iOS is paused. No SwiftUI twin.
+
+## Amendment 6 (2026-12-29): pull to refresh
+Screens follow the server by themselves (a live connection, reconnecting after a pause). After a bad connection the user still
+wants to ask right away, and to learn whether what they see is current.
+
+Options considered:
+1. **One mechanism in `MviViewModel` and the scaffold; a screen only says what to ask for** (chosen).
+2. `isRefreshing` and an error in every `UiState`, as Exchange rates had it: the same code in 15 ViewModels, and each one could
+   tell of a failure differently.
+
+Decision:
+- **ViewModel:** a screen overrides `refreshContent(): Outcome<Unit>` and asks the server for its own data only. What is new comes
+  through the flow it already observes. The public `onRefresh()` runs it, ignores another pull meanwhile, and shows the
+  indicator for at least half a second, or a quick answer looks like nothing has happened. If the first load of a root screen
+  has failed, a pull repeats that load (Amendment 2).
+- **Failure:** the old content stays; `ScreenOverlays.refreshError` is shown as a short message at the bottom, never as a dialog.
+- **Repositories** have `refresh(): Outcome<Unit>`, the same work as after a reconnect.
+- **Compose:** `PlazaScreenScaffold(refresh = viewModel.pullToRefresh(overlays, isEnabled))`. **SwiftUI:** `.plazaRefreshable(refresh)`
+  on the list itself, with `model.pullToRefresh`. A message in place of a list has to scroll to be pulled:
+  `Modifier.fillScrollable()`, `.plazaPullable()`.
+- **Where:** the main screen (accounts, cards, savings, loans, the identity check), account history, chats, Split's groups and a
+  group, subscriptions, my listings, a listing, orders and an order, a payment, a loan and an application, the identity check,
+  exchange rates. Not where nothing comes from the server (Budget, settings), in forms, or in a conversation.
+- The marketplace feed keeps its own gesture: it is paged, and Paging has its own states for a refresh.
 
 ## Consequences
 - A new screen is ~5 generated files plus six pasted lines, identical in structure on all three clients.

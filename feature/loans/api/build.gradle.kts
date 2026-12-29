@@ -6,8 +6,9 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
-            // `api`: models expose Money and dates, the source returns Flow, LoansRoute implements Route.
+            // `api`: models expose Money and dates, the source returns Flow and Outcome, LoansRoute implements Route.
             api(projects.shared.kernel)
+            api(projects.core.common)
             api(projects.core.navigation)
             api(libs.kotlinx.coroutines.core)
             api(libs.kotlinx.datetime)

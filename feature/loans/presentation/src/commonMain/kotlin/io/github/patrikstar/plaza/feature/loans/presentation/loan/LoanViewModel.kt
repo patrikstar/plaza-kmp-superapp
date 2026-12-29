@@ -53,6 +53,8 @@ public class LoanViewModel internal constructor(
             )
     }
 
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
+
     override fun onIntent(intent: LoanIntent) {
         when (intent) {
             LoanIntent.PayDueClicked -> if (currentState.due != null) pay { repository.payDue(id) }

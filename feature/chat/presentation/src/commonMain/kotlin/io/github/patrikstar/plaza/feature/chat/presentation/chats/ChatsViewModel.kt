@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.feature.chat.presentation.chats
 
+import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
@@ -19,7 +20,7 @@ import kotlinx.coroutines.flow.combine
 
 /** My conversations, the latest first (ADR-031). */
 public class ChatsViewModel internal constructor(
-    repository: ChatRepository,
+    private val repository: ChatRepository,
     transfers: TransferCards,
     private val today: Today,
     private val moneyFormatter: MoneyFormatter,
@@ -44,6 +45,8 @@ public class ChatsViewModel internal constructor(
             onValue = { state -> reduce { state } },
         )
     }
+
+    override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
 
     override fun onIntent(intent: ChatsIntent) {
         when (intent) {

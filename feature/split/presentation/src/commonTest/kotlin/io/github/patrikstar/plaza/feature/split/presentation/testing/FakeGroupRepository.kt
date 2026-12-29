@@ -23,6 +23,14 @@ import kotlinx.coroutines.flow.map
 
 /** A fake, not a mock: real behavior (streams), controlled by the test. */
 internal class FakeGroupRepository : GroupRepository {
+    var refreshOutcome: Outcome<Unit> = Outcome.Success(Unit)
+    var refreshes = 0
+
+    override suspend fun refresh(): Outcome<Unit> {
+        refreshes++
+        return refreshOutcome
+    }
+
     private val groups = MutableSharedFlow<List<Group>>(replay = 1)
     private val details = MutableSharedFlow<List<GroupDetails>>(replay = 1)
 

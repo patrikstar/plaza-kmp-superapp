@@ -15,6 +15,12 @@ public interface GroupRepository {
     public fun observeGroups(): Flow<List<Group>>
 
     /**
+     * Sends what waits here and brings what is new, groups and invitations. It also happens by itself; this one tells
+     * whether it worked.
+     */
+    public suspend fun refresh(): Outcome<Unit>
+
+    /**
      * One group with members and expenses. Emits `null` when there is no such group (deleted on another device,
      * or a stale deep link) — the screen shows the blocking "not found" dialog (ADR-017).
      */
