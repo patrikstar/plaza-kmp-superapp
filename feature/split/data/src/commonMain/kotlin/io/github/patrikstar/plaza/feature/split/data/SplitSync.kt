@@ -17,6 +17,7 @@ import io.github.patrikstar.plaza.feature.split.database.saveExpense
 import io.github.patrikstar.plaza.feature.split.database.saveMembers
 import io.github.patrikstar.plaza.feature.split.database.saveSettlements
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
+import io.github.patrikstar.plaza.feature.split.domain.Invitation
 import io.github.patrikstar.plaza.feature.split.domain.LostChanges
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -50,11 +51,15 @@ internal class SplitSync(
     private val syncing = Mutex()
     private val mutableState = MutableStateFlow(SyncState.NotYet)
     private val mutableLostChanges = MutableStateFlow<LostChanges?>(null)
+    private val mutableInvitations = MutableStateFlow(emptyList<Invitation>())
 
     val state: StateFlow<SyncState> = mutableState.asStateFlow()
 
     /** The last ones the user hasn't been told about. */
     val lostChanges: StateFlow<LostChanges?> = mutableLostChanges.asStateFlow()
+
+    /** Kept in memory only: they can't be answered without the server. */
+    val invitations: StateFlow<List<Invitation>> = mutableInvitations.asStateFlow()
 
     fun forgetLostChanges() {
         mutableLostChanges.value = null
@@ -63,6 +68,7 @@ internal class SplitSync(
     /** For the next user. */
     fun reset() {
         mutableState.value = SyncState.NotYet
+        mutableInvitations.value = emptyList()
         forgetLostChanges()
     }
 
@@ -74,6 +80,8 @@ internal class SplitSync(
             val known = dao.sentGroupIds()
             val current = if (hasSent) server.groups().getOrThrow() else before
             receive(userId, known, current)
+            val invitations = server.invitations().getOrThrow().map { it.toDomain() }
+            if (currentUser.id.first() == userId) mutableInvitations.value = invitations
         }
         mutableState.value = if (outcome is Outcome.Success) SyncState.UpToDate else SyncState.Behind
         outcome

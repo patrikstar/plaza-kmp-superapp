@@ -19,6 +19,7 @@ public fun EntryProviderScope<Route>.splitEntries() {
     entry<SplitRoute.EditExpense> { route -> ExpenseFormRoute(route) }
     entry<SplitRoute.CreateGroup> { route -> CreateGroupRoute(route) }
     entry<SplitRoute.ChooseGroup> { route -> ChooseGroupRoute(route) }
-    entry<SplitRoute.AddMember> { route -> AddMemberRoute(groupId = route.groupId) }
+    entry<SplitRoute.AddMember> { route -> AddMemberRoute(route) }
+    entry<SplitRoute.InviteMember> { route -> AddMemberRoute(route) }
     entry<SplitRoute.SettleUp> { route -> SettleUpRoute(route) }
 }

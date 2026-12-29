@@ -1,10 +1,15 @@
 package io.github.patrikstar.plaza.server.split
 
+import io.github.patrikstar.plaza.feature.split.contract.InvitationRequest
 import io.github.patrikstar.plaza.feature.split.contract.SplitApi
 import io.github.patrikstar.plaza.server.common.ACCESS_TOKEN
+import io.github.patrikstar.plaza.server.common.limitPerPerson
 import io.github.patrikstar.plaza.server.common.signedInUser
 import io.ktor.http.HttpStatusCode
 import io.ktor.server.auth.authenticate
+import io.ktor.server.plugins.ratelimit.RateLimitConfig
+import io.ktor.server.plugins.ratelimit.RateLimitName
+import io.ktor.server.plugins.ratelimit.rateLimit
 import io.ktor.server.request.receive
 import io.ktor.server.resources.delete
 import io.ktor.server.resources.get
@@ -30,6 +35,31 @@ internal fun Route.splitRoutes(split: SplitService) {
             split.removeMember(call.signedInUser().id, it.parent.id, it.memberId, it.shares)
             call.respond(HttpStatusCode.NoContent)
         }
+        rateLimit(INVITE_LIMIT) {
+            put<SplitApi.Group.Member.Invitation> {
+                val member = it.parent
+                val email = call.receive<InvitationRequest>().email
+                split.invite(call.signedInUser().id, member.parent.id, member.memberId, email)
+                call.respond(HttpStatusCode.NoContent)
+            }
+        }
+        delete<SplitApi.Group.Member.Invitation> {
+            split.withdrawInvitation(call.signedInUser().id, it.parent.parent.id, it.parent.memberId)
+            call.respond(HttpStatusCode.NoContent)
+        }
+        delete<SplitApi.Group.Me> {
+            split.leave(call.signedInUser().id, it.parent.id)
+            call.respond(HttpStatusCode.NoContent)
+        }
+        get<SplitApi.Invitations> { call.respond(split.invitations(call.signedInUser().id)) }
+        put<SplitApi.Invitation.Accepted> {
+            split.accept(call.signedInUser().id, it.parent.id)
+            call.respond(HttpStatusCode.NoContent)
+        }
+        delete<SplitApi.Invitation> {
+            split.decline(call.signedInUser().id, it.id)
+            call.respond(HttpStatusCode.NoContent)
+        }
         put<SplitApi.Group.Expense> {
             split.putExpense(call.signedInUser().id, it.parent.id, it.expenseId, call.receive())
             call.respond(HttpStatusCode.NoContent)
@@ -48,3 +78,9 @@ internal fun Route.splitRoutes(split: SplitService) {
         }
     }
 }
+
+/** Inviting tells whether an email has an account: nobody may go through a list of them (ADR-053). */
+fun RateLimitConfig.splitLimit() = limitPerPerson(INVITE_LIMIT, INVITATIONS_PER_PERIOD)
+
+private val INVITE_LIMIT = RateLimitName("split-invite")
+private const val INVITATIONS_PER_PERIOD = 20

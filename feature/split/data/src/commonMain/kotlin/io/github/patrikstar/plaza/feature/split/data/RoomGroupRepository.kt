@@ -81,7 +81,9 @@ internal class RoomGroupRepository(
         changeGroup(groupId) { group, stored ->
             val old = group.expenses.firstOrNull { it.id == expenseId } ?: throw NotFound("expense ${expenseId.value}")
             group.requireActive(expense, alsoAllowed = old.involvedMembers())
-            val updated = expense.toExpense(expenseId, old.bankPaymentId)
+            val unchanged = expense.toExpense(expenseId, old.bankPaymentId).copy(changedBy = old.changedBy)
+            if (unchanged == old) return@changeGroup
+            val updated = unchanged.copy(changedBy = group.members.first { it.isMe }.id)
             group.withExpenses(group.expenses.map { if (it.id == expenseId) updated else it })
             val position = stored.expenses.first { it.expense.id == expenseId.value }.expense.position
             dao.updateExpense(updated.toEntity(groupId, position))
@@ -99,7 +101,7 @@ internal class RoomGroupRepository(
         transactions.write {
             val id = GroupId(newId())
             // The name is never shown (the UI says "You"), and the server takes it from the profile.
-            val me = Member(MemberId(newId()), "Me", isMe = true)
+            val me = Member(MemberId(newId()), "Me", isMe = true, hasAccount = true, isOwner = true)
             val members = listOf(me) +
                 group.otherMemberNames.map { Member(MemberId(newId()), it, isMe = false) }
             val created = GroupDetails(
@@ -121,13 +123,14 @@ internal class RoomGroupRepository(
         }
     }
 
-    override suspend fun addMember(groupId: GroupId, name: String): Outcome<Unit> =
+    override suspend fun addMember(groupId: GroupId, name: String): Outcome<MemberId> =
         changeGroup(groupId) { group, _ ->
             require(name.isNotBlank()) { "A member needs a name" }
             val member = Member(MemberId(newId()), name.trim(), isMe = false)
             group.withMembers(group.members + member)
             dao.insertMembers(listOf(member.toEntity(groupId, position = dao.nextMemberPosition(groupId.value))))
             enqueue(groupId, SplitOutboxKind.MEMBER, member.id.value)
+            member.id
         }
 
     override suspend fun removeMember(groupId: GroupId, memberId: MemberId, removal: MemberRemoval): Outcome<Unit> =
@@ -135,8 +138,9 @@ internal class RoomGroupRepository(
             val member = group.members.firstOrNull { it.id == memberId } ?: throw NotFound("member ${memberId.value}")
             if (member.isMe) throw MemberIsMe()
             if (member.isRemoved) return@changeGroup
+            require(group.canRemove(memberId)) { "Only the owner removes others" }
             // Kept with a flag, not deleted: expenses they paid still need their name (ADR-020).
-            val removed = member.copy(isRemoved = true)
+            val removed = member.copy(isRemoved = true, invitedBy = null)
             val changed = group.withMembers(group.members.map { if (it.id == memberId) removed else it })
             val redistributed = when (removal) {
                 MemberRemoval.KeepShares -> emptyList()
@@ -186,12 +190,20 @@ internal class RoomGroupRepository(
                 group.members.firstOrNull { it.id == memberId || (memberId == FormerMe && it.isMe) }?.id
                     ?: throw NotFound("member ${memberId.value}")
             }
-            val settlement = Settlement(id, payer, receiver, amount)
+            val settlement = Settlement(id, payer, receiver, amount, isBankPayment)
             group.withSettlements(listOf(settlement) + group.settlements)
             dao.insertSettlement(
-                settlement.toEntity(groupId, position = dao.nextSettlementPosition(groupId.value), isBankPayment),
+                settlement.toEntity(groupId, position = dao.nextSettlementPosition(groupId.value)),
             )
             enqueue(groupId, SplitOutboxKind.SETTLEMENT, id.value)
+        }
+
+    override suspend fun deleteSettlement(groupId: GroupId, settlementId: SettlementId): Outcome<Unit> =
+        changeGroup(groupId) { group, _ ->
+            val settlement = group.settlements.firstOrNull { it.id == settlementId } ?: return@changeGroup
+            require(!settlement.isBankPayment) { "The money has moved" }
+            dao.deleteSettlement(groupId.value, settlementId.value)
+            enqueue(groupId, SplitOutboxKind.SETTLEMENT_DELETION, settlementId.value)
         }
 
     override fun observeLostChanges(): Flow<LostChanges?> = sync.lostChanges
@@ -208,10 +220,10 @@ internal class RoomGroupRepository(
      * positions). [change] builds the changed [GroupDetails] first (its `init` checks the change), then writes only
      * what changed.
      */
-    private suspend fun changeGroup(
+    private suspend fun <T> changeGroup(
         groupId: GroupId,
-        change: suspend (GroupDetails, GroupWithChildren) -> Unit,
-    ): Outcome<Unit> = outcomeOf {
+        change: suspend (GroupDetails, GroupWithChildren) -> T,
+    ): Outcome<T> = outcomeOf {
         transactions.write {
             val stored = dao.group(groupId.value) ?: throw NotFound("group ${groupId.value}")
             change(stored.toDomain(), stored)

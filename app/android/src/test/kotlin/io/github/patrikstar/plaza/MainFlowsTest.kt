@@ -77,6 +77,26 @@ class MainFlowsTest {
         compose.onNode(hasContentDescription("Boat trip, Paid by you, €45.00")).assertIsDisplayed()
     }
 
+    /** The demo's friend asks to join their group (ADR-053). */
+    @Test
+    fun anInvitationIsAcceptedAndTheGroupIsLeft() {
+        click(hasText("Split"))
+        waitFor(hasText("Andrii invites you to the group"))
+        click(hasText("Join"))
+        compose.waitUntilDoesNotExist(hasText("Join"), TIMEOUT_MILLIS)
+
+        click(hasText("Ski trip to Bukovel", substring = true))
+        waitFor(hasText("Add expense"))
+        val leave = hasText("Leave group")
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(leave)
+        click(leave)
+        waitFor(hasText("You still owe the group", substring = true))
+        click(hasText("Leave"))
+
+        waitFor(hasText("Weekend in Vienna", substring = true))
+        compose.waitUntilDoesNotExist(hasText("Ski trip to Bukovel", substring = true), TIMEOUT_MILLIS)
+    }
+
     /** From the bank to Split and back: the payment knows its group then (ADR-054). */
     @Test
     fun aCardPaymentIsSplitWithAGroup() {

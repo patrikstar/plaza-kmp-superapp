@@ -19,6 +19,19 @@ public class SplitApi {
     @Resource("groups")
     public class Groups(public val parent: SplitApi = SplitApi())
 
+    /** `GET` → [InvitationsResponse]: the groups that I am asked to join. */
+    @Resource("invitations")
+    public class Invitations(public val parent: SplitApi = SplitApi())
+
+    /** `DELETE` → 204: I don't want to join. 404 when it was answered or taken back already. */
+    @Resource("invitations/{id}")
+    public class Invitation(public val id: String, public val parent: SplitApi = SplitApi()) {
+
+        /** `PUT` → 204: I am a member now. 404 as for the parent. */
+        @Resource("accepted")
+        public class Accepted(public val parent: Invitation)
+    }
+
     /** `PUT` [GroupRequest] → 204: makes a group. I am its first member and its owner. */
     @Resource("groups/{id}")
     public class Group(public val id: String, public val parent: SplitApi = SplitApi()) {
@@ -38,7 +51,19 @@ public class SplitApi {
             public val parent: Group,
             public val memberId: String,
             public val shares: String? = null,
-        )
+        ) {
+            /**
+             * - `PUT` [InvitationRequest] → 204: asks somebody with an account to become this member, who is only a name so far.
+             *   Few tries in a while, because the answer tells whether an email has an account.
+             * - `DELETE` → 204: takes it back. Only who invited them, or the owner.
+             */
+            @Resource("invitation")
+            public class Invitation(public val parent: Member)
+        }
+
+        /** `DELETE` → 204: I leave, and my shares stay. The group is gone for me, and for good when nobody else has an account. */
+        @Resource("me")
+        public class Me(public val parent: Group)
 
         /**
          * - `PUT` [ExpenseRequest] → 204: adds an expense, or replaces it as a whole. The last one to arrive wins; one that is
@@ -59,7 +84,7 @@ public class SplitApi {
 
 /** Text frames the server sends through the live connection (ADR-035) that belong to Split. */
 public object SplitSignal {
-    /** One of my groups is new, has changed or is gone: ask for [SplitApi.Groups]. */
+    /** One of my groups or invitations is new, has changed or is gone: ask for [SplitApi.Groups] and [SplitApi.Invitations]. */
     public const val CHANGED: String = """{"type":"split_changed"}"""
 }
 
@@ -67,6 +92,15 @@ public object SplitSignal {
 public object SplitApiErrorCodes {
     /** 403: only the group's owner may do it. */
     public const val NOT_OWNER: String = "split.not_owner"
+
+    /** 404: no account has this email. */
+    public const val PERSON_NOT_FOUND: String = "split.person_not_found"
+
+    /** 409: the person with this email is in the group, or invited to it as another member. */
+    public const val PERSON_IN_GROUP: String = "split.person_in_group"
+
+    /** 409: this member has an account, was invited or is removed. */
+    public const val MEMBER_TAKEN: String = "split.member.taken"
 
     /** 409: removing myself is leaving, which is something else. */
     public const val MEMBER_IS_ME: String = "split.member.is_me"

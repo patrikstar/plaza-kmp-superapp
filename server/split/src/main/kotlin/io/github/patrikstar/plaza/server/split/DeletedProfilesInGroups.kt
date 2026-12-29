@@ -13,7 +13,11 @@ internal class DeletedProfilesInGroups(private val live: LiveConnections) : Dele
 
     override fun onDeleting(userId: UUID, name: String): Set<UUID> =
         // In one order: two people who share groups may leave at the same moment.
-        SplitRecords.groupIdsWith(userId).sortedBy(UUID::toString).flatMapTo(mutableSetOf()) { groupId ->
+        (
+            SplitRecords.groupIdsWith(userId) + SplitRecords.invitationsOf(userId).map {
+                it.groupId
+            }
+            ).distinct().sortedBy(UUID::toString).flatMapTo(mutableSetOf()) { groupId ->
             SplitRecords.lockGroup(groupId)?.let { unlink(it, userId, name) }.orEmpty()
         }
 
@@ -23,8 +27,9 @@ internal class DeletedProfilesInGroups(private val live: LiveConnections) : Dele
         val others = group.accounts - userId
         if (others.isEmpty()) {
             SplitRecords.deleteGroup(group.id)
-            return emptySet()
+            return group.invitations.mapTo(mutableSetOf()) { it.userId }
         }
+        group.invitations.filter { it.userId == userId }.forEach { SplitRecords.deleteInvitation(it.id) }
         group.members.filter { it.userId == userId }
             .forEach { SplitRecords.updateMember(it.copy(userId = null, name = name, joinedAt = null)) }
         SplitRecords.updateVersion(group.id, group.version + 1)

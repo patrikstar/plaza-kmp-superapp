@@ -24,7 +24,7 @@ val splitModule: Module = module {
     single<DeletedProfilesInGroups>() bind DeletedProfilesListener::class
 }
 
-/** The routes of groups. */
+/** The routes of groups. Needs [splitLimit] installed. */
 fun Application.splitFeature() {
     val split = get<SplitService>()
     routing { splitRoutes(split) }

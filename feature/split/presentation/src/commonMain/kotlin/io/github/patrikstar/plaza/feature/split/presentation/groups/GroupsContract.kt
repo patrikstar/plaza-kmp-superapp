@@ -8,8 +8,10 @@ public data class GroupsUiState(
     val owedByMe: List<String> = emptyList(),
     /** Shown until [GroupsIntent.LostChangesSeen]. */
     val lostChanges: LostChangesUi? = null,
+    /** Wait for an answer, the newest first. */
+    val invitations: List<InvitationItem> = emptyList(),
 ) {
-    val isEmpty: Boolean get() = !isLoading && groups.isEmpty()
+    val isEmpty: Boolean get() = !isLoading && groups.isEmpty() && invitations.isEmpty()
 }
 
 /**
@@ -30,6 +32,9 @@ public data class GroupItem(
     val isUnsent: Boolean = false,
 )
 
+/** Somebody asks me to join their group. [invitedBy] is a name. */
+public data class InvitationItem(val id: String, val groupName: String, val invitedBy: String, val memberCount: Int)
+
 /** The UI localizes the label by case; [YouAreOwed.amount] and [YouOwe.amount] are signed: "+₴ 230,00". */
 public sealed interface BalanceUi {
     public data class YouAreOwed(val amount: String) : BalanceUi
@@ -41,6 +46,10 @@ public sealed interface GroupsIntent {
     public data class GroupClicked(val groupId: String) : GroupsIntent
 
     public data object CreateGroupClicked : GroupsIntent
+
+    public data class AcceptInvitationClicked(val invitationId: String) : GroupsIntent
+
+    public data class DeclineInvitationClicked(val invitationId: String) : GroupsIntent
 
     public data object LostChangesSeen : GroupsIntent
 

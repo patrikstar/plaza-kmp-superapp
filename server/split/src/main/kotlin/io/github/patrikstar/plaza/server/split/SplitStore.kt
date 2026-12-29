@@ -11,6 +11,7 @@ import org.jetbrains.exposed.v1.core.greater
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.lessEq
+import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.core.statements.UpdateBuilder
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.Query
@@ -65,6 +66,10 @@ internal object SplitRecords {
     }
 
     fun deleteGroup(id: UUID) {
+        // Whatever names a member goes first: the cascade would delete the members before it, and be refused.
+        Expenses.deleteWhere { groupId eq id }
+        Settlements.deleteWhere { groupId eq id }
+        Invitations.deleteWhere { groupId eq id }
         Groups.deleteWhere { Groups.id eq id }
     }
 
@@ -78,6 +83,44 @@ internal object SplitRecords {
     fun updateMember(member: MemberRecord) {
         Members.update({ Members.id eq member.id }) { it.set(member) }
     }
+
+    /** Of [userId], the newest first. */
+    fun invitationsOf(userId: UUID): List<InvitationRecord> = Invitations.selectAll()
+        .where { Invitations.userId eq userId }
+        .orderBy(Invitations.createdAt, SortOrder.DESC)
+        .map { it.toInvitation() }
+
+    fun findInvitation(id: UUID): InvitationRecord? =
+        Invitations.selectAll().where { Invitations.id eq id }.singleOrNull()?.toInvitation()
+
+    fun findGroups(ids: Collection<UUID>): List<GroupRecord> =
+        Groups.selectAll().where { Groups.id inList ids }.toGroups()
+
+    fun addInvitation(invitation: InvitationRecord) {
+        Invitations.insert {
+            it[id] = invitation.id
+            it[groupId] = invitation.groupId
+            it[memberId] = invitation.memberId
+            it[userId] = invitation.userId
+            it[invitedBy] = invitation.invitedBy
+            it[createdAt] = invitation.createdAt
+        }
+    }
+
+    fun deleteInvitation(id: UUID) {
+        Invitations.deleteWhere { Invitations.id eq id }
+    }
+
+    /** They have paid, shared or settled something that isn't deleted. */
+    fun isInvolved(memberId: UUID): Boolean =
+        Expenses.select(Expenses.id).where { (Expenses.paidBy eq memberId) and (Expenses.isDeleted eq false) }.any() ||
+            expensesSharedBy(memberId).isNotEmpty() ||
+            Settlements.select(Settlements.id)
+                .where {
+                    ((Settlements.from eq memberId) or (Settlements.to eq memberId)) and
+                        (Settlements.isDeleted eq false)
+                }
+                .any()
 
     fun findExpense(id: UUID): ExpenseRecord? =
         Expenses.selectAll().where { Expenses.id eq id }.toExpenses().singleOrNull()
@@ -202,6 +245,9 @@ internal object SplitRecords {
         val members = Members.selectAll().where { Members.groupId inList groups.map { it[Groups.id] } }
             .orderBy(Members.position, SortOrder.ASC)
             .groupBy({ it[Members.groupId] }, { it.toMember() })
+        val invitations = Invitations.selectAll().where { Invitations.groupId inList groups.map { it[Groups.id] } }
+            .map { it.toInvitation() }
+            .groupBy { it.groupId }
         return groups.map {
             GroupRecord(
                 id = it[Groups.id],
@@ -209,6 +255,7 @@ internal object SplitRecords {
                 currencyCode = it[Groups.currencyCode],
                 version = it[Groups.version],
                 members = members[it[Groups.id]].orEmpty(),
+                invitations = invitations[it[Groups.id]].orEmpty(),
             )
         }
     }
@@ -220,6 +267,15 @@ internal object SplitRecords {
         isRemoved = this[Members.isRemoved],
         position = this[Members.position],
         joinedAt = this[Members.joinedAt],
+    )
+
+    private fun ResultRow.toInvitation() = InvitationRecord(
+        id = this[Invitations.id],
+        groupId = this[Invitations.groupId],
+        memberId = this[Invitations.memberId],
+        userId = this[Invitations.userId],
+        invitedBy = this[Invitations.invitedBy],
+        createdAt = this[Invitations.createdAt],
     )
 
     private fun Query.toExpenses(): List<ExpenseRecord> {
@@ -288,6 +344,15 @@ private object Members : Table("split_member") {
     val isRemoved = bool("is_removed")
     val position = long("position")
     val joinedAt = long("joined_at").nullable()
+}
+
+private object Invitations : Table("split_invitation") {
+    val id = javaUUID("id")
+    val groupId = javaUUID("group_id")
+    val memberId = javaUUID("member_id")
+    val userId = javaUUID("user_id")
+    val invitedBy = javaUUID("invited_by")
+    val createdAt = long("created_at")
 }
 
 private object Expenses : Table("split_expense") {

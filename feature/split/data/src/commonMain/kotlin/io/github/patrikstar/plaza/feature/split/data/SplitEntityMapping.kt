@@ -67,9 +67,20 @@ internal fun Member.toEntity(groupId: GroupId, position: Int) = SplitMemberEntit
     isMe = isMe,
     isRemoved = isRemoved,
     position = position,
+    hasAccount = hasAccount,
+    isOwner = isOwner,
+    invitedBy = invitedBy?.value,
 )
 
-private fun SplitMemberEntity.toDomain() = Member(MemberId(id), name, isMe = isMe, isRemoved = isRemoved)
+private fun SplitMemberEntity.toDomain() = Member(
+    id = MemberId(id),
+    name = name,
+    isMe = isMe,
+    isRemoved = isRemoved,
+    hasAccount = hasAccount,
+    isOwner = isOwner,
+    invitedBy = invitedBy?.let(::MemberId),
+)
 
 internal fun Expense.toEntity(groupId: GroupId, position: Long) = SplitExpenseEntity(
     id = id.value,
@@ -85,6 +96,7 @@ internal fun Expense.toEntity(groupId: GroupId, position: Long) = SplitExpenseEn
     },
     position = position,
     bankPaymentId = bankPaymentId,
+    changedBy = changedBy?.value,
 )
 
 /** One row per participant, in the split's order, carrying what the split's kind needs (see [SplitKind]). */
@@ -118,10 +130,11 @@ private fun SplitExpenseEntity.toDomain(participants: List<SplitParticipantEntit
         paidBy = MemberId(paidBy),
         split = split,
         bankPaymentId = bankPaymentId,
+        changedBy = changedBy?.let(::MemberId),
     )
 }
 
-internal fun Settlement.toEntity(groupId: GroupId, position: Long, isBankPayment: Boolean) = SplitSettlementEntity(
+internal fun Settlement.toEntity(groupId: GroupId, position: Long) = SplitSettlementEntity(
     id = id.value,
     groupId = groupId.value,
     fromMemberId = from.value,
@@ -136,4 +149,5 @@ private fun SplitSettlementEntity.toDomain(currency: Currency) = Settlement(
     from = MemberId(fromMemberId),
     to = MemberId(toMemberId),
     amount = Money(amountMinor, currency),
+    isBankPayment = isBankPayment,
 )

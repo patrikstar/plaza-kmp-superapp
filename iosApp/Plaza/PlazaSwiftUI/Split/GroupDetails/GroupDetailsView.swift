@@ -298,10 +298,10 @@ private enum GroupDetailsPlaceholder {
         isLoading: false,
         name: "",
         balance: BalanceUiYouAreOwed(amount: "+₴ 000,00"),
-        members: (1...3).map { MemberItem(id: "m\($0)", name: "Member", isMe: false, canRemove: false, balance: BalanceUiSettled.shared) },
+        members: (1...3).map { MemberItem(id: "m\($0)", name: "Member", isMe: false, canRemove: false, balance: BalanceUiSettled.shared, status: .nameOnly, canWithdraw: false) },
         transfers: [],
         expenses: (1...3).map {
-            ExpenseItem(id: "e\($0)", title: "Placeholder expense", amount: "₴ 000,00", paidBy: PersonUiYou.shared, isUnsent: false)
+            ExpenseItem(id: "e\($0)", title: "Placeholder expense", amount: "₴ 000,00", paidBy: PersonUiYou.shared, isUnsent: false, changedBy: nil)
         },
         settlements: [],
         hasLostChanges: false
@@ -315,10 +315,10 @@ private let previewState = GroupDetailsUiState(
     name: "Weekend in Lviv",
     balance: BalanceUiYouAreOwed(amount: "+₴ 230,00"),
     members: [
-        MemberItem(id: "me", name: "Dmytro", isMe: true, canRemove: false, balance: BalanceUiSettled.shared),
-        MemberItem(id: "andrii", name: "Andrii", isMe: false, canRemove: false, balance: BalanceUiSettled.shared),
-        MemberItem(id: "olena", name: "Olena", isMe: false, canRemove: false, balance: BalanceUiSettled.shared),
-        MemberItem(id: "taras", name: "Taras", isMe: false, canRemove: true, balance: BalanceUiSettled.shared),
+        MemberItem(id: "me", name: "Dmytro", isMe: true, canRemove: false, balance: BalanceUiSettled.shared, status: .nameOnly, canWithdraw: false),
+        MemberItem(id: "andrii", name: "Andrii", isMe: false, canRemove: false, balance: BalanceUiSettled.shared, status: .nameOnly, canWithdraw: false),
+        MemberItem(id: "olena", name: "Olena", isMe: false, canRemove: false, balance: BalanceUiSettled.shared, status: .nameOnly, canWithdraw: false),
+        MemberItem(id: "taras", name: "Taras", isMe: false, canRemove: true, balance: BalanceUiSettled.shared, status: .nameOnly, canWithdraw: false),
     ],
     transfers: [
         TransferItem(
@@ -326,12 +326,12 @@ private let previewState = GroupDetailsUiState(
         ),
     ],
     expenses: [
-        ExpenseItem(id: "3", title: "Museum tickets", amount: "₴ 1 200,00", paidBy: PersonUiMember(name: "Taras"), isUnsent: false),
-        ExpenseItem(id: "2", title: "Dinner at the market square", amount: "₴ 2 680,00", paidBy: PersonUiMember(name: "Olena"), isUnsent: false),
-        ExpenseItem(id: "1", title: "Hotel, 2 nights", amount: "₴ 1 600,00", paidBy: PersonUiYou.shared, isUnsent: false),
+        ExpenseItem(id: "3", title: "Museum tickets", amount: "₴ 1 200,00", paidBy: PersonUiMember(name: "Taras"), isUnsent: false, changedBy: nil),
+        ExpenseItem(id: "2", title: "Dinner at the market square", amount: "₴ 2 680,00", paidBy: PersonUiMember(name: "Olena"), isUnsent: false, changedBy: nil),
+        ExpenseItem(id: "1", title: "Hotel, 2 nights", amount: "₴ 1 600,00", paidBy: PersonUiYou.shared, isUnsent: false, changedBy: nil),
     ],
     settlements: [
-        SettlementItem(id: "s1", from: PersonUiMember(name: "Taras"), to: PersonUiYou.shared, amount: "₴ 400,00", isUnsent: false),
+        SettlementItem(id: "s1", from: PersonUiMember(name: "Taras"), to: PersonUiYou.shared, amount: "₴ 400,00", isUnsent: false, canDelete: false),
     ],
     hasLostChanges: false
 )

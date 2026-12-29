@@ -7,6 +7,9 @@ import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupVersionResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationRequest
+import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
+import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
 import io.github.patrikstar.plaza.feature.split.contract.MemberResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
@@ -292,6 +295,118 @@ class SplitServerTest {
     }
 
     @Test
+    fun anInvitedPersonJoinsAsTheName() = split { olena, taras ->
+        val trip = olena.newGroup("Lviv")
+        val name = olena.addName(trip, "T.")
+        val phone = taras.connect()
+        phone.nextText()
+        repeat(2) { olena.invite(trip, name, "Taras").expect(HttpStatusCode.NoContent) }
+        assertEquals(SplitSignal.CHANGED, phone.nextText())
+        phone.close()
+
+        val invitation = taras.invitations().single()
+        assertEquals(Triple("Lviv", "Olena Koval", 2), with(invitation) { Triple(groupName, invitedBy, memberCount) })
+        assertEquals(trip.me, olena.member(trip, name).invitedBy)
+        assertEquals(emptyList(), taras.groups())
+        // Somebody else's invitation doesn't exist.
+        assertProblem(olena.accept(invitation), HttpStatusCode.NotFound, ApiErrorCodes.NOT_FOUND)
+
+        taras.accept(invitation).expect(HttpStatusCode.NoContent)
+
+        assertProblem(taras.accept(invitation), HttpStatusCode.NotFound, ApiErrorCodes.NOT_FOUND)
+        val group = taras.changes(trip).group
+        assertEquals(name to trip.me, group.myMemberId to group.ownerId)
+        assertEquals(
+            MemberResponse(name, "Taras Koval", hasAccount = true, isRemoved = false),
+            olena.member(trip, name),
+        )
+        assertEquals(emptyList(), taras.invitations())
+    }
+
+    @Test
+    fun invitationsAreRefusedDeclinedAndTakenBack() = split { olena, taras ->
+        val trip = olena.newGroup("Lviv")
+        val (first, second) = listOf("A", "B").map { olena.addName(trip, it) }
+        suspend fun refused(member: String, person: String, status: HttpStatusCode, code: String) =
+            assertProblem(olena.invite(trip, member, person), status, code)
+        refused(first, "Nobody", HttpStatusCode.NotFound, SplitApiErrorCodes.PERSON_NOT_FOUND)
+        refused(first, "Olena", HttpStatusCode.Conflict, SplitApiErrorCodes.PERSON_IN_GROUP)
+        olena.signUp("Marta")
+        olena.invite(trip, first, "Taras").expect(HttpStatusCode.NoContent)
+        refused(second, "Taras", HttpStatusCode.Conflict, SplitApiErrorCodes.PERSON_IN_GROUP)
+        refused(first, "Marta", HttpStatusCode.Conflict, SplitApiErrorCodes.MEMBER_TAKEN)
+        refused(trip.me, "Marta", HttpStatusCode.Conflict, SplitApiErrorCodes.MEMBER_TAKEN)
+
+        val id = taras.invitations().single().id
+        taras.call(HttpMethod.Delete, "$INVITATIONS/$id").expect(HttpStatusCode.NoContent)
+        assertNull(olena.member(trip, first).invitedBy)
+        assertEquals(emptyList(), taras.groups())
+
+        olena.invite(trip, second, "Taras").expect(HttpStatusCode.NoContent)
+        olena.delete(trip, "members/$second/invitation").expect(HttpStatusCode.NoContent)
+        assertEquals(emptyList(), taras.invitations())
+
+        olena.invite(trip, second, "Taras").expect(HttpStatusCode.NoContent)
+        olena.delete(trip, "members/$second?shares=keep").expect(HttpStatusCode.NoContent)
+        assertEquals(emptyList(), taras.invitations())
+    }
+
+    @Test
+    fun whoeverLeavesHandsTheGroupOverAndComesBackAsTheSameMember() = split { olena, taras ->
+        val trip = olena.newGroup("Lviv")
+        val tarasHere = olena.addName(trip, "T.")
+        join(tarasHere, taras)
+        olena.put(trip, "expenses/${newId()}", taxi(trip.me, tarasHere)).expect(HttpStatusCode.NoContent)
+
+        olena.delete(trip, "me").expect(HttpStatusCode.NoContent)
+
+        assertEquals(emptyList(), olena.groups())
+        assertEquals(tarasHere, taras.changes(trip).group.ownerId)
+        assertTrue(taras.member(trip, trip.me).isRemoved)
+        assertEquals(1, taras.changes(trip).expenses.size)
+
+        val again = taras.addName(trip, "Olena")
+        taras.invite(trip, again, "Olena").expect(HttpStatusCode.NoContent)
+        olena.accept(olena.invitations().single()).expect(HttpStatusCode.NoContent)
+        val group = olena.changes(trip).group
+        assertEquals(trip.me to tarasHere, group.myMemberId to group.ownerId)
+        assertTrue(taras.member(trip, again).isRemoved)
+
+        listOf(olena, taras).forEach { it.delete(trip, "me").expect(HttpStatusCode.NoContent) }
+        assertEquals(0, count("split_group"))
+    }
+
+    @Test
+    fun aNameWithExpensesBecomesWhoeverComesBack() = split { olena, taras ->
+        val trip = olena.newGroup("Lviv")
+        val former = olena.addName(trip, "T.")
+        join(former, taras)
+        taras.delete(trip, "me").expect(HttpStatusCode.NoContent)
+        val again = olena.addName(trip, "Taras")
+        olena.put(trip, "expenses/${newId()}", taxi(trip.me, again)).expect(HttpStatusCode.NoContent)
+
+        olena.invite(trip, again, "Taras").expect(HttpStatusCode.NoContent)
+        taras.accept(taras.invitations().single()).expect(HttpStatusCode.NoContent)
+
+        assertEquals(again, taras.changes(trip).group.myMemberId)
+        assertTrue(with(olena.member(trip, former)) { isRemoved && !hasAccount })
+    }
+
+    @Test
+    fun aDeletedProfileTakesItsInvitationsAway() = split { olena, taras ->
+        val trip = olena.newGroup("Lviv")
+        val name = olena.addName(trip, "T.")
+        olena.invite(trip, name, "Taras").expect(HttpStatusCode.NoContent)
+        val before = olena.groups().single().version
+
+        taras.call(HttpMethod.Post, "/v1/profile/delete", DeleteProfileRequest(Person.PASSWORD))
+            .expect(HttpStatusCode.NoContent)
+
+        assertNull(olena.member(trip, name).invitedBy)
+        assertTrue(olena.groups().single().version > before)
+    }
+
+    @Test
     fun aSettlementIsRecordedOnceAndCanBeDeletedUnlessTheBankPaidIt() = split { olena, _ ->
         val trip = olena.newGroup("Lviv")
         val marta = olena.addName(trip, "Marta")
@@ -371,6 +486,10 @@ class SplitServerTest {
         val tarasHere = olena.addName(trip, "T.")
         join(tarasHere, taras)
         val alone = olena.newGroup("Alone")
+        val marta = olena.addName(alone, "Marta")
+        olena.put(alone, "expenses/${newId()}", taxi(alone.me, marta)).expect(HttpStatusCode.NoContent)
+        olena.put(alone, "settlements/${newId()}", SettlementRequest(marta, alone.me, 100))
+            .expect(HttpStatusCode.NoContent)
         val id = newId()
         olena.put(trip, "expenses/$id", taxi(trip.me, tarasHere).copy(bankPaymentId = "line-1"))
             .expect(HttpStatusCode.NoContent)
@@ -440,6 +559,18 @@ private suspend fun Person.addName(trip: Trip, name: String): String = newId().a
     repeat(2) { put(trip, "members/$id", MemberRequest(name)).expect(HttpStatusCode.NoContent) }
 }
 
+private suspend fun Person.invite(trip: Trip, memberId: String, firstName: String) =
+    put(trip, "members/$memberId/invitation", InvitationRequest("${firstName.lowercase()}@example.com"))
+
+private suspend fun Person.invitations(): List<InvitationResponse> =
+    call(HttpMethod.Get, INVITATIONS).read<InvitationsResponse>().invitations
+
+private suspend fun Person.accept(invitation: InvitationResponse) =
+    call(HttpMethod.Put, "$INVITATIONS/${invitation.id}/accepted")
+
+private suspend fun Person.member(trip: Trip, id: String): MemberResponse =
+    changes(trip).group.members.single { it.id == id }
+
 private suspend fun Person.groups(): List<GroupVersionResponse> =
     call(HttpMethod.Get, GROUPS).read<GroupsResponse>().groups
 
@@ -473,3 +604,4 @@ private fun taxi(paidBy: String, vararg others: String) = ExpenseRequest(
 private fun newId() = UUID.randomUUID().toString()
 
 private const val GROUPS = "/v1/split/groups"
+private const val INVITATIONS = "/v1/split/invitations"

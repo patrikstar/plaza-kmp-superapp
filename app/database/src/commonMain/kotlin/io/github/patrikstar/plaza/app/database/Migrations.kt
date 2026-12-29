@@ -17,6 +17,7 @@ internal val plazaMigrations: Array<Migration> =
         ClosedCardsMigration,
         BankPaymentsInSplitMigration,
         SplitSyncMigration,
+        SplitAccountsMigration,
     )
 
 /**
@@ -259,6 +260,21 @@ internal object SplitSyncMigration : Migration(startVersion = 10, endVersion = 1
     private const val RANDOM_UUID =
         "lower(hex(randomblob(4)) || '-' || hex(randomblob(2)) || '-4' || substr(hex(randomblob(2)), 2) || '-a' || " +
             "substr(hex(randomblob(2)), 2) || '-' || hex(randomblob(6)))"
+}
+
+/**
+ * Split knows who has an account and who changed an expense (ADR-053). Until now everybody was alone in their groups. The next
+ * sync asks for all of them again: the server had more to say than there was room for.
+ */
+internal object SplitAccountsMigration : Migration(startVersion = 11, endVersion = 12) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE split_member ADD COLUMN has_account INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("ALTER TABLE split_member ADD COLUMN is_owner INTEGER NOT NULL DEFAULT 0")
+        connection.execSQL("ALTER TABLE split_member ADD COLUMN invited_by TEXT")
+        connection.execSQL("ALTER TABLE split_expense ADD COLUMN changed_by TEXT")
+        connection.execSQL("UPDATE split_member SET has_account = 1, is_owner = 1 WHERE is_me = 1")
+        connection.execSQL("UPDATE split_group SET synced_version = 0")
+    }
 }
 
 private val version2Tables = listOf(

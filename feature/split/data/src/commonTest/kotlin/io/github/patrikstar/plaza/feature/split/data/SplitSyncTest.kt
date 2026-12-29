@@ -149,6 +149,57 @@ class SplitSyncTest {
     }
 
     @Test
+    fun aDeletedPaymentIsDeletedThere() = runTest {
+        val id = receiveTrip()
+        val (me, olena) = details(id).members.map { it.id }
+        repeat(2) { repository.settleUp(id, me, olena, Money(5_00, Currency.EUR)).getOrThrow() }
+        sync().getOrThrow()
+
+        repository.deleteSettlement(id, details(id).settlements.first().id).getOrThrow()
+        sync().getOrThrow()
+
+        assertIs<OutgoingChange.DeletedSettlement>(server.received.last())
+        assertEquals(1, details(id).settlements.size)
+        assertEquals(listOf(true, false), server.groups.getValue(id.value).settlements.values.map { it.second != null })
+    }
+
+    @Test
+    fun aPaymentOfTheBankStays() = runTest {
+        val id = receiveTrip()
+        val (me, olena) = details(id).members.map { it.id }
+        val payment = SettlementId("payment")
+        repository.settleUp(payment, id, me, olena, Money(5_00, Currency.EUR)).getOrThrow()
+
+        assertIs<Outcome.Failure>(repository.deleteSettlement(id, payment))
+
+        assertTrue(details(id).settlements.single().isBankPayment)
+    }
+
+    @Test
+    fun anExpenseSaysThatIChangedItOnlyIfItIsDifferentNow() = runTest {
+        val id = receiveTrip()
+        repository.addExpense(id, details(id).taxi()).getOrThrow()
+        val taxi = details(id).expenses.first()
+        repository.updateExpense(id, taxi.id, details(id).taxi()).getOrThrow()
+        assertNull(details(id).expenses.first().changedBy)
+        assertEquals(1, outboxSize())
+
+        repository.updateExpense(id, taxi.id, details(id).taxi("Bus")).getOrThrow()
+
+        assertEquals(details(id).members.first { it.isMe }.id, details(id).expenses.first().changedBy)
+    }
+
+    @Test
+    fun onlyTheOwnerRemovesOthers() = runTest {
+        val id = receiveTrip()
+        val (me, olena) = details(id).members
+
+        assertEquals(listOf(false, true), listOf(me, olena).map { it.isOwner })
+        assertIs<Outcome.Failure>(repository.removeMember(id, olena.id, MemberRemoval.KeepShares))
+        assertEquals(0, outboxSize())
+    }
+
+    @Test
     fun onlyWhatIsNewIsAskedFor() = runTest {
         val id = receiveTrip()
         val seen = server.groups.getValue(id.value).version

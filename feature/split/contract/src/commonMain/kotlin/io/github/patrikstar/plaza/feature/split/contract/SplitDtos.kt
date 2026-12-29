@@ -20,6 +20,27 @@ public data class GroupRequest(val name: String, val currency: String, val myMem
 @Serializable
 public data class MemberRequest(val name: String)
 
+@Serializable
+public data class InvitationRequest(val email: String)
+
+/** @property invitations the newest first. */
+@Serializable
+public data class InvitationsResponse(val invitations: List<InvitationResponse>)
+
+/**
+ * No more than is needed to decide: the expenses are for members.
+ *
+ * @property invitedBy a name.
+ * @property memberCount without the removed ones.
+ */
+@Serializable
+public data class InvitationResponse(
+    val id: String,
+    val groupName: String,
+    val invitedBy: String,
+    val memberCount: Int,
+)
+
 /**
  * @property changeId a UUID made with every change the user makes, and the same whenever that change is sent again. A repeated
  *   one is ignored, so it can't undo what somebody else has changed since.
@@ -90,13 +111,17 @@ public data class GroupResponse(
     val members: List<MemberResponse>,
 )
 
-/** @property hasAccount somebody with a Plaza account, and the name is from their profile. */
+/**
+ * @property hasAccount somebody with a Plaza account, and the name is from their profile.
+ * @property invitedBy the member who has asked somebody to become this one; `null` when nobody has, or it was answered.
+ */
 @Serializable
 public data class MemberResponse(
     val id: String,
     val name: String,
     val hasAccount: Boolean,
     val isRemoved: Boolean,
+    val invitedBy: String? = null,
 )
 
 /**

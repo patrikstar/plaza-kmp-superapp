@@ -38,7 +38,7 @@ struct GroupsView: View {
 
 private extension GroupsUiState {
     /// Kotlin default arguments aren't visible from Swift, so the initial state is spelled out once here.
-    static let loading = GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: [], lostChanges: nil)
+    static let loading = GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: [], lostChanges: nil, invitations: [])
 }
 
 /// Stateless rendering — the twin of Compose `GroupsScreen`: state in, events out. Previews use it directly.
@@ -69,7 +69,7 @@ struct GroupsScreen: View {
             // Built-in skeleton: real rows with sample data, drawn as placeholders. Compose needs hand-made bars.
             groupList(GroupsPlaceholder.items)
                 .plazaLoading(accessibilityLabel: Text("Loading groups"))
-        } else if state.isEmpty {
+        } else if state.groups.isEmpty {
             // System empty state (iOS 17): standard layout, Dynamic Type and VoiceOver out of the box.
             ContentUnavailableView {
                 Label("No groups yet", systemImage: "person.3")
@@ -187,7 +187,7 @@ private let previewGroups: [GroupItem] = [
         GroupsScreen(
             state: GroupsUiState(
                 isLoading: false, groups: previewGroups, owedToMe: ["₴ 230,00", "€ 42,50"], owedByMe: ["₴ 1 450,00"],
-                lostChanges: nil
+                lostChanges: nil, invitations: []
             ),
             send: { _ in }
         )
@@ -196,10 +196,10 @@ private let previewGroups: [GroupItem] = [
 
 #Preview("Loading") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: [], lostChanges: nil), send: { _ in }) }
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: true, groups: [], owedToMe: [], owedByMe: [], lostChanges: nil, invitations: []), send: { _ in }) }
 }
 
 #Preview("Empty") {
     let _ = PlazaFonts.register()
-    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: [], owedToMe: [], owedByMe: [], lostChanges: nil), send: { _ in }) }
+    NavigationStack { GroupsScreen(state: GroupsUiState(isLoading: false, groups: [], owedToMe: [], owedByMe: [], lostChanges: nil, invitations: []), send: { _ in }) }
 }

@@ -1,18 +1,24 @@
 package io.github.patrikstar.plaza.feature.split.presentation.groups
 
 import app.cash.turbine.test
+import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.navigation.Route
 import io.github.patrikstar.plaza.core.presentation.ContentError
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
 import io.github.patrikstar.plaza.core.presentation.ScreenOverlays
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.split.domain.Group
 import io.github.patrikstar.plaza.feature.split.domain.GroupId
+import io.github.patrikstar.plaza.feature.split.domain.Invitation
+import io.github.patrikstar.plaza.feature.split.domain.InvitationId
 import io.github.patrikstar.plaza.feature.split.domain.LostChanges
+import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitBadge
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeGroupRepository
+import io.github.patrikstar.plaza.feature.split.presentation.testing.FakeMembershipRepository
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.Money
 import kotlin.test.Test
@@ -21,15 +27,17 @@ import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
 class GroupsViewModelTest : MainDispatcherTest() {
 
     private val repository = FakeGroupRepository()
+    private val membership = FakeMembershipRepository()
     private val navigator = Navigator(SplitRoute.Groups)
 
-    private fun createViewModel() = GroupsViewModel(repository, FakeMoneyFormatter, navigator)
+    private fun createViewModel() = GroupsViewModel(repository, membership, FakeMoneyFormatter, navigator)
 
     @Test
     fun isLoadingUntilRepositoryEmits() {
@@ -58,6 +66,42 @@ class GroupsViewModelTest : MainDispatcherTest() {
                 state.groups.map { it.balance },
             )
         }
+    }
+
+    @Test
+    fun anInvitationCanBeAnswered() = runTest {
+        val viewModel = createViewModel()
+        repository.emit()
+        assertTrue(viewModel.state.value.isEmpty)
+        membership.invitations.value = listOf(Invitation(InvitationId("i"), "Trip", "Olena", memberCount = 3))
+        assertEquals(listOf(InvitationItem("i", "Trip", "Olena", 3)), viewModel.state.value.invitations)
+        assertFalse(viewModel.state.value.isEmpty)
+
+        viewModel.onIntent(GroupsIntent.AcceptInvitationClicked("i"))
+        viewModel.onIntent(GroupsIntent.DeclineInvitationClicked("i"))
+        viewModel.onIntent(GroupsIntent.AcceptInvitationClicked("gone"))
+
+        assertEquals(listOf("accept i", "decline i"), membership.calls)
+    }
+
+    @Test
+    fun anInvitationIsNotAnsweredOffline() = runTest {
+        val viewModel = createViewModel()
+        repository.emit()
+        membership.invitations.value = listOf(Invitation(InvitationId("i"), "Trip", "Olena", memberCount = 3))
+        membership.error = AppError(CommonErrorCodes.UNKNOWN)
+
+        viewModel.onIntent(GroupsIntent.AcceptInvitationClicked("i"))
+
+        assertEquals(ScreenDialog.GeneralError, viewModel.overlays.value.dialog)
+        assertEquals(1, viewModel.state.value.invitations.size)
+    }
+
+    @Test
+    fun theBadgeCountsInvitations() = runTest {
+        membership.invitations.value = listOf(Invitation(InvitationId("i"), "Trip", "Olena", memberCount = 3))
+
+        assertEquals(1, SplitBadge(membership).count.first())
     }
 
     @Test

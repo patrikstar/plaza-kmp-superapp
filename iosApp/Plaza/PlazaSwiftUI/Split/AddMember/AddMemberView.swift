@@ -6,7 +6,7 @@ typealias AddMemberModel = KotlinScreenModel<AddMemberUiState, any AddMemberInte
 
 /// Stateful entry of the "Add member" sheet — the twin of Compose `AddMemberRoute`.
 struct AddMemberView: View {
-    let groupId: String
+    let route: any SplitRouteMemberForm
     @State private var model: AddMemberModel?
 
     var body: some View {
@@ -18,7 +18,7 @@ struct AddMemberView: View {
             )
             .presentationDetents([.medium, .large])
             .task {
-                let model = model ?? AddMemberModel { ViewModels.shared.addMember(store: $0, groupId: groupId) }
+                let model = model ?? AddMemberModel { ViewModels.shared.addMember(store: $0, route: route) }
                 self.model = model
                 await model.observe()
             }
@@ -26,7 +26,8 @@ struct AddMemberView: View {
 }
 
 private extension AddMemberUiState {
-    static let loading = AddMemberUiState(isLoading: true, name: "", nameError: nil, nameMaxLength: 40, canSave: false)
+    static let loading = AddMemberUiState(isLoading: true, name: "", nameError: nil, nameMaxLength: 40, canSave: false,
+        invitedName: nil, email: "", emailError: nil)
 }
 
 /// Stateless rendering — the twin of Compose `AddMemberScreen`.
@@ -72,7 +73,8 @@ struct AddMemberScreen: View {
 #Preview {
     let _ = PlazaFonts.register()
     AddMemberScreen(
-        state: AddMemberUiState(isLoading: false, name: "Anna", nameError: .duplicate, nameMaxLength: 40, canSave: false),
+        state: AddMemberUiState(isLoading: false, name: "Anna", nameError: .duplicate, nameMaxLength: 40, canSave: false,
+        invitedName: nil, email: "", emailError: nil),
         send: { _ in }
     )
 }

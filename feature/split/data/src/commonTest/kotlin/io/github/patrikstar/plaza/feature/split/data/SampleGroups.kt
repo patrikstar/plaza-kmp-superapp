@@ -20,7 +20,7 @@ internal object SampleGroups {
 
     private const val ME = "me"
 
-    private val currentUser = Member(MemberId(ME), "Me", isMe = true)
+    private val currentUser = Member(MemberId(ME), "Me", isMe = true, hasAccount = true, isOwner = true)
 
     val details: List<GroupDetails> = listOf(
         details(

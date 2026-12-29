@@ -19,8 +19,8 @@ struct SplitDestination: View {
             ExpenseFormView(route: form)
         case .createGroup(let createGroup):
             CreateGroupView(route: createGroup)
-        case .addMember(let addMember):
-            AddMemberView(groupId: addMember.groupId)
+        case .memberForm(let form):
+            AddMemberView(route: form)
         case .settleUp(let settleUp):
             SettleUpView(route: settleUp)
         case .chooseGroup(let chooseGroup):
