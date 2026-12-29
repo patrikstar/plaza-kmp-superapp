@@ -14,6 +14,8 @@ kotlin {
             // `api`: the main screen shows cards and ledger lines as Accounts does (ADR-047).
             api(projects.feature.accounts.presentation)
             implementation(projects.feature.transfers.api)
+            // What is owed, and the way to a loan (ADR-055).
+            implementation(projects.feature.loans.api)
             // The main screen greets the user by name.
             implementation(projects.feature.auth.api)
             // `api`: OverviewUiState shows whether the bank knows the user (ADR-037).

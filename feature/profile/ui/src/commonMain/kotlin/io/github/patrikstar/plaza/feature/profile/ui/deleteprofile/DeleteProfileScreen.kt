@@ -37,6 +37,8 @@ import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.Del
 import io.github.patrikstar.plaza.feature.profile.presentation.deleteprofile.DeleteProfileViewModel
 import io.github.patrikstar.plaza.feature.profile.ui.resources.Res
 import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_body
+import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_loan_body
+import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_loan_title
 import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_money_held_body
 import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_money_held_title
 import io.github.patrikstar.plaza.feature.profile.ui.resources.delete_profile_password_label
@@ -63,12 +65,18 @@ public fun DeleteProfileRoute(
         onDismiss = viewModel::onDialogDismissed,
         onAction = viewModel::onDialogAction,
         featureDialog = { dialog, onDismiss ->
-            if (dialog == DeleteProfileDialog.MoneyHeld) {
-                MessageDialog(
+            when (dialog as? DeleteProfileDialog) {
+                DeleteProfileDialog.MoneyHeld -> MessageDialog(
                     title = stringResource(Res.string.delete_profile_money_held_title),
                     body = stringResource(Res.string.delete_profile_money_held_body),
                     onDismiss = onDismiss,
                 )
+                DeleteProfileDialog.LoanOpen -> MessageDialog(
+                    title = stringResource(Res.string.delete_profile_loan_title),
+                    body = stringResource(Res.string.delete_profile_loan_body),
+                    onDismiss = onDismiss,
+                )
+                null -> Unit
             }
         },
     )

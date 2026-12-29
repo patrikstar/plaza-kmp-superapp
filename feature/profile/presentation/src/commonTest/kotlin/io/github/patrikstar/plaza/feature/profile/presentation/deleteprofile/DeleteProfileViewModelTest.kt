@@ -77,12 +77,18 @@ class DeleteProfileViewModelTest : MainDispatcherTest() {
     }
 
     @Test
-    fun saysWhenMoneyIsStillHeld() {
-        repository.deleteResult = Outcome.Failure(AppError(ProfileErrorCodes.MONEY_HELD))
-        viewModel.onIntent(DeleteProfileIntent.PasswordChanged("plaza-demo"))
+    fun saysWhatIsInTheWay() {
+        listOf(
+            ProfileErrorCodes.MONEY_HELD to DeleteProfileDialog.MoneyHeld,
+            ProfileErrorCodes.LOAN_OPEN to DeleteProfileDialog.LoanOpen,
+        ).forEach { (code, dialog) ->
+            repository.deleteResult = Outcome.Failure(AppError(code))
+            viewModel.onIntent(DeleteProfileIntent.PasswordChanged("plaza-demo"))
 
-        viewModel.onIntent(DeleteProfileIntent.SubmitClicked)
+            viewModel.onIntent(DeleteProfileIntent.SubmitClicked)
 
-        assertEquals(DeleteProfileDialog.MoneyHeld, viewModel.overlays.value.dialog)
+            assertEquals(dialog, viewModel.overlays.value.dialog)
+            viewModel.onDialogDismissed(dialog)
+        }
     }
 }

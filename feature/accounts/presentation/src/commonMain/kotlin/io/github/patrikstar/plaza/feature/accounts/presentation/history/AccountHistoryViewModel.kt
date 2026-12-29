@@ -15,6 +15,7 @@ import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
+import io.github.patrikstar.plaza.core.presentation.format.rateText
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
@@ -31,7 +32,6 @@ import io.github.patrikstar.plaza.feature.accounts.domain.AccountsRepository
 import io.github.patrikstar.plaza.feature.accounts.presentation.groupIban
 import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenBank
 import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenTransfers
-import io.github.patrikstar.plaza.feature.accounts.presentation.rateText
 import io.github.patrikstar.plaza.feature.split.api.BankPaymentInSplit
 import io.github.patrikstar.plaza.feature.split.api.SplitBankPaymentsSource
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -222,6 +222,7 @@ public class AccountHistoryViewModel internal constructor(
                         when (error.code) {
                             AccountsErrorCodes.NOT_EMPTY -> showDialog(AccountHistoryDialog.NotEmpty)
                             AccountsErrorCodes.PAYMENT_PENDING -> showDialog(AccountHistoryDialog.PaymentPending)
+                            AccountsErrorCodes.LOAN_OPEN -> showDialog(AccountHistoryDialog.LoanOpen)
                             AccountsErrorCodes.SAVINGS_OPEN -> showDialog(AccountHistoryDialog.SavingsOpen)
                             else -> showError(error)
                         }

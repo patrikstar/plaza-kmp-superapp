@@ -6,12 +6,12 @@ import io.github.patrikstar.plaza.core.common.outcome.onError
 import io.github.patrikstar.plaza.core.common.outcome.onSuccess
 import io.github.patrikstar.plaza.core.navigation.Navigator
 import io.github.patrikstar.plaza.core.presentation.MviViewModel
+import io.github.patrikstar.plaza.core.presentation.format.rateText
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AccountRules
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsErrorCodes
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsRepository
-import io.github.patrikstar.plaza.feature.accounts.presentation.rateText
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import kotlin.uuid.Uuid
 import kotlinx.coroutines.flow.Flow

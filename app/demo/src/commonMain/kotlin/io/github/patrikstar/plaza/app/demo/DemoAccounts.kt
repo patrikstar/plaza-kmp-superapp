@@ -37,6 +37,9 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
     /** Told the ids, also of the cards that go with their account. */
     var onCardsClosed: (Set<String>) -> Unit = {}
 
+    /** A loan in a currency keeps its current account open. */
+    var hasOpenLoanIn: (currency: String) -> Boolean = { false }
+
     init {
         val story = DemoAccountsStory(clock.now(), timeZone)
         story.accounts.forEach { accounts[it.id] = it }
@@ -151,6 +154,7 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
         if (findOpenIn(account.currency, AccountKinds.SAVINGS) != null) {
             return conflict(AccountsApiErrorCodes.SAVINGS_OPEN)
         }
+        if (hasOpenLoanIn(account.currency)) return conflict(AccountsApiErrorCodes.LOAN_OPEN)
         val isWaiting = lines.values.any { it.accountId == id && it.status == TransactionStatuses.PENDING }
         if (isWaiting) return conflict(AccountsApiErrorCodes.PAYMENT_PENDING)
         if (account.balanceMinor != 0L) return conflict(AccountsApiErrorCodes.NOT_EMPTY)

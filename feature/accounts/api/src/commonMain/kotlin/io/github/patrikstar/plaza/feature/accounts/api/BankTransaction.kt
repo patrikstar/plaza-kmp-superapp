@@ -54,6 +54,12 @@ public enum class TransactionKind(public val key: String, public val isIncoming:
 
     /** What savings have earned (ADR-055). */
     Interest("interest", isIncoming = true),
+
+    /** What the bank has lent (ADR-055). */
+    LoanPayout("loan_payout", isIncoming = true),
+
+    /** A payment of a loan. */
+    LoanPayment("loan_payment", isIncoming = false),
     ;
 
     public companion object {

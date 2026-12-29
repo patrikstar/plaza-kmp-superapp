@@ -24,6 +24,8 @@ import io.github.patrikstar.plaza.feature.accounts.ui.resources.in_split
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_card_payment
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_income
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_interest
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_loan_payment
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_loan_payout
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_payment_in
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_payment_out
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_refund
@@ -105,6 +107,8 @@ internal fun transactionSubtitle(item: HistoryItem.Transaction): String {
         TransactionKindUi.PaymentIn -> stringResource(Res.string.kind_payment_in)
         TransactionKindUi.Refund -> stringResource(Res.string.kind_refund)
         TransactionKindUi.Interest -> stringResource(Res.string.kind_interest)
+        TransactionKindUi.LoanPayout -> stringResource(Res.string.kind_loan_payout)
+        TransactionKindUi.LoanPayment -> stringResource(Res.string.kind_loan_payment)
     }
     val time = clockTime(item.hour, item.minute)
     if (item.isInSplit) {

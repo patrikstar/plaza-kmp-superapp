@@ -149,6 +149,15 @@ class MainFlowsTest {
         click(hasText("Close"))
         waitFor(overview)
         compose.waitUntilDoesNotExist(savings, TIMEOUT_MILLIS)
+        // The loan is paid from the account, too.
+        val loan = hasContentDescription("Loan, UAH", substring = true)
+        compose.onAllNodes(overview).onFirst().performScrollToNode(loan)
+        click(loan)
+        click(hasText("Pay off early"))
+        click(hasText("Pay off"))
+        waitFor(hasText("Repaid on", substring = true))
+        click(hasContentDescription("Back"))
+        waitFor(overview)
         compose.onAllNodes(
             overview,
         ).onFirst().performScrollToNode(hasContentDescription("Currency account, €", substring = true))
@@ -169,6 +178,29 @@ class MainFlowsTest {
 
         waitFor(hasContentDescription("Open another account", substring = true))
         waitFor(hasText("Recent on Currency account"))
+    }
+
+    @Test
+    fun anApplicationBecomesALoan() {
+        val overview = hasScrollToNodeAction() and hasAnyDescendant(hasText("Split"))
+        val getLoan = hasContentDescription("Get a loan", substring = true)
+        waitFor(overview)
+        compose.onAllNodes(overview).onFirst().performScrollToNode(getLoan)
+        click(getLoan)
+        // There is a loan in hryvnias already.
+        click(hasText("EUR"))
+        type("How much you need", "1000")
+        type("Income a month", "3000")
+        waitFor(hasText("Employed"))
+        compose.onNode(hasText("Employed")).performScrollTo().performClick()
+        click(hasText("Send the application"))
+        waitFor(hasText("The bank is deciding"))
+        click(hasText("Open the loan"))
+        waitFor(hasContentDescription("Left to pay back €1,000.00"))
+        click(hasContentDescription("Back"))
+        waitFor(overview)
+        compose.onAllNodes(overview).onFirst()
+            .performScrollToNode(hasContentDescription("Loan, €1,000.00", substring = true))
     }
 
     /** The card pays for Netflix. */

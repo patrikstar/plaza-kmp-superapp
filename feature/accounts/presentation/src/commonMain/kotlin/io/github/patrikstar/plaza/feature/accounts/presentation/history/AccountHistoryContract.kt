@@ -127,6 +127,8 @@ public enum class TransactionKindUi {
     PaymentIn,
     Refund,
     Interest,
+    LoanPayout,
+    LoanPayment,
 }
 
 /** Where the payment of a line is; why one was rejected is on the payment's own screen. */
@@ -191,6 +193,9 @@ public sealed interface AccountHistoryDialog : ScreenDialog.FeatureDialog {
 
     /** The savings in this currency have to be closed first. */
     public data object SavingsOpen : AccountHistoryDialog
+
+    /** A loan in this currency has to be paid back first. */
+    public data object LoanOpen : AccountHistoryDialog
 
     /** The money has to leave the account first. */
     public data object NotEmpty : AccountHistoryDialog

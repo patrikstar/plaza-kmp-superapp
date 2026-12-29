@@ -30,8 +30,11 @@ extension HistoryItemDayHeader {
     var text: String {
         if isToday { return String(localized: "Today") }
         if isYesterday { return String(localized: "Yesterday") }
-        return date().formatted(date: .long, time: .omitted)
+        return longText
     }
+
+    /// "December 18, 2026", also for a day that is near.
+    var longText: String { date().formatted(date: .long, time: .omitted) }
 
     /// "Yesterday, 18:29".
     func text(hour: Int32, minute: Int32) -> String {
@@ -77,6 +80,8 @@ extension HistoryItemTransaction {
         case .paymentIn: String(localized: "Received")
         case .refund: String(localized: "Refund")
         case .interest: String(localized: "Interest")
+        case .loanPayout: String(localized: "Loan")
+        case .loanPayment: String(localized: "Loan payment")
         }
     }
 }

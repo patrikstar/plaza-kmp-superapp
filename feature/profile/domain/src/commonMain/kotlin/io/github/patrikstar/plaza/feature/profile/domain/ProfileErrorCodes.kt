@@ -7,4 +7,7 @@ public object ProfileErrorCodes {
 
     /** At the deletion: a purchase or a sale isn't over (ADR-050). */
     public const val MONEY_HELD: String = "auth.profile.money_held"
+
+    /** At the deletion: a loan isn't paid back (ADR-055). */
+    public const val LOAN_OPEN: String = "auth.profile.loan_open"
 }

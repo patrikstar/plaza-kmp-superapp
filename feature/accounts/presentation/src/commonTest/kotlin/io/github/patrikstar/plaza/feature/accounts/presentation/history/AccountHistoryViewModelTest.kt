@@ -151,6 +151,7 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
         for ((code, dialog) in listOf(
             AccountsErrorCodes.PAYMENT_PENDING to AccountHistoryDialog.PaymentPending,
             AccountsErrorCodes.NOT_EMPTY to AccountHistoryDialog.NotEmpty,
+            AccountsErrorCodes.LOAN_OPEN to AccountHistoryDialog.LoanOpen,
             AccountsErrorCodes.SAVINGS_OPEN to AccountHistoryDialog.SavingsOpen,
         )) {
             repository.closeOutcomes += Outcome.Failure(AppError(code))

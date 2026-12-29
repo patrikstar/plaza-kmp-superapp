@@ -133,6 +133,7 @@ class AccountsSyncTest {
     fun theAppOffersWhatTheServerAccepts() {
         assertEquals(AccountsRules.CURRENCIES, AccountRules.CURRENCIES.map { it.code })
         assertEquals(AccountsApiErrorCodes.CURRENCY_TAKEN, AccountsErrorCodes.CURRENCY_TAKEN)
+        assertEquals(AccountsApiErrorCodes.LOAN_OPEN, AccountsErrorCodes.LOAN_OPEN)
         assertEquals(AccountsApiErrorCodes.IDENTITY_REQUIRED, AccountsErrorCodes.IDENTITY_REQUIRED)
         assertEquals(AccountsRules.MAX_ACCOUNT_NAME_LENGTH, AccountRules.MAX_NAME_LENGTH)
     }

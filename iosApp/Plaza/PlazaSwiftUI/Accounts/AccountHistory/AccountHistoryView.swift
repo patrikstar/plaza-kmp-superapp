@@ -59,7 +59,7 @@ private extension AccountHistoryUiState {
     )
 }
 
-/// Closing an account (ADR-046): the question, or what is in the way.
+/// Closing an account (ADR-046) or savings (ADR-055): the question, or what is in the way.
 private struct CloseAccountAlerts: ViewModifier {
     let overlays: ScreenOverlays
     let onConfirm: () -> Void
@@ -75,6 +75,32 @@ private struct CloseAccountAlerts: ViewModifier {
                 Button("Cancel", role: .cancel) {}
             } message: {
                 Text("All its cards stop working. This can’t be undone. The history stays under “Closed accounts”.")
+            }
+            .alert(
+                Text("Close “\((overlays.dialog as? AccountHistoryDialogConfirmCloseSavings)?.accountName ?? "")”?"),
+                isPresented: overlays.presents(AccountHistoryDialogConfirmCloseSavings.self, onDismiss: onDismiss)
+            ) {
+                Button("Close", role: .destructive, action: onConfirm)
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                let current = (overlays.dialog as? AccountHistoryDialogConfirmCloseSavings)?.toAccountName ?? ""
+                Text("The money and what it has earned until today go to “\(current)”. This can’t be undone. The history stays under “Closed accounts”.")
+            }
+            .alert(
+                Text("Savings in this currency are open"),
+                isPresented: overlays.presents(AccountHistoryDialogSavingsOpen.self, onDismiss: onDismiss)
+            ) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Close them first: their money comes to this account.")
+            }
+            .alert(
+                Text("A loan is paid from this account"),
+                isPresented: overlays.presents(AccountHistoryDialogLoanOpen.self, onDismiss: onDismiss)
+            ) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Pay the loan back first: its payments come from here.")
             }
             .alert(
                 Text("There is money on the account"),
@@ -180,6 +206,11 @@ struct AccountHistoryScreen: View {
                 )
                 // To copy and give to whoever pays me.
                 Text(verbatim: state.iban).textSelection(.enabled)
+                if let savings = state.savings {
+                    Text("\(savings.rate) a year")
+                    Text("Earned this month: \(savings.earned)")
+                    Text("Paid on \(savings.paidOn.longText)")
+                }
                 if let closedOn = state.closedOn { Text(verbatim: closedText(closedOn)) }
             }
             .plazaTextStyle(.caption)

@@ -19,6 +19,7 @@ internal val plazaMigrations: Array<Migration> =
         SplitSyncMigration,
         SplitAccountsMigration,
         SavingsMigration,
+        LoansMigration,
     )
 
 /**
@@ -287,6 +288,72 @@ internal object SavingsMigration : Migration(startVersion = 12, endVersion = 13)
         connection.execSQL("ALTER TABLE accounts_account ADD COLUMN kind TEXT NOT NULL DEFAULT 'current'")
         connection.execSQL("ALTER TABLE accounts_account ADD COLUMN rate_basis_points INTEGER")
         connection.execSQL("UPDATE accounts_sync SET version = 0")
+    }
+}
+
+/** There are loans (ADR-055). The next sync fills their tables. */
+internal object LoansMigration : Migration(startVersion = 13, endVersion = 14) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS loans_loan (
+                id TEXT NOT NULL,
+                currency_code TEXT NOT NULL,
+                amount_minor INTEGER NOT NULL,
+                months INTEGER NOT NULL,
+                rate_basis_points INTEGER NOT NULL,
+                started_on TEXT NOT NULL,
+                status TEXT NOT NULL,
+                owed_minor INTEGER NOT NULL,
+                payoff_minor INTEGER NOT NULL,
+                repaid_on TEXT,
+                PRIMARY KEY(id)
+            )
+            """,
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS loans_payment (
+                loan_id TEXT NOT NULL,
+                number INTEGER NOT NULL,
+                due_on TEXT NOT NULL,
+                amount_minor INTEGER NOT NULL,
+                status TEXT NOT NULL,
+                paid_on TEXT,
+                PRIMARY KEY(loan_id, number),
+                FOREIGN KEY(loan_id) REFERENCES loans_loan(id) ON UPDATE NO ACTION ON DELETE CASCADE
+            )
+            """,
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS loans_application (
+                id TEXT NOT NULL,
+                currency_code TEXT NOT NULL,
+                amount_minor INTEGER NOT NULL,
+                months INTEGER NOT NULL,
+                rate_basis_points INTEGER NOT NULL,
+                status TEXT NOT NULL,
+                sent_at INTEGER NOT NULL,
+                rejection TEXT,
+                offer_minor INTEGER,
+                offer_ends_at INTEGER,
+                PRIMARY KEY(id)
+            )
+            """,
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS loans_terms (
+                currency_code TEXT NOT NULL,
+                position INTEGER NOT NULL,
+                rate_basis_points INTEGER NOT NULL,
+                min_minor INTEGER NOT NULL,
+                max_minor INTEGER NOT NULL,
+                PRIMARY KEY(currency_code)
+            )
+            """,
+        )
     }
 }
 

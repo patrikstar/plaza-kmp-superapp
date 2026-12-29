@@ -27,6 +27,8 @@
     <string name="close_account_pending_body">Its money may still come back. Close the account when the payment is completed.</string>
     <string name="close_account_savings_title">Savings in this currency are open</string>
     <string name="close_account_savings_body">Close them first: their money comes to this account.</string>
+    <string name="close_account_loan_title">A loan is paid from this account</string>
+    <string name="close_account_loan_body">Pay the loan back first: its payments come from here.</string>
     <string name="close_savings_body">The money and what it has earned until today go to “%1$s”. This can’t be undone. The history stays under “Closed accounts”.</string>
     <string name="account_closed_on">Closed · %1$s</string>
     <string name="closed_accounts_title">Closed accounts</string>
@@ -91,6 +93,8 @@
     <string name="kind_payment_in">Received</string>
     <string name="kind_refund">Refund</string>
     <string name="kind_interest">Interest</string>
+    <string name="kind_loan_payout">Loan</string>
+    <string name="kind_loan_payment">Loan payment</string>
     <string name="history_row_status_subtitle">%1$s · %2$s · %3$s</string>
     <string name="history_open_payment">Open the payment</string>
     <string name="payment_status_pending">Processing</string>

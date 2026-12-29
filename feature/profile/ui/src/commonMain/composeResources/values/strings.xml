@@ -32,4 +32,6 @@
     <string name="delete_profile_password_required">Enter your password</string>
     <string name="delete_profile_money_held_title">A purchase or a sale isn’t over</string>
     <string name="delete_profile_money_held_body">Its money is held. Finish it in the marketplace, or cancel it, and then delete the profile.</string>
+    <string name="delete_profile_loan_title">A loan isn’t paid back</string>
+    <string name="delete_profile_loan_body">Pay it back first, and then delete the profile.</string>
 </resources>

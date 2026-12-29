@@ -108,6 +108,7 @@ class ServerProfileRepositoryTest {
     fun errorCodesAreTheServers() {
         assertEquals(ProfileApiErrorCodes.PASSWORD_WRONG, ProfileErrorCodes.PASSWORD_WRONG)
         assertEquals(ProfileApiErrorCodes.MONEY_HELD, ProfileErrorCodes.MONEY_HELD)
+        assertEquals(ProfileApiErrorCodes.LOAN_OPEN, ProfileErrorCodes.LOAN_OPEN)
     }
 
     private fun assertFailure(code: String, outcome: Outcome<Unit>) =

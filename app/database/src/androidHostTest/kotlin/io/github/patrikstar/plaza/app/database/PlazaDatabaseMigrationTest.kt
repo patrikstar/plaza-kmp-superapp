@@ -268,6 +268,18 @@ class PlazaDatabaseMigrationTest {
         assertEquals(listOf("0"), query("SELECT version FROM accounts_sync"))
     }
 
+    @Test
+    fun version13KeepsTheAccountsAndGetsLoans() = runTest {
+        createDatabase(version = 13) {
+            execSQL("INSERT INTO accounts_sync (id, version) VALUES (1, 7)")
+        }
+
+        assertEquals(listOf("7"), query("SELECT version FROM accounts_sync"))
+        listOf("loans_loan", "loans_payment", "loans_application", "loans_terms").forEach { table ->
+            assertEquals(emptyList(), query("SELECT * FROM $table"))
+        }
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

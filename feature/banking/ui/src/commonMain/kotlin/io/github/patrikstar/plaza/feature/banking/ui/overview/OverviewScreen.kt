@@ -49,14 +49,19 @@ import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
 import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
+import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTint
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.presentation.ContentError
+import io.github.patrikstar.plaza.core.presentation.format.DateUi
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.HistoryItem
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.RecentTransaction
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.TransactionKindUi
 import io.github.patrikstar.plaza.feature.accounts.ui.history.RecentTransactionRow
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.LoanApplicationItem
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.LoanItem
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.LoanItemStatus
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.MiniAppItem
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewIntent
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewSlide
@@ -67,25 +72,36 @@ import io.github.patrikstar.plaza.feature.banking.presentation.overview.SavingsI
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.closed_accounts_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.ic_banking
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_application
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_application_offer
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_application_pending
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_confirm_identity
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_confirmed_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_review_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_empty_title
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_get_loan
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_get_loan_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting_afternoon
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting_evening
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting_morning
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loading
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loan
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loan_next
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loan_overdue
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loan_today
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_account
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_application
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_loan
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_profile
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_savings
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_savings_body
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_products
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_account_empty
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_card
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_card_empty
-import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_savings
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_savings_rate
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_send
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_show_all
@@ -185,7 +201,7 @@ internal fun OverviewScreen(
                     item(key = "payments") {
                         PaymentButtons(state.canTransfer, inFront?.accountId, onIntent, Modifier.padding(sides))
                     }
-                    savings(state, onIntent, sides)
+                    products(state, onIntent, sides)
                     shortcuts()
                     if (inFront != null) recent(inFront, onIntent, sides)
                     if (state.hasClosedAccounts) closedAccounts(onIntent)
@@ -232,21 +248,93 @@ private fun PaymentButtons(
     }
 }
 
-/** The savings I have, then the way to more of them (ADR-055). */
-private fun LazyListScope.savings(state: OverviewUiState, onIntent: (OverviewIntent) -> Unit, sides: PaddingValues) {
-    val rows: List<SavingsItem?> = state.savings + if (state.canOpenSavings) listOf(null) else emptyList()
-    if (rows.isEmpty()) return
-    item(key = "savings-header") {
-        SectionHeader(stringResource(Res.string.overview_savings), Modifier.padding(sides))
-    }
-    item(key = "savings") {
-        PlazaRowGroup(rows, Modifier.padding(sides)) { item ->
-            if (item != null) {
-                SavingsRow(item, onClick = { onIntent(OverviewIntent.SavingsClicked(item.accountId)) })
-            } else {
-                OpenSavingsRow(onClick = { onIntent(OverviewIntent.OpenSavingsClicked) })
+/** Under the slider: the savings and loans I have, then the ways to more of them (ADR-055). */
+private fun LazyListScope.products(state: OverviewUiState, onIntent: (OverviewIntent) -> Unit, sides: PaddingValues) {
+    val rows = buildList<@Composable () -> Unit> {
+        state.savings.forEach { item ->
+            add { SavingsRow(item, onClick = { onIntent(OverviewIntent.SavingsClicked(item.accountId)) }) }
+        }
+        state.loans.forEach { item ->
+            add { LoanRow(item, onClick = { onIntent(OverviewIntent.LoanClicked(item.id)) }) }
+        }
+        state.loanApplications.forEach { item ->
+            add {
+                LoanApplicationRow(item, onClick = { onIntent(OverviewIntent.LoanApplicationClicked(item.id)) })
             }
         }
+        if (state.canOpenSavings) {
+            add {
+                NewProductRow(
+                    title = stringResource(Res.string.overview_open_savings),
+                    body = stringResource(Res.string.overview_open_savings_body),
+                    onClick = { onIntent(OverviewIntent.OpenSavingsClicked) },
+                )
+            }
+        }
+        if (state.canGetLoan) {
+            add {
+                NewProductRow(
+                    title = stringResource(Res.string.overview_get_loan),
+                    body = stringResource(Res.string.overview_get_loan_body),
+                    onClick = { onIntent(OverviewIntent.GetLoanClicked) },
+                )
+            }
+        }
+    }
+    if (rows.isEmpty()) return
+    item(key = "products-header") {
+        SectionHeader(stringResource(Res.string.overview_products), Modifier.padding(sides))
+    }
+    item(key = "products") { PlazaRowGroup(rows, Modifier.padding(sides)) { row -> row() } }
+}
+
+/** The state in words, never color alone (ADR-010). */
+@Composable
+private fun LoanRow(item: LoanItem, onClick: () -> Unit) {
+    val title = stringResource(Res.string.overview_loan)
+    val state = when (item.status) {
+        LoanItemStatus.OnSchedule ->
+            stringResource(Res.string.overview_loan_next, item.due, PlazaStrings.shortDate(item.on))
+        LoanItemStatus.DueToday -> stringResource(Res.string.overview_loan_today, item.due)
+        LoanItemStatus.Overdue -> stringResource(Res.string.overview_loan_overdue, item.due)
+    }
+    PlazaGroupedRow(
+        title = title,
+        subtitle = state,
+        onClick = onClick,
+        onClickLabel = stringResource(Res.string.overview_open_loan),
+        contentDescription = "$title, ${item.owed}, $state",
+        leading = { TintTile("%", PlazaTint.of(title)) },
+    ) {
+        AmountText(
+            formattedAmount = item.owed,
+            direction = if (item.status ==
+                LoanItemStatus.Overdue
+            ) {
+                AmountDirection.Negative
+            } else {
+                AmountDirection.Neutral
+            },
+            accessibilityLabel = item.owed,
+        )
+    }
+}
+
+@Composable
+private fun LoanApplicationRow(item: LoanApplicationItem, onClick: () -> Unit) {
+    val title = stringResource(Res.string.overview_application)
+    val state = stringResource(
+        if (item.isOffer) Res.string.overview_application_offer else Res.string.overview_application_pending,
+    )
+    PlazaGroupedRow(
+        title = title,
+        subtitle = state,
+        onClick = onClick,
+        onClickLabel = stringResource(Res.string.overview_open_application),
+        contentDescription = "$title, ${item.amount}, $state",
+        leading = { TintTile("%", PlazaTint.of(title)) },
+    ) {
+        AmountText(item.amount, AmountDirection.Neutral, accessibilityLabel = item.amount)
     }
 }
 
@@ -270,9 +358,7 @@ private fun SavingsRow(item: SavingsItem, onClick: () -> Unit) {
 }
 
 @Composable
-private fun OpenSavingsRow(onClick: () -> Unit) {
-    val title = stringResource(Res.string.overview_open_savings)
-    val body = stringResource(Res.string.overview_open_savings_body)
+private fun NewProductRow(title: String, body: String, onClick: () -> Unit) {
     PlazaGroupedRow(
         title = title,
         subtitle = body,
@@ -456,6 +542,12 @@ private val previewState = OverviewUiState(
     ),
     savings = listOf(SavingsItem("s", "Savings", "10%", "₴ 25 400,00")),
     canOpenSavings = true,
+    loans = listOf(
+        LoanItem("l", "₴ 51 052,84", "₴ 5 673,58", DateUi(2027, 1, 5), LoanItemStatus.OnSchedule),
+        LoanItem("o", "€ 820,00", "€ 174,60", DateUi(2026, 12, 5), LoanItemStatus.Overdue),
+    ),
+    loanApplications = listOf(LoanApplicationItem("a", "\$ 500,00", isOffer = true)),
+    canGetLoan = true,
 )
 
 @Preview

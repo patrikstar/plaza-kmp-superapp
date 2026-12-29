@@ -2,6 +2,8 @@ package io.github.patrikstar.plaza.feature.loans.contract
 
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.plus
 
 /**
@@ -9,6 +11,9 @@ import kotlinx.datetime.plus
  * takes the payments, and the apps, which show them before anything is sent.
  */
 public object LoanSchedule {
+    /** The bank's day is Kyiv's, wherever the phone is. By the older name: not every phone knows the new one. */
+    public val TIME_ZONE: TimeZone = TimeZoneContext.System.get("Europe/Kiev")
+
     /**
      * The smallest payment that is never followed by a bigger one: the last month only takes what is left.
      *

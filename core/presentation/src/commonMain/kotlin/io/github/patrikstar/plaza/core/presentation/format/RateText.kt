@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.feature.accounts.presentation
+package io.github.patrikstar.plaza.core.presentation.format
 
 /** 1000 -> "10%", 250 -> "2.5%": a yearly rate in hundredths of a percent. */
 public fun rateText(basisPoints: Int): String {

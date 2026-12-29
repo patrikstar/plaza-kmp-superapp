@@ -138,6 +138,8 @@ private struct RouteView: View {
             ChatDestination(route: chat)
         } else if let kyc = route as? any KycRoute {
             KycDestination(route: kyc)
+        } else if let loans = route as? any LoansRoute {
+            LoansDestination(route: loans)
         } else if let marketplace = route as? any MarketplaceRoute {
             MarketplaceDestination(route: marketplace)
         } else if let profile = route as? any ProfileRoute {
