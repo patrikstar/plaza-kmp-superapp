@@ -76,6 +76,7 @@ extension HistoryItemTransaction {
         case .paymentOut: String(localized: "Payment")
         case .paymentIn: String(localized: "Received")
         case .refund: String(localized: "Refund")
+        case .interest: String(localized: "Interest")
         }
     }
 }

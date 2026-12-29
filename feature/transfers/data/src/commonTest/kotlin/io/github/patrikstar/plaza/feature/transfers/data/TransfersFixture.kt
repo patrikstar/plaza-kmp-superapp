@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
 import io.github.patrikstar.plaza.feature.accounts.api.BankCard
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionCursor
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionPage
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
@@ -57,6 +58,8 @@ internal class FakeAccounts : AccountsSource {
     }
 
     override fun observeAccounts(): Flow<List<BankAccount>> = emptyFlow()
+
+    override fun observeSavings(): Flow<List<SavingsAccount>> = emptyFlow()
 
     override fun observeClosedAccounts(): Flow<List<BankAccount>> = emptyFlow()
 

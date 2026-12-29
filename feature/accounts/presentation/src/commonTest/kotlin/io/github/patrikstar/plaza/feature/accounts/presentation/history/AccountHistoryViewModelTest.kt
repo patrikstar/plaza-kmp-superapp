@@ -11,6 +11,7 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
 import io.github.patrikstar.plaza.core.testing.FakeMoneyFormatter
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.core.testing.uah
+import io.github.patrikstar.plaza.feature.accounts.api.AccountId
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.api.AmountRange
 import io.github.patrikstar.plaza.feature.accounts.api.DayRange
@@ -24,6 +25,7 @@ import io.github.patrikstar.plaza.feature.accounts.presentation.testing.EVERYDAY
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.FakeAccountsRepository
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.FakeOpenTransfers
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.Home
+import io.github.patrikstar.plaza.feature.accounts.presentation.testing.PIGGY_BANK
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.SAVINGS
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.TODAY
 import io.github.patrikstar.plaza.feature.accounts.presentation.testing.TRAVEL
@@ -55,9 +57,13 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
     private var paymentsInSplit: Flow<Map<String, BankPaymentInSplit>> = flowOf(emptyMap())
     private val navigator = Navigator(Home).apply { navigate(AccountsRoute.AccountHistory(EVERYDAY.id.value)) }
 
-    private fun viewModel(cardId: String? = null, navigator: Navigator = this.navigator) =
+    private fun viewModel(
+        cardId: String? = null,
+        navigator: Navigator = this.navigator,
+        accountId: AccountId = EVERYDAY.id,
+    ) =
         AccountHistoryViewModel(
-            AccountsRoute.AccountHistory(EVERYDAY.id.value, cardId),
+            AccountsRoute.AccountHistory(accountId.value, cardId),
             repository,
             FakeMoneyFormatter,
             { TODAY },
@@ -99,6 +105,43 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
     }
 
     @Test
+    fun savingsShowWhatTheyEarnAndCloseWithTheirMoney() {
+        repository.accounts.value = listOf(EVERYDAY)
+        repository.savings.value = listOf(PIGGY_BANK)
+        val viewModel = viewModel(accountId = PIGGY_BANK.account.id)
+
+        val state = viewModel.state.value
+        assertEquals("Piggy bank" to "", state.accountName to state.iban)
+        assertEquals(
+            SavingsUi("10%", "UAH 1041", HistoryItem.DayHeader(2027, 1, 1, isToday = false, isYesterday = false)),
+            state.savings,
+        )
+        assertTrue(state.canTransfer && state.canClose)
+
+        viewModel.onIntent(AccountHistoryIntent.CloseClicked)
+        assertEquals(
+            AccountHistoryDialog.ConfirmCloseSavings("Piggy bank", "Everyday"),
+            viewModel.overlays.value.dialog,
+        )
+        viewModel.onIntent(AccountHistoryIntent.CloseConfirmed)
+        assertNull(viewModel.overlays.value.dialog)
+        assertEquals(emptyList(), repository.savings.value)
+    }
+
+    @Test
+    fun savingsKeepTheirCurrentAccountOpen() {
+        repository.accounts.value = listOf(EVERYDAY.copy(balance = uah(0)))
+        repository.savings.value = listOf(PIGGY_BANK)
+        val viewModel = viewModel()
+        assertTrue(viewModel.state.value.canTransfer)
+        assertNull(viewModel.state.value.savings)
+
+        viewModel.onIntent(AccountHistoryIntent.CloseClicked)
+
+        assertEquals(AccountHistoryDialog.SavingsOpen, viewModel.overlays.value.dialog)
+    }
+
+    @Test
     fun saysWhatKeepsAnAccountFromClosing() {
         val withMoney = viewModel()
         withMoney.onIntent(AccountHistoryIntent.CloseClicked)
@@ -108,6 +151,7 @@ class AccountHistoryViewModelTest : MainDispatcherTest() {
         for ((code, dialog) in listOf(
             AccountsErrorCodes.PAYMENT_PENDING to AccountHistoryDialog.PaymentPending,
             AccountsErrorCodes.NOT_EMPTY to AccountHistoryDialog.NotEmpty,
+            AccountsErrorCodes.SAVINGS_OPEN to AccountHistoryDialog.SavingsOpen,
         )) {
             repository.closeOutcomes += Outcome.Failure(AppError(code))
             val viewModel = viewModel()

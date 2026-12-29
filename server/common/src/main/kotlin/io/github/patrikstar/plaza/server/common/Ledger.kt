@@ -3,13 +3,19 @@ package io.github.patrikstar.plaza.server.common
 import io.github.patrikstar.plaza.shared.kernel.Currency
 import java.util.UUID
 
-/** An account as whoever moves money sees it. */
+/**
+ * An account as whoever moves money sees it.
+ *
+ * @property isCurrent whether it is for everyday money. With any other, like savings, only its owner's own transfers work: nobody
+ *   else pays to it, and nothing is paid from it (ADR-055).
+ */
 data class LedgerAccount(
     val id: UUID,
     val userId: UUID,
     val name: String,
     val currency: Currency,
     val isOpen: Boolean,
+    val isCurrent: Boolean,
 )
 
 /** An open card of an open [account]. */
@@ -24,7 +30,7 @@ interface Ledger {
     /** Open or closed. */
     fun find(accountId: UUID): LedgerAccount?
 
-    /** The open account with this IBAN. */
+    /** The open current account with this IBAN. */
     fun findByIban(iban: String): LedgerAccount?
 
     /** The open account this card spends from; `null` also when the card is closed. */
@@ -33,7 +39,7 @@ interface Ledger {
     /** `null` also when it is closed, or its account is. */
     fun findCard(cardId: UUID): LedgerCard?
 
-    /** The open accounts of [userId]: one in a currency (ADR-038). */
+    /** The open current accounts of [userId]: one in a currency (ADR-038). */
     fun openAccounts(userId: UUID): List<LedgerAccount>
 
     /**

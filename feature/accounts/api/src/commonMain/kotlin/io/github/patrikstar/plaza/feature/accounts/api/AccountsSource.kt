@@ -9,12 +9,15 @@ import kotlinx.coroutines.flow.Flow
  */
 public interface AccountsSource {
     /**
-     * Every open account with its balance, as [AccountRules.inDisplayOrder] has them; follows every change. Until the
+     * Every open current account with its balance, as [AccountRules.inDisplayOrder] has them; follows every change. Until the
      * first copy is here it is asked for, and the flow fails when that does: "not loaded" is never shown as "no accounts".
      */
     public fun observeAccounts(): Flow<List<BankAccount>>
 
-    /** Those that were closed, the last closed first. Only their history is left. */
+    /** The open savings in the same order; empty when there are none. */
+    public fun observeSavings(): Flow<List<SavingsAccount>>
+
+    /** Accounts of any kind that were closed, the last closed first. Only their history is left. */
     public fun observeClosedAccounts(): Flow<List<BankAccount>>
 
     /** Every open card of an open account, in the bank's order: those of one account, the oldest first. */

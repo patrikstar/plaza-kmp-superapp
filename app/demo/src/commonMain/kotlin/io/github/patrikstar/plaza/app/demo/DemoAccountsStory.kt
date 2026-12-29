@@ -19,11 +19,12 @@ import kotlinx.datetime.LocalTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.minus
+import kotlinx.datetime.plus
 import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 
 /**
- * The demo's accounts: three, each with a card, and about four months of history that end now.
+ * The demo's accounts: three, each with a card, savings, and about four months of history that end now.
  * Made from a fixed random seed: every demo tells the same story, moved to its own dates.
  */
 internal class DemoAccountsStory(private val now: Instant, private val timeZone: TimeZone) {
@@ -34,7 +35,10 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
     private val euros = account(EUROS, "Currency account", "EUR", "2600700012345678902")
     private val dollars = account("dollars", "Currency account", "USD", "2600700012345678903")
 
-    val accounts: List<AccountResponse> = listOf(regular, euros, dollars)
+    private val savings = account("savings", "Savings", "UAH", "2600700012345678904")
+        .copy(kind = AccountKinds.SAVINGS, rateBasisPoints = demoSavingsRate("UAH"))
+
+    val accounts: List<AccountResponse> = listOf(regular, euros, dollars, savings)
 
     val cards: List<CardResponse> = listOf(
         card(regular, "visa", "123456482", cvv = "417", expiryMonth = 8, years = 3),
@@ -44,7 +48,7 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
 
     val lines: List<TransactionResponse> = buildList {
         val firstDay = today.minus(HISTORY_DAYS, DateTimeUnit.DAY)
-        add(line(regular, 50_000_00, TransactionKinds.WELCOME_BONUS, "Plaza Bank", firstDay, OPENING_HOUR))
+        add(line(regular, 50_000_00, TransactionKinds.WELCOME_BONUS, BANK_NAME, firstDay, OPENING_HOUR))
         add(line(euros, 1_200_00, TransactionKinds.INCOME, "Northwind Studio", firstDay, OPENING_HOUR))
         add(line(dollars, 850_00, TransactionKinds.INCOME, "Contoso Conference", firstDay, OPENING_HOUR))
         for (daysAgo in HISTORY_DAYS - 1 downTo 0) {
@@ -57,6 +61,7 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
             repeat(random.nextInt(1, 4)) { add(purchase(regular, date, hryvniaMerchants.pick())) }
             if (random.nextInt(4) == 0) add(purchase(euros, date, euroMerchants.pick()))
         }
+        addSavings(firstDay)
         // Today's story ends now.
         removeAll { it.occurredAt > now.toEpochMilliseconds() }
         (demoPayments(now) + demoOrderPayments(now)).forEach {
@@ -64,6 +69,22 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
             if (it.status == PaymentStatuses.REJECTED) add(refund(it))
         }
         demoOrders(now).filter { it.isMineToSell && it.status == OrderStatuses.COMPLETED }.forEach { add(sale(it)) }
+    }
+
+    /** A part of every salary is put aside, and every month brings its interest. */
+    private fun MutableList<TransactionResponse>.addSavings(firstDay: LocalDate) {
+        generateSequence(firstDay) { it.plus(1, DateTimeUnit.DAY) }.takeWhile { it <= today }.forEach { date ->
+            when (date.day) {
+                1 -> {
+                    val earned = savingsInterest(savings, this, date.minus(1, DateTimeUnit.MONTH), until = date)
+                    if (earned > 0) add(line(savings, earned, TransactionKinds.INTEREST, BANK_NAME, date, OPENING_HOUR))
+                }
+                SAVING_DAY -> {
+                    add(line(regular, -SAVED, TransactionKinds.TRANSFER_OUT, savings.name, date, hour = 10))
+                    add(line(savings, SAVED, TransactionKinds.TRANSFER_IN, regular.name, date, hour = 10))
+                }
+            }
+        }
     }
 
     private fun purchase(account: AccountResponse, date: LocalDate, merchant: Merchant): TransactionResponse {
@@ -165,11 +186,14 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
         const val SEED = 2026
         const val HISTORY_DAYS = 120
         const val OPENING_HOUR = 9
+        const val SAVING_DAY = 6
+        const val SAVED = 8_000_00L
         const val FIRST_SHOPPING_HOUR = 8
         const val LAST_SHOPPING_HOUR = 21
     }
 }
 
+internal const val BANK_NAME = "Plaza Bank"
 internal const val REGULAR = "regular"
 internal const val EUROS = "euros"
 

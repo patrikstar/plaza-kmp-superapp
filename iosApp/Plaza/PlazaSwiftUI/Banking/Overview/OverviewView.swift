@@ -37,7 +37,7 @@ struct OverviewView: View {
 private extension OverviewUiState {
     static let loading = OverviewUiState(
         isLoading: true, userName: nil, partOfDay: .morning, miniApps: [], slides: [], identity: nil,
-        hasClosedAccounts: false
+        hasClosedAccounts: false, savings: [], canOpenSavings: false
     )
 }
 
@@ -352,7 +352,7 @@ private struct MiniAppAppearance {
                     ),
                     OverviewSlideIssueCard.shared,
                 ],
-                identity: .confirmed, hasClosedAccounts: true
+                identity: .confirmed, hasClosedAccounts: true, savings: [], canOpenSavings: false
             ),
             send: { _ in }
         )

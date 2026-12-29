@@ -82,6 +82,26 @@ After that the app works without the server. "Something went wrong" on sign-in m
 An app installed before this had an older database: if it crashes at the start, clear its data
 (`adb shell pm clear io.github.patrikstar.plaza`).
 
+## Accounts to test with
+
+One command empties the local database and fills it with people in different situations (ADR-055). **Everything in it is
+deleted.** Stop the server first; PostgreSQL has to run.
+
+```sh
+./gradlew :server:app:seedTestAccounts
+```
+
+The password of all of them is `correct horse`; codes arrive in Mailpit as always.
+
+| Email | What it has |
+|---|---|
+| `new@example.com` | Just signed up, identity not checked |
+| `simple@example.com` | One account in UAH with a card: for opening and applying |
+| `saver@example.com` | UAH, EUR and USD accounts with cards, savings in UAH and EUR with six months of interest |
+
+The months are counted back from today, and the interest is paid by the server itself, not written by hand. An app that was
+signed in before has to sign in again.
+
 ## Good to know
 
 - **Look into the database:** `docker compose exec postgres psql -U plaza` (`\dt` lists tables, `\q` leaves).

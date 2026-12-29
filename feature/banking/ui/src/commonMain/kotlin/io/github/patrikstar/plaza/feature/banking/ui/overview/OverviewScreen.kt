@@ -31,18 +31,22 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import io.github.patrikstar.plaza.core.designsystem.component.AmountDirection
+import io.github.patrikstar.plaza.core.designsystem.component.AmountText
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppAppearance
 import io.github.patrikstar.plaza.core.designsystem.component.MiniAppShortcut
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCard
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaGroupedRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaRowGroup
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.StateMessage
+import io.github.patrikstar.plaza.core.designsystem.component.TintTile
 import io.github.patrikstar.plaza.core.designsystem.overlay.ContentErrorMessage
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
@@ -59,6 +63,7 @@ import io.github.patrikstar.plaza.feature.banking.presentation.overview.Overview
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewUiState
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.OverviewViewModel
 import io.github.patrikstar.plaza.feature.banking.presentation.overview.PartOfDay
+import io.github.patrikstar.plaza.feature.banking.presentation.overview.SavingsItem
 import io.github.patrikstar.plaza.feature.banking.ui.resources.Res
 import io.github.patrikstar.plaza.feature.banking.ui.resources.closed_accounts_title
 import io.github.patrikstar.plaza.feature.banking.ui.resources.ic_banking
@@ -72,11 +77,16 @@ import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_greeting_morning
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_loading
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_account
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_history
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_profile
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_savings
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_open_savings_body
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_account
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_account_empty
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_card
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_recent_card_empty
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_savings
+import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_savings_rate
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_send
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_show_all
 import io.github.patrikstar.plaza.feature.banking.ui.resources.overview_show_review
@@ -175,6 +185,7 @@ internal fun OverviewScreen(
                     item(key = "payments") {
                         PaymentButtons(state.canTransfer, inFront?.accountId, onIntent, Modifier.padding(sides))
                     }
+                    savings(state, onIntent, sides)
                     shortcuts()
                     if (inFront != null) recent(inFront, onIntent, sides)
                     if (state.hasClosedAccounts) closedAccounts(onIntent)
@@ -219,6 +230,57 @@ private fun PaymentButtons(
             modifier = Modifier.weight(1f),
         )
     }
+}
+
+/** The savings I have, then the way to more of them (ADR-055). */
+private fun LazyListScope.savings(state: OverviewUiState, onIntent: (OverviewIntent) -> Unit, sides: PaddingValues) {
+    val rows: List<SavingsItem?> = state.savings + if (state.canOpenSavings) listOf(null) else emptyList()
+    if (rows.isEmpty()) return
+    item(key = "savings-header") {
+        SectionHeader(stringResource(Res.string.overview_savings), Modifier.padding(sides))
+    }
+    item(key = "savings") {
+        PlazaRowGroup(rows, Modifier.padding(sides)) { item ->
+            if (item != null) {
+                SavingsRow(item, onClick = { onIntent(OverviewIntent.SavingsClicked(item.accountId)) })
+            } else {
+                OpenSavingsRow(onClick = { onIntent(OverviewIntent.OpenSavingsClicked) })
+            }
+        }
+    }
+}
+
+@Composable
+private fun SavingsRow(item: SavingsItem, onClick: () -> Unit) {
+    val rate = stringResource(Res.string.overview_savings_rate, item.rate)
+    PlazaGroupedRow(
+        title = item.name,
+        subtitle = rate,
+        onClick = onClick,
+        onClickLabel = stringResource(Res.string.overview_open_history),
+        contentDescription = "${item.name}, $rate, ${item.balance}",
+        leading = { TintTile(item.name) },
+    ) {
+        AmountText(
+            formattedAmount = item.balance,
+            direction = AmountDirection.Neutral,
+            accessibilityLabel = item.balance,
+        )
+    }
+}
+
+@Composable
+private fun OpenSavingsRow(onClick: () -> Unit) {
+    val title = stringResource(Res.string.overview_open_savings)
+    val body = stringResource(Res.string.overview_open_savings_body)
+    PlazaGroupedRow(
+        title = title,
+        subtitle = body,
+        onClick = onClick,
+        onClickLabel = title,
+        contentDescription = "$title, $body",
+        leading = { TintTile("+") },
+    )
 }
 
 private fun LazyListScope.shortcuts(
@@ -392,6 +454,8 @@ private val previewState = OverviewUiState(
         OverviewSlide.Card(previewFace, "a", "Regular account", "UAH", previewRecent),
         OverviewSlide.IssueCard,
     ),
+    savings = listOf(SavingsItem("s", "Savings", "10%", "₴ 25 400,00")),
+    canOpenSavings = true,
 )
 
 @Preview

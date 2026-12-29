@@ -9,8 +9,11 @@ import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.core.testing.eur
 import io.github.patrikstar.plaza.core.testing.uah
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
+import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionKind
 import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
 import io.github.patrikstar.plaza.feature.banking.presentation.navigation.BankingRoute
@@ -36,6 +39,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.test.runTest
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.LocalTime
 
@@ -89,6 +93,27 @@ class OverviewViewModelTest : MainDispatcherTest() {
         assertEquals(listOf("•••• 1111", "•••", "08/29"), listOf(card.face.number, card.face.cvv, card.face.expiry))
         assertEquals(listOf("everyday", "Everyday", "UAH"), listOf(card.accountId, card.accountName, card.currencyCode))
         assertTrue(state.canTransfer)
+    }
+
+    @Test
+    fun savingsAreNoSlidesAndOpenTheirHistory() {
+        repository.accounts.value = listOf(EVERYDAY)
+        val viewModel = viewModel()
+        assertTrue(viewModel.state.value.canOpenSavings)
+        assertFalse(viewModel.state.value.canTransfer)
+        viewModel.onIntent(OverviewIntent.OpenSavingsClicked)
+        assertEquals(AccountsRoute.OpenSavings, navigator.current)
+
+        val account = BankAccount(AccountId("piggy"), "Piggy bank", "UA21", uah(5_00), kind = AccountKind.Savings)
+        repository.savings.value = listOf(SavingsAccount(account, 1000, uah(0), LocalDate(2027, 1, 1)))
+
+        val state = viewModel.state.value
+        assertEquals(listOf(SavingsItem("piggy", "Piggy bank", "10%", "UAH 500")), state.savings)
+        assertFalse(state.canOpenSavings)
+        assertTrue(state.canTransfer)
+        assertEquals(1, state.accounts.size)
+        viewModel.onIntent(OverviewIntent.SavingsClicked("piggy"))
+        assertEquals(AccountsRoute.AccountHistory("piggy"), navigator.current)
     }
 
     @Test

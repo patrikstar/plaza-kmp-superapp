@@ -44,7 +44,7 @@ class TransfersServerTest {
         assertEquals("0.02", rate)
         // Frankfurter knows no such rate here: no guess instead.
         assertProblem(
-            olena.call(HttpMethod.Get, "$TRANSFERS/rate?from=UAH&to=USD"),
+            olena.call(HttpMethod.Get, "$TRANSFERS/rate?from=EUR&to=USD"),
             HttpStatusCode.ServiceUnavailable,
             ApiErrorCodes.SERVER_UNAVAILABLE,
         )

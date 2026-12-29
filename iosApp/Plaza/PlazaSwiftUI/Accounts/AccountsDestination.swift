@@ -9,6 +9,9 @@ struct AccountsDestination: View {
         switch onEnum(of: route) {
         case .openAccount:
             OpenAccountView()
+        case .openSavings:
+            // Nothing leads there yet: savings come to this app with loans (ADR-055).
+            EmptyView()
         case .issueCard:
             IssueCardView()
         case .closedAccounts:

@@ -16,12 +16,14 @@ import io.github.patrikstar.plaza.core.presentation.MviViewModel
 import io.github.patrikstar.plaza.core.presentation.format.AmountParser
 import io.github.patrikstar.plaza.core.presentation.format.MoneyFormatter
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.AccountsRoute
 import io.github.patrikstar.plaza.feature.accounts.api.AmountRange
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
 import io.github.patrikstar.plaza.feature.accounts.api.BankCard
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.DayRange
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionFilter
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
 import io.github.patrikstar.plaza.feature.accounts.domain.AccountsErrorCodes
@@ -29,6 +31,7 @@ import io.github.patrikstar.plaza.feature.accounts.domain.AccountsRepository
 import io.github.patrikstar.plaza.feature.accounts.presentation.groupIban
 import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenBank
 import io.github.patrikstar.plaza.feature.accounts.presentation.navigation.OpenTransfers
+import io.github.patrikstar.plaza.feature.accounts.presentation.rateText
 import io.github.patrikstar.plaza.feature.split.api.BankPaymentInSplit
 import io.github.patrikstar.plaza.feature.split.api.SplitBankPaymentsSource
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -78,6 +81,7 @@ public class AccountHistoryViewModel internal constructor(
     private val query = MutableStateFlow(wholeHistory)
     private var searchJob: Job? = null
     private var account: BankAccount? = null
+    private var open = OpenAccounts(emptyList(), emptyList())
     private var isClosing = false
     private val currency: Currency? get() = account?.currency
 
@@ -107,22 +111,19 @@ public class AccountHistoryViewModel internal constructor(
 
     init {
         val cards = wholeHistory.cardId?.let(repository::observeCard) ?: flowOf(null)
-        val content = combine(
-            repository.observeAccounts(),
-            repository.observeClosedAccounts(),
-            cards,
-        ) { open, closed, card ->
-            Triple((open + closed).firstOrNull { it.id.value == accountId }, card, open.size)
-        }
+        val open = combine(repository.observeAccounts(), repository.observeSavings(), ::OpenAccounts)
+        val content = combine(open, repository.observeClosedAccounts(), cards, ::Triple)
         // Together, so that a failure of either is shown, and Retry starts both again.
         merge(content, reloadChangedHistory())
             .observeScreenContent(
                 onBack = { navigator.back() },
-                onValue = { (account, card, count) ->
+                onValue = { (open, closed, card) ->
+                    val account = (open.all + closed).firstOrNull { it.id.value == accountId }
                     if (account == null || (card == null && wholeHistory.cardId != null)) {
                         showNotFound()
                     } else {
-                        show(account, card, canTransfer = card == null && account.closedOn == null && count > 1)
+                        this.open = open
+                        show(account, card)
                     }
                 },
             )
@@ -163,19 +164,28 @@ public class AccountHistoryViewModel internal constructor(
         }
     }
 
-    private fun show(account: BankAccount, card: BankCard?, canTransfer: Boolean) {
+    private fun show(account: BankAccount, card: BankCard?) {
         this.account = account
+        val isOpenAccount = card == null && account.closedOn == null
+        val today = today()
         reduce {
             copy(
                 isLoading = false,
                 accountName = account.name,
-                iban = groupIban(account.iban),
+                iban = if (account.kind == AccountKind.Current) groupIban(account.iban) else "",
                 balance = moneyFormatter.formatAbsolute(account.balance),
                 cardLast4 = card?.number?.last4,
                 cardName = card?.name,
-                canTransfer = canTransfer,
-                canClose = card == null && account.closedOn == null,
-                closedOn = account.closedOn?.let { dayHeader(it, today()) },
+                canTransfer = isOpenAccount && open.all.size > 1,
+                canClose = isOpenAccount,
+                closedOn = account.closedOn?.let { dayHeader(it, today) },
+                savings = open.savings.firstOrNull { it.account.id == account.id }?.let {
+                    SavingsUi(
+                        rate = rateText(it.rateBasisPoints),
+                        earned = moneyFormatter.formatAbsolute(it.earned),
+                        paidOn = dayHeader(it.paidOn, today),
+                    )
+                },
             )
         }
     }
@@ -183,16 +193,24 @@ public class AccountHistoryViewModel internal constructor(
     private fun askToClose() {
         val account = account?.takeIf { currentState.canClose } ?: return
         showDialog(
-            if (account.balance.isZero) {
-                AccountHistoryDialog.ConfirmClose(account.name)
-            } else {
-                AccountHistoryDialog.NotEmpty
+            when (account.kind) {
+                AccountKind.Savings -> AccountHistoryDialog.ConfirmCloseSavings(
+                    accountName = account.name,
+                    toAccountName = open.current.firstOrNull { it.currency == account.currency }?.name.orEmpty(),
+                )
+                AccountKind.Current -> when {
+                    // Before the money: closing the savings brings theirs here.
+                    open.savings.any { it.account.currency == account.currency } -> AccountHistoryDialog.SavingsOpen
+                    account.balance.isZero -> AccountHistoryDialog.ConfirmClose(account.name)
+                    else -> AccountHistoryDialog.NotEmpty
+                }
             },
         )
     }
 
     private fun close() {
         dismiss<AccountHistoryDialog.ConfirmClose>()
+        dismiss<AccountHistoryDialog.ConfirmCloseSavings>()
         if (isClosing || !currentState.canClose) return
         isClosing = true
         launchWithLoading {
@@ -204,6 +222,7 @@ public class AccountHistoryViewModel internal constructor(
                         when (error.code) {
                             AccountsErrorCodes.NOT_EMPTY -> showDialog(AccountHistoryDialog.NotEmpty)
                             AccountsErrorCodes.PAYMENT_PENDING -> showDialog(AccountHistoryDialog.PaymentPending)
+                            AccountsErrorCodes.SAVINGS_OPEN -> showDialog(AccountHistoryDialog.SavingsOpen)
                             else -> showError(error)
                         }
                     }
@@ -302,6 +321,10 @@ public class AccountHistoryViewModel internal constructor(
         /** Long enough to skip the letters in between, short enough to feel immediate. */
         val SEARCH_DELAY: Duration = 300.milliseconds
     }
+}
+
+private class OpenAccounts(val current: List<BankAccount>, val savings: List<SavingsAccount>) {
+    val all: List<BankAccount> get() = current + savings.map { it.account }
 }
 
 private fun LocalDate.toUi() = DayUi(epochDay = toEpochDays(), year = year, month = month.number, day = day)

@@ -23,6 +23,8 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
 - Subscriptions (ADR-052): the date of a payment is counted by `BillingSchedule` in `contract`, on the server and here. A service's icon
   is found by its id (`ServiceIcons.kt`), and every one has a line in `ui/ICONS.md`; without an icon it is a letter on the brand's color.
   The server charges the card; the app only sends `cardId` and shows the last `Charge`. Cards come from `accounts:api` (`ObservePayingCards`).
+- Savings (ADR-055) are accounts of the kind `Savings`: `observeAccounts()` has only current ones, `observeSavings()` the others with
+  their rate. Only a transfer between own accounts offers both.
 - To write to a person known by id: `DirectChats.open`, then `ChatRoute.Conversation` with a text to start from. It tells nobody's
   email, so `Contact.email` may be `null`.
 - A tab (ADR-045; Banking, Chat, the user's profile, Settings): `XxxTab : AppTab` bound in Koin, plus `xxxTabAppearance` in `ui` that the

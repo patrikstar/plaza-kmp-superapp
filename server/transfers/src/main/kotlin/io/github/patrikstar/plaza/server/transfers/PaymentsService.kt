@@ -188,9 +188,9 @@ internal class PaymentsService(
         return payment.copy(recipientName = requireUser(personId).name)
     }
 
-    /** A closed one is as good as none: nothing can move there or be paid from it. */
+    /** A closed one is as good as none: nothing can move there or be paid from it. So are savings. */
     private fun requireAccount(id: UUID, userId: UUID): LedgerAccount =
-        ledger.find(id)?.takeIf { it.isOpen && it.userId == userId } ?: throw accountNotFound()
+        ledger.find(id)?.takeIf { it.isOpen && it.isCurrent && it.userId == userId } ?: throw accountNotFound()
 
     private fun findByNumber(recipient: RecipientNumber): LedgerAccount? = when (recipient.kind) {
         RecipientAccountDto.KIND_IBAN -> ledger.findByIban(recipient.value)

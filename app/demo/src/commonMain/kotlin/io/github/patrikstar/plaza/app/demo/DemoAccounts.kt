@@ -5,19 +5,27 @@ import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsApiErrorCodes
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsSignal
+import io.github.patrikstar.plaza.feature.accounts.contract.BalanceChange
 import io.github.patrikstar.plaza.feature.accounts.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.CardResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.OpenAccountRequest
+import io.github.patrikstar.plaza.feature.accounts.contract.SavingsInterest
+import io.github.patrikstar.plaza.feature.accounts.contract.SavingsRateResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.SavingsRatesResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionStatuses
 import io.github.patrikstar.plaza.shared.kernel.CardNumber
 import io.github.patrikstar.plaza.shared.kernel.Iban
 import kotlin.random.Random
 import kotlin.time.Clock
+import kotlin.time.Instant
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
+import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toLocalDateTime
 
 /** Accounts, cards and their history as in `server/accounts`, for one customer (ADR-036, ADR-047). */
 internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, private val happen: Happen) {
@@ -41,6 +49,8 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
         return when (resource) {
             "changes" ->
                 DemoAnswer.ok(AccountChangesResponse.serializer(), changes(request.query["after"]?.toLong() ?: 0))
+            // The only thing under it are the rates.
+            "savings" -> DemoAnswer.ok(SavingsRatesResponse.serializer(), SavingsRatesResponse(demoSavingsRates))
             "cards" -> {
                 val id = request.path.getOrNull(CARD) ?: return DemoAnswer.notFound
                 when (request.path.getOrNull(CARD + 1)) {
@@ -59,8 +69,14 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
 
     fun findOpen(id: String): AccountResponse? = accounts[id]?.takeIf { it.closedAt == null }
 
-    fun findOpenIn(currency: String): AccountResponse? =
-        accounts.values.firstOrNull { it.closedAt == null && it.currency == currency }
+    /** Payments leave only from these, not from savings. */
+    fun findCurrent(id: String): AccountResponse? = findOpen(id)?.takeIf { it.kind == AccountKinds.CURRENT }
+
+    /** The current one: nobody else pays to savings. */
+    fun findOpenIn(currency: String): AccountResponse? = findOpenIn(currency, AccountKinds.CURRENT)
+
+    private fun findOpenIn(currency: String, kind: String): AccountResponse? =
+        accounts.values.firstOrNull { it.closedAt == null && it.currency == currency && it.kind == kind }
 
     /** An open one. */
     fun findCard(id: String): CardResponse? = cards[id]?.takeIf { it.closedAt == null }
@@ -112,15 +128,29 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
 
     private fun openAccount(id: String, request: OpenAccountRequest): DemoAnswer {
         if (id in accounts) return DemoAnswer.done
-        if (findOpenIn(request.currency) != null) return conflict(AccountsApiErrorCodes.CURRENCY_TAKEN)
+        if (findOpenIn(request.currency, request.kind) != null) return conflict(AccountsApiErrorCodes.CURRENCY_TAKEN)
+        val isSavings = request.kind == AccountKinds.SAVINGS
+        if (isSavings && findOpenIn(request.currency) == null) return conflict(AccountsApiErrorCodes.CURRENT_REQUIRED)
         val iban = Iban.of("UA", PLAZA_BANK + digits(ACCOUNT_DIGITS)).value
-        accounts[id] = AccountResponse(id, AccountKinds.CURRENT, request.name.trim(), iban, request.currency, 0)
+        accounts[id] = AccountResponse(
+            id = id,
+            kind = request.kind,
+            name = request.name.trim(),
+            iban = iban,
+            currency = request.currency,
+            balanceMinor = 0,
+            rateBasisPoints = if (isSavings) demoSavingsRate(request.currency) else null,
+        )
         return changed()
     }
 
     private fun closeAccount(id: String): DemoAnswer {
         val account = accounts[id] ?: return DemoAnswer.notFound
         if (account.closedAt != null) return DemoAnswer.done
+        if (account.kind == AccountKinds.SAVINGS) return closeSavings(account)
+        if (findOpenIn(account.currency, AccountKinds.SAVINGS) != null) {
+            return conflict(AccountsApiErrorCodes.SAVINGS_OPEN)
+        }
         val isWaiting = lines.values.any { it.accountId == id && it.status == TransactionStatuses.PENDING }
         if (isWaiting) return conflict(AccountsApiErrorCodes.PAYMENT_PENDING)
         if (account.balanceMinor != 0L) return conflict(AccountsApiErrorCodes.NOT_EMPTY)
@@ -129,9 +159,24 @@ internal class DemoAccounts(private val clock: Clock, timeZone: TimeZone, privat
         return changed()
     }
 
+    /** The money and what it has earned this month go to the current account. */
+    private fun closeSavings(savings: AccountResponse): DemoAnswer {
+        val current = findOpenIn(savings.currency) ?: return conflict(AccountsApiErrorCodes.CURRENT_REQUIRED)
+        val today = clock.now().toLocalDateTime(SavingsInterest.TIME_ZONE).date
+        val earned = savingsInterest(savings, lines.values, from = LocalDate(today.year, today.month, 1), until = today)
+        if (earned > 0) add(savings.id, earned, TransactionKinds.INTEREST, BANK_NAME)
+        val left = accounts.getValue(savings.id).balanceMinor
+        if (left > 0) {
+            add(savings.id, -left, TransactionKinds.TRANSFER_OUT, current.name)
+            add(current.id, left, TransactionKinds.TRANSFER_IN, savings.name)
+        }
+        accounts[savings.id] = accounts.getValue(savings.id).copy(closedAt = clock.now().toEpochMilliseconds())
+        return changed()
+    }
+
     private fun issueCard(id: String, request: IssueCardRequest): DemoAnswer {
         if (id in cards) return DemoAnswer.done
-        if (findOpen(request.accountId) == null) return DemoAnswer.notFound
+        if (findCurrent(request.accountId) == null) return DemoAnswer.notFound
         // The story's cards never go away, so there is always one to copy the person and the date from.
         val other = cards.values.first()
         cards[id] = CardResponse(
@@ -201,6 +246,28 @@ private fun CardResponse.with(isFrozen: Boolean = this.isFrozen, closedAt: Long?
     name = name,
     closedAt = closedAt,
 )
+
+/** As in the server's table (ADR-055). */
+private val demoSavingsRates =
+    listOf(SavingsRateResponse("UAH", 1000), SavingsRateResponse("EUR", 200), SavingsRateResponse("USD", 300))
+
+internal fun demoSavingsRate(currency: String): Int = demoSavingsRates.first { it.currency == currency }.rateBasisPoints
+
+/** By the server's rule, for the days from [from] up to [until], which isn't one of them. */
+internal fun savingsInterest(
+    savings: AccountResponse,
+    lines: Collection<TransactionResponse>,
+    from: LocalDate,
+    until: LocalDate,
+): Long {
+    val changes = lines.filter { it.accountId == savings.id }
+        .map { BalanceChange(it.occurredAt.bankDay(), it.amountMinor) }
+        .filter { it.on < until }
+    return SavingsInterest.earnedMinor(changes, savings.rateBasisPoints ?: 0, from, until)
+}
+
+private fun Long.bankDay(): LocalDate =
+    Instant.fromEpochMilliseconds(this).toLocalDateTime(SavingsInterest.TIME_ZONE).date
 
 /** What a line of the ledger knows of its payment. */
 internal class DemoLinePayment(val id: String, val status: String, val purpose: String? = null)

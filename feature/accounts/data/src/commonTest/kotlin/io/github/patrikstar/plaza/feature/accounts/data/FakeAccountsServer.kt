@@ -4,12 +4,15 @@ import io.github.patrikstar.plaza.core.common.error.AppError
 import io.github.patrikstar.plaza.core.common.error.CommonErrorCodes
 import io.github.patrikstar.plaza.core.common.outcome.Outcome
 import io.github.patrikstar.plaza.feature.accounts.api.AccountId
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountChangesResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.CardResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.SavingsRateResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.SavingsRatesResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -55,8 +58,16 @@ internal class FakeAccountsServer : AccountsServer {
         response
     }
 
-    override suspend fun openAccount(id: AccountId, name: String, currency: Currency): Outcome<Unit> = answer {
-        accounts += AccountResponse(id.value, AccountKinds.CURRENT, name, "UA21${id.value}", currency.code, 0)
+    override suspend fun savingsRates(): Outcome<SavingsRatesResponse> =
+        answer { SavingsRatesResponse(listOf(SavingsRateResponse("UAH", 1000), SavingsRateResponse("EUR", 200))) }
+
+    override suspend fun openAccount(
+        id: AccountId,
+        name: String,
+        currency: Currency,
+        kind: AccountKind,
+    ): Outcome<Unit> = answer {
+        accounts += AccountResponse(id.value, kind.key, name, "UA21${id.value}", currency.code, 0)
         version++
     }
 
@@ -105,6 +116,19 @@ internal class FakeAccountsServer : AccountsServer {
     fun account(id: String, name: String, currency: String, kind: String = AccountKinds.CURRENT) {
         accounts += AccountResponse(id, kind, name, "UA21$id", currency, balanceMinor = 0)
         cards += card("card-$id", id, isFrozen = false)
+        version++
+    }
+
+    fun savings(id: String, currency: String, rateBasisPoints: Int) {
+        accounts += AccountResponse(
+            id,
+            AccountKinds.SAVINGS,
+            "Savings",
+            "UA21$id",
+            currency,
+            balanceMinor = 0,
+            rateBasisPoints = rateBasisPoints,
+        )
         version++
     }
 

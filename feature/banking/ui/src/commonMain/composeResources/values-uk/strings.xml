@@ -24,6 +24,10 @@
     <string name="overview_issue_card">Випустити нову картку</string>
     <string name="overview_issue_card_body">До будь-якого рахунку, безкоштовно</string>
     <string name="overview_transfer">Переказ</string>
+    <string name="overview_savings">Накопичення</string>
+    <string name="overview_savings_rate">%1$s на рік</string>
+    <string name="overview_open_savings">Відкрити накопичувальний рахунок</string>
+    <string name="overview_open_savings_body">Відсотки щомісяця, гроші доступні будь-коли</string>
     <string name="overview_open_card">відкрити картку</string>
     <string name="overview_open_history">відкрити історію</string>
     <string name="closed_accounts_title">Закриті рахунки</string>

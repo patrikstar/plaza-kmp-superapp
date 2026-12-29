@@ -66,6 +66,7 @@ import io.github.patrikstar.plaza.feature.accounts.presentation.history.AccountH
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.AccountHistoryViewModel
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.HistoryFilter
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.HistoryItem
+import io.github.patrikstar.plaza.feature.accounts.presentation.history.SavingsUi
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.TransactionKindUi
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.TransactionStatusUi
 import io.github.patrikstar.plaza.feature.accounts.ui.dayHeaderText
@@ -78,7 +79,10 @@ import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_no
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_not_empty_title
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_pending_body
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_pending_title
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_savings_body
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_savings_title
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_account_title
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.close_savings_body
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.history_balance
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.history_empty_body
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.history_empty_title
@@ -91,6 +95,9 @@ import io.github.patrikstar.plaza.feature.accounts.ui.resources.history_open_pay
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.history_transfer
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.ic_search
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.kind_card_payment
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.savings_earned
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.savings_paid_on
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.savings_rate
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.search_empty_body
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.search_empty_title
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.search_open
@@ -136,6 +143,19 @@ private fun CloseDialog(
             onConfirm = { onIntent(AccountHistoryIntent.CloseConfirmed) },
             onDismiss = onDismiss,
             isDestructive = true,
+        )
+        is AccountHistoryDialog.ConfirmCloseSavings -> ConfirmDialog(
+            title = stringResource(Res.string.close_account_title, dialog.accountName),
+            body = stringResource(Res.string.close_savings_body, dialog.toAccountName),
+            confirmText = stringResource(Res.string.close_account_confirm),
+            onConfirm = { onIntent(AccountHistoryIntent.CloseConfirmed) },
+            onDismiss = onDismiss,
+            isDestructive = true,
+        )
+        AccountHistoryDialog.SavingsOpen -> MessageDialog(
+            title = stringResource(Res.string.close_account_savings_title),
+            body = stringResource(Res.string.close_account_savings_body),
+            onDismiss = onDismiss,
         )
         AccountHistoryDialog.NotEmpty -> MessageDialog(
             title = stringResource(Res.string.close_account_not_empty_title),
@@ -334,9 +354,12 @@ private fun BalanceCard(state: AccountHistoryUiState, onIntent: (AccountHistoryI
             size = AmountSize.Hero,
         )
         // To copy and give to whoever pays me.
-        SelectionContainer {
-            Text(state.iban, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
+        if (state.iban.isNotEmpty()) {
+            SelectionContainer {
+                Text(state.iban, style = PlazaTheme.typography.caption, color = PlazaTheme.colors.textSecondary)
+            }
         }
+        state.savings?.let { SavingsTerms(it) }
         state.closedOn?.let { day ->
             Text(
                 stringResource(Res.string.account_closed_on, dayHeaderText(day)),
@@ -352,6 +375,17 @@ private fun BalanceCard(state: AccountHistoryUiState, onIntent: (AccountHistoryI
                 Text(stringResource(Res.string.close_account), color = PlazaTheme.colors.textSecondary)
             }
         }
+    }
+}
+
+@Composable
+private fun SavingsTerms(savings: SavingsUi) {
+    listOf(
+        stringResource(Res.string.savings_rate, savings.rate),
+        stringResource(Res.string.savings_earned, savings.earned),
+        stringResource(Res.string.savings_paid_on, dayHeaderText(savings.paidOn)),
+    ).forEach { line ->
+        Text(line, style = PlazaTheme.typography.body, color = PlazaTheme.colors.textSecondary)
     }
 }
 
@@ -475,6 +509,20 @@ private fun BalanceCardPreview() {
                 onIntent = {},
             )
             Filters(HistoryFilter.MoneyOut) {}
+            BalanceCard(
+                AccountHistoryUiState(
+                    isLoading = false,
+                    accountName = "Savings",
+                    balance = "₴ 25 400,00",
+                    canClose = true,
+                    savings = SavingsUi(
+                        rate = "10%",
+                        earned = "₴ 132,19",
+                        paidOn = HistoryItem.DayHeader(2027, 1, 1, isToday = false, isYesterday = false),
+                    ),
+                ),
+                onIntent = {},
+            )
         }
     }
 }

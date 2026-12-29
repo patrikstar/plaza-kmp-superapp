@@ -4,10 +4,13 @@ import io.github.patrikstar.plaza.feature.accounts.contract.AccountChangesRespon
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsApiErrorCodes
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountsRules
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsSignal
 import io.github.patrikstar.plaza.feature.accounts.contract.CardResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.OpenAccountRequest
+import io.github.patrikstar.plaza.feature.accounts.contract.SavingsRateResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.SavingsRatesResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionResponse
 import io.github.patrikstar.plaza.server.common.ApiException
@@ -18,6 +21,7 @@ import io.github.patrikstar.plaza.server.common.VerifiedIdentities
 import io.github.patrikstar.plaza.server.common.conflict
 import io.github.patrikstar.plaza.server.common.notFound
 import io.github.patrikstar.plaza.server.common.uuid
+import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.ktor.http.HttpStatusCode
 import java.time.Clock
 import java.time.ZoneOffset
@@ -59,7 +63,17 @@ internal class AccountsService(
         )
     }
 
-    /** One open in each currency (ADR-038), for someone the bank knows (ADR-037). */
+    suspend fun savingsRates(): SavingsRatesResponse = store.transaction {
+        val rates = savingsRates()
+        // In the order of the rules: the table has none.
+        SavingsRatesResponse(
+            AccountsRules.CURRENCIES.mapNotNull { code ->
+                rates[code]?.let { SavingsRateResponse(code, it) }
+            },
+        )
+    }
+
+    /** One of each kind open in each currency (ADR-038, ADR-055), for someone the bank knows (ADR-037). */
     suspend fun openAccount(userId: UUID, accountId: String, request: OpenAccountRequest) {
         val id = uuid(accountId)
         val account = request.validated()
@@ -69,11 +83,18 @@ internal class AccountsService(
             val customer = lock(userId)
             val mine = accounts(userId)
             mine.firstOrNull { it.id == id }?.let { existing ->
-                if (existing.currency != account.currency) throw idempotencyConflict()
+                if (existing.currency != account.currency || existing.kind != account.kind) throw idempotencyConflict()
                 return@change customer
             }
-            if (mine.any { it.isOpen && it.currency == account.currency }) throw currencyTaken()
-            openCurrentAccount(customer, id, account, isFirst = mine.isEmpty())
+            val inCurrency = mine.filter { it.isOpen && it.currency == account.currency }
+            if (inCurrency.any { it.kind == account.kind }) throw currencyTaken()
+            if (account.kind == AccountKinds.SAVINGS) {
+                if (inCurrency.none { it.isCurrent }) throw currentRequired()
+                openAccount(customer, id, account, newSavingsTerms(account.currency))
+                customer.nextVersion()
+            } else {
+                openCurrentAccount(customer, id, account, isFirst = mine.isEmpty())
+            }
             customer
         }
     }
@@ -88,7 +109,14 @@ internal class AccountsService(
             val customer = lock(userId)
             val account = requireOwnAccount(id, userId)
             val closing = if (account.isOpen) cards(listOf(id)).filter { it.isOpen } else emptyList()
-            if (account.isOpen) {
+            if (account.isOpen && !account.isCurrent) {
+                emptySavings(customer, account)
+                closeAccount(id, clock.millis())
+                customer.nextVersion()
+            } else if (account.isOpen) {
+                if (accounts(userId).any { it.isOpen && !it.isCurrent && it.currency == account.currency }) {
+                    throw conflict(AccountsApiErrorCodes.SAVINGS_OPEN, "Savings in this currency are open")
+                }
                 // Also money that is held for them: it must have somewhere to go (ADR-050).
                 if (hasPendingPayment(id) || account.currency in unsettled.currenciesOf(userId)) {
                     throw conflict(AccountsApiErrorCodes.PAYMENT_PENDING, "A payment is on its way")
@@ -105,7 +133,9 @@ internal class AccountsService(
 
     /** See `FirstAccount`. Its owner names every later one. */
     suspend fun openFirstAccount(userId: UUID, id: UUID, currency: String) {
-        val account = requireCurrency("currency", currency).let { ValidAccount(firstAccountName(it), it) }
+        val account = requireCurrency("currency", currency).let {
+            ValidAccount(firstAccountName(it), it, AccountKinds.CURRENT)
+        }
         change {
             addCustomer(userId)
             val customer = lock(userId)
@@ -126,7 +156,7 @@ internal class AccountsService(
             if (existing != null) {
                 if (!existing.isFor(card)) throw idempotencyConflict()
             } else {
-                if (!account.isOpen) throw accountNotFound()
+                if (!account.isOpen || !account.isCurrent) throw accountNotFound()
                 if (!addCard(newCard(id, account, card, holderName))) throw idempotencyConflict()
                 customer.nextVersion()
             }
@@ -204,33 +234,47 @@ internal class AccountsService(
         account: ValidAccount,
         isFirst: Boolean,
     ) {
+        openAccount(customer, id, account)
+        if (isFirst) {
+            val bonus = welcomeBonus(account.currency).amountMinor
+            addLine(customer.newLine(id, bonus, TransactionKinds.WELCOME_BONUS, BANK_NAME, clock))
+        } else {
+            customer.nextVersion()
+        }
+    }
+
+    private fun AccountsRecords.openAccount(
+        customer: Customer,
+        id: UUID,
+        account: ValidAccount,
+        savings: SavingsTerms? = null,
+    ) {
         val opened = AccountRecord(
             id = id,
             userId = customer.userId,
-            kind = AccountKinds.CURRENT,
+            kind = account.kind,
             name = account.name,
             iban = newIban(),
             currency = account.currency,
             openedAt = clock.millis(),
+            savings = savings,
         )
         if (!addAccount(opened)) throw idempotencyConflict()
-        if (isFirst) {
-            addLine(
-                LedgerLine(
-                    id = UUID.randomUUID(),
-                    userId = customer.userId,
-                    accountId = opened.id,
-                    amountMinor = welcomeBonus(account.currency).amountMinor,
-                    kind = TransactionKinds.WELCOME_BONUS,
-                    title = BANK_NAME,
-                    paymentId = null,
-                    occurredAt = clock.millis(),
-                    version = customer.nextVersion(),
-                ),
-            )
-        } else {
-            customer.nextVersion()
-        }
+    }
+
+    private fun AccountsRecords.newSavingsTerms(currency: Currency) = SavingsTerms(
+        rateBasisPoints = checkNotNull(savingsRates()[currency.code]) { "Savings in ${currency.code} have no rate" },
+        interestDueAt = nextMonthBegins(clock.instant()),
+    )
+
+    /** What is there and what it has earned until today goes to the current account, which is open as long as these are. */
+    private fun AccountsRecords.emptySavings(customer: Customer, savings: AccountRecord) {
+        payInterest(customer, savings, until = clock.instant(), clock)
+        val left = balances(listOf(savings.id))[savings.id] ?: 0
+        if (left == 0L) return
+        val current = accounts(customer.userId).first { it.isOpen && it.isCurrent && it.currency == savings.currency }
+        addLine(customer.newLine(savings.id, -left, TransactionKinds.TRANSFER_OUT, current.name, clock))
+        addLine(customer.newLine(current.id, left, TransactionKinds.TRANSFER_IN, savings.name, clock))
     }
 
     private fun AccountsRecords.newCard(
@@ -258,7 +302,6 @@ internal class AccountsService(
 
     private companion object {
         const val PAGE_SIZE = 200
-        const val BANK_NAME = "Plaza Bank"
         const val CVV_LENGTH = 3
     }
 }
@@ -267,7 +310,7 @@ private fun CardRecord.isFor(card: ValidCard): Boolean =
     accountId == card.accountId && network == card.network && name == card.name
 
 private fun AccountRecord.toResponse(balanceMinor: Long) =
-    AccountResponse(id.toString(), kind, name, iban, currency.code, balanceMinor, closedAt)
+    AccountResponse(id.toString(), kind, name, iban, currency.code, balanceMinor, closedAt, savings?.rateBasisPoints)
 
 private fun CardRecord.toResponse() = CardResponse(
     id = id.toString(),
@@ -301,6 +344,9 @@ private fun LedgerLine.toResponse() = TransactionResponse(
 private fun accountNotFound() = notFound("This account")
 
 private fun cardNotFound() = notFound("This card")
+
+private fun currentRequired() =
+    conflict(AccountsApiErrorCodes.CURRENT_REQUIRED, "Savings need a current account in their currency")
 
 private fun currencyTaken() =
     conflict(AccountsApiErrorCodes.CURRENCY_TAKEN, "There is an account in this currency")

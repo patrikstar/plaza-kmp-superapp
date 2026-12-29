@@ -13,6 +13,8 @@ import io.github.patrikstar.plaza.core.presentation.format.AmountInputError
  * @property cardLast4 set when this is one card's payments: then it is no place for the account's balance, its transfers
  *   or the in / out filter.
  * @property cardName what the owner calls that card, `null` without a name.
+ * @property iban empty for savings: nobody else can pay there.
+ * @property savings set for open savings.
  * @property amountForm the open "Amount" sheet, `null` while it is closed.
  */
 public data class AccountHistoryUiState(
@@ -32,11 +34,18 @@ public data class AccountHistoryUiState(
     val period: PeriodUi? = null,
     val amountRange: AmountRangeUi? = null,
     val amountForm: AmountFormUi? = null,
+    val savings: SavingsUi? = null,
 ) {
     /** The list may be empty because of what was asked for, not because the account has no history. */
     val isNarrowed: Boolean
         get() = filter != HistoryFilter.All || searchText.isNotBlank() || period != null || amountRange != null
 }
+
+/**
+ * What savings earn (ADR-055): [rate] a year (`10%`), [earned] this month so far, formatted, and [paidOn], when the month's
+ * interest comes.
+ */
+public data class SavingsUi(val rate: String, val earned: String, val paidOn: HistoryItem.DayHeader)
 
 /** The days a search covers, both included. */
 public data class PeriodUi(val from: DayUi, val to: DayUi)
@@ -117,6 +126,7 @@ public enum class TransactionKindUi {
     PaymentOut,
     PaymentIn,
     Refund,
+    Interest,
 }
 
 /** Where the payment of a line is; why one was rejected is on the payment's own screen. */
@@ -175,6 +185,12 @@ public sealed interface AccountHistoryIntent {
 
 public sealed interface AccountHistoryDialog : ScreenDialog.FeatureDialog {
     public data class ConfirmClose(val accountName: String) : AccountHistoryDialog
+
+    /** Savings needn't be empty: their money goes to the current account [toAccountName]. */
+    public data class ConfirmCloseSavings(val accountName: String, val toAccountName: String) : AccountHistoryDialog
+
+    /** The savings in this currency have to be closed first. */
+    public data object SavingsOpen : AccountHistoryDialog
 
     /** The money has to leave the account first. */
     public data object NotEmpty : AccountHistoryDialog

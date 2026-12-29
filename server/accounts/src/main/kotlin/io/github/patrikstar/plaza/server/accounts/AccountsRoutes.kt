@@ -15,6 +15,7 @@ import io.ktor.server.routing.Route
 internal fun Route.accountsRoutes(accounts: AccountsService) {
     authenticate(ACCESS_TOKEN) {
         get<AccountsApi.Changes> { call.respond(accounts.changes(call.signedInUser().id, it.after)) }
+        get<AccountsApi.SavingsRates> { call.respond(accounts.savingsRates()) }
         put<AccountsApi.Account> {
             accounts.openAccount(call.signedInUser().id, it.id, call.receive())
             call.respond(HttpStatusCode.NoContent)

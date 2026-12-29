@@ -13,6 +13,7 @@ import io.github.patrikstar.plaza.feature.accounts.api.BankCard
 import io.github.patrikstar.plaza.feature.accounts.api.CardExpiry
 import io.github.patrikstar.plaza.feature.accounts.api.CardId
 import io.github.patrikstar.plaza.feature.accounts.api.CardNetwork
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionCursor
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionPage
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
@@ -79,6 +80,8 @@ internal class FakeAccounts(vararg cards: Pair<BankAccount, BankCard>) : Account
     val cards = MutableStateFlow(cards.toList())
 
     override fun observeAccounts() = cards.map { all -> all.map { it.first } }
+
+    override fun observeSavings() = flowOf(emptyList<SavingsAccount>())
 
     override fun observeClosedAccounts() = flowOf(emptyList<BankAccount>())
 

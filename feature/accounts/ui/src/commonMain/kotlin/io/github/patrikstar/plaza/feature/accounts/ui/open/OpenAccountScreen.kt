@@ -10,6 +10,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -30,6 +31,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.SectionHeader
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.accounts.api.AccountKind
 import io.github.patrikstar.plaza.feature.accounts.presentation.open.OpenAccountIntent
 import io.github.patrikstar.plaza.feature.accounts.presentation.open.OpenAccountUiState
 import io.github.patrikstar.plaza.feature.accounts.presentation.open.OpenAccountViewModel
@@ -40,14 +42,20 @@ import io.github.patrikstar.plaza.feature.accounts.ui.resources.open_account_cur
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.open_account_name
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.open_account_name_too_long
 import io.github.patrikstar.plaza.feature.accounts.ui.resources.open_account_title
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.open_savings_currency_taken
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.open_savings_name
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.open_savings_terms
+import io.github.patrikstar.plaza.feature.accounts.ui.resources.open_savings_title
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
+import org.koin.core.parameter.parametersOf
 
 /** Rendered inside the shell's bottom sheet (ADR-018), so it draws only the sheet's content: no scaffold. */
 @Composable
 public fun OpenAccountRoute(
+    kind: AccountKind,
     modifier: Modifier = Modifier,
-    viewModel: OpenAccountViewModel = koinViewModel(),
+    viewModel: OpenAccountViewModel = koinViewModel(key = kind.key) { parametersOf(kind) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
@@ -63,10 +71,14 @@ internal fun OpenAccountScreen(
     modifier: Modifier = Modifier,
 ) {
     // Local, as in the other forms: a field whose value lags behind the keyboard drops characters.
-    var name by rememberSaveable { mutableStateOf(state.name) }
+    val suggestedName = if (state.isSavings) stringResource(Res.string.open_savings_name) else ""
+    var name by rememberSaveable { mutableStateOf(state.name.ifEmpty { suggestedName }) }
+    LaunchedEffect(Unit) { if (name != state.name) onIntent(OpenAccountIntent.NameChanged(name)) }
     Column(modifier = modifier.fillMaxWidth().imePadding()) {
         PlazaSheetHeader(
-            title = stringResource(Res.string.open_account_title),
+            title = stringResource(
+                if (state.isSavings) Res.string.open_savings_title else Res.string.open_account_title,
+            ),
             onCancel = { onIntent(OpenAccountIntent.CloseClicked) },
             confirmText = stringResource(Res.string.open_account_confirm),
             onConfirm = { onIntent(OpenAccountIntent.OpenClicked) },
@@ -107,9 +119,22 @@ internal fun OpenAccountScreen(
                     )
                 }
             }
+            state.rate?.let { rate ->
+                Text(
+                    text = stringResource(Res.string.open_savings_terms, rate),
+                    style = PlazaTheme.typography.body,
+                    color = PlazaTheme.colors.textSecondary,
+                )
+            }
             if (state.isCurrencyTaken) {
                 Text(
-                    text = stringResource(Res.string.open_account_currency_taken),
+                    text = stringResource(
+                        if (state.isSavings) {
+                            Res.string.open_savings_currency_taken
+                        } else {
+                            Res.string.open_account_currency_taken
+                        },
+                    ),
                     modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
                     style = PlazaTheme.typography.body,
                     color = PlazaTheme.colors.amountNegative,
@@ -129,6 +154,14 @@ private val previewState = OpenAccountUiState(
 @Composable
 private fun OpenAccountDarkPreview() {
     PlazaTheme(darkTheme = true) { OpenAccountScreen(state = previewState, onIntent = {}) }
+}
+
+@Preview
+@Composable
+private fun OpenSavingsLightPreview() {
+    PlazaTheme(darkTheme = false) {
+        OpenAccountScreen(state = previewState.copy(isSavings = true, name = "Savings", rate = "10%"), onIntent = {})
+    }
 }
 
 @Preview

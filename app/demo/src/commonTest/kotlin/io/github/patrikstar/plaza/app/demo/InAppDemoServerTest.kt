@@ -3,11 +3,14 @@ package io.github.patrikstar.plaza.app.demo
 import io.github.patrikstar.plaza.core.network.ServerAddress
 import io.github.patrikstar.plaza.core.network.serverHttpClient
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountChangesResponse
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsApi
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsApiErrorCodes
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsSignal
 import io.github.patrikstar.plaza.feature.accounts.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
+import io.github.patrikstar.plaza.feature.accounts.contract.OpenAccountRequest
+import io.github.patrikstar.plaza.feature.accounts.contract.SavingsRatesResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.chat.contract.ChangesResponse as ChatChangesResponse
 import io.github.patrikstar.plaza.feature.chat.contract.ChatApi
@@ -241,8 +244,11 @@ class InAppDemoServerTest {
     fun theBankHasAStoryThatEndsNow() = demo { fixture ->
         val bank = fixture.bank()
 
-        assertEquals(listOf("UAH", "EUR", "USD"), bank.accounts.map { it.currency })
-        assertEquals(bank.accounts.map { it.id }, bank.cards.map { it.accountId })
+        val (current, savings) = bank.accounts.partition { it.kind == AccountKinds.CURRENT }
+        assertEquals(listOf("UAH", "EUR", "USD"), current.map { it.currency })
+        assertEquals(current.map { it.id }, bank.cards.map { it.accountId })
+        assertEquals(1000, savings.single().rateBasisPoints)
+        assertTrue(bank.transactions.count { it.kind == TransactionKinds.INTEREST } >= 2)
         assertTrue(bank.transactions.size > 100)
         assertTrue(bank.transactions.all { it.occurredAt <= now.toEpochMilliseconds() })
         assertTrue(bank.transactions.any { it.kind == TransactionKinds.CARD_PAYMENT && it.categoryKey == "groceries" })
@@ -341,7 +347,7 @@ class InAppDemoServerTest {
 
     @Test
     fun anEmptyAccountCloses() = demo { fixture ->
-        val dollars = fixture.bank().accounts.last()
+        val dollars = fixture.bank().accounts.single { it.currency == "USD" }
         val refused = assertFailsWith<ResponseException> { fixture.http.put(AccountsApi.AccountClosed(dollars.id)) }
         assertContains(refused.response.bodyAsText(), AccountsApiErrorCodes.NOT_EMPTY)
 
@@ -350,7 +356,27 @@ class InAppDemoServerTest {
         }
         fixture.http.put(AccountsApi.AccountClosed(dollars.id))
 
-        assertEquals(listOf(false, false, true), fixture.bank().accounts.map { it.closedAt != null })
+        assertEquals(listOf(false, false, true, false), fixture.bank().accounts.map { it.closedAt != null })
+    }
+
+    @Test
+    fun savingsCloseWithTheirMoneyAndOpenAgain() = demo { fixture ->
+        val (current, savings) = fixture.bank().accounts.let { all -> all.first() to all.last() }
+        val refused = assertFailsWith<ResponseException> { fixture.http.put(AccountsApi.AccountClosed(current.id)) }
+        assertContains(refused.response.bodyAsText(), AccountsApiErrorCodes.SAVINGS_OPEN)
+
+        fixture.http.put(AccountsApi.AccountClosed(savings.id))
+
+        val after = fixture.bank().accounts
+        assertEquals(0, after.last().balanceMinor)
+        assertTrue(after.first().balanceMinor > current.balanceMinor + savings.balanceMinor, "With the interest")
+
+        val rates = fixture.http.get(AccountsApi.SavingsRates()).body<SavingsRatesResponse>().rates
+        assertEquals(listOf("UAH", "EUR", "USD"), rates.map { it.currency })
+        fixture.http.put(AccountsApi.Account("new")) {
+            setBody(OpenAccountRequest("Piggy bank", "UAH", AccountKinds.SAVINGS))
+        }
+        assertEquals(1000, fixture.bank().accounts.last().rateBasisPoints)
     }
 
     @Test
@@ -383,7 +409,7 @@ class InAppDemoServerTest {
         val line = fixture.bank(before.version).transactions.single()
         assertEquals(chat.person.name to -100_00L, line.title to line.amountMinor)
 
-        val dollars = before.accounts.last()
+        val dollars = before.accounts.single { it.currency == "USD" }
         val refused = assertFailsWith<ResponseException> {
             fixture.pay("dollars", PaymentRequest(dollars.id, "M", marta, 1_00))
         }
@@ -557,11 +583,11 @@ class InAppDemoServerTest {
     private suspend fun Fixture.listing(id: String) = http.get(MarketplaceApi.Listing(id)).body<ListingResponse>()
 
     private suspend fun Fixture.balance(currency: String) =
-        bank().accounts.single { it.currency == currency }.balanceMinor
+        bank().accounts.first { it.currency == currency }.balanceMinor
 
     private suspend fun Fixture.buyTheBike(id: String, amountMinor: Long = 6_500_00, locker: String? = null) {
         val person = RecipientAccountDto(RecipientAccountDto.KIND_PERSON, demoMarko.id)
-        val account = bank().accounts.single { it.currency == "UAH" }.id
+        val account = bank().accounts.first { it.currency == "UAH" }.id
         pay(id, PaymentRequest(account, demoMarko.name, person, amountMinor, heldFor = "demo-bike", heldTerms = locker))
     }
 

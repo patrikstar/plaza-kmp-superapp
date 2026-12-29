@@ -5,7 +5,7 @@
   see [ADR-045](ADR-045-tabs-and-account-page.md))
 - **Date:** 2026-12-23
 - **Amended by:** [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): Banking is only this screen; accounts, cards and transfers have
-  modules of their own
+  modules of their own; [ADR-055](ADR-055-savings-and-loans.md): savings and loans under the slider
 - **Amends:** [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (Home goes; the `MiniApp` registry stays)
 - **Refines:** [ADR-008](ADR-008-navigation.md) (tabs), [ADR-025](ADR-025-settings-and-typed-datastore.md) (where the gear
   is), [ADR-029](ADR-029-banking-ledger-cards-and-paging.md), [ADR-037](ADR-037-identity-check-and-first-account.md),

@@ -1,5 +1,6 @@
 package io.github.patrikstar.plaza.server.accounts
 
+import io.github.patrikstar.plaza.feature.accounts.contract.AccountKinds
 import io.github.patrikstar.plaza.feature.accounts.contract.AccountsRules
 import io.github.patrikstar.plaza.feature.accounts.contract.IssueCardRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.OpenAccountRequest
@@ -12,7 +13,8 @@ import io.github.patrikstar.plaza.shared.kernel.Currency
 import io.github.patrikstar.plaza.shared.kernel.bankCurrency
 import java.util.UUID
 
-internal class ValidAccount(val name: String, val currency: Currency)
+/** @property kind one of [AccountKinds]. */
+internal class ValidAccount(val name: String, val currency: Currency, val kind: String)
 
 internal class ValidCard(val accountId: UUID, val network: String, val name: String?)
 
@@ -21,10 +23,13 @@ internal fun OpenAccountRequest.validated(): ValidAccount {
     val errors = listOfNotNull(
         textError(name, AccountsRules.MAX_ACCOUNT_NAME_LENGTH)?.let { FieldError("name", it) },
         currencyError(currency)?.let { FieldError("currency", it) },
+        FieldError("kind", ValidationCodes.INVALID_FORMAT).takeIf { kind !in OPENED_BY_THEIR_OWNER },
     )
     if (errors.isNotEmpty()) throw validationFailed(errors)
-    return ValidAccount(name, bankCurrency(currency))
+    return ValidAccount(name, bankCurrency(currency), kind)
 }
+
+private val OPENED_BY_THEIR_OWNER = setOf(AccountKinds.CURRENT, AccountKinds.SAVINGS)
 
 internal fun IssueCardRequest.validated(): ValidCard {
     val name = name?.trim()?.ifEmpty { null }

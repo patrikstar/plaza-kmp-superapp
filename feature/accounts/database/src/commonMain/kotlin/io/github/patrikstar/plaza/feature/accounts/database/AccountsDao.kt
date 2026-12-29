@@ -36,8 +36,18 @@ public interface AccountsDao {
     @Update
     public suspend fun updateTransactions(transactions: List<TransactionEntity>)
 
-    @Query("SELECT * FROM accounts_account WHERE closed_at IS NULL ORDER BY position, id")
-    public fun observeAccounts(): Flow<List<AccountEntity>>
+    @Query("SELECT * FROM accounts_account WHERE closed_at IS NULL AND kind = :kind ORDER BY position, id")
+    public fun observeAccounts(kind: String): Flow<List<AccountEntity>>
+
+    /** Every line of the open accounts of this kind. */
+    @Query(
+        """
+        SELECT t.account_id, t.occurred_at, t.amount_minor
+        FROM accounts_transaction t JOIN accounts_account a ON a.id = t.account_id
+        WHERE a.kind = :kind AND a.closed_at IS NULL
+        """,
+    )
+    public fun observeMovements(kind: String): Flow<List<MovementRow>>
 
     @Query("SELECT * FROM accounts_account WHERE closed_at IS NOT NULL ORDER BY closed_at DESC, id")
     public fun observeClosedAccounts(): Flow<List<AccountEntity>>

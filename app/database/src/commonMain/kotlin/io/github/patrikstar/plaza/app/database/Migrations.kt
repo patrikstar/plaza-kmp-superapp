@@ -18,6 +18,7 @@ internal val plazaMigrations: Array<Migration> =
         BankPaymentsInSplitMigration,
         SplitSyncMigration,
         SplitAccountsMigration,
+        SavingsMigration,
     )
 
 /**
@@ -274,6 +275,18 @@ internal object SplitAccountsMigration : Migration(startVersion = 11, endVersion
         connection.execSQL("ALTER TABLE split_expense ADD COLUMN changed_by TEXT")
         connection.execSQL("UPDATE split_member SET has_account = 1, is_owner = 1 WHERE is_me = 1")
         connection.execSQL("UPDATE split_group SET synced_version = 0")
+    }
+}
+
+/**
+ * There are savings (ADR-055); every account that is here is a current one. The next sync asks for everything again: until now the
+ * app left out accounts of a kind it didn't know.
+ */
+internal object SavingsMigration : Migration(startVersion = 12, endVersion = 13) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE accounts_account ADD COLUMN kind TEXT NOT NULL DEFAULT 'current'")
+        connection.execSQL("ALTER TABLE accounts_account ADD COLUMN rate_basis_points INTEGER")
+        connection.execSQL("UPDATE accounts_sync SET version = 0")
     }
 }
 

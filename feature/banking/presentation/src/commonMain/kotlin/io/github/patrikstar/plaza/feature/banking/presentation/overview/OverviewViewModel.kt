@@ -14,9 +14,11 @@ import io.github.patrikstar.plaza.feature.accounts.api.AccountsSource
 import io.github.patrikstar.plaza.feature.accounts.api.BankAccount
 import io.github.patrikstar.plaza.feature.accounts.api.BankCard
 import io.github.patrikstar.plaza.feature.accounts.api.BankTransaction
+import io.github.patrikstar.plaza.feature.accounts.api.SavingsAccount
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.RecentTransaction
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.dayHeader
 import io.github.patrikstar.plaza.feature.accounts.presentation.history.toItem
+import io.github.patrikstar.plaza.feature.accounts.presentation.rateText
 import io.github.patrikstar.plaza.feature.accounts.presentation.shortIban
 import io.github.patrikstar.plaza.feature.accounts.presentation.toFace
 import io.github.patrikstar.plaza.feature.auth.api.SignedInUserSource
@@ -67,12 +69,13 @@ public class OverviewViewModel internal constructor(
         // Nor do they wait for the history.
         val recent = accounts.observeRecentTransactions(RECENT_COUNT).onStart<RecentTransactions?> { emit(null) }
         val closed = accounts.observeClosedAccounts().map { it.isNotEmpty() }.distinctUntilChanged()
+        val savings = combine(accounts.observeSavings(), closed, ::Pair)
         combine(
             accounts.observeAccounts(),
             accounts.observeCards(),
             identityStatus,
             recent,
-            closed,
+            savings,
             ::toState,
         )
             .observeScreenContent(
@@ -99,6 +102,10 @@ public class OverviewViewModel internal constructor(
             is OverviewIntent.AllRecentClicked -> slide(intent.key)?.let(::openHistory)
             is OverviewIntent.RecentClicked -> openRecent(intent)
             OverviewIntent.OpenAccountClicked -> openAccount()
+            is OverviewIntent.SavingsClicked -> navigator.navigate(AccountsRoute.AccountHistory(intent.accountId))
+            OverviewIntent.OpenSavingsClicked -> if (currentState.canOpenSavings) {
+                navigator.navigate(AccountsRoute.OpenSavings)
+            }
             is OverviewIntent.TransferClicked -> if (currentState.canTransfer) {
                 navigator.navigate(TransfersRoute.BetweenAccounts(intent.fromAccountId))
             }
@@ -162,8 +169,9 @@ public class OverviewViewModel internal constructor(
         cards: List<BankCard>,
         identity: IdentityStatus?,
         recent: RecentTransactions?,
-        hasClosedAccounts: Boolean,
+        savingsAndClosed: Pair<List<SavingsAccount>, Boolean>,
     ): OverviewUiState {
+        val (savings, hasClosedAccounts) = savingsAndClosed
         val cardsByAccount = cards.groupBy { it.accountId }
         val today = today()
         return OverviewUiState(
@@ -186,6 +194,8 @@ public class OverviewViewModel internal constructor(
             },
             identity = identity,
             hasClosedAccounts = hasClosedAccounts,
+            savings = savings.map { it.toItem() },
+            canOpenSavings = AccountRules.savingsCurrenciesLeft(accounts, savings).isNotEmpty(),
         )
     }
 
@@ -196,6 +206,13 @@ public class OverviewViewModel internal constructor(
         balance = moneyFormatter.formatAbsolute(balance),
         currencyCode = currency.code,
         recent = recent,
+    )
+
+    private fun SavingsAccount.toItem() = SavingsItem(
+        accountId = account.id.value,
+        name = account.name,
+        rate = rateText(rateBasisPoints),
+        balance = moneyFormatter.formatAbsolute(account.balance),
     )
 
     private fun List<BankTransaction>.toUi(today: LocalDate): List<RecentTransaction> =
