@@ -59,6 +59,7 @@ public class GroupDetailsViewModel internal constructor(
                 navigator.navigate(SplitRoute.EditExpense(groupId, intent.expenseId))
             }
             GroupDetailsIntent.AddMemberClicked -> navigator.navigate(SplitRoute.AddMember(groupId))
+            GroupDetailsIntent.ShowCodeClicked -> navigator.navigate(SplitRoute.GroupCode(groupId))
             is GroupDetailsIntent.TransferClicked -> {
                 if (currentState.transfers.none { it.fromId == intent.fromId && it.toId == intent.toId }) return
                 navigator.navigate(SplitRoute.SettleUp(groupId, intent.fromId, intent.toId))

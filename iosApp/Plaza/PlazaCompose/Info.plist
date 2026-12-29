@@ -16,7 +16,7 @@
 		</dict>
 	</dict>
 	<key>NSCameraUsageDescription</key>
-	<string>Plaza photographs your document and your face to confirm who you are.</string>
+	<string>Plaza photographs your document and your face to confirm who you are, and scans QR codes of groups.</string>
 	<key>NSFaceIDUsageDescription</key>
 	<string>Open Plaza with your face instead of the PIN.</string>
 	<key>UILaunchScreen</key>

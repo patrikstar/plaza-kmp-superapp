@@ -45,6 +45,7 @@ public class GroupsViewModel internal constructor(
                 navigator.navigate(SplitRoute.GroupDetails(intent.groupId))
             }
             GroupsIntent.CreateGroupClicked -> navigator.navigate(SplitRoute.CreateGroup())
+            GroupsIntent.ScanCodeClicked -> navigator.navigate(SplitRoute.ScanCode)
             is GroupsIntent.AcceptInvitationClicked -> answer(intent.invitationId, membership::accept)
             is GroupsIntent.DeclineInvitationClicked -> answer(intent.invitationId, membership::decline)
             GroupsIntent.LostChangesSeen -> repository.forgetLostChanges()

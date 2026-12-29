@@ -97,6 +97,23 @@ class MainFlowsTest {
         compose.waitUntilDoesNotExist(hasText("Ski trip to Bukovel", substring = true), TIMEOUT_MILLIS)
     }
 
+    /** The demo's Marta scans the code a little later (ADR-053). */
+    @Test
+    fun aGroupShowsItsQrCodeAndTurnsItOff() {
+        click(hasText("Split"))
+        click(hasText("Weekend in Vienna", substring = true))
+        waitFor(hasText("Add expense"))
+        val showCode = hasText("QR code")
+        compose.onNode(hasScrollToNodeAction()).performScrollToNode(showCode)
+        click(showCode)
+
+        waitFor(hasContentDescription("QR code of the group Weekend in Vienna"))
+        click(hasText("Turn off QR codes"))
+        click(hasText("Turn off"))
+
+        waitFor(hasText("Add expense"))
+    }
+
     /** From the bank to Split and back: the payment knows its group then (ADR-054). */
     @Test
     fun aCardPaymentIsSplitWithAGroup() {

@@ -101,6 +101,9 @@ public sealed interface GroupDetailsIntent {
 
     public data object AddMemberClicked : GroupDetailsIntent
 
+    /** Opens the QR code that others can join with. */
+    public data object ShowCodeClicked : GroupDetailsIntent
+
     public data object LostChangesSeen : GroupDetailsIntent
 
     /** Opens "Settle up" for a suggested transfer. */

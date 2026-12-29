@@ -70,6 +70,7 @@ internal object SplitRecords {
         Expenses.deleteWhere { groupId eq id }
         Settlements.deleteWhere { groupId eq id }
         Invitations.deleteWhere { groupId eq id }
+        deleteCodes(id)
         Groups.deleteWhere { Groups.id eq id }
     }
 
@@ -109,6 +110,30 @@ internal object SplitRecords {
 
     fun deleteInvitation(id: UUID) {
         Invitations.deleteWhere { Invitations.id eq id }
+    }
+
+    fun findCode(hash: String): JoinCodeRecord? = JoinCodes.selectAll().where { JoinCodes.hash eq hash }
+        .singleOrNull()
+        ?.let {
+            JoinCodeRecord(it[JoinCodes.hash], it[JoinCodes.groupId], it[JoinCodes.createdBy], it[JoinCodes.expiresAt])
+        }
+
+    fun addCode(code: JoinCodeRecord) {
+        JoinCodes.insert {
+            it[hash] = code.hash
+            it[groupId] = code.groupId
+            it[createdBy] = code.createdBy
+            it[expiresAt] = code.expiresAt
+        }
+    }
+
+    fun deleteCodes(groupId: UUID) {
+        JoinCodes.deleteWhere { JoinCodes.groupId eq groupId }
+    }
+
+    /** Of any group. */
+    fun deleteCodesExpiredAt(now: Long) {
+        JoinCodes.deleteWhere { expiresAt lessEq now }
     }
 
     /** They have paid, shared or settled something that isn't deleted. */
@@ -353,6 +378,13 @@ private object Invitations : Table("split_invitation") {
     val userId = javaUUID("user_id")
     val invitedBy = javaUUID("invited_by")
     val createdAt = long("created_at")
+}
+
+private object JoinCodes : Table("split_join_code") {
+    val hash = text("code_hash")
+    val groupId = javaUUID("group_id")
+    val createdBy = javaUUID("created_by")
+    val expiresAt = long("expires_at")
 }
 
 private object Expenses : Table("split_expense") {

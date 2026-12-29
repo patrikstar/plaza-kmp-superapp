@@ -42,6 +42,10 @@ import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationRequest
 import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeRequest
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinGroupRequest
+import io.github.patrikstar.plaza.feature.split.contract.JoinedGroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
 import io.github.patrikstar.plaza.feature.split.contract.RemovedShares
 import io.github.patrikstar.plaza.feature.split.contract.SettlementRequest
@@ -715,6 +719,41 @@ class InAppDemoServerTest {
 
         fixture.http.delete(SplitApi.Group.Me(VIENNA))
         assertTrue(fixture.http.get(SplitApi.Groups()).body<GroupsResponse>().groups.none { it.id == VIENNA.id })
+    }
+
+    @Test
+    fun somebodyJoinsWithACodeUnlessItIsTurnedOff() = demo { fixture ->
+        val codes = SplitApi.Group.Codes(VIENNA)
+        suspend fun accounts() = fixture.http.get(SplitApi.Group.Changes(VIENNA, 0)).body<GroupChangesResponse>()
+            .group.members.map { it.hasAccount }
+
+        fixture.http.post(codes)
+        fixture.http.delete(codes)
+        fixture.passAMinute()
+        assertEquals(listOf(true, false, false), accounts())
+
+        fixture.http.post(codes)
+        fixture.passAMinute()
+        assertEquals(listOf(true, true, false), accounts())
+    }
+
+    @Test
+    fun aScannedCodeLeadsToAGroupOfSomebodyElse() = demo { fixture ->
+        suspend fun open() = fixture.http.post(SplitApi.OpenedCodes()) { setBody(JoinCodeRequest("any")) }
+            .body<JoinCodeResponse>()
+        val offer = open()
+        assertEquals(listOf("Nadia", "Olenka"), offer.names.map { it.name })
+        assertFalse(offer.isMember)
+
+        val me = offer.names.last().memberId
+        val groupId = fixture.http.post(SplitApi.JoinedGroups()) { setBody(JoinGroupRequest("any", me)) }
+            .body<JoinedGroupResponse>().groupId
+
+        val group = fixture.http.get(SplitApi.Group.Changes(SplitApi.Group(groupId), 0))
+            .body<GroupChangesResponse>().group
+        assertEquals(me, group.myMemberId)
+        assertEquals(3, group.members.size)
+        assertTrue(open().isMember)
     }
 
     private companion object {

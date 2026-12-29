@@ -1,4 +1,4 @@
-package io.github.patrikstar.plaza.feature.kyc.ui.camera
+package io.github.patrikstar.plaza.core.camera
 
 import android.Manifest
 import android.content.Context
@@ -20,7 +20,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.compose.LifecycleResumeEffect
 
 @Composable
-internal actual fun rememberCameraAccess(): CameraAccess {
+public actual fun rememberCameraAccess(): CameraAccess {
     val context = LocalContext.current
     val activity = LocalActivity.current
     var isGranted by remember { mutableStateOf(context.canUseCamera()) }

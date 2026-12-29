@@ -6,13 +6,13 @@
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plaza photographs your document and your face to confirm who you are."
+            "value" : "Plaza photographs your document and your face to confirm who you are, and scans QR codes of groups."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Plaza фотографує ваш документ та обличчя, щоб підтвердити вашу особу."
+            "value" : "Plaza фотографує ваш документ та обличчя, щоб підтвердити вашу особу, і сканує QR-коди груп."
           }
         }
       }

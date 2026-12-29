@@ -47,6 +47,9 @@ public sealed interface GroupsIntent {
 
     public data object CreateGroupClicked : GroupsIntent
 
+    /** Opens the camera, to join a group with its QR code. */
+    public data object ScanCodeClicked : GroupsIntent
+
     public data class AcceptInvitationClicked(val invitationId: String) : GroupsIntent
 
     public data class DeclineInvitationClicked(val invitationId: String) : GroupsIntent

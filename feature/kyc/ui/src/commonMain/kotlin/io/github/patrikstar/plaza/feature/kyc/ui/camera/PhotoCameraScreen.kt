@@ -41,6 +41,9 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import io.github.patrikstar.plaza.core.camera.CameraAccess
+import io.github.patrikstar.plaza.core.camera.CameraLens
+import io.github.patrikstar.plaza.core.camera.rememberCameraAccess
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold

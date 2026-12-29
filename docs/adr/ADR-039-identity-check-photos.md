@@ -49,3 +49,7 @@ The picture is prepared as on Android: upright, at most 1600 pixels, encoded ane
   `NSCameraUsageDescription`, translated in each app's `InfoPlist.xcstrings`.
 - **The simulator has no camera.** The SwiftUI app takes a drawn picture there, so the check can be finished; iOS-Compose says that there is no
   camera.
+
+## Amendment 2 (2026-12-29): the camera is shared
+`rememberCameraAccess` and the preview moved to `core:camera`, because Split scans QR codes (ADR-053). KYC keeps what is its own:
+the frame, taking the photo and turning it upright.

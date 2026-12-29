@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.server.app
 import io.github.patrikstar.plaza.feature.profile.contract.DeleteProfileRequest
 import io.github.patrikstar.plaza.feature.split.contract.ExpenseRequest
 import io.github.patrikstar.plaza.feature.split.contract.ExpenseResponse
+import io.github.patrikstar.plaza.feature.split.contract.FreeNameResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupVersionResponse
@@ -10,8 +11,13 @@ import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationRequest
 import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeRequest
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinGroupRequest
+import io.github.patrikstar.plaza.feature.split.contract.JoinedGroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
 import io.github.patrikstar.plaza.feature.split.contract.MemberResponse
+import io.github.patrikstar.plaza.feature.split.contract.NewJoinCodeResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
 import io.github.patrikstar.plaza.feature.split.contract.SettlementRequest
 import io.github.patrikstar.plaza.feature.split.contract.SplitApiErrorCodes
@@ -30,6 +36,7 @@ import java.sql.DriverManager
 import java.util.UUID
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
@@ -393,6 +400,96 @@ class SplitServerTest {
     }
 
     @Test
+    fun whoeverScansACodeJoinsAsAFreeNameOrAsThemselves() = split { olena, taras ->
+        val trip = olena.newGroup("Lviv")
+        val (t, invited, gone) = listOf("T.", "M.", "Gone").map { olena.addName(trip, it) }
+        val marta = olena.signUp("Marta")
+        olena.invite(trip, invited, "Marta").expect(HttpStatusCode.NoContent)
+        olena.delete(trip, "members/$gone?shares=keep").expect(HttpStatusCode.NoContent)
+        val code = olena.newCode(trip)
+
+        val offer = taras.open(code)
+        assertEquals(Triple("Lviv", "Olena Koval", 3), with(offer) { Triple(groupName, invitedBy, memberCount) })
+        assertEquals(listOf(FreeNameResponse(t, "T.")), offer.names)
+        assertFalse(offer.isMember)
+        assertEquals(emptyList(), taras.groups())
+        // Her own invitation is no reason to hide the name from her.
+        assertEquals(listOf(t, invited), marta.open(code).names.map { it.memberId })
+
+        repeat(2) { assertEquals(trip.id, taras.join(code, t).read<JoinedGroupResponse>().groupId) }
+        assertEquals(t, taras.changes(trip).group.myMemberId)
+        assertTrue(taras.open(code).isMember)
+        assertProblem(marta.join(code, t), HttpStatusCode.Conflict, SplitApiErrorCodes.MEMBER_TAKEN)
+        assertProblem(marta.join(code, gone), HttpStatusCode.Conflict, SplitApiErrorCodes.MEMBER_TAKEN)
+
+        marta.join(code).expect(HttpStatusCode.OK)
+        val group = marta.changes(trip).group
+        assertEquals("Marta Koval", group.members.single { it.id == group.myMemberId }.name)
+        assertEquals(emptyList(), marta.invitations())
+        assertNull(olena.member(trip, invited).invitedBy)
+    }
+
+    @Test
+    fun whoeverComesBackWithACodeIsTheSameMember() = split { olena, taras ->
+        val trip = olena.newGroup("Lviv")
+        val t = olena.addName(trip, "T.")
+        olena.addName(trip, "Free")
+        val code = olena.newCode(trip)
+        taras.join(code, t).expect(HttpStatusCode.OK)
+        taras.delete(trip, "me").expect(HttpStatusCode.NoContent)
+
+        assertEquals(emptyList(), taras.open(code).names)
+        taras.join(code).expect(HttpStatusCode.OK)
+
+        assertEquals(t to trip.me, with(taras.changes(trip).group) { myMemberId to ownerId })
+    }
+
+    @Test
+    fun codesEndWithTimeByTheOwnerAndWhenSomebodyIsRemoved() = split { olena, taras ->
+        val trip = olena.newGroup("Lviv")
+        val t = olena.addName(trip, "T.")
+        suspend fun assertEnded(code: String) = listOf(taras.openResponse(code), taras.join(code)).forEach {
+            assertProblem(it, HttpStatusCode.NotFound, SplitApiErrorCodes.CODE_ENDED)
+        }
+        assertEnded("never-made")
+        assertProblem(
+            taras.call(HttpMethod.Post, "$GROUPS/${trip.id}/codes"),
+            HttpStatusCode.NotFound,
+            ApiErrorCodes.NOT_FOUND,
+        )
+
+        val old = olena.newCode(trip)
+        expireCodes()
+        assertEnded(old)
+
+        val codes = List(2) { olena.newCode(trip) }
+        assertEquals(2, count("split_join_code"))
+        assertEquals(0, count("split_join_code WHERE code_hash IN ('${codes.joinToString("','")}')"))
+        olena.delete(trip, "codes").expect(HttpStatusCode.NoContent)
+        codes.forEach { assertEnded(it) }
+
+        val photographed = olena.newCode(trip)
+        taras.join(photographed, t).expect(HttpStatusCode.OK)
+        assertProblem(taras.delete(trip, "codes"), HttpStatusCode.Forbidden, SplitApiErrorCodes.NOT_OWNER)
+        taras.newCode(trip)
+        olena.delete(trip, "members/$t?shares=keep").expect(HttpStatusCode.NoContent)
+        assertEnded(photographed)
+
+        // The last account leaves, and the codes go with the group.
+        olena.newCode(trip)
+        olena.delete(trip, "me").expect(HttpStatusCode.NoContent)
+        assertEquals(0, count("split_join_code"))
+    }
+
+    @Test
+    fun codesCannotBeGuessedOneAfterAnother() = split { _, taras ->
+        val statuses = List(21) { taras.openResponse("guess-$it").status }
+
+        assertEquals(HttpStatusCode.TooManyRequests, statuses.last())
+        assertEquals(1, statuses.count { it == HttpStatusCode.TooManyRequests })
+    }
+
+    @Test
     fun aDeletedProfileTakesItsInvitationsAway() = split { olena, taras ->
         val trip = olena.newGroup("Lviv")
         val name = olena.addName(trip, "T.")
@@ -526,6 +623,8 @@ private class SplitScope(private val postgres: PostgreSQLContainer) {
         )
     }
 
+    fun expireCodes() = sql { it.executeUpdate("UPDATE split_join_code SET expires_at = 0") }
+
     fun count(what: String): Int = sql { statement ->
         statement.executeQuery("SELECT count(*) FROM $what").use {
             it.next()
@@ -567,6 +666,17 @@ private suspend fun Person.invitations(): List<InvitationResponse> =
 
 private suspend fun Person.accept(invitation: InvitationResponse) =
     call(HttpMethod.Put, "$INVITATIONS/${invitation.id}/accepted")
+
+private suspend fun Person.newCode(trip: Trip): String =
+    call(HttpMethod.Post, "$GROUPS/${trip.id}/codes").read<NewJoinCodeResponse>().code
+
+private suspend fun Person.openResponse(code: String) =
+    call(HttpMethod.Post, "/v1/split/codes/opened", JoinCodeRequest(code))
+
+private suspend fun Person.open(code: String): JoinCodeResponse = openResponse(code).read()
+
+private suspend fun Person.join(code: String, memberId: String? = null) =
+    call(HttpMethod.Post, "/v1/split/codes/joined", JoinGroupRequest(code, memberId))
 
 private suspend fun Person.member(trip: Trip, id: String): MemberResponse =
     changes(trip).group.members.single { it.id == id }

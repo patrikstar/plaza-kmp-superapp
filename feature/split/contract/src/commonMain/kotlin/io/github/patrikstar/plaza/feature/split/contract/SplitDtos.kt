@@ -41,6 +41,39 @@ public data class InvitationResponse(
     val memberCount: Int,
 )
 
+/** @property code the secret of a QR code. */
+@Serializable
+public data class NewJoinCodeResponse(val code: String)
+
+@Serializable
+public data class JoinCodeRequest(val code: String)
+
+/**
+ * As [InvitationResponse], for whoever has scanned a code.
+ *
+ * @property isMember I am in the group already: joining only tells which one it is.
+ * @property names who I could be: members without an account. Empty when I was in the group before, because I become the same
+ *   member again.
+ */
+@Serializable
+public data class JoinCodeResponse(
+    val groupName: String,
+    val invitedBy: String,
+    val memberCount: Int,
+    val names: List<FreeNameResponse>,
+    val isMember: Boolean,
+)
+
+@Serializable
+public data class FreeNameResponse(val memberId: String, val name: String)
+
+/** @property memberId one of [JoinCodeResponse.names]; `null` when I am none of them. */
+@Serializable
+public data class JoinGroupRequest(val code: String, val memberId: String? = null)
+
+@Serializable
+public data class JoinedGroupResponse(val groupId: String)
+
 /**
  * @property changeId a UUID made with every change the user makes, and the same whenever that change is sent again. A repeated
  *   one is ignored, so it can't undo what somebody else has changed since.

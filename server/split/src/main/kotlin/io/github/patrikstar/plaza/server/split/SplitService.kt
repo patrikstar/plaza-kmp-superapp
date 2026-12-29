@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.server.split
 
 import io.github.patrikstar.plaza.feature.split.contract.ExpenseRequest
 import io.github.patrikstar.plaza.feature.split.contract.ExpenseResponse
+import io.github.patrikstar.plaza.feature.split.contract.FreeNameResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupChangesResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupRequest
 import io.github.patrikstar.plaza.feature.split.contract.GroupResponse
@@ -9,8 +10,11 @@ import io.github.patrikstar.plaza.feature.split.contract.GroupVersionResponse
 import io.github.patrikstar.plaza.feature.split.contract.GroupsResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationResponse
 import io.github.patrikstar.plaza.feature.split.contract.InvitationsResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinCodeResponse
+import io.github.patrikstar.plaza.feature.split.contract.JoinedGroupResponse
 import io.github.patrikstar.plaza.feature.split.contract.MemberRequest
 import io.github.patrikstar.plaza.feature.split.contract.MemberResponse
+import io.github.patrikstar.plaza.feature.split.contract.NewJoinCodeResponse
 import io.github.patrikstar.plaza.feature.split.contract.ParticipantDto
 import io.github.patrikstar.plaza.feature.split.contract.RemovedShares
 import io.github.patrikstar.plaza.feature.split.contract.SettlementRequest
@@ -31,8 +35,10 @@ import io.github.patrikstar.plaza.shared.contract.ApiErrorCodes
 import io.github.patrikstar.plaza.shared.contract.FieldError
 import io.github.patrikstar.plaza.shared.contract.ValidationCodes
 import io.ktor.http.HttpStatusCode
+import java.security.SecureRandom
 import java.time.Clock
 import java.util.UUID
+import kotlin.time.Duration.Companion.hours
 
 /**
  * Groups, who is in them, their expenses and settlements (ADR-053). Every change happens while the group is locked and takes
@@ -45,6 +51,7 @@ internal class SplitService(
     private val users: UserDirectory,
     private val live: LiveConnections,
     private val clock: Clock,
+    private val random: SecureRandom,
 ) {
     suspend fun groups(userId: UUID): GroupsResponse = store.transaction {
         GroupsResponse(groupsOf(userId).map { GroupVersionResponse(it.id.toString(), it.version) })
@@ -105,9 +112,7 @@ internal class SplitService(
         val name = request.validatedName()
         change(userId, groupId) { change ->
             if (change.group.hasMember(id)) return@change
-            if (change.group.members.size >= SplitRules.MAX_MEMBERS) {
-                throw conflict(SplitApiErrorCodes.GROUP_FULL, "The group has ${SplitRules.MAX_MEMBERS} members")
-            }
+            requireRoom(change.group)
             val member = MemberRecord(
                 id = id,
                 userId = null,
@@ -135,6 +140,8 @@ internal class SplitService(
             if (member.isRemoved) return@change
             updateMember(member.copy(isRemoved = true))
             change.group.invitations.firstOrNull { it.memberId == id }?.let { withdraw(change, it) }
+            // Whoever is removed may have a photo of one.
+            if (member.userId != null) deleteCodes(change.group.id)
             change.nextVersion()
             if (shares == RemovedShares.KEEP) return@change
             expensesSharedBy(id).forEach { expense ->
@@ -225,21 +232,24 @@ internal class SplitService(
         change.alsoTell += invitation.userId
     }
 
-    /**
-     * Whoever was in the group before is the same member again. Only if expenses were already put on the new name, it becomes
-     * them, and the former member stays behind as a name: two members can't be made one.
-     */
     suspend fun accept(userId: UUID, invitationId: String) = answer(userId, invitationId) { group, invitation ->
-        val invited = group.members.first { it.id == invitation.memberId }
-        val former = group.members.firstOrNull { it.userId == userId }
+        become(userId, group, group.members.first { it.id == invitation.memberId })
+    }
+
+    /**
+     * [userId] gets the place of [name]. Whoever was in the group before is the same member again. Only if expenses were already
+     * put on the new name, it becomes them, and the former member stays behind as a name: two members can't be made one.
+     */
+    private fun SplitRecords.become(userId: UUID, group: GroupRecord, name: MemberRecord) {
+        val former = group.formerMemberOf(userId)
         val now = clock.millis()
-        if (former != null && !isInvolved(invited.id)) {
+        if (former != null && !isInvolved(name.id)) {
             updateMember(former.copy(isRemoved = false, joinedAt = now))
-            updateMember(invited.copy(isRemoved = true))
+            updateMember(name.copy(isRemoved = true))
         } else {
             // First: an account is only one member of a group.
             former?.let { updateMember(it.copy(userId = null, joinedAt = null)) }
-            updateMember(invited.copy(userId = userId, joinedAt = now))
+            updateMember(name.copy(userId = userId, joinedAt = now))
         }
     }
 
@@ -263,6 +273,96 @@ internal class SplitService(
             group.accounts + userId
         }
         affected.forEach { live.send(it, SplitSignal.CHANGED) }
+    }
+
+    suspend fun createCode(userId: UUID, groupId: String): NewJoinCodeResponse {
+        val id = uuid(groupId)
+        val code = JoinCode.create(random)
+        val now = clock.millis()
+        store.transaction {
+            // Locked: turning the codes off, or removing whoever asks for one, comes before it or after it.
+            val me = checkNotNull(requireGroup(lockGroup(id), userId).memberOf(userId))
+            deleteCodesExpiredAt(now)
+            addCode(
+                JoinCodeRecord(code.hash, id, createdBy = me.id, expiresAt = now + CODE_LIFETIME.inWholeMilliseconds),
+            )
+        }
+        return NewJoinCodeResponse(code.value)
+    }
+
+    suspend fun turnCodesOff(userId: UUID, groupId: String) = change(userId, groupId) { change ->
+        if (change.group.owner.id != change.me.id) {
+            throw ApiException(HttpStatusCode.Forbidden, SplitApiErrorCodes.NOT_OWNER, "Only the owner may do this")
+        }
+        deleteCodes(change.group.id)
+    }
+
+    suspend fun openCode(userId: UUID, code: String): JoinCodeResponse {
+        val (group, inviter) = store.transaction {
+            val record = requireCode(code)
+            val group = findGroup(record.groupId) ?: throw codeEnded()
+            group to group.members.first { it.id == record.createdBy }
+        }
+        val people = users.find(listOfNotNull(inviter.userId))
+        val isComingBack = group.formerMemberOf(userId) != null
+        return JoinCodeResponse(
+            groupName = group.name,
+            invitedBy = people[inviter.userId]?.name ?: inviter.name,
+            memberCount = group.members.count { !it.isRemoved },
+            names = if (isComingBack) {
+                emptyList()
+            } else {
+                group.freeNamesFor(userId).map { FreeNameResponse(it.id.toString(), it.name) }
+            },
+            isMember = group.memberOf(userId) != null,
+        )
+    }
+
+    /** @param memberId which name they are; `null` adds a member, or brings back who they were. */
+    suspend fun joinWithCode(userId: UUID, code: String, memberId: String?): JoinedGroupResponse {
+        val nameId = memberId?.let { uuid(it) }
+        val myName = users.find(listOf(userId))[userId]?.name.orEmpty()
+        val (group, affected) = store.transaction {
+            val group = lockGroup(requireCode(code).groupId) ?: throw codeEnded()
+            // Again: it may have been turned off while the lock was waited for.
+            requireCode(code)
+            if (group.memberOf(userId) != null) return@transaction group to emptySet()
+            group.invitations.firstOrNull { it.userId == userId }?.let { deleteInvitation(it.id) }
+            val former = group.formerMemberOf(userId)
+            when {
+                nameId != null -> {
+                    val name = group.freeNamesFor(userId).firstOrNull { it.id == nameId }
+                        ?: throw conflict(SplitApiErrorCodes.MEMBER_TAKEN, "Somebody else is this member")
+                    become(userId, group, name)
+                }
+                former != null -> updateMember(former.copy(isRemoved = false, joinedAt = clock.millis()))
+                else -> {
+                    requireRoom(group)
+                    val me = MemberRecord(
+                        id = UUID.randomUUID(),
+                        userId = userId,
+                        name = myName,
+                        isRemoved = false,
+                        position = group.version + 1,
+                        joinedAt = clock.millis(),
+                    )
+                    addMember(group.id, me)
+                }
+            }
+            updateVersion(group.id, group.version + 1)
+            group to group.accounts + userId
+        }
+        affected.forEach { live.send(it, SplitSignal.CHANGED) }
+        return JoinedGroupResponse(group.id.toString())
+    }
+
+    private fun SplitRecords.requireCode(code: String): JoinCodeRecord =
+        findCode(JoinCode(code).hash)?.takeIf { it.expiresAt > clock.millis() } ?: throw codeEnded()
+
+    private fun requireRoom(group: GroupRecord) {
+        if (group.members.size >= SplitRules.MAX_MEMBERS) {
+            throw conflict(SplitApiErrorCodes.GROUP_FULL, "The group has ${SplitRules.MAX_MEMBERS} members")
+        }
     }
 
     /** The last one to get here wins as a whole; only a deletion is final. */
@@ -450,5 +550,9 @@ private fun SettlementRecord.toResponse() = SettlementResponse(
 
 private fun idTaken() = conflict(ApiErrorCodes.VERSION_CONFLICT, "Something else has this id")
 
+private fun codeEnded() =
+    ApiException(HttpStatusCode.NotFound, SplitApiErrorCodes.CODE_ENDED, "This code doesn't work any more")
+
+private val CODE_LIFETIME = 24.hours
 private const val FIRST_VERSION = 1L
 private const val PAGE_SIZE = 200

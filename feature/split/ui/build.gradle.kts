@@ -6,12 +6,20 @@ plugins {
 kotlin {
     sourceSets {
         commonMain.dependencies {
+            implementation(projects.core.camera)
             implementation(projects.core.designsystem)
             implementation(projects.feature.split.presentation)
             implementation(libs.androidx.lifecycle.runtimeCompose)
             implementation(libs.koin.composeViewmodel)
+            // Draws the QR code of a group (ADR-053).
+            implementation(libs.qrose)
             // `api`: splitEntries() extends Navigation 3's EntryProviderScope.
             api(libs.androidx.navigation3.ui)
+        }
+        androidMain.dependencies {
+            // Reads QR codes from the camera; iOS has it in AVFoundation.
+            implementation(libs.androidx.camera.mlkitVision)
+            implementation(libs.mlkit.barcodeScanning)
         }
     }
 }

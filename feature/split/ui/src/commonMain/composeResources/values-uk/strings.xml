@@ -151,4 +151,30 @@
     <string name="invite_error_invalid">Це не схоже на адресу email</string>
     <string name="invite_error_no_account">Ніхто не має акаунта Plaza з цим email</string>
     <string name="invite_error_in_group">Ця людина вже в групі або має запрошення</string>
+
+    <string name="groups_scan">Сканувати QR-код</string>
+    <string name="group_details_code">QR-код</string>
+    <string name="group_code_title">QR-код</string>
+    <string name="group_code_loading">Створюємо QR-код</string>
+    <string name="group_code_picture">QR-код групи %1$s</string>
+    <string name="group_code_body">Хто відсканує його в Plaza, кнопкою «Сканувати QR-код» у Split, зможе приєднатися до групи протягом 24 годин.</string>
+    <string name="group_code_turn_off">Вимкнути QR-коди</string>
+    <string name="group_code_turn_off_title">Вимкнути всі QR-коди?</string>
+    <string name="group_code_turn_off_body">Ніхто більше не зможе приєднатися за кодом цієї групи, навіть за тим, який показав інший учасник. Ви зможете створити новий.</string>
+    <string name="group_code_turn_off_confirm">Вимкнути</string>
+    <string name="scan_code_title">Сканувати QR-код</string>
+    <string name="scan_code_hint">Наведіть камеру на QR-код групи.</string>
+    <string name="scan_code_foreign">Це QR-код не від групи Plaza.</string>
+    <string name="scan_code_denied_title">Plaza не має доступу до камери</string>
+    <string name="scan_code_denied_body">Надайте його, щоб сканувати QR-код групи.</string>
+    <string name="scan_code_allow">Дозволити камеру</string>
+    <string name="scan_code_unavailable_title">Тут немає камери</string>
+    <string name="scan_code_unavailable_body">Попросіть когось із групи запросити вас за email.</string>
+    <string name="join_group_title">Приєднатися до групи</string>
+    <string name="join_group_loading">Шукаємо групу</string>
+    <string name="join_group_who">Хто з них ви?</string>
+    <string name="join_group_new_here">Мене тут ще немає</string>
+    <string name="join_group_name_taken">Це ім’я щойно зайняв хтось інший. Виберіть ще раз.</string>
+    <string name="join_group_ended_title">Цей QR-код більше не діє</string>
+    <string name="join_group_ended_body">Його термін минув або його вимкнули. Попросіть новий.</string>
 </resources>

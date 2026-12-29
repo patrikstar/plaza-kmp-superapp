@@ -49,8 +49,11 @@ public data class GroupDetails(
 
     private val me: Member get() = members.first { it.isMe }
 
+    /** I own the group (ADR-053). */
+    public val isMine: Boolean get() = me.isOwner
+
     /** The owner may remove anyone still in the group but themselves (ADR-053). */
-    public fun canRemove(id: MemberId): Boolean = me.isOwner && activeMembers.any { it.id == id && !it.isMe }
+    public fun canRemove(id: MemberId): Boolean = isMine && activeMembers.any { it.id == id && !it.isMe }
 
     /** Who is only a name can become somebody with an account. */
     public fun canInvite(id: MemberId): Boolean =
@@ -58,7 +61,7 @@ public data class GroupDetails(
 
     /** Whoever sent the invitation, or the owner, may take it back. */
     public fun canWithdraw(id: MemberId): Boolean =
-        activeMembers.any { it.id == id && it.invitedBy != null && (it.invitedBy == me.id || me.isOwner) }
+        activeMembers.any { it.id == id && it.invitedBy != null && (it.invitedBy == me.id || isMine) }
 
     /** Nobody else would see the group: it ends when I leave. */
     public val amITheLastAccount: Boolean get() = activeMembers.none { it.hasAccount && !it.isMe }

@@ -20,8 +20,18 @@ internal class GroupRecord(
     /** The account that joined first: the group is never without one, or it is deleted. */
     val owner: MemberRecord get() = members.filter { it.seesGroup }.minBy { checkNotNull(it.joinedAt) }
 
+    /** Those that [userId] could become: names that nobody else is, or was invited to be. */
+    fun freeNamesFor(userId: UUID): List<MemberRecord> = members.filter { member ->
+        member.userId == null &&
+            !member.isRemoved &&
+            invitations.none { it.memberId == member.id && it.userId != userId }
+    }
+
     /** `null` when [userId] doesn't see the group. */
     fun memberOf(userId: UUID): MemberRecord? = members.firstOrNull { it.userId == userId && it.seesGroup }
+
+    /** Who [userId] was before they left or were removed. */
+    fun formerMemberOf(userId: UUID): MemberRecord? = members.firstOrNull { it.userId == userId && it.isRemoved }
 
     fun hasMember(id: UUID): Boolean = members.any { it.id == id }
 }
@@ -50,6 +60,9 @@ internal data class InvitationRecord(
     val invitedBy: UUID,
     val createdAt: Long,
 )
+
+/** @property createdBy a member. */
+internal data class JoinCodeRecord(val hash: String, val groupId: UUID, val createdBy: UUID, val expiresAt: Long)
 
 internal data class ExpenseRecord(
     val id: UUID,
