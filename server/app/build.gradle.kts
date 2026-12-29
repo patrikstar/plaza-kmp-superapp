@@ -54,3 +54,11 @@ dependencies {
     testImplementation(projects.feature.transfers.contract)
     testImplementation(libs.testcontainers.postgresql)
 }
+
+// Deletes everything in the local database and fills it with accounts to test with (docs/guides/run-server.md).
+tasks.register<JavaExec>("seedTestAccounts") {
+    group = "application"
+    description = "Empties the local database and fills it with test accounts."
+    classpath = sourceSets.test.get().runtimeClasspath
+    mainClass = "io.github.patrikstar.plaza.server.app.TestAccountsKt"
+}

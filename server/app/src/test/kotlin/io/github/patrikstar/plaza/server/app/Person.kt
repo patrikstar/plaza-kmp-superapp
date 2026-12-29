@@ -2,6 +2,7 @@ package io.github.patrikstar.plaza.server.app
 
 import io.github.patrikstar.plaza.feature.auth.contract.ChallengeResponse
 import io.github.patrikstar.plaza.feature.auth.contract.SessionResponse
+import io.github.patrikstar.plaza.feature.auth.contract.SignInRequest
 import io.github.patrikstar.plaza.feature.auth.contract.SignUpRequest
 import io.github.patrikstar.plaza.feature.auth.contract.VerifyCodeRequest
 import io.github.patrikstar.plaza.shared.contract.LiveApi
@@ -30,12 +31,12 @@ import org.testcontainers.containers.GenericContainer
 /** Someone with an account and the app signed in to it. */
 internal class Person(
     private val server: ApplicationTestBuilder,
-    private val mailpit: GenericContainer<*>,
+    private val mailbox: Mailbox,
     val id: String,
     private val token: String,
 ) {
     /** Another person on the same server. */
-    suspend fun signUp(name: String, email: String = emailOf(name)): Person = server.signUp(mailpit, name, email)
+    suspend fun signUp(name: String, email: String = emailOf(name)): Person = server.signUp(mailbox, name, email)
 
     suspend fun call(method: HttpMethod, path: String, body: Any? = null): HttpResponse = server.client.request(path) {
         this.method = method
@@ -60,14 +61,29 @@ internal class Person(
     }
 }
 
+/** Where the codes arrive. */
+internal fun interface Mailbox {
+    fun lastCode(): String
+}
+
+internal suspend fun ApplicationTestBuilder.signUp(mailpit: GenericContainer<*>, name: String): Person =
+    signUp(Mailbox { mailpit.lastCode() }, name)
+
 internal suspend fun ApplicationTestBuilder.signUp(
-    mailpit: GenericContainer<*>,
+    mailbox: Mailbox,
     name: String,
     email: String = emailOf(name),
 ): Person {
     val challenge = post<ChallengeResponse>("/v1/auth/sign-up", signUpRequest(name, email))
-    val session = post<SessionResponse>(verify(challenge), VerifyCodeRequest(mailpit.lastCode(), "Pixel"))
-    return Person(this, mailpit, session.user.id, session.tokens.accessToken)
+    return enterCode(mailbox, challenge)
+}
+
+internal suspend fun ApplicationTestBuilder.signIn(mailbox: Mailbox, email: String): Person =
+    enterCode(mailbox, post<ChallengeResponse>("/v1/auth/sign-in", SignInRequest(email, Person.PASSWORD)))
+
+private suspend fun ApplicationTestBuilder.enterCode(mailbox: Mailbox, challenge: ChallengeResponse): Person {
+    val session = post<SessionResponse>(verify(challenge), VerifyCodeRequest(mailbox.lastCode(), "Pixel"))
+    return Person(this, mailbox, session.user.id, session.tokens.accessToken)
 }
 
 private fun emailOf(name: String) = "${name.lowercase()}@example.com"
