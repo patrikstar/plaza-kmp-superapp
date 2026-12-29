@@ -14,6 +14,7 @@ import io.github.patrikstar.plaza.server.common.MailConfig
 import io.github.patrikstar.plaza.server.delivery.DeliveryConfig
 import io.github.patrikstar.plaza.server.delivery.deliveryModule
 import io.github.patrikstar.plaza.server.kyc.kycModule
+import io.github.patrikstar.plaza.server.loans.loansModule
 import io.github.patrikstar.plaza.server.marketplace.marketplaceModule
 import io.github.patrikstar.plaza.server.split.splitModule
 import io.github.patrikstar.plaza.server.subscriptions.subscriptionsModule
@@ -34,6 +35,7 @@ internal val serverModule: Module = module {
         chatModule,
         deliveryModule,
         kycModule,
+        loansModule,
         marketplaceModule,
         splitModule,
         subscriptionsModule,

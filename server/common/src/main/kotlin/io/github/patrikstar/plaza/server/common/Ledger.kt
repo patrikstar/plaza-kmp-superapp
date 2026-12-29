@@ -27,8 +27,11 @@ class LedgerCard(val id: UUID, val account: LedgerAccount, val isFrozen: Boolean
  * writes about it are kept together, or not at all.
  */
 interface Ledger {
-    /** Open or closed. */
+    /** Open or closed. Not a loan: see [findLoan]. */
     fun find(accountId: UUID): LedgerAccount?
+
+    /** The account of a loan, open or closed; its balance is minus what is owed. Only `server:loans` moves money there. */
+    fun findLoan(accountId: UUID): LedgerAccount?
 
     /** The open current account with this IBAN. */
     fun findByIban(iban: String): LedgerAccount?
@@ -61,6 +64,12 @@ interface LedgerWriter {
 
     fun add(account: LedgerAccount, entry: LedgerEntry)
 
+    /** An account for what [LedgerWriter.add] will say is owed. The customer never sees it among the others (ADR-055). */
+    fun openLoan(id: UUID, userId: UUID, currency: Currency): LedgerAccount
+
+    /** For good, once nothing is owed. */
+    fun closeLoan(account: LedgerAccount)
+
     /** The line of the payment [paymentId] of [userId] shows its new status. */
     fun settle(userId: UUID, paymentId: UUID, status: EntryStatus)
 }
@@ -87,6 +96,22 @@ class EntryPayment(val id: UUID, val status: EntryStatus, val purpose: String?)
 /** @property categoryKey what it bought, as one of the Budget's preset keys. */
 class EntryCard(val id: UUID, val categoryKey: String)
 
-enum class EntryKind { TransferIn, TransferOut, PaymentIn, PaymentOut, Refund, CardPayment }
+enum class EntryKind {
+    TransferIn,
+    TransferOut,
+    PaymentIn,
+    PaymentOut,
+    Refund,
+    CardPayment,
+
+    /** What a loan costs, on its own account. */
+    Interest,
+
+    /** The money of a loan: to the current account, from the loan's. */
+    LoanPayout,
+
+    /** Paying a loan back: from the current account, to the loan's. */
+    LoanPayment,
+}
 
 enum class EntryStatus { Pending, Completed, Rejected }

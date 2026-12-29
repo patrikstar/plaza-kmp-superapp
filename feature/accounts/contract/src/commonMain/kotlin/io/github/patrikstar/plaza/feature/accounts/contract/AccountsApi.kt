@@ -71,6 +71,9 @@ public object AccountsApiErrorCodes {
     /** 409: savings in this currency are open, and their money must have somewhere to go. */
     public const val SAVINGS_OPEN: String = "accounts.savings_open"
 
+    /** 409: a loan in this currency is paid from the account (ADR-055). */
+    public const val LOAN_OPEN: String = "accounts.loan_open"
+
     /** 409: savings need a current account in their currency. */
     public const val CURRENT_REQUIRED: String = "accounts.current_required"
 

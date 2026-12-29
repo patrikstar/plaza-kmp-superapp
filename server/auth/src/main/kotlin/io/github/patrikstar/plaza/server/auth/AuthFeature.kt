@@ -5,6 +5,7 @@ import io.github.patrikstar.plaza.server.common.DeletedProfilesListener
 import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.MailConfig
 import io.github.patrikstar.plaza.server.common.Mailer
+import io.github.patrikstar.plaza.server.common.OpenLoans
 import io.github.patrikstar.plaza.server.common.RegisteredPerson
 import io.github.patrikstar.plaza.server.common.RegisteredPersons
 import io.github.patrikstar.plaza.server.common.SmtpMailer
@@ -38,7 +39,7 @@ class AuthConfig(val tokenSecret: String) {
 
 /**
  * Needs a [Database], an [AuthConfig] and a [MailConfig] from the assembler, [IdentityChecks] from `server:kyc`,
- * [UnsettledMoney] from `server:transfers` and the [DeletedProfilesListener] from `server:split`. Gives every feature the
+ * [UnsettledMoney] from `server:transfers`, [OpenLoans] from `server:loans` and the [DeletedProfilesListener] from `server:split`. Gives every feature the
  * [UserDirectory] and [RegisteredPersons].
  */
 val authModule: Module = module {
@@ -81,6 +82,7 @@ private fun authService(
     mailer: Mailer,
     identityChecks: IdentityChecks,
     unsettled: UnsettledMoney,
+    loans: OpenLoans,
     deletedProfiles: DeletedProfilesListener,
     clock: Clock,
 ) = AuthService(
@@ -90,6 +92,7 @@ private fun authService(
     mailer,
     identityChecks,
     unsettled,
+    loans,
     deletedProfiles,
     clock,
     SecureRandom(),

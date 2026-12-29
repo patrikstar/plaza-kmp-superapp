@@ -23,6 +23,7 @@ import io.github.patrikstar.plaza.server.common.ApiException
 import io.github.patrikstar.plaza.server.common.DeletedProfilesListener
 import io.github.patrikstar.plaza.server.common.IdentityChecks
 import io.github.patrikstar.plaza.server.common.Mailer
+import io.github.patrikstar.plaza.server.common.OpenLoans
 import io.github.patrikstar.plaza.server.common.SecretHasher
 import io.github.patrikstar.plaza.server.common.UnsettledMoney
 import io.github.patrikstar.plaza.server.common.conflict
@@ -58,6 +59,7 @@ internal class AuthService(
     private val mailer: Mailer,
     private val identityChecks: IdentityChecks,
     private val unsettled: UnsettledMoney,
+    private val loans: OpenLoans,
     private val deletedProfiles: DeletedProfilesListener,
     private val clock: Clock,
     private val random: SecureRandom,
@@ -263,6 +265,9 @@ internal class AuthService(
             // The other person would lose their purchase, or their money.
             if (unsettled.currenciesOf(userId).isNotEmpty()) {
                 throw conflict(ProfileApiErrorCodes.MONEY_HELD, "A purchase isn't over")
+            }
+            if (loans.currenciesOf(userId).isNotEmpty()) {
+                throw conflict(ProfileApiErrorCodes.LOAN_OPEN, "A loan isn't paid back")
             }
             val user = lockUser(userId) ?: throw sessionRevoked()
             deletedProfiles.onDeleting(userId, user.name).also { deleteUser(userId) }

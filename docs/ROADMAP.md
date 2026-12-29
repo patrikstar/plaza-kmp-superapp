@@ -185,7 +185,9 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [x] Accounts before cards on the main screen, any number of cards for an account (ADR-041 Amendments 3 and 4).
   - [x] Savings with monthly interest, on the main screen; a command that fills the local database with test
         accounts (ADR-055).
-  - [ ] Loans: the application, the schedule, overdue payments (ADR-055).
+  - [x] Loans on the server: applications with an answer or an offer, the schedule, monthly payments, what is overdue, paying off early
+        (ADR-055).
+  - [ ] Loans in the app (ADR-055).
   - [ ] Credit card.
 - [x] Split sync (ADR-053):
   - [x] Server: groups with an owner, changes by version, the last edit wins, the odd minor unit goes to the payer.

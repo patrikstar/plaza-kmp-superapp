@@ -56,6 +56,7 @@ class AuthServiceTest {
     private var isMailServerUp = true
     private var isIdentityCheckSent = false
     private var heldMoney = emptySet<Currency>()
+    private var openLoans = emptySet<Currency>()
     private val service = AuthService(
         store = InMemoryAuthStore(),
         hasher = PlainHasher,
@@ -66,6 +67,7 @@ class AuthServiceTest {
             override suspend fun profileChanged(userId: UUID) = Unit
         },
         unsettled = { heldMoney },
+        loans = { openLoans },
         deletedProfiles = object : DeletedProfilesListener {
             override fun onDeleting(userId: UUID, name: String): Set<UUID> = emptySet()
             override fun announce(userIds: Set<UUID>) = Unit
@@ -333,6 +335,17 @@ class AuthServiceTest {
 
         heldMoney = emptySet()
         service.deleteAccount(userId, DeleteProfileRequest(PASSWORD))
+    }
+
+    @Test
+    fun anAccountStaysWhileALoanIsNotPaidBack() = runTest {
+        val userId = UUID.fromString(register().user.id)
+        openLoans = setOf(Currency.UAH)
+
+        assertFailsWithCode(ProfileApiErrorCodes.LOAN_OPEN) {
+            service.deleteAccount(userId, DeleteProfileRequest(PASSWORD))
+        }
+        service.profile(userId)
     }
 
     @Test

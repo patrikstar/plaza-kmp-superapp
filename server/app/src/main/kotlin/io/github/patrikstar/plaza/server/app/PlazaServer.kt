@@ -10,6 +10,7 @@ import io.github.patrikstar.plaza.server.chat.chatLimit
 import io.github.patrikstar.plaza.server.common.problemDetails
 import io.github.patrikstar.plaza.server.delivery.deliveryFeature
 import io.github.patrikstar.plaza.server.kyc.kycFeature
+import io.github.patrikstar.plaza.server.loans.loansFeature
 import io.github.patrikstar.plaza.server.marketplace.marketplaceFeature
 import io.github.patrikstar.plaza.server.marketplace.marketplaceLimit
 import io.github.patrikstar.plaza.server.split.splitFeature
@@ -74,6 +75,7 @@ internal fun Application.configureServer() {
     chatFeature()
     deliveryFeature()
     kycFeature()
+    loansFeature()
     marketplaceFeature()
     splitFeature()
     subscriptionsFeature()

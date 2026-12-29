@@ -73,6 +73,8 @@ The rates are in the server's tables. An open account and a loan keep the ones t
 
 - **A smaller amount is never paid out without a yes.** Payments of loans in other currencies are converted at the bank's rate; without a
   rate the application waits.
+- An offer is in round numbers: steps of 100 UAH, 10 EUR or 10 USD. It ends early when another loan is paid out, because it was counted
+  without that one. If the current account was closed in the meantime, the application is rejected.
 - The income and the employment are erased with the answer; only the answer is kept.
 
 ### Paying it back

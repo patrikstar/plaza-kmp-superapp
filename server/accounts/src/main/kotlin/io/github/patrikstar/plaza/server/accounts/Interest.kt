@@ -4,15 +4,16 @@ import io.github.patrikstar.plaza.feature.accounts.contract.AccountsSignal
 import io.github.patrikstar.plaza.feature.accounts.contract.BalanceChange
 import io.github.patrikstar.plaza.feature.accounts.contract.SavingsInterest
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
+import io.github.patrikstar.plaza.server.common.BANK_NAME
 import io.github.patrikstar.plaza.server.common.LiveConnections
+import io.github.patrikstar.plaza.server.common.bankDay
+import io.github.patrikstar.plaza.server.common.beginsAt
 import io.github.patrikstar.plaza.server.common.repeatEvery
 import io.github.patrikstar.plaza.server.common.tryNow
 import java.time.Clock
 import java.time.Instant
-import java.time.LocalDate
 import java.util.UUID
 import kotlin.time.Duration.Companion.seconds
-import kotlinx.datetime.toJavaZoneId
 import kotlinx.datetime.toKotlinLocalDate
 import org.slf4j.LoggerFactory
 
@@ -66,14 +67,11 @@ internal fun AccountsRecords.payInterest(customer: Customer, account: AccountRec
 
 /** The first moment of the month after the one [moment] is in. */
 internal fun nextMonthBegins(moment: Instant): Long =
-    moment.bankDay().withDayOfMonth(1).plusMonths(1).atStartOfDay(bankZone).toInstant().toEpochMilli()
-
-private fun Instant.bankDay(): LocalDate = LocalDate.ofInstant(this, bankZone)
+    moment.bankDay().withDayOfMonth(1).plusMonths(1).beginsAt()
 
 /** What is due is in the database, so a restart loses nothing, and several servers can do this at once. */
 internal suspend fun payInterest(payments: InterestPayments): Nothing =
     repeatEvery(PERIOD, logger, "Interest waits for the next try") { payments.payDue() }
 
 private val PERIOD = 1.seconds
-private val bankZone = SavingsInterest.TIME_ZONE.toJavaZoneId()
 private val logger = LoggerFactory.getLogger("io.github.patrikstar.plaza.server.accounts.Interest")

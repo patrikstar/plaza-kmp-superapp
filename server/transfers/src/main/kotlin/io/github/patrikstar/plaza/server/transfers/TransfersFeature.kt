@@ -1,6 +1,7 @@
 package io.github.patrikstar.plaza.server.transfers
 
 import io.github.patrikstar.plaza.server.common.Argon2Hasher
+import io.github.patrikstar.plaza.server.common.ExchangeRates
 import io.github.patrikstar.plaza.server.common.HeldPaymentListener
 import io.github.patrikstar.plaza.server.common.HeldPayments
 import io.github.patrikstar.plaza.server.common.Ledger
@@ -29,8 +30,8 @@ class TransfersConfig(val ratesUrl: String)
 /**
  * Needs a [Database], [LiveConnections] and a [TransfersConfig] from the assembler; [UserDirectory], [Mailer] and
  * [Clock] from `server:auth`; the [Ledger] from `server:accounts`; a [PersonTransferListener], which `server:chat` is, and
- * a [HeldPaymentListener], which `server:marketplace` is. That one gets [HeldPayments] from here, and everybody who closes
- * something the [UnsettledMoney].
+ * a [HeldPaymentListener], which `server:marketplace` is. That one gets [HeldPayments] from here, everybody who closes
+ * something the [UnsettledMoney], and loans the [ExchangeRates].
  */
 val transfersModule: Module = module {
     single<TransfersStore> { create(::transfersStore) }

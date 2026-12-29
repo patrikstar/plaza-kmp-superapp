@@ -18,6 +18,8 @@ import org.jetbrains.exposed.v1.core.isNull
 import org.jetbrains.exposed.v1.core.java.javaUUID
 import org.jetbrains.exposed.v1.core.less
 import org.jetbrains.exposed.v1.core.lessEq
+import org.jetbrains.exposed.v1.core.neq
+import org.jetbrains.exposed.v1.core.notInSubQuery
 import org.jetbrains.exposed.v1.core.sum
 import org.jetbrains.exposed.v1.jdbc.Database
 import org.jetbrains.exposed.v1.jdbc.insert
@@ -143,13 +145,24 @@ internal object AccountsRecords {
         Customers.update({ Customers.userId eq customer.userId }) { it[version] = customer.version }
     }
 
-    fun accounts(userId: UUID): List<AccountRecord> = Accounts.selectAll().where { Accounts.userId eq userId }
+    /** Without the accounts of loans, like every function here that doesn't name them. */
+    fun accounts(userId: UUID): List<AccountRecord> = Accounts.selectAll()
+        .where { (Accounts.userId eq userId) and isNoLoan }
         .orderBy(Accounts.openedAt to SortOrder.ASC, Accounts.id to SortOrder.ASC)
         .map { it.toAccount() }
 
     fun findAccount(id: UUID): AccountRecord? =
-        Accounts.selectAll().where { Accounts.id eq id }.singleOrNull()?.toAccount()
+        Accounts.selectAll().where { (Accounts.id eq id) and isNoLoan }.singleOrNull()?.toAccount()
 
+    fun findLoanAccount(id: UUID): AccountRecord? = Accounts.selectAll()
+        .where { (Accounts.id eq id) and (Accounts.kind eq AccountKinds.LOAN) }
+        .singleOrNull()?.toAccount()
+
+    /** One that no account has, not even a closed one or a loan's. */
+    fun newIban(numbers: PlazaNumbers): String =
+        generateSequence { numbers.iban() }.first { findAccountByIban(it) == null }
+
+    /** Of any kind, also a loan's. */
     fun findAccountByIban(iban: String): AccountRecord? =
         Accounts.selectAll().where { Accounts.iban eq iban }.singleOrNull()?.toAccount()
 
@@ -266,12 +279,17 @@ internal object AccountsRecords {
         }
     }
 
-    /** Changed after [version], in the order they changed. */
+    /** Changed after [version], in the order they changed; not what happened on the account of a loan. */
     fun linesAfter(userId: UUID, version: Long, limit: Int): List<LedgerLine> = Lines.selectAll()
-        .where { (Lines.userId eq userId) and (Lines.version greater version) }
+        .where { (Lines.userId eq userId) and (Lines.version greater version) and isNotOfALoan(userId) }
         .orderBy(Lines.version, SortOrder.ASC)
         .limit(limit)
         .map { it.toLine() }
+
+    private val isNoLoan get() = Accounts.kind neq AccountKinds.LOAN
+
+    private fun isNotOfALoan(userId: UUID) = Lines.accountId notInSubQuery Accounts.select(Accounts.id)
+        .where { (Accounts.userId eq userId) and (Accounts.kind eq AccountKinds.LOAN) }
 
     private fun ResultRow.toAccount() = AccountRecord(
         id = this[Accounts.id],
