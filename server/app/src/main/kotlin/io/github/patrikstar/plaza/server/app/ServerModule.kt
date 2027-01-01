@@ -18,6 +18,8 @@ import io.github.patrikstar.plaza.server.loans.loansModule
 import io.github.patrikstar.plaza.server.marketplace.marketplaceModule
 import io.github.patrikstar.plaza.server.split.splitModule
 import io.github.patrikstar.plaza.server.subscriptions.subscriptionsModule
+import io.github.patrikstar.plaza.server.tickets.TicketsConfig
+import io.github.patrikstar.plaza.server.tickets.ticketsModule
 import io.github.patrikstar.plaza.server.transfers.TransfersConfig
 import io.github.patrikstar.plaza.server.transfers.transfersModule
 import org.jetbrains.exposed.v1.jdbc.Database
@@ -39,6 +41,7 @@ internal val serverModule: Module = module {
         marketplaceModule,
         splitModule,
         subscriptionsModule,
+        ticketsModule,
         transfersModule,
     )
     single<ServerConfig> { create(::serverConfig) }
@@ -46,6 +49,7 @@ internal val serverModule: Module = module {
     single<AuthConfig> { create(::authConfig) }
     single<TransfersConfig> { create(::transfersConfig) }
     single<DeliveryConfig> { create(::deliveryConfig) }
+    single<TicketsConfig> { create(::ticketsConfig) }
     single<LiveConnections>()
     // Closed with Koin when the server stops, so PostgreSQL gets its connections back at once.
     single<HikariDataSource> { create(::dataSource) } onClose { it?.close() }
@@ -60,6 +64,8 @@ private fun authConfig(config: ServerConfig): AuthConfig = config.auth
 private fun transfersConfig(config: ServerConfig): TransfersConfig = config.transfers
 
 private fun deliveryConfig(config: ServerConfig): DeliveryConfig = config.delivery
+
+private fun ticketsConfig(config: ServerConfig): TicketsConfig = config.tickets
 
 private fun dataSource(config: ServerConfig): HikariDataSource = openDataSource(config.database)
 

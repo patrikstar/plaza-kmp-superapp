@@ -1,6 +1,6 @@
 # Plaza roadmap
 
-> Updated 2026-12-28. Ordering: Android first, and first what lets somebody else try the app and trust its code.
+> Updated 2027-01-01. Ordering: Android first, and first what lets somebody else try the app and trust its code.
 > Long-term vision and product scope: [ADR-001](adr/ADR-001-product-scope.md). This file is the
 > working plan: what is done, what is next, in which order.
 
@@ -28,7 +28,8 @@
    Split group chats.
 6. Push notifications for Chat, deep links into mini-apps.
 7. Bank products: savings, loans, a credit card.
-8. SwiftUI catches up with the above.
+8. Tickets ([Tickets](#tickets)): trains on all clients, then cinema and concerts.
+9. SwiftUI catches up with the above.
 
 Small gaps to take in between: the last exchange rates offline, errors after the first value, restoring the
 screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (M5).
@@ -197,6 +198,17 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
   - [x] Email invitations, joining, leaving, who changed an expense, deleting a payment.
   - [x] QR codes: show, scan, "Which one is you?", turn off.
   - [x] SwiftUI.
+
+## Tickets
+
+A mini-app that sells tickets with a seat (ADR-056). Trains first, then it is usable on all clients.
+
+- [x] Server: trains, plans of carriages, holding seats, paying by card, refunds, simulated passengers.
+- [ ] App: trains on Android and iOS-Compose, tickets with a QR code that open offline, the demo.
+- [ ] SwiftUI: the same.
+- [ ] Cinema: films, showings, a hall.
+- [ ] Concerts: sectors with zoom, standing places.
+- [ ] SwiftUI: cinema and concerts.
 
 ## SwiftUI catch-up
 

@@ -16,6 +16,7 @@ import io.github.patrikstar.plaza.server.marketplace.marketplaceLimit
 import io.github.patrikstar.plaza.server.split.splitFeature
 import io.github.patrikstar.plaza.server.split.splitLimits
 import io.github.patrikstar.plaza.server.subscriptions.subscriptionsFeature
+import io.github.patrikstar.plaza.server.tickets.ticketsFeature
 import io.github.patrikstar.plaza.server.transfers.transfersFeature
 import io.github.patrikstar.plaza.server.transfers.transfersLimit
 import io.ktor.serialization.kotlinx.json.json
@@ -79,6 +80,7 @@ internal fun Application.configureServer() {
     marketplaceFeature()
     splitFeature()
     subscriptionsFeature()
+    ticketsFeature()
     transfersFeature()
 }
 

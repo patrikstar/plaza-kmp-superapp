@@ -65,6 +65,13 @@ class ServerConfigTest {
     }
 
     @Test
+    fun passengersCanBeFasterOrSlower() {
+        assertEquals(4.seconds, ServerConfig.from(emptyMap()).tickets.stepTime)
+        assertEquals(1.seconds, ServerConfig.from(mapOf("PLAZA_TICKETS_STEP_SECONDS" to "1")).tickets.stepTime)
+        assertFailsWith<IllegalArgumentException> { ServerConfig.from(mapOf("PLAZA_TICKETS_STEP_SECONDS" to "0")) }
+    }
+
+    @Test
     fun aWrongPortIsNamedInTheError() {
         listOf("http", "0", "70000").forEach { port ->
             val error = assertFailsWith<IllegalArgumentException> { ServerConfig.from(mapOf("PLAZA_PORT" to port)) }

@@ -23,6 +23,7 @@ dependencies {
     implementation(projects.server.marketplace)
     implementation(projects.server.split)
     implementation(projects.server.subscriptions)
+    implementation(projects.server.tickets)
     implementation(projects.server.transfers)
     implementation(libs.ktor.server.core)
     implementation(libs.ktor.server.netty)
@@ -53,6 +54,7 @@ dependencies {
     testImplementation(projects.feature.marketplace.contract)
     testImplementation(projects.feature.split.contract)
     testImplementation(projects.feature.subscriptions.contract)
+    testImplementation(projects.feature.tickets.contract)
     testImplementation(projects.feature.transfers.contract)
     testImplementation(libs.testcontainers.postgresql)
 }

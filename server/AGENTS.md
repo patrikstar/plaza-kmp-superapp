@@ -7,7 +7,7 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   `server/transfers` ↔ `feature/transfers`, `server/chat` ↔ `feature/chat`, `server/kyc` ↔ `feature/kyc`,
   `server/marketplace` ↔ `feature/marketplace`, `server/subscriptions` ↔ `feature/subscriptions`,
   `server/loans` ↔ `feature/loans`,
-  `server/split` ↔ `feature/split`): routes → service → store. It exposes a Koin
+  `server/tickets` ↔ `feature/tickets`, `server/split` ↔ `feature/split`): routes → service → store. It exposes a Koin
   module and an `Application.<name>Feature()`; everything else is `internal`.
 - `common/`: errors, the signed-in user, `UserDirectory` (Auth's users for other features), `FirstAccount` (Accounts', for
   KYC), `VerifiedIdentities` (KYC's, for Accounts), `Ledger` (Accounts', the only way to move money), the listener for money between people (Chat's, ADR-047),
@@ -26,6 +26,9 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
   `ParcelListener` in `common/`. Parcels know no people. `PLAZA_DELIVERY_STEP_SECONDS` is their speed.
 - Paying for subscriptions (ADR-052): `CardCharges` reads what is due from `charge_at`. Lock the money first, then the subscription; the row in
   `subscriptions_charge` is written in the transaction that moves the money.
+- Tickets (ADR-056): plans are in the code (`Plans`), and one that was released never changes under its id. Lock the money first, then the events
+  (all in one call), then the order. A train on a day is made by the first search for it. `SeatNews` knows in memory who looks at which seats;
+  `PLAZA_TICKETS_STEP_SECONDS` is the speed of the simulated passengers, who stand still in tests.
 - Savings (ADR-055): `InterestPayments` counts a month from the ledger with `SavingsInterest` from `contract`. `Ledger` shows other people
   only current accounts. Test accounts for a developer's database: `TestAccounts.kt` among the tests of `app`.
 - Loans (ADR-055): `LoanChanges` locks the money first, and with it everything about the owner's loans. The debt is minus the balance of
