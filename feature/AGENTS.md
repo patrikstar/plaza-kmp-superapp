@@ -1,6 +1,6 @@
 # feature/*
 
-Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with cards), `transfers`, `split`, `rates`, `budget`, `banking`, `chat`, `kyc`, `loans`, `marketplace`, `subscriptions` (mini-apps; `banking` is only the main screen over `accounts` and `transfers`, ADR-041, ADR-047; `chat` is a tab, ADR-045). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
+Features: `auth`, `profile`, `settings`, `applock` (platform), `accounts` (with cards), `transfers`, `split`, `rates`, `budget`, `banking`, `chat`, `kyc`, `loans`, `marketplace`, `subscriptions`, `tickets` (mini-apps; `banking` is only the main screen over `accounts` and `transfers`, ADR-041, ADR-047; `chat` is a tab, ADR-045). Each feature: `domain` (models, repository interfaces), `data` (implementations, internal), `presentation`
 (ViewModels, contracts, public sealed `XxxRoute`), `ui` (Compose screens, `xxxEntries()`); `api` when other features
 read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api`: `SplitExpensesSource`, `SplitPeopleSource` (ADR-030), `SplitBankPaymentsSource`, `OpenSplit` (ADR-054),
 `rates:api`: `ExchangeRateSource`, ADR-026; `accounts:api`: `AccountsSource`, `CardPaymentsSource`, `AccountsRoute`; `transfers:api`: `TransferCards`, `CompletedPaymentHandler`, `TransfersRoute`, ADR-047;
@@ -23,6 +23,9 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
 - Subscriptions (ADR-052): the date of a payment is counted by `BillingSchedule` in `contract`, on the server and here. A service's icon
   is found by its id (`ServiceIcons.kt`), and every one has a line in `ui/ICONS.md`; without an icon it is a letter on the brand's color.
   The server charges the card; the app only sends `cardId` and shows the last `Charge`. Cards come from `accounts:api` (`ObservePayingCards`).
+- Tickets (ADR-056): only bought orders are in Room; the hold, the offers and the plans are in memory. `observeTakenSeats` follows the
+  server while it is collected. A plan is drawn from the server's coordinates (`SeatPlanCanvas`), and `SeatsViewModel` tells my own held
+  seats from somebody else's. Times are those of the clock at the station (`WallTimeUi`). The demo's trains are in `app/demo`.
 - Savings (ADR-055) are accounts of the kind `Savings`: `observeAccounts()` has only current ones, `observeSavings()` the others with
   their rate. Only a transfer between own accounts offers both.
 - Loans (ADR-055): `LoanSchedule` in `contract` counts the payments and the cost, on the server and here (`CalculateLoanCost`). The main

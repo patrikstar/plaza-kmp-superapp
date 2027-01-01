@@ -15,6 +15,8 @@ kotlin {
             implementation(libs.androidx.lifecycle.runtimeCompose)
             // PlazaPhoto. How pictures are loaded is up to the app (`core:images`).
             implementation(libs.coil.composeUi)
+            // QrCode.
+            implementation(libs.qrose)
             // SavePasswordEffect: whether the screen is leaving.
             implementation(libs.androidx.navigation3.ui)
         }

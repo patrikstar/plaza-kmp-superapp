@@ -1,38 +1,30 @@
 package io.github.patrikstar.plaza.feature.split.ui.joincode
 
-import androidx.compose.foundation.Image
-import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import io.github.patrikstar.plaza.core.designsystem.component.LoadingPlaceholder
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
+import io.github.patrikstar.plaza.core.designsystem.component.QrCode
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.overlay.ConfirmDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
-import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.split.presentation.joincode.GroupCodeDialog
 import io.github.patrikstar.plaza.feature.split.presentation.joincode.GroupCodeIntent
@@ -120,21 +112,6 @@ internal fun GroupCodeScreen(
             }
         }
     }
-}
-
-/** Dark on light with a margin in either theme: many scanners don't read an inverted one. */
-@Composable
-private fun QrCode(text: String, description: String) {
-    Image(
-        painter = rememberQrCodePainter(text),
-        contentDescription = description,
-        modifier = Modifier
-            .widthIn(max = 320.dp)
-            .fillMaxWidth()
-            .aspectRatio(1f)
-            .background(Color.White, RoundedCornerShape(PlazaRadius.lg))
-            .padding(PlazaSpacing.lg),
-    )
 }
 
 private val previewState = GroupCodeUiState(

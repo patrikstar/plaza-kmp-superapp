@@ -43,6 +43,10 @@ import io.github.patrikstar.plaza.feature.split.database.SplitSettlementEntity
 import io.github.patrikstar.plaza.feature.subscriptions.database.ServiceEntity
 import io.github.patrikstar.plaza.feature.subscriptions.database.SubscriptionEntity
 import io.github.patrikstar.plaza.feature.subscriptions.database.SubscriptionsDao
+import io.github.patrikstar.plaza.feature.tickets.database.CityEntity
+import io.github.patrikstar.plaza.feature.tickets.database.TicketEntity
+import io.github.patrikstar.plaza.feature.tickets.database.TicketOrderEntity
+import io.github.patrikstar.plaza.feature.tickets.database.TicketsDao
 import io.github.patrikstar.plaza.feature.transfers.database.PaymentEntity
 import io.github.patrikstar.plaza.feature.transfers.database.PersonTransferEntity
 import io.github.patrikstar.plaza.feature.transfers.database.RecipientEntity
@@ -85,6 +89,9 @@ import io.github.patrikstar.plaza.feature.transfers.database.TransfersSyncEntity
         SplitOutboxEntity::class,
         SubscriptionEntity::class,
         ServiceEntity::class,
+        CityEntity::class,
+        TicketOrderEntity::class,
+        TicketEntity::class,
         PaymentEntity::class,
         PersonTransferEntity::class,
         RecipientEntity::class,
@@ -109,11 +116,13 @@ public abstract class PlazaDatabase : RoomDatabase() {
 
     public abstract fun subscriptionsDao(): SubscriptionsDao
 
+    public abstract fun ticketsDao(): TicketsDao
+
     public abstract fun transfersDao(): TransfersDao
 
     public companion object {
         public const val FILE_NAME: String = "plaza.db"
-        public const val VERSION: Int = 14
+        public const val VERSION: Int = 15
     }
 }
 

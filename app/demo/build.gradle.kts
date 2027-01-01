@@ -19,6 +19,7 @@ kotlin {
             implementation(projects.feature.marketplace.contract)
             implementation(projects.feature.split.contract)
             implementation(projects.feature.subscriptions.contract)
+            implementation(projects.feature.tickets.contract)
             implementation(projects.feature.transfers.contract)
             // `api`: LocalDemoData fills its repository.
             api(projects.feature.budget.domain)

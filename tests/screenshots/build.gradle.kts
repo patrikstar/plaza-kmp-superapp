@@ -63,6 +63,7 @@ dependencies {
     testImplementation(projects.feature.split.ui)
     testImplementation(projects.feature.loans.ui)
     testImplementation(projects.feature.subscriptions.ui)
+    testImplementation(projects.feature.tickets.ui)
     testImplementation(projects.feature.transfers.ui)
 
     testImplementation(libs.compose.runtime)

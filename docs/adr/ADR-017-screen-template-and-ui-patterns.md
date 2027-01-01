@@ -187,7 +187,7 @@ Decision:
   `Modifier.fillScrollable()`, `.plazaPullable()`.
 - **Where:** the main screen (accounts, cards, savings, loans, the identity check), account history, chats, Split's groups and a
   group, subscriptions, my listings, a listing, orders and an order, a payment, a loan and an application, the identity check,
-  exchange rates. Not where nothing comes from the server (Budget, settings), in forms, or in a conversation.
+  exchange rates, trains, my tickets and an order of tickets. Not where nothing comes from the server (Budget, settings), in forms, or in a conversation.
 - The marketplace feed keeps its own gesture: it is paged, and Paging has its own states for a refresh.
 
 ## Consequences
