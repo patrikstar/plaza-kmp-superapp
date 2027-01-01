@@ -3,7 +3,7 @@ package io.github.patrikstar.plaza.feature.tickets.presentation.search
 import io.github.patrikstar.plaza.core.presentation.format.DateUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.CityUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.EventUi
-import io.github.patrikstar.plaza.feature.tickets.presentation.orders.OrderItem
+import io.github.patrikstar.plaza.feature.tickets.presentation.orders.TicketOrderItem
 
 /**
  * @property days that tickets are sold for, today first.
@@ -18,7 +18,7 @@ public data class SearchUiState(
     val days: List<DayItem> = emptyList(),
     val epochDay: Long? = null,
     val hold: HoldItem? = null,
-    val next: OrderItem? = null,
+    val next: TicketOrderItem? = null,
 ) {
     val canSearch: Boolean get() = from != null && to != null && epochDay != null
 }

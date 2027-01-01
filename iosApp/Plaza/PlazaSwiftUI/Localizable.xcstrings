@@ -77,12 +77,1014 @@
         }
       }
     },
+    "%@ will come back to your account, and the seats will be free for others." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ повернеться на ваш рахунок, а місця зможуть зайняти інші."
+          }
+        }
+      }
+    },
+    "%lld h" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld год"
+          }
+        }
+      }
+    },
+    "%lld h %lld min" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "%1$lld h %2$lld min"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld год %2$lld хв"
+          }
+        }
+      }
+    },
+    "%lld min" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld хв"
+          }
+        }
+      }
+    },
     "%lld months" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld міс."
+          }
+        }
+      }
+    },
+    "%lld seats left" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seat left"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld seats left"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld місця"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld місць"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld місце"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld місця"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "%lld tickets" : {
+      "localizations" : {
+        "en" : {
+          "variations" : {
+            "plural" : {
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld ticket"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld tickets"
+                }
+              }
+            }
+          }
+        },
+        "uk" : {
+          "variations" : {
+            "plural" : {
+              "few" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld квитки"
+                }
+              },
+              "many" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld квитків"
+                }
+              },
+              "one" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld квиток"
+                }
+              },
+              "other" : {
+                "stringUnit" : {
+                  "state" : "translated",
+                  "value" : "%lld квитка"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "Car %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вагон %@"
+          }
+        }
+      }
+    },
+    "Car %@ · %lld" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Car %1$@ · %2$lld"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вагон %1$@ · %2$lld"
+          }
+        }
+      }
+    },
+    "Car %@, seat %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Car %1$@, seat %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вагон %1$@, місце %2$@"
+          }
+        }
+      }
+    },
+    "Choose a city" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть місто"
+          }
+        }
+      }
+    },
+    "Choose another card, or add money to this account." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть іншу картку або поповніть цей рахунок."
+          }
+        }
+      }
+    },
+    "Choose seats" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибір місць"
+          }
+        }
+      }
+    },
+    "Choose seats in this train" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вибрати місця в цьому потязі"
+          }
+        }
+      }
+    },
+    "Coming" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Майбутні"
+          }
+        }
+      }
+    },
+    "Continue · %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Далі · %@"
+          }
+        }
+      }
+    },
+    "Find trains" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Знайти потяги"
+          }
+        }
+      }
+    },
+    "First class" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Перший клас"
+          }
+        }
+      }
+    },
+    "From %@ to %@, leaves at %@, arrives at %@, %@ on the way" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From %1$@ to %2$@, leaves at %3$@, arrives at %4$@, %5$@ on the way"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ – %2$@, відправлення о %3$@, прибуття о %4$@, у дорозі %5$@"
+          }
+        }
+      }
+    },
+    "Give up" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відмовитися"
+          }
+        }
+      }
+    },
+    "Give up the seats?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відмовитися від місць?"
+          }
+        }
+      }
+    },
+    "It was closed meanwhile. Choose another one." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Її тим часом закрили. Виберіть іншу."
+          }
+        }
+      }
+    },
+    "It’s too late" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Уже запізно"
+          }
+        }
+      }
+    },
+    "List" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Список"
+          }
+        }
+      }
+    },
+    "Loading the cities" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажуємо міста"
+          }
+        }
+      }
+    },
+    "Loading the seats" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажуємо місця"
+          }
+        }
+      }
+    },
+    "Loading the tickets" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажуємо квитки"
+          }
+        }
+      }
+    },
+    "Loading your order" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажуємо замовлення"
+          }
+        }
+      }
+    },
+    "Loading your tickets" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Завантажуємо ваші квитки"
+          }
+        }
+      }
+    },
+    "Looking for trains" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шукаємо потяги"
+          }
+        }
+      }
+    },
+    "Lower berth" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нижнє місце"
+          }
+        }
+      }
+    },
+    "My tickets" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Мої квитки"
+          }
+        }
+      }
+    },
+    "Next trip" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Наступна поїздка"
+          }
+        }
+      }
+    },
+    "No tickets yet" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Квитків ще немає"
+          }
+        }
+      }
+    },
+    "No trains" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потягів немає"
+          }
+        }
+      }
+    },
+    "Open an account in %@ first: the money comes to it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Спершу відкрийте рахунок у %@: гроші прийдуть на нього."
+          }
+        }
+      }
+    },
+    "Open the list to choose seats with VoiceOver." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щоб вибирати місця з VoiceOver, відкрийте список."
+          }
+        }
+      }
+    },
+    "Open the tickets" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Відкрити квитки"
+          }
+        }
+      }
+    },
+    "Other people will be able to take them." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Їх зможуть зайняти інші."
+          }
+        }
+      }
+    },
+    "Past" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Минулі"
+          }
+        }
+      }
+    },
+    "Pay for the tickets" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплатити квитки"
+          }
+        }
+      }
+    },
+    "Pay within %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На оплату залишилося %@"
+          }
+        }
+      }
+    },
+    "Plan" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схема"
+          }
+        }
+      }
+    },
+    "Plan of car %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Схема вагона %@"
+          }
+        }
+      }
+    },
+    "QR code of the ticket: car %@, seat %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "QR code of the ticket: car %1$@, seat %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код квитка: вагон %1$@, місце %2$@"
+          }
+        }
+      }
+    },
+    "Return" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернути"
+          }
+        }
+      }
+    },
+    "Return the tickets" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернути квитки"
+          }
+        }
+      }
+    },
+    "Return the tickets?" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Повернути квитки?"
+          }
+        }
+      }
+    },
+    "Seat" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Місце"
+          }
+        }
+      }
+    },
+    "Seat %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Місце %@"
+          }
+        }
+      }
+    },
+    "seats.choose" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Choose seats"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Виберіть місця"
+          }
+        }
+      }
+    },
+    "Second class" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Другий клас"
+          }
+        }
+      }
+    },
+    "Show the code to the conductor." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покажіть код провіднику."
+          }
+        }
+      }
+    },
+    "Sold out" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Квитків немає"
+          }
+        }
+      }
+    },
+    "Somebody has just taken: %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Щойно зайняли: %@"
+          }
+        }
+      }
+    },
+    "Stay" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Залишитися"
+          }
+        }
+      }
+    },
+    "Swap the cities" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поміняти міста місцями"
+          }
+        }
+      }
+    },
+    "Taken" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зайняте"
+          }
+        }
+      }
+    },
+    "The card is frozen" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Картку заморожено"
+          }
+        }
+      }
+    },
+    "The seats are free again, and nothing was paid. Choose them once more." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Місця знову вільні, гроші не списано. Виберіть їх ще раз."
+          }
+        }
+      }
+    },
+    "The tickets were returned, and %@ is back on your account." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Квитки повернено, %@ знову на вашому рахунку."
+          }
+        }
+      }
+    },
+    "The tickets you buy are kept here and open without a connection." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куплені квитки зберігаються тут і відкриваються без інтернету."
+          }
+        }
+      }
+    },
+    "The time is over" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Час вийшов"
+          }
+        }
+      }
+    },
+    "The train has left, and the tickets can’t be returned any more." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потяг уже відправився, тому повернути квитки не можна."
+          }
+        }
+      }
+    },
+    "The trains and the other passengers are made up, like the money that pays for them." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потяги та інші пасажири вигадані, як і гроші, якими ви платите."
+          }
+        }
+      }
+    },
+    "There are no direct trains left on this day. Try another day or other cities." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "На цей день прямих потягів не залишилося. Спробуйте інший день або інші міста."
+          }
+        }
+      }
+    },
+    "There are no free seats in this car." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У цьому вагоні немає вільних місць."
+          }
+        }
+      }
+    },
+    "This card can’t pay" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цією карткою не можна заплатити"
+          }
+        }
+      }
+    },
+    "This train has already left." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей потяг уже відправився."
+          }
+        }
+      }
+    },
+    "This trip is over." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ця поїздка вже завершилася."
+          }
+        }
+      }
+    },
+    "Tickets" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Квитки"
+          }
+        }
+      }
+    },
+    "tickets.from" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "From"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звідки"
+          }
+        }
+      }
+    },
+    "tickets.payment" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Payment"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оплата"
+          }
+        }
+      }
+    },
+    "tickets.to" : {
+      "extractionState" : "extracted_with_value",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "To"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Куди"
+          }
+        }
+      }
+    },
+    "Total" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Разом"
+          }
+        }
+      }
+    },
+    "Train %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потяг %@"
+          }
+        }
+      }
+    },
+    "Trains" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Потяги"
+          }
+        }
+      }
+    },
+    "Unfreeze it in the bank, or choose another one." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Розморозьте її в банку або виберіть іншу."
+          }
+        }
+      }
+    },
+    "Upper berth" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Верхнє місце"
+          }
+        }
+      }
+    },
+    "View" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Вигляд"
+          }
+        }
+      }
+    },
+    "When" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Коли"
+          }
+        }
+      }
+    },
+    "You can buy up to %lld seats at once" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "За раз можна купити не більше %lld місць"
+          }
+        }
+      }
+    },
+    "You can return the tickets until the train leaves." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Квитки можна повернути до відправлення потяга."
+          }
+        }
+      }
+    },
+    "You have no card in %@ that can pay. Open one in the bank, or unfreeze it." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "У вас немає картки в %@, якою можна заплатити. Відкрийте її в банку або розморозьте."
+          }
+        }
+      }
+    },
+    "Your seats are held for %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші місця заброньовано ще на %@"
+          }
+        }
+      }
+    },
+    "Yours" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваше"
+          }
+        }
+      }
+    },
+    "Yours: %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ваші: %@"
           }
         }
       }

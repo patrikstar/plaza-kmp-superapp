@@ -58,6 +58,8 @@ struct CatalogView: View {
                     }
                 }
 
+                QrCode(text: "https://plaza.example")
+
                 PlazaCard {
                     PlazaListRow(title: Text("Placeholder group"), subtitle: Text("3 members"))
                 }

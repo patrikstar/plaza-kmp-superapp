@@ -24,11 +24,11 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class OrderViewModelTest : MainDispatcherTest() {
+class TicketOrderViewModelTest : MainDispatcherTest() {
     private val repository = FakeTicketsRepository()
 
     private fun TestScope.viewModel() =
-        OrderViewModel(TicketsRoute.Order("mine"), repository, FakeMoneyFormatter, { moment }, Navigator(Home))
+        TicketOrderViewModel(TicketsRoute.Order("mine"), repository, FakeMoneyFormatter, { moment }, Navigator(Home))
             .also { runCurrent() }
 
     @Test
@@ -48,28 +48,28 @@ class OrderViewModelTest : MainDispatcherTest() {
 
         repository.orders.value = listOf(order("mine", startsIn = (-1).hours))
         val onTheWay = viewModel().state.value
-        assertEquals(OrderStatusUi.Coming, onTheWay.status)
+        assertEquals(TicketOrderStatusUi.Coming, onTheWay.status)
         assertFalse(onTheWay.canRefund)
 
         repository.orders.value = listOf(order("mine", startsIn = (-20).hours))
-        assertEquals(OrderStatusUi.Past, viewModel().state.value.status)
+        assertEquals(TicketOrderStatusUi.Past, viewModel().state.value.status)
     }
 
     @Test
     fun aRefundIsAskedAbout() = runTest {
         repository.orders.value = listOf(order("mine"))
         val viewModel = viewModel()
-        viewModel.onIntent(OrderIntent.RefundClicked)
+        viewModel.onIntent(TicketOrderIntent.RefundClicked)
         val question = viewModel.overlays.value.dialogs.single()
-        assertEquals(OrderDialog.ConfirmRefund(viewModel.state.value.total), question)
+        assertEquals(TicketOrderDialog.ConfirmRefund(viewModel.state.value.total), question)
         assertEquals(emptyList(), repository.done)
         viewModel.onDialogDismissed(question)
 
         repository.beforeAnswer = { repository.orders.value = listOf(order("mine", OrderStatus.Refunded)) }
-        viewModel.onIntent(OrderIntent.RefundConfirmed)
+        viewModel.onIntent(TicketOrderIntent.RefundConfirmed)
         runCurrent()
         assertEquals(listOf("refund mine"), repository.done)
-        assertEquals(OrderStatusUi.Refunded, viewModel.state.value.status)
+        assertEquals(TicketOrderStatusUi.Refunded, viewModel.state.value.status)
         assertFalse(viewModel.state.value.canRefund)
     }
 
@@ -78,14 +78,14 @@ class OrderViewModelTest : MainDispatcherTest() {
         repository.orders.value = listOf(order("mine"))
         val viewModel = viewModel()
         repository.error = TicketsErrorCodes.NO_ACCOUNT
-        viewModel.onIntent(OrderIntent.RefundConfirmed)
+        viewModel.onIntent(TicketOrderIntent.RefundConfirmed)
         runCurrent()
-        assertEquals(OrderDialog.NoAccount("UAH"), viewModel.overlays.value.dialogs.single())
+        assertEquals(TicketOrderDialog.NoAccount("UAH"), viewModel.overlays.value.dialogs.single())
 
         repository.error = TicketsErrorCodes.EVENT_STARTED
-        viewModel.onIntent(OrderIntent.RefundConfirmed)
+        viewModel.onIntent(TicketOrderIntent.RefundConfirmed)
         runCurrent()
-        assertEquals(OrderDialog.TooLate, viewModel.overlays.value.dialogs.last())
+        assertEquals(TicketOrderDialog.TooLate, viewModel.overlays.value.dialogs.last())
         assertFalse(viewModel.state.value.canRefund)
     }
 

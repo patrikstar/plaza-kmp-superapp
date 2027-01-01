@@ -11,13 +11,13 @@ import io.github.patrikstar.plaza.feature.tickets.presentation.toUi
  */
 public data class MyTicketsUiState(
     val isLoading: Boolean = true,
-    val coming: List<OrderItem> = emptyList(),
-    val past: List<OrderItem> = emptyList(),
+    val coming: List<TicketOrderItem> = emptyList(),
+    val past: List<TicketOrderItem> = emptyList(),
 ) {
     val isEmpty: Boolean get() = !isLoading && coming.isEmpty() && past.isEmpty()
 }
 
-public data class OrderItem(val id: String, val event: EventUi, val tickets: Int, val isRefunded: Boolean)
+public data class TicketOrderItem(val id: String, val event: EventUi, val tickets: Int, val isRefunded: Boolean)
 
 public sealed interface MyTicketsIntent {
     public data class OrderClicked(val orderId: String) : MyTicketsIntent
@@ -27,4 +27,4 @@ public sealed interface MyTicketsIntent {
 public sealed interface MyTicketsEffect
 
 internal fun TicketOrder.toItem() =
-    OrderItem(id.value, event.toUi(), tickets.size, isRefunded = status == OrderStatus.Refunded)
+    TicketOrderItem(id.value, event.toUi(), tickets.size, isRefunded = status == OrderStatus.Refunded)

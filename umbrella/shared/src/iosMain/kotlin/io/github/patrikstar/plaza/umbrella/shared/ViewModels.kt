@@ -74,6 +74,13 @@ import io.github.patrikstar.plaza.feature.subscriptions.presentation.form.Subscr
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.list.SubscriptionListViewModel
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.navigation.SubscriptionsRoute
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.services.ServicesViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.TicketCheckoutViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.navigation.TicketsRoute
+import io.github.patrikstar.plaza.feature.tickets.presentation.order.TicketOrderViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.orders.MyTicketsViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.search.SearchViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.seats.SeatsViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.trains.TrainsViewModel
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.feature.transfers.presentation.payment.PaymentDetailsViewModel
 import io.github.patrikstar.plaza.feature.transfers.presentation.person.PersonTransfer
@@ -170,6 +177,22 @@ object ViewModels : KoinComponent {
 
     fun subscriptionForm(store: ScreenViewModelStore, route: SubscriptionsRoute.Form): SubscriptionFormViewModel =
         store.getOrCreate(key = route.toString()) { get<SubscriptionFormViewModel> { parametersOf(route) } }
+
+    fun ticketSearch(store: ScreenViewModelStore): SearchViewModel = store.getOrCreate { get<SearchViewModel>() }
+
+    fun trains(store: ScreenViewModelStore, route: TicketsRoute.Trains): TrainsViewModel =
+        store.getOrCreate(key = route.toString()) { get<TrainsViewModel> { parametersOf(route) } }
+
+    fun seats(store: ScreenViewModelStore, route: TicketsRoute.Seats): SeatsViewModel =
+        store.getOrCreate(key = route.toString()) { get<SeatsViewModel> { parametersOf(route) } }
+
+    fun ticketCheckout(store: ScreenViewModelStore, route: TicketsRoute.Checkout): TicketCheckoutViewModel =
+        store.getOrCreate(key = route.toString()) { get<TicketCheckoutViewModel> { parametersOf(route) } }
+
+    fun myTickets(store: ScreenViewModelStore): MyTicketsViewModel = store.getOrCreate { get<MyTicketsViewModel>() }
+
+    fun ticketOrder(store: ScreenViewModelStore, route: TicketsRoute.Order): TicketOrderViewModel =
+        store.getOrCreate(key = route.toString()) { get<TicketOrderViewModel> { parametersOf(route) } }
 
     fun marketplaceFeed(store: ScreenViewModelStore): FeedViewModel = store.getOrCreate { get<FeedViewModel>() }
 

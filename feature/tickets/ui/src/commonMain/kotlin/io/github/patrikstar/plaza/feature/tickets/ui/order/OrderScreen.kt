@@ -37,11 +37,11 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.tickets.presentation.TicketUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.navigation.TicketsRoute
-import io.github.patrikstar.plaza.feature.tickets.presentation.order.OrderDialog
-import io.github.patrikstar.plaza.feature.tickets.presentation.order.OrderIntent
-import io.github.patrikstar.plaza.feature.tickets.presentation.order.OrderStatusUi
-import io.github.patrikstar.plaza.feature.tickets.presentation.order.OrderUiState
-import io.github.patrikstar.plaza.feature.tickets.presentation.order.OrderViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.order.TicketOrderDialog
+import io.github.patrikstar.plaza.feature.tickets.presentation.order.TicketOrderIntent
+import io.github.patrikstar.plaza.feature.tickets.presentation.order.TicketOrderStatusUi
+import io.github.patrikstar.plaza.feature.tickets.presentation.order.TicketOrderUiState
+import io.github.patrikstar.plaza.feature.tickets.presentation.order.TicketOrderViewModel
 import io.github.patrikstar.plaza.feature.tickets.ui.EventSummary
 import io.github.patrikstar.plaza.feature.tickets.ui.PreviewTickets
 import io.github.patrikstar.plaza.feature.tickets.ui.eventTitle
@@ -70,7 +70,7 @@ import org.koin.core.parameter.parametersOf
 internal fun OrderRoute(
     route: TicketsRoute.Order,
     modifier: Modifier = Modifier,
-    viewModel: OrderViewModel = koinViewModel(key = route.toString()) { parametersOf(route) },
+    viewModel: TicketOrderViewModel = koinViewModel(key = route.toString()) { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
@@ -86,31 +86,31 @@ internal fun OrderRoute(
         onDismiss = viewModel::onDialogDismissed,
         onAction = viewModel::onDialogAction,
         featureDialog = { dialog, onDismiss ->
-            if (dialog is OrderDialog) RefundDialog(dialog, viewModel::onIntent, onDismiss)
+            if (dialog is TicketOrderDialog) RefundDialog(dialog, viewModel::onIntent, onDismiss)
         },
     )
 }
 
 @Composable
-private fun RefundDialog(dialog: OrderDialog, onIntent: (OrderIntent) -> Unit, onDismiss: () -> Unit) {
+private fun RefundDialog(dialog: TicketOrderDialog, onIntent: (TicketOrderIntent) -> Unit, onDismiss: () -> Unit) {
     when (dialog) {
-        is OrderDialog.ConfirmRefund -> ConfirmDialog(
+        is TicketOrderDialog.ConfirmRefund -> ConfirmDialog(
             title = stringResource(Res.string.refund_title),
             body = stringResource(Res.string.refund_body, dialog.total),
             confirmText = stringResource(Res.string.refund_confirm),
             onConfirm = {
                 onDismiss()
-                onIntent(OrderIntent.RefundConfirmed)
+                onIntent(TicketOrderIntent.RefundConfirmed)
             },
             onDismiss = onDismiss,
             isDestructive = true,
         )
-        OrderDialog.TooLate -> MessageDialog(
+        TicketOrderDialog.TooLate -> MessageDialog(
             title = stringResource(Res.string.started_title),
             body = stringResource(Res.string.refund_late_body),
             onDismiss = onDismiss,
         )
-        is OrderDialog.NoAccount -> MessageDialog(
+        is TicketOrderDialog.NoAccount -> MessageDialog(
             title = stringResource(Res.string.refund_no_account_title),
             body = stringResource(Res.string.refund_no_account_body, dialog.currencyCode),
             onDismiss = onDismiss,
@@ -120,8 +120,8 @@ private fun RefundDialog(dialog: OrderDialog, onIntent: (OrderIntent) -> Unit, o
 
 @Composable
 internal fun OrderScreen(
-    state: OrderUiState,
-    onIntent: (OrderIntent) -> Unit,
+    state: TicketOrderUiState,
+    onIntent: (TicketOrderIntent) -> Unit,
     modifier: Modifier = Modifier,
     refresh: PullToRefresh? = null,
 ) {
@@ -129,7 +129,7 @@ internal fun OrderScreen(
         title = stringResource(Res.string.order_title),
         modifier = modifier,
         appBar = PlazaAppBar.Centered,
-        onBack = { onIntent(OrderIntent.BackClicked) },
+        onBack = { onIntent(TicketOrderIntent.BackClicked) },
         subtitle = state.event?.let { eventTitle(it) },
         refresh = refresh,
     ) { contentPadding ->
@@ -146,18 +146,18 @@ internal fun OrderScreen(
             state.event?.let { event -> PlazaCard(Modifier.fillMaxWidth()) { EventSummary(event) } }
             Text(
                 text = when (state.status) {
-                    OrderStatusUi.Coming -> stringResource(Res.string.order_qr_hint)
-                    OrderStatusUi.Past -> stringResource(Res.string.order_past)
-                    OrderStatusUi.Refunded -> stringResource(Res.string.order_refunded, state.total)
+                    TicketOrderStatusUi.Coming -> stringResource(Res.string.order_qr_hint)
+                    TicketOrderStatusUi.Past -> stringResource(Res.string.order_past)
+                    TicketOrderStatusUi.Refunded -> stringResource(Res.string.order_refunded, state.total)
                 },
                 style = PlazaTheme.typography.body,
                 color = PlazaTheme.colors.textSecondary,
             )
-            state.tickets.forEach { TicketCard(it, showsCode = state.status == OrderStatusUi.Coming) }
+            state.tickets.forEach { TicketCard(it, showsCode = state.status == TicketOrderStatusUi.Coming) }
             if (state.canRefund) {
                 PlazaButton(
                     text = stringResource(Res.string.order_refund),
-                    onClick = { onIntent(OrderIntent.RefundClicked) },
+                    onClick = { onIntent(TicketOrderIntent.RefundClicked) },
                     modifier = Modifier.fillMaxWidth(),
                     style = PlazaButtonStyle.Secondary,
                 )
@@ -196,7 +196,7 @@ private fun TicketCard(ticket: TicketUi, showsCode: Boolean) {
     }
 }
 
-private val previewState = OrderUiState(
+private val previewState = TicketOrderUiState(
     isLoading = false,
     event = PreviewTickets.dayTrain,
     tickets = PreviewTickets.tickets,
@@ -220,6 +220,6 @@ private fun OrderLightPreview() {
 @Composable
 private fun OrderRefundedPreview() {
     PlazaTheme(darkTheme = true) {
-        OrderScreen(previewState.copy(status = OrderStatusUi.Refunded, canRefund = false), onIntent = {})
+        OrderScreen(previewState.copy(status = TicketOrderStatusUi.Refunded, canRefund = false), onIntent = {})
     }
 }

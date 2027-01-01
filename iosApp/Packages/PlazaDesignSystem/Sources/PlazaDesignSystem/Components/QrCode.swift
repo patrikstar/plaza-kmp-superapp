@@ -1,12 +1,16 @@
 import CoreImage.CIFilterBuiltins
-import PlazaDesignSystem
 import SwiftUI
 
-/// Dark on light with a margin in either theme: many scanners don't read an inverted one.
-struct QrCode: View {
-    let text: String
+/// A QR code — SwiftUI twin of Compose `QrCode`. Dark on light with a margin in either theme: many scanners don't read an
+/// inverted one. What it is for goes into an accessibility label of the screen.
+public struct QrCode: View {
+    private let text: String
 
-    var body: some View {
+    public init(text: String) {
+        self.text = text
+    }
+
+    public var body: some View {
         picture
             // One pixel for each module of the code: it has to grow without blurring.
             .interpolation(.none)
@@ -25,4 +29,10 @@ struct QrCode: View {
         else { return Image(systemName: "qrcode") }
         return Image(decorative: image, scale: 1)
     }
+}
+
+#Preview {
+    QrCode(text: "plaza://tickets/0123456789abcdef")
+        .padding()
+        .background(Color.plazaBgCanvas)
 }

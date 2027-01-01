@@ -2,9 +2,9 @@ package io.github.patrikstar.plaza.feature.tickets.presentation.di
 
 import io.github.patrikstar.plaza.core.navigation.MiniApp
 import io.github.patrikstar.plaza.feature.tickets.domain.ObservePayingCards
-import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.CheckoutViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.TicketCheckoutViewModel
 import io.github.patrikstar.plaza.feature.tickets.presentation.navigation.TicketsMiniApp
-import io.github.patrikstar.plaza.feature.tickets.presentation.order.OrderViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.order.TicketOrderViewModel
 import io.github.patrikstar.plaza.feature.tickets.presentation.orders.MyTicketsViewModel
 import io.github.patrikstar.plaza.feature.tickets.presentation.search.SearchViewModel
 import io.github.patrikstar.plaza.feature.tickets.presentation.seats.SeatsViewModel
@@ -26,7 +26,7 @@ public val ticketsPresentationModule: Module = module {
     viewModel<SearchViewModel>()
     viewModel<TrainsViewModel>()
     viewModel<SeatsViewModel>()
-    viewModel<CheckoutViewModel>()
+    viewModel<TicketCheckoutViewModel>()
     viewModel<MyTicketsViewModel>()
-    viewModel<OrderViewModel>()
+    viewModel<TicketOrderViewModel>()
 }
