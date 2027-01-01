@@ -204,7 +204,7 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
 A mini-app that sells tickets with a seat (ADR-056). Trains first, then it is usable on all clients.
 
 - [x] Server: trains, plans of carriages, holding seats, paying by card, refunds, simulated passengers.
-- [ ] App: trains on Android and iOS-Compose, tickets with a QR code that open offline, the demo.
+- [x] App: trains on Android and iOS-Compose, tickets with a QR code that open offline, the demo.
 - [ ] SwiftUI: the same.
 - [ ] Cinema: films, showings, a hall.
 - [ ] Concerts: sectors with zoom, standing places.

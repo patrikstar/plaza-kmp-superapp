@@ -13,6 +13,7 @@ import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasSetTextAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isDialog
+import androidx.compose.ui.test.isToggleable
 import androidx.compose.ui.test.junit4.v2.createAndroidComposeRule
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.onLast
@@ -326,6 +327,37 @@ class MainFlowsTest {
         click(hasText("Remove"))
         waitFor(hasText("Soon"))
         compose.waitUntilDoesNotExist(strava, TIMEOUT_MILLIS)
+    }
+
+    /** The seat comes from the list: a plan is a drawing (ADR-056). */
+    @Test
+    fun aTrainTicketIsBoughtAndGivenBack() {
+        openMiniApp("Tickets")
+        chooseCity("From", "Kyiv")
+        chooseCity("To", "Lviv")
+        click(hasText("Tomorrow"))
+        click(hasText("Find trains"))
+        click(hasContentDescription("From Kyiv to Lviv", substring = true))
+        click(hasText("List"))
+        click(hasText("Seat ", substring = true) and isToggleable())
+        click(hasText("Continue", substring = true))
+        waitFor(hasText("Pay within", substring = true))
+        click(hasText("Pay ", substring = true))
+
+        waitFor(hasContentDescription("QR code of the ticket", substring = true))
+        compose.onNode(hasText("Return the tickets")).performScrollTo()
+        click(hasText("Return the tickets"))
+        click(hasText("Return"))
+        waitFor(hasText("The tickets were returned", substring = true))
+    }
+
+    private fun chooseCity(label: String, name: String) {
+        click(hasText(label))
+        val city = hasText(name) and isInSheet
+        waitFor(city)
+        compose.onNode(city).performScrollTo()
+        click(city)
+        compose.waitUntilDoesNotExist(isInSheet, TIMEOUT_MILLIS)
     }
 
     /** The last icons are off the screen until the row is scrolled. */

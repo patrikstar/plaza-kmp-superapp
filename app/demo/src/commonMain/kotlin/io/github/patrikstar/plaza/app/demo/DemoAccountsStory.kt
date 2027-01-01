@@ -69,6 +69,7 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
             add(payment(it))
             if (it.status == PaymentStatuses.REJECTED) add(refund(it))
         }
+        demoTicketOrders(now).forEach { add(tickets(it)) }
         demoOrders(now).filter { it.isMineToSell && it.status == OrderStatuses.COMPLETED }.forEach { add(sale(it)) }
     }
 
@@ -130,6 +131,18 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
         title = order.personName,
         occurredAt = order.createdAt,
         version = 0,
+    )
+
+    private fun tickets(bought: DemoBoughtOrder) = TransactionResponse(
+        id = "demo-line-${bought.order.id}",
+        accountId = regular.id,
+        amountMinor = -bought.order.totalMinor,
+        kind = TransactionKinds.CARD_PAYMENT,
+        title = bought.order.event.title,
+        occurredAt = bought.paidAt.toEpochMilliseconds(),
+        version = 0,
+        cardId = cardId(regular),
+        categoryKey = TICKETS_CATEGORY,
     )
 
     private var lineCount = 0

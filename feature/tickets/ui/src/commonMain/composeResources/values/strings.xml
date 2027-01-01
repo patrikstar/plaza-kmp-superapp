@@ -1,0 +1,131 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Tickets. Every string also in values-uk (ADR-025). -->
+<resources>
+    <string name="tickets_title">Tickets</string>
+    <!-- Not shown: the language, ISO 639, in which the names of cities are taken from the server. -->
+    <string name="city_language">en</string>
+
+    <string name="search_loading">Loading the cities</string>
+    <string name="search_from">From</string>
+    <string name="search_to">To</string>
+    <string name="search_choose_city">Choose a city</string>
+    <string name="search_swap">Swap the cities</string>
+    <string name="search_when">When</string>
+    <string name="search_today">Today</string>
+    <string name="search_tomorrow">Tomorrow</string>
+    <string name="search_find">Find trains</string>
+    <string name="search_my_tickets">My tickets</string>
+    <string name="search_next">Next trip</string>
+    <string name="search_note">The trains and the other passengers are made up, like the money that pays for them.</string>
+    <!-- Time, such as 9:41. -->
+    <string name="hold_title">Your seats are held for %1$s</string>
+    <string name="hold_pay">pay for the tickets</string>
+
+    <!-- Two cities. -->
+    <string name="route">%1$s – %2$s</string>
+    <string name="train_number">Train %1$s</string>
+    <!-- Time on the way. -->
+    <string name="duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="duration_hours">%1$d h</string>
+    <string name="duration_minutes">%1$d min</string>
+    <!-- A time and a day, such as 06:45, 3 January. -->
+    <string name="time_and_day">%1$s, %2$s</string>
+    <!-- For screen readers: two cities, two times with days, the time on the way. -->
+    <string name="trip_description">From %1$s to %2$s, leaves at %3$s, arrives at %4$s, %5$s on the way</string>
+
+    <string name="trains_title">Trains</string>
+    <string name="trains_loading">Looking for trains</string>
+    <string name="trains_empty_title">No trains</string>
+    <string name="trains_empty_body">There are no direct trains left on this day. Try another day or other cities.</string>
+    <string name="trains_choose_seats">choose seats</string>
+    <string name="trains_sold_out">Sold out</string>
+
+    <string name="class_first">First class</string>
+    <string name="class_second">Second class</string>
+    <string name="class_lower_berth">Lower berth</string>
+    <string name="class_upper_berth">Upper berth</string>
+    <string name="class_other">Seat</string>
+    <plurals name="seats_free">
+        <item quantity="one">%1$d seat left</item>
+        <item quantity="other">%1$d seats left</item>
+    </plurals>
+
+    <string name="seats_title">Choose seats</string>
+    <string name="seats_loading">Loading the seats</string>
+    <string name="seats_plan">Plan</string>
+    <string name="seats_list">List</string>
+    <string name="seats_car">Car %1$s</string>
+    <!-- A carriage and how many seats are free in it. -->
+    <string name="seats_car_free">Car %1$s · %2$d</string>
+    <plurals name="seats_plan_description">
+        <item quantity="one">Plan of car %1$s, %2$d free seat. Open the list to choose with a screen reader.</item>
+        <item quantity="other">Plan of car %1$s, %2$d free seats. Open the list to choose with a screen reader.</item>
+    </plurals>
+    <string name="seats_none_free">There are no free seats in this car.</string>
+    <string name="seats_taken">Taken</string>
+    <string name="seats_chosen">Yours</string>
+    <!-- A seat's number. -->
+    <string name="seat_number">Seat %1$s</string>
+    <!-- A carriage and a seat. -->
+    <string name="seat_place">Car %1$s, seat %2$s</string>
+    <string name="seats_yours">Yours: %1$s</string>
+    <string name="seats_choose">Choose seats</string>
+    <!-- The sum. -->
+    <string name="seats_continue">Continue · %1$s</string>
+    <string name="seats_gone">Somebody has just taken: %1$s</string>
+    <string name="seats_max">You can buy up to %1$d seats at once</string>
+    <string name="started_title">It’s too late</string>
+    <string name="started_body">This train has already left.</string>
+
+    <string name="checkout_title">Payment</string>
+    <string name="checkout_loading">Loading your order</string>
+    <!-- Time, such as 9:41. -->
+    <string name="checkout_time_left">Pay within %1$s</string>
+    <string name="checkout_total">Total</string>
+    <string name="checkout_card">Card</string>
+    <!-- A currency. -->
+    <string name="checkout_no_cards">You have no card in %1$s that can pay. Open one in the bank, or unfreeze it.</string>
+    <string name="checkout_pay">Pay %1$s</string>
+    <string name="checkout_note">You can return the tickets until the train leaves.</string>
+    <string name="leave_title">Give up the seats?</string>
+    <string name="leave_body">Other people will be able to take them.</string>
+    <string name="leave_confirm">Give up</string>
+    <string name="leave_stay">Stay</string>
+    <string name="time_over_title">The time is over</string>
+    <string name="time_over_body">The seats are free again, and nothing was paid. Choose them once more.</string>
+    <string name="no_money_title">Not enough money</string>
+    <string name="no_money_body">Choose another card, or add money to this account.</string>
+    <string name="card_frozen_title">The card is frozen</string>
+    <string name="card_frozen_body">Unfreeze it in the bank, or choose another one.</string>
+    <string name="card_unusable_title">This card can’t pay</string>
+    <string name="card_unusable_body">It was closed meanwhile. Choose another one.</string>
+
+    <string name="orders_title">My tickets</string>
+    <string name="orders_loading">Loading your tickets</string>
+    <string name="orders_empty_title">No tickets yet</string>
+    <string name="orders_empty_body">The tickets you buy are kept here and open without a connection.</string>
+    <string name="orders_coming">Coming</string>
+    <string name="orders_past">Past</string>
+    <string name="orders_open">open the tickets</string>
+    <string name="orders_refunded">Returned</string>
+    <plurals name="tickets_count">
+        <item quantity="one">%1$d ticket</item>
+        <item quantity="other">%1$d tickets</item>
+    </plurals>
+
+    <string name="order_title">Tickets</string>
+    <string name="order_loading">Loading the tickets</string>
+    <!-- A carriage and a seat. -->
+    <string name="order_qr">QR code of the ticket: car %1$s, seat %2$s</string>
+    <string name="order_qr_hint">Show the code to the conductor.</string>
+    <string name="order_past">This trip is over.</string>
+    <string name="order_refunded">The tickets were returned, and %1$s is back on your account.</string>
+    <string name="order_refund">Return the tickets</string>
+    <string name="refund_title">Return the tickets?</string>
+    <string name="refund_body">%1$s will come back to your account, and the seats will be free for others.</string>
+    <string name="refund_confirm">Return</string>
+    <string name="refund_late_body">The train has left, and the tickets can’t be returned any more.</string>
+    <string name="refund_no_account_title">No account for the money</string>
+    <!-- A currency. -->
+    <string name="refund_no_account_body">Open an account in %1$s first: the money comes to it.</string>
+</resources>

@@ -6,6 +6,7 @@ import io.github.patrikstar.plaza.app.demo.DemoPhotos
 import io.github.patrikstar.plaza.app.demo.InAppDemoServer
 import io.github.patrikstar.plaza.app.demo.LocalDemoData
 import io.github.patrikstar.plaza.core.common.time.CurrentTime
+import io.github.patrikstar.plaza.core.common.time.Now
 import io.github.patrikstar.plaza.core.common.time.Today
 import io.github.patrikstar.plaza.core.images.ServerImages
 import io.github.patrikstar.plaza.core.navigation.AppStart
@@ -80,6 +81,8 @@ import io.github.patrikstar.plaza.feature.split.presentation.navigation.PayThrou
 import io.github.patrikstar.plaza.feature.split.presentation.navigation.SplitRoute
 import io.github.patrikstar.plaza.feature.subscriptions.data.di.subscriptionsDataModule
 import io.github.patrikstar.plaza.feature.subscriptions.presentation.di.subscriptionsPresentationModule
+import io.github.patrikstar.plaza.feature.tickets.data.di.ticketsDataModule
+import io.github.patrikstar.plaza.feature.tickets.presentation.di.ticketsPresentationModule
 import io.github.patrikstar.plaza.feature.transfers.api.CompletedPaymentHandler
 import io.github.patrikstar.plaza.feature.transfers.api.TransfersRoute
 import io.github.patrikstar.plaza.feature.transfers.data.di.transfersDataModule
@@ -123,6 +126,8 @@ public val plazaModule: Module = module {
         loansPresentationModule,
         subscriptionsDataModule,
         subscriptionsPresentationModule,
+        ticketsDataModule,
+        ticketsPresentationModule,
         profileDataModule,
         profilePresentationModule,
         ratesDataModule,
@@ -136,6 +141,7 @@ public val plazaModule: Module = module {
     )
     // Budget, Accounts and Chat group by the user's day; the identity check needs it for ages.
     single<Today> { Today.Device }
+    single<Now> { Now.Device }
     single<CurrentTime> { CurrentTime.Device }
     single<PostSignInNavigation> { create(::openAfterSignIn) }
     single<OpenProfile> { create(::openProfile) }

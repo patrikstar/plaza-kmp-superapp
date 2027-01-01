@@ -33,7 +33,8 @@ import kotlinx.datetime.toLocalDateTime
 
 /**
  * The part of our server that a demo needs, in memory: a bank that settles payments, people who answer in Chat and
- * sell things, subscriptions, loans, shared expenses, a profile and a passed identity check. Everybody in it is made up.
+ * sell things, subscriptions, loans, trains, shared expenses, a profile and a passed identity check. Everybody in it is
+ * made up.
  *
  * @param scope what goes on by itself runs here: an answer in a chat, the other bank's decision.
  */
@@ -57,6 +58,7 @@ public class InAppDemoServer(
     private var marketplace = newMarketplace()
     private var subscriptions = newSubscriptions()
     private var loans = newLoans()
+    private var tickets = newTickets()
     private var split = DemoSplit(::happen)
 
     override val engine: HttpClientEngine = MockEngine { request ->
@@ -81,6 +83,7 @@ public class InAppDemoServer(
             marketplace = newMarketplace()
             subscriptions = newSubscriptions()
             loans = newLoans()
+            tickets = newTickets()
             split = DemoSplit(::happen)
         }
     }
@@ -90,6 +93,8 @@ public class InAppDemoServer(
     private fun newSubscriptions() = DemoSubscriptions(today(), accounts, ::happen)
 
     private fun newLoans() = DemoLoans(clock, today(), accounts, ::happen)
+
+    private fun newTickets() = DemoTickets(clock, accounts, ::happen)
 
     private fun today() = clock.now().toLocalDateTime(timeZone()).date
 
@@ -122,6 +127,7 @@ public class InAppDemoServer(
         "marketplace" -> marketplace.answer(request)
         "subscriptions" -> subscriptions.answer(request)
         "loans" -> loans.answer(request)
+        "tickets" -> tickets.answer(request)
         "split" -> split.answer(request)
         "kyc" -> if (request.method == HttpMethod.Get) {
             DemoAnswer.ok(ApplicationResponse.serializer(), approvedApplication)

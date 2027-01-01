@@ -280,6 +280,21 @@ class PlazaDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun version14KeepsTheSubscriptionsAndGetsTickets() = runTest {
+        createDatabase(version = 14) {
+            execSQL(
+                "INSERT INTO subscriptions_service (id, name, category, color) " +
+                    "VALUES ('netflix', 'Netflix', 'entertainment', '#E50914')",
+            )
+        }
+
+        assertEquals(listOf("netflix"), query("SELECT id FROM subscriptions_service"))
+        listOf("tickets_city", "tickets_order", "tickets_ticket").forEach { table ->
+            assertEquals(emptyList(), query("SELECT * FROM $table"))
+        }
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

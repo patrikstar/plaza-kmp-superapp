@@ -20,6 +20,7 @@ internal val plazaMigrations: Array<Migration> =
         SplitAccountsMigration,
         SavingsMigration,
         LoansMigration,
+        TicketsMigration,
     )
 
 /**
@@ -351,6 +352,59 @@ internal object LoansMigration : Migration(startVersion = 13, endVersion = 14) {
                 min_minor INTEGER NOT NULL,
                 max_minor INTEGER NOT NULL,
                 PRIMARY KEY(currency_code)
+            )
+            """,
+        )
+    }
+}
+
+/** There are tickets (ADR-056). The next sync fills their tables. */
+internal object TicketsMigration : Migration(startVersion = 14, endVersion = 15) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS tickets_city (
+                id TEXT NOT NULL,
+                name TEXT NOT NULL,
+                local_names TEXT NOT NULL,
+                time_zone TEXT NOT NULL,
+                PRIMARY KEY(id)
+            )
+            """,
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS tickets_order (
+                id TEXT NOT NULL,
+                status TEXT NOT NULL,
+                event_id TEXT NOT NULL,
+                title TEXT NOT NULL,
+                starts_at INTEGER NOT NULL,
+                time_zone TEXT NOT NULL,
+                plan_id TEXT NOT NULL,
+                total_minor INTEGER NOT NULL,
+                currency_code TEXT NOT NULL,
+                train_number TEXT,
+                train_from_city TEXT,
+                train_to_city TEXT,
+                train_arrives_at INTEGER,
+                PRIMARY KEY(id)
+            )
+            """,
+        )
+        connection.execSQL(
+            """
+            CREATE TABLE IF NOT EXISTS tickets_ticket (
+                order_id TEXT NOT NULL,
+                seat_id TEXT NOT NULL,
+                position INTEGER NOT NULL,
+                section TEXT NOT NULL,
+                number TEXT NOT NULL,
+                seat_class TEXT NOT NULL,
+                price_minor INTEGER NOT NULL,
+                code TEXT,
+                PRIMARY KEY(order_id, seat_id),
+                FOREIGN KEY(order_id) REFERENCES tickets_order(id) ON UPDATE NO ACTION ON DELETE CASCADE
             )
             """,
         )

@@ -76,6 +76,19 @@ import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionReq
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsApi
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsSignal
+import io.github.patrikstar.plaza.feature.tickets.contract.CitiesResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.HoldRequest
+import io.github.patrikstar.plaza.feature.tickets.contract.OfferResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.OrderResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.OrderStatuses as TicketStatuses
+import io.github.patrikstar.plaza.feature.tickets.contract.OrdersResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.PayRequest
+import io.github.patrikstar.plaza.feature.tickets.contract.PlanResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.TakenSeatsResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.TicketsApi
+import io.github.patrikstar.plaza.feature.tickets.contract.TicketsApiErrorCodes
+import io.github.patrikstar.plaza.feature.tickets.contract.TicketsSignal
+import io.github.patrikstar.plaza.feature.tickets.contract.TrainsResponse
 import io.github.patrikstar.plaza.feature.transfers.contract.MoneyRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.OwnTransferRequest
 import io.github.patrikstar.plaza.feature.transfers.contract.PaymentRequest
@@ -97,6 +110,7 @@ import io.ktor.client.plugins.resources.patch
 import io.ktor.client.plugins.resources.post
 import io.ktor.client.plugins.resources.put
 import io.ktor.client.request.setBody
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
@@ -130,6 +144,87 @@ class InAppDemoServerTest {
 
     private val now = Instant.parse("2026-12-22T15:00:00Z")
 
+    @Test
+    fun aTicketIsHeldPaidAndGivenBack() = runTest {
+        val demo = Fixture(now)
+        val cities = demo.http.get(TicketsApi.Cities()).body<CitiesResponse>().cities.map { it.id }
+        assertContains(cities, "KYI")
+        val offer = demo.trains("KYI", "LVI", "2026-12-24").first()
+        val eventId = offer.event.id
+        val plan = demo.http.get(TicketsApi.Plan(offer.event.planId)).body<PlanResponse>()
+        val places = plan.sections.flatMap { section ->
+            plan.layouts.single { it.id == section.layoutId }.seats.map { section.seatId(it) }
+        }
+        val taken = demo.takenSeats(eventId)
+        assertEquals(places.size, taken.size + offer.classes.sumOf { it.free })
+        val seats = (places - taken.toSet()).take(2)
+
+        demo.hold("busy", eventId, taken.take(1)).let { assertContains(it, TicketsApiErrorCodes.SEATS_TAKEN) }
+        demo.http.put(TicketsApi.Order("mine")) { setBody(HoldRequest(eventId, seats)) }.body<OrderResponse>().let {
+            assertEquals(TicketStatuses.HELD to 600L, it.status to it.secondsLeft)
+        }
+        assertTrue(demo.takenSeats(eventId).containsAll(seats))
+
+        val card = demo.bank().cards.first()
+        demo.http.put(TicketsApi.Order.Paid(TicketsApi.Order("mine"))) { setBody(PayRequest(card.id)) }
+        val paid = demo.ticketOrders().single { it.id == "mine" }
+        assertEquals(TicketStatuses.PAID, paid.status)
+        assertEquals(2, paid.tickets.mapNotNull { it.code }.toSet().size)
+        val line = demo.bank().transactions.last()
+        assertEquals(
+            listOf<Any?>(-paid.totalMinor, card.id, "transport"),
+            listOf(line.amountMinor, line.cardId, line.categoryKey),
+        )
+
+        demo.http.put(TicketsApi.Order.Refunded(TicketsApi.Order("mine")))
+        assertEquals(TicketStatuses.REFUNDED, demo.ticketOrders().single { it.id == "mine" }.status)
+        assertEquals(paid.totalMinor, demo.bank().transactions.last().amountMinor)
+        assertFalse(demo.takenSeats(eventId).containsAll(seats))
+    }
+
+    @Test
+    fun seatsAreFreeAgainWhenNobodyPays() = runTest {
+        val demo = Fixture(now)
+        val offer = demo.trains("KYI", "LVI", "2026-12-24").last()
+        val seat = (1..36).map { "1-$it" }.first { it !in demo.takenSeats(offer.event.id) }
+        demo.hold("mine", offer.event.id, listOf(seat))
+        assertTrue(demo.ticketOrders().any { it.id == "mine" })
+
+        repeat(10) { demo.passAMinute() }
+
+        assertFalse(demo.ticketOrders().any { it.id == "mine" })
+        demo.hold("other", offer.event.id, listOf("no such seat")).let { assertContains(it, "not_found") }
+    }
+
+    @Test
+    fun passengersMoveWhileTheAppLooks() = runTest {
+        val demo = Fixture(now)
+        val eventId = demo.trains("LVI", "ODE", "2026-12-25").single().event.id
+        demo.passAMinute()
+        assertFalse(TicketsSignal.seatsChanged(eventId) in demo.received(), "Nobody looks yet")
+
+        val before = demo.takenSeats(eventId)
+        demo.passAMinute()
+        assertTrue(TicketsSignal.seatsChanged(eventId) in demo.received())
+        assertTrue(before.toSet() != demo.takenSeats(eventId).toSet())
+
+        repeat(11) { demo.passAMinute() }
+        demo.received()
+        demo.passAMinute()
+        assertFalse(TicketsSignal.seatsChanged(eventId) in demo.received(), "Nobody looks any more")
+    }
+
+    @Test
+    fun theDemoHasATripToComeAndOneThatWas() = runTest {
+        val demo = Fixture(now)
+        val (past, coming) = demo.ticketOrders().partition { it.event.startsAt < now.toEpochMilliseconds() }
+        assertEquals(listOf(1, 1), listOf(past.size, coming.size))
+
+        val titles = demo.bank().transactions.map { it.title }
+        assertTrue(titles.containsAll((past + coming).map { it.event.title }))
+        demo.refusal(past.single().id).let { assertContains(it, TicketsApiErrorCodes.EVENT_STARTED) }
+    }
+
     private class Fixture(now: Instant) {
         /** A clock of its own: `runTest` skips every delay while it waits for the HTTP client. */
         private val events = TestScope()
@@ -159,6 +254,29 @@ class InAppDemoServerTest {
         suspend fun bank(after: Long = 0): AccountChangesResponse = http.get(AccountsApi.Changes(after)).body()
 
         suspend fun loans(): LoansResponse = http.get(LoansApi()).body()
+
+        suspend fun trains(from: String, to: String, day: String): List<OfferResponse> =
+            http.get(TicketsApi.Trains(from, to, day)).body<TrainsResponse>().trains
+
+        suspend fun takenSeats(eventId: String): List<String> =
+            http.get(TicketsApi.TakenSeats(eventId)).body<TakenSeatsResponse>().seatIds
+
+        suspend fun ticketOrders(): List<OrderResponse> = http.get(TicketsApi.Orders()).body<OrdersResponse>().orders
+
+        /** The answer's text, also when it is a refusal. */
+        suspend fun hold(id: String, eventId: String, seatIds: List<String>): String = answerOf {
+            http.put(TicketsApi.Order(id)) { setBody(HoldRequest(eventId, seatIds)) }
+        }
+
+        /** Why the tickets can't be given back. */
+        suspend fun refusal(orderId: String): String =
+            answerOf { http.put(TicketsApi.Order.Refunded(TicketsApi.Order(orderId))) }
+
+        private suspend fun answerOf(request: suspend () -> HttpResponse): String = try {
+            request().bodyAsText()
+        } catch (refused: ResponseException) {
+            refused.response.bodyAsText()
+        }
 
         suspend fun transfers(after: Long = 0): TransferChangesResponse = http.get(TransfersApi.Changes(after)).body()
 
