@@ -84,6 +84,7 @@ internal fun ApplicationTestBuilder.serverOn(
     mailpit: GenericContainer<*>? = null,
     ratesUrl: String? = null,
     clock: Clock = Clock.systemUTC(),
+    settings: Map<String, String> = emptyMap(),
 ) {
     val config = ServerConfig.from(
         buildMap {
@@ -92,6 +93,9 @@ internal fun ApplicationTestBuilder.serverOn(
             put("PLAZA_DB_PASSWORD", postgres.password)
             // Parcels hurry.
             put("PLAZA_DELIVERY_STEP_SECONDS", "1")
+            // Nobody takes a seat a test has chosen.
+            put("PLAZA_TICKETS_STEP_SECONDS", "3600")
+            putAll(settings)
             if (ratesUrl != null) put("PLAZA_RATES_URL", ratesUrl)
             if (mailpit != null) {
                 put("PLAZA_SMTP_HOST", mailpit.host)

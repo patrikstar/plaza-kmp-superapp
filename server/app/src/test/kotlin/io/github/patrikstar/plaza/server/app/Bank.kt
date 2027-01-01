@@ -175,8 +175,11 @@ internal fun bank(test: suspend (olena: Person, taras: Person) -> Unit) = withSe
 }
 
 /** With the database, to change what only time changes. */
-internal fun bankWithDatabase(test: suspend (olena: Person, taras: Person, postgres: PostgreSQLContainer) -> Unit) =
-    withServer { olena, _, postgres ->
+internal fun bankWithDatabase(
+    settings: Map<String, String> = emptyMap(),
+    test: suspend (olena: Person, taras: Person, postgres: PostgreSQLContainer) -> Unit,
+) =
+    withServer(settings) { olena, _, postgres ->
         test(olena, olena.signUp("Taras").also { postgres.confirmIdentity(it, "Taras") }, postgres)
     }
 
@@ -184,13 +187,14 @@ internal fun bankWithMail(test: suspend (olena: Person, mailpit: GenericContaine
     withServer { olena, mailpit, _ -> test(olena, mailpit) }
 
 private fun withServer(
+    settings: Map<String, String> = emptyMap(),
     test: suspend (olena: Person, mailpit: GenericContainer<*>, postgres: PostgreSQLContainer) -> Unit,
 ) =
     withPostgres { postgres ->
         withMailpit { mailpit ->
             withRates { ratesUrl ->
                 testApplication {
-                    serverOn(postgres, mailpit, ratesUrl)
+                    serverOn(postgres, mailpit, ratesUrl, settings = settings)
                     val olena = signUp(mailpit, "Olena").also { postgres.confirmIdentity(it, "Olena") }
                     test(olena, mailpit, postgres)
                 }

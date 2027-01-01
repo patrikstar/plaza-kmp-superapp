@@ -110,6 +110,7 @@ What is done and what comes next: [`docs/ROADMAP.md`](docs/ROADMAP.md).
 | [053](docs/adr/ADR-053-split-sync-and-invitations.md) | Split on the server: shared groups with an owner, the last change wins, invitations by email and QR code |
 | [054](docs/adr/ADR-054-bank-payments-in-split.md) | A bank payment becomes a Split expense: a filled-in form, one payment is one expense |
 | [055](docs/adr/ADR-055-savings-and-loans.md) | Savings with monthly interest; loans by application, their schedule and what is overdue |
+| [056](docs/adr/ADR-056-tickets.md) | Tickets: seats on a plan from the server, held for 10 minutes, paid by card; trains first |
 
 ## Getting started
 

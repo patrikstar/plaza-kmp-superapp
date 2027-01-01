@@ -8,7 +8,8 @@
   [ADR-035](ADR-035-chat-between-accounts.md) (its live connection carries signals of other features)
 - **Amended by:** [ADR-037](ADR-037-identity-check-and-first-account.md) (the first account comes from the identity check),
   [ADR-038](ADR-038-bank-products-on-one-ledger.md) (accounts have a kind);
-  [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): `server/accounts` and `server/transfers` instead of `server/banking`
+  [ADR-047](ADR-047-accounts-transfers-and-money-in-chat.md): `server/accounts` and `server/transfers` instead of `server/banking`;
+  [ADR-056](ADR-056-tickets.md): card payments the user makes, and their refunds
 
 ## Context
 Banking lives on one phone: demo accounts, a simulated recipient's bank, and money that disappears with a sign-out. Now

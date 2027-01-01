@@ -3,6 +3,7 @@ package io.github.patrikstar.plaza.server.app
 import io.github.patrikstar.plaza.server.auth.AuthConfig
 import io.github.patrikstar.plaza.server.common.MailConfig
 import io.github.patrikstar.plaza.server.delivery.DeliveryConfig
+import io.github.patrikstar.plaza.server.tickets.TicketsConfig
 import io.github.patrikstar.plaza.server.transfers.TransfersConfig
 import java.security.SecureRandom
 import java.util.Base64
@@ -23,6 +24,7 @@ internal class ServerConfig(
     val auth: AuthConfig,
     val transfers: TransfersConfig,
     val delivery: DeliveryConfig,
+    val tickets: TicketsConfig,
 ) {
     companion object {
         fun from(environment: Map<String, String>): ServerConfig = ServerConfig(
@@ -43,6 +45,7 @@ internal class ServerConfig(
             auth = AuthConfig(tokenSecret = environment["PLAZA_TOKEN_SECRET"] ?: randomSecret()),
             transfers = TransfersConfig(ratesUrl = environment["PLAZA_RATES_URL"] ?: "https://api.frankfurter.dev"),
             delivery = DeliveryConfig(stepTime = environment.seconds("PLAZA_DELIVERY_STEP_SECONDS", default = 40)),
+            tickets = TicketsConfig(stepTime = environment.seconds("PLAZA_TICKETS_STEP_SECONDS", default = 4)),
         )
 
         private fun Map<String, String>.port(variable: String, default: Int): Int {
