@@ -137,7 +137,7 @@ struct TicketCheckoutScreen: View {
     private var seats: some View {
         ForEach(state.tickets, id: \.seatId) { ticket in
             PlazaListRow(
-                title: Text(verbatim: seatText(section: ticket.section, number: ticket.number)),
+                title: Text(verbatim: seatText(section: ticket.section, row: ticket.row, number: ticket.number)),
                 subtitle: Text(verbatim: ticket.seatClass.text)
             ) {
                 AmountText(ticket.price, direction: .neutral, accessibilityLabel: ticket.price)

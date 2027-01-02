@@ -9,11 +9,15 @@ import io.github.patrikstar.plaza.core.common.time.Now
 import io.github.patrikstar.plaza.core.database.transactions
 import io.github.patrikstar.plaza.core.network.CurrentUser
 import io.github.patrikstar.plaza.feature.tickets.contract.OrderStatuses
+import io.github.patrikstar.plaza.feature.tickets.contract.SeatClasses
 import io.github.patrikstar.plaza.feature.tickets.contract.TicketsApiErrorCodes
+import io.github.patrikstar.plaza.feature.tickets.domain.FilmGenre
 import io.github.patrikstar.plaza.feature.tickets.domain.OrderId
 import io.github.patrikstar.plaza.feature.tickets.domain.OrderStatus
 import io.github.patrikstar.plaza.feature.tickets.domain.PlanArea
 import io.github.patrikstar.plaza.feature.tickets.domain.PlanShapeKind
+import io.github.patrikstar.plaza.feature.tickets.domain.Poster
+import io.github.patrikstar.plaza.feature.tickets.domain.PosterMotif
 import io.github.patrikstar.plaza.feature.tickets.domain.SeatClass
 import io.github.patrikstar.plaza.feature.tickets.domain.TicketsErrorCodes
 import io.github.patrikstar.plaza.shared.kernel.Currency
@@ -73,6 +77,36 @@ class ServerTicketsRepositoryTest {
         assertEquals(startsAt, order.event.startsAt)
         assertEquals("Львів", order.event.train?.to?.localNames?.get("uk"))
         assertEquals(listOf("Kyiv", "Lviv"), repository.observeCities().first().map { it.name })
+    }
+
+    @Test
+    fun aFilmTicketOpensWithoutAConnection() = runTest {
+        val seat = order("film", OrderStatuses.PAID, "2-5-12").tickets.single()
+        server.orders["film"] = order("film", OrderStatuses.PAID)
+            .copy(event = showing, tickets = listOf(seat.copy(row = "5", seatClass = SeatClasses.STANDARD)))
+        repository.observeOrders().first()
+        server.failure = ClientErrorCodes.NO_CONNECTION
+
+        val order = repository.observeOrders().first().single()
+        assertNull(order.event.train)
+        assertEquals("2", order.event.film?.hall)
+        assertEquals("Тиха орбіта", order.event.film?.localTitles?.get("uk"))
+        assertEquals(Instant.parse("2027-01-03T06:49:00Z"), order.event.endsAt)
+        assertEquals("5" to SeatClass.Standard, order.tickets.single().let { it.row to it.seatClass })
+    }
+
+    @Test
+    fun filmsAndShowingsAreFoundAgain() = runTest {
+        assertNull(repository.findFilm("orbit"))
+        val (orbit, ofANewerServer) = repository.films().getOrThrow()
+        assertEquals(orbit, repository.findFilm("orbit"))
+        assertEquals(Poster(PosterMotif.Planet, topColor = 0x1B1F4B, bottomColor = 0x0000FF), orbit.poster)
+        assertEquals("Europe/Kyiv", orbit.timeZone.id)
+        assertEquals(FilmGenre.Other to PosterMotif.None, ofANewerServer.genre to ofANewerServer.poster.motif)
+
+        val offer = repository.showings("orbit", LocalDate(2027, 1, 3)).getOrThrow().single()
+        assertEquals(SeatClass.Comfort, offer.classes.single().seatClass)
+        assertEquals(offer, repository.findOffer(showing.id))
     }
 
     @Test

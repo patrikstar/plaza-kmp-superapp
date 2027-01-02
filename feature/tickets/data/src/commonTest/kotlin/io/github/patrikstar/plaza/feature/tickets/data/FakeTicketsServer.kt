@@ -7,6 +7,9 @@ import io.github.patrikstar.plaza.feature.tickets.contract.CityResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.ClassOfferResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.EventKinds
 import io.github.patrikstar.plaza.feature.tickets.contract.EventResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.FilmGenres
+import io.github.patrikstar.plaza.feature.tickets.contract.FilmResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.FilmsResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.HoldRequest
 import io.github.patrikstar.plaza.feature.tickets.contract.LayoutResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.OfferResponse
@@ -14,11 +17,15 @@ import io.github.patrikstar.plaza.feature.tickets.contract.OrderResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.OrderStatuses
 import io.github.patrikstar.plaza.feature.tickets.contract.OrdersResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.PlanResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.PosterMotifs
+import io.github.patrikstar.plaza.feature.tickets.contract.PosterResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.SeatClasses
 import io.github.patrikstar.plaza.feature.tickets.contract.SeatResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.SectionResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.ShapeKinds
 import io.github.patrikstar.plaza.feature.tickets.contract.ShapeResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.ShowingResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.ShowingsResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.TakenSeatsResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.TicketResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.TicketsApiErrorCodes
@@ -38,6 +45,21 @@ internal val event = EventResponse(
     timeZone = "Europe/Kyiv",
     planId = "day",
     train = TrainResponse("101", "KYI", "LVI", Instant.parse("2027-01-03T10:40:00Z").toEpochMilliseconds()),
+)
+
+internal val showing = EventResponse(
+    id = "orbit-2027-01-03",
+    kind = EventKinds.FILM,
+    title = "Quiet Orbit",
+    startsAt = startsAt.toEpochMilliseconds(),
+    timeZone = "Europe/Kyiv",
+    planId = "hall",
+    film = ShowingResponse(
+        filmId = "orbit",
+        localTitles = mapOf("uk" to "Тиха орбіта"),
+        hall = "2",
+        endsAt = Instant.parse("2027-01-03T06:49:00Z").toEpochMilliseconds(),
+    ),
 )
 
 internal fun order(id: String, status: String, vararg seatIds: String) = OrderResponse(
@@ -86,6 +108,30 @@ internal class FakeTicketsServer : TicketsServer {
 
     override suspend fun trains(from: String, to: String, day: String) = answer {
         TrainsResponse(listOf(OfferResponse(event, listOf(ClassOfferResponse("sleeper", 649_00, "UAH", free = 3)))))
+    }
+
+    override suspend fun films() = answer {
+        fun film(id: String, genre: String, motif: String) = FilmResponse(
+            id = id,
+            title = "Quiet Orbit",
+            localTitles = mapOf("uk" to "Тиха орбіта"),
+            description = "A voice in space.",
+            localDescriptions = emptyMap(),
+            genre = genre,
+            minutes = 124,
+            minAge = 12,
+            poster = PosterResponse(motif, topColor = "#1B1F4B", bottomColor = "#0000FF"),
+        )
+        FilmsResponse(
+            listOf(film("orbit", FilmGenres.SCIENCE_FICTION, PosterMotifs.PLANET), film("new", "opera", "violin")),
+            timeZone = "Europe/Kyiv",
+        )
+    }
+
+    override suspend fun showings(filmId: String, day: String) = answer {
+        ShowingsResponse(
+            listOf(OfferResponse(showing, listOf(ClassOfferResponse(SeatClasses.COMFORT, 300_00, "UAH", free = 3)))),
+        )
     }
 
     override suspend fun plan(id: String) = answer {

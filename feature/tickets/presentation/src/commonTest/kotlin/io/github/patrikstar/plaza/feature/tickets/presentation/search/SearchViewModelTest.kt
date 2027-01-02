@@ -1,10 +1,15 @@
 package io.github.patrikstar.plaza.feature.tickets.presentation.search
 
+import io.github.patrikstar.plaza.core.common.error.ClientErrorCodes
 import io.github.patrikstar.plaza.core.common.time.Now
 import io.github.patrikstar.plaza.core.navigation.Navigator
+import io.github.patrikstar.plaza.core.presentation.ScreenDialog
+import io.github.patrikstar.plaza.core.presentation.ScreenDialogAction
 import io.github.patrikstar.plaza.core.presentation.format.DateUi
 import io.github.patrikstar.plaza.core.testing.MainDispatcherTest
 import io.github.patrikstar.plaza.feature.tickets.domain.OrderStatus
+import io.github.patrikstar.plaza.feature.tickets.domain.TicketKind
+import io.github.patrikstar.plaza.feature.tickets.presentation.FakeLastTicketKind
 import io.github.patrikstar.plaza.feature.tickets.presentation.FakeTicketsRepository
 import io.github.patrikstar.plaza.feature.tickets.presentation.Home
 import io.github.patrikstar.plaza.feature.tickets.presentation.moment
@@ -29,8 +34,9 @@ import kotlinx.coroutines.test.runTest
 class SearchViewModelTest : MainDispatcherTest() {
     private val repository = FakeTicketsRepository()
     private val navigator = Navigator(Home)
+    private val lastKind = FakeLastTicketKind()
 
-    private fun viewModel(now: Now = Now { moment }) = SearchViewModel(repository, now, navigator)
+    private fun viewModel(now: Now = Now { moment }) = SearchViewModel(repository, lastKind, now, navigator)
 
     @Test
     fun todayIsTheOneOfTheCityTheTrainLeaves() = runTest {
@@ -73,6 +79,52 @@ class SearchViewModelTest : MainDispatcherTest() {
         viewModel.onIntent(SearchIntent.SearchClicked)
 
         assertEquals(listOf(Home, TicketsRoute.Trains("KYI", "WAW", "2027-01-05")), navigator.backStack.value)
+    }
+
+    @Test
+    fun whatWasLookedAtLastIsShownFirst() = runTest {
+        val viewModel = viewModel()
+        runCurrent()
+        assertEquals(TicketKindUi.Trains, viewModel.state.value.kind)
+        viewModel.onIntent(SearchIntent.KindSelected(TicketKindUi.Cinema))
+        runCurrent()
+
+        val next = viewModel()
+        runCurrent()
+        assertEquals(TicketKindUi.Cinema, next.state.value.kind)
+        assertEquals(listOf("Quiet Orbit"), next.state.value.films.map { it.title })
+        next.onIntent(SearchIntent.FilmClicked("orbit"))
+        assertEquals(TicketsRoute.Film("orbit"), navigator.backStack.value.last())
+    }
+
+    @Test
+    fun aChoiceIsNotUndoneByTheRememberedKind() = runTest {
+        lastKind.delay = 1.seconds
+        TicketKindUi.entries.forEach { chosen ->
+            lastKind.kind = if (chosen == TicketKindUi.Trains) TicketKind.Cinema else TicketKind.Trains
+            val viewModel = viewModel()
+            viewModel.onIntent(SearchIntent.KindSelected(chosen))
+            advanceTimeBy(2.seconds)
+            runCurrent()
+
+            assertEquals(chosen, viewModel.state.value.kind)
+            assertFalse(viewModel.state.value.isLoading)
+        }
+    }
+
+    @Test
+    fun withoutTheFilmsTheTrainsAreStillThere() = runTest {
+        repository.cinemaError = ClientErrorCodes.NO_CONNECTION
+        lastKind.kind = TicketKind.Cinema
+        val viewModel = viewModel()
+        runCurrent()
+        assertTrue(viewModel.state.value.isLoading)
+
+        val dialog = viewModel.overlays.value.dialog as ScreenDialog.LoadFailed
+        viewModel.onDialogAction(dialog, ScreenDialogAction.Back)
+        runCurrent()
+        assertEquals(TicketKindUi.Trains, viewModel.state.value.kind)
+        assertFalse(viewModel.state.value.isLoading)
     }
 
     @Test

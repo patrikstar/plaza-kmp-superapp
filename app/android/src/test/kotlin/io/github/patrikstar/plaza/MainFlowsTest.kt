@@ -1,11 +1,13 @@
 package io.github.patrikstar.plaza
 
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.ExperimentalTestApi
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasAnyDescendant
+import androidx.compose.ui.test.hasAnySibling
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasContentDescription
 import androidx.compose.ui.test.hasScrollAction
@@ -22,6 +24,7 @@ import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.pinch
 import androidx.compose.ui.test.swipeLeft
 import androidx.compose.ui.test.swipeUp
 import org.junit.After
@@ -349,6 +352,30 @@ class MainFlowsTest {
         click(hasText("Return the tickets"))
         click(hasText("Return"))
         waitFor(hasText("The tickets were returned", substring = true))
+    }
+
+    @Test
+    fun aFilmTicketIsBought() {
+        openMiniApp("Tickets")
+        click(hasText("Cinema"))
+        click(hasText("Snow Above the Clouds"))
+        click(hasText("Tomorrow"))
+        click(hasText("Hall ", substring = true))
+        val hall = hasContentDescription("Plan of hall", substring = true)
+        waitFor(hall and hasAnySibling(hasText("Zoom in to choose")))
+        compose.onNode(hall).performTouchInput {
+            val (near, far) = Offset(10f, 0f) to Offset(150f, 0f)
+            pinch(center - near, center - far, center + near, center + far)
+        }
+        waitFor(hasText("Show the whole hall"))
+        click(hasText("List"))
+        click(hasText("Row ", substring = true) and isToggleable())
+        click(hasText("Continue", substring = true))
+        waitFor(hasText("Pay within", substring = true))
+        click(hasText("Pay ", substring = true))
+
+        waitFor(hasContentDescription("QR code of the ticket: row", substring = true))
+        waitFor(hasText("Show the code at the entrance to the hall."))
     }
 
     private fun chooseCity(label: String, name: String) {

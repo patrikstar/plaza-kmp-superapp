@@ -5,7 +5,7 @@ import io.github.patrikstar.plaza.feature.tickets.presentation.EventUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.SeatClassUi
 
 /**
- * @property sections such as the carriages of a train.
+ * @property sections such as the carriages of a train; a hall is one.
  * @property section the one that is shown.
  * @property isList the same seats as a list: a drawing says nothing to a screen reader.
  * @property chosen in all sections, in the order of the plan.
@@ -35,7 +35,7 @@ public data class SectionPlanUi(
     val classes: List<ClassPriceUi>,
 )
 
-/** @property price formatted. */
+/** @property price formatted. @property row in a hall; the number is unique only in it. */
 public data class SeatUi(
     val id: String,
     val number: String,
@@ -43,6 +43,7 @@ public data class SeatUi(
     val price: String,
     val status: SeatStatusUi,
     val area: AreaUi,
+    val row: String? = null,
 )
 
 /** [Taken]: by somebody else. */
@@ -50,13 +51,13 @@ public enum class SeatStatusUi { Free, Taken, Chosen }
 
 public data class ShapeUi(val kind: ShapeKindUi, val area: AreaUi)
 
-public enum class ShapeKindUi { Table, Wall }
+public enum class ShapeKindUi { Table, Wall, Screen }
 
 public data class AreaUi(val x: Int, val y: Int, val width: Int, val height: Int)
 
 public data class ClassPriceUi(val seatClass: SeatClassUi, val price: String)
 
-public data class ChosenSeat(val id: String, val section: String, val number: String)
+public data class ChosenSeat(val id: String, val section: String, val number: String, val row: String? = null)
 
 public sealed interface SeatsIntent {
     public data class SectionSelected(val sectionId: String) : SeatsIntent

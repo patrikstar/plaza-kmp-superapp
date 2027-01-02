@@ -16,7 +16,9 @@ import kotlin.time.Instant
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
+import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 
 /** @property name in English. @property localNames by language, ISO 639; the UI knows which one is shown. */
@@ -27,9 +29,14 @@ public data class WallTimeUi(val date: DateUi, val hour: Int, val minute: Int)
 
 /**
  * @property title for an event of a kind this app doesn't know.
- * @property train `null` for such an event.
+ * @property train `null` for such an event, like [film].
  */
-public data class EventUi(val title: String, val startsAt: WallTimeUi, val train: TrainUi?)
+public data class EventUi(
+    val title: String,
+    val startsAt: WallTimeUi,
+    val train: TrainUi? = null,
+    val film: FilmShowingUi? = null,
+)
 
 /** @property arrivesAt by the clock where it arrives. */
 public data class TrainUi(
@@ -40,9 +47,12 @@ public data class TrainUi(
     val minutesOnTheWay: Int,
 )
 
-public enum class SeatClassUi { First, Second, LowerBerth, UpperBerth, Other }
+/** @property localTitles by language, ISO 639. @property hall its number. */
+public data class FilmShowingUi(val localTitles: Map<String, String>, val hall: String, val endsAt: WallTimeUi)
 
-/** @property price formatted. @property qrText what its QR code says; `null` when it isn't valid. */
+public enum class SeatClassUi { First, Second, LowerBerth, UpperBerth, Standard, Comfort, Other }
+
+/** @property price formatted. @property row in a hall. @property qrText what its QR code says; `null` when it isn't valid. */
 public data class TicketUi(
     val seatId: String,
     val section: String,
@@ -50,11 +60,17 @@ public data class TicketUi(
     val seatClass: SeatClassUi,
     val price: String,
     val qrText: String?,
+    val row: String? = null,
 )
 
 internal fun City.toUi() = CityUi(id, name, localNames)
 
-internal fun TicketEvent.toUi() = EventUi(title, startsAt.onTheWall(timeZone), train?.toUi(startsAt))
+internal fun TicketEvent.toUi() = EventUi(
+    title = title,
+    startsAt = startsAt.onTheWall(timeZone),
+    train = train?.toUi(startsAt),
+    film = film?.let { FilmShowingUi(it.localTitles, it.hall, it.endsAt.onTheWall(timeZone)) },
+)
 
 private fun TrainTrip.toUi(startsAt: Instant) = TrainUi(
     number = number,
@@ -72,14 +88,28 @@ internal fun SeatClass.toUi(): SeatClassUi = when (this) {
     SeatClass.Second -> SeatClassUi.Second
     SeatClass.LowerBerth -> SeatClassUi.LowerBerth
     SeatClass.UpperBerth -> SeatClassUi.UpperBerth
+    SeatClass.Standard -> SeatClassUi.Standard
+    SeatClass.Comfort -> SeatClassUi.Comfort
     SeatClass.Other -> SeatClassUi.Other
 }
 
 internal fun Ticket.toUi(formatter: MoneyFormatter) =
-    TicketUi(seatId, section, number, seatClass.toUi(), formatter.formatAbsolute(price), qrText)
+    TicketUi(seatId, section, number, seatClass.toUi(), formatter.formatAbsolute(price), qrText, row)
 
-/** A ticket is needed until the end of the way. */
-internal fun TicketOrder.isComing(now: Instant): Boolean = (event.train?.arrivesAt ?: event.startsAt) > now
+/** A ticket is needed until the end. */
+internal fun TicketOrder.isComing(now: Instant): Boolean = event.endsAt > now
+
+/** @property daysLeft `0` is today. */
+public data class DayItem(val epochDay: Long, val daysLeft: Int, val date: DateUi)
+
+/** Today in [timeZone] and the days after it, [count] in all. */
+internal fun daysFrom(now: Instant, timeZone: TimeZone, count: Int): List<DayItem> {
+    val today = now.toLocalDateTime(timeZone).date
+    return List(count) { left ->
+        val day = today.plus(left, DateTimeUnit.DAY)
+        DayItem(day.toEpochDays(), daysLeft = left, date = day.toUi())
+    }
+}
 
 /** The seconds left until [moment], every second; the last one is `0`. */
 internal fun secondsUntil(moment: Instant, now: Now): Flow<Int> = flow {

@@ -25,6 +25,22 @@ public class TicketsApi {
         public val parent: TicketsApi = TicketsApi(),
     )
 
+    /** `GET` → [FilmsResponse]: what is on at the cinema. */
+    @Resource("films")
+    public class Films(public val parent: TicketsApi = TicketsApi())
+
+    /**
+     * `GET` → [ShowingsResponse]: the showings of a film that are still to begin on one day.
+     *
+     * @property day ISO 8601, where the cinema is; from today on, [TicketsRules.CINEMA_DAYS] days in all.
+     */
+    @Resource("films/{id}/showings")
+    public class Showings(
+        public val id: String,
+        @SerialName("on") public val day: String,
+        public val parent: TicketsApi = TicketsApi(),
+    )
+
     /** `GET` → [PlanResponse]. It never changes under its id, so it can be kept. */
     @Resource("plans/{id}")
     public class Plan(public val id: String, public val parent: TicketsApi = TicketsApi())
@@ -109,8 +125,11 @@ public object TicketsRules {
     public const val MAX_SEATS: Int = 4
     public const val HOLD_MINUTES: Int = 10
 
-    /** How far ahead tickets are sold. */
+    /** How far ahead tickets for trains are sold. */
     public const val DAYS_AHEAD: Int = 30
+
+    /** On how many days there are showings, today included. */
+    public const val CINEMA_DAYS: Int = 7
     public const val WATCHING_MINUTES: Int = 10
 
     /** What [TicketResponse.code] is in a QR code. */

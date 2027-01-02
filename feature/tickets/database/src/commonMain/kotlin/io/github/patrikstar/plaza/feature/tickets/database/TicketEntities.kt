@@ -36,6 +36,7 @@ public data class TicketOrderEntity(
     @ColumnInfo(name = "time_zone") val timeZone: String,
     @ColumnInfo(name = "plan_id") val planId: String,
     @Embedded(prefix = "train_") val train: TrainColumns?,
+    @Embedded(prefix = "film_") val film: FilmColumns?,
     @ColumnInfo(name = "total_minor") val totalMinor: Long,
     @ColumnInfo(name = "currency_code") val currencyCode: String,
 )
@@ -46,6 +47,14 @@ public data class TrainColumns(
     @ColumnInfo(name = "from_city") val fromCity: String,
     @ColumnInfo(name = "to_city") val toCity: String,
     @ColumnInfo(name = "arrives_at") val arrivesAt: Long,
+)
+
+/** A showing. @property localTitles a JSON object with a title for each language. */
+public data class FilmColumns(
+    val id: String,
+    @ColumnInfo(name = "local_titles") val localTitles: String,
+    val hall: String,
+    @ColumnInfo(name = "ends_at") val endsAt: Long,
 )
 
 /** One seat of an order. @property position the server's order. @property code of its QR code. */
@@ -70,6 +79,7 @@ public data class TicketEntity(
     @ColumnInfo(name = "seat_class") val seatClass: String,
     @ColumnInfo(name = "price_minor") val priceMinor: Long,
     val code: String?,
+    @ColumnInfo(name = "seat_row") val row: String?,
 )
 
 /** The tickets come in no particular order: sort by `position`. */

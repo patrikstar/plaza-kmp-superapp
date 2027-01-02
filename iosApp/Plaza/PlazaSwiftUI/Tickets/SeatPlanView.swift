@@ -87,7 +87,7 @@ private struct SeatDrawing {
             let border = rect.insetBy(dx: Self.line / 2, dy: Self.line / 2)
             context.stroke(Path(roundedRect: border, cornerRadius: Self.corner), with: .color(content), style: stroke)
         }
-        if seatClass == .first {
+        if seatClass == .first || seatClass == .comfort {
             let inner = rect.insetBy(dx: Self.line * 2, dy: Self.line * 2)
             context.stroke(
                 Path(roundedRect: inner, cornerRadius: Self.corner - Self.line),
@@ -146,7 +146,7 @@ private struct SeatDrawing {
         switch seatClass {
         case .upperBerth: isUp = true
         case .lowerBerth: isUp = false
-        case .first, .second, .other: return nil
+        case .first, .second, .standard, .comfort, .other: return nil
         }
         let (tip, base) = isUp ? (area.minY, area.maxY) : (area.maxY, area.minY)
         return Path { path in

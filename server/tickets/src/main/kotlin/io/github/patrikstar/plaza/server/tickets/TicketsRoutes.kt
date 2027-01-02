@@ -12,12 +12,19 @@ import io.ktor.server.resources.put
 import io.ktor.server.response.respond
 import io.ktor.server.routing.Route
 
-internal fun Route.ticketsRoutes(trains: TrainsService, orders: OrdersService) {
+internal fun Route.ticketsRoutes(
+    trains: TrainsService,
+    films: FilmsService,
+    seats: SeatsService,
+    orders: OrdersService,
+) {
     authenticate(ACCESS_TOKEN) {
         get<TicketsApi.Cities> { call.respond(trains.cities()) }
         get<TicketsApi.Trains> { call.respond(trains.trains(it.from, it.to, it.day)) }
-        get<TicketsApi.Plan> { call.respond(trains.plan(it.id)) }
-        get<TicketsApi.TakenSeats> { call.respond(trains.takenSeats(call.signedInUser().id, it.id)) }
+        get<TicketsApi.Films> { call.respond(films.films()) }
+        get<TicketsApi.Showings> { call.respond(films.showings(it.id, it.day)) }
+        get<TicketsApi.Plan> { call.respond(seats.plan(it.id)) }
+        get<TicketsApi.TakenSeats> { call.respond(seats.takenSeats(call.signedInUser().id, it.id)) }
         get<TicketsApi.Orders> { call.respond(orders.mine(call.signedInUser().id)) }
         put<TicketsApi.Order> { call.respond(orders.hold(call.signedInUser().id, it.id, call.receive())) }
         delete<TicketsApi.Order> {

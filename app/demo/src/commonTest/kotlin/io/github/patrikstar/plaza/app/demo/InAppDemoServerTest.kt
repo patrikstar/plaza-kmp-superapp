@@ -77,6 +77,8 @@ import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsAp
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsResponse
 import io.github.patrikstar.plaza.feature.subscriptions.contract.SubscriptionsSignal
 import io.github.patrikstar.plaza.feature.tickets.contract.CitiesResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.EventKinds
+import io.github.patrikstar.plaza.feature.tickets.contract.FilmsResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.HoldRequest
 import io.github.patrikstar.plaza.feature.tickets.contract.OfferResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.OrderResponse
@@ -84,6 +86,7 @@ import io.github.patrikstar.plaza.feature.tickets.contract.OrderStatuses as Tick
 import io.github.patrikstar.plaza.feature.tickets.contract.OrdersResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.PayRequest
 import io.github.patrikstar.plaza.feature.tickets.contract.PlanResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.ShowingsResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.TakenSeatsResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.TicketsApi
 import io.github.patrikstar.plaza.feature.tickets.contract.TicketsApiErrorCodes
@@ -135,6 +138,7 @@ import kotlinx.coroutines.test.runTest
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
 
@@ -183,6 +187,30 @@ class InAppDemoServerTest {
     }
 
     @Test
+    fun aFilmIsPaidForAsEntertainment() = runTest {
+        val demo = Fixture(now)
+        val answer = demo.http.get(TicketsApi.Films()).body<FilmsResponse>()
+        answer.films.forEach { assertTrue(demo.showings(it.id, "2026-12-23").isNotEmpty(), it.id) }
+
+        // It is 17:00 in Kyiv.
+        assertEquals(listOf("19:40"), demo.showings("quiet-orbit", "2026-12-22").map { it.startsIn("Europe/Kyiv") })
+        val showing = demo.showings("quiet-orbit", "2026-12-23").last()
+        val seat = (1..16).map { "1-5-$it" }.first { it !in demo.takenSeats(showing.event.id) }
+        demo.hold("mine", showing.event.id, listOf(seat))
+        demo.http.put(TicketsApi.Order.Paid(TicketsApi.Order("mine"))) {
+            setBody(PayRequest(demo.bank().cards.first().id))
+        }
+
+        val paid = demo.ticketOrders().single { it.id == "mine" }
+        assertEquals("1" to "5", paid.tickets.single().let { it.section to it.row })
+        val line = demo.bank().transactions.last()
+        assertEquals("Quiet Orbit" to "entertainment", line.title to line.categoryKey)
+    }
+
+    private fun OfferResponse.startsIn(timeZone: String): String =
+        "${Instant.fromEpochMilliseconds(event.startsAt).toLocalDateTime(TimeZoneContext.System.get(timeZone)).time}"
+
+    @Test
     fun seatsAreFreeAgainWhenNobodyPays() = runTest {
         val demo = Fixture(now)
         val offer = demo.trains("KYI", "LVI", "2026-12-24").last()
@@ -215,10 +243,11 @@ class InAppDemoServerTest {
     }
 
     @Test
-    fun theDemoHasATripToComeAndOneThatWas() = runTest {
+    fun theDemoHasTicketsToComeAndATripThatWas() = runTest {
         val demo = Fixture(now)
         val (past, coming) = demo.ticketOrders().partition { it.event.startsAt < now.toEpochMilliseconds() }
-        assertEquals(listOf(1, 1), listOf(past.size, coming.size))
+        assertEquals(listOf(1, 2), listOf(past.size, coming.size))
+        assertEquals(setOf(EventKinds.TRAIN, EventKinds.FILM), coming.map { it.event.kind }.toSet())
 
         val titles = demo.bank().transactions.map { it.title }
         assertTrue(titles.containsAll((past + coming).map { it.event.title }))
@@ -257,6 +286,9 @@ class InAppDemoServerTest {
 
         suspend fun trains(from: String, to: String, day: String): List<OfferResponse> =
             http.get(TicketsApi.Trains(from, to, day)).body<TrainsResponse>().trains
+
+        suspend fun showings(filmId: String, day: String): List<OfferResponse> =
+            http.get(TicketsApi.Showings(filmId, day)).body<ShowingsResponse>().showings
 
         suspend fun takenSeats(eventId: String): List<String> =
             http.get(TicketsApi.TakenSeats(eventId)).body<TakenSeatsResponse>().seatIds

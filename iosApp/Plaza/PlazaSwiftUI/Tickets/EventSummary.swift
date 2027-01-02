@@ -25,10 +25,14 @@ struct EventSummary: View {
             .accessibilityLabel(Text(verbatim: description(of: train)))
         } else {
             VStack(alignment: .leading, spacing: PlazaSpacing.xxs) {
-                Text(verbatim: event.startsAt.timeAndDayText)
-                    .plazaTextStyle(.caption)
-                    .foregroundStyle(Color.plazaTextSecondary)
-                Text(verbatim: event.title)
+                HStack {
+                    Text(verbatim: event.startsAt.timeAndDayText)
+                    Spacer()
+                    if let film = event.film { Text("Hall \(film.hall)") }
+                }
+                .plazaTextStyle(.caption)
+                .foregroundStyle(Color.plazaTextSecondary)
+                Text(verbatim: event.text)
                     .plazaTextStyle(.body)
                     .foregroundStyle(Color.plazaTextPrimary)
             }
@@ -102,13 +106,15 @@ enum PreviewTickets {
             number: "101", from: kyiv, to: lviv,
             arrivesAt: WallTimeUi(date: DateUi(year: 2027, month: 1, day: 3), hour: 12, minute: 40),
             minutesOnTheWay: 355
-        )
+        ),
+        film: nil
     )
 
     static let tickets = ["13", "14"].map {
         TicketUi(
             seatId: "2-\($0)", section: "2", number: $0, seatClass: .second, price: "₴ 649,00",
-            qrText: "plaza://tickets/0123456789abcdef\($0)"
+            qrText: "plaza://tickets/0123456789abcdef\($0)",
+            row: nil
         )
     }
 }

@@ -27,7 +27,7 @@ Ktor modular monolith (ADR-032), plain Kotlin/JVM (`plaza.server`). Run it: `doc
 - Paying for subscriptions (ADR-052): `CardCharges` reads what is due from `charge_at`. Lock the money first, then the subscription; the row in
   `subscriptions_charge` is written in the transaction that moves the money.
 - Tickets (ADR-056): plans are in the code (`Plans`), and one that was released never changes under its id. Lock the money first, then the events
-  (all in one call), then the order. A train on a day is made by the first search for it. `SeatNews` knows in memory who looks at which seats;
+  (all in one call), then the order. A train or a showing on a day is made by the first search for it. Halls are in `Plans` too, films in a migration. `SeatNews` knows in memory who looks at which seats;
   `PLAZA_TICKETS_STEP_SECONDS` is the speed of the simulated passengers, who stand still in tests.
 - Savings (ADR-055): `InterestPayments` counts a month from the ledger with `SavingsInterest` from `contract`. `Ledger` shows other people
   only current accounts. Test accounts for a developer's database: `TestAccounts.kt` among the tests of `app`.

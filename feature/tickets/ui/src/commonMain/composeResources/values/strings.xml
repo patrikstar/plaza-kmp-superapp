@@ -15,8 +15,13 @@
     <string name="search_tomorrow">Tomorrow</string>
     <string name="search_find">Find trains</string>
     <string name="search_my_tickets">My tickets</string>
-    <string name="search_next">Next trip</string>
+    <string name="search_next">Coming up</string>
+    <string name="kind_trains">Trains</string>
+    <string name="kind_cinema">Cinema</string>
     <string name="search_note">The trains and the other passengers are made up, like the money that pays for them.</string>
+    <string name="films_loading">Loading the films</string>
+    <string name="films_open">see the showings</string>
+    <string name="films_note">The films and the other visitors are made up, like the money that pays for them.</string>
     <!-- Time, such as 9:41. -->
     <string name="hold_title">Your seats are held for %1$s</string>
     <string name="hold_pay">pay for the tickets</string>
@@ -40,10 +45,32 @@
     <string name="trains_choose_seats">choose seats</string>
     <string name="trains_sold_out">Sold out</string>
 
+    <string name="genre_adventure">Adventure</string>
+    <string name="genre_comedy">Comedy</string>
+    <string name="genre_drama">Drama</string>
+    <string name="genre_family">Family</string>
+    <string name="genre_horror">Horror</string>
+    <string name="genre_mystery">Mystery</string>
+    <string name="genre_science_fiction">Sci-fi</string>
+    <string name="genre_thriller">Thriller</string>
+    <!-- Age, such as 12+. -->
+    <string name="film_age">%1$d+</string>
+    <string name="film_showings_loading">Looking for showings</string>
+    <string name="film_showings_empty">There are no showings left on this day. Try another one.</string>
+    <!-- When it begins and when it ends. -->
+    <string name="film_time_range">%1$s – %2$s</string>
+    <string name="film_hall">Hall %1$s</string>
+    <!-- Above a price. -->
+    <string name="film_price_from">from</string>
+    <!-- For screen readers: the title, the hall, a time with a day, when it ends. -->
+    <string name="film_description">%1$s, hall %2$s, begins at %3$s, ends at %4$s</string>
+
     <string name="class_first">First class</string>
     <string name="class_second">Second class</string>
     <string name="class_lower_berth">Lower berth</string>
     <string name="class_upper_berth">Upper berth</string>
+    <string name="class_standard">Standard</string>
+    <string name="class_comfort">Comfort</string>
     <string name="class_other">Seat</string>
     <plurals name="seats_free">
         <item quantity="one">%1$d seat left</item>
@@ -61,6 +88,14 @@
         <item quantity="one">Plan of car %1$s, %2$d free seat. Open the list to choose with a screen reader.</item>
         <item quantity="other">Plan of car %1$s, %2$d free seats. Open the list to choose with a screen reader.</item>
     </plurals>
+    <plurals name="seats_hall_description">
+        <item quantity="one">Plan of hall %1$s, %2$d free seat. Open the list to choose with a screen reader.</item>
+        <item quantity="other">Plan of hall %1$s, %2$d free seats. Open the list to choose with a screen reader.</item>
+    </plurals>
+    <string name="seats_screen">Screen</string>
+    <string name="seats_zoom_in">Zoom in to choose</string>
+    <string name="seats_zoom_out">Show the whole hall</string>
+    <string name="seats_hall_none_free">There are no free seats in this hall.</string>
     <string name="seats_none_free">There are no free seats in this car.</string>
     <string name="seats_taken">Taken</string>
     <string name="seats_chosen">Yours</string>
@@ -68,6 +103,9 @@
     <string name="seat_number">Seat %1$s</string>
     <!-- A carriage and a seat. -->
     <string name="seat_place">Car %1$s, seat %2$s</string>
+    <string name="seat_row">Row %1$s</string>
+    <!-- A row and a seat in it. -->
+    <string name="seat_in_row">Row %1$s, seat %2$s</string>
     <string name="seats_yours">Yours: %1$s</string>
     <string name="seats_choose">Choose seats</string>
     <!-- The sum. -->
@@ -76,6 +114,7 @@
     <string name="seats_max">You can buy up to %1$d seats at once</string>
     <string name="started_title">It’s too late</string>
     <string name="started_body">This train has already left.</string>
+    <string name="started_film_body">This film has already begun.</string>
 
     <string name="checkout_title">Payment</string>
     <string name="checkout_loading">Loading your order</string>
@@ -87,6 +126,7 @@
     <string name="checkout_no_cards">You have no card in %1$s that can pay. Open one in the bank, or unfreeze it.</string>
     <string name="checkout_pay">Pay %1$s</string>
     <string name="checkout_note">You can return the tickets until the train leaves.</string>
+    <string name="checkout_film_note">You can return the tickets until the film begins.</string>
     <string name="leave_title">Give up the seats?</string>
     <string name="leave_body">Other people will be able to take them.</string>
     <string name="leave_confirm">Give up</string>
@@ -117,6 +157,10 @@
     <string name="order_loading">Loading the tickets</string>
     <!-- A carriage and a seat. -->
     <string name="order_qr">QR code of the ticket: car %1$s, seat %2$s</string>
+    <!-- A row and a seat in it. -->
+    <string name="order_film_qr">QR code of the ticket: row %1$s, seat %2$s</string>
+    <string name="order_film_qr_hint">Show the code at the entrance to the hall.</string>
+    <string name="order_film_past">This film is over.</string>
     <string name="order_qr_hint">Show the code to the conductor.</string>
     <string name="order_past">This trip is over.</string>
     <string name="order_refunded">The tickets were returned, and %1$s is back on your account.</string>
@@ -125,6 +169,7 @@
     <string name="refund_body">%1$s will come back to your account, and the seats will be free for others.</string>
     <string name="refund_confirm">Return</string>
     <string name="refund_late_body">The train has left, and the tickets can’t be returned any more.</string>
+    <string name="refund_film_late_body">The film has begun, and the tickets can’t be returned any more.</string>
     <string name="refund_no_account_title">No account for the money</string>
     <!-- A currency. -->
     <string name="refund_no_account_body">Open an account in %1$s first: the money comes to it.</string>

@@ -4,6 +4,8 @@ import io.github.patrikstar.plaza.feature.accounts.contract.CardFrozenRequest
 import io.github.patrikstar.plaza.feature.accounts.contract.CardResponse
 import io.github.patrikstar.plaza.feature.accounts.contract.TransactionKinds
 import io.github.patrikstar.plaza.feature.tickets.contract.CitiesResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.EventKinds
+import io.github.patrikstar.plaza.feature.tickets.contract.FilmsResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.HoldRequest
 import io.github.patrikstar.plaza.feature.tickets.contract.OfferResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.OrderResponse
@@ -11,6 +13,8 @@ import io.github.patrikstar.plaza.feature.tickets.contract.OrderStatuses
 import io.github.patrikstar.plaza.feature.tickets.contract.OrdersResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.PayRequest
 import io.github.patrikstar.plaza.feature.tickets.contract.PlanResponse
+import io.github.patrikstar.plaza.feature.tickets.contract.SeatClasses
+import io.github.patrikstar.plaza.feature.tickets.contract.ShowingsResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.TakenSeatsResponse
 import io.github.patrikstar.plaza.feature.tickets.contract.TicketsApiErrorCodes
 import io.github.patrikstar.plaza.feature.tickets.contract.TicketsRules
@@ -41,7 +45,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 
-/** Train tickets on the real server and PostgreSQL (ADR-056). Needs Docker. */
+/** Tickets on the real server and PostgreSQL (ADR-056). Needs Docker. */
 class TicketsServerTest {
 
     @Test
@@ -283,6 +287,72 @@ class TicketsServerTest {
         }
 
     @Test
+    fun aFilmIsFoundAndItsSeatsAreSold() = bank { olena, taras ->
+        val card = olena.issuedCard(olena.opened("Main", "UAH"))
+        val answer = olena.call(HttpMethod.Get, "$TICKETS/films").read<FilmsResponse>()
+        assertEquals(8 to "Europe/Kyiv", answer.films.size to answer.timeZone)
+        answer.films.forEach { assertTrue(it.localTitles.containsKey("uk") && it.localDescriptions.containsKey("uk")) }
+
+        // Every film is on tomorrow, and two people who ask at once see the same showings.
+        answer.films.forEach { film ->
+            val (first, second) = coroutineScope {
+                listOf(olena, taras).map { async { it.showings(film.id) } }.awaitAll()
+            }
+            assertEquals(first, second)
+            assertTrue(first.isNotEmpty(), film.id)
+            assertEquals(first.map { it.event.startsAt }.sorted(), first.map { it.event.startsAt })
+        }
+
+        val film = answer.films.first()
+        val showing = olena.showings(film.id).first()
+        val details = assertNotNull(showing.event.film)
+        assertEquals(EventKinds.FILM to film.title, showing.event.kind to showing.event.title)
+        assertEquals(film.id to film.localTitles, details.filmId to details.localTitles)
+        assertEquals(film.minutes * 60_000L, details.endsAt - showing.event.startsAt)
+        assertEquals(listOf(SeatClasses.STANDARD, SeatClasses.COMFORT), showing.classes.map { it.seatClass })
+        assertEquals(olena.plan(showing).seatIds().size - olena.taken(showing).size, showing.classes.sumOf { it.free })
+
+        val seats = olena.freeSeats(showing, 2)
+        val id = olena.hold(showing, seats).read<OrderResponse>().id
+        olena.payFor(id, card).expect(HttpStatusCode.NoContent)
+        val paid = olena.ticketOrders().single()
+        assertEquals(details, paid.event.film)
+        assertEquals(seats.toSet(), paid.tickets.map { "${it.section}-${it.row}-${it.number}" }.toSet())
+        val line = olena.changes().transactions.last()
+        assertEquals(film.title to "entertainment", line.title to line.categoryKey)
+        olena.refund(id).expect(HttpStatusCode.NoContent)
+        assertEquals(emptySet(), olena.taken(showing) intersect seats.toSet())
+    }
+
+    @Test
+    fun showingsAreOnlyForTheNextDays() = bank { olena, _ ->
+        suspend fun ask(day: String) = olena.call(HttpMethod.Get, "$TICKETS/films/quiet-orbit/showings?on=$day")
+        val today = LocalDate.now(kyiv)
+        listOf("${today.minusDays(1)}", "${today.plusDays(TicketsRules.CINEMA_DAYS.toLong())}", "soon").forEach {
+            assertEquals(setOf("on"), ask(it).fieldErrors().keys)
+        }
+        ask("${today.plusDays(TicketsRules.CINEMA_DAYS - 1L)}").expect(HttpStatusCode.OK)
+        assertProblem(
+            olena.call(HttpMethod.Get, "$TICKETS/films/casablanca/showings?on=$today"),
+            HttpStatusCode.NotFound,
+            ApiErrorCodes.NOT_FOUND,
+        )
+    }
+
+    @Test
+    fun noHallShowsTwoFilmsAtOnce() = bank { olena, _ ->
+        val films = olena.call(HttpMethod.Get, "$TICKETS/films").read<FilmsResponse>().films
+        films.flatMap { olena.showings(it.id) }.groupBy { it.event.film?.hall }.values.forEach { inOneHall ->
+            inOneHall.sortedBy { it.event.startsAt }.zipWithNext { film, next ->
+                assertTrue(
+                    assertNotNull(film.event.film).endsAt < next.event.startsAt,
+                    "${film.event} and ${next.event}",
+                )
+            }
+        }
+    }
+
+    @Test
     fun aDeletedProfileFreesItsSeats() = bankWithDatabase { olena, taras, postgres ->
         val train = olena.trains().first()
         val seats = olena.freeSeats(train, 2)
@@ -303,6 +373,9 @@ private suspend fun Person.search(from: String, to: String, on: String): HttpRes
 
 private suspend fun Person.trains(from: String = "KYI", to: String = "LVI"): List<OfferResponse> =
     search(from, to, "${tomorrow()}").read<TrainsResponse>().trains
+
+private suspend fun Person.showings(filmId: String): List<OfferResponse> =
+    call(HttpMethod.Get, "$TICKETS/films/$filmId/showings?on=${tomorrow()}").read<ShowingsResponse>().showings
 
 private suspend fun Person.plan(offer: OfferResponse): PlanResponse =
     call(HttpMethod.Get, "$TICKETS/plans/${offer.event.planId}").read()

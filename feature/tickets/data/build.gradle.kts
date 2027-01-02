@@ -2,6 +2,7 @@
 plugins {
     alias(libs.plugins.plaza.kmp.library)
     alias(libs.plugins.koin.compiler)
+    alias(libs.plugins.kotlin.serialization)
 }
 
 kotlin {
@@ -11,6 +12,7 @@ kotlin {
             implementation(projects.feature.tickets.database)
             implementation(projects.feature.tickets.contract)
             implementation(projects.core.network)
+            implementation(projects.core.datastore)
             implementation(libs.koin.core)
         }
         commonTest.dependencies {
@@ -18,6 +20,7 @@ kotlin {
             implementation(projects.app.databaseTesting)
             implementation(libs.kotlinx.coroutines.test)
             implementation(libs.turbine)
+            implementation(libs.okio.fakefilesystem)
         }
     }
 }

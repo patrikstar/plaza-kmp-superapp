@@ -35,6 +35,7 @@ import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
+import io.github.patrikstar.plaza.feature.tickets.presentation.EventUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.TicketUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.navigation.TicketsRoute
 import io.github.patrikstar.plaza.feature.tickets.presentation.order.TicketOrderDialog
@@ -46,6 +47,9 @@ import io.github.patrikstar.plaza.feature.tickets.ui.EventSummary
 import io.github.patrikstar.plaza.feature.tickets.ui.PreviewTickets
 import io.github.patrikstar.plaza.feature.tickets.ui.eventTitle
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.Res
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.order_film_past
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.order_film_qr
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.order_film_qr_hint
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.order_loading
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.order_past
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.order_qr
@@ -55,13 +59,15 @@ import io.github.patrikstar.plaza.feature.tickets.ui.resources.order_refunded
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.order_title
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.refund_body
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.refund_confirm
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.refund_film_late_body
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.refund_late_body
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.refund_no_account_body
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.refund_no_account_title
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.refund_title
-import io.github.patrikstar.plaza.feature.tickets.ui.resources.seat_place
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.started_title
 import io.github.patrikstar.plaza.feature.tickets.ui.seatClassText
+import io.github.patrikstar.plaza.feature.tickets.ui.seatPlaceText
+import io.github.patrikstar.plaza.feature.tickets.ui.textByKind
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -86,13 +92,18 @@ internal fun OrderRoute(
         onDismiss = viewModel::onDialogDismissed,
         onAction = viewModel::onDialogAction,
         featureDialog = { dialog, onDismiss ->
-            if (dialog is TicketOrderDialog) RefundDialog(dialog, viewModel::onIntent, onDismiss)
+            if (dialog is TicketOrderDialog) RefundDialog(dialog, state.event, viewModel::onIntent, onDismiss)
         },
     )
 }
 
 @Composable
-private fun RefundDialog(dialog: TicketOrderDialog, onIntent: (TicketOrderIntent) -> Unit, onDismiss: () -> Unit) {
+private fun RefundDialog(
+    dialog: TicketOrderDialog,
+    event: EventUi?,
+    onIntent: (TicketOrderIntent) -> Unit,
+    onDismiss: () -> Unit,
+) {
     when (dialog) {
         is TicketOrderDialog.ConfirmRefund -> ConfirmDialog(
             title = stringResource(Res.string.refund_title),
@@ -107,7 +118,7 @@ private fun RefundDialog(dialog: TicketOrderDialog, onIntent: (TicketOrderIntent
         )
         TicketOrderDialog.TooLate -> MessageDialog(
             title = stringResource(Res.string.started_title),
-            body = stringResource(Res.string.refund_late_body),
+            body = textByKind(event, train = Res.string.refund_late_body, film = Res.string.refund_film_late_body),
             onDismiss = onDismiss,
         )
         is TicketOrderDialog.NoAccount -> MessageDialog(
@@ -146,8 +157,10 @@ internal fun OrderScreen(
             state.event?.let { event -> PlazaCard(Modifier.fillMaxWidth()) { EventSummary(event) } }
             Text(
                 text = when (state.status) {
-                    TicketOrderStatusUi.Coming -> stringResource(Res.string.order_qr_hint)
-                    TicketOrderStatusUi.Past -> stringResource(Res.string.order_past)
+                    TicketOrderStatusUi.Coming ->
+                        textByKind(state.event, train = Res.string.order_qr_hint, film = Res.string.order_film_qr_hint)
+                    TicketOrderStatusUi.Past ->
+                        textByKind(state.event, train = Res.string.order_past, film = Res.string.order_film_past)
                     TicketOrderStatusUi.Refunded -> stringResource(Res.string.order_refunded, state.total)
                 },
                 style = PlazaTheme.typography.body,
@@ -180,7 +193,7 @@ private fun TicketCard(ticket: TicketUi, showsCode: Boolean) {
             ) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        text = stringResource(Res.string.seat_place, ticket.section, ticket.number),
+                        text = seatPlaceText(ticket.section, ticket.row, ticket.number),
                         style = PlazaTheme.typography.rowTitle,
                         color = PlazaTheme.colors.textPrimary,
                     )
@@ -190,7 +203,9 @@ private fun TicketCard(ticket: TicketUi, showsCode: Boolean) {
             }
             val code = ticket.qrText
             if (showsCode && code != null) {
-                QrCode(code, stringResource(Res.string.order_qr, ticket.section, ticket.number))
+                val description = ticket.row?.let { stringResource(Res.string.order_film_qr, it, ticket.number) }
+                    ?: stringResource(Res.string.order_qr, ticket.section, ticket.number)
+                QrCode(code, description)
             }
         }
     }
@@ -214,6 +229,17 @@ private fun OrderDarkPreview() {
 @Composable
 private fun OrderLightPreview() {
     PlazaTheme(darkTheme = false) { OrderScreen(previewState, onIntent = {}) }
+}
+
+@Preview
+@Composable
+private fun OrderFilmPreview() {
+    PlazaTheme(darkTheme = true) {
+        OrderScreen(
+            previewState.copy(event = PreviewTickets.showing, tickets = PreviewTickets.filmTickets, total = "₴ 400,00"),
+            onIntent = {},
+        )
+    }
 }
 
 @Preview

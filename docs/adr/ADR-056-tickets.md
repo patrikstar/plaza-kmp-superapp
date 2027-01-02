@@ -1,6 +1,6 @@
 # ADR-056: Tickets
 
-- **Status:** Accepted
+- **Status:** Accepted (Amendment 1: cinema, 2027-01-02)
 - **Date:** 2027-01-01
 - **Amends:** [ADR-036](ADR-036-banking-on-the-server.md) (a card payment the user makes, and its refund)
 - **Refines:** [ADR-004](ADR-004-module-map.md), [ADR-022](ADR-022-super-app-home-and-mini-app-registry.md) (one more mini-app)
@@ -118,3 +118,45 @@ Each begins with an amendment to this ADR. What is known now:
 - The common part is shaped by trains alone. Standing places will change it, which is why they are described above.
 - Who looks at a plan is known to one server only, like the live connections.
 - Without notifications nobody is reminded of a trip.
+
+## Amendment 1 (2027-01-02): cinema
+
+Holding, paying, refunds, "My tickets" and the live plan stay as they are. New are the films, a hall, and a plan that is wider than a phone.
+
+### How one gets to the films
+1. **A switch "Trains / Cinema" at the top of the first screen** — chosen: one tap, and the held seats, the next event and "My tickets"
+   stay common. The app remembers the last choice.
+2. A first screen with a tile for each kind: more room for concerts, but one more tap every time.
+
+### Where the films are shown
+1. **One made-up cinema with three halls** — chosen: films first, no city to choose.
+2. A cinema in each of several cities: closer to life, but one more choice and many more showings that look the same.
+
+### A hall on a phone
+A row has up to 16 seats. At 48 dp each it is twice as wide as a phone.
+1. **The whole hall at first, then zoom** — chosen: a tap on the small plan or two fingers bring it closer, and a seat can be chosen only
+   when it is big enough for a finger. Concerts need the same.
+2. Full size at once, scrolled both ways: less work, but one doesn't see the hall and where the screen is.
+3. Halls of 7 seats in a row: no zoom, and no cinema looks like that.
+
+### Posters
+1. **Drawn by the app** — chosen: the server sends two colors and a motif from a short list. Sharp at any size, nothing to load, works in
+   the demo.
+2. Generated pictures in the server, like the demo photos of Marketplace: richer, but files to keep and load.
+
+### Decision
+- **Films:** eight made-up ones in a table filled by a migration: title and description in English and Ukrainian, genre, minutes, age limit,
+  poster. They are on for 7 days, today included.
+- **Screens:** films → a film with its days and showings (time, hall, price from, free seats) → the same seats, checkout and ticket as for a train.
+- **An event** of the kind `film` has `film` instead of `train`: the film's id, the hall, when it ends. A showing gets its row, prices and
+  visitors when somebody opens that day of the film first, as a train does.
+- **A hall is a plan with one section.** New shape `screen`, new classes `standard` and `comfort` (the last rows). A seat gets an optional
+  `row`, and its id then has it too; a ticket says "Row 5, seat 12".
+- A hall is never turned: the screen is at the top. Only carriages are.
+- The list for screen readers is grouped by rows.
+- Visitors are simulated like passengers. Refunds are possible until the film starts. Budget imports the payment as Entertainment.
+- An app that doesn't know a kind shows its orders with the title and the time.
+- Tables in the app and on the server change with migrations. The demo gets films and one coming showing.
+
+### Pull requests
+Cinema stays one: server, Android and iOS-Compose. SwiftUI comes with concerts, as planned.

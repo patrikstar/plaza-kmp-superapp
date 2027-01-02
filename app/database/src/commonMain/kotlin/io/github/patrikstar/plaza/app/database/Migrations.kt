@@ -21,6 +21,7 @@ internal val plazaMigrations: Array<Migration> =
         SavingsMigration,
         LoansMigration,
         TicketsMigration,
+        CinemaTicketsMigration,
     )
 
 /**
@@ -408,6 +409,17 @@ internal object TicketsMigration : Migration(startVersion = 14, endVersion = 15)
             )
             """,
         )
+    }
+}
+
+/** A ticket can be for a film, with a row besides the seat (ADR-056, Amendment 1). Those for trains stay. */
+internal object CinemaTicketsMigration : Migration(startVersion = 15, endVersion = 16) {
+    override suspend fun migrate(connection: SQLiteConnection) {
+        connection.execSQL("ALTER TABLE tickets_order ADD COLUMN film_id TEXT")
+        connection.execSQL("ALTER TABLE tickets_order ADD COLUMN film_local_titles TEXT")
+        connection.execSQL("ALTER TABLE tickets_order ADD COLUMN film_hall TEXT")
+        connection.execSQL("ALTER TABLE tickets_order ADD COLUMN film_ends_at INTEGER")
+        connection.execSQL("ALTER TABLE tickets_ticket ADD COLUMN seat_row TEXT")
     }
 }
 

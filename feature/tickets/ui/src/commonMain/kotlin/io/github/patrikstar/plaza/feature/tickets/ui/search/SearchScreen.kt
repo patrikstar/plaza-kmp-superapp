@@ -1,16 +1,19 @@
 package io.github.patrikstar.plaza.feature.tickets.ui.search
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyRow
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -19,6 +22,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.tooling.preview.Preview
@@ -28,6 +32,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaAppBar
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButton
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaButtonStyle
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaCaption
+import io.github.patrikstar.plaza.core.designsystem.component.PlazaChipRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaFilterChip
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaListRow
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaOptionRow
@@ -41,29 +46,40 @@ import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
 import io.github.patrikstar.plaza.core.designsystem.component.fillScrollable
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
-import io.github.patrikstar.plaza.core.designsystem.text.PlazaStrings
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
+import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaRadius
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.core.designsystem.window.PlazaModalSheet
 import io.github.patrikstar.plaza.core.designsystem.window.rememberHideThen
 import io.github.patrikstar.plaza.core.designsystem.window.rememberPlazaSheetState
 import io.github.patrikstar.plaza.core.presentation.format.DateUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.CityUi
+import io.github.patrikstar.plaza.feature.tickets.presentation.DayItem
+import io.github.patrikstar.plaza.feature.tickets.presentation.FilmUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.orders.TicketOrderItem
-import io.github.patrikstar.plaza.feature.tickets.presentation.search.DayItem
 import io.github.patrikstar.plaza.feature.tickets.presentation.search.HoldItem
 import io.github.patrikstar.plaza.feature.tickets.presentation.search.SearchIntent
 import io.github.patrikstar.plaza.feature.tickets.presentation.search.SearchUiState
 import io.github.patrikstar.plaza.feature.tickets.presentation.search.SearchViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.search.TicketKindUi
+import io.github.patrikstar.plaza.feature.tickets.ui.DayChips
+import io.github.patrikstar.plaza.feature.tickets.ui.FilmPoster
 import io.github.patrikstar.plaza.feature.tickets.ui.OrderRow
 import io.github.patrikstar.plaza.feature.tickets.ui.PreviewTickets
 import io.github.patrikstar.plaza.feature.tickets.ui.cityName
 import io.github.patrikstar.plaza.feature.tickets.ui.countdownText
 import io.github.patrikstar.plaza.feature.tickets.ui.eventTitle
+import io.github.patrikstar.plaza.feature.tickets.ui.filmFacts
+import io.github.patrikstar.plaza.feature.tickets.ui.filmTitle
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.Res
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.films_loading
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.films_note
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.films_open
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.hold_pay
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.hold_title
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.ic_swap
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.kind_cinema
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.kind_trains
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_choose_city
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_find
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_from
@@ -73,8 +89,6 @@ import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_next
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_note
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_swap
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_to
-import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_today
-import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_tomorrow
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.search_when
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.tickets_title
 import org.jetbrains.compose.resources.painterResource
@@ -104,36 +118,101 @@ internal fun SearchScreen(
         modifier = modifier,
         appBar = PlazaAppBar.Centered,
         onBack = { onIntent(SearchIntent.BackClicked) },
-        actionBar = if (state.isLoading) {
-            null
-        } else {
-            {
-                PlazaButton(
-                    text = stringResource(Res.string.search_find),
-                    onClick = { onIntent(SearchIntent.SearchClicked) },
-                    modifier = Modifier.weight(1f),
-                    enabled = state.canSearch,
-                )
-            }
-        },
+        actionBar = if (state.isLoading) null else ({ MainAction(state, Modifier.weight(1f), onIntent) }),
     ) { contentPadding ->
-        if (state.isLoading) {
-            LoadingPlaceholder(stringResource(Res.string.search_loading), contentPadding) {
-                repeat(3) { SkeletonCard(SkeletonRowLines) }
-            }
-        } else {
-            Column(
-                modifier = Modifier.fillScrollable().padding(contentPadding),
-                verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
-            ) {
-                state.hold?.let { HoldCard(it, onIntent) }
-                Cities(state, onIntent)
-                SectionHeader(stringResource(Res.string.search_when))
-                Days(state.days, state.epochDay, onIntent)
-                MyTickets(state.next, onIntent)
-                PlazaCaption(stringResource(Res.string.search_note), Modifier.padding(PlazaSpacing.xxs))
+        Column(
+            modifier = Modifier.fillScrollable().padding(contentPadding),
+            verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xs),
+        ) {
+            Kinds(state.kind, onIntent)
+            when {
+                state.isLoading -> Loading(state.kind)
+                state.kind == TicketKindUi.Trains -> Trains(state, onIntent)
+                else -> Films(state, onIntent)
             }
         }
+    }
+}
+
+/** My tickets are at the end of the trains, but the films would push them too far down. */
+@Composable
+private fun MainAction(state: SearchUiState, modifier: Modifier, onIntent: (SearchIntent) -> Unit) {
+    when (state.kind) {
+        TicketKindUi.Trains -> PlazaButton(
+            text = stringResource(Res.string.search_find),
+            onClick = { onIntent(SearchIntent.SearchClicked) },
+            modifier = modifier,
+            enabled = state.canSearch,
+        )
+        TicketKindUi.Cinema -> MyTicketsButton(modifier, onIntent)
+    }
+}
+
+@Composable
+private fun Kinds(selected: TicketKindUi, onIntent: (SearchIntent) -> Unit) {
+    PlazaChipRow(Modifier.selectableGroup()) {
+        TicketKindUi.entries.forEach { kind ->
+            val text = when (kind) {
+                TicketKindUi.Trains -> Res.string.kind_trains
+                TicketKindUi.Cinema -> Res.string.kind_cinema
+            }
+            PlazaFilterChip(stringResource(text), selected = kind == selected) {
+                onIntent(SearchIntent.KindSelected(kind))
+            }
+        }
+    }
+}
+
+@Composable
+private fun Loading(kind: TicketKindUi) {
+    val text = when (kind) {
+        TicketKindUi.Trains -> Res.string.search_loading
+        TicketKindUi.Cinema -> Res.string.films_loading
+    }
+    LoadingPlaceholder(stringResource(text), PaddingValues()) { repeat(3) { SkeletonCard(SkeletonRowLines) } }
+}
+
+@Composable
+private fun Trains(state: SearchUiState, onIntent: (SearchIntent) -> Unit) {
+    state.hold?.let { HoldCard(it, onIntent) }
+    Cities(state, onIntent)
+    SectionHeader(stringResource(Res.string.search_when))
+    DayChips(state.days, state.epochDay) { onIntent(SearchIntent.DaySelected(it)) }
+    Next(state.next, onIntent)
+    MyTicketsButton(Modifier.fillMaxWidth().padding(top = PlazaSpacing.xs), onIntent)
+    PlazaCaption(stringResource(Res.string.search_note), Modifier.padding(PlazaSpacing.xxs))
+}
+
+@Composable
+private fun Films(state: SearchUiState, onIntent: (SearchIntent) -> Unit) {
+    state.hold?.let { HoldCard(it, onIntent) }
+    Next(state.next, onIntent)
+    state.films.chunked(FILMS_IN_ROW).forEach { row ->
+        Row(
+            modifier = Modifier.padding(top = PlazaSpacing.xs),
+            horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.sm),
+        ) {
+            row.forEach { film ->
+                FilmCard(film, Modifier.weight(1f)) { onIntent(SearchIntent.FilmClicked(film.id)) }
+            }
+            repeat(FILMS_IN_ROW - row.size) { Spacer(Modifier.weight(1f)) }
+        }
+    }
+    PlazaCaption(stringResource(Res.string.films_note), Modifier.padding(PlazaSpacing.xxs))
+}
+
+@Composable
+private fun FilmCard(film: FilmUi, modifier: Modifier, onClick: () -> Unit) {
+    Column(
+        modifier = modifier
+            .clip(RoundedCornerShape(PlazaRadius.lg))
+            .clickable(onClickLabel = stringResource(Res.string.films_open), onClick = onClick)
+            .padding(bottom = PlazaSpacing.xs),
+        verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs),
+    ) {
+        FilmPoster(film.poster, Modifier.fillMaxWidth())
+        Text(filmTitle(film), style = PlazaTheme.typography.rowTitle, color = PlazaTheme.colors.textPrimary)
+        PlazaCaption(filmFacts(film))
     }
 }
 
@@ -221,34 +300,23 @@ private fun CitySheet(
 }
 
 @Composable
-private fun Days(days: List<DayItem>, selected: Long?, onIntent: (SearchIntent) -> Unit) {
-    LazyRow(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
-        items(days, key = { it.epochDay }) { day ->
-            val text = when (day.daysLeft) {
-                0 -> stringResource(Res.string.search_today)
-                1 -> stringResource(Res.string.search_tomorrow)
-                else -> PlazaStrings.shortDate(day.date)
-            }
-            PlazaFilterChip(text, selected = day.epochDay == selected) {
-                onIntent(SearchIntent.DaySelected(day.epochDay))
-            }
-        }
-    }
+private fun Next(next: TicketOrderItem?, onIntent: (SearchIntent) -> Unit) {
+    if (next == null) return
+    SectionHeader(stringResource(Res.string.search_next))
+    OrderRow(next) { onIntent(SearchIntent.OrderClicked(next.id)) }
 }
 
 @Composable
-private fun MyTickets(next: TicketOrderItem?, onIntent: (SearchIntent) -> Unit) {
-    if (next != null) {
-        SectionHeader(stringResource(Res.string.search_next))
-        OrderRow(next) { onIntent(SearchIntent.OrderClicked(next.id)) }
-    }
+private fun MyTicketsButton(modifier: Modifier, onIntent: (SearchIntent) -> Unit) {
     PlazaButton(
         text = stringResource(Res.string.search_my_tickets),
         onClick = { onIntent(SearchIntent.MyTicketsClicked) },
-        modifier = Modifier.fillMaxWidth().padding(top = PlazaSpacing.xs),
+        modifier = modifier,
         style = PlazaButtonStyle.Secondary,
     )
 }
+
+private const val FILMS_IN_ROW = 2
 
 private val previewState = SearchUiState(
     isLoading = false,
@@ -277,6 +345,33 @@ private fun SearchDarkPreview() {
 @Composable
 private fun SearchLightPreview() {
     PlazaTheme(darkTheme = false) { SearchScreen(previewState, onIntent = {}) }
+}
+
+@Preview
+@Composable
+private fun FilmsDarkPreview() {
+    PlazaTheme(darkTheme = true) {
+        SearchScreen(
+            SearchUiState(
+                kind = TicketKindUi.Cinema,
+                isLoading = false,
+                films = PreviewTickets.films,
+                next = TicketOrderItem("2", PreviewTickets.showing, tickets = 2, isRefunded = false),
+            ),
+            onIntent = {},
+        )
+    }
+}
+
+@Preview
+@Composable
+private fun FilmsLightPreview() {
+    PlazaTheme(darkTheme = false) {
+        SearchScreen(
+            SearchUiState(kind = TicketKindUi.Cinema, isLoading = false, films = PreviewTickets.films),
+            onIntent = {},
+        )
+    }
 }
 
 @Preview

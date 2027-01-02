@@ -12,7 +12,16 @@ public interface TicketsRepository {
     /** The direct trains that are still to leave on [day], where they leave; the first one first. */
     public suspend fun trains(fromCityId: String, toCityId: String, day: LocalDate): Outcome<List<Offer>>
 
-    /** What [trains] has found since the app was started; `null` for anything else. */
+    /** What is on at the cinema. */
+    public suspend fun films(): Outcome<List<Film>>
+
+    /** What [films] has found since the app was started; `null` for anything else. */
+    public fun findFilm(filmId: String): Film?
+
+    /** The showings that are still to begin on [day], where the cinema is; the first one first. */
+    public suspend fun showings(filmId: String, day: LocalDate): Outcome<List<Offer>>
+
+    /** What [trains] and [showings] have found since the app was started; `null` for anything else. */
     public fun findOffer(eventId: String): Offer?
 
     public suspend fun plan(planId: String): Outcome<SeatPlan>
