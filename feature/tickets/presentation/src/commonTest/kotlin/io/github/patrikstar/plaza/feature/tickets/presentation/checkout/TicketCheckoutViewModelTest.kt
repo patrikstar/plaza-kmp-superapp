@@ -29,7 +29,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 
 @OptIn(ExperimentalCoroutinesApi::class)
-class CheckoutViewModelTest : MainDispatcherTest() {
+class TicketCheckoutViewModelTest : MainDispatcherTest() {
     private val repository = FakeTicketsRepository().apply { hold.value = order("mine", OrderStatus.Held) }
     private val checkout = TicketsRoute.Checkout("mine")
     private val navigator = Navigator(Home).apply {
@@ -38,11 +38,11 @@ class CheckoutViewModelTest : MainDispatcherTest() {
         navigate(checkout)
     }
 
-    private fun TestScope.viewModel(): CheckoutViewModel {
+    private fun TestScope.viewModel(): TicketCheckoutViewModel {
         val accounts =
             FakeAccounts(card("euro", Currency.EUR), card("frozen", isFrozen = true), card("a"), card("b"))
         val now = Now { moment + currentTime.milliseconds }
-        return CheckoutViewModel(
+        return TicketCheckoutViewModel(
             checkout,
             repository,
             ObservePayingCards(accounts),
@@ -52,7 +52,7 @@ class CheckoutViewModelTest : MainDispatcherTest() {
         ).also { runCurrent() }
     }
 
-    private val CheckoutViewModel.dialogs get() = overlays.value.dialogs
+    private val TicketCheckoutViewModel.dialogs get() = overlays.value.dialogs
 
     private val paidStack = listOf(Home, TicketsRoute.Search, TicketsRoute.Order("mine"))
 
@@ -62,9 +62,9 @@ class CheckoutViewModelTest : MainDispatcherTest() {
         assertEquals(listOf("a", "b"), viewModel.state.value.cards.map { it.id })
         assertEquals("a", viewModel.state.value.cardId)
 
-        viewModel.onIntent(CheckoutIntent.CardSelected("b"))
+        viewModel.onIntent(TicketCheckoutIntent.CardSelected("b"))
         repository.beforeAnswer = { repository.hold.value = null }
-        viewModel.onIntent(CheckoutIntent.PayClicked)
+        viewModel.onIntent(TicketCheckoutIntent.PayClicked)
         runCurrent()
 
         assertEquals(listOf("pay mine from b"), repository.done)
@@ -76,13 +76,13 @@ class CheckoutViewModelTest : MainDispatcherTest() {
     fun aRefusedPaymentCanBeTriedAgain() = runTest {
         val viewModel = viewModel()
         listOf(
-            TicketsErrorCodes.NOT_ENOUGH_MONEY to CheckoutDialog.NotEnoughMoney,
-            TicketsErrorCodes.CARD_FROZEN to CheckoutDialog.CardFrozen,
-            TicketsErrorCodes.CARD_UNUSABLE to CheckoutDialog.CardUnusable,
+            TicketsErrorCodes.NOT_ENOUGH_MONEY to TicketCheckoutDialog.NotEnoughMoney,
+            TicketsErrorCodes.CARD_FROZEN to TicketCheckoutDialog.CardFrozen,
+            TicketsErrorCodes.CARD_UNUSABLE to TicketCheckoutDialog.CardUnusable,
             ClientErrorCodes.NO_CONNECTION to ScreenDialog.NoInternet,
         ).forEach { (code, dialog) ->
             repository.error = code
-            viewModel.onIntent(CheckoutIntent.PayClicked)
+            viewModel.onIntent(TicketCheckoutIntent.PayClicked)
             runCurrent()
             assertEquals(dialog, viewModel.dialogs.single())
             viewModel.onDialogDismissed(dialog)
@@ -94,25 +94,25 @@ class CheckoutViewModelTest : MainDispatcherTest() {
     fun theTimeRunsOut() = runTest {
         val viewModel = viewModel()
         assertEquals(600, viewModel.state.value.secondsLeft)
-        viewModel.onIntent(CheckoutIntent.BackClicked)
+        viewModel.onIntent(TicketCheckoutIntent.BackClicked)
         advanceTimeBy(10.minutes + 1.milliseconds)
         runCurrent()
 
-        assertEquals(listOf<ScreenDialog>(CheckoutDialog.TimeOver), viewModel.dialogs)
-        viewModel.onIntent(CheckoutIntent.TimeOverConfirmed)
+        assertEquals(listOf<ScreenDialog>(TicketCheckoutDialog.TimeOver), viewModel.dialogs)
+        viewModel.onIntent(TicketCheckoutIntent.TimeOverConfirmed)
         assertEquals(TicketsRoute.Seats("131"), navigator.backStack.value.last())
     }
 
     @Test
     fun leavingGivesTheSeatsUp() = runTest {
         val viewModel = viewModel()
-        viewModel.onIntent(CheckoutIntent.BackClicked)
-        assertEquals(listOf<ScreenDialog>(CheckoutDialog.ConfirmLeave), viewModel.dialogs)
+        viewModel.onIntent(TicketCheckoutIntent.BackClicked)
+        assertEquals(listOf<ScreenDialog>(TicketCheckoutDialog.ConfirmLeave), viewModel.dialogs)
         assertEquals(emptyList(), repository.done)
 
         // Also without a connection: they are free by themselves later.
         repository.error = ClientErrorCodes.NO_CONNECTION
-        viewModel.onIntent(CheckoutIntent.LeaveConfirmed)
+        viewModel.onIntent(TicketCheckoutIntent.LeaveConfirmed)
         runCurrent()
         assertEquals(listOf("give up mine"), repository.done)
         assertEquals(TicketsRoute.Seats("131"), navigator.backStack.value.last())
@@ -122,7 +122,7 @@ class CheckoutViewModelTest : MainDispatcherTest() {
     fun whatIsPaidAlreadyOpens() = runTest {
         val viewModel = viewModel()
         repository.error = TicketsErrorCodes.ALREADY_PAID
-        viewModel.onIntent(CheckoutIntent.LeaveConfirmed)
+        viewModel.onIntent(TicketCheckoutIntent.LeaveConfirmed)
         runCurrent()
         assertEquals(paidStack, navigator.backStack.value)
     }
@@ -141,6 +141,6 @@ class CheckoutViewModelTest : MainDispatcherTest() {
     fun aHoldThatIsGoneIsOver() = runTest {
         repository.hold.value = null
         val viewModel = viewModel()
-        assertEquals(listOf<ScreenDialog>(CheckoutDialog.TimeOver), viewModel.dialogs)
+        assertEquals(listOf<ScreenDialog>(TicketCheckoutDialog.TimeOver), viewModel.dialogs)
     }
 }

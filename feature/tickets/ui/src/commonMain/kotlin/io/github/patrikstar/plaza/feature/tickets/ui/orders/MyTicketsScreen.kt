@@ -27,7 +27,7 @@ import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.tickets.presentation.orders.MyTicketsIntent
 import io.github.patrikstar.plaza.feature.tickets.presentation.orders.MyTicketsUiState
 import io.github.patrikstar.plaza.feature.tickets.presentation.orders.MyTicketsViewModel
-import io.github.patrikstar.plaza.feature.tickets.presentation.orders.OrderItem
+import io.github.patrikstar.plaza.feature.tickets.presentation.orders.TicketOrderItem
 import io.github.patrikstar.plaza.feature.tickets.ui.OrderRow
 import io.github.patrikstar.plaza.feature.tickets.ui.PreviewTickets
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.Res
@@ -102,7 +102,7 @@ internal fun MyTicketsScreen(
     }
 }
 
-private fun LazyListScope.rows(orders: List<OrderItem>, onIntent: (MyTicketsIntent) -> Unit) {
+private fun LazyListScope.rows(orders: List<TicketOrderItem>, onIntent: (MyTicketsIntent) -> Unit) {
     items(orders, key = { it.id }) { order ->
         OrderRow(order) { onIntent(MyTicketsIntent.OrderClicked(order.id)) }
     }
@@ -115,8 +115,8 @@ private fun MyTicketsPreview() {
         MyTicketsScreen(
             state = MyTicketsUiState(
                 isLoading = false,
-                coming = listOf(OrderItem("1", PreviewTickets.nightTrain, tickets = 2, isRefunded = false)),
-                past = listOf(OrderItem("2", PreviewTickets.dayTrain, tickets = 1, isRefunded = true)),
+                coming = listOf(TicketOrderItem("1", PreviewTickets.nightTrain, tickets = 2, isRefunded = false)),
+                past = listOf(TicketOrderItem("2", PreviewTickets.dayTrain, tickets = 1, isRefunded = true)),
             ),
             onIntent = {},
         )

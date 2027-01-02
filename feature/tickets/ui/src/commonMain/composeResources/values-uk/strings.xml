@@ -61,7 +61,7 @@
     <string name="seats_taken">Зайняте</string>
     <string name="seats_chosen">Ваше</string>
     <string name="seat_number">Місце %1$s</string>
-    <string name="seat_place">вагон %1$s, місце %2$s</string>
+    <string name="seat_place">Вагон %1$s, місце %2$s</string>
     <string name="seats_yours">Ваші: %1$s</string>
     <string name="seats_choose">Виберіть місця</string>
     <string name="seats_continue">Далі · %1$s</string>

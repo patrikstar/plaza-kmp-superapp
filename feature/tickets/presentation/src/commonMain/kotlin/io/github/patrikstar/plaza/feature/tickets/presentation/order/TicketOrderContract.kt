@@ -5,32 +5,32 @@ import io.github.patrikstar.plaza.feature.tickets.presentation.EventUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.TicketUi
 
 /** @property total formatted. @property canRefund it hasn't begun yet. */
-public data class OrderUiState(
+public data class TicketOrderUiState(
     val isLoading: Boolean = true,
     val event: EventUi? = null,
     val tickets: List<TicketUi> = emptyList(),
     val total: String = "",
-    val status: OrderStatusUi = OrderStatusUi.Coming,
+    val status: TicketOrderStatusUi = TicketOrderStatusUi.Coming,
     val canRefund: Boolean = false,
 )
 
-public enum class OrderStatusUi { Coming, Past, Refunded }
+public enum class TicketOrderStatusUi { Coming, Past, Refunded }
 
-public sealed interface OrderIntent {
-    public data object RefundClicked : OrderIntent
-    public data object RefundConfirmed : OrderIntent
-    public data object BackClicked : OrderIntent
+public sealed interface TicketOrderIntent {
+    public data object RefundClicked : TicketOrderIntent
+    public data object RefundConfirmed : TicketOrderIntent
+    public data object BackClicked : TicketOrderIntent
 }
 
-public sealed interface OrderEffect
+public sealed interface TicketOrderEffect
 
-public sealed interface OrderDialog : ScreenDialog.FeatureDialog {
+public sealed interface TicketOrderDialog : ScreenDialog.FeatureDialog {
     /** @property total what comes back. */
-    public data class ConfirmRefund(val total: String) : OrderDialog
+    public data class ConfirmRefund(val total: String) : TicketOrderDialog
 
     /** It has begun meanwhile. */
-    public data object TooLate : OrderDialog
+    public data object TooLate : TicketOrderDialog
 
     /** There is no open account in [currencyCode] to give the money back to. */
-    public data class NoAccount(val currencyCode: String) : OrderDialog
+    public data class NoAccount(val currencyCode: String) : TicketOrderDialog
 }

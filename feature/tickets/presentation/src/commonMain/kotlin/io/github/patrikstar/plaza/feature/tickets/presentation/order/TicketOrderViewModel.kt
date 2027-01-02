@@ -22,13 +22,13 @@ import kotlinx.coroutines.flow.map
 import org.koin.core.annotation.InjectedParam
 
 /** The tickets of one order, which open without a connection, and giving them back (ADR-056). */
-public class OrderViewModel internal constructor(
+public class TicketOrderViewModel internal constructor(
     @InjectedParam private val route: TicketsRoute.Order,
     private val repository: TicketsRepository,
     private val moneyFormatter: MoneyFormatter,
     private val now: Now,
     private val navigator: Navigator,
-) : MviViewModel<OrderUiState, OrderIntent, OrderEffect>(OrderUiState()) {
+) : MviViewModel<TicketOrderUiState, TicketOrderIntent, TicketOrderEffect>(TicketOrderUiState()) {
 
     private val id = OrderId(route.orderId)
     private var currencyCode = ""
@@ -48,11 +48,11 @@ public class OrderViewModel internal constructor(
 
     override suspend fun refreshContent(): Outcome<Unit> = repository.refresh()
 
-    override fun onIntent(intent: OrderIntent) {
+    override fun onIntent(intent: TicketOrderIntent) {
         when (intent) {
-            OrderIntent.RefundClicked -> showDialog(OrderDialog.ConfirmRefund(currentState.total))
-            OrderIntent.RefundConfirmed -> refund()
-            OrderIntent.BackClicked -> navigator.back()
+            TicketOrderIntent.RefundClicked -> showDialog(TicketOrderDialog.ConfirmRefund(currentState.total))
+            TicketOrderIntent.RefundConfirmed -> refund()
+            TicketOrderIntent.BackClicked -> navigator.back()
         }
     }
 
@@ -66,9 +66,9 @@ public class OrderViewModel internal constructor(
                 tickets = order.tickets.map { it.toUi(moneyFormatter) },
                 total = moneyFormatter.formatAbsolute(order.total),
                 status = when {
-                    order.status == OrderStatus.Refunded -> OrderStatusUi.Refunded
-                    order.isComing(moment) -> OrderStatusUi.Coming
-                    else -> OrderStatusUi.Past
+                    order.status == OrderStatus.Refunded -> TicketOrderStatusUi.Refunded
+                    order.isComing(moment) -> TicketOrderStatusUi.Coming
+                    else -> TicketOrderStatusUi.Past
                 },
                 canRefund = order.status == OrderStatus.Paid && order.event.startsAt > moment,
             )
@@ -84,9 +84,9 @@ public class OrderViewModel internal constructor(
                     when (error.code) {
                         TicketsErrorCodes.EVENT_STARTED -> {
                             reduce { copy(canRefund = false) }
-                            showDialog(OrderDialog.TooLate)
+                            showDialog(TicketOrderDialog.TooLate)
                         }
-                        TicketsErrorCodes.NO_ACCOUNT -> showDialog(OrderDialog.NoAccount(currencyCode))
+                        TicketsErrorCodes.NO_ACCOUNT -> showDialog(TicketOrderDialog.NoAccount(currencyCode))
                         else -> showError(error)
                     }
                 }

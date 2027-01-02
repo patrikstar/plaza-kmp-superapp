@@ -49,7 +49,7 @@ import io.github.patrikstar.plaza.core.designsystem.window.rememberHideThen
 import io.github.patrikstar.plaza.core.designsystem.window.rememberPlazaSheetState
 import io.github.patrikstar.plaza.core.presentation.format.DateUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.CityUi
-import io.github.patrikstar.plaza.feature.tickets.presentation.orders.OrderItem
+import io.github.patrikstar.plaza.feature.tickets.presentation.orders.TicketOrderItem
 import io.github.patrikstar.plaza.feature.tickets.presentation.search.DayItem
 import io.github.patrikstar.plaza.feature.tickets.presentation.search.HoldItem
 import io.github.patrikstar.plaza.feature.tickets.presentation.search.SearchIntent
@@ -237,7 +237,7 @@ private fun Days(days: List<DayItem>, selected: Long?, onIntent: (SearchIntent) 
 }
 
 @Composable
-private fun MyTickets(next: OrderItem?, onIntent: (SearchIntent) -> Unit) {
+private fun MyTickets(next: TicketOrderItem?, onIntent: (SearchIntent) -> Unit) {
     if (next != null) {
         SectionHeader(stringResource(Res.string.search_next))
         OrderRow(next) { onIntent(SearchIntent.OrderClicked(next.id)) }
@@ -266,7 +266,7 @@ private fun SearchDarkPreview() {
                 from = PreviewTickets.kyiv,
                 to = PreviewTickets.lviv,
                 hold = HoldItem("1", PreviewTickets.dayTrain, secondsLeft = 581),
-                next = OrderItem("2", PreviewTickets.nightTrain, tickets = 2, isRefunded = false),
+                next = TicketOrderItem("2", PreviewTickets.nightTrain, tickets = 2, isRefunded = false),
             ),
             onIntent = {},
         )

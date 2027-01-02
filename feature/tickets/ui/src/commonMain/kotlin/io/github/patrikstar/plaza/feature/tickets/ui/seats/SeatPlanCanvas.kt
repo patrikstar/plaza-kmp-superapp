@@ -5,11 +5,13 @@ import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
@@ -61,6 +63,8 @@ internal fun SeatPlanCanvas(
         Canvas(
             Modifier
                 .size(unit * width, unit * height)
+                // A wall at the end would otherwise square off the corner.
+                .clip(RoundedCornerShape(SeatCorner * 2))
                 .semantics { this.contentDescription = contentDescription }
                 .pointerInput(isTurned, unit) {
                     detectTapGestures { tap ->
@@ -72,7 +76,7 @@ internal fun SeatPlanCanvas(
                 },
         ) {
             val pixels = unit.toPx()
-            drawRoundRect(colors.carriage, cornerRadius = CornerRadius(SeatCorner.toPx() * 2))
+            drawRect(colors.carriage)
             plan.shapes.forEach { shape ->
                 val rect = shape.area.toRect(pixels, isTurned)
                 drawRect(if (shape.kind == ShapeKindUi.Wall) colors.wall else colors.table, rect.topLeft, rect.size)

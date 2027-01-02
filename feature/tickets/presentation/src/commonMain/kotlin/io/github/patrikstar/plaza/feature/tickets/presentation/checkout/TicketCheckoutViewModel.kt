@@ -29,14 +29,14 @@ import kotlinx.coroutines.launch
 import org.koin.core.annotation.InjectedParam
 
 /** Paying for the seats I hold, while there is time (ADR-056). */
-public class CheckoutViewModel internal constructor(
+public class TicketCheckoutViewModel internal constructor(
     @InjectedParam private val route: TicketsRoute.Checkout,
     private val repository: TicketsRepository,
     observeCards: ObservePayingCards,
     private val moneyFormatter: MoneyFormatter,
     private val now: Now,
     private val navigator: Navigator,
-) : MviViewModel<CheckoutUiState, CheckoutIntent, CheckoutEffect>(CheckoutUiState()) {
+) : MviViewModel<TicketCheckoutUiState, TicketCheckoutIntent, TicketCheckoutEffect>(TicketCheckoutUiState()) {
 
     private val id = OrderId(route.orderId)
     private var countdown: Job? = null
@@ -63,13 +63,13 @@ public class CheckoutViewModel internal constructor(
         )
     }
 
-    override fun onIntent(intent: CheckoutIntent) {
+    override fun onIntent(intent: TicketCheckoutIntent) {
         when (intent) {
-            is CheckoutIntent.CardSelected -> reduce { copy(cardId = intent.cardId) }
-            CheckoutIntent.PayClicked -> pay()
-            CheckoutIntent.BackClicked -> showDialog(CheckoutDialog.ConfirmLeave)
-            CheckoutIntent.LeaveConfirmed -> giveUp()
-            CheckoutIntent.TimeOverConfirmed -> navigator.back()
+            is TicketCheckoutIntent.CardSelected -> reduce { copy(cardId = intent.cardId) }
+            TicketCheckoutIntent.PayClicked -> pay()
+            TicketCheckoutIntent.BackClicked -> showDialog(TicketCheckoutDialog.ConfirmLeave)
+            TicketCheckoutIntent.LeaveConfirmed -> giveUp()
+            TicketCheckoutIntent.TimeOverConfirmed -> navigator.back()
         }
     }
 
@@ -82,7 +82,7 @@ public class CheckoutViewModel internal constructor(
                 tickets = order.tickets.map { it.toUi(moneyFormatter) },
                 total = moneyFormatter.formatAbsolute(order.total),
                 currencyCode = order.total.currency.code,
-                cards = cards.map { CardItem(it.id, it.number, it.name) },
+                cards = cards.map { PayingCardItem(it.id, it.number, it.name) },
                 cardId = (cards.firstOrNull { it.id == cardId } ?: cards.firstOrNull())?.id,
             )
         }
@@ -101,9 +101,9 @@ public class CheckoutViewModel internal constructor(
             outcome.onSuccess { openOrder() }.onError { error ->
                 when (error.code) {
                     TicketsErrorCodes.HOLD_OVER -> showTimeOver()
-                    TicketsErrorCodes.NOT_ENOUGH_MONEY -> showDialog(CheckoutDialog.NotEnoughMoney)
-                    TicketsErrorCodes.CARD_FROZEN -> showDialog(CheckoutDialog.CardFrozen)
-                    TicketsErrorCodes.CARD_UNUSABLE -> showDialog(CheckoutDialog.CardUnusable)
+                    TicketsErrorCodes.NOT_ENOUGH_MONEY -> showDialog(TicketCheckoutDialog.NotEnoughMoney)
+                    TicketsErrorCodes.CARD_FROZEN -> showDialog(TicketCheckoutDialog.CardFrozen)
+                    TicketsErrorCodes.CARD_UNUSABLE -> showDialog(TicketCheckoutDialog.CardUnusable)
                     else -> {
                         showError(error)
                         checkHold()
@@ -156,8 +156,8 @@ public class CheckoutViewModel internal constructor(
 
     private fun showTimeOver() {
         countdown?.cancel()
-        dismiss<CheckoutDialog.ConfirmLeave>()
-        showDialog(CheckoutDialog.TimeOver)
+        dismiss<TicketCheckoutDialog.ConfirmLeave>()
+        showDialog(TicketCheckoutDialog.TimeOver)
     }
 
     /** Back leads to the search: this train is done. */

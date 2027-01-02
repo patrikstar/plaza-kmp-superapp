@@ -328,6 +328,10 @@ private struct MiniAppAppearance {
             title = String(localized: "Subscriptions")
             systemImage = "arrow.triangle.2.circlepath"
             tint = .sky
+        case TicketsMiniApp.shared.ID:
+            title = String(localized: "Tickets")
+            systemImage = "ticket"
+            tint = .mint
         default:
             return nil
         }

@@ -41,11 +41,11 @@ import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
 import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.tickets.presentation.TicketUi
-import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.CardItem
-import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.CheckoutDialog
-import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.CheckoutIntent
-import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.CheckoutUiState
-import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.CheckoutViewModel
+import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.PayingCardItem
+import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.TicketCheckoutDialog
+import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.TicketCheckoutIntent
+import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.TicketCheckoutUiState
+import io.github.patrikstar.plaza.feature.tickets.presentation.checkout.TicketCheckoutViewModel
 import io.github.patrikstar.plaza.feature.tickets.presentation.navigation.TicketsRoute
 import io.github.patrikstar.plaza.feature.tickets.ui.EventSummary
 import io.github.patrikstar.plaza.feature.tickets.ui.PreviewTickets
@@ -81,7 +81,7 @@ import org.koin.core.parameter.parametersOf
 internal fun CheckoutRoute(
     route: TicketsRoute.Checkout,
     modifier: Modifier = Modifier,
-    viewModel: CheckoutViewModel = koinViewModel(key = route.toString()) { parametersOf(route) },
+    viewModel: TicketCheckoutViewModel = koinViewModel(key = route.toString()) { parametersOf(route) },
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val overlays by viewModel.overlays.collectAsStateWithLifecycle()
@@ -92,45 +92,49 @@ internal fun CheckoutRoute(
         onDismiss = viewModel::onDialogDismissed,
         onAction = viewModel::onDialogAction,
         featureDialog = { dialog, onDismiss ->
-            if (dialog is CheckoutDialog) CheckoutDialog(dialog, viewModel::onIntent, onDismiss)
+            if (dialog is TicketCheckoutDialog) TicketCheckoutDialog(dialog, viewModel::onIntent, onDismiss)
         },
     )
 }
 
 @Composable
-private fun CheckoutDialog(dialog: CheckoutDialog, onIntent: (CheckoutIntent) -> Unit, onDismiss: () -> Unit) {
+private fun TicketCheckoutDialog(
+    dialog: TicketCheckoutDialog,
+    onIntent: (TicketCheckoutIntent) -> Unit,
+    onDismiss: () -> Unit,
+) {
     when (dialog) {
-        CheckoutDialog.ConfirmLeave -> ConfirmDialog(
+        TicketCheckoutDialog.ConfirmLeave -> ConfirmDialog(
             title = stringResource(Res.string.leave_title),
             body = stringResource(Res.string.leave_body),
             confirmText = stringResource(Res.string.leave_confirm),
             onConfirm = {
                 onDismiss()
-                onIntent(CheckoutIntent.LeaveConfirmed)
+                onIntent(TicketCheckoutIntent.LeaveConfirmed)
             },
             onDismiss = onDismiss,
             isDestructive = true,
             dismissText = stringResource(Res.string.leave_stay),
         )
-        CheckoutDialog.TimeOver -> MessageDialog(
+        TicketCheckoutDialog.TimeOver -> MessageDialog(
             title = stringResource(Res.string.time_over_title),
             body = stringResource(Res.string.time_over_body),
             onDismiss = {
                 onDismiss()
-                onIntent(CheckoutIntent.TimeOverConfirmed)
+                onIntent(TicketCheckoutIntent.TimeOverConfirmed)
             },
         )
-        CheckoutDialog.NotEnoughMoney -> MessageDialog(
+        TicketCheckoutDialog.NotEnoughMoney -> MessageDialog(
             title = stringResource(Res.string.no_money_title),
             body = stringResource(Res.string.no_money_body),
             onDismiss = onDismiss,
         )
-        CheckoutDialog.CardFrozen -> MessageDialog(
+        TicketCheckoutDialog.CardFrozen -> MessageDialog(
             title = stringResource(Res.string.card_frozen_title),
             body = stringResource(Res.string.card_frozen_body),
             onDismiss = onDismiss,
         )
-        CheckoutDialog.CardUnusable -> MessageDialog(
+        TicketCheckoutDialog.CardUnusable -> MessageDialog(
             title = stringResource(Res.string.card_unusable_title),
             body = stringResource(Res.string.card_unusable_body),
             onDismiss = onDismiss,
@@ -140,22 +144,22 @@ private fun CheckoutDialog(dialog: CheckoutDialog, onIntent: (CheckoutIntent) ->
 
 @Composable
 internal fun CheckoutScreen(
-    state: CheckoutUiState,
-    onIntent: (CheckoutIntent) -> Unit,
+    state: TicketCheckoutUiState,
+    onIntent: (TicketCheckoutIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
     PlazaScreenScaffold(
         title = stringResource(Res.string.checkout_title),
         modifier = modifier,
         appBar = PlazaAppBar.Centered,
-        onBack = { onIntent(CheckoutIntent.BackClicked) },
+        onBack = { onIntent(TicketCheckoutIntent.BackClicked) },
         actionBar = if (state.isLoading) {
             null
         } else {
             {
                 PlazaButton(
                     text = stringResource(Res.string.checkout_pay, state.total),
-                    onClick = { onIntent(CheckoutIntent.PayClicked) },
+                    onClick = { onIntent(TicketCheckoutIntent.PayClicked) },
                     modifier = Modifier.weight(1f),
                     enabled = state.cardId != null,
                 )
@@ -188,7 +192,7 @@ internal fun CheckoutScreen(
     NavigationBackHandler(
         state = rememberNavigationEventState(NavigationEventInfo.None),
         isBackEnabled = !state.isLoading,
-        onBackCompleted = { onIntent(CheckoutIntent.BackClicked) },
+        onBackCompleted = { onIntent(TicketCheckoutIntent.BackClicked) },
     )
 }
 
@@ -225,7 +229,7 @@ private fun PriceRow(price: String, label: @Composable () -> Unit) {
 }
 
 @Composable
-private fun Cards(state: CheckoutUiState, onIntent: (CheckoutIntent) -> Unit) {
+private fun Cards(state: TicketCheckoutUiState, onIntent: (TicketCheckoutIntent) -> Unit) {
     if (state.cards.isEmpty()) {
         Text(
             text = stringResource(Res.string.checkout_no_cards, state.currencyCode),
@@ -238,19 +242,19 @@ private fun Cards(state: CheckoutUiState, onIntent: (CheckoutIntent) -> Unit) {
         PlazaOptionRow(
             text = listOfNotNull(card.name, card.number).joinToString(" "),
             selected = card.id == state.cardId,
-            onClick = { onIntent(CheckoutIntent.CardSelected(card.id)) },
+            onClick = { onIntent(TicketCheckoutIntent.CardSelected(card.id)) },
         )
     }
 }
 
-private val previewState = CheckoutUiState(
+private val previewState = TicketCheckoutUiState(
     isLoading = false,
     event = PreviewTickets.dayTrain,
     tickets = PreviewTickets.tickets,
     total = "₴ 1 298,00",
     currencyCode = "UAH",
     secondsLeft = 581,
-    cards = listOf(CardItem("1", "•••• 4826", name = null), CardItem("2", "•••• 7708", name = "Online")),
+    cards = listOf(PayingCardItem("1", "•••• 4826", name = null), PayingCardItem("2", "•••• 7708", name = "Online")),
     cardId = "1",
 )
 

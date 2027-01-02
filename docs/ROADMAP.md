@@ -205,7 +205,7 @@ A mini-app that sells tickets with a seat (ADR-056). Trains first, then it is us
 
 - [x] Server: trains, plans of carriages, holding seats, paying by card, refunds, simulated passengers.
 - [x] App: trains on Android and iOS-Compose, tickets with a QR code that open offline, the demo.
-- [ ] SwiftUI: the same.
+- [x] SwiftUI: the same.
 - [ ] Cinema: films, showings, a hall.
 - [ ] Concerts: sectors with zoom, standing places.
 - [ ] SwiftUI: cinema and concerts.
@@ -262,6 +262,8 @@ lands and is caught up later, on the same shared core.
       `GroupCodeViewModel`, `ScanCodeViewModel`, `JoinGroupViewModel`.
 - [x] Savings and loans (ADR-055): the section on the main screen; savings with their rate, opening and closing; `ApplyForLoanViewModel`,
       `LoanApplicationViewModel`, `LoanViewModel`.
+- [x] Train tickets (ADR-056): six ViewModels (`SearchViewModel` … `TicketOrderViewModel`), the plan of a carriage on a SwiftUI
+      `Canvas` with the list for VoiceOver, tickets with QR codes.
 - [ ] Review L2: Swift 6 language mode (`isolated deinit` in `KotlinScreenModel`).
 - [x] Root screen inline load error (ADR-017 Amendment 2): `ContentErrorView`, used by Groups.
 
