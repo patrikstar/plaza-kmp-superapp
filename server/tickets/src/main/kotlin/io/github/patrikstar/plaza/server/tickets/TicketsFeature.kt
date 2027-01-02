@@ -31,7 +31,10 @@ val ticketsModule: Module = module {
     single<TicketsStore> { create(::ticketsStore) }
     single<SeatNews>()
     single<SimulatedPassengers> { create(::simulatedPassengers) }
+    single<EventSales>()
     single<TrainsService>()
+    single<FilmsService>()
+    single<SeatsService>()
     single<OrdersService>()
 }
 
@@ -41,10 +44,12 @@ fun Application.ticketsFeature() {
     val news = get<SeatNews>()
     val passengers = get<SimulatedPassengers>()
     val trains = get<TrainsService>()
+    val films = get<FilmsService>()
+    val seats = get<SeatsService>()
     val orders = get<OrdersService>()
     val config = get<TicketsConfig>()
     val clock = get<Clock>()
-    routing { ticketsRoutes(trains, orders) }
+    routing { ticketsRoutes(trains, films, seats, orders) }
     val work = launch {
         launch { endHoldsOver(orders) }
         launch { movePassengers(passengers, news, config) }

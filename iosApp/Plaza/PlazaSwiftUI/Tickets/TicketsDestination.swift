@@ -11,6 +11,9 @@ struct TicketsDestination: View {
             TicketSearchView()
         case .trains(let trains):
             TrainsView(route: trains)
+        case .film:
+            // The films aren't in this app yet, so nothing leads here (ADR-056, Amendment 1).
+            EmptyView()
         case .seats(let seats):
             SeatsView(route: seats)
         case .checkout(let checkout):

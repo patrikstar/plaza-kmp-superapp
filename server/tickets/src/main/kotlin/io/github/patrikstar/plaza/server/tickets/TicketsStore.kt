@@ -44,7 +44,36 @@ internal class TrainRecord(
     val priceMinor: Long,
 )
 
-/** @property train set when it is one. */
+/** @property genre a key of the contract, like [motif]. @property topColor `#RRGGBB`, like [bottomColor]. */
+internal class FilmRecord(
+    val id: String,
+    val title: String,
+    val ukrainianTitle: String,
+    val description: String,
+    val ukrainianDescription: String,
+    val genre: String,
+    val minutes: Int,
+    val minAge: Int,
+    val motif: String,
+    val topColor: String,
+    val bottomColor: String,
+)
+
+/**
+ * A film in a hall, at the same time every day.
+ *
+ * @property startsAt by the clock where the cinema is.
+ * @property priceMinor of an ordinary seat.
+ */
+internal class ShowingRecord(
+    val id: String,
+    val film: FilmRecord,
+    val hall: String,
+    val startsAt: LocalTime,
+    val priceMinor: Long,
+)
+
+/** @property train set when it is one, like [showing]. */
 internal class EventRecord(
     val id: UUID,
     val kind: String,
@@ -53,7 +82,8 @@ internal class EventRecord(
     val timeZone: ZoneId,
     val planId: String,
     val currency: Currency,
-    val train: TrainRecord?,
+    val train: TrainRecord? = null,
+    val showing: ShowingRecord? = null,
 )
 
 /** @property heldUntil set while it is [OrderStatuses.HELD]. */
@@ -86,7 +116,14 @@ internal object TicketsRecords {
         .orderBy(Trains.id)
         .map { it.toTrain() }
 
-    /** `false` if this train on this day is there already. */
+    fun films(): List<FilmRecord> = Films.selectAll().orderBy(Films.position).map { it.toFilm() }
+
+    fun showings(filmId: String): List<ShowingRecord> = (Showings innerJoin Films).selectAll()
+        .where { Showings.filmId eq filmId }
+        .orderBy(Showings.startsAt)
+        .map { it.toShowing() }
+
+    /** `false` if this train on this day is there already, or this showing. */
     fun addEvent(event: EventRecord): Boolean = Events.insertIgnore {
         it[id] = event.id
         it[kind] = event.kind
@@ -96,6 +133,7 @@ internal object TicketsRecords {
         it[planId] = event.planId
         it[currencyCode] = event.currency.code
         it[trainId] = event.train?.number
+        it[showingId] = event.showing?.id
     }.insertedCount > 0
 
     fun addPrices(eventId: UUID, prices: Map<String, Long>) {
@@ -106,12 +144,17 @@ internal object TicketsRecords {
         }
     }
 
-    fun trainEvents(numbers: List<String>, startsAt: Collection<Long>): List<EventRecord> = eventsWithTrains()
+    fun trainEvents(numbers: List<String>, startsAt: Collection<Long>): List<EventRecord> = eventsWithDetails()
         .where { (Events.trainId inList numbers) and (Events.startsAt inList startsAt) }
         .orderBy(Events.startsAt)
         .map { it.toEvent() }
 
-    fun event(id: UUID): EventRecord? = eventsWithTrains().where { Events.id eq id }.singleOrNull()?.toEvent()
+    fun showingEvents(ids: List<String>, startsAt: Collection<Long>): List<EventRecord> = eventsWithDetails()
+        .where { (Events.showingId inList ids) and (Events.startsAt inList startsAt) }
+        .orderBy(Events.startsAt)
+        .map { it.toEvent() }
+
+    fun event(id: UUID): EventRecord? = eventsWithDetails().where { Events.id eq id }.singleOrNull()?.toEvent()
 
     /**
      * Until the transaction ends nobody else takes seats there. Name all the events in one call: they are locked in one
@@ -236,7 +279,7 @@ internal object TicketsRecords {
         }
     }
 
-    private fun eventsWithTrains() = (Events leftJoin Trains).selectAll()
+    private fun eventsWithDetails() = (Events leftJoin Trains leftJoin Showings leftJoin Films).selectAll()
 
     private fun ResultRow.toEvent() = EventRecord(
         id = this[Events.id],
@@ -247,6 +290,29 @@ internal object TicketsRecords {
         planId = this[Events.planId],
         currency = bankCurrency(this[Events.currencyCode]),
         train = this[Events.trainId]?.let { toTrain() },
+        showing = this[Events.showingId]?.let { toShowing() },
+    )
+
+    private fun ResultRow.toShowing() = ShowingRecord(
+        id = this[Showings.id],
+        film = toFilm(),
+        hall = this[Showings.hall],
+        startsAt = LocalTime.parse(this[Showings.startsAt]),
+        priceMinor = this[Showings.priceMinor],
+    )
+
+    private fun ResultRow.toFilm() = FilmRecord(
+        id = this[Films.id],
+        title = this[Films.title],
+        ukrainianTitle = this[Films.ukrainianTitle],
+        description = this[Films.description],
+        ukrainianDescription = this[Films.ukrainianDescription],
+        genre = this[Films.genre],
+        minutes = this[Films.minutes],
+        minAge = this[Films.minAge],
+        motif = this[Films.motif],
+        topColor = this[Films.topColor],
+        bottomColor = this[Films.bottomColor],
     )
 
     private fun ResultRow.toTrain() = TrainRecord(
@@ -285,6 +351,29 @@ private object Trains : Table("tickets_train") {
     val priceMinor = long("price_minor")
 }
 
+private object Films : Table("tickets_film") {
+    val id = text("id")
+    val position = integer("position")
+    val title = text("title")
+    val ukrainianTitle = text("title_uk")
+    val description = text("description")
+    val ukrainianDescription = text("description_uk")
+    val genre = text("genre")
+    val minutes = integer("minutes")
+    val minAge = integer("min_age")
+    val motif = text("motif")
+    val topColor = text("top_color")
+    val bottomColor = text("bottom_color")
+}
+
+private object Showings : Table("tickets_showing") {
+    val id = text("id")
+    val filmId = text("film_id").references(Films.id)
+    val hall = text("hall")
+    val startsAt = text("starts_at")
+    val priceMinor = long("price_minor")
+}
+
 private object Events : Table("tickets_event") {
     val id = javaUUID("id")
     val kind = text("kind")
@@ -294,6 +383,7 @@ private object Events : Table("tickets_event") {
     val planId = text("plan_id")
     val currencyCode = text("currency_code")
     val trainId = text("train_id").references(Trains.id).nullable()
+    val showingId = text("showing_id").references(Showings.id).nullable()
 }
 
 private object Prices : Table("tickets_price") {

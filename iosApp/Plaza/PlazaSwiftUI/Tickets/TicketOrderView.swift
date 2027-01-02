@@ -17,7 +17,12 @@ struct TicketOrderView: View {
                 onDismiss: { model?.dismiss($0) },
                 onAction: { model?.onDialogAction($0, $1) }
             )
-            .modifier(RefundAlerts(overlays: overlays, onDismiss: { model?.dismiss($0) }, send: { model?.send($0) }))
+            .modifier(RefundAlerts(
+                overlays: overlays,
+                isFilm: model?.state.event?.film != nil,
+                onDismiss: { model?.dismiss($0) },
+                send: { model?.send($0) }
+            ))
             .task {
                 let model = model ?? TicketOrderModel { ViewModels.shared.ticketOrder(store: $0, route: route) }
                 self.model = model
@@ -34,6 +39,7 @@ private extension TicketOrderUiState {
 
 private struct RefundAlerts: ViewModifier {
     let overlays: ScreenOverlays
+    let isFilm: Bool
     let onDismiss: (any ScreenDialog) -> Void
     let send: (any TicketOrderIntent) -> Void
 
@@ -55,7 +61,9 @@ private struct RefundAlerts: ViewModifier {
             ) {
                 Button("OK", role: .cancel) {}
             } message: {
-                Text("The train has left, and the tickets can’t be returned any more.")
+                isFilm
+                    ? Text("The film has begun, and the tickets can’t be returned any more.")
+                    : Text("The train has left, and the tickets can’t be returned any more.")
             }
             .alert(
                 Text("No account for the money"),
@@ -106,10 +114,14 @@ struct TicketOrderScreen: View {
         }
     }
 
+    private var isFilm: Bool { state.event?.film != nil }
+
     private var status: Text {
         switch state.status {
-        case .coming: Text("Show the code to the conductor.")
-        case .past: Text("This trip is over.")
+        case .coming:
+            isFilm ? Text("Show the code at the entrance to the hall.") : Text("Show the code to the conductor.")
+        case .past:
+            isFilm ? Text("This film is over.") : Text("This trip is over.")
         case .refunded: Text("The tickets were returned, and \(state.total) is back on your account.")
         }
     }
@@ -122,7 +134,7 @@ private struct TicketCard: View {
     var body: some View {
         PlazaCard {
             PlazaListRow(
-                title: Text(verbatim: seatText(section: ticket.section, number: ticket.number)),
+                title: Text(verbatim: seatText(section: ticket.section, row: ticket.row, number: ticket.number)),
                 subtitle: Text(verbatim: ticket.seatClass.text)
             ) {
                 AmountText(ticket.price, direction: .neutral, accessibilityLabel: ticket.price)
@@ -133,9 +145,16 @@ private struct TicketCard: View {
                     .frame(maxWidth: .infinity)
                     .accessibilityElement()
                     .accessibilityAddTraits(.isImage)
-                    .accessibilityLabel(Text("QR code of the ticket: car \(ticket.section), seat \(ticket.number)"))
+                    .accessibilityLabel(codeLabel)
             }
         }
+    }
+
+    private var codeLabel: Text {
+        guard let row = ticket.row else {
+            return Text("QR code of the ticket: car \(ticket.section), seat \(ticket.number)")
+        }
+        return Text("QR code of the ticket: row \(row), seat \(ticket.number)")
     }
 }
 

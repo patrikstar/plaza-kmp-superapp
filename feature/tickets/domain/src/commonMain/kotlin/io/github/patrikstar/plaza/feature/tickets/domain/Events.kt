@@ -18,10 +18,10 @@ public data class City(
 )
 
 /**
- * What a ticket is for (ADR-056): a train on one day, later also a showing of a film or a concert.
+ * What a ticket is for (ADR-056): a train on one day or a showing of a film, later also a concert.
  *
  * @property timeZone where it begins: a ticket has the time of the clock on the wall there.
- * @property train `null` for another kind, which only a newer app knows.
+ * @property train `null` for another kind, like [film]; both are for one that only a newer app knows.
  */
 public data class TicketEvent(
     val id: String,
@@ -29,13 +29,17 @@ public data class TicketEvent(
     val startsAt: Instant,
     val timeZone: TimeZone,
     val planId: String,
-    val train: TrainTrip?,
-)
+    val train: TrainTrip? = null,
+    val film: FilmShowing? = null,
+) {
+    /** A ticket is needed until then. */
+    val endsAt: Instant get() = train?.arrivesAt ?: film?.endsAt ?: startsAt
+}
 
 public data class TrainTrip(val number: String, val from: City, val to: City, val arrivesAt: Instant)
 
 /** [Other] is one of a newer server. */
-public enum class SeatClass { First, Second, LowerBerth, UpperBerth, Other }
+public enum class SeatClass { First, Second, LowerBerth, UpperBerth, Standard, Comfort, Other }
 
 /** An event with what is left of it. @property classes the cheapest first, also those that are sold out. */
 public data class Offer(val event: TicketEvent, val classes: List<ClassOffer>)

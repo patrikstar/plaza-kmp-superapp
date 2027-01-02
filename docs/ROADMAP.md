@@ -28,7 +28,7 @@
    Split group chats.
 6. Push notifications for Chat, deep links into mini-apps.
 7. Bank products: savings, loans, a credit card.
-8. Tickets ([Tickets](#tickets)): trains on all clients, then cinema and concerts.
+8. Tickets ([Tickets](#tickets)): trains on all clients, the cinema on Android and iOS-Compose, then concerts.
 9. SwiftUI catches up with the above.
 
 Small gaps to take in between: the last exchange rates offline, errors after the first value, restoring the
@@ -201,12 +201,12 @@ screen after process death ([M2](#m2-persistence-and-offline-first)), coverage (
 
 ## Tickets
 
-A mini-app that sells tickets with a seat (ADR-056). Trains first, then it is usable on all clients.
+A mini-app that sells tickets with a seat (ADR-056): trains on all clients, the cinema on Android and iOS-Compose.
 
 - [x] Server: trains, plans of carriages, holding seats, paying by card, refunds, simulated passengers.
 - [x] App: trains on Android and iOS-Compose, tickets with a QR code that open offline, the demo.
 - [x] SwiftUI: the same.
-- [ ] Cinema: films, showings, a hall.
+- [x] Cinema: films with drawn posters, showings, a hall with zoom; Android and iOS-Compose.
 - [ ] Concerts: sectors with zoom, standing places.
 - [ ] SwiftUI: cinema and concerts.
 

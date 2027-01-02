@@ -142,7 +142,7 @@ internal class DemoAccountsStory(private val now: Instant, private val timeZone:
         occurredAt = bought.paidAt.toEpochMilliseconds(),
         version = 0,
         cardId = cardId(regular),
-        categoryKey = TICKETS_CATEGORY,
+        categoryKey = bought.order.event.categoryKey,
     )
 
     private var lineCount = 0

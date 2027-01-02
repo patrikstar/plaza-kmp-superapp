@@ -25,7 +25,8 @@ read it (`settings:api`: `AppSettings`, `AppSettingsSource`, ADR-025; `split:api
   The server charges the card; the app only sends `cardId` and shows the last `Charge`. Cards come from `accounts:api` (`ObservePayingCards`).
 - Tickets (ADR-056): only bought orders are in Room; the hold, the offers and the plans are in memory. `observeTakenSeats` follows the
   server while it is collected. A plan is drawn from the server's coordinates (`SeatPlanCanvas`), and `SeatsViewModel` tells my own held
-  seats from somebody else's. Times are those of the clock at the station (`WallTimeUi`). The demo's trains are in `app/demo`.
+  seats from somebody else's. Times are those of the clock at the station (`WallTimeUi`). A hall is wider than a phone: `PlanZoom` shows
+  all of it first, and a seat is chosen only when it is big enough. Posters are drawn (`FilmPoster`). The demo's trains and films are in `app/demo`.
 - Savings (ADR-055) are accounts of the kind `Savings`: `observeAccounts()` has only current ones, `observeSavings()` the others with
   their rate. Only a transfer between own accounts offers both.
 - Loans (ADR-055): `LoanSchedule` in `contract` counts the payments and the cost, on the server and here (`CalculateLoanCost`). The main

@@ -140,7 +140,7 @@ public class SeatsViewModel internal constructor(
     }
 
     private fun chosenSeats(): List<ChosenSeat> = plan.sections.flatMap { section ->
-        section.seats.filter { it.id in chosen }.map { ChosenSeat(it.id, section.name, it.number) }
+        section.seats.filter { it.id in chosen }.map { ChosenSeat(it.id, section.name, it.number, it.row) }
     }
 
     private fun show() {
@@ -185,12 +185,14 @@ public class SeatsViewModel internal constructor(
                         else -> SeatStatusUi.Free
                     },
                     area = seat.area.toUi(),
+                    row = seat.row,
                 )
             },
             shapes = shapes.map { shape ->
                 val kind = when (shape.kind) {
                     PlanShapeKind.Table -> ShapeKindUi.Table
                     PlanShapeKind.Wall -> ShapeKindUi.Wall
+                    PlanShapeKind.Screen -> ShapeKindUi.Screen
                 }
                 ShapeUi(kind, shape.area.toUi())
             },

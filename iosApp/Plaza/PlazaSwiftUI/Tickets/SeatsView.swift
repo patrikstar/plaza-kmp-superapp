@@ -50,7 +50,7 @@ private extension SeatsUiState {
 }
 
 private extension [ChosenSeat] {
-    var text: String { map { seatText(section: $0.section, number: $0.number) }.joined(separator: "; ") }
+    var text: String { map { seatText(section: $0.section, row: $0.row, number: $0.number) }.joined(separator: "; ") }
 }
 
 struct SeatsScreen: View {
@@ -222,7 +222,8 @@ private func previewSection(_ seatClasses: [SeatClassUi]) -> SectionPlanUi {
             return SeatUi(
                 id: "2-\(index + 1)", number: "\(index + 1)", seatClass: seatClasses[Int(place)], price: "₴ 649,00",
                 status: status,
-                area: AreaUi(x: 4 + index / across * 12, y: 4 + place * 12 + (place >= 2 ? 10 : 0), width: 10, height: 10)
+                area: AreaUi(x: 4 + index / across * 12, y: 4 + place * 12 + (place >= 2 ? 10 : 0), width: 10, height: 10),
+                row: nil
             )
         },
         shapes: [ShapeUi(kind: .wall, area: AreaUi(x: 0, y: 0, width: 2, height: across * 12 + 16))],
@@ -238,7 +239,7 @@ private func previewSection(_ seatClasses: [SeatClassUi]) -> SectionPlanUi {
                 isLoading: false, event: PreviewTickets.dayTrain,
                 sections: (1 ... 5).map { SectionItem(id: "\($0)", name: "\($0)", free: $0 * 7) },
                 section: previewSection([.upperBerth, .lowerBerth, .first]), isList: false,
-                chosen: [ChosenSeat(id: "2-6", section: "2", number: "6"), ChosenSeat(id: "2-7", section: "2", number: "7")],
+                chosen: ["6", "7"].map { ChosenSeat(id: "2-\($0)", section: "2", number: $0, row: nil) },
                 total: "₴ 1 298,00"
             ),
             toast: .constant(nil),

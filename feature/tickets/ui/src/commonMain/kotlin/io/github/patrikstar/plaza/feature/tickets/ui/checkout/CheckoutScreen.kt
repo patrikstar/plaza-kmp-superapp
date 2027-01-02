@@ -56,6 +56,7 @@ import io.github.patrikstar.plaza.feature.tickets.ui.resources.card_frozen_title
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.card_unusable_body
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.card_unusable_title
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.checkout_card
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.checkout_film_note
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.checkout_loading
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.checkout_no_cards
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.checkout_note
@@ -69,10 +70,11 @@ import io.github.patrikstar.plaza.feature.tickets.ui.resources.leave_stay
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.leave_title
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.no_money_body
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.no_money_title
-import io.github.patrikstar.plaza.feature.tickets.ui.resources.seat_place
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.time_over_body
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.time_over_title
 import io.github.patrikstar.plaza.feature.tickets.ui.seatClassText
+import io.github.patrikstar.plaza.feature.tickets.ui.seatPlaceText
+import io.github.patrikstar.plaza.feature.tickets.ui.textByKind
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.viewmodel.koinViewModel
 import org.koin.core.parameter.parametersOf
@@ -184,7 +186,10 @@ internal fun CheckoutScreen(
                 Seats(state.tickets, state.total)
                 SectionHeader(stringResource(Res.string.checkout_card))
                 Cards(state, onIntent)
-                PlazaCaption(stringResource(Res.string.checkout_note), Modifier.padding(PlazaSpacing.xxs))
+                PlazaCaption(
+                    textByKind(state.event, train = Res.string.checkout_note, film = Res.string.checkout_film_note),
+                    Modifier.padding(PlazaSpacing.xxs),
+                )
             }
         }
     }
@@ -204,7 +209,7 @@ private fun Seats(tickets: List<TicketUi>, total: String) {
                 PriceRow(ticket.price) {
                     PlazaLabeledText(
                         label = seatClassText(ticket.seatClass),
-                        value = stringResource(Res.string.seat_place, ticket.section, ticket.number),
+                        value = seatPlaceText(ticket.section, ticket.row, ticket.number),
                     )
                 }
             }

@@ -16,22 +16,68 @@ import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 
-/** A train that leaves every day. @property priceMinor of an ordinary seat, in [TICKETS_CURRENCY]. */
+/**
+ * What happens every day at the same time: a train or a showing.
+ *
+ * @param ordinaryMinor the price of an ordinary seat, in [TICKETS_CURRENCY].
+ */
+internal abstract class DemoEventSeries(val plan: DemoSeatPlan, private val ordinaryMinor: Long) {
+    /** Unique, and without a dash. */
+    abstract val key: String
+
+    /** The one of a [day], where it begins. */
+    abstract fun on(day: LocalDate): EventResponse
+
+    protected fun idOn(day: LocalDate): String = "$key-$day"
+
+    /** Whole hryvnias, by the server's rule. */
+    fun priceMinor(seatClass: String): Long {
+        val percent = when (seatClass) {
+            SeatClasses.FIRST -> 160
+            SeatClasses.COMFORT -> 150
+            SeatClasses.UPPER_BERTH -> 85
+            else -> 100
+        }
+        return ordinaryMinor * percent / 100 / MINOR_IN_HRYVNIA * MINOR_IN_HRYVNIA
+    }
+
+    fun ticket(seat: DemoSeat) = TicketResponse(
+        seatId = seat.id,
+        section = seat.section,
+        number = seat.number,
+        seatClass = seat.seatClass,
+        priceMinor = priceMinor(seat.seatClass),
+        row = seat.row,
+    )
+
+    companion object {
+        private const val MINOR_IN_HRYVNIA = 100
+
+        /** By an id of [EventResponse]. */
+        fun find(eventId: String): Pair<DemoEventSeries, EventResponse>? {
+            val key = eventId.substringBefore('-')
+            val series = (demoTrains + demoShowings).firstOrNull { it.key == key } ?: return null
+            return series to series.on(LocalDate.parse(eventId.substringAfter('-')))
+        }
+    }
+}
+
+/** A train that leaves every day. */
 internal class DemoTrain(
     val number: String,
     val from: CityResponse,
     val to: CityResponse,
     private val departsAt: LocalTime,
     private val minutes: Int,
-    val plan: DemoSeatPlan,
-    private val priceMinor: Long,
-) {
-    /** The train of one [day], where it leaves. */
-    fun on(day: LocalDate): EventResponse {
-        val startsAt = day.atTime(departsAt)
-            .toInstant(TimeZoneContext.System.get(from.timeZone), TransitionHandler.USE_OFFSET_BEFORE)
+    plan: DemoSeatPlan,
+    priceMinor: Long,
+) : DemoEventSeries(plan, priceMinor) {
+    override val key: String get() = number
+
+    override fun on(day: LocalDate): EventResponse {
+        val startsAt = day.momentOf(departsAt, TimeZoneContext.System.get(from.timeZone))
         return EventResponse(
-            id = "$number-$day",
+            id = idOn(day),
             kind = EventKinds.TRAIN,
             title = "Train $number ${from.name} – ${to.name}",
             startsAt = startsAt.toEpochMilliseconds(),
@@ -40,33 +86,19 @@ internal class DemoTrain(
             train = TrainResponse(number, from.id, to.id, (startsAt + minutes.minutes).toEpochMilliseconds()),
         )
     }
-
-    /** Whole hryvnias, by the server's rule. */
-    fun priceMinor(seatClass: String): Long {
-        val percent = when (seatClass) {
-            SeatClasses.FIRST -> 160
-            SeatClasses.UPPER_BERTH -> 85
-            else -> 100
-        }
-        return priceMinor * percent / 100 / MINOR_IN_HRYVNIA * MINOR_IN_HRYVNIA
-    }
-
-    fun ticket(seat: DemoSeat) =
-        TicketResponse(seat.id, seat.section, seat.number, seat.seatClass, priceMinor(seat.seatClass))
-
-    private companion object {
-        const val MINOR_IN_HRYVNIA = 100
-    }
 }
+
+internal fun LocalDate.momentOf(time: LocalTime, timeZone: TimeZone): Instant =
+    atTime(time).toInstant(timeZone, TransitionHandler.USE_OFFSET_BEFORE)
 
 internal fun EventResponse.hasStarted(now: Instant): Boolean = startsAt <= now.toEpochMilliseconds()
 
 internal const val TICKETS_CURRENCY = "UAH"
 
-/** Where the demo's trains are at home. */
+/** Where the demo's trains are at home, and its cinema. */
 internal val TicketsTimeZone: TimeZone get() = TimeZoneContext.System.get(KYIV_TIME)
 
-private const val KYIV_TIME = "Europe/Kyiv"
+internal const val KYIV_TIME = "Europe/Kyiv"
 private const val WARSAW_TIME = "Europe/Warsaw"
 
 internal val demoCities: List<CityResponse> = listOf(

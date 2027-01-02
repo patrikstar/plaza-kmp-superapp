@@ -17,16 +17,23 @@ import io.github.patrikstar.plaza.feature.accounts.api.TransactionPage
 import io.github.patrikstar.plaza.feature.accounts.api.TransactionQuery
 import io.github.patrikstar.plaza.feature.tickets.domain.City
 import io.github.patrikstar.plaza.feature.tickets.domain.ClassOffer
+import io.github.patrikstar.plaza.feature.tickets.domain.Film
+import io.github.patrikstar.plaza.feature.tickets.domain.FilmGenre
+import io.github.patrikstar.plaza.feature.tickets.domain.FilmShowing
+import io.github.patrikstar.plaza.feature.tickets.domain.LastTicketKind
 import io.github.patrikstar.plaza.feature.tickets.domain.Offer
 import io.github.patrikstar.plaza.feature.tickets.domain.OrderId
 import io.github.patrikstar.plaza.feature.tickets.domain.OrderStatus
 import io.github.patrikstar.plaza.feature.tickets.domain.PlanArea
 import io.github.patrikstar.plaza.feature.tickets.domain.PlanSeat
 import io.github.patrikstar.plaza.feature.tickets.domain.PlanSection
+import io.github.patrikstar.plaza.feature.tickets.domain.Poster
+import io.github.patrikstar.plaza.feature.tickets.domain.PosterMotif
 import io.github.patrikstar.plaza.feature.tickets.domain.SeatClass
 import io.github.patrikstar.plaza.feature.tickets.domain.SeatPlan
 import io.github.patrikstar.plaza.feature.tickets.domain.Ticket
 import io.github.patrikstar.plaza.feature.tickets.domain.TicketEvent
+import io.github.patrikstar.plaza.feature.tickets.domain.TicketKind
 import io.github.patrikstar.plaza.feature.tickets.domain.TicketOrder
 import io.github.patrikstar.plaza.feature.tickets.domain.TicketsRepository
 import io.github.patrikstar.plaza.feature.tickets.domain.TrainTrip
@@ -37,6 +44,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Instant
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.emptyFlow
@@ -72,6 +80,47 @@ internal fun order(id: String, status: OrderStatus = OrderStatus.Paid, startsIn:
     payUntil = if (status == OrderStatus.Held) moment + 10.minutes else null,
 )
 
+internal val film = Film(
+    id = "orbit",
+    title = "Quiet Orbit",
+    localTitles = mapOf("uk" to "Тиха орбіта"),
+    description = "A voice in space.",
+    localDescriptions = emptyMap(),
+    genre = FilmGenre.ScienceFiction,
+    minutes = 124,
+    minAge = 12,
+    poster = Poster(PosterMotif.Planet, topColor = 0x1B1F4B, bottomColor = 0x6C4AB6),
+    timeZone = kyiv.timeZone,
+)
+
+internal fun showing(id: String, startsIn: Duration, vararg free: Int) = Offer(
+    TicketEvent(
+        id = id,
+        title = film.title,
+        startsAt = moment + startsIn,
+        timeZone = film.timeZone,
+        planId = "hall",
+        film = FilmShowing(film.id, film.localTitles, hall = "1", endsAt = moment + startsIn + film.minutes.minutes),
+    ),
+    listOf(SeatClass.Standard to 200_00L, SeatClass.Comfort to 300_00L).zip(free.toList()) { (seatClass, price), left ->
+        ClassOffer(seatClass, uah(price), left)
+    },
+)
+
+internal class FakeLastTicketKind(var kind: TicketKind = TicketKind.Trains) : LastTicketKind {
+    /** How long the disk takes. */
+    var delay = Duration.ZERO
+
+    override suspend fun get(): TicketKind {
+        delay(delay)
+        return kind
+    }
+
+    override suspend fun set(kind: TicketKind) {
+        this.kind = kind
+    }
+}
+
 /** Two carriages with five seats each; the first seat of each is of the first class. */
 internal val plan = SeatPlan(
     listOf("1", "2").map { id ->
@@ -100,7 +149,12 @@ internal class FakeTicketsRepository : TicketsRepository {
     val hold = MutableStateFlow<TicketOrder?>(null)
     val taken = MutableStateFlow(emptySet<String>())
     var offers = listOf(offer)
+    var films = listOf(film)
+    var showings = emptyList<Offer>()
     var error: String? = null
+
+    /** Only for what is on at the cinema. */
+    var cinemaError: String? = null
     val searches = mutableListOf<LocalDate>()
     val holds = mutableListOf<Pair<OrderId, Set<String>>>()
     val done = mutableListOf<String>()
@@ -118,6 +172,16 @@ internal class FakeTicketsRepository : TicketsRepository {
     override suspend fun trains(fromCityId: String, toCityId: String, day: LocalDate): Outcome<List<Offer>> {
         searches += day
         return Outcome.Success(offers)
+    }
+
+    override suspend fun films(): Outcome<List<Film>> =
+        cinemaError?.let { Outcome.Failure(AppError(it)) } ?: Outcome.Success(films)
+
+    override fun findFilm(filmId: String): Film? = films.firstOrNull { it.id == filmId }
+
+    override suspend fun showings(filmId: String, day: LocalDate): Outcome<List<Offer>> {
+        searches += day
+        return cinemaError?.let { Outcome.Failure(AppError(it)) } ?: Outcome.Success(showings)
     }
 
     override fun findOffer(eventId: String): Offer? = offers.firstOrNull { it.event.id == eventId }

@@ -295,6 +295,24 @@ class PlazaDatabaseMigrationTest {
         }
     }
 
+    @Test
+    fun version15KeepsTheTicketsForTrains() = runTest {
+        createDatabase(version = 15) {
+            execSQL(
+                "INSERT INTO tickets_order (id, status, event_id, title, starts_at, time_zone, plan_id, total_minor, " +
+                    "currency_code, train_number, train_from_city, train_to_city, train_arrives_at) VALUES " +
+                    "('a', 'paid', 'e', 'Train 101', 1, 'Europe/Kyiv', 'day-5', 100, 'UAH', '101', 'KYI', 'LVI', 2)",
+            )
+            execSQL(
+                "INSERT INTO tickets_ticket (order_id, seat_id, position, section, number, seat_class, price_minor) " +
+                    "VALUES ('a', '1-7', 0, '1', '7', 'second', 100)",
+            )
+        }
+
+        assertEquals(listOf("a"), query("SELECT id FROM tickets_order WHERE film_id IS NULL AND train_number = '101'"))
+        assertEquals(listOf("1-7"), query("SELECT seat_id FROM tickets_ticket WHERE seat_row IS NULL"))
+    }
+
     private fun createDatabase(version: Int, fill: SQLiteConnection.() -> Unit) {
         val schema = Json.parseToJsonElement(
             File("schemas/${PlazaDatabase::class.qualifiedName}/$version.json").readText(),

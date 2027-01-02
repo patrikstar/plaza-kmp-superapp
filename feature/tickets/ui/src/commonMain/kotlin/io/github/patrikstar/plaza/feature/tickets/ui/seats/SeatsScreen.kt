@@ -46,6 +46,7 @@ import io.github.patrikstar.plaza.core.designsystem.component.PlazaLabeledText
 import io.github.patrikstar.plaza.core.designsystem.component.PlazaScreenScaffold
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonCard
 import io.github.patrikstar.plaza.core.designsystem.component.SkeletonRowLines
+import io.github.patrikstar.plaza.core.designsystem.component.sectionHeader
 import io.github.patrikstar.plaza.core.designsystem.effect.ObserveEffects
 import io.github.patrikstar.plaza.core.designsystem.overlay.MessageDialog
 import io.github.patrikstar.plaza.core.designsystem.overlay.ScreenOverlays
@@ -71,13 +72,17 @@ import io.github.patrikstar.plaza.feature.tickets.presentation.seats.ShapeUi
 import io.github.patrikstar.plaza.feature.tickets.ui.PreviewTickets
 import io.github.patrikstar.plaza.feature.tickets.ui.eventTitle
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.Res
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.seat_in_row
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seat_number
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seat_place
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.seat_row
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_car_free
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_choose
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_chosen
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_continue
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_gone
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_hall_description
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_hall_none_free
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_list
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_loading
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_max
@@ -88,8 +93,11 @@ import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_taken
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_title
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.seats_yours
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.started_body
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.started_film_body
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.started_title
 import io.github.patrikstar.plaza.feature.tickets.ui.seatClassText
+import io.github.patrikstar.plaza.feature.tickets.ui.seatPlaceText
+import io.github.patrikstar.plaza.feature.tickets.ui.textByKind
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -109,7 +117,10 @@ internal fun SeatsRoute(
     ObserveEffects(viewModel.effects) { effect ->
         val message = when (effect) {
             is SeatsEffect.SeatsGone -> {
-                val seats = effect.seats.map { getString(Res.string.seat_place, it.section, it.number) }
+                val seats = effect.seats.map { seat ->
+                    seat.row?.let { getString(Res.string.seat_in_row, it, seat.number) }
+                        ?: getString(Res.string.seat_place, seat.section, seat.number)
+                }
                 getString(Res.string.seats_gone, seats.joinToString("; "))
             }
             is SeatsEffect.TooManySeats -> getString(Res.string.seats_max, effect.max)
@@ -125,7 +136,11 @@ internal fun SeatsRoute(
             if (dialog is SeatsDialog.EventStarted) {
                 MessageDialog(
                     title = stringResource(Res.string.started_title),
-                    body = stringResource(Res.string.started_body),
+                    body = textByKind(
+                        state.event,
+                        train = Res.string.started_body,
+                        film = Res.string.started_film_body,
+                    ),
                     onDismiss = onDismiss,
                 )
             }
@@ -172,6 +187,7 @@ internal fun SeatsScreen(
             }
             return@PlazaScreenScaffold
         }
+        val isFilm = state.event?.film != null
         val freeSeats = section.seats.filter { it.status != SeatStatusUi.Taken }
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
@@ -183,8 +199,10 @@ internal fun SeatsScreen(
                 !state.isList -> item(key = "plan") {
                     SeatPlanCanvas(
                         plan = section,
+                        // A carriage is longer than a phone is wide, so it stands. In a hall the screen is always in front.
+                        isTurned = state.event?.train != null && section.width > section.height,
                         contentDescription = pluralStringResource(
-                            Res.plurals.seats_plan_description,
+                            if (isFilm) Res.plurals.seats_hall_description else Res.plurals.seats_plan_description,
                             freeSeats.size,
                             section.name,
                             freeSeats.size,
@@ -192,9 +210,15 @@ internal fun SeatsScreen(
                         onSeatClick = { onIntent(SeatsIntent.SeatClicked(it)) },
                     )
                 }
-                freeSeats.isEmpty() -> item(key = "full") { PlazaCaption(stringResource(Res.string.seats_none_free)) }
-                else -> items(freeSeats, key = { it.id }) { seat ->
-                    SeatRow(seat) { onIntent(SeatsIntent.SeatClicked(seat.id)) }
+                freeSeats.isEmpty() -> item(key = "full") {
+                    val text = if (isFilm) Res.string.seats_hall_none_free else Res.string.seats_none_free
+                    PlazaCaption(stringResource(text))
+                }
+                else -> freeSeats.groupBy { it.row }.forEach { (row, seats) ->
+                    if (row != null) sectionHeader(key = "row $row") { stringResource(Res.string.seat_row, row) }
+                    items(seats, key = { it.id }) { seat ->
+                        SeatRow(seat) { onIntent(SeatsIntent.SeatClicked(seat.id)) }
+                    }
                 }
             }
         }
@@ -204,13 +228,15 @@ internal fun SeatsScreen(
 @Composable
 private fun Choices(state: SeatsUiState, section: SectionPlanUi, onIntent: (SeatsIntent) -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(PlazaSpacing.sm)) {
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
-            items(state.sections, key = { it.id }) { item ->
-                PlazaFilterChip(
-                    text = stringResource(Res.string.seats_car_free, item.name, item.free),
-                    selected = item.id == section.id,
-                    onClick = { onIntent(SeatsIntent.SectionSelected(item.id)) },
-                )
+        if (state.sections.size > 1) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(PlazaSpacing.xs)) {
+                items(state.sections, key = { it.id }) { item ->
+                    PlazaFilterChip(
+                        text = stringResource(Res.string.seats_car_free, item.name, item.free),
+                        selected = item.id == section.id,
+                        onClick = { onIntent(SeatsIntent.SectionSelected(item.id)) },
+                    )
+                }
             }
         }
         PlazaChipRow {
@@ -227,7 +253,7 @@ private fun Choices(state: SeatsUiState, section: SectionPlanUi, onIntent: (Seat
 
 @Composable
 private fun ChosenSeats(chosen: List<ChosenSeat>) {
-    val seats = chosen.map { stringResource(Res.string.seat_place, it.section, it.number) }
+    val seats = chosen.map { seatPlaceText(it.section, it.row, it.number) }
     Text(
         text = stringResource(Res.string.seats_yours, seats.joinToString("; ")),
         modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
@@ -281,7 +307,8 @@ private fun SeatRow(seat: SeatUi, onClick: () -> Unit) {
         )
         PlazaLabeledText(
             label = seatClassText(seat.seatClass),
-            value = stringResource(Res.string.seat_number, seat.number),
+            value = seat.row?.let { stringResource(Res.string.seat_in_row, it, seat.number) }
+                ?: stringResource(Res.string.seat_number, seat.number),
             modifier = Modifier.weight(1f),
         )
         AmountText(seat.price, AmountDirection.Neutral, accessibilityLabel = seat.price)
@@ -321,6 +348,53 @@ private fun previewSection(seatClasses: List<SeatClassUi>): SectionPlanUi {
     )
 }
 
+/** As big as the server's first hall. */
+private fun previewHall(): SectionPlanUi {
+    val seats = List(12 * 16) { index ->
+        val row = index / 16
+        val place = index % 16
+        SeatUi(
+            id = "1-${row + 1}-${place + 1}",
+            number = "${place + 1}",
+            seatClass = if (row >= 10) SeatClassUi.Comfort else SeatClassUi.Standard,
+            price = "₴ 200,00",
+            status = when {
+                row == 5 && place in 7..8 -> SeatStatusUi.Chosen
+                index * index % 7 == 2 -> SeatStatusUi.Taken
+                else -> SeatStatusUi.Free
+            },
+            area = AreaUi(
+                x = 12 + place * 12 + (if (place >= 4) 10 else 0) + if (place >= 12) 10 else 0,
+                y = 20 + row * 14,
+                width = 10,
+                height = 10,
+            ),
+            row = "${row + 1}",
+        )
+    }
+    return SectionPlanUi(
+        id = "1",
+        name = "1",
+        width = 234,
+        height = 188,
+        seats = seats,
+        shapes = listOf(ShapeUi(ShapeKindUi.Screen, AreaUi(29, 4, 176, 4))),
+        classes = listOf(
+            ClassPriceUi(SeatClassUi.Standard, "₴ 200,00"),
+            ClassPriceUi(SeatClassUi.Comfort, "₴ 300,00"),
+        ),
+    )
+}
+
+private val previewHallState = SeatsUiState(
+    isLoading = false,
+    event = PreviewTickets.showing,
+    sections = listOf(SectionItem("1", "1", free = 130)),
+    section = previewHall(),
+    chosen = listOf(ChosenSeat("1-6-8", "1", "8", "6"), ChosenSeat("1-6-9", "1", "9", "6")),
+    total = "₴ 400,00",
+)
+
 private val previewState = SeatsUiState(
     isLoading = false,
     event = PreviewTickets.dayTrain,
@@ -352,6 +426,24 @@ private fun SeatsClassesPreview() {
             onIntent = {},
         )
     }
+}
+
+@Preview
+@Composable
+private fun SeatsHallDarkPreview() {
+    PlazaTheme(darkTheme = true) { SeatsScreen(previewHallState, onIntent = {}) }
+}
+
+@Preview
+@Composable
+private fun SeatsHallLightPreview() {
+    PlazaTheme(darkTheme = false) { SeatsScreen(previewHallState, onIntent = {}) }
+}
+
+@Preview
+@Composable
+private fun SeatsHallListPreview() {
+    PlazaTheme(darkTheme = true) { SeatsScreen(previewHallState.copy(isList = true), onIntent = {}) }
 }
 
 @Preview

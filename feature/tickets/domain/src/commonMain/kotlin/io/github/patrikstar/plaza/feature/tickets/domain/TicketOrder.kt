@@ -24,7 +24,8 @@ public data class TicketOrder(
 public enum class OrderStatus { Held, Paid, Refunded }
 
 /**
- * @property section such as the number of a carriage.
+ * @property section such as the number of a carriage or a hall.
+ * @property row of the seat, in a hall.
  * @property qrText what its QR code says; only while it is paid.
  */
 public data class Ticket(
@@ -34,14 +35,18 @@ public data class Ticket(
     val seatClass: SeatClass,
     val price: Money,
     val qrText: String?,
+    val row: String? = null,
 )
 
 /** The server checks the same. */
 public object TicketRules {
     public const val MAX_SEATS: Int = 4
 
-    /** How far ahead tickets are sold. */
+    /** How far ahead tickets for trains are sold. */
     public const val DAYS_AHEAD: Int = 30
+
+    /** On how many days there are showings, today included. */
+    public const val CINEMA_DAYS: Int = 7
 }
 
 /** Codes of `AppError` that only tickets have; the server's. */

@@ -16,6 +16,7 @@ import io.github.patrikstar.plaza.feature.tickets.contract.TicketsRules
 import io.github.patrikstar.plaza.feature.tickets.database.OrderWithTickets
 import io.github.patrikstar.plaza.feature.tickets.database.TicketsDao
 import io.github.patrikstar.plaza.feature.tickets.domain.City
+import io.github.patrikstar.plaza.feature.tickets.domain.Film
 import io.github.patrikstar.plaza.feature.tickets.domain.Offer
 import io.github.patrikstar.plaza.feature.tickets.domain.OrderId
 import io.github.patrikstar.plaza.feature.tickets.domain.SeatPlan
@@ -62,6 +63,7 @@ internal class ServerTicketsRepository(
 
     private val held = MutableStateFlow<HeldOrder?>(null)
     private val offers = MutableStateFlow<Map<String, Offer>>(emptyMap())
+    private val films = MutableStateFlow<Map<String, Film>>(emptyMap())
     private val plans = MutableStateFlow<Map<String, SeatPlan>>(emptyMap())
 
     /** Ids of events whose taken seats have to be asked for again. */
@@ -90,10 +92,22 @@ internal class ServerTicketsRepository(
         outcomeOf {
             val found = server.trains(fromCityId, toCityId, day.toString()).getOrThrow().trains
             val cities = knownCities()
-            found.map { it.toDomain(cities) }.also { trains ->
-                offers.update { known -> known + trains.associateBy { it.event.id } }
-            }
+            found.map { it.toDomain(cities) }.also(::remember)
         }
+
+    override suspend fun films(): Outcome<List<Film>> = outcomeOf {
+        server.films().getOrThrow().toDomain().also { found -> films.value = found.associateBy { it.id } }
+    }
+
+    override fun findFilm(filmId: String): Film? = films.value[filmId]
+
+    override suspend fun showings(filmId: String, day: LocalDate): Outcome<List<Offer>> = outcomeOf {
+        val found = server.showings(filmId, day.toString()).getOrThrow().showings
+        val cities = knownCities()
+        found.map { it.toDomain(cities) }.also(::remember)
+    }
+
+    private fun remember(found: List<Offer>) = offers.update { known -> known + found.associateBy { it.event.id } }
 
     override fun findOffer(eventId: String): Offer? = offers.value[eventId]
 

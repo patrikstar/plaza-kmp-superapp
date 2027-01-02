@@ -13,8 +13,13 @@
     <string name="search_tomorrow">Завтра</string>
     <string name="search_find">Знайти потяги</string>
     <string name="search_my_tickets">Мої квитки</string>
-    <string name="search_next">Наступна поїздка</string>
+    <string name="search_next">Незабаром</string>
+    <string name="kind_trains">Потяги</string>
+    <string name="kind_cinema">Кіно</string>
     <string name="search_note">Потяги та інші пасажири вигадані, як і гроші, якими ви платите.</string>
+    <string name="films_loading">Завантажуємо фільми</string>
+    <string name="films_open">переглянути сеанси</string>
+    <string name="films_note">Фільми та інші глядачі вигадані, як і гроші, якими ви платите.</string>
     <string name="hold_title">Ваші місця заброньовано ще на %1$s</string>
     <string name="hold_pay">оплатити квитки</string>
 
@@ -33,10 +38,28 @@
     <string name="trains_choose_seats">вибрати місця</string>
     <string name="trains_sold_out">Квитків немає</string>
 
+    <string name="genre_adventure">Пригоди</string>
+    <string name="genre_comedy">Комедія</string>
+    <string name="genre_drama">Драма</string>
+    <string name="genre_family">Сімейний</string>
+    <string name="genre_horror">Жахи</string>
+    <string name="genre_mystery">Детектив</string>
+    <string name="genre_science_fiction">Фантастика</string>
+    <string name="genre_thriller">Трилер</string>
+    <string name="film_age">%1$d+</string>
+    <string name="film_showings_loading">Шукаємо сеанси</string>
+    <string name="film_showings_empty">На цей день сеансів не залишилося. Спробуйте інший.</string>
+    <string name="film_time_range">%1$s – %2$s</string>
+    <string name="film_hall">Зал %1$s</string>
+    <string name="film_price_from">від</string>
+    <string name="film_description">%1$s, зал %2$s, початок о %3$s, кінець о %4$s</string>
+
     <string name="class_first">Перший клас</string>
     <string name="class_second">Другий клас</string>
     <string name="class_lower_berth">Нижнє місце</string>
     <string name="class_upper_berth">Верхнє місце</string>
+    <string name="class_standard">Звичайне</string>
+    <string name="class_comfort">Комфорт</string>
     <string name="class_other">Місце</string>
     <plurals name="seats_free">
         <item quantity="one">%1$d місце</item>
@@ -57,11 +80,23 @@
         <item quantity="many">Схема вагона %1$s, %2$d вільних місць. Щоб вибирати з екранним диктором, відкрийте список.</item>
         <item quantity="other">Схема вагона %1$s, %2$d вільного місця. Щоб вибирати з екранним диктором, відкрийте список.</item>
     </plurals>
+    <plurals name="seats_hall_description">
+        <item quantity="one">Схема залу %1$s, %2$d вільне місце. Щоб вибирати з екранним диктором, відкрийте список.</item>
+        <item quantity="few">Схема залу %1$s, %2$d вільні місця. Щоб вибирати з екранним диктором, відкрийте список.</item>
+        <item quantity="many">Схема залу %1$s, %2$d вільних місць. Щоб вибирати з екранним диктором, відкрийте список.</item>
+        <item quantity="other">Схема залу %1$s, %2$d вільного місця. Щоб вибирати з екранним диктором, відкрийте список.</item>
+    </plurals>
+    <string name="seats_screen">Екран</string>
+    <string name="seats_zoom_in">Наблизити, щоб вибрати</string>
+    <string name="seats_zoom_out">Показати весь зал</string>
+    <string name="seats_hall_none_free">У цьому залі немає вільних місць.</string>
     <string name="seats_none_free">У цьому вагоні немає вільних місць.</string>
     <string name="seats_taken">Зайняте</string>
     <string name="seats_chosen">Ваше</string>
     <string name="seat_number">Місце %1$s</string>
     <string name="seat_place">Вагон %1$s, місце %2$s</string>
+    <string name="seat_row">Ряд %1$s</string>
+    <string name="seat_in_row">Ряд %1$s, місце %2$s</string>
     <string name="seats_yours">Ваші: %1$s</string>
     <string name="seats_choose">Виберіть місця</string>
     <string name="seats_continue">Далі · %1$s</string>
@@ -69,6 +104,7 @@
     <string name="seats_max">За раз можна купити не більше %1$d місць</string>
     <string name="started_title">Уже запізно</string>
     <string name="started_body">Цей потяг уже відправився.</string>
+    <string name="started_film_body">Цей фільм уже почався.</string>
 
     <string name="checkout_title">Оплата</string>
     <string name="checkout_loading">Завантажуємо замовлення</string>
@@ -78,6 +114,7 @@
     <string name="checkout_no_cards">У вас немає картки в %1$s, якою можна заплатити. Відкрийте її в банку або розморозьте.</string>
     <string name="checkout_pay">Сплатити %1$s</string>
     <string name="checkout_note">Квитки можна повернути до відправлення потяга.</string>
+    <string name="checkout_film_note">Квитки можна повернути до початку фільму.</string>
     <string name="leave_title">Відмовитися від місць?</string>
     <string name="leave_body">Їх зможуть зайняти інші.</string>
     <string name="leave_confirm">Відмовитися</string>
@@ -109,6 +146,9 @@
     <string name="order_title">Квитки</string>
     <string name="order_loading">Завантажуємо квитки</string>
     <string name="order_qr">QR-код квитка: вагон %1$s, місце %2$s</string>
+    <string name="order_film_qr">QR-код квитка: ряд %1$s, місце %2$s</string>
+    <string name="order_film_qr_hint">Покажіть код на вході до залу.</string>
+    <string name="order_film_past">Цей фільм уже закінчився.</string>
     <string name="order_qr_hint">Покажіть код провіднику.</string>
     <string name="order_past">Ця поїздка вже завершилася.</string>
     <string name="order_refunded">Квитки повернено, %1$s знову на вашому рахунку.</string>
@@ -117,6 +157,7 @@
     <string name="refund_body">%1$s повернеться на ваш рахунок, а місця зможуть зайняти інші.</string>
     <string name="refund_confirm">Повернути</string>
     <string name="refund_late_body">Потяг уже відправився, тому повернути квитки не можна.</string>
+    <string name="refund_film_late_body">Фільм уже почався, тому повернути квитки не можна.</string>
     <string name="refund_no_account_title">Немає рахунку для грошей</string>
     <string name="refund_no_account_body">Спершу відкрийте рахунок у %1$s: гроші прийдуть на нього.</string>
 </resources>

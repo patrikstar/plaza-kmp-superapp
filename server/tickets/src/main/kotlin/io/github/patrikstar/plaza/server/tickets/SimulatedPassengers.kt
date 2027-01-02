@@ -4,7 +4,7 @@ import java.time.Clock
 import java.util.UUID
 import kotlin.random.Random
 
-/** Other people on the train, who only pretend (ADR-056). They never touch a seat of a real order. */
+/** Other people on the train or in the cinema, who only pretend (ADR-056). They never touch a seat of a real order. */
 internal class SimulatedPassengers(
     private val store: TicketsStore,
     private val news: SeatNews,

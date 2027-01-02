@@ -319,12 +319,32 @@
         }
       }
     },
+    "Comfort" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Комфорт"
+          }
+        }
+      }
+    },
     "Coming" : {
       "localizations" : {
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Майбутні"
+          }
+        }
+      }
+    },
+    "Coming up" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Незабаром"
           }
         }
       }
@@ -391,6 +411,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Відмовитися від місць?"
+          }
+        }
+      }
+    },
+    "Hall %@" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Зал %@"
           }
         }
       }
@@ -501,16 +531,6 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Мої квитки"
-          }
-        }
-      }
-    },
-    "Next trip" : {
-      "localizations" : {
-        "uk" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "Наступна поїздка"
           }
         }
       }
@@ -641,6 +661,22 @@
         }
       }
     },
+    "QR code of the ticket: row %@, seat %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "QR code of the ticket: row %1$@, seat %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QR-код квитка: ряд %1$@, місце %2$@"
+          }
+        }
+      }
+    },
     "Return" : {
       "localizations" : {
         "uk" : {
@@ -667,6 +703,22 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Повернути квитки?"
+          }
+        }
+      }
+    },
+    "Row %@, seat %@" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "new",
+            "value" : "Row %1$@, seat %2$@"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ряд %1$@, місце %2$@"
           }
         }
       }
@@ -718,6 +770,16 @@
         }
       }
     },
+    "Show the code at the entrance to the hall." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Покажіть код на вході до залу."
+          }
+        }
+      }
+    },
     "Show the code to the conductor." : {
       "localizations" : {
         "uk" : {
@@ -744,6 +806,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Щойно зайняли: %@"
+          }
+        }
+      }
+    },
+    "Standard" : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Звичайне"
           }
         }
       }
@@ -784,6 +856,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Картку заморожено"
+          }
+        }
+      }
+    },
+    "The film has begun, and the tickets can’t be returned any more." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Фільм уже почався, тому повернути квитки не можна."
           }
         }
       }
@@ -874,6 +956,16 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Цією карткою не можна заплатити"
+          }
+        }
+      }
+    },
+    "This film is over." : {
+      "localizations" : {
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Цей фільм уже закінчився."
           }
         }
       }

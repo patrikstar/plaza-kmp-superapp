@@ -9,13 +9,19 @@ import io.github.patrikstar.plaza.feature.tickets.contract.ShapeKinds
 import io.github.patrikstar.plaza.feature.tickets.contract.ShapeResponse
 
 /** A seat and where it is. */
-internal class PlannedSeat(val id: String, val section: String, val number: String, val seatClass: String)
+internal class PlannedSeat(
+    val id: String,
+    val section: String,
+    val row: String?,
+    val number: String,
+    val seatClass: String,
+)
 
 internal class Plan(val drawing: PlanResponse) {
     /** In the order of the plan, by id. */
     val seats: Map<String, PlannedSeat> = drawing.sections.flatMap { section ->
         drawing.layouts.single { it.id == section.layoutId }.seats.map {
-            PlannedSeat(section.seatId(it), section.name, it.number, it.seatClass)
+            PlannedSeat(section.seatId(it), section.name, it.row, it.number, it.seatClass)
         }
     }.associateBy { it.id }
 
@@ -27,9 +33,14 @@ internal object Plans {
     private val all: Map<String, Plan> = listOf(
         train("day-5", carriages = listOf(firstClass()) + List(4) { secondClass() }),
         train("night-6", carriages = List(6) { compartments() }),
+        hall("1", rows = 12, seatsAcross = listOf(4, 8, 4)),
+        hall("2", rows = 10, seatsAcross = listOf(7, 7)),
+        hall("3", rows = 7, seatsAcross = listOf(5, 5)),
     ).associateBy { it.drawing.id }
 
     fun find(id: String): Plan? = all[id]
+
+    fun ofHall(hall: String): Plan = get(hallPlanId(hall))
 
     /** For an id of our own tables. */
     fun get(id: String): Plan = checkNotNull(find(id)) { "There is no plan $id" }
@@ -42,6 +53,38 @@ private fun train(id: String, carriages: List<LayoutResponse>) = Plan(
         layouts = carriages.distinctBy { it.id },
     ),
 )
+
+private fun hallPlanId(hall: String) = "hall-$hall"
+
+/** Blocks of seats with aisles between them, and the screen in front. The last rows are the best. */
+private fun hall(number: String, rows: Int, seatsAcross: List<Int>): Plan {
+    val across = seatsAcross.sum()
+    // How many aisles are to the left of each place in a row.
+    val aislesBefore = seatsAcross.flatMapIndexed { block, seats -> List(seats) { block } }
+    fun left(place: Int) = ROW_NUMBER + place * (SEAT + GAP) + aislesBefore[place] * AISLE
+    val width = left(across - 1) + SEAT + ROW_NUMBER
+    val firstRowTop = MARGIN + SCREEN + SCREEN_DISTANCE
+    val seats = List(rows * across) { index ->
+        val row = index / across
+        SeatResponse(
+            number = "${index % across + 1}",
+            seatClass = if (row >= rows - COMFORT_ROWS) SeatClasses.COMFORT else SeatClasses.STANDARD,
+            x = left(index % across),
+            y = firstRowTop + row * (SEAT + ROW_GAP),
+            width = SEAT,
+            height = SEAT,
+            row = "${row + 1}",
+        )
+    }
+    val layout = LayoutResponse(
+        id = "hall",
+        width = width,
+        height = firstRowTop + rows * (SEAT + ROW_GAP) - ROW_GAP + MARGIN,
+        seats = seats,
+        shapes = listOf(ShapeResponse(ShapeKinds.SCREEN, width / 8, MARGIN, width - 2 * (width / 8), SCREEN)),
+    )
+    return Plan(PlanResponse(hallPlanId(number), listOf(SectionResponse(number, number, layout.id)), listOf(layout)))
+}
 
 private fun firstClass() = openCarriage("first", SeatClasses.FIRST, rows = 12, seatsAcross = listOf(2, 1))
 
@@ -102,3 +145,10 @@ private const val WALL = 2
 private const val BERTH = 14
 private const val BERTHS = 4
 private const val COMPARTMENTS = 9
+
+/** Room for the number of a row at both ends of it. */
+private const val ROW_NUMBER = 12
+private const val ROW_GAP = 4
+private const val SCREEN = 4
+private const val SCREEN_DISTANCE = 12
+private const val COMFORT_ROWS = 2

@@ -20,20 +20,59 @@ import io.github.patrikstar.plaza.core.designsystem.theme.PlazaTheme
 import io.github.patrikstar.plaza.core.designsystem.tokens.PlazaSpacing
 import io.github.patrikstar.plaza.feature.tickets.presentation.CityUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.EventUi
+import io.github.patrikstar.plaza.feature.tickets.presentation.FilmShowingUi
+import io.github.patrikstar.plaza.feature.tickets.presentation.TrainUi
 import io.github.patrikstar.plaza.feature.tickets.presentation.WallTimeUi
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.Res
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.film_description
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.film_hall
+import io.github.patrikstar.plaza.feature.tickets.ui.resources.film_time_range
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.train_number
 import io.github.patrikstar.plaza.feature.tickets.ui.resources.trip_description
 import org.jetbrains.compose.resources.stringResource
 
-/** Where from and where to, with the times of the clocks there. One sentence for a screen reader. */
+/** What the tickets are for. One sentence for a screen reader. */
 @Composable
 internal fun EventSummary(event: EventUi, modifier: Modifier = Modifier) {
     val train = event.train
-    if (train == null) {
-        PlazaLabeledText(timeAndDayText(event.startsAt), event.title, modifier)
-        return
+    val film = event.film
+    when {
+        train != null -> TrainSummary(event, train, modifier)
+        film != null -> FilmSummary(event, film, modifier)
+        else -> PlazaLabeledText(timeAndDayText(event.startsAt), event.title, modifier)
     }
+}
+
+@Composable
+private fun FilmSummary(event: EventUi, film: FilmShowingUi, modifier: Modifier) {
+    val title = eventTitle(event)
+    val description = stringResource(
+        Res.string.film_description,
+        title,
+        film.hall,
+        timeAndDayText(event.startsAt),
+        timeText(film.endsAt),
+    )
+    Column(
+        modifier = modifier.fillMaxWidth().clearAndSetSemantics { contentDescription = description },
+        verticalArrangement = Arrangement.spacedBy(PlazaSpacing.xxs),
+    ) {
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+            PlazaCaption(PlazaStrings.shortDate(event.startsAt.date))
+            PlazaCaption(stringResource(Res.string.film_hall, film.hall))
+        }
+        Text(title, style = PlazaTheme.typography.title, color = PlazaTheme.colors.textPrimary)
+        Text(
+            text = stringResource(Res.string.film_time_range, timeText(event.startsAt), timeText(film.endsAt)),
+            style = PlazaTheme.typography.body,
+            color = PlazaTheme.colors.textPrimary,
+        )
+    }
+}
+
+/** Where from and where to, with the times of the clocks there. */
+@Composable
+private fun TrainSummary(event: EventUi, train: TrainUi, modifier: Modifier) {
     val description = stringResource(
         Res.string.trip_description,
         cityName(train.from),
@@ -76,4 +115,10 @@ private fun Stop(time: WallTimeUi, city: CityUi, alignment: Alignment.Horizontal
 @Composable
 private fun EventSummaryPreview() {
     PlazaTheme(darkTheme = true) { PlazaCard { EventSummary(PreviewTickets.nightTrain) } }
+}
+
+@Preview
+@Composable
+private fun FilmSummaryPreview() {
+    PlazaTheme(darkTheme = true) { PlazaCard { EventSummary(PreviewTickets.showing) } }
 }

@@ -13,21 +13,22 @@ import kotlinx.datetime.toLocalDateTime
 /** Tickets that were bought before the demo began; their payments are in the history of the account. */
 internal class DemoBoughtOrder(val order: OrderResponse, val paidAt: Instant)
 
-/** A trip that was, and one that is still to come. */
+/** A trip that was, one that is still to come, and a film. */
 internal fun demoTicketOrders(now: Instant): List<DemoBoughtOrder> = listOf(
-    bought(now, "past", train = "101", inDays = -12, seatIds = listOf("2-17"), paidAgo = 15.days),
-    bought(now, "coming", train = "202", inDays = 3, seatIds = listOf("4-13", "4-14"), paidAgo = 2.days),
+    bought(now, "past", series = "101", inDays = -12, seatIds = listOf("2-17"), paidAgo = 15.days),
+    bought(now, "coming", series = "202", inDays = 3, seatIds = listOf("4-13", "4-14"), paidAgo = 2.days),
+    bought(now, "film", series = "film11940", inDays = 1, seatIds = listOf("1-7-8", "1-7-9"), paidAgo = 1.days),
 )
 
 private fun bought(
     now: Instant,
     key: String,
-    train: String,
+    series: String,
     inDays: Int,
     seatIds: List<String>,
     paidAgo: Duration,
 ): DemoBoughtOrder {
-    val taken = demoTrains.first { it.number == train }
+    val taken = (demoTrains + demoShowings).first { it.key == series }
     val day = now.toLocalDateTime(TicketsTimeZone).date.plus(inDays, DateTimeUnit.DAY)
     val tickets = seatIds.map { taken.ticket(taken.plan.seats.getValue(it)).copy(code = demoTicketCode()) }
     val order = OrderResponse(

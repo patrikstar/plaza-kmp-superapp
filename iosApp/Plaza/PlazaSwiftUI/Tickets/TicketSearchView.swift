@@ -25,7 +25,8 @@ struct TicketSearchView: View {
 
 private extension SearchUiState {
     static let loading = SearchUiState(
-        isLoading: true, cities: [], from: nil, to: nil, days: [], epochDay: nil, hold: nil, next: nil
+        kind: .trains, isLoading: true, cities: [], from: nil, to: nil, days: [], epochDay: nil, films: [], hold: nil,
+        next: nil
     )
 }
 
@@ -70,7 +71,7 @@ struct TicketSearchScreen: View {
                     SectionTitle(text: Text("When"))
                     days
                     if let next = state.next {
-                        SectionTitle(text: Text("Next trip"))
+                        SectionTitle(text: Text("Coming up"))
                         Button { send(SearchIntentOrderClicked(orderId: next.id)) } label: {
                             PlazaCard { TicketOrderRow(order: next) }
                         }
@@ -207,12 +208,13 @@ private struct CitySheet: View {
     NavigationStack {
         TicketSearchScreen(
             state: SearchUiState(
-                isLoading: false, cities: [PreviewTickets.kyiv, PreviewTickets.lviv], from: PreviewTickets.kyiv,
+                kind: .trains, isLoading: false, cities: [PreviewTickets.kyiv, PreviewTickets.lviv], from: PreviewTickets.kyiv,
                 to: PreviewTickets.lviv,
                 days: (0 ..< 5).map {
                     DayItem(epochDay: 20820 + Int64($0), daysLeft: $0, date: DateUi(year: 2027, month: 1, day: 1 + $0))
                 },
                 epochDay: 20820,
+                films: [],
                 hold: HoldItem(orderId: "1", event: PreviewTickets.dayTrain, secondsLeft: 581),
                 next: TicketOrderItem(id: "2", event: PreviewTickets.dayTrain, tickets: 2, isRefunded: false)
             ),
